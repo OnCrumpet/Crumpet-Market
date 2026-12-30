@@ -2988,6 +2988,10 @@ msgctxt "TvShell"
 msgid "Movies & TV"
 msgstr "映画とテレビ"
 
+msgctxt "SettingsCards"
+msgid "Movies and TV"
+msgstr "映画とテレビ"
+
 msgctxt "TvShell"
 msgid "Movies and TV"
 msgstr "映画とテレビ"
@@ -3469,12 +3473,12 @@ msgid "Only apps that work on this device are listed."
 msgstr "このデバイスで使えるアプリだけが表示されます。"
 
 msgctxt "SettingsCards"
-msgid "Only the store signed in to"
-msgstr "サインインしたストアだけ"
+msgid "Only the store or server signed in to"
+msgstr "サインインしたストアまたはサーバーだけ"
 
 msgctxt "TvShell"
-msgid "Only the store signed in to"
-msgstr "サインインしたストアだけ"
+msgid "Only the store or server signed in to"
+msgstr "サインインしたストアまたはサーバーだけ"
 
 msgctxt "SettingsCards"
 msgid "Only when it opens"
@@ -3605,6 +3609,10 @@ msgid "Open {}"
 msgstr "{}を開く"
 
 msgctxt "AddOnsPanel"
+msgid "Open {}"
+msgstr "{}を開く"
+
+msgctxt "ArtCard"
 msgid "Open {}"
 msgstr "{}を開く"
 
@@ -4696,6 +4704,14 @@ msgctxt "TvSignIn"
 msgid "Scanned. Approve it in the Steam app."
 msgstr "読み取りました。Steam アプリで承認してください。"
 
+msgctxt "Strip"
+msgid "Scroll left"
+msgstr "左へスクロール"
+
+msgctxt "Strip"
+msgid "Scroll right"
+msgstr "右へスクロール"
+
 msgctxt "DesktopShell"
 msgid "Search"
 msgstr "検索"
@@ -5247,6 +5263,10 @@ msgstr "ログを表示"
 msgctxt "TvShell"
 msgid "Show log"
 msgstr "ログを表示"
+
+msgctxt "WatchWords"
+msgid "Show more"
+msgstr "もっと見る"
 
 msgctxt "SettingsCards"
 msgid "Show performance figures"
@@ -6718,6 +6738,10 @@ msgctxt "Price"
 msgid "Usually {}"
 msgstr "通常価格 {}"
 
+msgctxt "UsualPrice"
+msgid "Usually {}"
+msgstr "通常価格 {}"
+
 msgctxt "DetailsBody"
 msgid "Version"
 msgstr "バージョン"
@@ -7082,6 +7106,10 @@ msgctxt "TvShell"
 msgid "Which of these is it?"
 msgstr "どれですか？"
 
+msgctxt "SettingsWords"
+msgid "Wikidata, TVmaze and Wikipedia, and with a key of yours Movie of the Night: the lists, titles and words you ask for. Wikimedia Commons and Blender Studio for their free films. Your own server gives its list and its pictures."
+msgstr "Wikidata、TVmaze、Wikipedia と、自分のキーがあれば Movie of the Night に、見たいリストや作品、検索した言葉が伝わります。Wikimedia Commons と Blender Studio は無料の映画のためです。自分のサーバーからはリストと画像を受け取ります。"
+
 msgctxt "SettingsCards"
 msgid "Windows apps"
 msgstr "Windows アプリ"
@@ -7335,8 +7363,8 @@ msgid "Your reviewer number"
 msgstr "あなたのレビュー投稿者番号"
 
 msgctxt "SettingsWords"
-msgid "Your sign-in, and the titles you search for or open, to see whether you have them. It goes to your own server. For Plex, its website is asked where your servers are."
-msgstr "サインイン情報と、持っているかどうかを確かめるために検索したり開いたりした作品です。送り先は自分のサーバーです。Plex の場合は、サーバーの場所を Plex のサイトに問い合わせます。"
+msgid "Your sign-in. The list of what you have is read to this device and looked through here, and the pictures come from your server as you look at them. At an address that begins with http, all of this crosses your network unencrypted. For Plex, its website is asked where your servers are."
+msgstr "サインイン情報です。持っている作品のリストはこのデバイスに読み込み、ここで検索します。画像は見るときにサーバーから読み込みます。http で始まるアドレスでは、これらはすべて暗号化されずにネットワークを通ります。Plex の場合は、サーバーの場所を Plex のサイトに問い合わせます。"
 
 msgctxt "SettingsWords"
 msgid "Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Market's own files."

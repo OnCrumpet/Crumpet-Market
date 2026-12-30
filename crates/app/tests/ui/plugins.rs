@@ -4,7 +4,7 @@
 use super::*;
 use crumpet_market::{CommunityRow, PluginRow};
 
-fn another_app_sets_family_mode(s: &Session, on: bool) {
+pub(super) fn another_app_sets_family_mode(s: &Session, on: bool) {
     use crumpet_fetch::parental::Family;
     let mut before = Family { family_mode: !on, ..Family::default() };
     let mut theirs = Family { family_mode: on, ..Family::default() };

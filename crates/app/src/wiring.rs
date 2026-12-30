@@ -1004,7 +1004,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     });
     on!(on_clear_cache, |app, ui| {
         // Only the store's own cache folders, never a path from outside.
-        let result = ["http", "icons"].iter().try_for_each(|name| {
+        let result = ["http", "icons", "watch", "watch-pictures"].iter().try_for_each(|name| {
             let folder = app.dirs.cache.join(name);
             if folder.exists() {
                 std::fs::remove_dir_all(&folder)

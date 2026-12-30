@@ -191,7 +191,7 @@ component WatchServers inherits VerticalLayout {
             letters: Store.store-signin-code;
             can-here: Store.store-signin-state == 2;
             here-text: @tr("Open that page");
-            here => { Store.open-url(Store.store-signin-page); }
+            here => { Watch.open-code-page(); }
             stop => { Watch.sign-in-stop(); }
         }
         if !root.by-code && Store.store-signin-id != Store.plugin.id : VerticalLayout {

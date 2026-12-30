@@ -2992,6 +2992,10 @@ msgctxt "TvShell"
 msgid "Movies & TV"
 msgstr "Filmes e séries"
 
+msgctxt "SettingsCards"
+msgid "Movies and TV"
+msgstr "Filmes e séries"
+
 msgctxt "TvShell"
 msgid "Movies and TV"
 msgstr "Filmes e séries"
@@ -3473,12 +3477,12 @@ msgid "Only apps that work on this device are listed."
 msgstr "Só são listados os apps que funcionam neste dispositivo."
 
 msgctxt "SettingsCards"
-msgid "Only the store signed in to"
-msgstr "Só a loja em que se entra"
+msgid "Only the store or server signed in to"
+msgstr "Só a loja ou o servidor em que se entra"
 
 msgctxt "TvShell"
-msgid "Only the store signed in to"
-msgstr "Só a loja em que se entra"
+msgid "Only the store or server signed in to"
+msgstr "Só a loja ou o servidor em que se entra"
 
 msgctxt "SettingsCards"
 msgid "Only when it opens"
@@ -3609,6 +3613,10 @@ msgid "Open {}"
 msgstr "Abrir {}"
 
 msgctxt "AddOnsPanel"
+msgid "Open {}"
+msgstr "Abrir {}"
+
+msgctxt "ArtCard"
 msgid "Open {}"
 msgstr "Abrir {}"
 
@@ -4700,6 +4708,14 @@ msgctxt "TvSignIn"
 msgid "Scanned. Approve it in the Steam app."
 msgstr "Escaneado. Aprove no app Steam."
 
+msgctxt "Strip"
+msgid "Scroll left"
+msgstr "Rolar para a esquerda"
+
+msgctxt "Strip"
+msgid "Scroll right"
+msgstr "Rolar para a direita"
+
 msgctxt "DesktopShell"
 msgid "Search"
 msgstr "Buscar"
@@ -5251,6 +5267,10 @@ msgstr "Ver registro"
 msgctxt "TvShell"
 msgid "Show log"
 msgstr "Ver registro"
+
+msgctxt "WatchWords"
+msgid "Show more"
+msgstr "Mostrar mais"
 
 msgctxt "SettingsCards"
 msgid "Show performance figures"
@@ -6724,6 +6744,10 @@ msgctxt "Price"
 msgid "Usually {}"
 msgstr "Preço normal: {}"
 
+msgctxt "UsualPrice"
+msgid "Usually {}"
+msgstr "Preço normal: {}"
+
 msgctxt "DetailsBody"
 msgid "Version"
 msgstr "Versão"
@@ -7088,6 +7112,10 @@ msgctxt "TvShell"
 msgid "Which of these is it?"
 msgstr "Qual destes é?"
 
+msgctxt "SettingsWords"
+msgid "Wikidata, TVmaze and Wikipedia, and with a key of yours Movie of the Night: the lists, titles and words you ask for. Wikimedia Commons and Blender Studio for their free films. Your own server gives its list and its pictures."
+msgstr "Wikidata, TVmaze e Wikipédia e, com uma chave sua, Movie of the Night: as listas, os títulos e as palavras que você pede. Wikimedia Commons e Blender Studio, pelos filmes gratuitos. Seu próprio servidor dá a lista e as imagens dele."
+
 msgctxt "SettingsCards"
 msgid "Windows apps"
 msgstr "Apps do Windows"
@@ -7341,8 +7369,8 @@ msgid "Your reviewer number"
 msgstr "Seu número de avaliador"
 
 msgctxt "SettingsWords"
-msgid "Your sign-in, and the titles you search for or open, to see whether you have them. It goes to your own server. For Plex, its website is asked where your servers are."
-msgstr "Seu login e os títulos que você busca ou abre, para ver se você os tem. Vai para o seu próprio servidor. Para o Plex, pergunta-se ao site dele onde estão seus servidores."
+msgid "Your sign-in. The list of what you have is read to this device and looked through here, and the pictures come from your server as you look at them. At an address that begins with http, all of this crosses your network unencrypted. For Plex, its website is asked where your servers are."
+msgstr "Seu login. A lista do que você tem é lida neste dispositivo e a busca é feita aqui, e as imagens vêm dele à medida que você as vê. Em um endereço que começa com http, tudo isso passa pela sua rede sem criptografia. Para o Plex, pergunta-se ao site dele onde estão seus servidores."
 
 msgctxt "SettingsWords"
 msgid "Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Market's own files."

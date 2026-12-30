@@ -119,18 +119,59 @@ export component TvWatch inherits Rectangle {
     // more. (A search has only the covers.)
     property <int> at-row: root.front ? root.front-row : root.found-row;
     property <int> at-col: root.front ? root.front-col : root.found-col;
-    property <int> first-row: root.front && Watch.rows.length > 0 ? 0 : 1;
+    // (The words of row 0 are there unless there is a button in their place: they lead back out
+    // of "TV shows" where there are none.)
+    property <int> first-row: root.front && Watch.empty-act == "" ? 0 : 1;
+    // Which row the remote is on, by its key: rows come and go above it. And where in it: a
+    // shorter row may be in its place for a moment.
+    property <string> front-key;
+    property <string> found-key;
+    property <int> front-held;
+    property <int> found-held;
+    pure function key-of(r: int) -> string {
+        r < 1 ? "" : r > Watch.rows.length ? "last" : Watch.rows[r - 1].key // (not shown)
+    }
     property <int> last-row: Watch.rows.length + (root.front && Watch.hints.length > 0 ? 1 : 0);
     pure function cols(r: int) -> int {
         r == 0 ? 3 + Watch.places.length : r > Watch.rows.length ? Watch.hints.length : Watch.rows[r - 1].state == 2 ? 1 : Watch.rows[r - 1].cards.length + (Watch.rows[r - 1].more ? 1 : 0)
     }
     function go(r: int, c: int) {
+        root.place(r, c);
+        root.note-row();
+    }
+    function place(r: int, c: int) {
         if (root.front) {
             root.front-row = r;
             root.front-col = c;
         } else {
             root.found-row = r;
             root.found-col = c;
+        }
+    }
+    function note-row() {
+        if (root.front) {
+            root.front-key = root.key-of(root.at-row);
+            root.front-held = root.front-col;
+        } else {
+            root.found-key = root.key-of(root.at-row);
+            root.found-held = root.found-col;
+        }
+    }
+    property <int> rows-tick: Watch.rows-tick;
+    changed rows-tick => { root.find(root.front ? root.front-key : root.found-key, root.front ? root.front-held : root.found-held); }
+    function find(key: string, col: int) {
+        if (Watch.view == 0 || Watch.view == 2) {
+            if (key == "last") { // (not shown)
+                root.place(max(root.first-row, root.last-row), col);
+                root.keep();
+            } else if (key != "" && Watch.row-at(key) >= 0) {
+                root.place(Watch.row-at(key) + 1, col);
+                root.keep();
+            } else {
+                // (That row is gone: it is on whichever is there now.)
+                root.keep();
+                root.note-row();
+            }
         }
     }
     pure function top-of(r: int) -> length {
@@ -140,9 +181,11 @@ export component TvWatch inherits Rectangle {
     changed last-row => { root.keep(); }
     property <int> cols-here: root.cols(root.at-row);
     changed cols-here => { root.keep(); }
+    // (Which row it was on is not forgotten here: how many there are is heard of first, and
+    // where that row is now after it.)
     function keep() {
         if (Watch.view == 0 || Watch.view == 2) {
-            root.go(clamp(root.at-row, root.first-row, max(root.first-row, root.last-row)), clamp(root.at-col, 0, max(0, root.cols(clamp(root.at-row, root.first-row, max(root.first-row, root.last-row))) - 1)));
+            root.place(clamp(root.at-row, root.first-row, max(root.first-row, root.last-row)), clamp(root.at-col, 0, max(0, root.cols(clamp(root.at-row, root.first-row, max(root.first-row, root.last-row))) - 1)));
         }
     }
     function press-row(r: int, c: int) {
@@ -169,7 +212,36 @@ export component TvWatch inherits Rectangle {
     property <int> across: max(1, floor((root.room + root.cover-gap) / (root.cover-w + root.cover-gap)));
     property <int> list-row: 1;
     property <int> list-col: 0;
-    property <int> list-rows: ceil(Watch.list.length / root.across);
+    // After the covers one more place, where there is something to press for the rest.
+    // It stays while what it asked for is on its way: the remote is on it.
+    property <bool> asked-more;
+    property <bool> list-asks: Watch.list-state == 2 || (Watch.list-state == 0 && Watch.list-rests) || (Watch.list-state == 1 && root.asked-more);
+    changed list-asks => {
+        if (!root.list-asks && root.list-row > 0) {
+            root.changed-here = true;
+        }
+    }
+    function ask-more() {
+        root.asked-more = true;
+        Watch.more();
+    }
+    // What the remote is on has just made way for something else: a second OK, meant for what
+    // was there, is not to open or mark that.
+    property <bool> changed-here;
+    Timer {
+        interval: 600ms;
+        running: root.changed-here;
+        triggered => { root.changed-here = false; }
+    }
+    property <int> list-places: Watch.list.length + (root.list-asks ? 1 : 0);
+    property <int> list-rows: ceil(root.list-places / root.across);
+    changed list-places => { root.keep-in-list(); }
+    function keep-in-list() {
+        if (root.list-row > 0) {
+            root.list-row = clamp(root.list-row, 1, max(1, root.list-rows));
+            root.list-col = clamp(root.list-col, 0, max(0, min(root.across, root.list-places - (root.list-row - 1) * root.across) - 1));
+        }
+    }
     // Each word's number, so that those not there are stepped over: 0 movies, 1 shows,
     // 2 popular, 3 newest, 4 included, 5 rent or buy.
     pure function word-there(w: int) -> bool {
@@ -180,7 +252,12 @@ export component TvWatch inherits Rectangle {
     }
     // More is asked for two rows before the end.
     property <bool> near-end: Watch.view == 1 && Watch.list-more && Watch.list-state == 0 && root.list-row > root.list-rows - 3;
-    changed near-end => { if (self.near-end) { Watch.more(); } }
+    changed near-end => {
+        if (self.near-end) {
+            root.asked-more = false;
+            Watch.more();
+        }
+    }
 
     // ---- a title's page ----
     // 0 "To watch", then the ways, then the list of everyone, what would show more, and as
@@ -188,10 +265,40 @@ export component TvWatch inherits Rectangle {
     property <int> at: 0;
     property <int> alike-col: 0;
     property <int> n-ways: Watch.ways.length;
-    property <int> n-everyone: Watch.title.everyone != "" ? 1 : 0;
+    // (Where nobody answered, "Try again" stands in its place, and stays while that is asked.)
+    property <bool> tries: Watch.title-failed;
+    property <int> n-everyone: root.tries || Watch.title.everyone != "" ? 1 : 0;
     property <int> n-left: 1 + root.n-ways + root.n-everyone + Watch.hints.length;
     property <bool> on-alike: root.at >= root.n-left;
-    changed n-left => { root.at = min(root.at, root.n-left - (Watch.alike.length > 0 ? 0 : 1)); }
+    // What is on the left comes while the remote is there already, and goes: it stays on what
+    // it was on. (The person's own servers are there from the first; services come after them.)
+    property <int> had-ways;
+    property <int> had-everyone;
+    property <int> had-hints;
+    property <int> on-the-left: root.n-ways * 10000 + root.n-everyone * 100 + Watch.hints.length;
+    changed on-the-left => {
+        if (root.at > root.had-ways) {
+            if (root.at <= root.had-ways + root.had-everyone) {
+                root.at = root.n-everyone > 0 ? root.n-ways + 1 : min(1, root.n-ways);
+                root.changed-here = true;
+            } else if (root.at <= root.had-ways + root.had-everyone + root.had-hints) {
+                root.at = min(root.at - root.had-ways - root.had-everyone, Watch.hints.length) + root.n-ways + root.n-everyone;
+            } else {
+                root.at = root.n-left;
+            }
+        } else {
+            root.at = min(root.at, root.n-ways);
+        }
+        root.had-ways = root.n-ways;
+        root.had-everyone = root.n-everyone;
+        root.had-hints = Watch.hints.length;
+        root.keep-left();
+    }
+    property <int> n-alike: Watch.alike.length;
+    changed n-alike => { root.keep-left(); }
+    function keep-left() {
+        root.at = min(root.at, root.n-left - (Watch.alike.length > 0 ? 0 : 1));
+    }
     property <bool> reading;
     property <length> read-to: 0px;
     property <length> left-to: 0px;
@@ -226,10 +333,13 @@ export component TvWatch inherits Rectangle {
     property <int> view: Watch.view;
     changed view => {
         root.reading = false;
-        if (root.view == 1) {
-            root.list-row = 1;
-            root.list-col = 0;
-        }
+        root.find(root.front ? root.front-key : root.found-key, root.front ? root.front-held : root.found-held);
+    }
+    // (Not each time it is shown: coming back from a title, the remote is where it was.)
+    property <string> list-name: Watch.list-name;
+    changed list-name => {
+        root.list-row = 1;
+        root.list-col = 0;
     }
 
     // The remote comes to the page from above.
@@ -240,6 +350,9 @@ export component TvWatch inherits Rectangle {
     }
     // What a key of the remote does: 0 it was taken, 1 up and out to the bar, 2 nothing here.
     public function key(event: KeyEvent) -> int {
+        if (root.changed-here && (event.text == Key.Return || event.text == " ")) {
+            return 0;
+        }
         if (event.text == Key.Escape || event.text == Key.Back || event.text == Key.Backspace) {
             if (Watch.view == 3 && root.reading) {
                 root.reading = false;
@@ -285,7 +398,7 @@ export component TvWatch inherits Rectangle {
         if (event.text == Key.RightArrow) {
             if (root.list-row == 0) {
                 root.list-col = root.word-there(root.list-col + 1) ? root.list-col + 1 : root.word-there(root.list-col + 2) ? root.list-col + 2 : root.list-col;
-            } else if (root.list-col < root.across - 1 && (root.list-row - 1) * root.across + root.list-col + 1 < Watch.list.length) {
+            } else if (root.list-col < root.across - 1 && (root.list-row - 1) * root.across + root.list-col + 1 < root.list-places) {
                 root.list-col += 1;
             }
         } else if (event.text == Key.LeftArrow) {
@@ -298,7 +411,7 @@ export component TvWatch inherits Rectangle {
             if (root.list-row < root.list-rows) {
                 root.list-col = root.list-row == 0 ? 0 : root.list-col;
                 root.list-row += 1;
-                root.list-col = min(root.list-col, Watch.list.length - 1 - (root.list-row - 1) * root.across);
+                root.keep-in-list();
             }
         } else if (event.text == Key.UpArrow) {
             if (root.list-row == 0) {
@@ -311,8 +424,8 @@ export component TvWatch inherits Rectangle {
         } else if (event.text == Key.Return || event.text == " ") {
             if (root.list-row == 0) {
                 root.press-word(root.list-col);
-            } else if (Watch.list-state == 2 && Watch.list.length == 0) {
-                Watch.more();
+            } else if (root.list-asks && (root.list-row - 1) * root.across + root.list-col == Watch.list.length) {
+                root.ask-more();
             } else if ((root.list-row - 1) * root.across + root.list-col < Watch.list.length) {
                 Watch.open(Watch.list[(root.list-row - 1) * root.across + root.list-col].key);
             }
@@ -358,13 +471,20 @@ export component TvWatch inherits Rectangle {
         }
         return 0;
     }
+    function press-everyone() {
+        if (root.tries) {
+            Watch.try-title();
+        } else {
+            Watch.go-everyone();
+        }
+    }
     function press-left(i: int) {
         if (i == 0) {
             Watch.mark();
         } else if (i <= root.n-ways) {
             Watch.go(i - 1);
         } else if (i <= root.n-ways + root.n-everyone) {
-            Watch.go-everyone();
+            root.press-everyone();
         } else if (i < root.n-left) {
             Watch.hint(Watch.hints[i - 1 - root.n-ways - root.n-everyone].id);
         } else if (root.alike-col < Watch.alike.length) {
@@ -556,6 +676,16 @@ export component TvWatch inherits Rectangle {
                 in-view: self.visible;
                 clicked => { root.pointed(); root.list-row = line + 1; root.list-col = mod(i, root.across); Watch.open(card.key); }
             }
+            if root.list-asks : TvWord {
+                property <int> line: floor(Watch.list.length / root.across);
+                x: root.margin + mod(Watch.list.length, root.across) * (root.cover-w + root.cover-gap);
+                y: parent.head + self.line * root.row-h + (Watch.list.length == 0 ? 0px : (root.cover-w / 0.667 - self.height) / 2);
+                u: root.u;
+                text: Watch.list-state == 2 ? WatchWords.again : WatchWords.go-on;
+                focused: root.focused && root.list-row == self.line + 1 && root.list-col == mod(Watch.list.length, root.across);
+                told: root.told;
+                clicked => { root.pointed(); root.ask-more(); }
+            }
             TvCredits { x: root.margin; y: parent.head + root.list-rows * root.row-h; width: root.room; u: root.u; }
         }
     }
@@ -617,17 +747,17 @@ export component TvWatch inherits Rectangle {
                         told-as: root.told;
                         clicked => { root.pointed(); root.at = i + 1; Watch.go(i); }
                     }
-                    if Watch.ways.length == 0 : Text { text: Watch.title-loading ? WatchWords.looking : WatchWords.nowhere; color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
+                    if Watch.ways.length == 0 && (Watch.title-loading || !root.tries) : Text { text: Watch.title-loading ? WatchWords.looking : WatchWords.nowhere; color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
                     if root.n-everyone > 0 : one-line := HorizontalLayout {
                         alignment: start;
                         property <bool> here: root.at == root.n-ways + 1;
                         changed here => { if (self.here) { root.see(self.y, self.height); } }
                         TvWord {
                             u: root.u;
-                            text: WatchWords.everyone;
+                            text: root.tries ? WatchWords.again : WatchWords.everyone;
                             focused: root.focused && one-line.here && !root.reading;
                             told: root.told;
-                            clicked => { root.pointed(); root.at = root.n-ways + 1; Watch.go-everyone(); }
+                            clicked => { root.pointed(); root.at = root.n-ways + 1; root.press-everyone(); }
                         }
                     }
                     for hint[i] in Watch.hints : TvHint {

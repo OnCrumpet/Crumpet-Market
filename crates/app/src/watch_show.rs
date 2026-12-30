@@ -42,9 +42,7 @@ fn length(minutes: u32) -> String {
     match (minutes / 60, minutes % 60) {
         (0, minutes) => tr(&counted(minutes.into(), "{n} min", "{n} min")),
         (hours, 0) => tr(&counted(hours.into(), "{n} h", "{n} h")),
-        (hours, minutes) => {
-            tr("{0} h {1} min").replace("{0}", &hours.to_string()).replace("{1}", &minutes.to_string())
-        }
+        (hours, minutes) => tr("{0} h {1} min").replace("{0}", &hours.to_string()).replace("{1}", &minutes.to_string()),
     }
 }
 
@@ -72,7 +70,8 @@ fn deal_text(deal: &Deal) -> String {
 /// Everything an offer says of how, and the last day it is there where that is near.
 fn how_text(offer: &Offer, now: i64) -> String {
     const SOON: i64 = 60 * 24 * 60 * 60;
-    let until = offer.deals.iter().filter_map(|deal| deal.until).min().filter(|until| (now..now + SOON).contains(until));
+    let until =
+        offer.deals.iter().filter_map(|deal| deal.until).min().filter(|until| (now..now + SOON).contains(until));
     let last = until.map(|until| {
         let day = crumpet_fetch::model::date_from_unix(until);
         tr("Until {}").replace("{}", &day)
@@ -118,9 +117,9 @@ fn offer_way(offer: &Offer, details: &Details, now: i64) -> WatchWay {
 /// A card. `row`: a badge that would say what the whole row says is left off.
 pub(crate) fn card(card: &Card, row: &Row) -> WatchCard {
     let badge = match row {
-        Row::Own | Row::OwnFound(_) => "",
-        Row::Marked if card.own => "Yours",
-        Row::Marked => "",
+        Row::Own(_) | Row::OwnFound(_) => "",
+        Row::Marked(_) if card.own => "Yours",
+        Row::Marked(_) => "",
         _ if card.own => "Yours",
         _ if card.marked => "To watch",
         _ => "",
@@ -183,7 +182,7 @@ fn blanks() -> Vec<WatchCard> {
 
 /// A row, or `None` for one that turned out to have nothing.
 fn row(row: &Row, watching: &Watching) -> Option<WatchRow> {
-    let reading = watching.read.get(&read_key(row));
+    let reading = watching.read.reading(&read_key(row));
     let title = match row.service() {
         Some(service) => {
             // "Netflix · TV shows"
@@ -201,8 +200,7 @@ fn row(row: &Row, watching: &Watching) -> Option<WatchRow> {
     };
     let fits = |of: &&Card| watching.only.is_none_or(|only| only == of.kind);
     let found = matches!(row, Row::Found(_) | Row::OwnFound(_));
-    let cards: Vec<WatchCard> =
-        shown.cards.iter().filter(|card| found || fits(card)).map(|of| card(of, row)).collect();
+    let cards: Vec<WatchCard> = shown.cards.iter().filter(|card| found || fits(card)).map(|of| card(of, row)).collect();
     if cards.is_empty() && shown.left_out == 0 {
         return None;
     }
@@ -254,7 +252,12 @@ fn title(opened: &Opened) -> WatchTitle {
     };
     WatchTitle {
         name: of.name.as_str().into(),
-        original: details.original.as_ref().map(|name| tr("Originally {}").replace("{}", name)).unwrap_or_default().into(),
+        original: details
+            .original
+            .as_ref()
+            .map(|name| tr("Originally {}").replace("{}", name))
+            .unwrap_or_default()
+            .into(),
         facts: dotted(facts).into(),
         score: of.score.map(score_text).unwrap_or_default().into(),
         genres: details.genres.join(", ").into(),
@@ -320,7 +323,13 @@ impl App {
             }
             row
         });
-        put(watch.get_rows(), rows.collect(), same_row, |rows| watch.set_rows(rows));
+        let rows: Vec<WatchRow> = rows.collect();
+        let others = watch.get_rows().iter().map(|row| row.key).ne(rows.iter().map(|row| row.key.clone()));
+        put(watch.get_rows(), rows, same_row, |rows| watch.set_rows(rows));
+        if others {
+            // (For a remote, which stays on the row it is on wherever that is now.)
+            watch.set_rows_tick(watch.get_rows_tick().wrapping_add(1));
+        }
 
         let places: Vec<WatchPlace> = watching
             .on_services()
@@ -369,11 +378,13 @@ impl App {
                 tr("Try fewer words, or the name it first came out under."),
                 "",
             ),
-            None if watching.nothing_on() => (
+            None if watching.begun() && watching.nothing_on => (
                 tr("No services are switched on"),
                 tr("Choose the ones you use, or connect your own server, under Plugins."),
                 TO_PLUGINS,
             ),
+            // (Of what is on, nothing is of this kind, or nobody knew of anything.)
+            None if watching.begun() && none => (tr("Nothing is known to be there."), String::new(), ""),
             _ => Default::default(),
         };
         watch.set_empty_title(title.into());
@@ -404,7 +415,8 @@ fn paint_list(watch: &Watch, listed: &Listed, watching: &Watching) {
         (_, true) => 2,
         _ => 0,
     });
-    watch.set_list_more(listed.more);
+    watch.set_list_more(listed.more && !listed.rests());
+    watch.set_list_rests(listed.rests());
     watch.set_list_both(service.has(Kind::Movie) && service.has(Kind::Show));
     watch.set_list_sells(service.offers(Paid::Included) && service.offers(Paid::RentOrBuy));
     watch.set_list_shows(listed.wanted.kind == Kind::Show);
@@ -420,6 +432,7 @@ fn paint_title(watch: &Watch, opened: &Opened, watching: &Watching, now: i64, da
     }
     watch.set_title(shown);
     watch.set_title_loading(opened.asking);
+    watch.set_title_failed(opened.may_ask_again);
     let ways = opened.page.iter().flat_map(|page| {
         let offers = page.details.offers.iter().map(|offer| offer_way(offer, &page.details, now));
         page.own.iter().map(own_way).chain(offers).collect::<Vec<_>>()
@@ -439,7 +452,9 @@ fn hints(watching: &Watching) -> Vec<WatchHint> {
         hints.push(WatchHint {
             id: ADD_SERVER.into(),
             title: l("Your own movies and TV shows"),
-            text: l("Sign in to your Jellyfin, Emby or Plex server, and a title's page says first whether you have it."),
+            text: l(
+                "Sign in to your Jellyfin, Emby or Plex server, and a title's page says first whether you have it.",
+            ),
             action: l("Connect your server"),
         });
     }

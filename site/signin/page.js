@@ -334,7 +334,7 @@ const OWN = {
   "Your password there",
   "Jellyfin can also be signed in to with a code: then the address is enough.",
   "Give the server's address first.",
-  "What you type is not sent to this page's server. It is sealed in your browser with a key that was shown only on your TV's screen, then handed to your TV on your home network."
+  "What you type is not sent to this page's server. It is sealed in your browser for your TV, then handed to it on your home network."
  ],
  "es": [
   "Tu clave para tu televisor",
@@ -351,7 +351,7 @@ const OWN = {
   "Tu contraseña allí",
   "En Jellyfin también se puede iniciar sesión con un código: entonces basta con la dirección.",
   "Escribe primero la dirección del servidor.",
-  "Lo que escribes no se envía al servidor de esta página. Se sella en tu navegador con una clave que solo se mostró en la pantalla de tu televisor y luego se entrega a tu televisor en tu red doméstica."
+  "Lo que escribes no se envía al servidor de esta página. Se sella en tu navegador para tu televisor y luego se le entrega en tu red doméstica."
  ],
  "fr": [
   "Votre clé pour votre téléviseur",
@@ -368,7 +368,7 @@ const OWN = {
   "Votre mot de passe sur ce serveur",
   "Jellyfin accepte aussi une connexion par code : l'adresse suffit alors.",
   "Indiquez d'abord l'adresse du serveur.",
-  "Ce que vous saisissez n'est pas envoyé au serveur de cette page. C'est scellé dans votre navigateur avec une clé qui n'a été montrée que sur l'écran de votre téléviseur, puis remis à votre téléviseur sur votre réseau domestique."
+  "Ce que vous saisissez n'est pas envoyé au serveur de cette page. C'est scellé dans votre navigateur pour votre téléviseur, puis remis à celui-ci sur votre réseau domestique."
  ],
  "de": [
   "Dein Schlüssel für deinen Fernseher",
@@ -385,7 +385,7 @@ const OWN = {
   "Dein Passwort dort",
   "Bei Jellyfin kannst du dich auch mit einem Code anmelden: Dann genügt die Adresse.",
   "Gib zuerst die Adresse des Servers an.",
-  "Was du eingibst, wird nicht an den Server dieser Seite gesendet. Es wird in deinem Browser mit einem Schlüssel versiegelt, der nur auf dem Bildschirm deines Fernsehers zu sehen war, und dann in deinem Heimnetz an deinen Fernseher übergeben."
+  "Was du eingibst, wird nicht an den Server dieser Seite gesendet. Es wird in deinem Browser für deinen Fernseher versiegelt und ihm dann in deinem Heimnetz übergeben."
  ],
  "pt": [
   "A sua chave para a sua TV",
@@ -402,7 +402,7 @@ const OWN = {
   "A sua palavra-passe lá",
   "No Jellyfin também se pode iniciar sessão com um código: nesse caso basta o endereço.",
   "Indique primeiro o endereço do servidor.",
-  "O que escrever não é enviado para o servidor desta página. É selado no seu navegador com uma chave que só foi mostrada no ecrã da sua TV e depois entregue à sua TV na sua rede doméstica."
+  "O que escrever não é enviado para o servidor desta página. É selado no seu navegador para a sua TV e depois entregue a ela na sua rede doméstica."
  ],
  "it": [
   "La tua chiave per la tua TV",
@@ -419,7 +419,7 @@ const OWN = {
   "La tua password sul server",
   "Su Jellyfin si può accedere anche con un codice: allora basta l'indirizzo.",
   "Indica prima l'indirizzo del server.",
-  "Ciò che scrivi non viene inviato al server di questa pagina. Viene sigillato nel tuo browser con una chiave mostrata solo sullo schermo della tua TV e poi consegnato alla tua TV sulla rete di casa."
+  "Ciò che scrivi non viene inviato al server di questa pagina. Viene sigillato nel tuo browser per la tua TV e poi consegnato alla TV sulla rete di casa."
  ],
  "ru": [
   "Ваш ключ для вашего телевизора",
@@ -436,7 +436,7 @@ const OWN = {
   "Ваш пароль на сервере",
   "В Jellyfin можно войти и по коду: тогда достаточно адреса.",
   "Сначала укажите адрес сервера.",
-  "Введённое не отправляется на сервер этой страницы. Оно запечатывается в вашем браузере ключом, который был показан только на экране вашего телевизора, и передаётся телевизору в домашней сети."
+  "Введённое не отправляется на сервер этой страницы. Оно запечатывается в вашем браузере для вашего телевизора и передаётся ему в домашней сети."
  ],
  "zh": [
   "用于电视的密钥",
@@ -453,7 +453,7 @@ const OWN = {
   "你在那里的密码",
   "Jellyfin 也可以用代码登录：这时只需要地址。",
   "请先填写服务器地址。",
-  "你输入的内容不会发送到此页面的服务器。它会在你的浏览器中用仅在你电视屏幕上显示过的密钥加密，然后在家庭网络中交给你的电视。"
+  "你输入的内容不会发送到此页面的服务器。它会在你的浏览器中为你的电视加密，然后在家庭网络中交给它。"
  ],
  "ja": [
   "テレビ用のキー",
@@ -470,7 +470,7 @@ const OWN = {
   "サーバーでのパスワード",
   "Jellyfin にはコードでもサインインできます。その場合はアドレスだけで足ります。",
   "先にサーバーのアドレスを入力してください。",
-  "入力した内容がこのページのサーバーに送られることはありません。テレビの画面にだけ表示された鍵でブラウザー内で封をし、家庭内ネットワークでテレビに渡します。"
+  "入力した内容がこのページのサーバーに送られることはありません。ブラウザー内でテレビ宛てに封をし、家庭内ネットワークで渡します。"
  ],
  "ko": [
   "TV용 키",
@@ -487,7 +487,7 @@ const OWN = {
   "서버에서 쓰는 비밀번호",
   "Jellyfin은 코드로도 로그인할 수 있습니다. 그때는 주소만 있으면 됩니다.",
   "먼저 서버 주소를 입력하세요.",
-  "입력한 내용은 이 페이지의 서버로 보내지 않습니다. TV 화면에만 표시된 키로 브라우저에서 봉인한 뒤 가정 내 네트워크에서 TV에 전달합니다."
+  "입력한 내용은 이 페이지의 서버로 보내지 않습니다. 브라우저에서 내 TV용으로 봉인한 뒤 가정 내 네트워크에서 TV에 전달합니다."
  ],
  "hi": [
   "आपके टीवी के लिए आपकी कुंजी",
@@ -504,7 +504,7 @@ const OWN = {
   "वहाँ आपका पासवर्ड",
   "Jellyfin में कोड से भी साइन इन किया जा सकता है: तब पता काफ़ी है।",
   "पहले सर्वर का पता दें।",
-  "आप जो टाइप करते हैं वह इस पेज के सर्वर को नहीं भेजा जाता। उसे आपके ब्राउज़र में उस कुंजी से सील किया जाता है जो केवल आपके टीवी की स्क्रीन पर दिखाई गई थी, फिर आपके घर के नेटवर्क पर आपके टीवी को दिया जाता है।"
+  "आप जो टाइप करते हैं वह इस पेज के सर्वर को नहीं भेजा जाता। उसे आपके ब्राउज़र में आपके टीवी के लिए सील किया जाता है, फिर आपके घर के नेटवर्क पर उसे दिया जाता है।"
  ],
  "ar": [
   "مفتاحك لتلفازك",
@@ -521,7 +521,7 @@ const OWN = {
   "كلمة مرورك على الخادم",
   "يمكن أيضًا تسجيل الدخول إلى Jellyfin برمز: عندها يكفي العنوان.",
   "اكتب عنوان الخادم أولًا.",
-  "لا يُرسل ما تكتبه إلى خادم هذه الصفحة. يُختم في متصفحك بمفتاح لم يظهر إلا على شاشة تلفازك، ثم يُسلَّم إلى تلفازك على شبكتك المنزلية."
+  "لا يُرسل ما تكتبه إلى خادم هذه الصفحة. يُختم في متصفحك لتلفازك، ثم يُسلَّم إليه على شبكتك المنزلية."
  ]
 };
 
@@ -583,9 +583,22 @@ const OWN = {
         return;
       }
       put('wrong', '');
-      // Sealed here, in this browser; then on to the TV, which alone can open it.
-      location.href = onward(want.to, await seal(want.key, code));
+      await send(want, code);
     });
+  }
+
+  // Sealed here, in this browser; then on to the TV, which alone can open it. In this page's
+  // place: nothing is left to do on it, and Back does not lead to it again.
+  async function send(want, text) {
+    let sealed;
+    try {
+      sealed = await sealFor(want, text);
+    } catch {
+      // (The code held no key of a TV's: it was damaged, or made up.)
+      put('wrong', words(null)[9]);
+      return;
+    }
+    location.replace(onward(want.to, sealed));
   }
 
   // Where the sealed code will go, shown so that it can be held against the TV: the
@@ -616,7 +629,7 @@ const OWN = {
         put('wrong', said[6]);
         return;
       }
-      location.href = onward(want.to, await seal(want.key, words));
+      await send(want, words);
     });
   }
 
@@ -650,10 +663,19 @@ const OWN = {
     put('wrong', said[9]);
     return;
   }
-  const want = asked(location.hash);
+  // What came after "#" is read, and at once taken out of the address, so that it is not kept
+  // where addresses are. It stays with this tab alone: a phone may let go of the page while the
+  // person signs in at the store in another tab, and opens it anew when they come back.
+  const kept = history.state && history.state.asked;
+  const hash = location.hash.length > 1 ? location.hash : (typeof kept === 'string' && kept) || '';
+  if (location.hash.length > 1) history.replaceState({ asked: hash }, '', location.pathname + location.search);
+  // Another code scanned into this same tab changes only what follows "#", which by itself
+  // opens nothing anew.
+  addEventListener('hashchange', () => location.reload());
+  const want = asked(hash);
   if (want) go(want, false);
   else {
-    if (location.hash.length > 1) put('wrong', words(null)[9]);
+    if (hash) put('wrong', words(null)[9]);
     ask();
   }
 })();

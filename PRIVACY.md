@@ -84,7 +84,8 @@ from other people's. The
   from lists you added yourself are never asked about, and each place has a switch of
   its own (Plugins, Information about apps);
 - when you open "Movies & TV" on Discover: Wikidata, TVmaze and Wikipedia, and for free films
-  Wikimedia Commons and Blender Studio. They learn which list or title you look at. The
+  Wikimedia Commons and Blender Studio. They learn which list or title you look at, or the
+  words you search for. The
   streaming services are not asked; each has a switch under Plugins. With a key of your own,
   Movie of the Night learns the same, and that it is you;
 - your own Jellyfin, Emby or Plex server, if you sign in to it, and plex.tv for Plex: to say
@@ -115,9 +116,10 @@ from other people's. The
   languages (the review itself is translated on your device and goes nowhere);
 - GitHub, for the music, once, the first time it is on (on a TV it is from the start):
   GitHub learns that this device fetched it;
-- GitHub Pages, when you sign in to a store on a TV with your phone: your phone
+- GitHub Pages, when you sign in to a store or to your own media server on a TV with your
+  phone, or give it your key for movies and TV: your phone
   opens a small page kept there for Crumpet Market. The page is sent nothing of yours; what
-  it hands your TV is sealed with a key shown only in the code on your TV's screen;
+  it hands your TV is sealed, so that only your TV can open it;
 - GOG's cloud, for a GOG game Crumpet Market runs through Proton that has cloud saves, when
   you have signed in to GOG: the game's saves are sent there after it ends and
   brought from there before it starts, as GOG's own app does. Nothing is deleted

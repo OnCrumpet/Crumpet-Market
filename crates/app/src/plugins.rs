@@ -502,7 +502,7 @@ impl App {
             return self.ask_place(ui, place, on);
         }
         if crate::watch_plugins::is_one(id) {
-            return self.switch_watch_plugin(ui, id, on);
+            return self.request_setting(ui, Change::Watch(id.to_string(), on));
         }
         let change = if let Some(added) = id.strip_prefix(STORE) {
             Change::Store(added.to_string(), on)

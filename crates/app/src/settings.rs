@@ -46,6 +46,8 @@ pub enum Change {
     ConnectIndexers(String, String),
     /// One of the places apps come from, switched on or off.
     Source(String, bool),
+    /// A streaming service or a kind of media server, by its plugin's id.
+    Watch(String, bool),
     /// F-Droid's Android games offered on this Linux.
     AndroidGames(bool),
     /// The Internet Archive's torrents searched, and those with no rights stated.
@@ -1160,7 +1162,7 @@ impl App {
             Change::FamilyAge(age) => *age > 0 && settings.family_age.is_none_or(|now| *age <= now),
             Change::AdultOnHome(on) | Change::AdultUncovered(on) | Change::AutoUpdate(on) => !on,
             Change::WindowsApps(on) => !on,
-            Change::Source(_, on) | Change::Repository(_, on) | Change::Store(_, on) => !on,
+            Change::Source(_, on) | Change::Repository(_, on) | Change::Store(_, on) | Change::Watch(_, on) => !on,
             Change::AndroidGames(on) => !on,
             Change::ArchiveSearch(on, unstated) => {
                 (!on || !settings.archive_off) && (!unstated || settings.archive_unstated)
@@ -1283,6 +1285,7 @@ impl App {
             }
             Change::ConnectIndexers(address, key) => return self.connect_indexers(ui, &address, &key),
             Change::Source(name, on) => return self.set_source(ui, &name, on),
+            Change::Watch(id, on) => return self.switch_watch_plugin(ui, &id, on),
             Change::AndroidGames(on) => return self.set_android_games(ui, on),
             Change::ArchiveSearch(on, unstated) => return self.set_archive_search(ui, on, unstated),
             Change::SetUp(helper) => return self.set_up(ui, helper),
@@ -1358,5 +1361,9 @@ impl App {
         self.refresh_settings(ui);
         self.refresh(ui);
         self.community_may_be_shown(ui);
+        // (Its rows and an open title's page go by it as well.)
+        if self.on_watch(ui) {
+            self.open_watch(ui);
+        }
     }
 }

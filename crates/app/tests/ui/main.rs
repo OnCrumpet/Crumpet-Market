@@ -53,6 +53,7 @@ mod tv;
 mod tv_remote;
 mod updates;
 mod watch;
+mod watch_away;
 mod web_apps;
 
 struct Session {
@@ -337,6 +338,7 @@ fn start_on(
             }))
         })),
         host,
+        catalog_factory: ANSWERS.with(|answers| answers.borrow().clone()),
         steam_libraries: STEAM_LIBRARY.with(|libraries| {
             let given = libraries.borrow().clone();
             // A test's own Steam is here, whatever the computer it runs on has.
@@ -370,6 +372,8 @@ fn start_on(
 }
 
 thread_local! {
+    /// Who answers the stores this test starts, in place of the demo by itself.
+    static ANSWERS: std::cell::RefCell<Option<crumpet_market::CatalogFactory>> = const { std::cell::RefCell::new(None) };
     /// Steam's libraries for the next store this test starts: its own stand-in folder,
     /// where it writes Steam's manifests. (Unset: wherever Steam keeps them here.)
     static STEAM_LIBRARY: std::cell::RefCell<Option<Vec<PathBuf>>> = const { std::cell::RefCell::new(None) };

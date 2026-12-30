@@ -841,6 +841,7 @@ export component SettingsCards inherits Rectangle {
                     spacing: 0px;
                     PrivacyRow { compact: root.compact; name: @tr("Searching or opening an app"); value: @tr("The stores switched on for this device, or that app's own"); }
                     PrivacyRow { compact: root.compact; name: @tr("What others know of an app"); value: SettingsWords.leaves-known; }
+                    PrivacyRow { compact: root.compact; name: @tr("Movies and TV"); value: SettingsWords.leaves-watch; }
                     PrivacyRow { compact: root.compact; name: @tr("Extra pictures and prices"); value: SettingsWords.leaves-keys; }
                     PrivacyRow { compact: root.compact; name: @tr("Lists that are the same for everyone"); value: SettingsWords.leaves-lists; }
                     PrivacyRow { compact: root.compact; name: @tr("Finding and downloading torrents"); value: SettingsWords.leaves-torrents; }
@@ -851,7 +852,7 @@ export component SettingsCards inherits Rectangle {
                     PrivacyRow { compact: root.compact; name: @tr("Ratings and reviews"); value: Store.show-ratings ? @tr("The service GNOME and KDE use") : @tr("Nothing: they are switched off"); }
                     PrivacyRow { compact: root.compact; name: @tr("Opening a Steam game on Linux"); value: SettingsWords.leaves-proton; }
                     PrivacyRow { compact: root.compact; name: @tr("Opening the home page"); value: @tr("The stores switched on, for what is popular and for news and reviews of some apps"); }
-                    PrivacyRow { compact: root.compact; name: @tr("Signing in"); value: @tr("Only the store signed in to"); }
+                    PrivacyRow { compact: root.compact; name: @tr("Signing in"); value: @tr("Only the store or server signed in to"); }
                     if Store.plays-trailers : PrivacyRow {
                         compact: root.compact;
                         name: @tr("Playing a trailer the first time");
