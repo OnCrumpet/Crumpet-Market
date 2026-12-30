@@ -4103,6 +4103,7 @@
  "{} answered with error {}.": "{} がエラー {} を返しました。",
  "{} asked Crumpet Market to wait": "{} が Crumpet Market に待つよう求めました",
  "{} available": "{} が利用できます",
+ "{} brings a new source of apps, which the PIN guards.": "{} は新しいアプリの入手元を追加します。これは PIN で保護されています。",
  "{} build": "{} ビルド",
  "{} build; supported as a secondary ABI": "{} 向けビルド。副 ABI として対応しています",
  "{} builds it from source code.": "{} がソースコードからビルドします。",

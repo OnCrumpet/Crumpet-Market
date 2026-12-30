@@ -140,7 +140,7 @@ impl App {
             store.set_install_state(0);
             store.set_queued(false);
         }
-        self.put_in_first(ui, first, page, Then::Install(Box::new(waiting)));
+        self.put_in_source_first(ui, first, page, Then::Install(Box::new(waiting)));
     }
 
     /// An install stopped at something that is missing, which can be put in: done, and the
@@ -162,6 +162,24 @@ impl App {
             return self.ask(ui, 2, &title, crate::installing::PIN_FOR_INSTALLS, Guarded::First);
         }
         self.put_in_first(ui, first, page, then);
+    }
+
+    /// Install `first`, which an install turned out to need. Where it brings a new source of
+    /// apps (Flatpak, snapd), the PIN is asked for as it is on every other way to one, unless
+    /// installing has asked for it already.
+    fn put_in_source_first(self: &Arc<Self>, ui: &AppWindow, first: First, page: String, then: Then) {
+        let settings = self.state().settings;
+        let source = first.any.iter().any(|id| brings_a_source(&id.to_string()).is_some());
+        if !source || settings.pin_hash.is_empty() || settings.pin_for_installs {
+            return self.put_in_first(ui, first, page, then);
+        }
+        self.show_first(&ui.global::<Store>());
+        self.when_answered(ui, move |app, ui| {
+            let title = format!("Enter the PIN to install {}", first.name);
+            let why = format!("{} brings a new source of apps, which the PIN guards.", first.name);
+            *app.first_asked.lock().unwrap() = Some((first, page, then));
+            app.ask(ui, 2, &title, &why, Guarded::First);
+        });
     }
 
     /// The question about something needed first was answered with a yes.
@@ -236,7 +254,7 @@ impl App {
                         if let told::Action::Install(helper) = told.action {
                             let Some(after) = app.afters.lock().unwrap().take(key) else { return };
                             let then = Then::First(first, Box::new(after.then));
-                            return app.put_in_first(ui, app.first_for(helper), after.page, then);
+                            return app.put_in_source_first(ui, app.first_for(helper), after.page, then);
                         }
                         let gone = {
                             let mut afters = app.afters.lock().unwrap();

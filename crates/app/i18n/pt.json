@@ -4177,6 +4177,7 @@
  "{} answered with error {}.": "{} respondeu com o erro {}.",
  "{} asked Crumpet Market to wait": "{} pediu à Crumpet Market que espere",
  "{} available": "{} disponível",
+ "{} brings a new source of apps, which the PIN guards.": "{} adiciona uma nova fonte de aplicativos, protegida pelo PIN.",
  "{} build": "compilação {}",
  "{} build; supported as a secondary ABI": "Compilação {}; aceita como ABI secundária",
  "{} builds it from source code.": "{} o compila a partir do código-fonte.",
