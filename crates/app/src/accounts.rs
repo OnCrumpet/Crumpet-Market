@@ -313,6 +313,10 @@ impl App {
         if self.sign_in_just_asked() {
             return;
         }
+        // (The question of a source that was just left: only stopping still means something.)
+        if crate::installing::left_already(&store) && !waiting {
+            return;
+        }
         self.sign_in_asked();
         // On a TV, the screen with every way there is to sign in.
         let tv = store.get_shell() == Shell::Tv;
@@ -335,10 +339,14 @@ impl App {
     /// was looked up for nobody, is looked up again. A game they own can now be installed.
     pub(crate) fn page_after_sign_in(self: &Arc<Self>, ui: &AppWindow, kind: SourceKind) {
         let store = ui.global::<Store>();
-        if !store.get_details_open() || (store.get_page_sign_in() == 0 && !store.get_details_loading()) {
+        // Another of its sources was chosen and has not answered: that one was asked for
+        // nobody too, and the one just left is not gone back to.
+        let chosen = store.get_switching_to().to_string();
+        let asked = store.get_details_loading() || !chosen.is_empty();
+        if !store.get_details_open() || (store.get_page_sign_in() == 0 && !asked) {
             return;
         }
-        let id = self.current.lock().unwrap().id.clone();
+        let id = if chosen.is_empty() { self.current.lock().unwrap().id.clone() } else { chosen };
         if AppId::parse(&id).is_some_and(|id| id.source == kind) {
             self.switch_source(ui, &id);
         }

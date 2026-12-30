@@ -1334,3 +1334,31 @@ fn signing_in_to_gog_from_a_games_page_looks_the_page_up_again() {
     assert!(s.store().get_details_open() && s.store().get_page_sign_in() == 0);
     assert_eq!(s.store().get_details_error(), none, "it was asked for again");
 }
+
+/// Signed in while another of the page's sources is being asked: the one just left is not
+/// gone back to, and the one chosen, asked while nobody was signed in, is asked again.
+#[test]
+fn signing_in_while_a_source_is_being_changed_keeps_to_the_one_chosen() {
+    let (gog, steam) = ("gog:1207658924", "steam:4100010");
+    // From GOG's page to another source.
+    let s = start("linux-x64-debian", Shell::Desktop);
+    s.app.open(&s.ui, gog);
+    s.store().set_details_error("".into());
+    s.store().set_page_sign_in(4);
+    s.store().set_switching_to(steam.into());
+    // (Its question is of the source that was left: pressed now, nobody is signed in.)
+    s.store().invoke_page_sign_in_press();
+    assert!(!s.store().get_gog_signed_in(), "asked for by a page that is going");
+    s.store().invoke_gog_signin();
+    assert!(s.store().get_gog_signed_in(), "{}", s.store().get_toast());
+    assert_eq!(s.store().get_switching_to(), steam, "what was chosen is still on its way");
+    assert_eq!(s.store().get_details_error(), "", "GOG was not asked again");
+    // And from another source to GOG's.
+    let s = start("linux-x64-debian", Shell::Desktop);
+    s.app.open(&s.ui, steam);
+    s.store().set_page_sign_in(0);
+    s.store().set_switching_to(gog.into());
+    s.store().invoke_gog_signin();
+    assert!(s.store().get_gog_signed_in(), "{}", s.store().get_toast());
+    assert_eq!(s.store().get_app().id, gog, "asked again, as whoever signed in");
+}
