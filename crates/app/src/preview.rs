@@ -177,6 +177,30 @@ pub(crate) fn page_of(catalog: &Catalog, id: &AppId) -> Option<(AppSummary, Stri
     }
 }
 
+/// What is said of an app in place of its description: what its page says of where it comes
+/// from, in part. (That nothing is installed is news of a website; of a package, who looks at
+/// it is.)
+fn told_of(source: SourceKind, app: Option<&AppSummary>, system: &str) -> Vec<crumpet_fetch::safety::Fact> {
+    use crumpet_fetch::safety::{of_app, of_source, About};
+    let mut facts = match app {
+        Some(app) => of_app(app, None, Vec::new(), system),
+        // Which repository it is in is not known, and with it who reviews and signs it:
+        // said to be the system's packagers, that could be untrue.
+        None if source == SourceKind::Pacman => return Vec::new(),
+        None => of_source(source, system),
+    };
+    let first = if source == SourceKind::Web { About::Build } else { About::Review };
+    // A recipe's may be a whole system, to be put on a USB stick: it is not updated, nor does
+    // it reach anything here.
+    let whole_system = source == SourceKind::Recipe && app.is_none_or(|app| app.categories.contains(&"systems")); // (not shown)
+    let then = match whole_system {
+        true => [About::Build, About::Download],
+        false => [About::Access, About::Updates],
+    };
+    facts.retain(|fact| fact.about == first || then.contains(&fact.about));
+    facts
+}
+
 /// The day a game came out: lately as people say it ("3 days ago"), else the day itself.
 fn came_out(day: &str) -> SharedString {
     let day = day.get(..10).unwrap_or(day);
@@ -311,22 +335,14 @@ impl App {
         figures
     }
 
-    /// What a wide banner says of a pick that no description is known of: what holds for all
-    /// that its source has. (That nothing is installed is news of a website; of a package, who
-    /// looks at it is.)
-    pub(crate) fn pick_told(&self, source: SourceKind) -> slint::ModelRc<crumpet_kit::ui::SafetyFact> {
-        use crumpet_fetch::safety::{of_source, About};
-        let first = if source == SourceKind::Web { About::Build } else { About::Review };
+    /// What a wide banner says of a pick that no description is known of (see `told_of`).
+    pub(crate) fn pick_told(
+        &self,
+        source: SourceKind,
+        app: Option<&AppSummary>,
+    ) -> slint::ModelRc<crumpet_kit::ui::SafetyFact> {
         let system = self.platform.read().unwrap().os_name.clone();
-        let mut facts = of_source(source, &system);
-        // (A recipe's may be a whole system, to be put on a USB stick: it is not updated, nor
-        // does it reach anything here.)
-        let then = match source {
-            SourceKind::Recipe => [About::Build, About::Download],
-            _ => [About::Access, About::Updates],
-        };
-        facts.retain(|fact| fact.about == first || then.contains(&fact.about));
-        crate::safety::rows(&facts)
+        crate::safety::rows(&told_of(source, app, &system))
     }
 
     /// What an answer is kept under: it is in the person's language, and of their country.
@@ -614,6 +630,30 @@ mod tests {
         let left = fuller(&full, &page);
         assert_eq!((left.rating_mark.as_str(), left.rating_count.as_str()), ("80%", ""));
         assert_eq!((left.price.as_str(), left.was.as_str(), left.discount.as_str()), ("Owned", "", ""));
+    }
+
+    /// What stands in place of a description holds for that very app, not only for its source.
+    #[test]
+    fn what_is_said_in_place_of_a_description_is_true_of_that_app() {
+        let app = |source, key: &str| AppSummary::new(AppId::new(source, key), "Quiet Forge");
+        let texts = |app: &AppSummary| {
+            told_of(app.id.source, Some(app), "CachyOS").into_iter().map(|fact| fact.text).collect::<Vec<_>>()
+        };
+        // An app from its maker's website can reach the person's files; a system's image, for a
+        // USB stick, reaches nothing here.
+        let recipe = app(SourceKind::Recipe, "forge");
+        assert!(texts(&recipe).iter().any(|said| said.starts_with("Not sandboxed")), "{:?}", texts(&recipe));
+        let image = AppSummary { categories: vec!["systems"], ..recipe };
+        assert!(!texts(&image).iter().any(|said| said.starts_with("Not sandboxed")), "{:?}", texts(&image));
+        // A package's repository says who reviews it.
+        let package = |repo: &str| AppSummary { origin: Some(repo.into()), ..app(SourceKind::Pacman, "forge") };
+        assert_eq!(texts(&package("extra"))[0], "Arch Linux's packagers review every package.");
+        assert!(texts(&package("chaotic-aur"))[0].starts_with("Nobody at CachyOS reviews"));
+        assert!(told_of(SourceKind::Pacman, None, "CachyOS").is_empty());
+        // The banner measures three.
+        for app in [package("extra"), image, app(SourceKind::Web, "forge.example")] {
+            assert_eq!(texts(&app).len(), 3, "{:?}", texts(&app));
+        }
     }
 
     /// Steam has the day a game is planned for: nobody can have it yet.

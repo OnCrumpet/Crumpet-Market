@@ -1102,9 +1102,9 @@ impl App {
             }
             // What is for adults, and covered, shows nothing more than its card does.
             let page = found.as_ref().and_then(|found| found.page.as_ref());
-            let listed =
-                PICK_LISTED.with(|kept| kept.borrow().get(&self.asked_as(&card.id)).is_some_and(|app| app.adult));
-            let covered = !uncovered && (card.adult || listed || page.is_some_and(|(app, _)| app.adult));
+            let listed = PICK_LISTED.with(|kept| kept.borrow().get(&self.asked_as(&card.id)).cloned());
+            let adult = listed.as_ref().is_some_and(|app| app.adult);
+            let covered = !uncovered && (card.adult || adult || page.is_some_and(|(app, _)| app.adult));
             // Its description was asked for, and there is none.
             let none = found.as_ref().is_some_and(|found| !found.failed && found.look.about.is_empty());
             let look = found.as_ref().filter(|_| !covered).map(|found| found.look.clone()).unwrap_or_default();
@@ -1116,7 +1116,7 @@ impl App {
                 false => Vec::new(),
             };
             let told = match AppId::parse(&card.id).filter(|_| desk && !covered && none) {
-                Some(id) => self.pick_told(id.source),
+                Some(id) => self.pick_told(id.source, page.map(|(app, _)| app).or(listed.as_ref())),
                 None => ModelRc::default(),
             };
             looks.push(crate::PickLook { icon, told, figures: ModelRc::new(VecModel::from(figures)), ..look });
