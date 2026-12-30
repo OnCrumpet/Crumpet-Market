@@ -44,6 +44,7 @@ pub(crate) fn shown_version() -> String {
 mod browsers;
 #[cfg(target_os = "linux")]
 mod contrast;
+mod dropdown;
 // (Only trailers use it, and Android plays none: see `video`.)
 #[cfg(not(target_os = "android"))]
 mod hls;
@@ -67,18 +68,22 @@ mod achievements;
 mod borrowed;
 mod cards;
 pub mod carried;
+mod compare;
 mod details;
 mod device;
 mod drawing;
 mod extras;
+mod first;
 mod focus;
 mod giveaways;
 mod models;
 pub mod music;
+mod not_yet;
 mod one;
 mod pages;
 mod pictures;
 pub mod power;
+mod protons;
 mod recipes;
 mod reopening;
 mod search;
@@ -113,6 +118,7 @@ pub mod sigbus;
 pub mod stderr;
 mod steam_key;
 mod system_changes;
+mod system_face;
 mod tested;
 mod torrents;
 mod updates;
@@ -221,6 +227,14 @@ struct Waiting {
     seen: Option<crumpet_fetch::guard::Seen>,
     /// The Flatpak app (its id) the person said this file may take the place of.
     replaces: Option<String>,
+    /// What was put in first for it already (see `first`): each once.
+    got: Vec<String>,
+    /// Begun by the store itself, with nobody there to ask: nothing is put in for it.
+    unattended: bool,
+    /// Only here because something else needs it: it goes when that is let go of.
+    only_first: bool,
+    /// The update of an app from the Library, which says so while it goes on.
+    updates: bool,
 }
 
 /// The app currently on the details page.
@@ -257,6 +271,8 @@ pub struct App {
     real_device: bool,
     /// A stand-in for a Linux on which Windows programs are offered (never the real device).
     windows_stand_in: bool,
+    /// Windows programs could run here but for Python, when this was started (see `first`).
+    lacked_python: bool,
     /// Android apps could be set up here through Teacake, so Settings offers them. Asked
     /// once, as Crumpet Market starts. (A preview says so by its name: `+android`.)
     android_possible: bool,
@@ -264,7 +280,21 @@ pub struct App {
     /// either way, so this says less than [`Platform::runs_android`].
     android_offered: Arc<AtomicBool>,
     /// Tests: play a Windows whose winget is missing or too old.
-    winget_missing: bool,
+    winget_missing: std::sync::atomic::AtomicBool,
+    /// What is to be put in with winget, once that is set up.
+    after_winget: Mutex<Vec<u64>>,
+    /// What is being installed is only installed for something else that needs it.
+    installing_only_first: std::sync::atomic::AtomicBool,
+    /// It is being put in (see `App::set_up_winget`).
+    setting_up_winget: std::sync::atomic::AtomicBool,
+    /// The page whose app is to be installed once its run recipes are read: one was chosen
+    /// that puts something in.
+    install_with_recipe: Mutex<Option<String>>,
+    /// Proton-CachyOS is being fetched; is to stop; and what it was chosen for meanwhile
+    /// (see `protons`).
+    cachyos_coming: std::sync::atomic::AtomicBool,
+    cachyos_stop: std::sync::atomic::AtomicBool,
+    cachyos_chosen: Mutex<Vec<(std::path::PathBuf, crumpet_fetch_install::winrun::Proton)>>,
     /// The system asks for less motion (read once, as Crumpet Market starts; never in a
     /// preview of another device).
     system_motion: bool,
@@ -323,6 +353,9 @@ pub struct App {
     /// Bumped per request so a slow, superseded answer is dropped instead of shown.
     search_generation: AtomicU64,
     details_generation: AtomicU64,
+    /// The opening of a page that was only a change to another source of the app whose
+    /// page was open (see `App::is_switch`).
+    switch_generation: AtomicU64,
     /// An app whose install was asked for from a list, before its files were known.
     install_when_loaded: Mutex<Option<String>>,
     toast_generation: Arc<AtomicU64>,
@@ -365,9 +398,16 @@ pub struct App {
     /// The app being downloaded and installed right now, if any: its id and name. Its
     /// page shows how far that has got however often it is left and come back to.
     installing: Mutex<Option<(String, String)>>,
-    /// What the open page needs first, being installed from that page (Steam, for a
-    /// Steam game): its id, and the page's.
-    helper_install: Mutex<Option<(String, String)>>,
+    /// What waits for something to be installed first (see `first`), in the order it was
+    /// asked for.
+    afters: Mutex<crumpet_fetch_install::first::Line<first::Then>>,
+    /// Tests: what is installed where one of these is needed, by its name.
+    stand_ins: Mutex<Vec<(String, AppId)>>,
+    /// Those whose wait is over: they go on before anything else that is queued.
+    can_go_on: Mutex<Vec<first::After>>,
+    /// What waits for the answer to the question on screen (the PIN, a licence): what is
+    /// to be installed first, for which page, and what goes on then.
+    first_asked: Mutex<Option<(crumpet_fetch::told::First, String, first::Then)>>,
     /// What the makers of the last few apps looked at had posted, as it was fetched:
     /// a page opened again (Back to it) has its News at once, not when it has been
     /// fetched a second time.
@@ -492,6 +532,9 @@ pub struct App {
     needed: Mutex<Option<AppId>>,
     /// Where the videos of the app on screen are, in the order its page shows them.
     videos: Mutex<Vec<String>>,
+    /// The page each source was switched to on, by the source that page was opened on
+    /// (`Store.page-key`): so that it is known for the same page when it is come back to.
+    page_keys: Mutex<HashMap<String, String>>,
     /// What the source of the app on screen says of that one app's safety.
     safety_own: Mutex<Vec<crumpet_fetch::safety::Fact>>,
     /// The app on screen is an AppImage and this system lacks the FUSE it would use.
@@ -664,6 +707,9 @@ pub struct App {
     /// Why the open page's app is not for this device, as Fetch said it (in English):
     /// the main button may be the way out of it (see `compat::fix_for`).
     page_reason: Mutex<Option<String>>,
+    /// The open page's app (its id) and its best file, for the same reason: what it needs
+    /// first is told by that.
+    page_option: Mutex<Option<(String, crumpet_fetch::model::InstallOption)>>,
     steam_watching: std::sync::atomic::AtomicBool,
     /// For the app on the page: what is true of its publisher and build now, and
     /// what of that is different from when the person last installed it (see
@@ -731,6 +777,10 @@ pub struct App {
     /// (once each: see `ask_source_prices`).
     priced: Mutex<std::collections::HashSet<String>>,
     source_prices_asked: Mutex<std::collections::HashSet<String>>,
+    /// The comparison of the open app's sources has been opened, and what each of them
+    /// answered since (see compare.rs), by id.
+    comparing: AtomicBool,
+    compared: Mutex<HashMap<String, compare::Asked>>,
     /// The torrents joined to an app whose page was opened by itself, not from a
     /// search, by its id: asked once each (see `find_page_torrents`).
     page_torrents: Mutex<HashMap<String, Vec<AppSummary>>>,
@@ -744,6 +794,9 @@ pub struct App {
     /// What other places were last found to say of an app, by its id: for the glance
     /// beside its button (see `borrowed::borrowed_glance`).
     borrowed: Mutex<(String, crumpet_fetch::meta::Meta)>,
+    /// What ProtonDB says of the game whose page is shown, by its id (see
+    /// `borrowed::keep_proton`).
+    proton_shown: Mutex<Option<(String, crumpet_fetch::meta::protondb::Proton)>>,
     catalog_factory: CatalogFactory,
     /// The machine itself, what it is, and what the last look for updates found.
     host: Arc<dyn crumpet_fetch_install::os::Host>,
@@ -1166,12 +1219,7 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
                 let (token, message) = instance::token_of(&message);
                 bring_back(&ui, &app, token);
                 if let Some(target) = message.strip_prefix("open ") {
-                    if torrents::names_a_file(target) {
-                        return app.open_torrent_file(&ui, target);
-                    }
-                    let id =
-                        AppId::from_user_input(target).map(|id| id.to_string()).unwrap_or_else(|| target.to_string());
-                    app.open_named(&ui, &id);
+                    app.open_target(&ui, target);
                 } else if let Some(query) = message.strip_prefix("search ") {
                     ui.global::<Store>().set_query(query.into());
                     app.search(&ui, query);
@@ -1249,13 +1297,7 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
         app.search(&ui, query);
     }
     if let Some(target) = &options.open {
-        // A `.torrent` file opened with the store is read, then shown.
-        if torrents::names_a_file(target) {
-            app.open_torrent_file(&ui, target);
-        } else {
-            let id = AppId::from_user_input(target).map(|id| id.to_string()).unwrap_or_else(|| target.clone());
-            app.open_named(&ui, &id);
-        }
+        app.open_target(&ui, target);
     }
     app.load_ratings(&ui);
     app.load_browser_profiles(&ui);

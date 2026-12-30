@@ -41,9 +41,10 @@ export global TvBanners {
     out property <color> beside: #6fd3e8;
     out property <color> room: #f0a184;
     // How much smaller a price is drawn to be whole in the room it has: a long one
-    // ("CDN$ 79.98") with the usual one beside it.
+    // ("COL$ 199.900") with the usual one beside it. (However small: without its last
+    // figure it would be another price.)
     public pure function shrunk(room: length, whole: length) -> float {
-        room <= 0px ? 1 : clamp(room / max(1px, whole), 0.75, 1)
+        room <= 0px ? 1 : clamp(room / max(1px, whole), 0.4, 1)
     }
     // What each app takes of the room there is, in the order of the apps.
     out property <[color]> parts: [#f0a184, #f3c84b, #c9b0ff, #6fd3e8, #62d6a0];
@@ -165,10 +166,13 @@ component TvPlate inherits TvArt {
     // (Not where the picture is so low that it would lie on what is above it.)
     property <bool> labelled: root.app.source-hue > 0 && root.height >= 66 * root.u;
     below: root.labelled ? 24 * root.u : 0px;
-    // On sale, and the corner has something else to say: how much is off is under it, or on
-    // a low picture beside it, where the corner is then only its sign.
+    // On sale, and the corner has something else to say: how much is off is under it; or
+    // beside it, where the picture is too low for that above the source's name. (The corner
+    // is then only its sign, where its words have no room.)
     property <bool> both: corner.says != 4 && root.app.was != "" && root.app.discount != "";
-    property <bool> beside: root.both && corner.says != 0 && root.height < 56 * root.u;
+    property <bool> beside: root.both && root.height < (root.labelled ? 84 : 56) * root.u;
+    property <length> off-w: off-words.preferred-width + 20 * root.u;
+    off-words := Text { visible: false; text: root.app.discount; font-size: 12 * root.u; font-weight: 700; accessible-role: none; }
     corner := CornerPill {
         x: parent.width - self.width - 6 * root.u;
         y: 6 * root.u;
@@ -176,16 +180,16 @@ component TvPlate inherits TvArt {
         font-size: 12 * root.u;
         narrow: true;
         on-picture: true;
-        room: root.beside ? 0px : root.width - 12 * root.u - root.taken;
+        room: root.width - 12 * root.u - root.taken - (root.beside ? root.off-w + 4 * root.u : 0px);
     }
     if root.both : Rectangle {
         x: parent.width - self.width - 6 * root.u - (root.beside ? corner.width + 4 * root.u : 0px);
-        y: corner.says == 0 || root.beside ? 6 * root.u : 9 * root.u + corner.height;
-        width: off.preferred-width + 20 * root.u;
+        y: root.beside ? 6 * root.u : 9 * root.u + corner.height;
+        width: root.off-w;
         height: 22 * root.u;
         border-radius: self.height / 2;
         background: #0d3b26;
-        off := Text { text: root.app.discount; color: #7be3b0; font-size: 12 * root.u; font-weight: 700; }
+        Text { text: root.app.discount; color: #7be3b0; font-size: 12 * root.u; font-weight: 700; }
     }
     if root.labelled : SourceChip {
         x: 5 * root.u;
@@ -535,7 +539,7 @@ component TvReviewBanner inherits TvBanner {
     ringed: root.focused;
     accessible-role: button;
     accessible-label: root.section.title + ": " + root.app.name;
-    accessible-description: @tr("{} stars out of 5", root.review.stars) + ". " + root.review.title + ". " + root.review.text;
+    accessible-description: @tr("{} stars out of 5", root.review.stars) + ". " + root.review.title + ". " + root.review.text + (root.app.was != "" ? ". " + CardSaid.price(root.app) : "");
     accessible-item-index: root.focused ? TvTold.page : -1;
     accessible-action-default => { root.clicked(); }
     TouchArea { clicked => { root.clicked(); } }

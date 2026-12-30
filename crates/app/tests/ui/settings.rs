@@ -166,7 +166,7 @@ fn android_apps_have_a_switch_where_they_can_run() {
 }
 
 /// Switched off, Android apps are no longer offered; one that is here still has its page.
-/// (On Windows a folder's name cannot stand in the seed as it is.)
+/// [Not tried on Windows.]
 #[cfg(unix)]
 #[test]
 fn an_android_app_that_is_here_is_looked_after_with_the_switch_off() {
@@ -339,7 +339,10 @@ fn settings_come_in_sections_and_windows_apps_have_choices_of_their_own() {
     // The Windows section is only offered where Windows apps can run; not on this stand-in.
     assert!(!s.has("Windows apps"));
 
-    // How Windows apps run is kept where their launchers read it, and shown back.
+    // How Windows apps run is kept where their launchers read it, and shown back. (Their
+    // performance figures are MangoHud's, which is here already.)
+    std::fs::create_dir_all(&s.dirs.programs[0]).unwrap();
+    std::fs::write(s.dirs.programs[0].join("mangohud"), "").unwrap();
     assert_eq!((s.store().get_windows_proton(), s.store().get_windows_overlay()), (0, false));
     s.store().invoke_set_windows_proton(1);
     s.store().invoke_set_windows_overlay(true);
@@ -349,6 +352,13 @@ fn settings_come_in_sections_and_windows_apps_have_choices_of_their_own() {
     s.store().invoke_set_windows_proton(0);
     s.store().invoke_set_windows_overlay(false);
     assert!(!crumpet_fetch_install::winrun::general_choices(&s.dirs).exists(), "nothing chosen leaves no file");
+    // Proton-CachyOS is the third: chosen, it is kept the same way.
+    s.store().invoke_set_windows_proton(2);
+    assert_eq!((s.store().get_windows_proton(), s.store().get_proton_step().as_str()), (2, ""));
+    assert_eq!(s.store().get_toast(), "Proton-CachyOS is ready. Windows apps you chose it for run on it.");
+    assert!(crumpet_fetch_install::protons::is_chosen(&s.dirs));
+    s.store().invoke_set_windows_proton(0);
+    assert!(!crumpet_fetch_install::protons::is_chosen(&s.dirs));
     // An app that is not installed has no choices to change.
     s.store().invoke_set_windows_app("github:nobody/nothing".into(), 2, 1);
     assert_eq!(s.store().get_windows_installed().row_count(), 0);
@@ -393,6 +403,62 @@ fn settings_come_in_sections_and_windows_apps_have_choices_of_their_own() {
     }
     tv.press(Key::Return);
     assert_eq!(tv.store().get_page(), 4);
+}
+
+/// One Windows app may run on a Proton of its own. On a TV its row goes round the choices with
+/// OK, as the row for all of them does.
+#[test]
+#[cfg(target_os = "linux")]
+fn one_windows_app_can_have_a_proton_of_its_own() {
+    use crumpet_fetch_install::protons;
+    const ID: &str = "github:winspect/winspect";
+    let seed = r#"{"settings":{"welcomed":true,"reduce_motion":true},"library":[{"id":"github:winspect/winspect","name":"Winspect",
+      "author":"winspect","summary":"","version":"v0.77","label":"Installer (.exe)","file":"WinspectSetup-0.77-x64.exe",
+      "path":"{root}/Applications/Windows/github.com-winspect-winspect/run","store_managed":true,"installed_at":1700000000}]}"#;
+    for (preset, shell) in [("linux-x64-debian+windows", Shell::Desktop), ("linux-tv+windows", Shell::Tv)] {
+        let s = start_with(preset, shell, Some(seed));
+        let folder = s.dirs.applications.join("Windows/github.com-winspect-winspect");
+        std::fs::create_dir_all(folder.join("prefix")).unwrap();
+        std::fs::write(folder.join("run"), "#!/bin/sh\n").unwrap();
+        let its = |s: &Session| s.store().get_windows_installed().row_data(0).map(|app| app.proton);
+        s.store().invoke_set_windows_app(ID.into(), 3, 0);
+        assert_eq!(its(&s), Some(3), "{shell:?}");
+        assert_eq!(s.store().get_toast(), "Proton-CachyOS is ready. Windows apps you chose it for run on it.");
+        assert_eq!(s.store().get_windows_proton(), 0, "{shell:?}: the others run as they did");
+        assert!(protons::is_wanted(&s.dirs, false), "{shell:?}: for the one that is here");
+        s.store().invoke_set_windows_app(ID.into(), 0, 0);
+        assert!(its(&s) == Some(0) && !protons::is_chosen(&s.dirs), "{shell:?}");
+
+        s.store().set_page(3);
+        s.click("Windows apps");
+        match shell {
+            Shell::Tv => {
+                for (say, now) in [("Standard", 1), ("GE-Proton", 2), ("Proton-CachyOS", 3)] {
+                    s.click("Winspect: Proton version for Windows apps");
+                    assert_eq!(its(&s), Some(now));
+                    assert!(s.has(say), "{say}");
+                }
+                s.click("Proton version for Windows apps");
+                assert_eq!(s.store().get_windows_proton(), 1);
+            }
+            _ => {
+                s.click("Winspect, Proton version: Proton-CachyOS");
+                assert_eq!(its(&s), Some(3));
+            }
+        }
+    }
+}
+
+/// Nothing is fetched for Windows apps the person does not want and has none of. What was
+/// chosen is kept for when they do.
+#[test]
+#[cfg(target_os = "linux")]
+fn no_proton_is_fetched_where_windows_apps_are_switched_off() {
+    let seed = r#"{"settings":{"welcomed":true,"hide_windows_apps":true}}"#;
+    let s = start_with("linux-x64-debian+windows", Shell::Desktop, Some(seed));
+    s.store().invoke_set_windows_proton(2);
+    assert_eq!((s.store().get_windows_proton(), s.store().get_toast().as_str()), (2, ""));
+    assert!(crumpet_fetch_install::protons::is_chosen(&s.dirs));
 }
 
 #[test]
@@ -606,7 +672,8 @@ fn the_downloads_folder_can_be_chosen_and_each_download_can_ask() {
     let options = Options {
         demo: true,
         inline: true,
-        platform: Platform::preset("linux-x64-debian"),
+        // (Where an archive is only fetched. On Linux it is unpacked and installed.)
+        platform: Platform::preset("windows-x64"),
         shell: Some(Shell::Desktop),
         dirs: Some(dirs.clone()),
         opener: Some(Arc::new(|_: &std::path::Path| Ok(()))),
@@ -639,7 +706,7 @@ fn the_downloads_folder_can_be_chosen_and_each_download_can_ask() {
 
     // A download goes there. (One that is kept: a package file is the package
     // manager's, fetched into Crumpet Market's own folder and gone once installed.)
-    app.open(&ui, "github:lumen-labs/lumen");
+    app.open(&ui, "github:kestrel-sh/kestrel");
     store.invoke_install(kept_file(&store));
     assert!(std::fs::read_dir(&chosen).unwrap().count() >= 1, "the file was saved in the chosen folder");
     assert!(!dirs.downloads.exists(), "and not in the usual one");
@@ -665,14 +732,14 @@ fn the_downloads_folder_can_be_chosen_and_each_download_can_ask() {
     assert!(saved().downloads_dir.is_empty(), "a one-off answer does not change the setting");
     // Backing out of the question cancels the download.
     *answer.lock().unwrap() = crumpet_market::Picked::Cancelled;
-    app.open(&ui, "github:tidewave/tidewave");
+    app.open(&ui, "github:kestrel-sh/kestrel");
     store.invoke_install(kept_file(&store));
     assert_eq!(store.get_install_state(), 0, "nothing was started");
     // The folder chosen once goes with that download only: the next, not asked, goes
     // to the usual folder.
     store.invoke_set_ask_where(false);
     let in_once = std::fs::read_dir(&once).unwrap().count();
-    app.open(&ui, "github:lumen-labs/lumen");
+    app.open(&ui, "github:kestrel-sh/kestrel");
     store.invoke_install(kept_file(&store));
     assert_eq!(std::fs::read_dir(&once).unwrap().count(), in_once, "nothing more where it was asked once");
     assert!(dirs.downloads.exists() && std::fs::read_dir(&dirs.downloads).unwrap().count() >= 1);
@@ -684,7 +751,7 @@ fn the_downloads_folder_can_be_chosen_and_each_download_can_ask() {
 /// Applications folder.)
 fn kept_file(store: &Store) -> i32 {
     let options: Vec<String> = store.get_options().iter().map(|row| row.label.to_string()).collect();
-    let at = options.iter().position(|label| !label.starts_with("Debian package") && !label.starts_with("AppImage"));
+    let at = options.iter().position(|label| label.starts_with("Portable archive"));
     at.unwrap_or_else(|| panic!("no file kept among {options:?}")) as i32
 }
 
@@ -1215,17 +1282,18 @@ fn a_windows_list_of_apps_becomes_this_devices_versions() {
 #[test]
 fn favourites_are_installed_in_one_go() {
     let s = start("linux-x64-arch", Shell::Desktop);
-    for id in ["github:tidewave/tidewave", "github:kestrel-sh/kestrel"] {
+    for id in ["github:tidewave/tidewave", "github:kestrel-sh/kestrel", "aur:lumen-bin"] {
         s.app.open(&s.ui, id);
         s.store().invoke_toggle_favourite();
     }
-    assert_eq!(s.store().get_favourites_to_install(), 2);
+    assert_eq!(s.store().get_favourites_to_install(), 3);
     s.click("Library");
-    s.click("Install all 2 favourites that are not here yet");
+    s.click("Install all 3 favourites that are not here yet");
     let library: Vec<String> = s.saved().shared.library.iter().map(|app| app.id.clone()).collect();
-    assert_eq!(library, ["github:tidewave/tidewave"], "the AppImage, with nobody there");
+    let both = ["github:tidewave/tidewave", "github:kestrel-sh/kestrel"];
+    assert_eq!(library, both, "the AppImage and the archive, with nobody there");
     let toast = s.store().get_toast().to_string();
-    assert!(toast.contains("Open these to install them: Kestrel") || toast.contains("Kestrel"), "{toast}");
+    assert!(toast.contains("Open these to install them: lumen"), "{toast}");
     assert_eq!(s.store().get_favourites_to_install(), 1);
 }
 
@@ -1578,8 +1646,8 @@ fn a_whole_image_system_goes_back_to_its_previous_image_from_settings() {
 }
 
 /// On a Windows whose winget is missing or too old (Windows 10's own), Settings ›
-/// Sources offers to set it up, on every layout, by opening App Installer's page in
-/// the Microsoft Store. Where winget is fine, nothing is offered.
+/// Sources offers to set it up, on every layout, and does it. Where winget is fine,
+/// nothing is offered.
 #[test]
 fn a_windows_without_a_usable_winget_is_offered_to_set_it_up() {
     init_backend();
@@ -1603,12 +1671,9 @@ fn a_windows_without_a_usable_winget_is_offered_to_set_it_up() {
         let store = ui.global::<Store>();
         assert!(store.get_can_set_up_winget(), "{shell:?}");
         store.invoke_set_up("winget".into());
-        assert_eq!(
-            opened.lock().unwrap().last().map(|p| p.display().to_string()).as_deref(),
-            Some(crumpet_fetch::source::winget::APP_INSTALLER),
-            "{shell:?}"
-        );
-        assert_eq!(store.get_toast(), "Install App Installer, then open Crumpet Market again.");
+        assert_eq!(store.get_toast(), "winget is set up. Its apps are searched now.", "{shell:?}");
+        assert!(!store.get_can_set_up_winget(), "{shell:?}: and is no longer offered");
+        assert!(opened.lock().unwrap().is_empty(), "{shell:?}: nobody is sent anywhere for it");
     }
     let s = start("windows-x64", Shell::Desktop);
     assert!(!s.store().get_can_set_up_winget(), "a played Windows has a winget");

@@ -485,6 +485,24 @@ impl App {
             return;
         }
         let address = in_a_browser(&id, &name);
+        // A website on a TV, and what opens it is gone: put back, and then opened.
+        if address.is_some() && self.opens_sites_in_browser() && install::find_tv_browser(&self.dirs).is_none() {
+            let first = self.first_for(crumpet_fetch::told::Helper::Browser);
+            let said = format!("Installing what {name} needs, then opening it…");
+            let page = id.clone();
+            let then = move |app: &Arc<App>, ui: &AppWindow| {
+                // (Still not there: said, and not tried for ever.)
+                match install::find_tv_browser(&app.dirs) {
+                    Some(_) => app.start_app(ui, id, path, name, requirement, lacks_fuse),
+                    None => app.toast(ui, &format!("Couldn't open {name}."), true),
+                }
+            };
+            self.ask_first(ui, first, page, crate::first::Then::Do(Box::new(then)));
+            if ui.global::<Store>().get_helper_going() {
+                self.toast(ui, &said, false);
+            }
+            return;
+        }
         let started = if let Some(url) = address.clone().filter(|_| !self.opens_sites_in_browser()) {
             // A window of its own where a browser here can give it one; else a page
             // in the usual browser.
@@ -498,10 +516,7 @@ impl App {
                     &browser.program,
                     &browser.args(&[format!("--url={url}")]), // (not shown)
                 ),
-                None => Err(crumpet_fetch::told::Told::new("Install Crumpet Browser to open this.")
-                    .detail("Crumpet Browser is no longer on this device.")
-                    .action(crumpet_fetch::told::Action::Install(crumpet_fetch::told::Helper::Browser))
-                    .into()),
+                None => Err(crumpet_fetch::Error::NotFound("Crumpet Browser is no longer on this device.".into())),
             }
         } else if let Some(app_id) = self.flatpak_app(&id) {
             (self.runner)(&path, &["run".to_string(), app_id])
@@ -537,6 +552,7 @@ impl App {
             let app_id = id.clone();
             let (me, timed_id) = (self.clone(), id.clone());
             let app_name = name;
+            let started_from = path.clone();
             self.job(
                 move |app| {
                     // As when installing: FUSE where it can be had, else unpack the app.
@@ -634,6 +650,16 @@ impl App {
                         app.note_played(ui, &app_id, 0);
                     }
                     Ok(None) => app.note_played(ui, &app_id, 0),
+                    // An AppImage that turns out to need FUSE after all: unpacked, which needs
+                    // nothing, and started again.
+                    Err(crumpet_fetch::Error::Told(told))
+                        if !lacks_fuse
+                            && told.action
+                                == crumpet_fetch::told::Action::Install(crumpet_fetch::told::Helper::Fuse)
+                            && crumpet_fetch_install::needs::as_appimage(&started_from).is_some() =>
+                    {
+                        app.start_app(ui, app_id, started_from, app_name, None, true);
+                    }
                     Err(e) => app.toast(ui, &format!("Couldn't open it. {e}"), true),
                 },
             );
@@ -652,16 +678,19 @@ impl App {
 
     /// What is said on the open app's Manage tab of one installed from a package file:
     /// beside Uninstall, that on apt it is purged and its settings on the system (a
-    /// software source its package set up) go with it; and, in place of the choice of
+    /// software source its package set up) go with it, or that what was saved in it does; and, in place of the choice of
     /// updating by itself, that its maker's source updates it with the system.
     pub(crate) fn show_uninstall_note(&self, store: &Store, entry: Option<&InstalledApp>) {
         let purged = entry.is_some_and(|entry| entry.package.starts_with("apt:")); // (not shown)
-        let (note, more) = match purged {
-            true => (
+                                                                                   // (What was saved in it goes too.)
+        let taken = entry.filter(|entry| self.is_teacakes(entry) || self.has_its_own_folder(entry));
+        let (note, more) = match (purged, taken) {
+            (true, _) => (
                 l("This also removes its system settings."),
                 l("Crumpet Market installed it from a package file, so apt removes it together with the settings it keeps on the system, such as a software source it set up. Your own files stay."),
             ),
-            false => (SharedString::new(), SharedString::new()),
+            (_, Some(entry)) => (l(self.removal_of(entry)), SharedString::new()),
+            _ => (SharedString::new(), SharedString::new()),
         };
         store.set_uninstall_note(note);
         store.set_uninstall_note_more(more);
@@ -815,6 +844,7 @@ impl App {
                     store.set_queued(false);
                 }
                 app.discard_paused(ui, &entry.id);
+                app.not_coming(ui, &entry.id);
                 let own = InstalledApp { left_behind: Vec::new(), ..entry.clone() };
                 if app.is_the_systems(&own) && !app.is_teacakes(&own) {
                     app.update_state(ui, |state| state.forget_left_behind(&entry.left_behind));
@@ -1276,7 +1306,7 @@ impl App {
         prices: Vec<crumpet_fetch_accounts::price_watch::Price>,
         new: Vec<crumpet_fetch_accounts::price_watch::Price>,
     ) {
-        // Kept, one a day, for a game's Prices tab: the lowest the person has seen it.
+        // Kept, one a day, for a game's comparison: the lowest the person has seen it.
         let record = crumpet_fetch::meta::price_record_file(&self.dirs.config);
         let now = crate::state::now_unix();
         for price in &prices {
@@ -1876,7 +1906,11 @@ impl App {
         if let Some(made) = crate::models::put(store.get_home_news(), posts.clone()) {
             store.set_home_news(made);
         }
-        let cards: Vec<AppCard> = posts.into_iter().map(|post| AppCard { summary: post.title, ..post.app }).collect();
+        let cards: Vec<AppCard> = posts
+            .into_iter()
+            // (Of a post named "Version 3.4", the tile says that once.)
+            .map(|post| AppCard { summary: post.title.clone(), ..crate::cards::under(post.app, &post.title) })
+            .collect();
         (!cards.is_empty()).then(|| Section {
             title: crate::l("News from apps you have"),
             note: crate::l("Written by their makers"),
@@ -2498,6 +2532,26 @@ impl App {
         placed
             .chain(&entry.left_behind)
             .any(|path| crumpet_fetch_install::teacake::folder_of(&self.dirs, Path::new(path)).is_some())
+    }
+
+    /// Is it in a folder of its own that is removed whole: a program that came as an archive, a
+    /// Windows program with all of its Windows, a game from GOG, Epic or Amazon?
+    fn has_its_own_folder(&self, entry: &InstalledApp) -> bool {
+        let placed = entry.path.as_ref().filter(|_| entry.store_managed && !self.is_the_systems(entry));
+        let inside = placed.and_then(|path| Path::new(path).strip_prefix(&self.dirs.applications).ok());
+        inside.is_some_and(|rest| rest.components().count() > 1)
+    }
+
+    /// What removing this app does, said before it is done (see `pages::removal`).
+    pub(crate) fn removal_of(&self, entry: &InstalledApp) -> &'static str {
+        if self.is_teacakes(entry) {
+            // (Its app takes its folder with it.)
+            "This uninstalls it from this device, with everything you saved in it."
+        } else if self.has_its_own_folder(entry) {
+            "This deletes the app's folder, with anything it saved in there."
+        } else {
+            crate::pages::removal(&entry.id, Some(entry))
+        }
     }
 
     /// Did a package file or a Flatpak become this app, which the system or Flatpak removes?

@@ -1,0 +1,236 @@
+// A list that drops down, for a setting with many choices, on a desk and on a phone.
+// (In a file of its own so that tests/parity.rs sees what it uses of the store.)
+
+import { Sounds } from "@CrumpetKit";
+import { Theme } from "theme.slint";
+import { Dropdown, Store } from "types.slint";
+import { WindowKeys } from "overlays.slint";
+
+// The choices of a setting that drops down (`ChoiceField` in settings.slint), under its
+// field, or over it where there is more room. The chosen one has the keyboard when it
+// opens. The arrows go through them, Home and End to the ends, and typing the beginning
+// of a name goes to it.
+export component DropdownList inherits WindowKeys {
+    in property <bool> compact;
+    // What of the window a status bar and a gesture bar lie over.
+    in property <length> inset-top;
+    in property <length> inset-bottom;
+    property <int> which: Dropdown.which;
+    property <int> count: root.which == 1 ? Store.languages.length : root.which == 2 ? Store.browsers.length : Store.countries.length;
+    pure function name-of(i: int) -> string {
+        root.which == 1 ? Store.languages[i].label : root.which == 2 ? Store.browsers[i].name : Store.countries[i].label
+    }
+    pure function note-of(i: int) -> string {
+        root.which == 2 ? Store.browsers[i].note : ""
+    }
+    pure function chosen(i: int) -> bool {
+        root.which == 1 ? Store.languages[i].on : root.which == 2 ? Store.browsers[i].on : Store.countries[i].on
+    }
+    function close() { Dropdown.which = 0; }
+    function choose(i: int) {
+        Sounds.play(1);
+        // Closed first: what the choice may open (the PIN, the page of a browser that is
+        // to be installed) then comes over the page, not over this.
+        let which = root.which;
+        let already = root.chosen(i);
+        let id = which == 1 ? Store.languages[i].id : which == 2 ? Store.browsers[i].key : Store.countries[i].id;
+        root.close();
+        if (which == 2) {
+            // (The one chosen already too: it may still have to be installed.)
+            Store.pick-browser(id);
+        } else if (which == 1 && !already) {
+            Store.set-language(id);
+        } else if (which == 3 && !already) {
+            Store.set-country(id);
+        }
+    }
+
+    // The choice the keyboard is on. It is sent to one by its place: each row watches for
+    // its own.
+    property <int> at;
+    property <int> sent-tick;
+    function send(i: int) {
+        root.at = clamp(i, 0, root.count - 1);
+        root.sent-tick += 1;
+    }
+    function reveal(i: int) {
+        shown.content-y = clamp(shown.content-y, -i * root.row-high, min(0px, shown.height - (i + 1) * root.row-high));
+    }
+    // What was typed just now, until there is a second with no letter more.
+    property <string> so-far;
+    pause := Timer {
+        interval: 1s;
+        running: root.so-far != "";
+        triggered => { root.so-far = ""; }
+    }
+
+    shade: transparent;
+    accessible-role: list;
+    accessible-label: root.which == 1 ? @tr("Language") : root.which == 2 ? @tr("Web apps open in") : @tr("Country for prices");
+    put-away => { root.close(); }
+    to-last => { root.send(root.count - 1); }
+    // (A row is out of sight for a moment while the list slides to it, and for longer once
+    // the wheel has turned: the keyboard stays on it, and it comes back.)
+    lost => { root.send(root.at); }
+    init => { Store.note-opener(true); root.start(); }
+    before(event) => {
+        // (Return held down since it opened the list is no choice.)
+        if (event.repeat && (event.text == Key.Return || event.text == " ")) {
+            return accept;
+        }
+        if (event.modifiers.control || event.modifiers.alt || event.modifiers.meta) {
+            return reject;
+        }
+        // (Whoever moves on has done with typing a name: a space then chooses.)
+        if (event.text == Key.DownArrow || event.text == Key.UpArrow || event.text == Key.PageDown || event.text == Key.PageUp || event.text == Key.Home || event.text == Key.End || event.text == Key.Tab || event.text == Key.Backtab) {
+            root.so-far = "";
+        }
+        if (event.text == Key.DownArrow || event.text == Key.UpArrow) {
+            root.send(root.at + (event.text == Key.DownArrow ? 1 : -1));
+            return accept;
+        }
+        if (event.text == Key.PageDown || event.text == Key.PageUp) {
+            root.send(root.at + (event.text == Key.PageDown ? 6 : -6));
+            return accept;
+        }
+        if (event.text == Key.Home || event.text == Key.End) {
+            root.send(event.text == Key.Home ? 0 : root.count - 1);
+            return accept;
+        }
+        // (A space chooses, but within a name it is one of its letters: "United States".)
+        if (Dropdown.letter(event.text) && (event.text != " " || root.so-far != "")) {
+            // The first letter goes on from where the keyboard is, so that the same letter
+            // again goes to the next; more of the name may stay where it is.
+            let again = root.so-far == event.text;
+            let from = root.so-far == "" || again ? root.at + 1 : root.at;
+            root.so-far = again ? event.text : root.so-far + event.text;
+            pause.restart();
+            let found = Dropdown.named(root.which, root.so-far, from);
+            root.send(found >= 0 ? found : root.at);
+            return accept;
+        }
+        reject
+    }
+    // The page under it changed, or the window its size: the field is no longer there.
+    property <int> page: Store.page * 100 + Store.settings-section + (Store.details-open ? 1000 : 0);
+    changed page => { root.close(); }
+    changed width => { root.close(); }
+    changed height => { root.close(); }
+
+    TouchArea {
+        clicked => { root.close(); }
+        // (The page stays where it is under the list.)
+        scroll-event(event) => { accept }
+    }
+    property <length> row-high: compact ? 44px : 36px;
+    property <length> all: root.count * root.row-high + 12px;
+    property <length> under: root.height - root.inset-bottom - 12px - Dropdown.y - Dropdown.height - 4px;
+    property <length> over: Dropdown.y - 4px - 12px - root.inset-top;
+    property <bool> upwards: root.under < min(root.all, 240px) && root.over > root.under;
+    Rectangle {
+        x: Dropdown.x;
+        // (In the window whatever happens: a screen reader opens one that is out of view.)
+        y: clamp(root.upwards ? Dropdown.y - 4px - self.height : Dropdown.y + Dropdown.height + 4px, root.inset-top + 12px, max(root.inset-top + 12px, root.height - root.inset-bottom - 12px - self.height));
+        width: Dropdown.width;
+        height: min(root.all, 480px, max(120px, root.upwards ? root.over : root.under));
+        border-radius: Theme.corner;
+        background: Theme.surface;
+        border-width: 1px;
+        border-color: Theme.edge;
+        drop-shadow-blur: 24px;
+        drop-shadow-offset-y: 6px;
+        drop-shadow-color: #00000059;
+        TouchArea { scroll-event(event) => { accept } }
+        shown := Flickable {
+            x: 1px;
+            y: 6px;
+            width: parent.width - 2px;
+            height: parent.height - 12px;
+            content-width: self.width;
+            content-height: root.count * root.row-high;
+            for i in root.count : line := Rectangle {
+                x: 5px;
+                y: i * root.row-high;
+                width: parent.width - 10px;
+                height: root.row-high;
+                border-radius: Theme.corner-small;
+                property <bool> on: root.chosen(i);
+                property <int> sent: root.sent-tick;
+                changed sent => {
+                    if (root.at == i) {
+                        keys.focus();
+                        root.reveal(i);
+                    }
+                }
+                background: self.on ? Theme.accent.with-alpha(0.12) : under-pointer.has-hover ? Theme.surface-2 : transparent;
+                accessible-role: list-item;
+                accessible-label: root.name-of(i) + (root.note-of(i) != "" ? ", " + root.note-of(i) : "");
+                accessible-item-selectable: true;
+                accessible-item-selected: self.on;
+                accessible-item-index: i;
+                accessible-item-count: root.count;
+                accessible-action-default => { root.choose(i); }
+                border-width: keys.has-focus ? 2px : 0px;
+                border-color: Theme.focus;
+                keys := FocusScope {
+                    property <bool> here: self.has-focus;
+                    focus-on-click: false;
+                    changed here => {
+                        if (self.here) {
+                            root.at = i;
+                            root.reveal(i);
+                        }
+                    }
+                    // (The keyboard starts on the chosen one, which stands in the middle.
+                    // The rows come after the window does.)
+                    init => {
+                        if (root.chosen(i)) {
+                            root.at = i;
+                            shown.content-y = clamp((shown.height - root.row-high) / 2 - i * root.row-high, min(0px, shown.height - shown.content-height), 0px);
+                            self.focus();
+                        }
+                    }
+                    key-pressed(event) => {
+                        if (event.text == Key.Return || event.text == " ") {
+                            root.choose(i);
+                            return accept;
+                        }
+                        reject
+                    }
+                    under-pointer := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { root.choose(i); }
+                    }
+                }
+                HorizontalLayout {
+                    padding-left: 10px;
+                    padding-right: 12px;
+                    spacing: 8px;
+                    Text { text: line.on ? "✓" : ""; width: 14px; color: Theme.accent; font-size: Theme.text-body; font-weight: 700; vertical-alignment: center; accessible-role: none; }
+                    Text {
+                        horizontal-stretch: 1;
+                        text: root.name-of(i);
+                        // (As in the field: languages and countries by their own names.)
+                        font-family: root.which == 2 ? "" : "Noto Sans CJK SC";
+                        color: Theme.text;
+                        font-size: Theme.text-body;
+                        font-weight: line.on ? 700 : 400;
+                        vertical-alignment: center;
+                        overflow: elide;
+                        accessible-role: none;
+                    }
+                    if root.note-of(i) != "" : Text { text: root.note-of(i); color: Theme.text-dim; font-size: Theme.text-small; vertical-alignment: center; accessible-role: none; }
+                }
+            }
+        }
+        // How far down a long list it is.
+        if shown.content-height > shown.height + 1px : Rectangle {
+            x: parent.width - self.width - 3px;
+            y: shown.y - shown.content-y * shown.height / shown.content-height;
+            width: 4px;
+            height: shown.height * shown.height / shown.content-height;
+            border-radius: 2px;
+            background: Theme.edge;
+        }
+    }
+}

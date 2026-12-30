@@ -94,7 +94,17 @@ pub(crate) fn wire(ui: &AppWindow) {
                 _ => place.last.clone(),
             };
             match window {
-                true => place.windows.push(from),
+                // (One that took the place of another in the same step, as the PIN does of
+                // the list a country was chosen from, was opened from where that one was: if
+                // that is still there. It is not where the layout changed under the window; the new
+                // layout's `PageKeys` counts that one too, and this is for when it could not.)
+                true => {
+                    let others = usize::try_from(ui.global::<Store>().get_windows() - 1).unwrap_or(0);
+                    let first = others.min(place.windows.len());
+                    let replaced = place.windows.drain(first..).next();
+                    let still = replaced.filter(|item| item.upgrade().is_some_and(|item| item.is_visible()));
+                    place.windows.push(still.unwrap_or(from));
+                }
                 false => place.page = from,
             }
         }

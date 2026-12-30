@@ -1183,6 +1183,9 @@ mod tests {
     fn summary(id: &str) -> AppSummary {
         AppSummary {
             beside: None,
+            adds_to: None,
+            released: None,
+            to_come: false,
             id: crumpet_fetch::model::AppId::parse(id).unwrap(),
             name: "Thing".into(),
             author: "someone".into(),

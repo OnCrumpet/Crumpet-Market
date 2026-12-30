@@ -78,8 +78,12 @@ fn tab_reaches_everything_that_can_be_pressed() {
                     let size = element.size();
                     // (One that cannot be pressed yet is passed over, as it should be.)
                     let shown = size.width > 0.0 && size.height > 0.0 && element.computed_opacity() > 0.0;
-                    if shown && element.accessible_enabled() != Some(false) {
-                        wanted.insert(element.accessible_label().unwrap_or_default().to_string());
+                    let label = element.accessible_label().unwrap_or_default().to_string();
+                    // (Nor do the arrows of a sideways row: Tab and the arrow keys come to each
+                    // thing in the row itself, and bring it into view. tests/ui/sideways.rs.)
+                    let arrow = ["Scroll left", "Scroll right"].contains(&label.as_str());
+                    if shown && !arrow && element.accessible_enabled() != Some(false) {
+                        wanted.insert(label);
                     }
                 }
             }
@@ -282,6 +286,135 @@ fn window_width_picks_desktop_or_mobile() {
     assert_eq!(ui.get_effective(), Shell::Desktop);
 }
 
+/// On a wide screen what a page shows stands in the middle of the room beside the
+/// sidebar, as an app's page does, and not against the sidebar with the rest empty.
+/// In a small window it starts at the page's edge and runs past neither side.
+#[test]
+fn a_desktops_pages_stand_in_the_middle_of_a_wide_window() {
+    let seed = r#"{"settings":{"welcomed":true},"library":[
+        {"id":"github:tidewave/tidewave","name":"Tidewave","version":"v3.3.0","label":"AppImage · x86_64","installed_at":1794000000}]}"#;
+    let s = start_with("linux-x64-arch", Shell::Desktop, Some(seed));
+    let mut wrong = Vec::new();
+    // Each page, and what on it reaches its left and its right edge.
+    for (page, body, edges) in [
+        (3, "SettingsBody", ["DeviceEntry", "SettingsCard"]),
+        (4, "SettingsBody", ["DeviceEntry", "InfoRow"]),
+        (2, "LibraryBody", ["SystemCard", "SystemCard"]),
+        (6, "PluginsBody", ["PluginCard", "PluginCard"]),
+        (5, "TipsBody", ["TipCard", "TipCard"]),
+    ] {
+        s.store().set_page(page);
+        for width in [2560.0, 1920.0, 1400.0, 1100.0, 900.0] {
+            s.ui.window().set_size(slint::LogicalSize::new(width, 1300.0));
+            i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+            let sides = |of: &ElementHandle| {
+                let from = of.absolute_position().x;
+                (from, from + of.size().width)
+            };
+            let bodies = s.ui.root_element().query_descendants().match_inherits(body).find_all();
+            let room = bodies.first().unwrap_or_else(|| panic!("page {page} is a {body}"));
+            let of = |name: &str| -> Vec<(f32, f32)> {
+                let all = room.query_descendants().match_inherits(name).find_all();
+                assert!(!all.is_empty(), "page {page} has a {name}");
+                all.iter().map(sides).collect()
+            };
+            let first = of(edges[0]).iter().map(|(from, _)| *from).fold(f32::MAX, f32::min);
+            let last = of(edges[1]).iter().map(|(_, to)| *to).fold(f32::MIN, f32::max);
+            let (from, to) = sides(room);
+            let (left, right) = (first - from, to - last);
+            let at = format!("page {page} at {width}: {left} free on the left, {right} on the right");
+            let at_edge = left <= 32.0;
+            let middle =
+                (left - right).abs() <= 10.0 && (left > 100.0 || width < 1500.0) && (at_edge || width > 1000.0);
+            // What stands beside the list of sections begins after it.
+            let apart = edges[0] == edges[1] || {
+                let list = of(edges[0]).iter().map(|(_, to)| *to).fold(f32::MIN, f32::max);
+                of(edges[1]).iter().all(|(from, _)| *from >= list)
+            };
+            if !(left >= 0.0 && right >= 0.0 && middle && apart) {
+                wrong.push(at);
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+/// In Settings, Tab comes to the list of sections before what is beside it, and the wheel
+/// scrolls the page also where the pointer is over that list or in the room beside it.
+#[test]
+fn the_sections_of_settings_come_first_and_the_wheel_works_beside_them() {
+    use slint::platform::WindowEvent;
+    for (width, page, inside) in [(900.0, 3, "Language"), (2560.0, 3, "Language"), (2560.0, 4, "Check again")] {
+        let s = start("linux-x64-arch", Shell::Desktop);
+        s.ui.window().set_size(slint::LogicalSize::new(width, 500.0));
+        s.store().set_page(page);
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+        let list = s.ui.root_element().query_descendants().match_inherits("DeviceEntry").find_first().unwrap();
+        let device = list.accessible_label().unwrap().to_string();
+        let mut met = Vec::new();
+        for _ in 0..40 {
+            s.press(Key::Tab);
+            met.extend(s.focused());
+            if met.iter().any(|m| m == inside) {
+                break;
+            }
+        }
+        let at = |label: &str| met.iter().position(|m| m == label);
+        assert!(at(&device).is_some() && at(&device) < at(inside), "page {page} at {width}: {met:?}");
+
+        // Over the list, then (where there is any) in the room before it.
+        let s = start("linux-x64-arch", Shell::Desktop);
+        s.ui.window().set_size(slint::LogicalSize::new(width, 500.0));
+        s.store().set_page(page);
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+        let name = if page == 3 { "SettingsCard" } else { "SystemHeadline" };
+        let top = || {
+            let all = s.ui.root_element().query_descendants().match_inherits(name).find_all();
+            all.iter().map(|e| e.absolute_position().y).fold(f32::MAX, f32::min)
+        };
+        let list = s.ui.root_element().query_descendants().match_inherits("DeviceEntry").find_first().unwrap();
+        let (x, y) = (list.absolute_position().x, list.absolute_position().y + 20.0);
+        for x in if width > 1500.0 { vec![x + 50.0, x - 200.0] } else { vec![x + 50.0] } {
+            let before = top();
+            for (delta_y, moved) in [(-40.0, -40.0), (1000.0, 0.0)] {
+                let position = slint::LogicalPosition::new(x, y);
+                s.ui.window().dispatch_event(WindowEvent::PointerScrolled { position, delta_x: 0.0, delta_y });
+                i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+                assert_eq!((top() - before).round(), moved, "page {page} at {width}, the wheel at {x} by {delta_y}");
+            }
+        }
+    }
+
+    // Turned as far as it goes, it stops where the wheel over the page itself does. And
+    // the device page, opened after that, moves by its own turns alone.
+    let s = start("linux-x64-arch", Shell::Desktop);
+    s.ui.window().set_size(slint::LogicalSize::new(1280.0, 500.0));
+    s.store().set_page(3);
+    let turn = |x: f32, delta_y: f32| {
+        let position = slint::LogicalPosition::new(x, 300.0);
+        s.ui.window().dispatch_event(WindowEvent::PointerScrolled { position, delta_x: 0.0, delta_y });
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+    };
+    let first = |name: &str| {
+        let all = s.ui.root_element().query_descendants().match_inherits(name).find_all();
+        all.iter().map(|e| e.absolute_position().y).fold(f32::MAX, f32::min)
+    };
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+    let list = s.ui.root_element().query_descendants().match_inherits("DeviceEntry").find_first().unwrap();
+    let (list, page) = (list.absolute_position().x + 50.0, list.absolute_position().x + 400.0);
+    turn(page, -100000.0);
+    let end = first("SettingsCard");
+    turn(page, 100000.0);
+    assert!(first("SettingsCard") > end, "the page is longer than the window");
+    turn(list, -100000.0);
+    assert_eq!(first("SettingsCard"), end, "the end of the page");
+    s.store().set_page(4);
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+    let before = first("SystemHeadline");
+    turn(list, -40.0);
+    assert_eq!((first("SystemHeadline") - before).round(), -40.0, "the device page after Settings was scrolled");
+}
+
 /// What a tile says along its edges (where it comes from and its corner's word at
 /// the top, what it costs at the bottom) stays inside the tile, however much a tile
 /// has to say. A long name is cut short instead of pushing the rest out.
@@ -419,6 +552,189 @@ fn art_and_figures(s: &Session, unit: f32) {
             }
         }
     }
+}
+
+/// A game's tile says in words where the game is from, over its art, on a TV and on a
+/// computer: a dot of the store's colour says it only to whoever knows the colours.
+#[test]
+fn a_games_tile_names_its_store_over_its_art() {
+    for (shell, kind, device) in [(Shell::Tv, "TvTile", "linux-tv"), (Shell::Desktop, "AppTile", "windows-x64")] {
+        let s = start(device, shell);
+        let game = |name: &str| crumpet_market::AppCard {
+            id: "made-up".into(),
+            name: name.into(),
+            icon: slint::Image::from_rgba8(slint::SharedPixelBuffer::new(616, 353)),
+            source: "Epic Games Store".into(),
+            source_hue: 5,
+            rating_mark: "87%".into(),
+            summary: "13 hours  ·  2 days ago".into(),
+            ..Default::default()
+        };
+        let played = crumpet_market::AppCard { recent: true, ..game("Played") };
+        // (With what stands across from it: a percentage, which is never cut, and the
+        // longest words there are.)
+        let on_sale = crumpet_market::AppCard {
+            price: "€17.99".into(),
+            was: "€59.99".into(),
+            discount: "−70%".into(),
+            ..game("On sale")
+        };
+        let waiting = crumpet_market::AppCard { installed: true, has_update: true, ..game("Waiting") };
+        show(&s, shell, vec![played, on_sale, waiting]);
+        let tiles = ["Played", "On sale", "Waiting"].map(|name| tile_named(&s, kind, name));
+        let mut labels = 0;
+        for tile in &tiles {
+            let find = |words: &str| tile.query_descendants().match_accessible_label(words).find_first();
+            let art = tile.query_descendants().match_inherits("Image").find_first().expect("its art");
+            let name = find("Epic Games Store").unwrap_or_else(|| panic!("{kind}: no store's name"));
+            let (at, size) = (name.absolute_position(), name.size());
+            assert!(size.width > 40.0, "{kind}: its name is {} wide", size.width);
+            assert!(at.y + size.height < art.absolute_position().y + art.size().height, "{kind}: over the art");
+            // (None on the first: there is nothing to say across from its store.)
+            if let Some(across) = tile.query_descendants().match_inherits("CornerPill").find_first() {
+                assert!(at.x + size.width < across.absolute_position().x, "{kind}: clear of what is across from it");
+                labels += 1;
+            }
+        }
+        assert_eq!(labels, 2, "{kind}: what is across from a name was looked at");
+        assert!(tiles[1].query_descendants().match_accessible_label("−70%").find_first().is_some(), "{kind}");
+    }
+}
+
+/// A tile leaves no line empty: what has no maker has its name level with its picture,
+/// and where nobody rated it or counted who uses it, something else known is said.
+#[test]
+fn a_tile_leaves_no_line_empty() {
+    for (shell, kind, device) in [(Shell::Tv, "TvTile", "linux-tv"), (Shell::Desktop, "AppTile", "windows-x64")] {
+        let s = start(device, shell);
+        let bare = crumpet_market::AppCard {
+            id: "made-up".into(),
+            name: "Bare".into(),
+            summary: "Short words".into(),
+            foot: "Opens in a browser".into(),
+            ..Default::default()
+        };
+        let full = crumpet_market::AppCard {
+            name: "Full".into(),
+            byline: "Its maker".into(),
+            headline: "3k installs".into(),
+            foot: "".into(),
+            more: "Open source".into(),
+            ..bare.clone()
+        };
+        let long = crumpet_market::AppCard {
+            name: "Long".into(),
+            summary: "Many words of it ".repeat(20).into(),
+            ..full.clone()
+        };
+        show(&s, shell, vec![bare, full, long]);
+        let tiles = ["Bare", "Full", "Long"].map(|name| tile_named(&s, kind, name));
+        let find = |n: usize, words: &str| tiles[n].query_descendants().match_accessible_label(words).find_first();
+        let middle = |n: usize, words: &str| {
+            let found = find(n, words).unwrap_or_else(|| panic!("{kind} {n}: no {words}"));
+            found.absolute_position().y + found.size().height / 2.0
+        };
+        // The figures' place, on the same line as its neighbour's figures.
+        assert!((middle(0, "Opens in a browser") - middle(1, "3k installs")).abs() < 2.0, "{kind}");
+        // No maker: the name is lower, level with the picture.
+        assert!(middle(0, "Bare") > middle(1, "Full") + 4.0, "{kind}: a blank line under the name");
+        // The free lines: under the description, over the figures.
+        assert!(middle(1, "Short words") < middle(1, "Open source"), "{kind}");
+        assert!(middle(1, "Open source") < middle(1, "3k installs"), "{kind}");
+        // A description that needs them has them.
+        assert!(find(2, "Open source").is_none(), "{kind}: over a long description");
+    }
+}
+
+/// The store's own cards carry what their tiles say: a maker's name, and more that is known
+/// of them. No row says its own name on its tiles.
+#[test]
+fn the_stores_own_cards_fill_their_tiles() {
+    for shell in [Shell::Desktop, Shell::Tv] {
+        let s = start("linux-tv", shell);
+        let rows = if shell == Shell::Tv { s.store().get_tv_rows() } else { s.store().get_sections() };
+        let (mut makers, mut more) = (0, 0);
+        for row in rows.iter() {
+            for card in row.apps.iter().filter(|card| card.source_hue > 0 && !card.adult) {
+                let about = format!("{shell:?}, {}: {} by {:?}", row.title, card.name, card.author);
+                if ![&card.name, &card.source, &"".into()].contains(&&card.author) {
+                    assert_eq!(card.byline, card.author, "{about}");
+                    makers += 1;
+                }
+                more += usize::from(!card.more.is_empty());
+                for said in [&card.byline, &card.foot, &card.more] {
+                    assert!(row.title.is_empty() || *said != row.title, "{about}");
+                }
+            }
+        }
+        // (What the made-up catalogue has for a TV has a maker and little else.)
+        let enough = more > 5 || shell == Shell::Tv;
+        assert!(makers > 5 && enough, "{shell:?}: {makers} makers, {more} with more to say");
+    }
+}
+
+/// A phone's row has no line for a maker, and none left empty either.
+#[test]
+fn a_phones_row_leaves_no_line_empty() {
+    let s = start("android-arm64", Shell::Mobile);
+    let site = crumpet_market::AppCard {
+        id: "made-up".into(),
+        name: "Site".into(),
+        byline: "example.org".into(),
+        foot: "Opens in a browser".into(),
+        more: "Video".into(),
+        ..Default::default()
+    };
+    show(&s, Shell::Mobile, vec![site]);
+    let row = tile_named(&s, "AppRow", "Site");
+    for words in ["example.org  ·  Opens in a browser", "Video"] {
+        assert!(row.query_descendants().match_accessible_label(words).find_first().is_some(), "{words}");
+    }
+    let said = row.accessible_description().unwrap_or_default();
+    for words in ["example.org", "Opens in a browser", "Video"] {
+        assert_eq!(said.matches(words).count(), 1, "read out once: {said}");
+    }
+}
+
+/// The tile with this name. (By name: a desktop keeps tiles of the rows before a while.)
+fn tile_named(s: &Session, kind: &str, name: &str) -> ElementHandle {
+    let tiles = s.ui.root_element().query_descendants().match_inherits(kind).find_all();
+    let named = |tile: &ElementHandle| tile.accessible_label().is_some_and(|label| label == name);
+    tiles.into_iter().find(named).unwrap_or_else(|| panic!("{kind}: no {name}"))
+}
+
+/// These cards as the one row of a shell's Home.
+fn show(s: &Session, shell: Shell, cards: Vec<crumpet_market::AppCard>) {
+    let section = crumpet_market::Section {
+        title: "Test".into(),
+        apps: slint::ModelRc::new(slint::VecModel::from(cards)),
+        ..Default::default()
+    };
+    if shell == Shell::Tv {
+        s.ui.window().set_size(slint::LogicalSize::new(1920.0, 1080.0));
+        // (With rows after it: the end of the page coming into view has more fetched.)
+        let after =
+            (0..5).map(|i| crumpet_market::Section { title: format!("After {i}").into(), ..Default::default() });
+        let rows: Vec<_> = std::iter::once(section).chain(after).collect();
+        s.store().set_tv_rows(slint::ModelRc::new(slint::VecModel::from(rows)));
+    } else {
+        for _ in 0..12 {
+            let last = s.store().get_sections().iter().last().unwrap().title;
+            s.store().invoke_row_seen(last);
+        }
+        // (And again, should the app have put its own rows back meanwhile.)
+        let ours = slint::ModelRc::new(slint::VecModel::from(vec![section]));
+        for _ in 0..5 {
+            s.store().set_sections(ours.clone());
+            i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(2));
+            if s.store().get_sections() == ours {
+                break;
+            }
+        }
+        let shown: Vec<_> = s.store().get_sections().iter().map(|row| row.title).collect();
+        assert_eq!(shown, ["Test"], "{shell:?}: the app's own rows are in its place");
+    }
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(2));
 }
 
 /// What a desktop shows as a panel of its own is a banner of its own on a TV, never one

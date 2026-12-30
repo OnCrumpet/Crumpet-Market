@@ -2,7 +2,7 @@
 
 import { Sounds } from "@CrumpetKit";
 import { Theme } from "theme.slint";
-import { ActivityRow, AppCard, HomeNews, HomeReview, PickLook, Section, SourceTile, Store, TorrentChoice } from "types.slint";
+import { ActivityRow, AppCard, HomeNews, HomeReview, PickLook, Section, SourceTile, Store, TorrentChoice, PreviewFigure, SourceTab } from "types.slint";
 import { Whole, AppIcon, Chip, ChipRow, ChoiceChip, Button, Press, ProgressBar, Marquee } from "widgets.slint";
 
 // Above a search's results: the app that was typed is not to be had on this device, why,
@@ -134,6 +134,8 @@ export component SourceChip inherits Rectangle {
     in property <color> ring: Theme.surface;
     // On a picture: a dark ground and light words, whatever the theme.
     in property <bool> on-picture;
+    // Only where it is from: over a TV tile's art, where each word more hides more of it.
+    in property <bool> brief;
     // A source's own colour, lighter on the label's dark ground: in the light theme it
     // is a deep one, for white paper.
     pure function hue(i: int) -> color {
@@ -149,7 +151,7 @@ export component SourceChip inherits Rectangle {
     // is "Mobile" on a tile, as made for one is; the page says whose word it is.
     // Works on handhelds (7) is "Handheld"; what Valve lists as unsupported on the Steam
     // Deck (8) says so on its page and in the preview.
-    out property <string> fit-word: app.fit == 1 || app.fit == 2 ? @tr("TV") : app.fit == 3 ? @tr("Desk") : app.fit == 4 || app.fit == 6 || app.fit == 9 ? @tr("Mobile") : app.fit == 7 ? @tr("Handheld") : "";
+    out property <string> fit-word: root.brief ? "" : app.fit == 1 || app.fit == 2 ? @tr("TV") : app.fit == 3 ? @tr("Desk") : app.fit == 4 || app.fit == 6 || app.fit == 9 ? @tr("Mobile") : app.fit == 7 ? @tr("Handheld") : "";
     clip: root.fit-word != "";
     height: root.font-size * 1.85;
     border-radius: self.height / 2;
@@ -277,7 +279,11 @@ export component Popularity inherits Text {
     // The figure alone ("97%"), where a line has its chips beside it: cut short, it
     // read "97% · 28…".
     in property <bool> brief;
-    property <string> said: app.rating != "" ? (root.brief ? app.rating-mark : app.rating-said) : app.headline;
+    // On a phone's row, which has no line for the maker: they stand here where there is
+    // neither.
+    in property <bool> with-byline;
+    // (Neither: what else is known of it, so that the line is not left empty.)
+    property <string> said: app.rating != "" ? (root.brief ? app.rating-mark : app.rating-said) : app.headline != "" ? app.headline : root.with-byline ? CardSaid.joined(app.byline, app.foot) : app.foot;
     text: root.with-size && app.size != "" ? (root.said != "" ? root.said + " · " + app.size : app.size) : root.said;
     color: Theme.text;
     font-weight: 600;
@@ -379,6 +385,94 @@ export component PriceTag inherits HorizontalLayout {
                     UsualPrice { was: root.was; font-size: root.font-size * 0.82; ink: root.grey; }
                 }
             }
+        }
+    }
+}
+
+// What one of an app's sources says on its tab: its name, what it asks, its version, and
+// whether it is the best here.
+export component SourceWords inherits HorizontalLayout {
+    in property <SourceTab> source;
+    // A TV's sizes are in its own unit; a desk's and a phone's in pixels.
+    in property <length> u: 1px;
+    in property <bool> on-tv;
+    property <length> size: root.on-tv ? 12 * root.u : Theme.text-body;
+    spacing: root.on-tv ? 6 * root.u : 7px;
+    VerticalLayout {
+        alignment: center;
+        Rectangle { width: root.on-tv ? 7 * root.u : 8px; height: self.width; border-radius: self.width / 2; background: Theme.source-hues[root.source.hue]; }
+    }
+    Text { text: root.source.label; color: root.source.on ? Theme.text : Theme.text-dim; font-size: root.size; font-weight: root.on-tv ? 700 : 600; vertical-alignment: center; }
+    // (Beside "Installed" or "Yours", a sale is nothing to them.)
+    property <bool> sale: root.source.was != "" && root.source.state == 0;
+    if root.sale : PriceTag { price: root.source.fact; was: root.source.was; off: root.source.off; font-size: root.size; }
+    if !root.sale && root.source.fact != "" : Text { text: root.source.fact; color: root.source.on ? Theme.text : Theme.text-dim; font-size: root.size; font-weight: root.on-tv ? 500 : 400; vertical-alignment: center; }
+    if root.source.version != "" : Text { text: root.source.version; color: Theme.text-dim; font-size: root.on-tv ? 11 * root.u : Theme.text-small; vertical-alignment: center; }
+    if root.source.why-mark == 1 : VerticalLayout {
+        alignment: center;
+        Rectangle {
+            width: best-words.preferred-width + (root.on-tv ? 10 * root.u : 12px);
+            height: root.on-tv ? 15 * root.u : 18px;
+            border-radius: root.on-tv ? 3 * root.u : 5px;
+            border-width: 1 * root.u;
+            border-color: Theme.ok;
+            best-words := Text { text: @tr("Best here"); color: Theme.ok; font-size: root.on-tv ? 9.5 * root.u : Theme.text-tiny; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+        }
+    }
+}
+
+// How many of the app's sources have room as tabs, each with all it says: measured, not
+// guessed from their letters, so that none is left to "N more" while there is room for it.
+// (Not seen. Each tab is laid out here as it is on the page, and is as tall as its number
+// where it ends inside the room, so that the row is as tall as how many do.)
+export component SourceFit inherits Rectangle {
+    // How wide the row may be; what each tab has beside its words; and between two.
+    in property <length> room;
+    in property <length> around: 24px;
+    in property <length> gap: 4px;
+    in property <length> u: 1px;
+    in property <bool> on-tv;
+    property <int> n: Store.source-tabs.length;
+    property <int> at: max(0, min(Store.source-at, root.n - 1));
+    // The row ends with a button: "N more" where they do not all fit, else "Compare".
+    property <length> end: max(more.preferred-width, compare.preferred-width) + root.around + root.gap;
+    property <length> limit: root.room - root.end;
+    property <int> fits: round(row.preferred-height / 1px);
+    property <int> fits-beside: round(beside.preferred-height / 1px);
+    // The one the page is on is always among them: where it stands further on than there
+    // is room for, it takes the last place there is.
+    out property <int> shown: root.n < 2 ? root.n : root.at < root.fits ? root.fits : min(root.n, root.fits-beside + 1);
+    // Which source is in this place of the row; and in which place the page's own is.
+    public pure function source-in(place: int) -> int {
+        return root.at >= root.shown && place == root.shown - 1 ? root.at : place;
+    }
+    out property <int> place: min(root.at, max(0, root.shown - 1));
+    visible: false;
+    width: 0px;
+    height: 0px;
+    more := Text { text: @tr("{} more", root.n) + "  ›"; font-size: root.on-tv ? 12 * root.u : Theme.text-body; font-weight: root.on-tv ? 700 : 600; accessible-role: none; }
+    compare := Text { text: @tr("Compare") + "  ›"; font-size: root.on-tv ? 12 * root.u : Theme.text-body; font-weight: 600; accessible-role: none; }
+    here := SourceWords { source: Store.source-tabs[root.at]; u: root.u; on-tv: root.on-tv; }
+    row := HorizontalLayout {
+        width: self.preferred-width;
+        height: self.preferred-height;
+        alignment: start;
+        spacing: root.gap;
+        for source[i] in Store.source-tabs : Rectangle {
+            width: words.preferred-width + root.around;
+            height: self.x + self.width <= root.limit ? (i + 1) * 1px : 0px;
+            words := SourceWords { source: source; u: root.u; on-tv: root.on-tv; }
+        }
+    }
+    beside := HorizontalLayout {
+        width: self.preferred-width;
+        height: self.preferred-height;
+        alignment: start;
+        spacing: root.gap;
+        for source[i] in Store.source-tabs : Rectangle {
+            width: its-words.preferred-width + root.around;
+            height: self.x + self.width + root.gap + here.preferred-width + root.around <= root.limit ? (i + 1) * 1px : 0px;
+            its-words := SourceWords { source: source; u: root.u; on-tv: root.on-tv; }
         }
     }
 }
@@ -537,6 +631,171 @@ export component OnePick inherits Rectangle {
     }
 }
 
+// What else is known of a pick, in the room a wide banner leaves beside its words and
+// pictures: a few figures in boxes, and under them how its description begins.
+component PickPanel inherits Rectangle {
+    in property <PickLook> look;
+    property <length> gap: 10px;
+    property <int> across: max(1, min(6, floor((root.width + root.gap) / 150px)));
+    // Two lines of them at most, and the last line filled.
+    property <int> count: root.lead > 0 ? 0 : min(look.figures.length, 2 * root.across);
+    property <int> lines: ceil(root.count / root.across);
+    property <int> last: root.count - (root.lines - 1) * root.across;
+    // (Alone, they have the whole height; no box is taller than its words can fill.)
+    property <length> cell-h: look.about != "" || root.telling ? 58px : min(90px, (root.height - (root.lines - 1) * root.gap) / max(1, root.lines));
+    property <length> boxes-h: root.count == 0 ? 0px : root.lines * root.cell-h + (root.lines - 1) * root.gap;
+    property <length> words-room: root.height - root.boxes-h - (root.count > 0 ? 14px : 0px);
+    line := Text { x: 0; y: 0; visible: false; text: "X"; font-size: root.about-size; accessible-role: none; }
+    // (Larger where its lines would else be too long to read.)
+    property <length> about-size: root.width > 900px ? Theme.text-heading : Theme.text-label;
+    whole := Text { x: 0; y: 0; visible: false; width: min(parent.width, 1080px); text: look.about; font-size: root.about-size; wrap: word-wrap; accessible-role: none; }
+    // Whole lines of the description, no more than there are.
+    property <length> about-h: look.about == "" ? 0px : min(floor(root.words-room / line.preferred-height) * line.preferred-height, whole.preferred-height);
+    // Without one, what holds for all of its source's, in boxes of their own.
+    property <bool> telling: look.about == "" && look.told.length > 0;
+    // (One lone figure is the first of them.)
+    property <int> lead: root.telling && look.figures.length == 1 ? 1 : 0;
+    property <int> told-count: root.telling ? look.told.length + root.lead : 0;
+    property <int> told-fits: max(1, min(root.told-count, floor((root.width + root.gap) / 230px)));
+    property <int> told-across: root.told-count == 4 && root.told-fits == 3 ? 2 : root.told-fits;
+    property <length> told-w: min(460px, (root.width - (root.told-across - 1) * root.gap) / root.told-across);
+    // As high as the longest of what they say (there are three at most).
+    caption-line := Text { x: 0; y: 0; visible: false; text: "X"; font-size: Theme.text-small; accessible-role: none; }
+    first := Text { x: 0; y: 0; visible: false; width: root.told-w - 22px; text: root.telling ? look.told[0].text : ""; font-size: Theme.text-label; wrap: word-wrap; accessible-role: none; }
+    second := Text { x: 0; y: 0; visible: false; width: root.told-w - 22px; text: root.telling ? look.told[1].text : ""; font-size: Theme.text-label; wrap: word-wrap; accessible-role: none; }
+    third := Text { x: 0; y: 0; visible: false; width: root.told-w - 22px; text: root.telling ? look.told[2].text : ""; font-size: Theme.text-label; wrap: word-wrap; accessible-role: none; }
+    property <length> told-wanted: max(first.preferred-height, second.preferred-height, third.preferred-height) + caption-line.preferred-height + 3px + 24px;
+    property <length> told-h: min(root.words-room, root.told-wanted);
+    property <int> told-lines: max(1, min(ceil(root.told-count / root.told-across), floor((root.words-room + root.gap) / (root.told-h + root.gap))));
+    property <length> under-h: root.telling ? root.told-lines * root.told-h + (root.told-lines - 1) * root.gap : root.about-h;
+    property <length> top: (root.height - root.boxes-h - (root.under-h > 0px ? root.under-h + (root.count > 0 ? 14px : 0px) : 0px)) / 2;
+    for fact[i] in root.telling ? look.told : [] : Rectangle {
+        property <int> at: i + root.lead;
+        visible: self.at < root.told-lines * root.told-across;
+        width: root.told-w;
+        height: root.told-h;
+        x: Math.mod(self.at, root.told-across) * (self.width + root.gap);
+        y: root.top + root.boxes-h + (root.count > 0 ? 14px : 0px) + floor(self.at / root.told-across) * (root.told-h + root.gap);
+        border-radius: Theme.corner;
+        background: #07090d59;
+        property <string> caption: fact.about == 0 ? @tr("Review process") : fact.about == 1 ? @tr("How it is built") : fact.about == 2 ? @tr("Download check") : fact.about == 3 ? @tr("Access") : @tr("Updates");
+        accessible-role: text;
+        accessible-label: self.caption + ": " + fact.text;
+        VerticalLayout {
+            padding: 12px;
+            padding-right: 10px;
+            spacing: 3px;
+            Text { text: caption; color: #ffffffd0; font-size: Theme.text-small; overflow: elide; accessible-role: none; }
+            Text { text: fact.text; color: white; font-size: Theme.text-label; wrap: word-wrap; overflow: elide; vertical-stretch: 1; accessible-role: none; }
+        }
+    }
+    if root.lead > 0 : Rectangle {
+        x: 0;
+        y: root.top;
+        width: root.told-w;
+        height: root.told-h;
+        border-radius: Theme.corner;
+        background: #07090d59;
+        accessible-role: text;
+        accessible-label: look.figures[0].value + " " + look.figures[0].label;
+        VerticalLayout {
+            padding: 12px;
+            padding-right: 10px;
+            spacing: 3px;
+            alignment: start;
+            Text { text: look.figures[0].label; color: #ffffffd0; font-size: Theme.text-small; overflow: elide; accessible-role: none; }
+            Text { text: look.figures[0].value; color: white; font-size: Theme.text-label; font-weight: 700; overflow: elide; accessible-role: none; }
+        }
+    }
+    for figure[i] in look.figures : Rectangle {
+        property <int> on-line: floor(i / root.across);
+        property <int> in-row: self.on-line == root.lines - 1 ? root.last : root.across;
+        visible: i < root.count;
+        width: min(420px, (root.width - (self.in-row - 1) * root.gap) / max(1, self.in-row));
+        height: root.cell-h;
+        x: Math.mod(i, root.across) * (self.width + root.gap);
+        y: root.top + self.on-line * (root.cell-h + root.gap);
+        border-radius: Theme.corner;
+        background: #07090d59;
+        accessible-role: text;
+        accessible-label: figure.value + " " + figure.label;
+        VerticalLayout {
+            padding-left: 12px;
+            padding-right: 8px;
+            alignment: center;
+            spacing: 1px;
+            Text { text: figure.value; color: white; font-size: Theme.text-label; font-weight: 700; overflow: elide; accessible-role: none; }
+            Text { text: figure.label; color: #ffffffd0; font-size: Theme.text-small; overflow: elide; accessible-role: none; }
+        }
+    }
+    if root.about-h > 0px : Text {
+        x: 0;
+        y: root.top + root.boxes-h + (root.count > 0 ? 14px : 0px);
+        width: whole.width;
+        height: root.about-h;
+        text: look.about;
+        color: #ffffffd0;
+        font-size: root.about-size;
+        wrap: word-wrap;
+        overflow: elide;
+        vertical-alignment: TextVerticalAlignment.top;
+    }
+}
+
+// All of the day's picks by name, at the end of a wide banner: which one is shown, and a
+// press away the others.
+component PickList inherits VerticalLayout {
+    in property <[AppCard]> picks;
+    in property <int> at;
+    callback turn-to(int);
+    callback reached;
+    // Which of them the pointer is on.
+    out property <int> pointed: -1;
+    callback pointed-at(bool);
+    changed pointed => { root.pointed-at(self.pointed >= 0); }
+    spacing: 6px;
+    alignment: center;
+    for pick[i] in root.picks : Rectangle {
+        height: 44px;
+        border-radius: Theme.corner;
+        background: i == root.at ? #07090da6 : press.has-hover ? #07090d73 : #07090d33;
+        accessible-role: button;
+        accessible-label: pick.name;
+        accessible-description: pick.rating != "" ? pick.rating-said : pick.byline;
+        accessible-item-selectable: true;
+        accessible-item-selected: i == root.at;
+        accessible-action-default => { root.turn-to(i); }
+        press := Press {
+            ring-inside: true;
+            ring-radius: Theme.corner;
+            changed has-hover => { root.pointed = self.has-hover ? i : root.pointed == i ? -1 : root.pointed; }
+            // Reached with the keyboard: they stop turning on their own.
+            changed has-focus => {
+                if (self.has-focus) {
+                    root.reached();
+                }
+            }
+            clicked => { root.turn-to(i); }
+        }
+        HorizontalLayout {
+            padding-left: 8px;
+            padding-right: 10px;
+            spacing: 10px;
+            VerticalLayout {
+                alignment: center;
+                AppIcon { initials: pick.initials; tint: pick.tint; icon: pick.icon; size: 30px; }
+            }
+            VerticalLayout {
+                alignment: center;
+                horizontal-stretch: 1;
+                min-width: 0px;
+                Text { text: pick.name; color: white; font-size: Theme.text-body; font-weight: 700; overflow: elide; accessible-role: none; }
+                if pick.rating != "" || pick.byline != "" : Text { text: pick.rating != "" ? pick.rating-said : pick.byline; color: #ffffffd0; font-size: Theme.text-tiny; overflow: elide; accessible-role: none; }
+            }
+        }
+    }
+}
+
 export component Picks inherits Rectangle {
     in property <[AppCard]> picks;
     in property <[PickLook]> looks;
@@ -548,13 +807,57 @@ export component Picks inherits Rectangle {
     property <PickLook> look: root.at < looks.length ? looks[root.at] : { shape: 0 };
     // The picture's part: the whole banner on a desk, the top of the card on a phone.
     property <length> picture-height: compact ? root.width * 9 / 16 : 300px;
-    // The game's picture on a desk: the banner's height, in its own shape, and never
-    // past three fifths of the banner.
-    property <length> wide-w: look.shape == 1 && look.first.height > 0 ? min(root.width * 0.6, root.picture-height * look.first.width / look.first.height) : 0px;
-    // Two screenshots beside the words on a desk, as wide as there is room for; one
-    // alone has the room of both.
-    property <length> shots-room: root.width - 372px - 28px - 68px;
-    property <length> shot-width: look.second.width > 0 ? min(300px, (root.shots-room - 14px) / 2) : min(420px, root.shots-room);
+    // On a desk the words come first, then the pictures, then what else is known of the app,
+    // each as wide as there is room for; and in a wide window all of the picks by name at the
+    // end. Nothing is left over but what a source has nothing for.
+    property <bool> listed: !compact && root.width >= 1750px && root.picks.length > 1;
+    // The game's picture in a window that is not so wide: the banner's height, in its own
+    // shape at the banner's end, and never past three fifths of it.
+    property <bool> at-end: look.shape == 1 && !root.listed;
+    property <length> wide-w: root.at-end && look.first.height > 0 ? min(root.width * 0.6, root.picture-height * look.first.width / look.first.height) : 0px;
+    property <length> words-x: 68px;
+    property <length> icon-w: look.shape == 0 ? 132px + 36px : 0px;
+    // (No wider than its name and the line about it are, so that a short one leaves no hole.)
+    name-whole := Text { x: 0; y: 0; visible: false; text: app.name; font-size: look.shape == 2 ? 26px : 30px; font-weight: 800; accessible-role: none; }
+    summary-whole := Text { x: 0; y: 0; visible: false; text: app.summary; font-size: Theme.text-label; accessible-role: none; }
+    property <length> words-wanted: max(name-whole.preferred-width + (look.shape == 2 ? 68px : 0px), summary-whole.preferred-width) + 4px;
+    property <length> words-least: look.shape == 1 ? 340px : clamp(root.width * 0.45, 240px, 304px);
+    property <length> words-most: min(max(root.words-least, root.words-wanted), clamp(root.width * 0.2, root.words-least, 460px));
+    property <length> list-w: 250px;
+    property <length> beside-x: root.words-x + root.icon-w + root.words-most + 32px;
+    property <length> beside-end: root.width - (root.at-end ? root.wide-w + 28px : root.listed ? 68px + root.list-w + 32px : 68px);
+    property <length> beside-w: max(0px, root.beside-end - root.beside-x);
+    property <bool> known: look.figures.length > 0 || look.about != "" || look.told.length > 0;
+    property <int> shots-had: compact || look.shape == 0 || root.at-end ? 0 : min(4, look.shots.length);
+    // Each picture in its own shape, all of one height: 236 at most, and less where that lets
+    // more of them in. (A phone's app has tall ones: four stand where two others do.)
+    pure function natural(i: int) -> length {
+        i >= root.shots-had ? 0px : min(420px, 236px * look.shots[i].width / max(1, look.shots[i].height))
+    }
+    pure function in-a-row(n: int, scale: float) -> length {
+        n <= 0 ? 0px : (root.natural(0) + (n > 1 ? root.natural(1) : 0px) + (n > 2 ? root.natural(2) : 0px) + (n > 3 ? root.natural(3) : 0px)) * scale + (n - 1) * 14px
+    }
+    // What is known of it has at least this much, where two pictures (or its only one) keep a
+    // good size beside it.
+    property <length> panel-least: 260px;
+    property <bool> panelled: !compact && root.known && root.beside-w >= root.panel-least + (root.shots-had == 0 ? 0px : root.in-a-row(min(2, root.shots-had), 0.7) + 32px);
+    property <length> shots-room: root.beside-w - (root.panelled ? root.panel-least + 32px : 0px);
+    // (With what is known beside them, a third or fourth only where they stay large.)
+    property <float> small: root.panelled ? 0.9 : 0.7;
+    property <int> shots-shown: root.shots-had > 3 && root.in-a-row(4, root.small) <= root.shots-room ? 4
+        : root.shots-had > 2 && root.in-a-row(3, root.small) <= root.shots-room ? 3
+        : root.shots-had > 1 && root.in-a-row(2, 0.52) <= root.shots-room ? 2
+        : root.shots-had > 0 && root.shots-room >= min(160px, root.in-a-row(1, 0.7)) ? 1 : 0;
+    property <float> shot-scale: root.shots-shown == 0 ? 0 : min(1, (root.shots-room - (root.shots-shown - 1) * 14px) / max(1px, root.in-a-row(root.shots-shown, 1) - (root.shots-shown - 1) * 14px));
+    pure function shot-width(i: int) -> length {
+        i >= root.shots-shown ? 0px : root.natural(i) * root.shot-scale
+    }
+    property <length> shots-w: root.in-a-row(root.shots-shown, root.shot-scale);
+    property <length> panel-x: root.beside-x + (root.shots-w > 0px ? root.shots-w + 32px : 0px);
+    // The words' column: as wide as it may be where nothing stands beside it. And of it, what
+    // is left for the name beside a small icon.
+    property <length> words-w: root.shots-shown > 0 || root.panelled ? root.words-most : root.beside-end - root.words-x - root.icon-w;
+    property <length> name-room: (root.at-end ? min(460px, root.words-w) : root.words-w) - (look.shape == 2 ? 56px + 12px : 0px);
     height: root.picture-height + (compact ? (look.tags.length > 0 ? 170px : 138px) : 0px);
     border-radius: compact ? 16px : 18px;
     clip: true;
@@ -567,6 +870,8 @@ export component Picks inherits Rectangle {
     accessible-action-default => { Store.open(app.id); }
     // The keyboard is on one of its tags: turned now, it would take the tag from under it.
     property <bool> on-tag;
+    // The pointer is on the list of them: turned now, another would be under it.
+    property <bool> in-list;
     changed picks => { root.at = 0; }
     function turn(by: int) {
         root.held = true;
@@ -574,7 +879,7 @@ export component Picks inherits Rectangle {
     }
     Timer {
         interval: 7s;
-        running: root.picks.length > 1 && !Theme.reduce-motion && !root.held && !over.has-hover && !fs.has-focus && !root.on-tag;
+        running: root.picks.length > 1 && !Theme.reduce-motion && !root.held && !over.has-hover && !fs.has-focus && !root.on-tag && !(root.listed && root.in-list);
         triggered => { root.at = Math.mod(root.at + 1, root.picks.length); }
     }
     // The whole banner opens the app; with the keyboard on it, Enter does, and the
@@ -620,32 +925,31 @@ export component Picks inherits Rectangle {
         clip: true;
         // (On a phone no words are on it; beside a game's own picture they have a ground
         // of their own, below.)
-        background: compact || look.shape == 1
+        background: compact || root.at-end
             ? @linear-gradient(140deg, CardLook.tint(app).darker(50%) 0%, CardLook.tint(app).darker(15%) 60%, CardLook.tint(app).darker(60%) 100%)
             : @linear-gradient(140deg, CardLook.under-words(app, 50%) 0%, CardLook.under-words(app, 15%) 60%, CardLook.under-words(app, 60%) 100%);
         // (The ground is the picture's own colour, and can be as bright as yellow:
         // darkened under the words, so that they read.)
-        if look.shape == 1 && !compact : Rectangle {
+        if root.at-end && !compact : Rectangle {
             background: @linear-gradient(90deg, #07090dee 0%, #07090dc4 38%, #07090d00 68%);
         }
         // A game's picture whole: beside the words on a desk, over them on a phone.
-        if look.shape == 1 : Whole {
+        if root.at-end : Whole {
             x: parent.width - self.width;
             width: root.compact ? parent.width : root.wide-w;
             picture: look.first;
         }
-        // Screenshots: on a desk, two beside the words; on a phone, one in the middle.
-        if look.shape == 2 && !compact : HorizontalLayout {
-            x: 372px + 28px;
-            width: parent.width - self.x - 68px;
+        // Screenshots: on a desk, beside the words; on a phone, one in the middle.
+        if root.shots-shown > 0 : HorizontalLayout {
+            x: root.beside-x;
+            width: root.shots-w;
             alignment: start;
             spacing: 14px;
-            for shot in [look.first, look.second] : VerticalLayout {
+            for shot[i] in look.shots : VerticalLayout {
                 alignment: center;
-                if shot.width > 0 : Rectangle {
-                    width: root.shot-width;
-                    // (In its own shape, a tall one no higher than the banner allows.)
-                    height: min(236px, self.width * shot.height / max(1, shot.width));
+                if i < root.shots-shown : Rectangle {
+                    width: root.shot-width(i);
+                    height: self.width * shot.height / max(1, shot.width);
                     Whole { picture: shot; corner: Theme.corner-large; edge: #ffffff1f; }
                 }
             }
@@ -672,16 +976,16 @@ export component Picks inherits Rectangle {
             off := Text { text: app.discount; color: #7be3b0; font-size: Theme.text-small; font-weight: 700; vertical-alignment: center; }
         }
         if look.trailer : TrailerMark {
-            x: parent.width - self.width - (compact ? 10px : 16px);
-            y: parent.height - self.height - (compact ? 10px : 16px);
+            x: (root.shots-shown > 0 ? root.beside-x + root.shot-width(0) : parent.width) - self.width - (compact ? 10px : 16px);
+            y: (root.shots-shown > 0 ? (parent.height + root.shot-width(0) * look.first.height / max(1, look.first.width)) / 2 : parent.height) - self.height - (compact ? 10px : 16px);
         }
     }
 
     // The words, on a desk: over the picture's darkened left, beside the screenshots,
     // or beside the large icon.
     if !compact : HorizontalLayout {
-        x: 68px;
-        width: look.shape == 2 ? 372px - 68px : look.shape == 1 ? parent.width - root.wide-w - 68px - 28px : parent.width - 136px;
+        x: root.words-x;
+        width: root.icon-w + root.words-w;
         height: parent.height;
         spacing: 36px;
         if look.shape == 0 : VerticalLayout {
@@ -691,7 +995,7 @@ export component Picks inherits Rectangle {
         VerticalLayout {
             alignment: center;
             spacing: 10px;
-            max-width: look.shape == 1 ? 378px : 10000px;
+            max-width: root.at-end ? 460px : 10000px;
             min-width: 0px;
             horizontal-stretch: 1;
             Text { text: @tr("Today’s picks"); color: #ffffffd0; font-size: Theme.text-small; font-weight: 700; overflow: elide; }
@@ -702,8 +1006,27 @@ export component Picks inherits Rectangle {
                 VerticalLayout {
                     alignment: center;
                     min-width: 0px;
-                    Text { text: app.name; color: white; font-size: look.shape == 2 ? 26px : 30px; font-weight: 800; overflow: elide; }
-                    if look.shape == 2 && app.author != "" : Text { text: app.author; color: #ffffffd0; font-size: Theme.text-small; overflow: elide; }
+                    horizontal-stretch: 1;
+                    // (A name too long for its line is smaller and takes two, before it is cut.)
+                    named := Rectangle {
+                        property <length> large: look.shape == 2 ? 26px : 30px;
+                        property <bool> long: name-whole.preferred-width > root.name-room;
+                        name-line := Text { x: 0; y: 0; visible: false; text: "X"; font-size: 22px; font-weight: 800; accessible-role: none; }
+                        height: self.long ? min(2 * name-line.preferred-height, two.preferred-height) : name-whole.preferred-height;
+                        two := Text {
+                            x: 0;
+                            width: root.name-room;
+                            height: parent.height;
+                            text: app.name;
+                            color: white;
+                            font-size: named.long ? 22px : named.large;
+                            font-weight: 800;
+                            wrap: word-wrap;
+                            overflow: elide;
+                            vertical-alignment: center;
+                        }
+                    }
+                    if app.byline != "" : Text { text: app.byline; color: #ffffffd0; font-size: Theme.text-small; overflow: elide; }
                 }
             }
             Text { text: app.summary; color: #ffffffd0; font-size: Theme.text-label; wrap: word-wrap; max-height: self.font-size * 2.8; overflow: elide; }
@@ -711,6 +1034,28 @@ export component Picks inherits Rectangle {
             if look.tags.length > 0 : TagChips { tags: look.tags; most: 4; whole-only: true; min-width: 0px; on-picture: true; changed keyboard-at => { root.on-tag = self.keyboard-at >= 0; } pick(tag) => { Store.open-tag(tag, root.app.id); } }
             PickFacts { app: root.app; }
         }
+    }
+
+    if root.panelled : PickPanel {
+        x: root.panel-x;
+        y: 32px;
+        width: root.beside-end - self.x;
+        height: parent.height - 64px;
+        look: root.look;
+    }
+
+    if root.listed : PickList {
+        x: parent.width - 68px - self.width;
+        width: root.list-w;
+        height: parent.height;
+        picks: root.picks;
+        at: root.at;
+        turn-to(i) => {
+            root.held = true;
+            root.at = i;
+        }
+        reached => { root.held = true; }
+        pointed-at(on) => { root.in-list = on; }
     }
 
     // The words, on a phone: under the picture, on the card's own ground.
@@ -797,7 +1142,8 @@ export component Picks inherits Rectangle {
     }
 
     // Which of them this is: a dot for each, along the bottom.
-    if root.picks.length > 1 : HorizontalLayout {
+    // (Where they are named at the end, that says it.)
+    if root.picks.length > 1 && !root.listed : HorizontalLayout {
         y: parent.height - (compact ? 14px : 18px);
         height: 6px;
         alignment: center;
@@ -812,10 +1158,104 @@ export component Picks inherits Rectangle {
     }
 }
 
-// One game on sale, small, in the banner of what is on sale: its picture, how much is
-// off, its name and its prices.
+// What an app is, in as many whole lines as there is room for, and under it what else is
+// known of it where the description leaves lines free.
+component AboutLines inherits Rectangle {
+    in property <string> summary;
+    // What else is known of it, for the lines its description leaves free.
+    in property <string> more;
+    in property <length> font-size: Theme.text-body;
+    min-height: 0px;
+    preferred-height: 0px;
+    // One line's height, to show whole lines only.
+    line := Text { text: "X"; font-size: root.font-size; visible: false; }
+    // (None where not even one fits: a chosen card whose long name takes two lines, as
+    // it does where nothing may move, had it drawn across the source's name. A line
+    // short of a hair of its height still fits.)
+    property <int> lines: floor(self.height / line.preferred-height + 0.15);
+    // What the description leaves free is not left empty: what else is known of the app
+    // stands on the last of those lines, level with its neighbours' in the row.
+    about := Text { visible: false; width: parent.width; text: root.summary; font-size: root.font-size; wrap: word-wrap; accessible-role: none; }
+    others := Text { visible: false; width: parent.width; text: root.more; font-size: root.font-size; font-weight: 600; wrap: word-wrap; accessible-role: none; }
+    property <int> about-lines: root.summary == "" ? 0 : min(self.lines, round(about.preferred-height / line.preferred-height));
+    property <int> more-lines: root.more == "" ? 0 : min(self.lines - self.about-lines, round(others.preferred-height / line.preferred-height));
+    if self.more-lines > 0 : Text {
+        x: 0;
+        y: (parent.lines - parent.more-lines) * line.preferred-height;
+        width: parent.width;
+        height: parent.more-lines * line.preferred-height;
+        text: root.more;
+        // (Heavier than the description over it, not lighter: it is the lesser of
+        // the two, and still its own line.)
+        color: Theme.text-dim;
+        font-size: root.font-size;
+        font-weight: 600;
+        wrap: word-wrap;
+        overflow: elide;
+        // (Never at the bottom: with one line free for two lines of facts, German kept
+        // only the end of "104k Installationen pro Monat", its "Monat".)
+        vertical-alignment: TextVerticalAlignment.top;
+    }
+    if self.about-lines > 0 : Rectangle {
+        x: 0;
+        y: 0;
+        width: parent.width;
+        height: parent.about-lines * line.preferred-height;
+        clip: true;
+        Text {
+            x: 0;
+            y: 0;
+            width: parent.width;
+            // (Cut with "…" on its last line: clipped, "A web browser for the
+            // TV," stopped at its comma as if that were all.)
+            height: parent.height;
+            text: root.summary;
+            color: Theme.text-dim;
+            font-size: root.font-size;
+            wrap: word-wrap;
+            overflow: elide;
+            vertical-alignment: TextVerticalAlignment.top;
+        }
+    }
+}
+
+// How many times as wide as it is high a store's picture of a game is (Steam's, 616 by 353).
+global SaleShape {
+    out property <float> wide: 1.745;
+}
+
+// The picture of a game on sale, in the shape stores draw them; what has only an icon
+// has it on its own colour.
+component SaleArt inherits Rectangle {
+    in property <AppCard> app;
+    // The size its picture is asked for at (see `Store.picture-at`).
+    in property <int> size: 3;
+    border-radius: Theme.corner-small;
+    clip: true;
+    background: CardLook.wide(app) ? transparent : CardLook.under-words(app, 40%);
+    if CardLook.wide(app) : Whole {
+        picture: Store.picture-at(app.id, app.icon, root.size, Store.pictures-tick);
+        corner: Theme.corner-small;
+    }
+    if !CardLook.wide(app) : AppIcon {
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        initials: app.initials;
+        tint: app.tint;
+        icon: app.icon;
+        size: root.height * 0.6;
+    }
+}
+
+// One game on sale, in the banner of what is on sale: its picture, who made it, what
+// people think of it, where it is from and its prices; and where it is broad, what it is.
 component SaleTile inherits Rectangle {
     in property <AppCard> app;
+    // Its picture beside the words, with the description under both; else over them.
+    in property <bool> broad;
+    // On a phone.
+    in property <bool> compact;
+    in property <length> art-h;
     border-radius: 14px;
     background: ta.pressed ? Theme.pressed : ta.has-hover ? Theme.surface.mix(Theme.surface-2, 0.6) : Theme.surface;
     border-width: fs.has-focus ? 2px : 1px;
@@ -842,26 +1282,104 @@ component SaleTile inherits Rectangle {
             }
         }
     }
-    // The usual price goes under the price now where both do not fit on a line ("CDN$ 79.99"),
-    // or where how much is off goes beside it, as the corner says something else ("Installed").
-    property <bool> cut: CardLook.corner(root.app) != 4;
-    property <bool> tall: root.cut || on-a-line.preferred-width > root.width - 24px;
+    property <int> corner: CardLook.corner(root.app);
+    property <length> art-w: root.broad ? min(root.art-h * SaleShape.wide, root.width * 0.44) : root.width - 16px;
+    property <length> words-w: root.broad ? root.width - 36px - root.art-w : root.width - 28px;
+    // How much is off stands with the price; on a narrow tile in the corner of the
+    // picture, unless that says something else ("Installed").
+    property <bool> cut: root.broad || root.corner != 4;
+    // The usual price goes under the price now where both do not fit on a line ("CDN$ 79.99").
+    // (On a narrow tile the maker's line gives its room to it.)
+    property <bool> tall: on-a-line.preferred-width > root.words-w;
     on-a-line := Price { visible: false; app: root.app; cut: root.cut; }
-    VerticalLayout {
+    // What people think of it, whole: the figure alone where the rest does not fit.
+    property <string> figures: app.rating != "" ? app.rating-said : app.headline != "" ? app.headline : app.foot;
+    all-figures := Text { visible: false; text: root.figures; font-size: Theme.text-small; font-weight: 600; accessible-role: none; }
+    property <string> thought: app.rating != "" && all-figures.preferred-width > root.words-w ? app.rating-mark : root.figures;
+    if root.broad : VerticalLayout {
         padding: 12px;
-        spacing: root.tall ? 5px : 8px;
+        spacing: 10px;
         HorizontalLayout {
-            spacing: 8px;
-            // (Wide only where that leaves room for how much is off beside it.)
-            icon := AppIcon { initials: app.initials; tint: app.tint; icon: app.icon; size: 40px; may-widen: root.width >= 184px; }
-            Rectangle { horizontal-stretch: 1; }
+            spacing: 12px;
             VerticalLayout {
                 alignment: start;
-                CornerPill { app: root.app; room: root.width - 32px - icon.width; }
+                Rectangle {
+                    width: root.art-w;
+                    height: min(root.art-h, root.art-w / SaleShape.wide);
+                    SaleArt { app: root.app; size: root.compact ? 2 : 3; width: parent.width; height: parent.height; }
+                    // (Not beside the name: a word of caution had room for its sign alone.)
+                    if root.corner > 0 && root.corner != 4 : CornerPill {
+                        x: parent.width - self.width - 6px;
+                        y: 6px;
+                        app: root.app;
+                        on-picture: true;
+                        font-size: Theme.text-tiny;
+                        room: parent.width - 12px;
+                    }
+                }
+            }
+            VerticalLayout {
+                height: root.art-h;
+                spacing: 4px;
+                Text { text: app.name; color: Theme.text; font-size: Theme.text-label; font-weight: 700; overflow: elide; }
+                if app.byline != "" : Text { text: app.byline; color: Theme.text-dim; font-size: Theme.text-small; overflow: elide; }
+                if root.thought != "" : Text { text: root.thought; color: Theme.text; font-size: Theme.text-small; font-weight: 600; overflow: elide; }
+                Rectangle {
+                    height: chip.height;
+                    chip := SourceChip {
+                        x: 0;
+                        width: min(self.preferred-width, parent.width);
+                        app: root.app;
+                        ring: root.background;
+                        visible: root.app.source-hue > 0;
+                    }
+                }
+                Rectangle { vertical-stretch: 1; }
+                Price { app: root.app; stacked: root.tall; at-start: true; }
             }
         }
-        Text { text: app.name; color: Theme.text; font-size: Theme.text-label; font-weight: 700; overflow: elide; }
-        Price { app: root.app; cut: root.cut; stacked: root.tall; }
+        AboutLines { vertical-stretch: 1; summary: root.app.summary; more: root.app.more; }
+    }
+    property <string> first: app.byline != "" ? app.byline : root.thought != "" ? app.summary : app.more;
+    whence := SourceChip { visible: false; width: self.preferred-width; app: root.app; brief: true; font-size: Theme.text-tiny; }
+    if !root.broad : VerticalLayout {
+        padding: 8px;
+        spacing: 8px;
+        Rectangle {
+            height: root.art-h;
+            // (A phone keeps its games' art small, for its rows; the next size is this one's.)
+            SaleArt { app: root.app; size: root.compact ? 2 : 3; width: parent.width; height: parent.height; }
+            pill := CornerPill {
+                x: parent.width - self.width - 6px;
+                y: 6px;
+                app: root.app;
+                on-picture: true;
+                font-size: root.compact ? Theme.text-tiny : Theme.text-small;
+                room: parent.width - 12px;
+            }
+        }
+        VerticalLayout {
+            vertical-stretch: 1;
+            padding-left: 6px;
+            padding-right: 6px;
+            padding-bottom: 5px;
+            spacing: 4px;
+            Text { text: app.name; color: Theme.text; font-size: Theme.text-label; font-weight: 700; overflow: elide; }
+            // (Of a game with no maker or no rating named, what it is stands there.)
+            if !root.tall && root.first != "" : Text { text: root.first; color: Theme.text-dim; font-size: Theme.text-small; overflow: elide; }
+            if root.thought != "" : Text { text: root.thought; color: Theme.text; font-size: Theme.text-small; font-weight: 600; overflow: elide; }
+            if root.thought == "" && app.summary != "" : Text { text: app.summary; color: Theme.text-dim; font-size: Theme.text-small; overflow: elide; }
+            Rectangle { vertical-stretch: 1; }
+            HorizontalLayout {
+                Price { app: root.app; cut: root.cut; stacked: root.tall; at-start: true; horizontal-stretch: 1; }
+                // Where it is from, where there is room for it: the banner's own line names the stores too.
+                if root.app.source-hue > 0 && whence.preferred-width + on-a-line.preferred-width + 8px <= root.words-w : VerticalLayout {
+                    alignment: center;
+                    horizontal-stretch: 0;
+                    SourceChip { app: root.app; brief: true; font-size: Theme.text-tiny; ring: root.background; }
+                }
+            }
+        }
     }
 }
 
@@ -872,12 +1390,24 @@ export component SaleBanner inherits Rectangle {
     in property <bool> compact;
     // (In a small window four beside each other are too narrow for a game's picture with
     // how much is off beside it, and for the price.)
-    property <int> columns: compact || root.width < 820px ? 2 : 4;
+    // (No more places than there are games: the ones there are share the room.)
+    property <int> columns: clamp(root.shown, 1, root.width < (compact ? 700px : 820px) ? 2 : 4);
     property <int> shown: Math.min(compact ? 4 : 4, section.apps.length);
     property <length> gap: 12px;
     property <length> pad: compact ? 14px : 20px;
     property <length> tile-w: (self.width - 2 * pad - (columns - 1) * gap) / columns;
-    property <length> tile-h: 124px;
+    // As high as its lines: a tile's words follow the size of text that is set.
+    property <bool> broad: root.tile-w >= 340px;
+    label-line := Text { visible: false; text: "X"; font-size: Theme.text-label; font-weight: 700; accessible-role: none; }
+    body-line := Text { visible: false; text: "X"; font-size: Theme.text-body; font-weight: 700; accessible-role: none; }
+    small-line := Text { visible: false; text: "X"; font-size: Theme.text-small; accessible-role: none; }
+    price-line := PriceTag { visible: false; price: "$1"; was: "$2"; off: "−1%"; }
+    price-lines := PriceTag { visible: false; price: "$1"; was: "$2"; off: "−1%"; stacked: true; }
+    // Beside the picture: name, maker, what people think, where from, and the price, on two
+    // lines where it is a long one.
+    property <length> beside-h: label-line.preferred-height + 2 * small-line.preferred-height + Theme.text-small * 1.85 + price-lines.preferred-height + 5 * 4px;
+    property <length> art-h: root.broad ? root.beside-h : (root.tile-w - 16px) / SaleShape.wide;
+    property <length> tile-h: root.broad ? root.beside-h + 34px + 2 * body-line.preferred-height : root.art-h + label-line.preferred-height + 2 * small-line.preferred-height + price-line.preferred-height + 45px;
     property <int> lines: Math.ceil(shown / columns);
     border-radius: 18px;
     background: Theme.surface.mix(Theme.ok, 0.92);
@@ -914,6 +1444,9 @@ export component SaleBanner inherits Rectangle {
         y: head.y + head.preferred-height + 14px + floor(i / columns) * (tile-h + gap);
         width: tile-w;
         height: tile-h;
+        broad: root.broad;
+        compact: root.compact;
+        art-h: root.art-h;
         app: section.apps[i];
     }
 }
@@ -1514,6 +2047,11 @@ export global CardSaid {
     public pure function sale(price: string, was: string, off: string) -> string {
         was == "" ? price : price + (off != "" ? " (" + off + ")" : "") + ", " + @tr("Usually {}", was)
     }
+    // What a source's tab says after its name. (Beside "Installed" or "Yours", what it is
+    // sold for now says nothing.)
+    public pure function source(tab: SourceTab) -> string {
+        tab.state == 0 ? CardSaid.sale(tab.fact, tab.was, tab.off) : tab.fact
+    }
     // (What it was made for is said where the card says it: see SourceChip.)
     pure function made-for(app: AppCard) -> string {
         app.fit == 1 ? @tr("Made for TVs") : app.fit == 2 ? @tr("Works on TVs") : app.fit == 3 ? @tr("Desktop app") : app.fit == 6 ? @tr("Works on phones") : app.fit == 7 ? @tr("Works on handhelds") : app.fit == 4 || app.fit == 9 ? @tr("Phone app") : ""
@@ -1523,18 +2061,40 @@ export global CardSaid {
     public pure function played(app: AppCard) -> string {
         app.rating-mark != "" && app.summary != "" ? app.rating-mark + "  ·  " + app.summary : app.rating-mark + app.summary
     }
+    // The line under a game's name, under its art: what people think of it, how many use
+    // it, what it is, and of a game with none of those what else is known. `brief`: the
+    // first thing of those alone, where there is no room for the line.
+    public pure function brief(app: AppCard) -> string {
+        app.rating != "" ? app.rating-mark : app.headline == "" && app.summary == "" && app.byline == "" && app.foot != "" ? app.foot : CardSaid.figures(app)
+    }
+    public pure function figures(app: AppCard) -> string {
+        app.rating != "" ? app.rating-said : app.headline != "" ? app.headline : app.summary != "" ? app.summary : CardSaid.joined(app.byline, app.foot != "" ? app.foot : app.more)
+    }
+    // What people think of it, or how many use it, whole; and the figure alone.
+    public pure function thought(app: AppCard) -> string {
+        app.rating != "" ? app.rating-said : app.headline != "" ? app.headline : app.foot
+    }
+    public pure function brief-of(app: AppCard) -> string {
+        app.rating != "" ? app.rating-mark : CardSaid.thought(app)
+    }
+    // Two things on one line, or the one of them there is.
+    public pure function joined(first: string, second: string) -> string {
+        first != "" && second != "" ? first + "  ·  " + second : first + second
+    }
     // `about`: with its summary, where there is no other place to hear it.
     public pure function of(app: AppCard, about: bool) -> string {
-        CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(
+        CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(
             app.matched != "" ? app.matched + ": " + app.matched-what : "",
             app.has-update ? @tr("Update available") : app.installed && !app.recent ? @tr("Installed") : ""),
             app.alert),
             app.tested),
             CardSaid.price(app)),
-            app.rating != "" ? app.rating-said : app.headline),
+            app.rating != "" ? app.rating-said : app.headline != "" ? app.headline : app.foot),
             app.source),
             CardSaid.made-for(app)),
-            about ? app.summary : "")
+            app.byline),
+            about ? app.summary : ""),
+            app.more)
     }
 }
 
@@ -1689,44 +2249,19 @@ export component CardFace inherits VerticalLayout {
             Marquee { text: app.name; color: CardLook.quiet(app) ? Theme.text-dim : Theme.text; font-size: root.name; font-weight: 600; active: root.active; ground: root.ring; }
             // On a TV's narrower card, why it was found takes the maker's line: both
             // pushed the description onto the figures.
-            if !root.narrow || app.matched == "" : Text { text: app.author; color: Theme.text-dim; font-size: root.small; overflow: elide; }
+            // (With nothing to say there, the name stands level with the picture.)
+            if app.byline != "" && (!root.narrow || app.matched == "") : Text { text: app.byline; color: Theme.text-dim; font-size: root.small; overflow: elide; }
             // In a search, why this app was found, so a surprising result explains itself.
             if app.matched != "" : WhyLine { app: root.app; font-size: root.small; }
         }
     }
     // The description takes whatever room is left, in whole lines.
-    Rectangle {
+    AboutLines {
         vertical-stretch: 1;
-        min-height: 0px;
-        preferred-height: 0px;
-        // One line's height, to show whole lines only.
-        line := Text { text: "X"; font-size: root.body; visible: false; }
+        summary: root.app.summary;
+        more: root.app.more;
+        font-size: root.body;
         cost := Price { visible: false; app: root.app; cut: CardLook.corner(root.app) != 4; font-size: root.body; }
-        // (None where not even one fits: a chosen card whose long name takes two lines, as
-        // it does where nothing may move, had it drawn across the source's name. A line
-        // short of a hair of its height still fits.)
-        property <int> lines: floor(self.height / line.preferred-height + 0.15);
-        if self.lines > 0 : Rectangle {
-            x: 0;
-            y: 0;
-            width: parent.width;
-            height: parent.lines * line.preferred-height;
-            clip: true;
-            Text {
-                x: 0;
-                y: 0;
-                width: parent.width;
-                // (Cut with "…" on its last line: clipped, "A web browser for the
-                // TV," stopped at its comma as if that were all.)
-                height: parent.height;
-                text: app.summary;
-                color: Theme.text-dim;
-                font-size: root.body;
-                wrap: word-wrap;
-                overflow: elide;
-                vertical-alignment: top;
-            }
-        }
     }
     if root.narrow : CardSource { app: root.app; small: root.small; ring: root.ring; narrow: true; }
     HorizontalLayout {
@@ -1790,13 +2325,25 @@ export component AppTile inherits Rectangle {
                 picture: Store.picture-at(app.id, app.icon, 3, Store.pictures-tick);
                 corner: 8px;
             }
+            // Where it is from, at the top left: by name, not by its colour alone.
+            whence := SourceChip {
+                x: 8px;
+                y: 8px;
+                width: min(self.preferred-width, parent.width - 24px - (pill.says > 0 ? pill.width : 0px));
+                app: root.app;
+                font-size: Theme.text-small;
+                ring: #10131a;
+                on-picture: true;
+                visible: root.app.source-hue > 0;
+            }
             // What is new about it (on sale, installed, an update), at the top right.
-            CornerPill {
+            pill := CornerPill {
                 x: parent.width - self.width - 8px;
                 y: 8px;
                 app: root.app;
                 font-size: Theme.text-small;
                 on-picture: true;
+                room: parent.width - 24px - (root.app.source-hue > 0 ? whence.preferred-width : 0px);
             }
         }
         VerticalLayout {
@@ -1808,11 +2355,217 @@ export component AppTile inherits Rectangle {
             Text { text: app.name; color: Theme.text; font-size: 16px; font-weight: 700; overflow: elide; }
             HorizontalLayout {
                 spacing: 8px;
-                if root.app.source-hue > 0 : SourceChip { app: root.app; font-size: Theme.text-small; ring: root.background; }
-                Text { horizontal-stretch: 1; min-width: 0px; text: app.recent ? CardSaid.played(app) : app.rating != "" ? app.rating-said : app.summary; color: Theme.text-dim; font-size: Theme.text-small; overflow: elide; vertical-alignment: center; }
+                Text { horizontal-stretch: 1; min-width: 0px; text: app.recent ? CardSaid.played(app) : CardSaid.figures(app); color: Theme.text-dim; font-size: Theme.text-small; overflow: elide; vertical-alignment: center; }
                 if app.price != "" : Price { app: root.app; cut: CardLook.corner(root.app) != 4; font-size: Theme.text-body; }
             }
         }
+    }
+}
+
+// What a card shows of an app in the room for its picture: its store's wide art, whole;
+// else a picture of the app at work, with its icon in the corner; else its icon, large, on
+// its own colour.
+component CardArt inherits Rectangle {
+    in property <AppCard> app;
+    in property <image> picture;
+    in property <length> corner: 8px;
+    in property <length> icon: 40px;
+    property <bool> wide: CardLook.wide(root.app);
+    property <bool> pictured: !root.wide && !root.app.adult && root.picture.width > 0;
+    // (A phone's screenshot stands upright: whole, not a slice of its middle.)
+    property <bool> upright: root.picture.width < root.picture.height * 1.2;
+    border-radius: root.corner;
+    clip: true;
+    background: root.wide ? Theme.surface-2 : @linear-gradient(135deg, CardLook.under-words(root.app, 30%) 0%, CardLook.under-words(root.app, 60%) 100%);
+    if root.wide : Whole {
+        picture: Store.picture-at(root.app.id, root.app.icon, 4, Store.pictures-tick);
+        corner: root.corner;
+    }
+    if root.pictured && !root.upright : Image { width: parent.width; height: parent.height; source: root.picture; image-fit: cover; accessible-role: none; }
+    if root.pictured && root.upright : Image { y: parent.height * 0.06; width: parent.width; height: parent.height * 0.88; source: root.picture; image-fit: contain; accessible-role: none; }
+    if root.pictured : Rectangle {
+        x: root.icon * 0.2;
+        y: parent.height - self.height - root.icon * 0.2;
+        width: root.icon * 1.1;
+        height: root.icon * 1.1;
+        border-radius: root.icon * 0.3;
+        background: Theme.surface;
+        AppIcon { initials: root.app.initials; tint: root.app.tint; icon: root.app.icon; size: root.icon; }
+    }
+    if !root.wide && !root.pictured : AppIcon {
+        initials: root.app.initials;
+        tint: root.app.tint;
+        icon: Store.picture-at(root.app.id, root.app.icon, 2, Store.pictures-tick);
+        size: root.height * 0.5;
+    }
+}
+
+// Something to get as a large card, led by its art, where a few are chosen between and not
+// many looked through. As wide as it is told to be, and as high as its words need; in a row
+// they are all as high as the highest, with the price at the foot of each. It knows only
+// words and figures, so that whatever has those can be shown with it (`AppArtCard` is the one
+// for an app of the catalogue); what is put in it stands on the art, which is `art-w` by
+// `art-h`. A TV's is the same in its own sizes, and is told whether the remote is on it.
+export component ArtCard inherits Rectangle {
+    in property <string> title;
+    in property <string> maker;
+    in property <string> summary;
+    // What else is known of it, for the lines its description leaves free.
+    in property <string> more;
+    // What else choosing goes by, under what it does ("Open source  ·  Sandboxed"). It says
+    // what `more` would, which then is said only of what nobody describes.
+    in property <string> facts;
+    // A word of caution ("No longer maintained"), always whole.
+    in property <string> alert;
+    // What people think of it, and the figure alone, for where the whole does not fit.
+    in property <string> thought;
+    in property <string> figure: root.thought;
+    in property <string> price;
+    // The usual price and how much is off, on a sale (see `PriceTag`).
+    in property <string> was;
+    in property <string> off;
+    // What a screen reader says of it after its name.
+    in property <string> told;
+    // How many lines of what it does.
+    in property <int> lines: 2;
+    in property <length> pad: 8px;
+    in property <length> small: Theme.text-small;
+    in property <length> body: Theme.text-body;
+    in property <length> name: 16px;
+    in property <length> corner: 14px;
+    in property <length> edge: 1px;
+    // On a TV, where the remote is on it or not.
+    in property <bool> tv;
+    in property <bool> focused;
+    callback clicked;
+    out property <bool> has-focus: fs.has-focus;
+    public function take-focus() { fs.focus(); }
+    out property <length> art-w: root.width - 2 * root.pad;
+    out property <length> art-h: root.art-w / 1.745;
+    property <bool> lit: root.tv && root.focused;
+    property <length> words-w: root.art-w - 12px;
+    border-radius: root.corner;
+    background: ta.pressed ? Theme.pressed : root.lit ? Theme.surface-2 : ta.has-hover && !root.tv ? Theme.surface.mix(Theme.surface-2, 0.6) : Theme.surface;
+    border-width: root.lit || fs.has-focus ? 2 * root.edge : root.edge;
+    border-color: root.lit || fs.has-focus ? Theme.focus : ta.has-hover && !root.tv ? Theme.accent.with-alpha(0.5) : Theme.stroke;
+    animate background, border-color { duration: Theme.quick; }
+    accessible-role: button;
+    accessible-label: @tr("Open {}", root.title);
+    accessible-description: root.told;
+    accessible-action-default => { root.clicked(); }
+    fs := FocusScope {
+        // (A TV's page has the keyboard itself, and says which card the remote is on.)
+        enabled: !root.tv;
+        focus-on-click: false;
+        key-pressed(event) => {
+            if (event.text == Key.Return || event.text == " ") {
+                if (!event.repeat) {
+                    root.clicked();
+                }
+                return accept;
+            }
+            reject
+        }
+        ta := TouchArea {
+            mouse-cursor: pointer;
+            clicked => {
+                if (!root.tv) {
+                    Sounds.play(1);
+                }
+                root.clicked();
+            }
+        }
+    }
+    line := Text { visible: false; text: "X"; font-size: root.body; accessible-role: none; }
+    about := Text { visible: false; width: root.words-w; text: root.summary; font-size: root.body; wrap: word-wrap; accessible-role: none; }
+    whole := Text { visible: false; text: root.thought; font-size: root.small; font-weight: 600; accessible-role: none; }
+    // The price beside what people think of it; the usual one under it where both do not
+    // fit on a line ("CDN$ 79.99").
+    cost := PriceTag { visible: false; price: root.price; was: root.was; off: root.off; font-size: root.body; }
+    property <bool> tall: root.was != "" && cost.preferred-width > root.words-w;
+    property <length> left: root.words-w - (root.price != "" ? cost.preferred-width + 10px : 0px);
+    property <int> about-lines: root.facts == "" ? root.lines : clamp(round(about.preferred-height / line.preferred-height), 1, root.lines);
+    VerticalLayout {
+        padding: root.pad;
+        spacing: root.pad;
+        Rectangle {
+            height: root.art-h;
+            @children
+        }
+        VerticalLayout {
+            vertical-stretch: 1;
+            padding-left: 6px;
+            padding-right: 6px;
+            padding-bottom: 4px;
+            spacing: root.pad * 0.6;
+            VerticalLayout {
+                vertical-stretch: 0;
+                spacing: 1px;
+                Marquee { text: root.title; color: Theme.text; font-size: root.name; font-weight: 700; active: root.lit || ta.has-hover; ground: root.background; }
+                Text { text: root.maker; color: Theme.text-dim; font-size: root.small; overflow: elide; }
+            }
+            AboutLines { height: root.about-lines * line.preferred-height; summary: root.summary; more: root.facts == "" || root.summary == "" ? root.more : ""; font-size: root.body; }
+            if root.alert != "" : Text { text: root.alert; color: Theme.warn; font-size: root.small; font-weight: 600; wrap: word-wrap; }
+            if root.facts != "" : Text { text: root.facts; color: Theme.text; font-size: root.small; wrap: word-wrap; overflow: elide; max-height: self.font-size * 2.9; }
+            Rectangle { vertical-stretch: 1; }
+            HorizontalLayout {
+                vertical-stretch: 0;
+                spacing: 10px;
+                Text {
+                    horizontal-stretch: 1;
+                    min-width: 0px;
+                    text: whole.preferred-width <= root.left ? root.thought : root.figure;
+                    color: Theme.text;
+                    font-size: root.small;
+                    font-weight: 600;
+                    vertical-alignment: center;
+                    overflow: elide;
+                }
+                PriceTag { price: root.price; was: root.was; off: root.off; stacked: root.tall; font-size: root.body; }
+            }
+        }
+    }
+}
+
+// An app of the catalogue as such a card ("Similar apps"): its store's art or a picture of
+// it at work, with where it comes from and what the corner of its tile says.
+export component AppArtCard inherits ArtCard {
+    in property <AppCard> app;
+    // A picture of the app at work, for one with no wide art of its own.
+    in property <image> picture;
+    in property <length> icon: 40px;
+    title: root.app.name;
+    maker: root.app.byline;
+    summary: root.app.summary;
+    more: root.app.more;
+    thought: CardSaid.thought(root.app);
+    figure: CardSaid.brief-of(root.app);
+    alert: root.app.alert;
+    price: root.app.price;
+    was: root.app.was;
+    // (Not where the corner of the card says it.)
+    off: CardLook.corner(root.app) != 4 ? root.app.discount : "";
+    told: CardSaid.of(root.app, true) + (root.facts != "" ? ". " + root.facts : "");
+    CardArt { width: root.art-w; height: root.art-h; app: root.app; picture: root.picture; corner: root.corner * 0.6; icon: root.icon; }
+    whence := SourceChip {
+        x: root.pad;
+        y: root.pad;
+        width: min(self.preferred-width, root.art-w - 2 * root.pad - (pill.says > 0 ? pill.width + root.pad : 0px));
+        app: root.app;
+        font-size: root.small;
+        ring: #10131a;
+        on-picture: true;
+        visible: root.app.source-hue > 0;
+    }
+    pill := CornerPill {
+        x: root.art-w - self.width - root.pad;
+        y: root.pad;
+        app: root.app;
+        font-size: root.small;
+        on-picture: true;
+        // (A caution is said in words under it.)
+        silent: CardLook.corner(root.app) == 3;
+        room: root.art-w - 3 * root.pad - (root.app.source-hue > 0 ? whence.preferred-width : 0px);
     }
 }
 
@@ -1850,7 +2603,8 @@ component RowWords inherits HorizontalLayout {
         }
         // In a search, why this app was found, on a line of its own.
         if app.matched != "" : WhyLine { app: root.app; font-size: Theme.text-small; }
-        Text { text: app.summary; color: Theme.text-dim; font-size: Theme.text-body; overflow: elide; }
+        // (Of an app nobody describes, what else is known; no empty line.)
+        if app.summary != "" || app.more != "" : Text { text: app.summary != "" ? app.summary : app.more; color: Theme.text-dim; font-size: Theme.text-body; overflow: elide; }
         HorizontalLayout {
             spacing: 8px;
             if app.source-hue > 0 : SourceChip {
@@ -1861,7 +2615,7 @@ component RowWords inherits HorizontalLayout {
                 max-width: 150px;
             }
             if app.proton != "" : ProtonBadge { text: app.proton; }
-            Popularity { app: root.app; brief: app.cheaper != "" && app.cheaper-was == ""; font-size: Theme.text-tiny; color: Theme.text-dim; horizontal-stretch: 1; min-width: 0px; }
+            Popularity { app: root.app; brief: app.cheaper != "" && app.cheaper-was == ""; with-byline: true; font-size: Theme.text-tiny; color: Theme.text-dim; horizontal-stretch: 1; min-width: 0px; }
             // (Where another of its sources costs less: "$17.99 on GOG".)
             if app.cheaper != "" && app.cheaper-was == "" : Text { text: app.cheaper; color: Theme.ok; font-size: Theme.text-tiny; font-weight: 600; vertical-alignment: center; }
             // (Over two lines where how much is off goes beside it: a phone has no room for all.)

@@ -296,7 +296,7 @@ export component MobileShell inherits Rectangle {
                                         GiveawayBanner {
                                             games: Store.home-giveaways;
                                             compact: true;
-                                            art(one, large) => { large ? Store.picture-at(one.id, one.picture, 4, Store.pictures-tick) : one.picture }
+                                            art(one, large) => { large ? Store.picture-at(one.id, one.picture, 5, Store.pictures-tick) : one.picture }
                                             chosen(id) => { Store.open(id); }
                                             all => { Store.category = section.title; Store.browse-category(section.title); }
                                         }

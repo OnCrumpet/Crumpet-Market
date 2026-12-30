@@ -3,10 +3,10 @@
 
 import { Sounds } from "@CrumpetKit";
 import { Theme } from "theme.slint";
-import { Brief, Credit, CreditedNote, Detail, FactRow, OptionRow, SameRow, SourceSafety, SourceTab, Store, Weighed } from "types.slint";
-import { AppIcon, Chip, ChipRow, ChoiceChip, Button, ConfirmButton, SecondRing, Busy, ProblemLine, ProgressBar, DoneMark, Toggle, EmptyState, LimitBanner, SafetyMark, SafetyRows, SafetyTally, SearchField, Press, TextField, Callout, SummaryLines, ToggleRow, ChipRow } from "widgets.slint";
+import { Brief, Credit, CreditedNote, Detail, FactRow, OptionRow, SameRow, SourceSafety, SourceTab, Store, Weighed, CompareCell } from "types.slint";
+import { AppIcon, Chip, ChipRow, ChoiceChip, Button, ConfirmButton, SecondRing, Busy, ProblemLine, ProgressBar, DoneMark, Toggle, EmptyState, LimitBanner, SafetyMark, SafetyRows, SafetyTally, SearchField, Press, TextField, Callout, SummaryLines, ToggleRow, ChipRow, Strip } from "widgets.slint";
 import { FamilyPanel } from "settings.slint";
-import { CardSaid, CheckSaid, OriginMark, Price, PriceTag, StarsSaid, TagChips, TorrentChip } from "lists.slint";
+import { AppArtCard, CardSaid, CheckSaid, OriginMark, Price, PriceTag, StarsSaid, TagChips, TorrentChip, SourceFit, SourceWords } from "lists.slint";
 
 // Another source the same app can come from: the same five things about it, and
 // the way over to it.
@@ -208,7 +208,8 @@ export component OptionCard inherits Rectangle {
                 Button {
                     text: mine && busy ? @tr("Cancel") : option.handover ? option.verb : recommended && Store.installed-version != "" && Store.installed-version != "installed" && Store.newer(Store.app.id, Store.app.version, Store.installed-version) ? @tr("Update") : recommended && Store.installed-version != "" && option.verb == @tr("Install") ? @tr("Reinstall") : option.verb;
                     primary: recommended && !(mine && busy);
-                    enabled: !busy || mine;
+                    // (Not from a source that was just left: the one chosen has not answered.)
+                    enabled: (!busy && Store.switching-to == "") || mine;
                     // (Where another store installs it, the button and which store that is: "Its
                     // page on Steam's website" is a line of its own, not this one's end.)
                     accessible-label: option.handover ? option.verb + ", " + Store.app.source : self.text + " " + option.label;
@@ -1073,6 +1074,39 @@ component AchievementsPanel inherits VerticalLayout {
     }
 }
 
+// On the page of a game at a store nobody is signed in to here: the person may have it
+// already, and signed in, it is installed from the page. While a sign-in is waited for,
+// where it is being done, and the way to stop.
+component SignInNotice inherits Rectangle {
+    property <string> store: Store.page-sign-in == 3 ? "Steam" : Store.page-sign-in == 4 ? "GOG" : "Epic";
+    // (Steam's is waited for in Settings, where its button leads.)
+    property <bool> waiting: Store.page-sign-in-state != 0 && Store.page-sign-in != 3;
+    border-radius: Theme.corner;
+    background: Theme.surface-2;
+    HorizontalLayout {
+        padding: 12px;
+        spacing: 12px;
+        Text {
+            horizontal-stretch: 1;
+            text: !root.waiting ? @tr("Already own it on {}? Sign in to see if you can install it here.", root.store) : Store.page-sign-in == 4 ? @tr("Sign in on GOG's page in the window that opened. Close it to stop.") : @tr("Sign in on Epic's page in the window that opened. Close it to stop.");
+            accessible-live-region: polite;
+            color: Theme.text;
+            font-size: Theme.text-label;
+            wrap: word-wrap;
+            vertical-alignment: center;
+        }
+        VerticalLayout {
+            alignment: center;
+            Button {
+                text: root.waiting ? @tr("Stop waiting") : @tr("Sign in");
+                primary: false;
+                accessible-label: root.waiting ? (Store.page-sign-in == 4 ? @tr("Stop waiting for GOG") : @tr("Stop waiting for Epic")) : @tr("Sign in to {}", root.store);
+                clicked => { Store.page-sign-in-press(); }
+            }
+        }
+    }
+}
+
 // What comes with a GOG game the person owns, each a press from their downloads
 // folder: nothing to install.
 component ExtrasPanel inherits VerticalLayout {
@@ -1113,51 +1147,6 @@ component ExtrasPanel inherits VerticalLayout {
 
 // What is sold to add to a game, as its store lists it: each with its price, and
 // a page of its own one press away.
-// What a paid app costs at each store that sells it, and the lowest it has been: a
-// row each, the store first; pressed, the store's own tab here, or its page there.
-component PricesPanel inherits VerticalLayout {
-    spacing: 10px;
-    Text { text: @tr("Prices"); color: Theme.text; font-size: Theme.text-heading; font-weight: 700; }
-    Text { text: @tr("What it costs at each store that sells it."); color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
-    for row in Store.price-rows : Rectangle {
-        height: line.preferred-height;
-        border-radius: Theme.corner;
-        background: press.has-hover ? Theme.surface-2 : Theme.surface;
-        border-width: 1px;
-        border-color: Theme.stroke;
-        accessible-role: button;
-        accessible-label: row.store + ": " + CardSaid.sale(row.price, row.was, row.off) + (row.note != "" ? ". " + row.note : "");
-        accessible-action-default => { if (row.link != "") { Store.open-url(row.link); } else { Store.switch-source(row.id); } }
-        press := Press {
-            mouse-cursor: pointer;
-            ring-radius: Theme.corner;
-            clicked => { if (row.link != "") { Store.open-url(row.link); } else { Store.switch-source(row.id); } }
-        }
-        line := HorizontalLayout {
-            padding: 10px;
-            padding-left: 14px;
-            padding-right: 14px;
-            spacing: 10px;
-            VerticalLayout {
-                horizontal-stretch: 1;
-                alignment: center;
-                Text { text: row.store + (row.link != "" ? "  ↗" : ""); color: Theme.text; font-size: Theme.text-body; font-weight: 600; overflow: elide; accessible-role: none; }
-                if row.note != "" : Text { text: row.note; color: Theme.text-dim; font-size: Theme.text-small; accessible-role: none; }
-            }
-            PriceTag { price: row.price; was: row.was; off: row.off; font-size: Theme.text-body; }
-        }
-    }
-    if Store.price-lowest != "" : Text { text: Store.price-lowest; color: Theme.text; font-size: Theme.text-body; font-weight: 600; wrap: word-wrap; }
-    if Store.price-seen != "" : Text { text: Store.price-seen; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; }
-    if Store.price-credit.source != "" : HorizontalLayout { alignment: start; CreditMark { credit: Store.price-credit; } }
-    if Store.price-ask-key : Text {
-        text: @tr("With your own IsThereAnyDeal key, in Settings › Accounts, every authorised store's price and the lowest it has been are shown here too.");
-        color: Theme.text-dim;
-        font-size: Theme.text-small;
-        wrap: word-wrap;
-    }
-}
-
 component AddOnsPanel inherits VerticalLayout {
     spacing: 10px;
     Text { text: @tr("Add-ons"); color: Theme.text; font-size: Theme.text-heading; font-weight: 700; }
@@ -1210,6 +1199,8 @@ component AddOnsPanel inherits VerticalLayout {
 // all of them side by side with this one for whoever wants to compare.
 component SimilarPanel inherits VerticalLayout {
     in property <bool> compact;
+    // Where the page ends in the window: what is above it is in view.
+    in property <length> page-end;
     property <bool> comparing: false;
     spacing: 10px;
     Text {
@@ -1224,47 +1215,33 @@ component SimilarPanel inherits VerticalLayout {
         font-size: Theme.text-small;
         wrap: word-wrap;
     }
-    for card[i] in Store.similar : Rectangle {
-        height: max(64px, row.preferred-height);
-        border-radius: Theme.corner-large;
-        background: touch.has-hover ? Theme.surface-2 : Theme.surface;
-        border-width: 1px;
-        border-color: Theme.stroke;
-        accessible-role: button;
-        accessible-label: @tr("Open {}", card.name);
-        accessible-action-default => { Store.open(card.id); }
-        touch := Press {
-            mouse-cursor: pointer;
+    strip := Strip {
+        // As many as fit at their usual size, and a good part of the next one, so that the
+        // row is seen to go on; all of them, a little wider, where all fit.
+        property <length> usual: 300px;
+        property <int> fit: max(1, floor((self.width + self.gap) / (self.usual + self.gap)));
+        property <length> card-w: root.compact ? min(self.width * 0.8, 320px)
+            : self.count <= self.fit ? min(360px, (self.width - (self.count - 1) * self.gap) / max(1, self.count))
+            : min(360px, (self.width - self.fit * self.gap) / (self.fit + 0.35));
+        property <bool> in-view: self.absolute-position.y < root.page-end;
+        count: Store.similar.length;
+        compact: root.compact;
+        arrows-at: (self.card-w - 16px) / 1.745 / 2 + 8px;
+        for card[i] in Store.similar : AppArtCard {
+            property <bool> sought: strip.seeks(self.x, self.width);
+            changed sought => { if (self.sought) { strip.land(self.x, self.width); } }
+            property <bool> called: strip.called == i;
+            changed called => { if (self.called) { self.take-focus(); } }
+            changed has-focus => { if (self.has-focus) { strip.reached(i, self.x, self.width); } }
+            // Its picture is asked for once it is before the person, or next.
+            property <bool> near: strip.in-view && self.x < strip.at + strip.width * 1.3;
+            changed near => { if (self.near) { Store.similar-seen(i); } }
+            init => { if (self.near) { Store.similar-seen(i); } }
+            width: strip.card-w;
+            app: card;
+            picture: Store.similar-pictures[i];
+            facts: CardSaid.joined(Store.weighed[i + 1].licence, Store.weighed[i + 1].safety);
             clicked => { Store.open(card.id); }
-        }
-        row := HorizontalLayout {
-            padding: 10px;
-            padding-left: 12px;
-            padding-right: 14px;
-            spacing: 12px;
-            VerticalLayout { alignment: center; AppIcon { initials: card.initials; tint: card.tint; icon: card.icon; size: 44px; may-widen: true; } }
-            VerticalLayout {
-                horizontal-stretch: 1;
-                alignment: center;
-                spacing: 2px;
-                HorizontalLayout {
-                    spacing: 8px;
-                    alignment: start;
-                    Text { text: card.name; color: Theme.text; font-size: Theme.text-label; font-weight: 700; overflow: elide; vertical-alignment: center; }
-                    if card.installed : Chip { text: @tr("Installed"); tone: Theme.ok; font-size: Theme.text-tiny; }
-                    if card.alert != "" : Chip { text: card.alert; tone: Theme.warn; font-size: Theme.text-tiny; }
-                }
-                Text { text: card.summary; color: Theme.text-dim; font-size: Theme.text-small; overflow: elide; }
-                // On a phone it takes the lines it needs: these are what people choose by.
-                if Store.weighed[i + 1].line != "" : Text { text: Store.weighed[i + 1].line; color: Theme.text; font-size: Theme.text-small; overflow: elide; wrap: root.compact ? word-wrap : no-wrap; }
-            }
-            VerticalLayout {
-                alignment: center;
-                spacing: 3px;
-                Text { text: card.source; color: Theme.text-dim; font-size: Theme.text-tiny; horizontal-alignment: right; }
-                // (Any other price is in the line under its name.)
-                if card.was != "" : Price { app: card; font-size: Theme.text-small; }
-            }
         }
     }
     // (On a phone too: the table is wider than the screen, and slides sideways.)
@@ -1542,7 +1519,7 @@ component RecipePanel inherits VerticalLayout {
             padding: 12px;
             spacing: 4px;
             Text {
-                text: @tr("A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works is used without asking; any other is yours to choose.");
+                text: @tr("A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works, or that was made for a game launcher, is used without asking; any other is yours to choose.");
                 color: Theme.text-dim;
                 font-size: Theme.text-small;
                 wrap: word-wrap;
@@ -1932,100 +1909,347 @@ component BandStat inherits VerticalLayout {
     Text { text: root.caption; color: Theme.text-dim; font-size: Theme.text-small; }
 }
 
+// One answer in the comparison of an app's sources: a price as every other is drawn, or a
+// few words with a mark before them where one is the better or is something to mind.
+component CompareWords inherits VerticalLayout {
+    in property <CompareCell> cell;
+    in property <bool> price;
+    padding: 8px;
+    alignment: center;
+    spacing: 1px;
+    if root.price && root.cell.was != "" : PriceTag { price: root.cell.text; was: root.cell.was; off: root.cell.off; stacked: true; at-start: true; font-size: Theme.text-body; }
+    if !root.price || root.cell.was == "" : HorizontalLayout {
+        spacing: 5px;
+        if root.cell.mark != 0 && root.cell.text != "" : Text { text: root.cell.mark == 1 ? "✓" : "!"; color: root.cell.mark == 1 ? Theme.ok : Theme.warn; font-size: Theme.text-body; font-weight: 700; accessible-role: none; }
+        Text {
+            horizontal-stretch: 1;
+            text: root.cell.asking ? "…" : root.cell.text == "" ? "–" : root.cell.text;
+            color: root.cell.text == "" ? Theme.text-dim : root.cell.mark == 1 ? Theme.ok : root.cell.mark == 2 ? Theme.warn : Theme.text;
+            font-size: Theme.text-body;
+            font-weight: root.price || root.cell.mark == 1 ? 600 : 400;
+            wrap: word-wrap;
+            accessible-role: none;
+        }
+    }
+    if root.cell.note != "" : Text { text: root.cell.note; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; accessible-role: none; }
+}
+
+// Where to get the app: each of its sources in a column, what they differ in down the
+// side, and what all of them have alike in a line. Where they do not all fit they slide
+// sideways, and what each row is about stays where it is.
+component ComparePanel inherits Rectangle {
+    in property <bool> compact;
+    callback close();
+    property <length> names: root.compact ? 96px : 132px;
+    property <int> n: Store.compare-sources.length;
+    property <length> each: max(root.compact ? 148px : 164px, (root.width - 2px - root.names) / max(1, root.n));
+    // The source whose column the keyboard is on: it goes along when the columns change
+    // places, as one turns out to have nothing here.
+    property <string> keyboard-on;
+    // How far along the columns are for this one to be in view, from how far they are.
+    pure function shown-at(i: int, x: length, room: length) -> length {
+        return -i * root.each > x ? -i * root.each : root.names + (i + 1) * root.each + x > room ? room - root.names - (i + 1) * root.each : x;
+    }
+    property <brush> ground: Theme.surface;
+    border-radius: Theme.corner-large;
+    border-width: 1px;
+    border-color: Theme.stroke;
+    background: root.ground;
+    clip: true;
+    height: whole.preferred-height;
+    whole := VerticalLayout {
+        padding: 1px;
+        padding-bottom: 14px;
+        spacing: 0px;
+        HorizontalLayout {
+            padding: 14px;
+            Text { horizontal-stretch: 1; text: @tr("Where to get {}", Store.app.name); color: Theme.text; font-size: Theme.text-heading; font-weight: 700; vertical-alignment: center; wrap: word-wrap; }
+            VerticalLayout {
+                alignment: start;
+                Button { text: @tr("Close"); font-size: Theme.text-small; accessible-label: @tr("Close the list of sources"); clicked => { root.close(); } }
+            }
+        }
+        if root.n > 0 : slide := Flickable {
+            height: table.preferred-height;
+            content-width: root.names + root.n * root.each;
+            content-height: self.height;
+            table := VerticalLayout {
+                width: root.names + root.n * root.each;
+                // Who: pressed, the page is that source's.
+                heads := HorizontalLayout {
+                    padding-left: root.names;
+                    for source[i] in Store.compare-sources : Rectangle {
+                        width: root.each;
+                        background: source.on ? Theme.accent.with-alpha(0.12) : head-press.has-hover ? Theme.surface-2 : transparent;
+                        accessible-role: button;
+                        accessible-label: source.on ? @tr("Installing from {}", source.label) : @tr("Switch to {}", source.label);
+                        accessible-description: (source.state == 1 ? @tr("Installed") + ". " : source.state == 2 ? @tr("Yours") + ". " : "") + (source.why-mark == 1 ? @tr("Best here") + ". " : "") + source.why + (source.silent ? ". " + @tr("Its source did not answer") : "");
+                        accessible-item-selectable: true;
+                        accessible-item-selected: source.on;
+                        accessible-action-default => { root.close(); if (!source.on) { Store.switch-source(source.id); } }
+                        Rectangle { y: 0px; height: 3px; background: Theme.source-hues[source.hue]; }
+                        head-press := Press {
+                            ring-inside: true;
+                            // The keyboard brings a column out from the side.
+                            property <string> its-id: source.id;
+                            changed its-id => {
+                                if (self.its-id == root.keyboard-on) {
+                                    self.focus();
+                                }
+                            }
+                            changed has-focus => {
+                                if (!self.has-focus && root.keyboard-on == source.id) {
+                                    root.keyboard-on = "";
+                                }
+                                if (self.has-focus) {
+                                    root.keyboard-on = source.id;
+                                    slide.content-x = root.shown-at(i, slide.content-x, slide.width);
+                                }
+                            }
+                            clicked => { root.close(); if (!source.on) { Store.switch-source(source.id); } }
+                        }
+                        VerticalLayout {
+                            padding: 8px;
+                            padding-top: 12px;
+                            spacing: 5px;
+                            alignment: start;
+                            Text { text: source.label; color: Theme.text; font-size: Theme.text-label; font-weight: 700; wrap: word-wrap; accessible-role: none; }
+                            if source.why-mark == 1 || source.state != 0 : HorizontalLayout {
+                                alignment: start;
+                                spacing: 5px;
+                                if source.why-mark == 1 : Chip { text: @tr("Best here"); tone: Theme.ok; font-size: Theme.text-tiny; }
+                                if source.state != 0 : Chip { text: source.state == 1 ? @tr("Installed") : @tr("Yours"); tone: Theme.accent; font-size: Theme.text-tiny; }
+                            }
+                            Text { text: source.why; color: source.why-mark == 1 ? Theme.ok : source.why-mark == 2 ? Theme.warn : Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; accessible-role: none; }
+                            if source.silent : Text { text: @tr("Its source did not answer"); color: Theme.warn; font-size: Theme.text-small; wrap: word-wrap; accessible-role: none; }
+                            Text { text: source.on ? @tr("On this page") : @tr("Use this one") + "  ›"; color: source.on ? Theme.text-dim : Theme.accent; font-size: Theme.text-small; font-weight: 600; wrap: word-wrap; accessible-role: none; }
+                        }
+                    }
+                }
+                for row in Store.compare-rows : Rectangle {
+                    height: max(cells.preferred-height, about.preferred-height);
+                    Rectangle { y: 0px; height: 1px; background: Theme.stroke; }
+                    cells := HorizontalLayout {
+                        padding-left: root.names;
+                        for cell[i] in row.cells : Rectangle {
+                            width: root.each;
+                            background: Store.compare-sources[i].on ? Theme.accent.with-alpha(0.12) : transparent;
+                            accessible-role: text;
+                            accessible-label: Store.compare-sources[i].label + ", " + row.name + ": " + (cell.asking ? @tr("Asking it…") : cell.text == "" ? @tr("not known") : row.price ? CardSaid.sale(cell.text, cell.was, cell.off) : cell.text) + (cell.note != "" ? ". " + cell.note : "");
+                            CompareWords { width: parent.width; cell: cell; price: row.price; }
+                        }
+                    }
+                    // (Over the cells, which go by under it.)
+                    about := Rectangle {
+                        x: -slide.content-x;
+                        width: root.names;
+                        height: parent.height;
+                        preferred-height: name.preferred-height;
+                        background: root.ground;
+                        name := VerticalLayout {
+                            padding: 8px;
+                            padding-left: 14px;
+                            alignment: center;
+                            Text { text: row.name; color: Theme.text-dim; font-size: Theme.text-small; font-weight: 600; wrap: word-wrap; accessible-role: none; }
+                        }
+                        Rectangle { y: 0px; height: 1px; background: Theme.stroke; }
+                    }
+                }
+            }
+            // More of them to the side: their edge fades out.
+            if -slide.content-x < slide.content-width - slide.width - 1px : Rectangle {
+                x: slide.width - slide.content-x - self.width;
+                width: 32px;
+                height: slide.height;
+                background: @linear-gradient(90deg, Theme.surface.with-alpha(0) 0%, Theme.surface 100%);
+            }
+        }
+        // The app's torrents are no store's offer, and are not set beside them.
+        for source in Store.source-list : VerticalLayout {
+            if source.torrents > 0 : Rectangle {
+                height: max(40px, torrent-line.preferred-height);
+                background: torrent-press.has-hover ? Theme.surface-2 : transparent;
+                accessible-role: button;
+                accessible-label: source.label + "  ·  " + source.why;
+                accessible-action-default => { root.close(); if (!source.on) { Store.switch-source(source.id); } }
+                Rectangle { y: 0px; height: 1px; background: Theme.stroke; }
+                torrent-press := Press { clicked => { root.close(); if (!source.on) { Store.switch-source(source.id); } } }
+                torrent-line := HorizontalLayout {
+                    padding: 8px;
+                    padding-left: 14px;
+                    padding-right: 14px;
+                    spacing: 12px;
+                    Text { text: source.label; color: Theme.text; font-size: Theme.text-body; font-weight: 600; vertical-alignment: center; accessible-role: none; }
+                    Text { horizontal-stretch: 1; text: source.why; color: Theme.text-dim; font-size: Theme.text-small; vertical-alignment: center; wrap: word-wrap; accessible-role: none; }
+                }
+            }
+        }
+        VerticalLayout {
+            padding-left: 14px;
+            padding-right: 14px;
+            padding-top: 12px;
+            spacing: 8px;
+            if Store.compare-same != "" : Text { text: @tr("The same at each:") + "  " + Store.compare-same; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
+            // What it costs elsewhere, and the lowest it has been.
+            if Store.price-elsewhere : Text { text: @tr("Also sold at"); color: Theme.text; font-size: Theme.text-body; font-weight: 700; }
+            if Store.price-elsewhere : VerticalLayout {
+                for row in Store.price-rows : VerticalLayout {
+                    if row.link != "" && row.id == "" : Rectangle {
+                        height: max(34px, sold.preferred-height);
+                        border-radius: Theme.corner;
+                        background: sold-press.has-hover ? Theme.surface-2 : transparent;
+                        accessible-role: button;
+                        accessible-label: row.store + ": " + CardSaid.sale(row.price, row.was, row.off) + (row.note != "" ? ". " + row.note : "");
+                        accessible-action-default => { Store.open-url(row.link); }
+                        sold-press := Press {
+                            mouse-cursor: pointer;
+                            ring-radius: Theme.corner;
+                            clicked => { Store.open-url(row.link); }
+                        }
+                        sold := HorizontalLayout {
+                            padding: 6px;
+                            spacing: 12px;
+                            Text { width: root.compact ? 110px : 190px; text: row.store + "  ↗"; color: Theme.text; font-size: Theme.text-body; vertical-alignment: center; overflow: elide; accessible-role: none; }
+                            VerticalLayout {
+                                alignment: center;
+                                spacing: 1px;
+                                horizontal-stretch: root.compact ? 1 : 0;
+                                PriceTag { price: row.price; was: row.was; off: row.off; at-start: true; font-size: Theme.text-body; }
+                                if root.compact && row.note != "" : Text { text: row.note; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; accessible-role: none; }
+                            }
+                            if !root.compact : Text { horizontal-stretch: 1; text: row.note; color: Theme.text-dim; font-size: Theme.text-small; vertical-alignment: center; overflow: elide; accessible-role: none; }
+                        }
+                    }
+                }
+            }
+            if Store.price-lowest != "" : Text { text: Store.price-lowest; color: Theme.text; font-size: Theme.text-body; font-weight: 600; wrap: word-wrap; }
+            if Store.price-seen != "" : Text { text: Store.price-seen; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; }
+            if Store.price-credit.source != "" : HorizontalLayout { alignment: start; CreditMark { credit: Store.price-credit; } }
+            if Store.price-ask-key : Text {
+                text: @tr("With your own IsThereAnyDeal key, in Settings › Accounts, every authorised store's price and the lowest it has been are shown here too.");
+                color: Theme.text-dim;
+                font-size: Theme.text-small;
+                wrap: word-wrap;
+            }
+        }
+    }
+}
+
+// The end of the row of sources: every source there is, side by side. "N more" where they
+// do not all fit as tabs, else "Compare". (At one place only, what it costs elsewhere,
+// where that is known.)
+component SourceEnd inherits Rectangle {
+    in property <int> left;
+    callback pressed();
+    property <string> words: Store.source-tabs.length == 0 ? @tr("Prices") : root.left > 0 ? @tr("{} more", root.left) : @tr("Compare");
+    width: list-words.preferred-width + 24px;
+    border-top-left-radius: 9px;
+    border-top-right-radius: 9px;
+    border-width: 1px;
+    border-color: Theme.stroke;
+    background: list-press.has-hover ? Theme.surface-2 : transparent;
+    accessible-role: button;
+    accessible-label: root.words;
+    accessible-action-default => { root.pressed(); }
+    list-press := Press {
+        ring-radius: 9px;
+        clicked => { root.pressed(); }
+    }
+    list-words := Text { x: 12px; text: root.words + "  ›"; color: Theme.text; font-size: Theme.text-body; font-weight: 600; vertical-alignment: center; }
+}
+
 // Where the app is from: a tab for each source, the open one in the band's colour
 // with its source's colour along its top. Pressing one goes to that source.
-component SourceTabs inherits HorizontalLayout {
+component SourceTabs inherits Rectangle {
     in property <color> band;
+    // How wide it may be: what does not fit is under "N more".
+    in property <length> room;
+    // Whether the way to compare them ends the row (or stands by itself beside it).
+    in property <bool> with-end: true;
+    out property <bool> has-end: Store.source-tabs.length > 1 || (Store.source-tabs.length == 0 && Store.price-more);
     callback open-list();
-    alignment: start;
-    spacing: 4px;
+    // Whether the page's own source is the first, on whose tab the band has no round corner.
+    out property <bool> on-first: fit.place == 0;
+    // Where the tab of the page's own source is, for a row that slides.
+    callback stands(length, length);
+    fit := SourceFit { room: root.room; }
     height: 34px;
-    for source[i] in Store.source-tabs : Rectangle {
-        // (All the app's torrents are one tab, "Torrents" and how many, like any
-        // other source's: what a torrent is, is said inside it.)
-        width: tab-words.preferred-width + 24px;
-        border-top-left-radius: 9px;
-        border-top-right-radius: 9px;
-        background: source.on ? root.band : tab-press.has-hover ? Theme.surface-2 : transparent;
-        border-width: source.on ? 0px : 1px;
-        border-color: Theme.stroke;
-        accessible-role: tab;
-        accessible-label: source.torrents > 0 ? source.label + ", " + source.fact : source.on ? @tr("Installing from {}", source.label) : @tr("Switch to {}", source.label);
-        accessible-description: source.torrents > 0 ? "" : CardSaid.sale(source.fact, source.was, source.off) + (source.why-mark == 1 ? ". " + @tr("Best here") : "");
-        accessible-item-selectable: true;
-        accessible-item-selected: source.on;
-        accessible-action-default => { Store.switch-source(source.id); }
-        if source.on : Rectangle { y: 0px; height: 3px; border-top-left-radius: 9px; border-top-right-radius: 9px; background: Theme.source-hues[source.hue]; }
-        tab-press := Press {
-            ring-radius: 9px;
-            clicked => {
-                if (!source.on) {
-                    Store.switch-source(source.id);
+    preferred-width: tabs-row.preferred-width;
+    tabs-row := HorizontalLayout {
+        x: 0px;
+        width: self.preferred-width;
+        height: 34px;
+        alignment: start;
+        spacing: 4px;
+        for place in fit.shown : tab := Rectangle {
+            property <SourceTab> source: Store.source-tabs[fit.source-in(place)];
+            property <bool> on: self.source.on;
+            // Told a moment after it is there, once the row has its places.
+            property <bool> told;
+            changed on => { self.told = false; }
+            Timer {
+                interval: 60ms;
+                running: tab.on && !tab.told;
+                triggered => {
+                    tab.told = true;
+                    root.stands(tab.x, tab.width);
                 }
             }
-        }
-        tab-words := HorizontalLayout {
-            x: 12px;
-            width: self.preferred-width;
-            spacing: 7px;
-            VerticalLayout {
-                alignment: center;
-                Rectangle { width: 8px; height: 8px; border-radius: 4px; background: Theme.source-hues[source.hue]; }
-            }
-            Text { text: source.label; color: source.on ? Theme.text : Theme.text-dim; font-size: Theme.text-body; font-weight: 600; vertical-alignment: center; }
-            if source.was != "" : PriceTag { price: source.fact; was: source.was; off: source.off; font-size: Theme.text-body; }
-            if source.was == "" && source.fact != "" : Text { text: source.fact; color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; }
-            if source.why-mark == 1 : VerticalLayout {
-                alignment: center;
-                Rectangle {
-                    width: best-words.preferred-width + 12px;
-                    height: 18px;
-                    border-radius: 5px;
-                    border-width: 1px;
-                    border-color: Theme.ok;
-                    best-words := Text { text: @tr("Best here"); color: Theme.ok; font-size: Theme.text-tiny; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+            // (All the app's torrents are one tab, "Torrents" and how many, like any
+            // other source's: what a torrent is, is said inside it.)
+            width: tab-words.preferred-width + 24px;
+            border-top-left-radius: 9px;
+            border-top-right-radius: 9px;
+            background: tab.source.on ? root.band : tab-press.has-hover ? Theme.surface-2 : transparent;
+            border-width: tab.source.on ? 0px : 1px;
+            border-color: Theme.stroke;
+            accessible-role: AccessibleRole.tab;
+            accessible-label: tab.source.torrents > 0 ? tab.source.label + ", " + tab.source.fact : tab.source.on ? @tr("Installing from {}", tab.source.label) : @tr("Switch to {}", tab.source.label);
+            accessible-description: tab.source.torrents > 0 ? "" : CardSaid.source(tab.source) + (tab.source.why-mark == 1 ? ". " + @tr("Best here") : "");
+            accessible-item-selectable: true;
+            accessible-item-selected: tab.source.on;
+            accessible-action-default => { Store.switch-source(tab.source.id); }
+            if tab.source.on : Rectangle { y: 0px; height: 3px; border-top-left-radius: 9px; border-top-right-radius: 9px; background: Theme.source-hues[tab.source.hue]; }
+            tab-press := Press {
+                ring-radius: 9px;
+                clicked => {
+                    if (!tab.source.on) {
+                        Store.switch-source(tab.source.id);
+                    }
                 }
             }
-        }
-    }
-    // Every source there is, each with what sets it apart: "N more" where they do
-    // not all fit as tabs, else "Compare".
-    if Store.source-tabs.length > 1 : Rectangle {
-        property <string> words: Store.source-more > 0 ? @tr("{} more", Store.source-more) : @tr("Compare");
-        width: list-words.preferred-width + 24px;
-        border-top-left-radius: 9px;
-        border-top-right-radius: 9px;
-        border-width: 1px;
-        border-color: Theme.stroke;
-        background: list-press.has-hover ? Theme.surface-2 : transparent;
-        accessible-role: button;
-        accessible-label: self.words;
-        accessible-action-default => { root.open-list(); }
-        list-press := Press {
-            ring-radius: 9px;
-            clicked => { root.open-list(); }
-        }
-        list-words := Text { x: 12px; text: parent.words + "  ›"; color: Theme.text; font-size: Theme.text-body; font-weight: 600; vertical-alignment: center; }
-    }
-    // One place: a tab that says so, with nothing to press.
-    if Store.source-tabs.length == 0 && Store.app.source != "" : Rectangle {
-        width: from-words.preferred-width + 24px;
-        border-top-left-radius: 9px;
-        border-top-right-radius: 9px;
-        background: root.band;
-        accessible-role: text;
-        accessible-label: Store.on-torrent ? @tr("Torrent") : @tr("Comes from {}", Store.app.source);
-        Rectangle { y: 0px; height: 3px; border-top-left-radius: 9px; border-top-right-radius: 9px; background: Theme.source-hues[Store.app.source-hue]; }
-        from-words := HorizontalLayout {
-            x: 12px;
-            width: self.preferred-width;
-            spacing: 7px;
-            VerticalLayout {
-                alignment: center;
-                Rectangle { width: 8px; height: 8px; border-radius: 4px; background: Theme.source-hues[Store.app.source-hue]; }
+            tab-words := SourceWords {
+                x: 12px;
+                width: self.preferred-width;
+                source: tab.source;
             }
-            Text { text: Store.on-torrent ? @tr("Torrent") : @tr("From {}", Store.app.source); color: Theme.text; font-size: Theme.text-body; font-weight: 600; vertical-alignment: center; accessible-role: none; }
-            if Store.app.version != "" && !Store.is-website : Text { text: Store.app.version; color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; accessible-role: none; }
+        }
+        // One place: a tab that says so, with nothing to press.
+        if Store.source-tabs.length == 0 && Store.app.source != "" : Rectangle {
+            width: from-words.preferred-width + 24px;
+            border-top-left-radius: 9px;
+            border-top-right-radius: 9px;
+            background: root.band;
+            accessible-role: text;
+            accessible-label: Store.on-torrent ? @tr("Torrent") : @tr("Comes from {}", Store.app.source);
+            Rectangle { y: 0px; height: 3px; border-top-left-radius: 9px; border-top-right-radius: 9px; background: Theme.source-hues[Store.app.source-hue]; }
+            from-words := HorizontalLayout {
+                x: 12px;
+                width: self.preferred-width;
+                spacing: 7px;
+                VerticalLayout {
+                    alignment: center;
+                    Rectangle { width: 8px; height: 8px; border-radius: 4px; background: Theme.source-hues[Store.app.source-hue]; }
+                }
+                Text { text: Store.on-torrent ? @tr("Torrent") : @tr("From {}", Store.app.source); color: Theme.text; font-size: Theme.text-body; font-weight: 600; vertical-alignment: center; accessible-role: none; }
+                // (As on a tab: what it asks, unless it is installed already.)
+                if Store.app.price != "" && !Store.on-torrent && Store.installed-version == "" : PriceTag { price: Store.app.price; was: Store.app.was; off: Store.app.discount; font-size: Theme.text-body; }
+                if Store.app.version != "" && !Store.is-website : Text { text: Store.app.version; color: Theme.text-dim; font-size: Theme.text-small; vertical-alignment: center; accessible-role: none; }
+            }
+        }
+        if root.with-end && root.has-end : SourceEnd {
+            left: Store.source-tabs.length - fit.shown;
+            pressed => { root.open-list(); }
         }
     }
 }
@@ -2302,7 +2526,6 @@ export component DetailsBody inherits Rectangle {
             || (t == 8 && (Store.news.length > 0 || Store.notes != ""))
             || (t == 5 && root.has-manage)
             || (t == 6 && Store.achievements-summary != "")
-            || (t == 9 && Store.price-rows.length > 0)
             // (One file, one version, nothing left out: there is nothing to choose,
             // and what installing it does is told under Safety.)
             // (Nor where every choice is another store's to carry out: its page there
@@ -2311,11 +2534,11 @@ export component DetailsBody inherits Rectangle {
             || (t == 2 && !Store.details-loading && (Store.glance-all.length > 0 || Store.safety.length > 0 || Store.verdict.length > 0))
             || (t == 3 && (Store.reviews.length > 0 || Store.app.rating-spread.length > 0 || Store.review-places.length > 0 || Store.is-steam || Store.review-stores.length > 1));
     }
-    property <int> tab: root.tab-for == Store.app.id && root.tab-there(root.tab-pick) ? root.tab-pick
+    property <int> tab: root.tab-for == Store.page-key && root.tab-there(root.tab-pick) ? root.tab-pick
         : Store.opened-at-for != "" && root.tab-there(Store.opened-at) ? Store.opened-at : 0;
     function tab-go(t: int) {
         root.tab-pick = t;
-        root.tab-for = Store.app.id;
+        root.tab-for = Store.page-key;
     }
     // "Read more" at the end of the cut line of what it is: Overview, scrolled to
     // its tabs, where the whole description follows the pictures.
@@ -2326,39 +2549,55 @@ export component DetailsBody inherits Rectangle {
     // Every source there is, each with what sets it apart: opened from "N more" or
     // "Compare" at the end of the sources.
     property <bool> src-open: false;
+    function compare-press() {
+        root.src-open = !root.src-open;
+        if (root.src-open) {
+            Store.open-compare();
+        }
+    }
+    // Another of its sources was chosen, and is taking its time to answer. (Until then
+    // the page is the last one's, whole: only its buttons wait.)
+    property <bool> slow: Store.switch-slow;
     // What the install is doing, or last did, line by line.
     property <bool> log-up: false;
     property <bool> has-log: Store.install-live != "" || Store.install-log != "";
-    // The main button is the next sensible step, whatever that is. Something the
-    // app needs first, which the store can install (Steam, for a Steam game), is
-    // that step: the app's own button then waits beside it.
+    // The main button is the next sensible step, whatever that is. What the app needs
+    // first is put in by its own button (Steam, for a Steam game); the main one shows how
+    // far that is, and is the way to it where the app has no button of its own until then
+    // (Flatpak, for an app of Flathub).
     property <bool> going: root.mine && root.busy;
     property <bool> waiting: Store.queued && !root.going;
     property <bool> failed: root.mine && Store.install-state == 3;
     property <bool> locked: root.going && Store.install-locked;
     // An add-on without its game: seeing the game is the next sensible step.
     property <bool> need-base: Store.add-on-to.id != "" && !Store.add-on-to.installed && Store.installed-version == "" && !root.going && !root.paused && !root.waiting && Store.details-error == "";
-    property <bool> main-helper: Store.helper-id != "" && !root.going && !root.paused && !root.waiting && !root.need-base && !root.open-instead && Store.details-error == "";
+    property <bool> helper-on: root.main-helper && Store.helper-going;
+    property <bool> main-helper: (Store.helper-going || (Store.helper-id != "" && !root.has-own)) && !root.going && !root.paused && !root.waiting && !root.need-base && Store.details-error == "";
     property <bool> has-own: root.has-option || root.outside || root.open-instead;
     // Nothing to press: it cannot be had on this device.
     property <bool> main-off: !root.main-helper && !root.need-base && !root.has-own && Store.details-error == "" && !root.going && !root.paused && !root.waiting;
-    property <string> main-text: Store.steam-starting ? @tr("Starting Steam…") : Store.details-loading ? @tr("Looking it up…") : Store.details-error != "" ? @tr("Try again") : root.going ? (Store.install-step != "" ? Store.install-step : @tr("Downloading  ·  {}%", round(Store.install-progress * 100))) : root.paused ? (Store.install-progress > 0 ? @tr("Paused  ·  {}%", round(Store.install-progress * 100)) : @tr("Paused")) : root.waiting ? @tr("Queued  ·  waiting its turn") : root.need-base ? @tr("See {}", Store.add-on-to.name) : root.main-helper && Store.helper-going ? @tr("Installing {}  ·  {}%", Store.helper-name, round(Store.install-progress * 100)) : root.main-helper ? Store.helper-label : root.main-off ? (Store.is-steam || Store.achievements-summary != "" ? @tr("Not playable here") : @tr("Not available here")) : root.failed ? @tr("Try again") : root.action;
+    property <string> main-text: Store.steam-starting ? @tr("Starting Steam…") : Store.details-loading || root.slow ? @tr("Looking it up…") : Store.details-error != "" ? @tr("Try again") : root.going ? (Store.install-step != "" ? Store.install-step : @tr("Downloading  ·  {}%", round(Store.install-progress * 100))) : root.paused ? (Store.install-progress > 0 ? @tr("Paused  ·  {}%", round(Store.install-progress * 100)) : @tr("Paused")) : root.waiting ? @tr("Queued  ·  waiting its turn") : root.need-base ? @tr("See {}", Store.add-on-to.name) : root.helper-on && Store.helper-queued ? @tr("Queued  ·  waiting its turn") : root.helper-on && Store.install-step != "" ? Store.install-step : root.helper-on && Store.install-progress <= 0 ? @tr("Installing {}", Store.helper-now) : root.helper-on ? @tr("Installing {}  ·  {}%", Store.helper-now, round(Store.install-progress * 100)) : root.main-helper ? Store.helper-label : root.main-off ? (Store.is-steam || Store.achievements-summary != "" ? @tr("Not playable here") : @tr("Not available here")) : root.failed ? @tr("Try again") : root.action;
     // What pressing it installs or costs, at its right end. (Of what it needs
     // first, nothing: its size is not known until its own page is asked.)
     property <string> main-size: root.has-option ? root.best.size : "";
     // It costs money, and is on sale: the button has its price as every other place does,
     // and the note is only what follows it.
-    property <bool> main-sale: Store.app.was != "" && Store.app.price != "" && Store.installed-version == "" && !(root.going || root.paused || root.waiting || root.need-base || root.main-helper || root.main-off || root.failed || Store.details-error != "" || Store.details-loading || root.open-instead || root.is-update || root.outside);
-    property <string> main-note: root.main-sale ? root.main-size : root.going || root.paused ? (root.has-log ? @tr("Log") + "  ›" : "") : root.waiting || root.need-base || root.main-helper || root.main-off || root.failed || Store.details-error != "" || Store.details-loading ? "" : root.open-instead ? Store.played : root.outside && Store.outside-change != "" ? Store.outside-change : root.is-update || root.outside ? root.main-size : Store.app.price != "" && root.main-size != "" && Store.installed-version == "" ? Store.app.price + "  ·  " + root.main-size : Store.installed-version == "" && Store.app.price != "" ? Store.app.price : root.main-size;
+    property <bool> main-sale: Store.app.was != "" && Store.app.price != "" && Store.installed-version == "" && !(root.going || root.paused || root.waiting || root.need-base || root.main-helper || root.main-off || root.failed || Store.details-error != "" || Store.details-loading || root.slow || root.open-instead || root.is-update || root.outside);
+    // The room for that button in the bar that stays while reading down (beside the app's
+    // picture and some of its name), and whether a price on sale goes in it: in a small window
+    // the button stands there without, as on a phone, rather than with half a price.
+    property <length> bar-room: root.width - 2 * root.pad - 160px;
+    property <bool> bar-sale: root.main-sale && !root.compact && root.bar-room >= 360px;
+    property <string> main-note: root.main-sale ? root.main-size : root.going || root.paused ? (root.has-log ? @tr("Log") + "  ›" : "") : root.waiting || root.need-base || root.main-helper || root.main-off || root.failed || Store.details-error != "" || Store.details-loading || root.slow ? "" : root.open-instead ? Store.played : root.outside && Store.outside-change != "" ? Store.outside-change : root.is-update || root.outside ? root.main-size : Store.app.price != "" && root.main-size != "" && Store.installed-version == "" ? Store.app.price + "  ·  " + root.main-size : Store.installed-version == "" && Store.app.price != "" ? Store.app.price : root.main-size;
     // What a screen reader (and a test) calls the main button: its words and what
     // they act on, as before.
-    property <string> main-label: Store.details-loading || Store.details-error != "" || root.need-base || root.main-helper || root.main-off || root.going || root.paused || root.waiting ? root.main-text + ((root.going || root.paused) && root.has-log ? ". " + (root.log-up ? @tr("Close the log") : @tr("See the log")) : "") : root.action + " " + (root.open-instead || root.outside ? Store.app.name : root.best.label);
+    property <string> main-label: Store.details-loading || root.slow || Store.details-error != "" || root.need-base || root.main-helper || root.main-off || root.going || root.paused || root.waiting ? root.main-text + ((root.going || root.paused) && root.has-log ? ". " + (root.log-up ? @tr("Close the log") : @tr("See the log")) : "") : root.action + " " + (root.open-instead || root.outside ? Store.app.name : root.best.label);
     // Beside it, at most two more, by what they do: 1 open the app (an update is
     // the main step), 2 pause and 3 cancel what is coming down (while stopping is
     // safe), 4 let go of a paused download, 5 the app's own button (the main one is
-    // what it needs first), 6 its page at its source (there is nothing to install),
+    // the game it goes into), 6 its page at its source (there is nothing to install),
     // 7 carry on with what was paused, 8 take it out of the line, 9 read the log.
-    property <int> s1: root.going ? (root.locked ? 0 : Store.install-step == "" ? 2 : 3) : root.paused ? 7 : root.waiting ? 8 : root.main-helper || root.need-base ? (root.has-own ? 5 : 0) : root.failed && Store.install-log != "" ? 9 : (root.is-update || root.outside) && Store.can-open ? 1 : (root.main-off || (Store.handoff-only && !root.main-helper && !root.need-base)) && Store.source-page != "" ? 6 : 0;
+    property <int> s1: root.going ? (root.locked ? 0 : Store.install-step == "" ? 2 : 3) : root.paused ? 7 : root.waiting ? 8 : root.main-helper || root.need-base ? (root.helper-on ? (Store.helper-locked ? 0 : 3) : root.need-base && root.has-own ? 5 : 0) : root.failed && Store.install-log != "" ? 9 : (root.is-update || root.outside) && Store.can-open ? 1 : (root.main-off || (Store.handoff-only && !root.main-helper && !root.need-base)) && Store.source-page != "" ? 6 : 0;
     // One more beside the main button has a line of its own on a phone where their words
     // are too long for one: "Take it out" was pushed off the screen in Russian.
     // (What a button is wider than its words by is Button's own padding.)
@@ -2382,9 +2621,14 @@ export component DetailsBody inherits Rectangle {
         return kind == 1 ? @tr("Open") : kind == 2 ? @tr("Pause") : kind == 3 || kind == 4 ? @tr("Cancel") : kind == 5 ? (root.need-base ? (Store.app.price == "" || Store.app.price == @tr("Free") ? @tr("Get anyway") : @tr("Buy anyway")) : root.action == @tr("Open its store page") ? @tr("Store page") : root.action) : kind == 6 ? @tr("Store page") : kind == 7 ? @tr("Resume") : kind == 8 ? @tr("Take it out") : @tr("See the log");
     }
     pure function second-label(kind: int) -> string {
-        return kind == 2 ? @tr("Pause downloading {}", Store.app.name) : kind == 3 ? @tr("Cancel {}", root.best.label) : kind == 4 ? @tr("Cancel downloading {}", Store.app.name) : kind == 5 && root.action == @tr("Open its store page") ? @tr("Store page") + ", " + Store.app.source : kind == 5 ? root.action + " " + (root.open-instead || root.outside ? Store.app.name : root.best.label) : kind == 7 ? @tr("Resume {}", root.best.label) : kind == 8 ? @tr("Queued · take it out {}", root.best.label) : kind == 1 ? @tr("Open {}", Store.app.name) : root.second-text(kind);
+        return kind == 2 ? @tr("Pause downloading {}", Store.app.name) : kind == 3 ? @tr("Cancel {}", root.helper-on ? Store.helper-now : root.best.label) : kind == 4 ? @tr("Cancel downloading {}", Store.app.name) : kind == 5 && root.action == @tr("Open its store page") ? @tr("Store page") + ", " + Store.app.source : kind == 5 ? root.action + " " + (root.open-instead || root.outside ? Store.app.name : root.best.label) : kind == 7 ? @tr("Resume {}", root.best.label) : kind == 8 ? @tr("Queued · take it out {}", root.best.label) : kind == 1 ? @tr("Open {}", Store.app.name) : root.second-text(kind);
     }
     function second-press(kind: int) {
+        // (These are the last source's: the one chosen has not answered yet. What is being
+        // downloaded can be stopped all the same.)
+        if (Store.switching-to != "" && kind != 2 && kind != 3 && kind != 9) {
+            return;
+        }
         if (kind == 1) {
             Store.launch();
         } else if (kind == 2) {
@@ -2408,6 +2652,9 @@ export component DetailsBody inherits Rectangle {
         }
     }
     function press-main() {
+        if (Store.switching-to != "") {
+            return;
+        }
         if (Store.details-error != "") {
             Store.retry-details();
         } else if (root.going || root.paused) {
@@ -2419,6 +2666,8 @@ export component DetailsBody inherits Rectangle {
             // Waiting its turn: "Take it out" is beside it.
         } else if (root.need-base) {
             Store.open(Store.add-on-to.id);
+        } else if (root.helper-on) {
+            // On its way: Cancel is beside it.
         } else if (root.main-helper) {
             Store.install-helper();
         } else {
@@ -2433,6 +2682,7 @@ export component DetailsBody inherits Rectangle {
     // this p…"). On a phone it always has.
     property <bool> says-below: root.tight || root.s1 != 0;
     property <string> band-says: Store.details-error != "" ? Store.details-error
+        : root.helper-on ? @tr("{} follows by itself.", Store.app.name)
         : root.locked ? @tr("It will finish first: stopping now could leave the system half-changed.")
         : root.going ? @tr("It carries on if you leave this page.")
         : root.paused ? @tr("It carries on from where it stopped.")
@@ -2639,22 +2889,36 @@ export component DetailsBody inherits Rectangle {
                     }
                     VerticalLayout {
                     spacing: 0px;
-                    if !compact : SourceTabs {
-                        band: root.band-colour;
-                        open-list => { root.src-open = !root.src-open; }
-                    }
-                    // On a phone the sources slide sideways where they do not fit.
-                    if compact : Flickable {
-                        height: 34px;
-                        content-width: max(self.width, phone-tabs.preferred-width);
-                        phone-tabs := SourceTabs {
-                            band: root.band-colour;
-                            open-list => { root.src-open = !root.src-open; }
+                    // On a phone they are all there, and slide sideways where they do not fit:
+                    // the way to compare them stays in view beside them.
+                    HorizontalLayout {
+                        spacing: 4px;
+                        sources-row := Flickable {
+                            height: 34px;
+                            min-width: 0px;
+                            horizontal-stretch: 1;
+                            interactive: compact;
+                            content-width: max(self.width, source-tabs.preferred-width);
+                            source-tabs := SourceTabs {
+                                band: root.band-colour;
+                                with-end: !compact;
+                                room: compact ? 100000px : sources-row.width;
+                                open-list => { root.compare-press(); }
+                                stands(at, wide) => {
+                                    // (Chosen from the list of them all: into view.)
+                                    if (at + sources-row.content-x < 0 || at + wide + sources-row.content-x > sources-row.width) {
+                                        sources-row.content-x = -max(0px, min(at - 24px, sources-row.content-width - sources-row.width));
+                                    }
+                                }
+                            }
+                        }
+                        if compact && source-tabs.has-end : SourceEnd {
+                            pressed => { root.compare-press(); }
                         }
                     }
                     Rectangle {
                         border-radius: Theme.corner-large;
-                        border-top-left-radius: (Store.source-tabs.length > 1 && Store.source-at != 0) ? Theme.corner-large : 0px;
+                        border-top-left-radius: (Store.source-tabs.length > 1 && !source-tabs.on-first) ? Theme.corner-large : 0px;
                         border-top-right-radius: root.tight ? Theme.corner-large : 0px;
                         border-bottom-right-radius: root.tight ? Theme.corner-large : 0px;
                         background: root.band-colour;
@@ -2698,9 +2962,9 @@ export component DetailsBody inherits Rectangle {
                                     off: Store.app.discount;
                                     label: root.main-label;
                                     two-lines: (root.main-long && main-words.preferred-width + 48px > root.width - 2 * root.side - 28px) || (root.tight && root.going && Store.install-step != "");
-                                    progress: root.going || (root.paused && Store.install-progress > 0) || (root.main-helper && Store.helper-going) ? Store.install-progress : -1;
-                                    primary: !root.main-off && !root.going && !root.paused && !root.waiting && !Store.details-loading;
-                                    enabled: !root.main-off && !Store.details-loading && !root.waiting && !((root.going || root.paused) && !root.has-log) && (!root.busy || root.mine);
+                                    progress: root.going || (root.paused && Store.install-progress > 0) || (root.helper-on && !Store.helper-queued) ? Store.install-progress : -1;
+                                    primary: !root.main-off && !root.helper-on && !root.going && !root.paused && !root.waiting && !Store.details-loading && !root.slow;
+                                    enabled: !root.main-off && !root.helper-on && !Store.details-loading && !root.slow && !root.waiting && !((root.going || root.paused) && !root.has-log) && (!root.busy || root.mine);
                                     clicked => { root.press-main(); }
                                 }
                                 if !root.s1-below && root.s1 != 0 && !Store.details-loading : Button {
@@ -2809,6 +3073,8 @@ export component DetailsBody inherits Rectangle {
                 if !root.tight && Store.glance.length > 0 : VerticalLayout {
                   alignment: end;
                   Rectangle {
+                    opacity: root.slow ? 0.45 : 1;
+                    animate opacity { duration: Theme.quick; }
                     width: 290px;
                     height: desk-checks.preferred-height;
                     border-radius: Theme.corner-large;
@@ -2846,7 +3112,13 @@ export component DetailsBody inherits Rectangle {
                   }
                 }
             }
+            // A game at a store nobody is signed in to here: owned or not is not known. Right
+            // under the buttons: below the tabs, it was off the edge of a window of the usual
+            // height on a page with a wide picture.
+            if Store.page-sign-in != 0 && Store.details-error == "" && !root.need-base : SignInNotice { }
             if root.tight && Store.glance.length > 0 : Rectangle {
+                opacity: root.slow ? 0.45 : 1;
+                animate opacity { duration: Theme.quick; }
                 border-radius: Theme.corner-large;
                 background: Theme.themed ? Theme.surface-2 : Theme.dark ? Theme.surface-2.brighter(0.22) : Theme.surface;
                 border-width: Theme.dark ? 0px : 1px;
@@ -2870,58 +3142,10 @@ export component DetailsBody inherits Rectangle {
                     }
                 }
             }
-            // Every source, with what sets each apart: pressing one goes to it.
-            if root.src-open && Store.source-list.length > 0 : Rectangle {
-                border-radius: Theme.corner-large;
-                border-width: 1px;
-                border-color: Theme.stroke;
-                background: Theme.surface;
-                height: src-rows.preferred-height;
-                src-rows := VerticalLayout {
-                    padding: 14px;
-                    spacing: 6px;
-                    HorizontalLayout {
-                        Text { horizontal-stretch: 1; text: @tr("Where to get {}", Store.app.name); color: Theme.text; font-size: Theme.text-heading; font-weight: 700; vertical-alignment: center; }
-                        Button { text: @tr("Close"); font-size: Theme.text-small; accessible-label: @tr("Close the list of sources"); clicked => { root.src-open = false; } }
-                    }
-                    for source in Store.source-list : Rectangle {
-                        height: 44px;
-                        border-radius: Theme.corner;
-                        background: source.on ? Theme.accent.with-alpha(0.14) : one-press.has-hover ? Theme.surface-2 : transparent;
-                        accessible-role: button;
-                        accessible-label: source.label + (source.fact != "" ? "  ·  " + CardSaid.sale(source.fact, source.was, source.off) : "") + (source.why != "" ? "  ·  " + source.why : "");
-                        accessible-action-default => { root.src-open = false; Store.switch-source(source.id); }
-                        one-press := Press {
-                            ring-radius: Theme.corner;
-                            clicked => {
-                                root.src-open = false;
-                                if (!source.on) {
-                                    Store.switch-source(source.id);
-                                }
-                            }
-                        }
-                        HorizontalLayout {
-                            padding-left: 12px;
-                            padding-right: 12px;
-                            spacing: 12px;
-                            VerticalLayout {
-                                alignment: center;
-                                Rectangle { width: 8px; height: 8px; border-radius: 4px; background: Theme.source-hues[source.hue]; }
-                            }
-                            Text { width: compact ? 96px : 170px; text: source.label; color: Theme.text; font-size: Theme.text-label; font-weight: 600; vertical-alignment: center; overflow: elide; accessible-role: none; }
-                            if source.was != "" : PriceTag { width: max(compact ? 84px : 110px, self.preferred-width); price: source.fact; was: source.was; off: source.off; stacked: true; at-start: true; font-size: Theme.text-body; }
-                            if source.was == "" : Text { width: compact ? 84px : 110px; text: source.fact; color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; overflow: elide; accessible-role: none; }
-                            Text { horizontal-stretch: 1; text: source.why; color: source.why-mark == 1 ? Theme.ok : source.why-mark == 2 ? Theme.warn : Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; overflow: elide; accessible-role: none; }
-                        }
-                    }
-                    // How the one that is open compares with the others, in a line.
-                    if Store.source-notes != "" && !Store.details-loading : Text {
-                        text: Store.source-notes;
-                        color: Theme.text-dim;
-                        font-size: Theme.text-small;
-                        wrap: word-wrap;
-                    }
-                }
+            // Every source, set side by side: pressing one goes to it.
+            if root.src-open && (Store.source-list.length > 0 || Store.price-more) : ComparePanel {
+                compact: root.compact;
+                close => { root.src-open = false; }
             }
             // What the install is doing, line by line as it happens: opened from
             // the progress, or with "See the log" after one that went wrong.
@@ -2978,7 +3202,6 @@ export component DetailsBody inherits Rectangle {
                         if root.tab-there(2) : TabWord { text: @tr("Safety"); on: root.tab == 2; clicked => { root.tab-go(2); } }
                         if root.tab-there(3) : TabWord { text: @tr("Reviews"); on: root.tab == 3; clicked => { root.tab-go(3); } }
                         if root.tab-there(8) : TabWord { text: @tr("News"); on: root.tab == 8; clicked => { root.tab-go(8); } }
-                        if root.tab-there(9) : TabWord { text: @tr("Prices"); count: Store.price-rows.length > 1 ? Store.price-rows.length : ""; on: root.tab == 9; clicked => { root.tab-go(9); } }
                         TabWord { text: @tr("About"); on: root.tab == 4; clicked => { root.tab-go(4); } }
                     }
                 }
@@ -3076,15 +3299,7 @@ export component DetailsBody inherits Rectangle {
             if root.blocked && Store.runs != "" && !Store.details-loading : Callout { text: Store.runs; tone: Store.runs-state == 3 ? Theme.bad : Theme.warn; }
             // (Where the main button is the thing needed, it has said so.)
             if root.tab == 0 && root.has-option && root.best.note != "" && !root.main-helper : Callout { text: root.best.note; }
-            // A paid Steam game, with Steam here but no sign-in: owned or not is not known.
-            if root.tab == 0 && Store.steam-owned-unknown : HorizontalLayout {
-                spacing: 12px;
-                Text { horizontal-stretch: 1; text: @tr("Sign in to Steam in Settings to see what you own."); color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; vertical-alignment: center; }
-                VerticalLayout { alignment: center; Button { text: @tr("Sign in"); primary: false; accessible-label: @tr("Sign in to Steam"); clicked => { Store.connect-steam(); } } }
-            }
-            // (Not where the main button already says it: "Install Steam" beside
-            // "Steam is not installed on this device." said one thing twice.)
-            if root.tab == 0 && Store.warning != "" && Store.helper-label == "" : Callout { text: Store.warning; }
+            if root.tab == 0 && Store.warning != "" : Callout { text: Store.warning; }
             // (Where the main button is the thing needed, it has said so.)
             if root.tab == 0 && Store.need-note != "" && !root.main-helper : VerticalLayout {
                 spacing: 8px;
@@ -3113,7 +3328,7 @@ export component DetailsBody inherits Rectangle {
             }
             if root.tab == 0 && (Store.unavailable != "" && !root.main-helper) : Callout { text: Store.unavailable; font-size: Theme.text-label; }
             // Not for this device: what does the same job comes right after saying so.
-            if root.tab == 0 && (Store.similar.length > 0 && Store.unavailable != "") : SimilarPanel { compact: root.compact; }
+            if root.tab == 0 && (Store.similar.length > 0 && Store.unavailable != "") : SimilarPanel { compact: root.compact; page-end: root.absolute-position.y + root.height; }
             // A service with several apps: which one this is, as a list to choose from.
             if Store.app-family.length > 0 : FamilyPanel {
                 service: Store.app-family-name;
@@ -3206,7 +3421,7 @@ export component DetailsBody inherits Rectangle {
                                 font-size: Theme.text-small;
                                 text: self.mine ? @tr("Cancel") : compact ? @tr("Download") : @tr("Download anyway");
                                 primary: false;
-                                enabled: Store.install-state != 1 || self.mine;
+                                enabled: (Store.install-state != 1 && Store.switching-to == "") || self.mine;
                                 accessible-label: (self.mine ? @tr("Cancel downloading {}", row.file) : @tr("Download anyway: {}", row.file));
                                 clicked => {
                                     if (self.mine) {
@@ -3371,14 +3586,16 @@ export component DetailsBody inherits Rectangle {
             }
             if root.tab == 2 && (Store.health != "" && !Store.details-loading && Store.glance-all.length == 0) : HealthLine { }
             // Pictures first, as in any store: they say more than the description.
-            if root.tab == 0 && (Store.screenshots.length > 0 || Store.videos.length > 0) : Flickable {
-                height: compact ? 180px : 240px;
-                content-width: shots.preferred-width;
-                shots := HorizontalLayout {
-                    spacing: 12px;
-                    alignment: start;
+            if root.tab == 0 && (Store.screenshots.length > 0 || Store.videos.length > 0) : VerticalLayout {
+                shots := Strip {
+                    count: Store.videos.length + Store.screenshots.length;
+                    compact: root.compact;
                     // Videos come first. Pressing one plays it in the device's video player.
                     for video[i] in Store.videos : Rectangle {
+                        property <bool> sought: shots.seeks(self.x, self.width);
+                        changed sought => { if (self.sought) { shots.land(self.x, self.width); } }
+                        property <bool> called: shots.called == i;
+                        changed called => { if (self.called) { play.focus(); } }
                         height: compact ? 180px : 240px;
                         width: self.height * 16 / 9;
                         border-radius: Theme.corner;
@@ -3402,13 +3619,18 @@ export component DetailsBody inherits Rectangle {
                         accessible-role: button;
                         accessible-label: @tr("Play video: {}", video.name);
                         accessible-action-default => { Store.play-video(i); }
-                        Press {
+                        play := Press {
                             ring-inside: true;
                             ring-radius: 10px;
+                            changed has-focus => { if (self.has-focus) { shots.reached(i, parent.x, parent.width); } }
                             clicked => { Store.play-video(i); }
                         }
                     }
                     for shot[i] in Store.screenshots : Rectangle {
+                        property <bool> sought: shots.seeks(self.x, self.width);
+                        changed sought => { if (self.sought) { shots.land(self.x, self.width); } }
+                        property <bool> called: shots.called == Store.videos.length + i;
+                        changed called => { if (self.called) { look.focus(); } }
                         height: compact ? 180px : 240px;
                         width: self.height * shot.width / max(1, shot.height);
                         border-radius: Theme.corner;
@@ -3426,9 +3648,10 @@ export component DetailsBody inherits Rectangle {
                         accessible-role: button;
                         accessible-label: @tr("Picture {0} of {1}", i + 1, Store.screenshots.length);
                         accessible-action-default => { Store.picture = i; }
-                        Press {
+                        look := Press {
                             ring-inside: true;
                             ring-radius: 10px;
+                            changed has-focus => { if (self.has-focus) { shots.reached(Store.videos.length + i, parent.x, parent.width); } }
                             clicked => { Store.picture = i; }
                         }
                     }
@@ -3560,7 +3783,13 @@ export component DetailsBody inherits Rectangle {
                 }
                 // What else it takes, before it is pressed: one line, the reason under
                 // "More info".
-                if Store.uninstall-note != "" : note := VerticalLayout {
+                if Store.uninstall-note != "" && Store.uninstall-note-more == "" : Text {
+                    text: Store.uninstall-note;
+                    color: Theme.text;
+                    font-size: Theme.text-small;
+                    wrap: word-wrap;
+                }
+                if Store.uninstall-note != "" && Store.uninstall-note-more != "" : note := VerticalLayout {
                     property <bool> more;
                     spacing: 6px;
                     HorizontalLayout {
@@ -3701,9 +3930,6 @@ export component DetailsBody inherits Rectangle {
 
             // What is sold to add to the game.
             if root.tab == 7 && (Store.add-ons.length > 0) : AddOnsPanel { }
-
-            // What it costs at each store, and the lowest it has been.
-            if root.tab == 9 && (Store.price-rows.length > 0) : PricesPanel { }
 
             // Which of its achievements the person has.
             if root.tab == 6 && (Store.achievements-summary != "") : AchievementsPanel { }
@@ -3957,7 +4183,7 @@ export component DetailsBody inherits Rectangle {
             }
 
             // What else does the same job, for whoever is still choosing.
-            if root.tab == 0 && (Store.similar.length > 0 && Store.unavailable == "") : SimilarPanel { compact: root.compact; }
+            if root.tab == 0 && (Store.similar.length > 0 && Store.unavailable == "") : SimilarPanel { compact: root.compact; page-end: root.absolute-position.y + root.height; }
 
             // Licences installing it accepts for the person, without showing them on
             // the way: always here to read, before and after.
@@ -4096,16 +4322,16 @@ export component DetailsBody inherits Rectangle {
             AppIcon { initials: Store.app.initials; tint: Store.app.tint; icon: Store.app.icon; size: 36px; may-widen: true; }
             Text { horizontal-stretch: 1; text: Store.app.name; color: Theme.text; font-size: Theme.text-heading; font-weight: 700; vertical-alignment: center; overflow: elide; }
             MainBar {
-                width: root.compact ? 190px : root.main-sale ? 360px : 300px;
+                width: root.compact ? 190px : root.bar-sale ? clamp(self.min-width, 360px, min(480px, root.bar-room)) : 300px;
                 text: root.main-text;
                 note: root.compact || root.main-sale ? "" : root.main-note;
                 price: Store.app.price;
-                was: root.main-sale && !root.compact ? Store.app.was : "";
+                was: root.bar-sale ? Store.app.was : "";
                 off: Store.app.discount;
                 label: root.main-label;
-                progress: root.going || (root.paused && Store.install-progress > 0) || (root.main-helper && Store.helper-going) ? Store.install-progress : -1;
-                primary: !root.main-off && !root.going && !root.paused && !root.waiting;
-                enabled: !root.main-off && !root.waiting && !((root.going || root.paused) && !root.has-log) && (!root.busy || root.mine);
+                progress: root.going || (root.paused && Store.install-progress > 0) || (root.helper-on && !Store.helper-queued) ? Store.install-progress : -1;
+                primary: !root.main-off && !root.helper-on && !root.going && !root.paused && !root.waiting;
+                enabled: !root.main-off && !root.helper-on && !root.waiting && !((root.going || root.paused) && !root.has-log) && (!root.busy || root.mine);
                 clicked => { root.press-main(); }
             }
         }
