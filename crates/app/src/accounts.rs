@@ -1,6 +1,7 @@
 //! Signing in to other services (GitHub, Steam, GOG) to raise a limit or to mark what
 //! the person already owns.
 
+use crate::gate::Guarded;
 use crate::i18n::{tr, trn};
 use crate::pictures::code_image;
 use crate::{App, AppWindow, Shell, Store};
@@ -570,7 +571,7 @@ impl App {
 
     /// Open a page a remote can be used on: in Crumpet Browser, fetched first where it is
     /// not here, on a TV that runs it; elsewhere in what opens pages there.
-    fn open_on_tv(self: &Arc<Self>, ui: &AppWindow, url: String) {
+    pub(crate) fn open_on_tv(self: &Arc<Self>, ui: &AppWindow, url: String) {
         let store = ui.global::<Store>();
         if store.get_sign_in_fetching() {
             return;
@@ -579,24 +580,17 @@ impl App {
         if there || !self.opens_sites_in_browser() {
             return self.open_address(ui, &url);
         }
-        // Where installing asks for the PIN, it goes in once that is given.
+        // Installing is behind the PIN where one is set: asked for here, over the codes, which
+        // stay good behind it.
+        if self.needs_pin_to_install("install:browser") {
+            let title = format!("Enter the PIN to install {}", "Crumpet Browser");
+            let why = "On a TV this opens in Crumpet Browser, a browser for TVs, which is installed first.";
+            return self.ask(ui, 2, &title, why, Guarded::BrowserForSignIn(url));
+        }
         let waiting = |ui: &AppWindow| {
             let store = ui.global::<Store>();
             store.get_signin_state() == 2 || store.get_store_signin_state() == 2
         };
-        if self.asks_pin_to_install() {
-            let turn = self.browser_turn.load(Ordering::SeqCst);
-            let then = move |app: &Arc<App>, ui: &AppWindow| {
-                // (Unless Back ended the sign-in, or it was done meanwhile from another device.)
-                if app.browser_turn.load(Ordering::SeqCst) == turn && waiting(ui) {
-                    // (Once, however often it was pressed while the browser came.)
-                    app.browser_turn.fetch_add(1, Ordering::SeqCst);
-                    app.open_address(ui, &url);
-                }
-            };
-            let first = self.first_for(crumpet_fetch::told::Helper::Browser);
-            return self.ask_first(ui, first, String::new(), crate::first::Then::Do(Box::new(then)));
-        }
         // Back ends the sign-in, and with it this download and what would open after it.
         let turn = self.browser_turn.fetch_add(1, Ordering::SeqCst) + 1;
         store.set_sign_in_fetching(true);
