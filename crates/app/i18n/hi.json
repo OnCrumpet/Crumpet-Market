@@ -732,6 +732,7 @@
  "Crumpet OS has not been tested with them, so something may stop working.": "Crumpet OS को इनके साथ परखा नहीं गया है, इसलिए हो सकता है कि कुछ काम करना बंद कर दे।",
  "Crumpet OS is tested as a whole. You can still make it your own: add programs from Arch Linux's own packages, or move everything to Arch's newest. Your tested updates keep coming and keep what you added. Most apps are better installed from their page in Crumpet Market, which leaves the system as it is.": "Crumpet OS को पूरे सिस्टम के रूप में परखा जाता है। फिर भी आप इसे अपने हिसाब से बदल सकते हैं: Arch Linux के अपने पैकेज से प्रोग्राम जोड़ें, या सब कुछ Arch के सबसे नए वर्शन पर ले जाएँ। परखे गए अपडेट आपको मिलते रहेंगे और आपकी जोड़ी हुई चीज़ें बनी रहेंगी। ज़्यादातर ऐप को Crumpet Market में उनके पेज से इंस्टॉल करना बेहतर है, जिससे सिस्टम जैसा है वैसा ही रहता है।",
  "Crumpet can no longer install this game.": "Crumpet अब यह गेम इंस्टॉल नहीं कर सकता।",
+ "Crumpet can't install it again.": "Crumpet इसे दोबारा इंस्टॉल नहीं कर सकता।",
  "Crumpet makes this app, as it makes Crumpet Market. Nobody else has reviewed it.": "यह ऐप Crumpet बनाता है, जैसे Crumpet Market भी। किसी और ने इसे जाँचा नहीं है।",
  "Crumpet no longer updates this game.": "Crumpet अब इस गेम को अपडेट नहीं करता।",
  "Crumpet store": "Crumpet स्टोर",

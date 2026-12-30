@@ -102,6 +102,15 @@ pub(crate) fn removal(id: &str, kept: Option<&crate::state::InstalledApp>, teaca
     }
 }
 
+/// The same for a row of the library, and whether that is for good.
+fn said_before_removing(app: &InstalledApp, teacakes: bool) -> SharedString {
+    let does = l(removal(&app.id, Some(app), teacakes));
+    match crate::library::not_again(&app.id) {
+        "" => does,
+        for_good => format!("{does} {}", l(for_good)).into(),
+    }
+}
+
 /// The same, told whether this is Android, where Android takes apps off.
 fn removal_on(android: bool, id: &str, kept: Option<&crate::state::InstalledApp>) -> &'static str {
     let source = AppId::parse(id).map(|id| id.source);
@@ -490,7 +499,7 @@ impl App {
                     status,
                     status_text: l(status_text),
                     store_managed: app.store_managed,
-                    removal: l(removal(&app.id, Some(app), self.is_teacakes(app))),
+                    removal: said_before_removing(app, self.is_teacakes(app)),
                     outside: false,
                 }
             })

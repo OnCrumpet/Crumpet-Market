@@ -10,5 +10,6 @@
     since nothing here says for what age they are.
   - **Signing in to Amazon Games.** Crumpet Market no longer shows what you own there and no
     longer installs or updates it. Games you installed stay, start and can be removed, but
-    Crumpet no longer updates them. If you were signed in, Amazon is asked to take this device
+    Crumpet no longer updates them, and cannot install one again that you removed: it says so
+    first. If you were signed in, Amazon is asked to take this device
     off your account and the key is deleted, the next time Crumpet Market opens.

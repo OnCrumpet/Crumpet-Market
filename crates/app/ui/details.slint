@@ -3527,8 +3527,8 @@ export component DetailsBody inherits Rectangle {
                         confirmed => { Store.remove-from-library(Store.app.id); }
                     }
                 }
-                // What else it takes, before it is pressed: one line, the reason under
-                // "More info".
+                // What else it takes, before it is pressed: one line, and the reason, where
+                // there is one, under "More info".
                 if Store.uninstall-note != "" : note := VerticalLayout {
                     property <bool> more;
                     spacing: 6px;
@@ -3536,7 +3536,7 @@ export component DetailsBody inherits Rectangle {
                         spacing: 8px;
                         alignment: start;
                         Text { text: Store.uninstall-note; color: Theme.text; font-size: Theme.text-small; vertical-alignment: center; wrap: word-wrap; }
-                        Button {
+                        if Store.uninstall-note-more != "" : Button {
                             primary: false;
                             font-size: Theme.text-small;
                             text: note.more ? @tr("Less info") : @tr("More info");

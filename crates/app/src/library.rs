@@ -661,7 +661,7 @@ impl App {
                 l("This also removes its system settings."),
                 l("Crumpet Market installed it from a package file, so apt removes it together with the settings it keeps on the system, such as a software source it set up. Your own files stay."),
             ),
-            false => (SharedString::new(), SharedString::new()),
+            false => (l(entry.map_or("", |entry| not_again(&entry.id))), SharedString::new()),
         };
         store.set_uninstall_note(note);
         store.set_uninstall_note_more(more);
@@ -2583,11 +2583,13 @@ impl App {
     }
 
     /// An app was removed. What its page offers goes by what is here, where Android apps run: the
-    /// version for Linux may be had again now, or the Android app, or that one no longer.
+    /// version for Linux may be had again now, or the Android app, or that one no longer. And the
+    /// page of what is from no source any more is made of its entry, which is gone.
     fn read_page_again(self: &Arc<Self>, ui: &AppWindow, id: &str) {
         let store = ui.global::<Store>();
         let open = store.get_details_open() && store.get_app().id.as_str().eq_ignore_ascii_case(id);
-        if open && self.platform.read().unwrap().runs_android() {
+        let of_its_entry = AppId::parse(id).is_some_and(|id| id.source.lists_nothing());
+        if open && (of_its_entry || self.platform.read().unwrap().runs_android()) {
             self.open_again(ui, id);
         }
     }
@@ -2766,6 +2768,15 @@ pub(crate) fn opening_lines(text: &str) -> String {
 pub(crate) fn no_more_updates(entry: &InstalledApp) -> &'static str {
     match AppId::parse(&entry.id).map(|id| id.source) {
         Some(SourceKind::Amazon) => crumpet_fetch::source::theirs::NO_MORE_UPDATES,
+        _ => "",
+    }
+}
+
+/// What is said before an app is removed that cannot be had here again: a game that Crumpet
+/// installed from Amazon Games. (One in the cloud is put back among the apps at any time.)
+pub(crate) fn not_again(id: &str) -> &'static str {
+    match AppId::parse(id).map(|id| id.source) {
+        Some(SourceKind::Amazon) => "Crumpet can't install it again.",
         _ => "",
     }
 }
