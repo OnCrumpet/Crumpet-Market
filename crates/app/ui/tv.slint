@@ -829,8 +829,9 @@ component TvSetting inherits Rectangle {
         TvSeen.note = self.note;
         TvSeen.wrong = self.wrong;
     }
-    changed y => { if (self.focused) { TvSeen.y = self.y + self.lift; TvSeen.height = self.height; } }
-    changed lift => { if (self.focused) { TvSeen.y = self.y + self.lift; TvSeen.height = self.height; } }
+    // (A new row above may have been the highlighted one for a moment, and said what it is.)
+    changed y => { if (self.focused) { TvSeen.y = self.y + self.lift; TvSeen.height = self.height; self.tell(); } }
+    changed lift => { if (self.focused) { TvSeen.y = self.y + self.lift; TvSeen.height = self.height; self.tell(); } }
     // For a row inside a group of rows: how far down the list its group starts.
     in property <length> lift;
     // What the setting is and does, in the desk's own words: shown beside the list
@@ -2183,6 +2184,10 @@ export component TvShell inherits Rectangle {
             }
         }
         root.shared-before = root.shared-here;
+        if (root.on-settings && !root.set-nav && root.repos-there != root.repos-before && root.sys-row >= root.r-repo) {
+            root.sys-row += root.repos-there ? root.repos-count : -root.repos-count;
+        }
+        root.repos-before = root.repos-there;
     }
     function own-rows-seen() {
         root.own-before = root.r-own;
@@ -2205,6 +2210,15 @@ export component TvShell inherits Rectangle {
     }
     property <int> c-repo: Store.repositories-here ? Store.repositories.length : 0;
     property <int> c-repo-added: Store.repositories-here ? Store.repositories-added.length : 0;
+    // On a Linux these rows come and go with the switch for Android apps, which is further
+    // down: what the remote is on keeps it.
+    property <bool> repos-there: Store.repositories-here;
+    property <bool> repos-before: false;
+    property <int> repos-count: Store.repositories.length + Store.repositories-added.length;
+    changed repos-there => {
+        root.armed = -1;
+        root.rows-moved();
+    }
     property <int> r-repo-rm: root.r-repo + root.c-repo;
     property <int> r-client: root.r-repo-rm + root.c-repo-added;
     property <int> c-share: Store.torrent-client == 0 ? 1 : 0;
@@ -2225,7 +2239,7 @@ export component TvShell inherits Rectangle {
     property <int> r-recs: root.r-kind + 1;
     property <int> r-owntests: root.r-recs + 1;
     property <int> all-row: root.r-owntests + 1;
-    // Android games, where they can run.
+    // Android apps, where they can run.
     property <int> c-droid: Store.android-possible ? 1 : 0;
     property <int> r-droid: root.all-row + 1;
     property <int> r-pre: root.r-droid + root.c-droid;
@@ -4026,6 +4040,7 @@ export component TvShell inherits Rectangle {
         root.own-rows-seen();
         root.themes-before = root.themes-here;
         root.shared-before = root.shared-here;
+        root.repos-before = root.repos-there;
         scope.focus();
         root.settle();
     }
@@ -6363,7 +6378,7 @@ export component TvShell inherits Rectangle {
                     }
                     if root.c-droid > 0 : TvSetting {
                         u: root.u;
-                        label: @tr("Offer Android games, set up to run here through Teacake");
+                        label: @tr("Offer Android apps, set up to run here through Teacake");
                         explain: SettingsWords.android;
                         on: Store.android-apps;
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-droid;
