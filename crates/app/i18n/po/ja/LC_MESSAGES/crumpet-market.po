@@ -32,6 +32,14 @@ msgctxt "TvQuestion"
 msgid "A game controller is connected. Crumpet Market has a layout with large text for the sofa, driven with the arrow keys of a remote or keyboard. You can change this later in Settings."
 msgstr "ゲームコントローラーが接続されています。Crumpet Market には、ソファから使いやすい大きな文字のレイアウトがあり、リモコンやキーボードの矢印キーで操作できます。あとで「設定」から変更できます。"
 
+msgctxt "TvSignIn"
+msgid "A phone cannot reach this TV: no home network was found. Sign in on this TV instead."
+msgstr "スマートフォンからこのテレビに接続できません。家庭内ネットワークが見つかりませんでした。代わりにこのテレビでサインインしてください。"
+
+msgctxt "TvSignIn"
+msgid "A phone cannot reach this handheld: no home network was found. Sign in on this handheld instead."
+msgstr "スマートフォンからこの携帯ゲーム機に接続できません。家庭内ネットワークが見つかりませんでした。代わりにこの携帯ゲーム機でサインインしてください。"
+
 msgctxt "PluginsBody"
 msgid "A plugin is a public repository on GitHub with one small file in it. There is nothing to sign up for."
 msgstr "プラグインは、小さなファイルを 1 つ置いた GitHub の公開リポジトリです。どこにも登録する必要はありません。"
@@ -1230,10 +1238,6 @@ msgctxt "SettingsWords"
 msgid "Copyright © the Crumpet Market contributors. Crumpet Market is free software: you may share and change it under the GNU General Public License, version 3. It comes with no warranty."
 msgstr "Copyright © Crumpet Market の貢献者。Crumpet Market はフリーソフトウェアです。GNU 一般公衆利用許諾書 第 3 版に従って共有・改変できます。一切の保証はありません。"
 
-msgctxt "TvShell"
-msgid "Copyright © the Crumpet Market contributors. Crumpet Market is free software: you may share and change it under the GNU General Public License, version 3. It comes with no warranty."
-msgstr "Copyright © Crumpet Market の貢献者。Crumpet Market はフリーソフトウェアです。GNU 一般公衆利用許諾書 第 3 版に従って共有・改変できます。一切の保証はありません。"
-
 msgctxt "DetailsBody"
 msgid "Couldn't load this app"
 msgstr "このアプリを読み込めませんでした"
@@ -1890,6 +1894,10 @@ msgctxt "SettingsWords"
 msgid "GOG games keep achievements, statistics and leaderboards through GOG Galaxy, which Crumpet Market does not use. While a GOG game you started from Crumpet Market runs, Crumpet Market runs Comet in its place, an open program made for this, so that what you earn reaches your GOG account. Comet is fetched from its makers the first time. It is given your GOG sign-in while it runs, and keeps none of it. A few games do not find it yet."
 msgstr "GOG のゲームは実績、統計、ランキングを GOG Galaxy を通じて記録しますが、Crumpet Market は GOG Galaxy を使いません。Crumpet Market から起動した GOG のゲームの実行中は、代わりに Comet を動かします。これはそのために作られたオープンなプログラムで、獲得したものがあなたの GOG アカウントに届くようにします。Comet は初回に作者のもとから取得されます。実行中だけ GOG のサインイン情報を受け取り、何も保存しません。まだ Comet を見つけられないゲームもあります。"
 
+msgctxt "SettingsWords"
+msgid "GOG's own sign-in page opens in a small window."
+msgstr "GOG のサインインページが小さなウィンドウで開きます。"
+
 msgctxt "SettingsCards"
 msgid "Game controller"
 msgstr "ゲームコントローラー"
@@ -2110,6 +2118,10 @@ msgstr "更新後に何かが動かなくなったら、代わりにその前の
 msgctxt "SettingsWords"
 msgid "If you run Prowlarr or Jackett, a search can also ask it, and with it every torrent site you set up there. Give its address and the API key from its own settings. Which sites are searched is decided there: Crumpet Market adds none. The key is kept in Crumpet Market's settings file on this device."
 msgstr "Prowlarr または Jackett を使っている場合、検索でそれにも問い合わせることができ、そこに設定したすべてのトレントサイトが対象になります。そのアドレスと、その設定にある API キーを入力してください。どのサイトを検索するかはそちらで決まり、Crumpet Market が追加することはありません。キーはこのデバイスの Crumpet Market の設定ファイルに保存されます。"
+
+msgctxt "SettingsWords"
+msgid "In the small window you cannot sign in through Google, Apple or a console."
+msgstr "小さなウィンドウでは、Google、Apple、ゲーム機のアカウントからはサインインできません。"
 
 msgctxt "SettingsCards"
 msgid "Include pre-releases"
@@ -2908,10 +2920,6 @@ msgctxt "GateOverlay"
 msgid "No"
 msgstr "いいえ"
 
-msgctxt "TvShell"
-msgid "No PIN is set"
-msgstr "PIN は設定されていません"
-
 msgctxt "DesktopShell"
 msgid "No apps for this device"
 msgstr "このデバイス向けのアプリはありません"
@@ -2925,10 +2933,6 @@ msgid "No apps for this device"
 msgstr "このデバイス向けのアプリはありません"
 
 msgctxt "SettingsWords"
-msgid "No keyring was found on this system, so Crumpet Market keeps your sign-ins in a private file that only you can read. A keyring keeps them encrypted and opens with your login."
-msgstr "このシステムにはキーリングが見つからなかったため、Crumpet Market はサインイン情報をあなただけが読める非公開ファイルに保存します。キーリングなら暗号化して保存され、ログイン時に開きます。"
-
-msgctxt "TvShell"
 msgid "No keyring was found on this system, so Crumpet Market keeps your sign-ins in a private file that only you can read. A keyring keeps them encrypted and opens with your login."
 msgstr "このシステムにはキーリングが見つからなかったため、Crumpet Market はサインイン情報をあなただけが読める非公開ファイルに保存します。キーリングなら暗号化して保存され、ログイン時に開きます。"
 
@@ -3017,6 +3021,10 @@ msgid "Not now"
 msgstr "今はしない"
 
 msgctxt "TipCard"
+msgid "Not now: {}"
+msgstr "今はしない: {}"
+
+msgctxt "TipsBanners"
 msgid "Not now: {}"
 msgstr "今はしない: {}"
 
@@ -3257,12 +3265,12 @@ msgid "On your phone"
 msgstr "スマートフォンで"
 
 msgctxt "TvShell"
-msgid "On your phone or computer, open github.com/login/device and enter:"
-msgstr "スマートフォンやパソコンで github.com/login/device を開き、次を入力してください："
-
-msgctxt "TvShell"
 msgid "On-screen keyboard"
 msgstr "スクリーンキーボード"
+
+msgctxt "TvSignIn"
+msgid "One moment…"
+msgstr "お待ちください…"
 
 msgctxt "BrowserPicker"
 msgid "One not installed is installed for you, and your web apps open in it once it is in."
@@ -3360,7 +3368,7 @@ msgctxt "SettingsCards"
 msgid "Open that page"
 msgstr "そのページを開く"
 
-msgctxt "TvShell"
+msgctxt "TvSignIn"
 msgid "Open the Steam app on your phone, scan this code and approve the sign-in there."
 msgstr "スマートフォンで Steam アプリを開き、このコードを読み取ってサインインを承認してください。"
 
@@ -3471,14 +3479,6 @@ msgstr "または、デバイス間で同期しているフォルダー（Syncth
 msgctxt "SettingsCards"
 msgid "Or paste a personal access token (one with no scopes is enough):"
 msgstr "または個人用アクセストークンを貼り付けてください（スコープなしのもので十分です）："
-
-msgctxt "TvShell"
-msgid "Or sign in to GOG with your phone"
-msgstr "またはスマートフォンで GOG にサインイン"
-
-msgctxt "TvShell"
-msgid "Or sign in to Steam in a browser (Crumpet Browser)"
-msgstr "またはブラウザー（Crumpet Browser）で Steam にサインイン"
 
 msgctxt "SettingsCards"
 msgid "Or type a folder's full path and press Enter"
@@ -3752,7 +3752,7 @@ msgctxt "SettingsCards"
 msgid "Preferred kind of app"
 msgstr "優先するアプリの種類"
 
-msgctxt "TvShell"
+msgctxt "TvSignIn"
 msgid "Press Back to stop."
 msgstr "「戻る」を押すと中止します。"
 
@@ -3783,6 +3783,10 @@ msgstr "OK を押すと次の言語に切り替わります"
 msgctxt "TvShell"
 msgid "Press OK to type"
 msgstr "OK を押して入力"
+
+msgctxt "TvShell"
+msgid "Press Right to read on"
+msgstr "右を押すと続きを読めます"
 
 msgctxt "PluginsBody"
 msgid "Press again to forget it"
@@ -3888,7 +3892,7 @@ msgctxt "SettingsCards"
 msgid "QR code to scan with the Steam app"
 msgstr "Steam アプリで読み取る QR コード"
 
-msgctxt "TvShell"
+msgctxt "TvSignIn"
 msgid "QR code to scan with the Steam app"
 msgstr "Steam アプリで読み取る QR コード"
 
@@ -3896,7 +3900,7 @@ msgctxt "PluginsBody"
 msgid "QR code to scan with your phone's camera"
 msgstr "スマートフォンのカメラで読み取る QR コード"
 
-msgctxt "TvShell"
+msgctxt "TvSignIn"
 msgid "QR code to scan with your phone's camera"
 msgstr "スマートフォンのカメラで読み取る QR コード"
 
@@ -4397,26 +4401,26 @@ msgid "Scan a code with the Steam app on your phone. Nothing to type. Steam give
 msgstr "スマートフォンの Steam アプリでコードをスキャンします。入力は不要です。Steam はアカウントの鍵を Crumpet Market に渡し、Crumpet Market は所有ゲームとプレイ時間を一度読むのに使ってから破棄します。時間を更新するには、もう一度サインインしてください。"
 
 msgctxt "TvShell"
-msgid "Scan the code with the Steam app on your phone"
-msgstr "スマートフォンの Steam アプリでコードを読み取ってください"
+msgid "Scan a code with your phone, open a link on any device, or sign in on this TV."
+msgstr "スマートフォンでコードを読み取るか、ほかの機器でリンクを開くか、このテレビでサインインします。"
 
 msgctxt "TvShell"
-msgid "Scan this code with your phone's camera. The page that opens takes you to GOG's own sign-in, and then hands the result to this TV."
-msgstr "スマートフォンのカメラでこのコードを読み取ってください。開いたページから GOG のサインインに進み、その結果がこのテレビに渡されます。"
-
-msgctxt "TvShell"
-msgid "Scan this code with your phone's camera. The page that opens takes you to GOG's own sign-in, and then hands the result to this handheld."
-msgstr "スマートフォンのカメラでこのコードを読み取ってください。開いたページから GOG のサインインに進み、その結果がこの携帯ゲーム機に渡されます。"
+msgid "Scan a code with your phone, open a link on any device, or sign in on this handheld."
+msgstr "スマートフォンでコードを読み取るか、ほかの機器でリンクを開くか、この携帯ゲーム機でサインインします。"
 
 msgctxt "SettingsCards"
 msgid "Scan this with the Steam app on your phone and approve the sign-in there."
 msgstr "スマートフォンの Steam アプリでこれを読み取り、サインインを承認してください。"
 
+msgctxt "TvSignIn"
+msgid "Scan this with the Steam app on your phone, or open {} and enter this code:"
+msgstr "スマートフォンの Steam アプリでこれを読み取るか、{} を開いてこのコードを入力してください:"
+
 msgctxt "PluginsBody"
 msgid "Scan this with your phone, or open {} and enter this code:"
 msgstr "スマートフォンで読み取るか、{} を開いて次のコードを入力してください："
 
-msgctxt "TvShell"
+msgctxt "TvSignIn"
 msgid "Scan this with your phone, or open {} and enter this code:"
 msgstr "スマートフォンで読み取るか、{} を開いて次のコードを入力してください："
 
@@ -4424,7 +4428,7 @@ msgctxt "SettingsCards"
 msgid "Scanned. Approve it in the Steam app."
 msgstr "読み取りました。Steam アプリで承認してください。"
 
-msgctxt "TvShell"
+msgctxt "TvSignIn"
 msgid "Scanned. Approve it in the Steam app."
 msgstr "読み取りました。Steam アプリで承認してください。"
 
@@ -4529,8 +4533,8 @@ msgid "Searching or opening an app"
 msgstr "アプリの検索や表示"
 
 msgctxt "TvShell"
-msgid "Searching or opening an app"
-msgstr "アプリの検索や表示"
+msgid "Searching, opening or resting on an app"
+msgstr "アプリの検索、表示、またはアプリ上で止まったとき"
 
 msgctxt "DesktopShell"
 msgid "Searching…"
@@ -4557,6 +4561,10 @@ msgid "Security details"
 msgstr "セキュリティの詳細"
 
 msgctxt "SaleBanner"
+msgid "See all"
+msgstr "すべて表示"
+
+msgctxt "TipsBanners"
 msgid "See all"
 msgstr "すべて表示"
 
@@ -4888,10 +4896,6 @@ msgctxt "SystemBody"
 msgid "Show all {}"
 msgstr "{} をすべて表示"
 
-msgctxt "TvShell"
-msgid "Show code"
-msgstr "コードを表示"
-
 msgctxt "AchievementsPanel"
 msgid "Show fewer"
 msgstr "表示を減らす"
@@ -5106,6 +5110,14 @@ msgctxt "SettingsCards"
 msgid "Sign in on Steam's page in the window that opened. Close it to stop."
 msgstr "開いたウィンドウで Steam のページにサインインしてください。中止するにはウィンドウを閉じます。"
 
+msgctxt "TvSignIn"
+msgid "Sign in on this TV"
+msgstr "このテレビでサインイン"
+
+msgctxt "TvSignIn"
+msgid "Sign in on this handheld"
+msgstr "この携帯ゲーム機でサインイン"
+
 msgctxt "SettingsCards"
 msgid "Sign in to Amazon"
 msgstr "Amazon にサインイン"
@@ -5129,10 +5141,6 @@ msgstr "GOG にサインイン"
 msgctxt "TvShell"
 msgid "Sign in to GOG"
 msgstr "GOG にサインイン"
-
-msgctxt "TvShell"
-msgid "Sign in to GOG with your phone"
-msgstr "スマートフォンで GOG にサインイン"
 
 msgctxt "LimitBanner"
 msgid "Sign in to GitHub"
@@ -5171,30 +5179,34 @@ msgid "Sign in to Steam with a QR code"
 msgstr "QR コードで Steam にサインイン"
 
 msgctxt "TvShell"
-msgid "Sign in to Steam with a QR code, to see what you own"
-msgstr "QR コードで Steam にサインインして、持っているゲームを確認"
+msgid "Sign in to Steam, to see what you own"
+msgstr "Steam にサインインして所有しているものを表示"
 
 msgctxt "SettingsWords"
 msgid "Sign in to see the games you got from Amazon, with Prime for instance, install them and start them. Amazon's own sign-in page opens, and your password goes to Amazon alone. Amazon has no official way for other apps to do this: Crumpet Market uses Nile, an open program made for it, which is fetched when you first sign in. It can stop working when Amazon changes something. This device then shows as \"Amazon Games\" among the devices in your Amazon account. The key Amazon gives is one for your account, not for the games alone: it is kept in the same place as your other sign-ins and used for the games only; signing out ends it."
 msgstr "サインインすると、Prime などで Amazon から入手したゲームを表示、インストール、起動できます。Amazon のサインインページが開き、パスワードは Amazon にだけ送られます。Amazon はほかのアプリ向けの公式な方法を用意していません。Crumpet Market は、そのために作られたオープンなプログラム Nile を使い、最初のサインイン時に取得します。Amazon が何かを変更すると、動かなくなることがあります。このデバイスは、Amazon アカウントのデバイス一覧に \"Amazon Games\" として表示されます。Amazon が渡すキーは、ゲームだけでなくアカウント全体のものです。ほかのサインイン情報と同じ場所に保存し、ゲームのためだけに使います。サインアウトすると無効になります。"
 
 msgctxt "SettingsWords"
-msgid "Sign in to see which GOG games you already own. GOG's own sign-in page opens in a small window. Crumpet Market keeps the key GOG gives it, in the same place as your other sign-ins, so that it can fetch your games; signing out removes it."
-msgstr "サインインすると、すでに持っている GOG のゲームがわかります。GOG のサインインページが小さなウィンドウで開きます。Crumpet Market は GOG から受け取ったキーを、ほかのサインイン情報と同じ場所に保存し、あなたのゲームを取得できるようにします。サインアウトすると削除されます。"
+msgid "Sign in to see which GOG games you already own. Crumpet Market keeps the key GOG gives it, in the same place as your other sign-ins, so that it can fetch your games; signing out removes it."
+msgstr "サインインすると、すでに持っている GOG のゲームがわかります。Crumpet Market は GOG から受け取ったキーを、ほかのサインイン情報と同じ場所に保存し、あなたのゲームを取得できるようにします。サインアウトすると削除されます。"
 
 msgctxt "SettingsWords"
 msgid "Sign in to see which Steam games you already own and how long you have played them. Crumpet Market keeps that list on this device. Choose how:"
 msgstr "サインインすると、所有している Steam ゲームとそれぞれのプレイ時間がわかります。Crumpet Market はその一覧をこのデバイスに保存します。方法を選んでください："
 
 msgctxt "SettingsWords"
-msgid "Sign in to see your Epic games here, install them and start them. Epic's own sign-in page opens, and your password goes to Epic alone. In the small window you cannot sign in through Google, Apple or a console. Epic has no official way for other apps to do this: Crumpet Market uses Legendary, an open program made for it, which is fetched when you first sign in. It can stop working when Epic changes something. Your sign-in is kept in the same place as your others; signing out removes it."
-msgstr "サインインすると、Epic のゲームをここで表示、インストール、起動できます。Epic のサインインページが開き、パスワードは Epic にだけ送られます。小さなウィンドウでは、Google、Apple、ゲーム機のアカウントからはサインインできません。Epic はほかのアプリ向けの公式な方法を用意していません。Crumpet Market は、そのために作られたオープンなプログラム Legendary を使い、最初のサインイン時に取得します。Epic が何かを変更すると、動かなくなることがあります。サインイン情報はほかのものと同じ場所に保存され、サインアウトすると削除されます。"
+msgid "Sign in to see your Epic games here, install them and start them. Epic's own sign-in page opens, and your password goes to Epic alone. Epic has no official way for other apps to do this: Crumpet Market uses Legendary, an open program made for it, which is fetched when you first sign in. It can stop working when Epic changes something. Your sign-in is kept in the same place as your others; signing out removes it."
+msgstr "サインインすると、Epic のゲームをここで表示、インストール、起動できます。Epic のサインインページが開き、パスワードは Epic にだけ送られます。Epic はほかのアプリ向けの公式な方法を用意していません。Crumpet Market は、そのために作られたオープンなプログラム Legendary を使い、最初のサインイン時に取得します。Epic が何かを変更すると、動かなくなることがあります。サインイン情報はほかのものと同じ場所に保存され、サインアウトすると削除されます。"
 
 msgctxt "PluginsBody"
 msgid "Sign in to {}"
 msgstr "{} にサインイン"
 
 msgctxt "TvShell"
+msgid "Sign in to {}"
+msgstr "{} にサインイン"
+
+msgctxt "TvSignIn"
 msgid "Sign in to {}"
 msgstr "{} にサインイン"
 
@@ -5263,6 +5275,10 @@ msgid "Sign-in code {}"
 msgstr "サインインコード {}"
 
 msgctxt "TvShell"
+msgid "Sign-in code {}"
+msgstr "サインインコード {}"
+
+msgctxt "TvSignIn"
 msgid "Sign-in code {}"
 msgstr "サインインコード {}"
 
@@ -5474,7 +5490,11 @@ msgctxt "SettingsCards"
 msgid "Steam asks you to accept its Web API terms before it makes a key. Crumpet Market then asks Steam for one, and you approve it in the Steam app on your phone."
 msgstr "Steam はキーを作成する前に Web API 規約への同意を求めます。その後 Crumpet Market が Steam に依頼し、スマートフォンの Steam アプリで承認します。"
 
-msgctxt "TvShell"
+msgctxt "TvSignIn"
+msgid "Steam changes this code about every 20 seconds. The one you began to type still works for a moment."
+msgstr "Steam はこのコードを約 20 秒ごとに変更します。入力し始めたコードは、もうしばらく使えます。"
+
+msgctxt "TvSignIn"
 msgid "Steam gives Crumpet Market a key to your account. Crumpet Market uses it once to read what you own, then throws it away."
 msgstr "Steam は Crumpet Market にアカウントのキーを渡します。Crumpet Market はそれを一度だけ使って持っているものを読み取り、その後破棄します。"
 
@@ -5813,6 +5833,10 @@ msgstr "パソコンとスマートフォンのレイアウトのテーマ"
 msgctxt "TvShell"
 msgid "Themes"
 msgstr "テーマ"
+
+msgctxt "TvSignIn"
+msgid "There, you are asked for the code above: note it first."
+msgstr "そこで上のコードを求められます。先に控えておいてください。"
 
 msgctxt "SettingsCards"
 msgid "These apply to every Windows app, unless an app below says otherwise."
@@ -6386,10 +6410,6 @@ msgctxt "SettingsCards"
 msgid "Waiting for the Steam app…"
 msgstr "Steam アプリを待っています…"
 
-msgctxt "TvShell"
-msgid "Waiting for the Steam app…"
-msgstr "Steam アプリを待っています…"
-
 msgctxt "GitHubLeave"
 msgid "Waiting for you to enter it. This page updates by itself."
 msgstr "コードの入力を待っています。このページは自動で更新されます。"
@@ -6402,13 +6422,9 @@ msgctxt "SettingsCards"
 msgid "Waiting for you to enter it. This page updates by itself."
 msgstr "コードの入力を待っています。このページは自動で更新されます。"
 
-msgctxt "TvShell"
-msgid "Waiting for you to enter it. This page updates by itself."
-msgstr "コードの入力を待っています。このページは自動で更新されます。"
-
-msgctxt "TvShell"
-msgid "Waiting for your phone…"
-msgstr "スマートフォンを待っています…"
+msgctxt "TvSignIn"
+msgid "Waiting for you. This page updates by itself."
+msgstr "お待ちしています。このページは自動的に更新されます。"
 
 msgctxt "SystemBody"
 msgid "Waiting to be installed"
@@ -6530,6 +6546,10 @@ msgctxt "SettingsCards"
 msgid "What leaves this device"
 msgstr "このデバイスから出ていくもの"
 
+msgctxt "TvShell"
+msgid "What leaves this device"
+msgstr "このデバイスから出ていくもの"
+
 msgctxt "SettingsCards"
 msgid "What others know of an app"
 msgstr "ほかのサービスが持つアプリの情報"
@@ -6574,13 +6594,13 @@ msgctxt "TvShell"
 msgid "What you have typed"
 msgstr "入力した内容"
 
-msgctxt "TvShell"
-msgid "What your phone sends is sealed with a key that is only in this code: scan it where you would type a password. Your phone and this TV must be on the same home network."
-msgstr "スマートフォンが送る内容は、このコードの中にだけある鍵で封をされます。パスワードを入力してもよい場所で読み取ってください。スマートフォンとこのテレビは同じ家庭内ネットワークにある必要があります。"
+msgctxt "TvSignIn"
+msgid "What your phone sends is sealed with a key made from this code, which only this TV has: enter it nowhere else. Both must be on the same home network."
+msgstr "スマートフォンが送る内容は、このコードから作られ、このテレビだけが持つ鍵で封をされます。ほかの場所には入力しないでください。両方が同じ家庭内ネットワークにある必要があります。"
 
-msgctxt "TvShell"
-msgid "What your phone sends is sealed with a key that is only in this code: scan it where you would type a password. Your phone and this handheld must be on the same home network."
-msgstr "スマートフォンが送る内容は、このコードの中にだけある鍵で封をされます。パスワードを入力してもよい場所で読み取ってください。スマートフォンとこの携帯ゲーム機は同じ家庭内ネットワークにある必要があります。"
+msgctxt "TvSignIn"
+msgid "What your phone sends is sealed with a key made from this code, which only this handheld has: enter it nowhere else. Both must be on the same home network."
+msgstr "スマートフォンが送る内容は、このコードから作られ、この携帯ゲーム機だけが持つ鍵で封をされます。ほかの場所には入力しないでください。両方が同じ家庭内ネットワークにある必要があります。"
 
 msgctxt "WhatsNew"
 msgid "What's new"
@@ -6663,10 +6683,6 @@ msgid "Windows apps"
 msgstr "Windows アプリ"
 
 msgctxt "SettingsWords"
-msgid "Windows apps you install show up here, each with its own choices."
-msgstr "インストールした Windows アプリがここに表示され、それぞれ個別に設定できます。"
-
-msgctxt "TvShell"
 msgid "Windows apps you install show up here, each with its own choices."
 msgstr "インストールした Windows アプリがここに表示され、それぞれ個別に設定できます。"
 
@@ -6862,10 +6878,6 @@ msgctxt "SettingsWords"
 msgid "Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Market's own files."
 msgstr "サインイン情報はシステムのキーリングに暗号化して保存され、Crumpet Market 自身のファイルには保存されません。"
 
-msgctxt "TvShell"
-msgid "Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Market's own files."
-msgstr "サインイン情報はシステムのキーリングに暗号化して保存され、Crumpet Market 自身のファイルには保存されません。"
-
 msgctxt "SettingsCards"
 msgid "Your system asks for less motion, so it stays on."
 msgstr "システムが動きを減らす設定になっているため、オンのままになります。"
@@ -6875,10 +6887,6 @@ msgid "Your system asks for less motion, so it stays on."
 msgstr "システムが動きを減らす設定になっているため、オンのままになります。"
 
 msgctxt "SettingsWords"
-msgid "Your system's keyring is locked or did not answer. Sign-ins kept there are not in use until Crumpet Market is started again with it unlocked, and one made meanwhile is kept in a private file that only you can read."
-msgstr "システムのキーリングがロックされているか、応答しませんでした。キーリングのロックを解除して Crumpet Market を起動し直すまで、そこに保存されたサインイン情報は使われません。その間に行ったサインインは、あなただけが読める非公開ファイルに保存されます。"
-
-msgctxt "TvShell"
 msgid "Your system's keyring is locked or did not answer. Sign-ins kept there are not in use until Crumpet Market is started again with it unlocked, and one made meanwhile is kept in a private file that only you can read."
 msgstr "システムのキーリングがロックされているか、応答しませんでした。キーリングのロックを解除して Crumpet Market を起動し直すまで、そこに保存されたサインイン情報は使われません。その間に行ったサインインは、あなただけが読める非公開ファイルに保存されます。"
 

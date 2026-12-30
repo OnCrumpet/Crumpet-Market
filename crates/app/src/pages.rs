@@ -346,6 +346,10 @@ impl App {
             if let Some(row) = self.limit_row(ui) {
                 home.insert(3.min(home.len()), row);
             }
+            // A few things that would make Crumpet Market work better here, as small banners.
+            if let Some(row) = self.tips_row(ui) {
+                home.insert(1.min(home.len()), row);
+            }
             // What the makers of the person's apps wrote lately: a reason to come back
             // to Home besides installing something.
             if let Some(row) = self.home_news_row(ui) {
@@ -1247,6 +1251,8 @@ impl App {
                 crate::search::in_their_places(&shown, &mut tv[kinds_from..], |row| &row.title);
             }
         }
+        // (The one row that is lower than the rest: `row-y` in tv.slint.)
+        store.set_tv_tips_row(tv.iter().position(|row| row.look == 14).map_or(-1, |at| at as i32));
         if let Some(made) = crate::models::put_sections(store.get_tv_rows(), tv) {
             store.set_tv_rows(made);
         }
