@@ -1487,14 +1487,16 @@ fn the_page_of_a_package_that_was_removed_offers_the_android_app_again() {
 #[cfg(target_os = "linux")]
 fn a_project_is_not_called_android_once_its_android_app_is_removed() {
     use crumpet_fetch::model::{AppId, AppSummary};
-    const COUCHPLAY: &str = "github:couchplay/couchplay";
+    const FERNLEAF: &str = "codeberg:fernleaf/fernleaf";
     let seed = r#"{"settings":{"welcomed":true},"library":[
-      {"id":"github:couchplay/couchplay","name":"Couchplay","version":"v6.0.0","store_managed":true,"label":"APK · Universal",
-       "path":"{root}/Applications/Android/org.example.couchplay/run","installed_at":1700000000}]}"#;
+      {"id":"codeberg:fernleaf/fernleaf","name":"Fernleaf","version":"v1.5.0","store_managed":true,"label":"APK · Universal",
+       "path":"{root}/Applications/Android/org.example.fernleaf/run","installed_at":1700000000}]}"#;
     let s = start_with("linux-x64-arch+android", Shell::Desktop, Some(seed));
-    let has = r#"{"ok":true,"data":[{"package":"org.example.couchplay","engine":"apk-starter"}]}"#;
-    with_a_teacake(&s, "org.example.couchplay", r#"echo '{"ok":true,"data":{}}'"#, has);
-    // (Two that no other test opens: what is known to be one app is known to the whole run.)
+    let has = r#"{"ok":true,"data":[{"package":"org.example.fernleaf","engine":"apk-starter"}]}"#;
+    with_a_teacake(&s, "org.example.fernleaf", r#"echo '{"ok":true,"data":{}}'"#, has);
+    // (Two that no other test opens: what is known to be one app is known to the whole run. It
+    // was Couchplay, the first app on a TV's Home, whose page then had a row of sources above
+    // its buttons.)
     let app = |id: &str, name: &str| {
         let mut app = AppSummary::new(AppId::parse(id).unwrap(), name);
         app.homepage = format!(
@@ -1505,21 +1507,21 @@ fn a_project_is_not_called_android_once_its_android_app_is_removed() {
         );
         app
     };
-    let (couchplay, other) = (app(COUCHPLAY, "Couchplay"), app("codeberg:fernleaf/fernleaf", "Fernleaf"));
-    let mut entry = AppSummary::new(AppId::parse("brew:couchplay").unwrap(), "Couchplay");
+    let (fernleaf, other) = (app(FERNLEAF, "Fernleaf"), app("github:barley/barley", "Barley"));
+    let mut entry = AppSummary::new(AppId::parse("brew:fernleaf").unwrap(), "Fernleaf");
     entry.homepage = other.homepage.clone();
-    entry.links = vec![("source", couchplay.homepage.clone())];
-    crumpet_fetch::merge::remember([&couchplay, &other, &entry]);
+    entry.links = vec![("source", fernleaf.homepage.clone())];
+    crumpet_fetch::merge::remember([&fernleaf, &other, &entry]);
     let called_android = || {
         let tabs = s.store().get_source_tabs();
-        let tab = tabs.iter().find(|tab| tab.id == COUCHPLAY).expect("a tab of its own");
+        let tab = tabs.iter().find(|tab| tab.id == FERNLEAF).expect("a tab of its own");
         tab.why.contains("Android version, through Teacake")
     };
-    s.app.open(&s.ui, COUCHPLAY);
+    s.app.open(&s.ui, FERNLEAF);
     assert!(s.store().get_options().iter().all(|option| option.label.starts_with("APK")));
     s.app.open(&s.ui, "github:kestrel-sh/kestrel");
-    s.app.remove_from_library(&s.ui, COUCHPLAY);
-    s.store().invoke_switch_source("codeberg:fernleaf/fernleaf".into());
+    s.app.remove_from_library(&s.ui, FERNLEAF);
+    s.store().invoke_switch_source("github:barley/barley".into());
     assert!(!called_android());
 }
 
