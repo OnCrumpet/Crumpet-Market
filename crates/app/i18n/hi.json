@@ -3526,6 +3526,7 @@
  "This system's own packages": "इस सिस्टम के अपने पैकेज",
  "This system's own update servers, and on Arch and CachyOS their news pages": "इस सिस्टम के अपने अपडेट सर्वर, और Arch व CachyOS पर उनके समाचार पेज भी",
  "This takes an administrator of that TrueNAS.": "इसके लिए उस TrueNAS का एडमिनिस्ट्रेटर चाहिए।",
+ "This takes it off the computer it runs on. What it kept stays there.": "इससे यह उस कंप्यूटर से हट जाएगा जिस पर यह चलता है। इसने जो सहेजा है वह वहीं रहेगा।",
  "This uninstalls it from this device, with everything you saved in it.": "यह इसे इस डिवाइस से अनइंस्टॉल कर देता है, इसमें आपने जो कुछ सहेजा है उसके साथ।",
  "This uninstalls it from this device.": "यह इसे इस डिवाइस से अनइंस्टॉल कर देता है।",
  "This uninstalls it, with the settings it keeps on the system. Your own files stay.": "यह इसे सिस्टम पर रखी इसकी सेटिंग्स के साथ अनइंस्टॉल कर देता है। आपकी अपनी फ़ाइलें बनी रहती हैं।",

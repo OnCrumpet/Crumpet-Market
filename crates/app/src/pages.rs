@@ -90,7 +90,8 @@ fn row_title(title: &str) -> SharedString {
 /// What removing an app from the library does, said before it is done (what it does is
 /// `App::forget_removed`): a file the store placed is deleted, a web app leaves the
 /// person's apps, what Flatpak, Windows, Android or the system's package manager has is
-/// uninstalled by them, and anything else is only forgotten here. `kept` is its entry
+/// uninstalled by them, a home server is taken off the computer it runs on, and anything
+/// else is only forgotten here. `kept` is its entry
 /// in the library (none for one that something else put on the device), and `teacakes` that
 /// it is an Android app on a Linux (see `App::is_teacakes`).
 pub(crate) fn removal(id: &str, kept: Option<&crate::state::InstalledApp>, teacakes: bool) -> &'static str {
@@ -112,7 +113,10 @@ fn removal_on(android: bool, id: &str, kept: Option<&crate::state::InstalledApp>
                                                                           // nor comes from a store that names it so can only be forgotten.)
     let androids = kept.is_some_and(|app| app.package.starts_with("android:")) // (not shown)
         || matches!(source, Some(SourceKind::FDroid | SourceKind::GooglePlay));
-    if android && androids {
+    if id.starts_with("server:") {
+        // (Which may be another one at home, so not "this device".)
+        "This takes it off the computer it runs on. What it kept stays there."
+    } else if android && androids {
         "This uninstalls it from this device."
     } else if purged {
         "This uninstalls it, with the settings it keeps on the system. Your own files stay."

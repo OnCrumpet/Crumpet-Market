@@ -3526,6 +3526,7 @@
  "This system's own packages": "Les paquets de ce système",
  "This system's own update servers, and on Arch and CachyOS their news pages": "Les serveurs de mise à jour de ce système et, sous Arch et CachyOS, leurs pages d’actualités",
  "This takes an administrator of that TrueNAS.": "Il faut pour cela un administrateur de ce TrueNAS.",
+ "This takes it off the computer it runs on. What it kept stays there.": "Cela la retire de l'ordinateur sur lequel elle tourne. Ce qu'elle a gardé y reste.",
  "This uninstalls it from this device, with everything you saved in it.": "Ceci le désinstalle de cet appareil, avec tout ce que vous y avez enregistré.",
  "This uninstalls it from this device.": "Ceci le désinstalle de cet appareil.",
  "This uninstalls it, with the settings it keeps on the system. Your own files stay.": "Ceci le désinstalle, avec les réglages qu'il garde sur le système. Vos propres fichiers restent.",

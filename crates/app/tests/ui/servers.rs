@@ -199,6 +199,7 @@ fn removing_it_keeps_its_data_until_that_is_deleted() {
     s.click("Back");
     s.click("Library");
     s.click("Remove Reel Server");
+    assert!(s.has("This takes it off the computer it runs on. What it kept stays there."));
     s.click("Confirm removing Reel Server");
     assert!(place.find("reel").unwrap().is_none());
     assert!(s.saved().library.is_empty());

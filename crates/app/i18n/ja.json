@@ -3509,6 +3509,7 @@
  "This system's own packages": "このシステム自身のパッケージ",
  "This system's own update servers, and on Arch and CachyOS their news pages": "このシステム自体の更新サーバー。Arch と CachyOS ではニュースページも",
  "This takes an administrator of that TrueNAS.": "これにはその TrueNAS の管理者が必要です。",
+ "This takes it off the computer it runs on. What it kept stays there.": "このアプリが動いているコンピューターから削除されます。保存されたデータはそこに残ります。",
  "This uninstalls it from this device, with everything you saved in it.": "その中に保存したものすべてと一緒に、このデバイスからアンインストールします。",
  "This uninstalls it from this device.": "このデバイスからアンインストールします。",
  "This uninstalls it, with the settings it keeps on the system. Your own files stay.": "システムに保存している設定ごとアンインストールします。あなた自身のファイルは残ります。",

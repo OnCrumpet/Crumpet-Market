@@ -3509,6 +3509,7 @@
  "This system's own packages": "이 시스템 자체의 패키지",
  "This system's own update servers, and on Arch and CachyOS their news pages": "이 시스템의 자체 업데이트 서버, Arch와 CachyOS에서는 뉴스 페이지도 포함",
  "This takes an administrator of that TrueNAS.": "이 작업에는 그 TrueNAS의 관리자가 필요합니다.",
+ "This takes it off the computer it runs on. What it kept stays there.": "앱이 실행되는 컴퓨터에서 제거됩니다. 저장된 데이터는 그곳에 남습니다.",
  "This uninstalls it from this device, with everything you saved in it.": "앱에 저장한 모든 내용과 함께 이 기기에서 제거합니다.",
  "This uninstalls it from this device.": "이 기기에서 제거합니다.",
  "This uninstalls it, with the settings it keeps on the system. Your own files stay.": "시스템에 보관하는 설정과 함께 제거합니다. 내 파일은 그대로 남습니다.",
