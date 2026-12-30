@@ -201,6 +201,33 @@ fn steam_goes_in_after_the_flatpak_it_comes_through() {
     assert_eq!(s.store().get_app().id, "steam:4100020");
 }
 
+/// Flatpak brings Flathub with it, a new source of apps: a PIN guards that here too, asked
+/// once, and with a no nothing is put in or left waiting.
+#[test]
+fn flatpak_that_steam_comes_through_asks_for_the_pin() {
+    let s = start("linux-x64-debian+no-flatpak", Shell::Desktop);
+    s.app.stand_in("Steam", "flathub:io.quillpad.Quillpad");
+    std::fs::create_dir_all(&s.dirs.cache).unwrap();
+    std::fs::write(&s.dirs.flatpak, "#!/bin/sh\n").unwrap();
+    std::fs::set_permissions(&s.dirs.flatpak, std::fs::Permissions::from_mode(0o755)).unwrap();
+    when_a_package_is_installed(&s, "");
+    s.store().invoke_set_pin();
+    s.store().invoke_gate_pin("2468".into());
+    s.store().invoke_gate_pin("2468".into());
+    s.app.open(&s.ui, "steam:4100020");
+    s.store().invoke_install(with_steam(&s));
+    assert_eq!(s.store().get_gate(), 2, "{}", s.store().get_install_problem().summary);
+    assert_eq!(asked_of_the_system(&s), "");
+    s.store().invoke_gate_answer(false);
+    assert_eq!((s.store().get_gate(), s.store().get_install_state()), (0, 0));
+    assert!(!s.store().get_helper_going() && asked_of_the_system(&s).is_empty());
+    std::thread::sleep(std::time::Duration::from_millis(1600)); // (No second press of the same.)
+    s.store().invoke_install(with_steam(&s));
+    s.store().invoke_gate_pin("2468".into());
+    assert_eq!(s.store().get_gate(), 0, "once is enough");
+    assert!(asked_of_the_system(&s).contains("flatpak"), "{}", s.store().get_install_problem().summary);
+}
+
 /// Two pages wait for the same thing, behind another download. Cancelled on one, the other
 /// still gets it, once.
 #[test]
