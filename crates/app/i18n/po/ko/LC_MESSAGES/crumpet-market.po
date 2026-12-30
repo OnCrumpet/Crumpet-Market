@@ -7157,6 +7157,10 @@ msgid "When a GOG game you started from Crumpet Market ends, Crumpet Market tell
 msgstr "Crumpet Market에서 시작한 GOG 게임이 끝나면, Crumpet Market는 GOG Galaxy처럼 언제 몇 분 동안 플레이했는지 GOG에 알려 그 시간이 GOG 계정에 표시되게 합니다. GOG에 연결할 수 없으면 다음에 연결될 때 알립니다. 게임에 대한 다른 정보는 보내지 않습니다."
 
 msgctxt "SettingsWords"
+msgid "When a system package's page opens, or it is shown among others, its pictures are fetched from your distribution's picture server or GitHub, which can tell from them which app it is. Like any website, they see this device's network address. Switched off, these pictures are not fetched."
+msgstr "시스템 패키지의 페이지를 열거나 다른 앱과 함께 표시될 때 배포판의 그림 서버 또는 GitHub에서 그림을 가져오며, 이를 통해 어떤 앱인지 알 수 있습니다. 다른 웹사이트처럼 이 기기의 네트워크 주소도 봅니다. 끄면 이 그림을 가져오지 않습니다."
+
+msgctxt "SettingsWords"
 msgid "When its page opens: {}. Each is told which app it is (some its version, or your language), and not who you are."
 msgstr "앱 페이지를 열 때: {}. 각각 어떤 앱인지(일부는 앱 버전이나 사용 언어도) 알게 되지만 누구인지는 알지 못합니다."
 

@@ -1,6 +1,6 @@
 //! What Crumpet Fetch can find or ask and Crumpet Market has no page, button or switch for
 //! yet. It stays off, so that nothing is offered that cannot be installed from here, and no
-//! place is asked that Settings does not name. Whoever builds the interface for one takes its
+//! place is asked that Plugins does not name. Whoever builds the interface for one takes its
 //! line out.
 
 use crumpet_fetch::meta::Section;

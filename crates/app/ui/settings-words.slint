@@ -37,9 +37,10 @@ export global SettingsWords {
     out property <string> information-sent: @tr("When you open an app's page, it may be told which app it is, and some also its version or your language. Like any website it sees this device's network address. Switched off, it is not asked, and nothing from it is shown.");
     out property <string> information-list: @tr("Crumpet Market fetches a list that is the same for everyone, from GitHub. Which app you are looking at is not told. Switched off, the list is not fetched, and nothing from it is shown.");
     out property <string> information-key: @tr("Once you give Crumpet Market your key for it: the game, that key and, for prices, your country. Switched off, it is not asked, and nothing from it is shown.");
+    out property <string> information-pictures: @tr("When a system package's page opens, or it is shown among others, its pictures are fetched from your distribution's picture server or GitHub, which can tell from them which app it is. Like any website, they see this device's network address. Switched off, these pictures are not fetched.");
     // What one of those plugins is sent, by its id.
     public pure function sent-to(id: string) -> string {
-        id == "info:ratings" ? self.ratings : id == "info:tests" ? self.own-tests : id == "info:anticheat" ? self.information-list : id == "info:steamgriddb" || id == "info:isthereanydeal" ? self.information-key : self.information-sent
+        id == "info:ratings" ? self.ratings : id == "info:tests" ? self.own-tests : id == "info:anticheat" ? self.information-list : id == "info:package-pictures" ? self.information-pictures : id == "info:steamgriddb" || id == "info:isthereanydeal" ? self.information-key : self.information-sent
     }
     out property <string> licences: @tr("None yet. When an install accepts a licence for you (winget, or a Windows program set up through Proton), Crumpet Market shows it first and asks, then lists it here to read again.");
     out property <string> trailers: @tr("Their pictures are decoded by OpenH264, which Crumpet Market fetches from Cisco the first time a trailer plays, as Cisco's licence for it asks. Cisco learns that this device fetched it. Switched off, trailers open in another player.");

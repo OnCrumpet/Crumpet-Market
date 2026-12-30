@@ -52,6 +52,30 @@ fn each_place_asked_about_apps_is_a_plugin_with_a_switch_of_its_own() {
     assert!(rows(&s, PLACES).iter().all(|row| row.id != "info:protondb" && row.id != "info:anticheat"));
 }
 
+/// The pictures of a distribution's packages are fetched from a place of their own: it has a
+/// switch, is named among what leaves this device, and says what it is sent.
+#[test]
+fn the_pictures_of_system_packages_are_a_plugin_where_there_are_such_packages() {
+    const PICTURES_SENT: &str = "When a system package's page opens, or it is shown among others, its pictures are fetched from your distribution's picture server or GitHub, which can tell from them which app it is. Like any website, they see this device's network address. Switched off, these pictures are not fetched.";
+    let s = start("linux-x64-arch", Shell::Desktop);
+    s.click("Plugins");
+    let server = "your distribution's picture server";
+    for place in rows(&s, PLACES).iter().filter(|row| row.id != "info:package-pictures") {
+        s.store().invoke_switch_plugin(place.id.clone(), false);
+    }
+    assert_eq!(s.store().get_places_asked(), server, "the only one that is still asked");
+    s.open_plugin("info:package-pictures");
+    assert!(s.has("What it is sent") && !s.labelled(PICTURES_SENT).is_empty());
+    s.store().invoke_switch_plugin("info:package-pictures".into(), false);
+    assert_eq!(s.store().get_places_asked(), "");
+    assert!(s.saved().settings.not_asked.iter().any(|id| id == "package-pictures"));
+
+    let s = start("windows-x64", Shell::Desktop);
+    s.click("Plugins");
+    assert!(rows(&s, PLACES).iter().all(|row| row.id != "info:package-pictures"));
+    assert!(!s.store().get_places_asked().contains(server));
+}
+
 #[test]
 fn settings_leads_to_the_places_asked() {
     let s = start("linux-x64-arch", Shell::Desktop);

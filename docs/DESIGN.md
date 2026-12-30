@@ -290,7 +290,7 @@ with, on a device like the one it was done on: there a pass is a mark on the til
 half a year, and a failure one against that very version. In a search a pass is worth
 0.03, about twice the installs on Flathub, and a failure takes 0.10 away: enough to
 settle a close race. It is no list of approved apps: an app without a test is neither
-hidden nor marked, and a test has no word for payment. One switch in Settings turns it
+hidden nor marked, and a test has no word for payment. One switch in Plugins turns it
 off, and nothing is fetched then.
 
 ### The home page
@@ -534,7 +534,7 @@ five ratings shows none.
 Written reviews come from the same service, for apps it knows, up to eight, best
 first. A request for reviews names the app, so Crumpet Market sends as little as it can with
 it: no user id, a system name of "unknown" and no app version, where other stores
-send a hash of the user and machine. The Settings switch covers ratings and reviews
+send a hash of the user and machine. The switch in Plugins covers ratings and reviews
 together, says this in its description, and stops both.
 
 ### Signs of how much an app is used

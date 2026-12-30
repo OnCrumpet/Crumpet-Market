@@ -321,7 +321,7 @@ impl App {
                         let for_windows = told.action == told::Action::Install(Helper::Python)
                             && app.platform.read().unwrap().needs_python_for_windows();
                         if for_windows && app.state().settings.hide_windows_apps {
-                            *told = Told::new("Windows apps are switched off in Settings.");
+                            *told = Told::new("Windows apps are switched off in Plugins.");
                         }
                         // It needs something itself: that goes in, and it is looked for again.
                         if let told::Action::Install(helper) = told.action {

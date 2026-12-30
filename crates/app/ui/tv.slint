@@ -3855,11 +3855,14 @@ export component TvShell inherits Rectangle {
         } else if (root.m == root.o-plug + 1 && root.c-plug-in > 0) {
             if (Store.plugin.account != 2 || root.signing-in(Store.plugin.id)) {
                 Store.plugin-sign-in(Store.plugin.id);
+            } else if (root.remove-armed && root.just-asked) {
+                // Too soon to be an answer.
             } else if (root.remove-armed) {
                 root.remove-armed = false;
                 Store.plugin-sign-out(Store.plugin.id);
             } else {
                 root.remove-armed = true;
+                root.just-asked = true;
             }
         } else if (root.m > root.o-plug && root.m < root.m-count) {
             // (Back comes back to Plugins, where the app was opened from there.)

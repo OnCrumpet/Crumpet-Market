@@ -7165,6 +7165,10 @@ msgid "When a GOG game you started from Crumpet Market ends, Crumpet Market tell
 msgstr "जब Crumpet Market से शुरू किया गया कोई GOG गेम खत्म होता है, तो Crumpet Market GOG Galaxy की तरह GOG को बताता है कि आपने उसे कब और कितने मिनट खेला, ताकि वह समय आपके GOG खाते में दिखे। अगर GOG से संपर्क नहीं हो पाता, तो Crumpet Market अगली बार संपर्क होने पर बताता है। गेम के बारे में और कुछ नहीं भेजा जाता।"
 
 msgctxt "SettingsWords"
+msgid "When a system package's page opens, or it is shown among others, its pictures are fetched from your distribution's picture server or GitHub, which can tell from them which app it is. Like any website, they see this device's network address. Switched off, these pictures are not fetched."
+msgstr "जब किसी सिस्टम पैकेज का पेज खुलता है, या वह दूसरों के साथ दिखाया जाता है, तो उसकी तस्वीरें आपके डिस्ट्रिब्यूशन के तस्वीर सर्वर या GitHub से ली जाती हैं, जिन्हें इनसे पता चल सकता है कि कौन-सा ऐप है। हर वेबसाइट की तरह इन्हें इस डिवाइस का नेटवर्क पता दिखता है। बंद करने पर ये तस्वीरें नहीं ली जातीं।"
+
+msgctxt "SettingsWords"
 msgid "When its page opens: {}. Each is told which app it is (some its version, or your language), and not who you are."
 msgstr "जब उसका पेज खुलता है: {}। हर एक को बताया जाता है कि कौन-सा ऐप है (कुछ को उसका संस्करण या आपकी भाषा भी), यह नहीं कि आप कौन हैं।"
 

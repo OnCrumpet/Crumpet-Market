@@ -922,6 +922,13 @@ fn card_shape(width: u32, height: u32, edge: u32) -> (u32, u32) {
     (((w * scale).round() as u32).max(1), ((h * scale).round() as u32).max(1))
 }
 
+/// The pictures of Home's picks and of its new version are looked for anew: another place may
+/// be asked for them now, or one no longer. (What was fetched is kept on disk.)
+pub(crate) fn look_again() {
+    PICK_LOOKS.with(|looks| looks.borrow_mut().clear());
+    UPDATE_LOOKS.with(|looks| looks.borrow_mut().clear());
+}
+
 /// Is this where the system's own packages are from?
 pub(crate) fn are_the_systems(kind: SourceKind) -> bool {
     matches!(kind, SourceKind::Pacman | SourceKind::Apt | SourceKind::Dnf | SourceKind::Zypper | SourceKind::Apk)

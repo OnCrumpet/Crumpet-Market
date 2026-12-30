@@ -109,12 +109,15 @@ const PLACES: [Place; 14] = [
             "https://isthereanydeal.com/",
         )
     },
-    place(
-        PACKAGE_PICTURES,
-        "Pictures of system packages",
-        "From your distribution's picture server, or GitHub",
-        "https://www.freedesktop.org/software/appstream/docs/",
-    ),
+    Place {
+        asked: "your distribution's picture server",
+        ..place(
+            PACKAGE_PICTURES,
+            "Pictures of system packages",
+            "From your distribution's picture server, or GitHub",
+            "https://www.freedesktop.org/software/appstream/docs/",
+        )
+    },
     place(
         RATINGS,
         "Open Desktop Ratings",
@@ -173,7 +176,10 @@ impl App {
         let places = self.places_here();
         let asked: Vec<String> = places
             .iter()
-            .filter(|place| place.section.is_some_and(|section| !matches!(section, Section::Art | Section::Prices)))
+            .filter(|place| match place.section {
+                Some(section) => !matches!(section, Section::Art | Section::Prices),
+                None => place.id == PACKAGE_PICTURES,
+            })
             .filter(|place| settings.asks(place.id))
             .map(|place| tr(place.asked))
             .collect();
@@ -258,6 +264,7 @@ impl App {
                 self.rebuild_catalog();
                 self.load_own_tests();
             }
+            PACKAGE_PICTURES => crate::pictures::look_again(),
             ANTICHEAT | PROTONDB => {
                 self.rebuild_catalog();
                 self.load_anticheat(ui);

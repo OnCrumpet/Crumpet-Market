@@ -7157,6 +7157,10 @@ msgid "When a GOG game you started from Crumpet Market ends, Crumpet Market tell
 msgstr "当你从 Crumpet Market 启动的 GOG 游戏结束时，Crumpet Market 会像 GOG Galaxy 一样告诉 GOG 你何时玩了它以及玩了多少分钟，让这段时间显示在你的 GOG 账户中。如果无法连接 GOG，Crumpet Market 会在下次可以时告诉它。不会发送关于该游戏的其他任何信息。"
 
 msgctxt "SettingsWords"
+msgid "When a system package's page opens, or it is shown among others, its pictures are fetched from your distribution's picture server or GitHub, which can tell from them which app it is. Like any website, they see this device's network address. Switched off, these pictures are not fetched."
+msgstr "打开系统软件包的页面，或它与其他应用一起显示时，会从你的发行版的图片服务器或 GitHub 获取它的图片，它们可由此得知是哪个应用。与任何网站一样，它们能看到此设备的网络地址。关闭后，不会获取这些图片。"
+
+msgctxt "SettingsWords"
 msgid "When its page opens: {}. Each is told which app it is (some its version, or your language), and not who you are."
 msgstr "打开其页面时：{}。它们各自会得知是哪个应用（有些还会得知其版本或你的语言），但不会得知你是谁。"
 

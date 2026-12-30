@@ -167,7 +167,8 @@ from other people's. The
 
 A review written in Crumpet Market for an app the GNOME and KDE ratings service covers goes to
 that service, with the name you chose and a random number made on your device. To have
-your reviews removed, give the service that number (Settings › Privacy shows it), as
+your reviews removed, give the service that number (Settings › Privacy shows it,
+and on a TV Plugins, under Open Desktop Ratings), as
 [its privacy page](https://odrs.gnome.org/privacy) describes. A review posted on Steam
 or GOG is under your account there, and is removed there.
 
