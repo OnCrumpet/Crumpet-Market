@@ -484,13 +484,18 @@ fn pause_says_why_it_waits_for_the_package_manager() {
 
 /// A Mac app that says itself where its newer versions are: `version`, the maker's `build`.
 fn mac_app(s: &Session, name: &str, bundle: &str, version: &str, build: u32) {
+    mac_app_with(s, name, bundle, version, build, "mac.xml");
+}
+
+/// The same, whose newest versions are in this list of its maker's.
+fn mac_app_with(s: &Session, name: &str, bundle: &str, version: &str, build: u32, list: &str) {
     let contents = s.dirs.applications.join(format!("{name}.app/Contents"));
     std::fs::create_dir_all(&contents).unwrap();
     let plist = format!(
         "<plist><dict><key>CFBundleIdentifier</key><string>{bundle}</string>\
         <key>CFBundleVersion</key><string>{build}</string>\
         <key>CFBundleShortVersionString</key><string>{version}</string>\
-        <key>SUFeedURL</key><string>https://larkspur.example/mac.xml</string>\
+        <key>SUFeedURL</key><string>https://larkspur.example/{list}</string>\
         <key>SUPublicEDKey</key><string>AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=</string></dict></plist>"
     );
     std::fs::write(contents.join("Info.plist"), plist).unwrap();
@@ -542,13 +547,32 @@ fn a_mac_app_that_brought_itself_up_to_date_is_not_offered_again() {
     let s = a_mac_behind("4.1.0", 41);
     mac_app(&s, "Larkspur", "example.larkspur.mac", "4.2.0", 42);
     s.store().invoke_update_all();
-    assert_eq!(s.store().get_toast(), "You have the newest version.");
+    assert_eq!(s.store().get_toast(), "Larkspur already has the newest version");
     assert_eq!((s.store().get_updates_count(), s.store().get_all_waiting()), (0, 0));
     assert_eq!(also_installed(&s), vec![("sparkle:example.larkspur.mac".to_string(), false, String::new())]);
     // Its page says so too, and opens it.
     s.store().invoke_open("sparkle:example.larkspur.mac".into());
     assert_eq!(s.store().get_unavailable(), "You have the newest version.");
-    assert!(s.store().get_can_open(), "a Mac app is a folder, which the system opens");
+    assert!(s.store().get_has_newest() && s.store().get_can_open());
+    s.store().invoke_launch();
+    let app = s.dirs.applications.join("Larkspur.app");
+    assert_eq!(*s.opened.lock().unwrap(), [app], "a Mac app is a folder, which the system opens");
+}
+
+/// Its maker has a still newer version, which this Mac is not new enough for.
+#[test]
+fn a_mac_app_with_the_newest_version_for_this_mac_is_not_offered_it_again() {
+    let s = start_with("macos-arm64", Shell::Desktop, Some(r#"{"settings":{"welcomed":true}}"#));
+    mac_app_with(&s, "Larkspur", "example.larkspur.mac", "4.1.0", 41, "mac-newer.xml");
+    s.app.scan_installed(&s.ui);
+    s.app.check_updates(&s.ui, true);
+    assert_eq!(s.store().get_updates_count(), 1);
+    mac_app_with(&s, "Larkspur", "example.larkspur.mac", "4.2.0", 42, "mac-newer.xml");
+    s.store().invoke_update_all();
+    let said = s.store().get_toast().to_string();
+    assert!(said.starts_with("Couldn't update Larkspur: None of "), "{said}");
+    assert_eq!((s.store().get_updates_count(), s.store().get_all_waiting()), (0, 0));
+    assert_eq!(also_installed(&s), vec![("sparkle:example.larkspur.mac".to_string(), false, String::new())]);
 }
 
 #[test]
@@ -561,14 +585,22 @@ fn a_mac_app_taken_off_meanwhile_is_said_to_be_gone() {
 }
 
 /// Its maker says that whoever has a version as old as this one is to choose: it may need a
-/// new licence. "Update all" cannot say that; the app's page does, before its button is
-/// pressed.
+/// new licence, and the old one goes. It is asked, whichever button was pressed.
 #[test]
 fn a_mac_version_to_be_chosen_is_not_put_in_by_update_all() {
     let s = a_mac_behind("3.9.0", 39);
     s.store().invoke_update_all();
     assert!(s.store().get_details_open());
     assert_eq!(s.store().get_app().id, "sparkle:example.larkspur.mac");
-    assert!(s.store().get_toast().starts_with("Its maker wants you to choose this version yourself"));
-    assert_eq!(s.store().get_updates_count(), 1, "and it waits");
+    let asks = || (s.store().get_gate(), s.store().get_gate_title().to_string());
+    assert_eq!(asks(), (1, "Replace Larkspur with its new version?".to_string()));
+    s.store().invoke_gate_answer(false);
+    assert_eq!((s.store().get_gate(), s.store().get_updates_count()), (0, 1), "and it waits");
+    assert_eq!(s.store().get_install_state(), 0);
+    // The same from its own page.
+    s.store().invoke_install(0);
+    assert_eq!(asks().0, 1);
+    s.store().invoke_gate_answer(true);
+    // (Then it is set about. No test's device is a Mac it could be put on.)
+    assert_eq!((s.store().get_gate(), s.store().get_install_state()), (0, 3));
 }

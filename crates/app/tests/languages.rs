@@ -131,6 +131,7 @@ fn every_language_says_everything_and_the_interface_follows_the_one_chosen() {
     // ---- texts with another text inside them ----
     // Nothing of these may stay in English: a word filled in is a word as well.
     i18n::set_language("de");
+    assert_eq!(i18n::tr("Direct"), "Direkt", "the source of apps from their makers' own websites");
     for (english, german) in [
         ("installed 3 days ago", "installiert vor 3 Tagen"),
         ("installed today", "installiert heute"),

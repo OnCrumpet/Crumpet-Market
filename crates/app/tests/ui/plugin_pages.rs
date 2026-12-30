@@ -263,10 +263,29 @@ fn proton_is_a_plugin_with_its_choices_on_its_page() {
         assert_eq!(s.store().get_windows_proton(), 1, "{shell:?}");
         let kept = std::fs::read_to_string(crumpet_fetch_install::winrun::general_choices(&s.dirs)).unwrap();
         assert!(kept.contains("export PROTONPATH=GE-Proton"), "{kept}");
+        s.click_further_down("Proton-CachyOS");
+        assert!(s.store().get_windows_proton() == 2 && crumpet_fetch_install::protons::is_chosen(&s.dirs), "{shell:?}");
+        // How far its download is, is said under the choice for as long as it lasts.
+        assert!(!s.has("Downloading Proton-CachyOS  ·  40%"));
+        s.store().set_proton_step("Downloading Proton-CachyOS  ·  40%".into());
+        assert!(s.has("Downloading Proton-CachyOS  ·  40%"), "{shell:?}");
+        s.store().set_proton_step("".into());
+        // What a switch needs is put in by the switch: nobody is told to install it.
+        for (switch, here) in [
+            ("Use GameMode", s.store().get_gamemode_here()),
+            ("Show performance figures", s.store().get_mangohud_here()),
+        ] {
+            assert!(!here && s.has(switch), "{shell:?}: {switch}");
+        }
+        assert!(s.has("Asks the system for its full speed while a Windows app runs. Turning this on installs it."));
         // Off, with no Windows app here, there is nothing to choose of it.
+        // (And a Proton-CachyOS on its way is let go of, though it stays the choice.)
+        s.store().invoke_set_windows_proton(2);
+        s.store().set_proton_step("Downloading Proton-CachyOS".into());
         s.app.switch_plugin(&s.ui, "run:proton", false);
         assert!(s.saved().settings.hide_windows_apps && !row(&s, "run:proton").on);
         assert!(!s.has("GE-Proton") && s.has("Use Proton"), "{shell:?}");
+        assert_eq!((s.store().get_proton_step().as_str(), s.store().get_windows_proton()), ("", 2), "{shell:?}");
     }
     let s = start("windows-x64", Shell::Desktop);
     s.click("Plugins");
@@ -296,6 +315,15 @@ fn a_tv_has_proton_and_its_choices_in_plugins() {
     assert!(tv.tv_on("Proton version for Windows apps"), "{:?}", tv.focused());
     tv.press(Key::Return);
     assert_eq!(tv.store().get_windows_proton(), 1);
+    tv.press(Key::Return);
+    assert_eq!(tv.store().get_windows_proton(), 2);
+    // (The words beside the list are the highlighted row's.)
+    tv.store().set_proton_step("Downloading Proton-CachyOS  ·  40%".into());
+    settle();
+    assert!(tv.has("Downloading Proton-CachyOS  ·  40%"));
+    tv.store().set_proton_step("".into());
+    tv.press(Key::Return);
+    assert_eq!(tv.store().get_windows_proton(), 0);
     // Switched off from a phone, say, while the remote is further down: it stays there.
     tv.tv_down_to("Plugins other people share");
     let before = tv.focused();
@@ -341,6 +369,59 @@ fn windows_apps_already_here_keep_their_choices_with_proton_off() {
     assert!(tv.tv_on("Proton version for Windows apps"), "{:?}", tv.focused());
 }
 
+/// What is switched on and off is one choice for the device, not one for each Crumpet app:
+/// what another app switches is so here at once, and a change made here does not undo it.
+#[test]
+fn switches_are_shared_with_other_crumpet_apps() {
+    use crumpet_fetch::switches::Switches;
+    let s = start("linux-x64-arch+windows+android", Shell::Desktop);
+    tall(&s);
+    let file = s.dirs.config.join("demo-switches.json");
+    assert!(!file.exists(), "nothing chosen yet");
+    s.click("Plugins");
+    let mut theirs = Switches::default();
+    let mut was = theirs.clone();
+    theirs.set_source(crumpet_fetch::model::SourceKind::Flathub, false);
+    theirs.set_asks("wikipedia", false);
+    theirs.windows_apps = false;
+    theirs.save_beside(&file, &mut was).unwrap();
+    s.app.look_at_library(&s.ui);
+    for id in ["flathub", "info:wikipedia", "run:proton"] {
+        assert!(!row(&s, id).on, "{id}");
+    }
+    assert!(!s.store().get_windows_apps());
+    // A switch worked here, with theirs changed meanwhile: both hold, and this page says so.
+    theirs.set_asks("wikipedia", true);
+    theirs.android_apps = !theirs.android_apps;
+    theirs.save_beside(&file, &mut was).unwrap();
+    s.click("Use ProtonDB");
+    s.app.look_at_library(&s.ui);
+    // (What follows from it, and not only the switch.)
+    assert_eq!(s.store().get_android_apps(), theirs.android_apps);
+    assert!(row(&s, "info:wikipedia").on && !row(&s, "info:protondb").on && !row(&s, "flathub").on);
+    assert!(theirs.take_in(&file, &mut was));
+    assert!(theirs.asks("wikipedia") && !theirs.asks("protondb") && !theirs.windows_apps);
+}
+
+/// The first start after an older Crumpet Market, with no shared file yet: what another app
+/// switches back on then is on here too, and stays so when something is saved here.
+#[test]
+fn what_another_app_switches_back_on_before_the_first_save_stays_on() {
+    use crumpet_fetch::switches::Switches;
+    let seed = r#"{"settings":{"welcomed":true,"disabled_sources":["flathub"]}}"#;
+    let s = start_with("linux-x64-arch", Shell::Desktop, Some(seed));
+    tall(&s);
+    s.click("Plugins");
+    assert!(!row(&s, "flathub").on);
+    let file = s.dirs.config.join("demo-switches.json");
+    std::fs::write(&file, serde_json::to_string(&Switches::default()).unwrap()).unwrap();
+    s.app.look_at_library(&s.ui);
+    assert!(row(&s, "flathub").on);
+    s.click("Use ProtonDB");
+    let shared = Switches::read(&file).unwrap();
+    assert!(shared.sources_off.is_empty() && !shared.asks("protondb"));
+}
+
 /// The source of apps from their makers' own websites is called Direct, wherever it is named.
 #[test]
 fn apps_from_their_makers_websites_are_named_direct() {
@@ -348,6 +429,4 @@ fn apps_from_their_makers_websites_are_named_direct() {
     s.click("Plugins");
     assert_eq!(row(&s, "recipe").name, "Direct");
     assert_eq!(row(&s, "recipe").about, "Apps fetched from the websites of those who make them");
-    s.store().invoke_set_language("de".into());
-    assert_eq!(row(&s, "recipe").name, "Direkt");
 }

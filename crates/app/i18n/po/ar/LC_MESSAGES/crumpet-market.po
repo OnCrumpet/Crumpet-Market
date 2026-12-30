@@ -61,12 +61,12 @@ msgid "A risk"
 msgstr "خطر"
 
 msgctxt "RecipePanel"
-msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works is used without asking; any other is yours to choose."
-msgstr "وصفة التشغيل هي ما وجد الآخرون أن هذا البرنامج الخاص بـ Windows يحتاج إليه ليعمل هنا. الوصفة التي يقول عدد كافٍ من أصحاب أنظمة مثل نظامك إنها تعمل تُستخدم دون سؤال؛ وأي وصفة أخرى لك أن تختارها."
+msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works, or that was made for a game launcher, is used without asking; any other is yours to choose."
+msgstr "وصفة التشغيل هي ما وجد الآخرون أن هذا البرنامج الخاص بـ Windows يحتاج إليه ليعمل هنا. الوصفة التي يقول عدد كافٍ من أصحاب أنظمة مثل نظامك إنها تعمل، أو التي أُعدّت لمشغّل ألعاب، تُستخدم دون سؤال؛ وأي وصفة أخرى لك أن تختارها."
 
 msgctxt "TvShell"
-msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works is used without asking; any other is yours to choose."
-msgstr "وصفة التشغيل هي ما وجد الآخرون أن هذا البرنامج الخاص بـ Windows يحتاج إليه ليعمل هنا. الوصفة التي يقول عدد كافٍ من أصحاب أنظمة مثل نظامك إنها تعمل تُستخدم دون سؤال؛ وأي وصفة أخرى لك أن تختارها."
+msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works, or that was made for a game launcher, is used without asking; any other is yours to choose."
+msgstr "وصفة التشغيل هي ما وجد الآخرون أن هذا البرنامج الخاص بـ Windows يحتاج إليه ليعمل هنا. الوصفة التي يقول عدد كافٍ من أصحاب أنظمة مثل نظامك إنها تعمل، أو التي أُعدّت لمشغّل ألعاب، تُستخدم دون سؤال؛ وأي وصفة أخرى لك أن تختارها."
 
 msgctxt "ReviewForm"
 msgid "A short title"
@@ -2005,8 +2005,8 @@ msgid "GitHub access"
 msgstr "الوصول إلى GitHub"
 
 msgctxt "SettingsWords"
-msgid "GitHub and Valve. For the first Windows app: that this device fetched what runs it. Each time one starts: whether there is a newer Proton. Which app it is, is not told."
-msgstr "GitHub وValve. عند أول تطبيق Windows: أن هذا الجهاز جلب ما يشغّله. وفي كل مرة يبدأ فيها أحدها: هل يوجد إصدار أحدث من Proton. ولا يُذكر أي تطبيق هو."
+msgid "GitHub and Valve. For the first Windows app: that this device fetched what runs it. Each time one starts: whether there is a newer Proton. Proton-CachyOS is asked about when you choose it and at each check for updates. Which app it is, is not told."
+msgstr "GitHub وValve. عند أول تطبيق Windows: أن هذا الجهاز جلب ما يشغّله. وفي كل مرة يبدأ فيها أحدها: هل يوجد إصدار أحدث من Proton. أما Proton-CachyOS فيُسأل عنه عند اختياره وعند كل بحث عن التحديثات. ولا يُذكر أي تطبيق هو."
 
 msgctxt "SettingsWords"
 msgid "GitHub has more than these. The ones changed lately are listed."
@@ -2241,30 +2241,6 @@ msgstr "تثبيت"
 msgctxt "TvShell"
 msgid "Install"
 msgstr "تثبيت"
-
-msgctxt "PluginsBody"
-msgid "Install App Installer from the Microsoft Store, then open Crumpet Market again."
-msgstr "ثبّت App Installer من Microsoft Store، ثم افتح Crumpet Market مجددًا."
-
-msgctxt "TvShell"
-msgid "Install App Installer from the Microsoft Store, then open Crumpet Market again."
-msgstr "ثبّت App Installer من Microsoft Store، ثم افتح Crumpet Market مجددًا."
-
-msgctxt "ProtonCards"
-msgid "Install GameMode to use this."
-msgstr "ثبّت GameMode لاستخدام هذا."
-
-msgctxt "ProtonCards"
-msgid "Install MangoHud to use this."
-msgstr "ثبّت MangoHud لاستخدام هذا."
-
-msgctxt "PluginPanel"
-msgid "Install Python to use search plugins."
-msgstr "ثبّت Python لاستخدام إضافات البحث."
-
-msgctxt "TvShell"
-msgid "Install Python to use search plugins."
-msgstr "ثبّت Python لاستخدام إضافات البحث."
 
 msgctxt "TvShell"
 msgid "Install again"
@@ -3087,6 +3063,10 @@ msgstr "لم يُحقَّق بعد"
 msgctxt "TvShell"
 msgid "Not earned yet"
 msgstr "لم يُحقَّق بعد"
+
+msgctxt "ProtonCards"
+msgid "Not for this device"
+msgstr "ليس لهذا الجهاز"
 
 msgctxt "TvShell"
 msgid "Not for this device"
@@ -4645,6 +4625,14 @@ msgid "Search plugins"
 msgstr "إضافات البحث"
 
 msgctxt "PluginPanel"
+msgid "Search plugins need Python. It is installed with the first one you add."
+msgstr "تحتاج إضافات البحث إلى Python. يُثبَّت مع أول إضافة تضيفها."
+
+msgctxt "TvShell"
+msgid "Search plugins need Python. It is installed with the first one you add."
+msgstr "تحتاج إضافات البحث إلى Python. يُثبَّت مع أول إضافة تضيفها."
+
+msgctxt "PluginPanel"
 msgid "Search the Internet Archive"
 msgstr "البحث في Internet Archive"
 
@@ -5629,8 +5617,8 @@ msgid "Standard"
 msgstr "قياسي"
 
 msgctxt "SettingsWords"
-msgid "Standard follows Valve's own Proton and is the steady choice. GE-Proton is a community build with newer fixes, which some games need. Either is fetched the first time it is used."
-msgstr "«قياسي» يتبع Proton الخاص بـ Valve وهو الخيار المستقر. GE-Proton نسخة من المجتمع بإصلاحات أحدث تحتاجها بعض الألعاب. يُجلب أيٌّ منهما عند أول استخدام."
+msgid "Standard follows Valve's own Proton and is the steady choice. GE-Proton is a community build with newer fixes, which some games need. Proton-CachyOS is another, by the makers of CachyOS: it is fetched as soon as you choose it, and takes about 1.5 GB of room. The others are fetched the first time they are used."
+msgstr "يتبع الإصدار القياسي Proton الخاص بـ Valve وهو الخيار المستقر. ‏GE-Proton إصدار من المجتمع بإصلاحات أحدث تحتاجها بعض الألعاب. ‏Proton-CachyOS إصدار آخر من صانعي CachyOS: يُجلب فور اختياره ويحتاج إلى نحو 1.5 غيغابايت من المساحة. أما الإصداران الآخران فيُجلبان عند أول استخدام."
 
 msgctxt "TvShell"
 msgid "Stars"
@@ -6224,6 +6212,14 @@ msgctxt "VideoControls"
 msgid "Turn the sound on"
 msgstr "تشغيل الصوت"
 
+msgctxt "ProtonCards"
+msgid "Turning this on installs it."
+msgstr "يُثبَّت عند تشغيله."
+
+msgctxt "TvShell"
+msgid "Turning this on installs it."
+msgstr "يُثبَّت عند تشغيله."
+
 msgctxt "DesktopShell"
 msgid "Type a name and press Enter, or paste a link to a project. Only apps that work on this device are listed."
 msgstr "اكتب اسمًا واضغط Enter، أو الصق رابط مشروع. تُعرض فقط التطبيقات التي تعمل على هذا الجهاز."
@@ -6733,6 +6729,10 @@ msgid "What it is"
 msgstr "ما هو"
 
 msgctxt "PluginPanel"
+msgid "What it is sent"
+msgstr "ما يُرسل إليه"
+
+msgctxt "TvShell"
 msgid "What it is sent"
 msgstr "ما يُرسل إليه"
 
@@ -7451,6 +7451,14 @@ msgstr "{} ({}) و{} ({}) هما التطبيق نفسه."
 msgctxt "OptionCard"
 msgid "{} download"
 msgstr "تنزيل {}"
+
+msgctxt "DetailsBody"
+msgid "{} follows by itself."
+msgstr "يليه {} تلقائيًا."
+
+msgctxt "TvShell"
+msgid "{} follows by itself."
+msgstr "يليه {} تلقائيًا."
 
 msgctxt "SamePanel"
 msgid "{} from {}"

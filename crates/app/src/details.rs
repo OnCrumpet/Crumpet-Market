@@ -330,6 +330,7 @@ impl App {
         store.set_details_open(true);
         store.set_details_error(SharedString::new());
         store.set_unavailable(SharedString::new());
+        store.set_has_newest(false);
         *self.page_reason.lock().unwrap() = None;
         store.set_warning(SharedString::new());
         store.set_notes(SharedString::new());
@@ -885,6 +886,7 @@ impl App {
         );
         store.set_source_page(source_page.into());
         store.set_unavailable(l(details.unavailable_reason.clone().unwrap_or_default()));
+        store.set_has_newest(details.unavailable_reason.as_deref() == Some(crumpet_fetch::catalog::NEWEST_HERE));
         *self.page_reason.lock().unwrap() = details.unavailable_reason.clone();
         store.set_versions(ModelRc::new(VecModel::from(
             details.versions.iter().map(|r| SharedString::from(&r.version)).collect::<Vec<_>>(),
@@ -1279,6 +1281,7 @@ impl App {
             })
             .collect();
         store.set_options(ModelRc::new(VecModel::from(rows)));
+        *self.page_option.lock().unwrap() = options.first().map(|option| (shown.clone(), option.clone()));
         // Every choice hands over to another store (a Steam game: "Install with Steam",
         // its page there): none of them is a file or a version to choose between.
         let handoffs = |o: &crumpet_fetch::model::InstallOption| {

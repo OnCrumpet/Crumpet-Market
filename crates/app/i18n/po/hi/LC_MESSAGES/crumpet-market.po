@@ -61,12 +61,12 @@ msgid "A risk"
 msgstr "एक जोखिम"
 
 msgctxt "RecipePanel"
-msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works is used without asking; any other is yours to choose."
-msgstr "रन रेसिपी वह है जो दूसरों ने पाया कि इस Windows प्रोग्राम को यहाँ चलने के लिए चाहिए। जिसे आपके जैसे सिस्टम वाले पर्याप्त लोग काम करता बताते हैं, वह बिना पूछे इस्तेमाल होती है; बाकी कोई भी आप चुन सकते हैं।"
+msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works, or that was made for a game launcher, is used without asking; any other is yours to choose."
+msgstr "रन रेसिपी वह है जो दूसरों ने पाया कि इस Windows प्रोग्राम को यहाँ चलने के लिए चाहिए। जिसे आपके जैसे सिस्टम वाले पर्याप्त लोग काम करता बताते हैं, या जो किसी गेम लॉन्चर के लिए बनी है, वह बिना पूछे इस्तेमाल होती है; बाकी कोई भी आप चुन सकते हैं।"
 
 msgctxt "TvShell"
-msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works is used without asking; any other is yours to choose."
-msgstr "रन रेसिपी वह है जो दूसरों ने पाया कि इस Windows प्रोग्राम को यहाँ चलने के लिए चाहिए। जिसे आपके जैसे सिस्टम वाले पर्याप्त लोग काम करता बताते हैं, वह बिना पूछे इस्तेमाल होती है; बाकी कोई भी आप चुन सकते हैं।"
+msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works, or that was made for a game launcher, is used without asking; any other is yours to choose."
+msgstr "रन रेसिपी वह है जो दूसरों ने पाया कि इस Windows प्रोग्राम को यहाँ चलने के लिए चाहिए। जिसे आपके जैसे सिस्टम वाले पर्याप्त लोग काम करता बताते हैं, या जो किसी गेम लॉन्चर के लिए बनी है, वह बिना पूछे इस्तेमाल होती है; बाकी कोई भी आप चुन सकते हैं।"
 
 msgctxt "ReviewForm"
 msgid "A short title"
@@ -1997,8 +1997,8 @@ msgid "GitHub access"
 msgstr "GitHub पहुँच"
 
 msgctxt "SettingsWords"
-msgid "GitHub and Valve. For the first Windows app: that this device fetched what runs it. Each time one starts: whether there is a newer Proton. Which app it is, is not told."
-msgstr "GitHub और Valve। पहले Windows ऐप पर: कि इस डिवाइस ने उसे चलाने वाली चीज़ डाउनलोड की। हर बार ऐसा ऐप शुरू होने पर: क्या नया Proton है। कौन सा ऐप है, यह नहीं बताया जाता।"
+msgid "GitHub and Valve. For the first Windows app: that this device fetched what runs it. Each time one starts: whether there is a newer Proton. Proton-CachyOS is asked about when you choose it and at each check for updates. Which app it is, is not told."
+msgstr "GitHub और Valve। पहले Windows ऐप पर: कि इस डिवाइस ने उसे चलाने वाली चीज़ डाउनलोड की। हर बार ऐसा ऐप शुरू होने पर: क्या नया Proton है। Proton-CachyOS के बारे में तब पूछा जाता है जब आप उसे चुनते हैं और हर बार अपडेट की जाँच पर। कौन सा ऐप है, यह नहीं बताया जाता।"
 
 msgctxt "SettingsWords"
 msgid "GitHub has more than these. The ones changed lately are listed."
@@ -2229,30 +2229,6 @@ msgstr "इंस्टॉल करें"
 msgctxt "TvShell"
 msgid "Install"
 msgstr "इंस्टॉल करें"
-
-msgctxt "PluginsBody"
-msgid "Install App Installer from the Microsoft Store, then open Crumpet Market again."
-msgstr "Microsoft Store से App Installer इंस्टॉल करें, फिर Crumpet Market दोबारा खोलें।"
-
-msgctxt "TvShell"
-msgid "Install App Installer from the Microsoft Store, then open Crumpet Market again."
-msgstr "Microsoft Store से App Installer इंस्टॉल करें, फिर Crumpet Market दोबारा खोलें।"
-
-msgctxt "ProtonCards"
-msgid "Install GameMode to use this."
-msgstr "इसके लिए GameMode इंस्टॉल करें।"
-
-msgctxt "ProtonCards"
-msgid "Install MangoHud to use this."
-msgstr "इसके लिए MangoHud इंस्टॉल करें।"
-
-msgctxt "PluginPanel"
-msgid "Install Python to use search plugins."
-msgstr "खोज प्लगइन के लिए Python इंस्टॉल करें।"
-
-msgctxt "TvShell"
-msgid "Install Python to use search plugins."
-msgstr "खोज प्लगइन के लिए Python इंस्टॉल करें।"
 
 msgctxt "TvShell"
 msgid "Install again"
@@ -3071,6 +3047,10 @@ msgstr "अभी तक नहीं मिली"
 msgctxt "TvShell"
 msgid "Not earned yet"
 msgstr "अभी तक नहीं मिली"
+
+msgctxt "ProtonCards"
+msgid "Not for this device"
+msgstr "इस डिवाइस के लिए नहीं"
 
 msgctxt "TvShell"
 msgid "Not for this device"
@@ -4629,6 +4609,14 @@ msgid "Search plugins"
 msgstr "खोज प्लगइन"
 
 msgctxt "PluginPanel"
+msgid "Search plugins need Python. It is installed with the first one you add."
+msgstr "खोज प्लगइन को Python चाहिए। आपके पहले प्लगइन के साथ वह इंस्टॉल हो जाता है।"
+
+msgctxt "TvShell"
+msgid "Search plugins need Python. It is installed with the first one you add."
+msgstr "खोज प्लगइन को Python चाहिए। आपके पहले प्लगइन के साथ वह इंस्टॉल हो जाता है।"
+
+msgctxt "PluginPanel"
 msgid "Search the Internet Archive"
 msgstr "Internet Archive में खोजें"
 
@@ -5605,8 +5593,8 @@ msgid "Standard"
 msgstr "मानक"
 
 msgctxt "SettingsWords"
-msgid "Standard follows Valve's own Proton and is the steady choice. GE-Proton is a community build with newer fixes, which some games need. Either is fetched the first time it is used."
-msgstr "मानक Valve के अपने Proton पर चलता है और स्थिर विकल्प है। GE-Proton समुदाय का बनाया संस्करण है जिसमें नए सुधार हैं, जिनकी कुछ गेम को ज़रूरत होती है। दोनों में से जो भी हो, पहली बार इस्तेमाल पर लाया जाता है।"
+msgid "Standard follows Valve's own Proton and is the steady choice. GE-Proton is a community build with newer fixes, which some games need. Proton-CachyOS is another, by the makers of CachyOS: it is fetched as soon as you choose it, and takes about 1.5 GB of room. The others are fetched the first time they are used."
+msgstr "स्टैंडर्ड Valve के अपने Proton पर चलता है और भरोसेमंद विकल्प है। GE-Proton समुदाय का बिल्ड है जिसमें नए सुधार हैं, जो कुछ गेम को चाहिए। Proton-CachyOS ऐसा ही एक और बिल्ड है, CachyOS बनाने वालों का: यह चुनते ही डाउनलोड होता है और करीब 1.5 GB जगह लेता है। बाकी दोनों पहली बार इस्तेमाल पर डाउनलोड होते हैं।"
 
 msgctxt "TvShell"
 msgid "Stars"
@@ -6200,6 +6188,14 @@ msgctxt "VideoControls"
 msgid "Turn the sound on"
 msgstr "आवाज़ चालू करें"
 
+msgctxt "ProtonCards"
+msgid "Turning this on installs it."
+msgstr "चालू करने पर यह इंस्टॉल हो जाता है।"
+
+msgctxt "TvShell"
+msgid "Turning this on installs it."
+msgstr "चालू करने पर यह इंस्टॉल हो जाता है।"
+
 msgctxt "DesktopShell"
 msgid "Type a name and press Enter, or paste a link to a project. Only apps that work on this device are listed."
 msgstr "नाम लिखें और Enter दबाएँ, या किसी प्रोजेक्ट का लिंक पेस्ट करें। सिर्फ़ वही ऐप दिखते हैं जो इस डिवाइस पर चलते हैं।"
@@ -6709,6 +6705,10 @@ msgid "What it is"
 msgstr "यह क्या है"
 
 msgctxt "PluginPanel"
+msgid "What it is sent"
+msgstr "इसे क्या भेजा जाता है"
+
+msgctxt "TvShell"
 msgid "What it is sent"
 msgstr "इसे क्या भेजा जाता है"
 
@@ -7355,6 +7355,14 @@ msgstr "{} ({}) और {} ({}) एक ही ऐप हैं।"
 msgctxt "OptionCard"
 msgid "{} download"
 msgstr "{} डाउनलोड"
+
+msgctxt "DetailsBody"
+msgid "{} follows by itself."
+msgstr "{} इसके बाद अपने आप आएगा।"
+
+msgctxt "TvShell"
+msgid "{} follows by itself."
+msgstr "{} इसके बाद अपने आप आएगा।"
 
 msgctxt "SamePanel"
 msgid "{} from {}"

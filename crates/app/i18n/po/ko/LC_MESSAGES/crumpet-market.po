@@ -61,12 +61,12 @@ msgid "A risk"
 msgstr "위험"
 
 msgctxt "RecipePanel"
-msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works is used without asking; any other is yours to choose."
-msgstr "실행 레시피는 이 Windows 프로그램이 여기서 작동하려면 무엇이 필요한지 다른 사람들이 찾아낸 것입니다. 비슷한 시스템을 쓰는 사람들 중 충분히 많은 수가 작동한다고 한 레시피는 묻지 않고 사용하며, 나머지는 직접 고를 수 있습니다."
+msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works, or that was made for a game launcher, is used without asking; any other is yours to choose."
+msgstr "실행 레시피는 이 Windows 프로그램이 여기서 작동하려면 무엇이 필요한지 다른 사람들이 찾아낸 것입니다. 비슷한 시스템을 쓰는 사람들 중 충분히 많은 수가 작동한다고 했거나 게임 런처용으로 만들어진 레시피는 묻지 않고 사용하며, 나머지는 직접 고를 수 있습니다."
 
 msgctxt "TvShell"
-msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works is used without asking; any other is yours to choose."
-msgstr "실행 레시피는 이 Windows 프로그램이 여기서 작동하려면 무엇이 필요한지 다른 사람들이 찾아낸 것입니다. 비슷한 시스템을 쓰는 사람들 중 충분히 많은 수가 작동한다고 한 레시피는 묻지 않고 사용하며, 나머지는 직접 고를 수 있습니다."
+msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works, or that was made for a game launcher, is used without asking; any other is yours to choose."
+msgstr "실행 레시피는 이 Windows 프로그램이 여기서 작동하려면 무엇이 필요한지 다른 사람들이 찾아낸 것입니다. 비슷한 시스템을 쓰는 사람들 중 충분히 많은 수가 작동한다고 했거나 게임 런처용으로 만들어진 레시피는 묻지 않고 사용하며, 나머지는 직접 고를 수 있습니다."
 
 msgctxt "ReviewForm"
 msgid "A short title"
@@ -1995,8 +1995,8 @@ msgid "GitHub access"
 msgstr "GitHub 액세스"
 
 msgctxt "SettingsWords"
-msgid "GitHub and Valve. For the first Windows app: that this device fetched what runs it. Each time one starts: whether there is a newer Proton. Which app it is, is not told."
-msgstr "GitHub와 Valve. 첫 Windows 앱일 때: 이 기기가 실행에 필요한 것을 받았다는 사실. Windows 앱이 시작될 때마다: 새 Proton이 있는지. 어떤 앱인지는 알리지 않습니다."
+msgid "GitHub and Valve. For the first Windows app: that this device fetched what runs it. Each time one starts: whether there is a newer Proton. Proton-CachyOS is asked about when you choose it and at each check for updates. Which app it is, is not told."
+msgstr "GitHub와 Valve. 첫 Windows 앱일 때: 이 기기가 실행에 필요한 것을 받았다는 사실. Windows 앱이 시작될 때마다: 새 Proton이 있는지. Proton-CachyOS는 선택할 때와 업데이트를 확인할 때마다 문의합니다. 어떤 앱인지는 알리지 않습니다."
 
 msgctxt "SettingsWords"
 msgid "GitHub has more than these. The ones changed lately are listed."
@@ -2226,30 +2226,6 @@ msgstr "설치"
 msgctxt "TvShell"
 msgid "Install"
 msgstr "설치"
-
-msgctxt "PluginsBody"
-msgid "Install App Installer from the Microsoft Store, then open Crumpet Market again."
-msgstr "Microsoft Store에서 앱 설치 관리자를 설치한 다음 Crumpet Market을 다시 여세요."
-
-msgctxt "TvShell"
-msgid "Install App Installer from the Microsoft Store, then open Crumpet Market again."
-msgstr "Microsoft Store에서 앱 설치 관리자를 설치한 다음 Crumpet Market을 다시 여세요."
-
-msgctxt "ProtonCards"
-msgid "Install GameMode to use this."
-msgstr "사용하려면 GameMode를 설치하세요."
-
-msgctxt "ProtonCards"
-msgid "Install MangoHud to use this."
-msgstr "사용하려면 MangoHud를 설치하세요."
-
-msgctxt "PluginPanel"
-msgid "Install Python to use search plugins."
-msgstr "검색 플러그인을 쓰려면 Python을 설치하세요."
-
-msgctxt "TvShell"
-msgid "Install Python to use search plugins."
-msgstr "검색 플러그인을 쓰려면 Python을 설치하세요."
 
 msgctxt "TvShell"
 msgid "Install again"
@@ -3067,6 +3043,10 @@ msgstr "아직 달성하지 않음"
 msgctxt "TvShell"
 msgid "Not earned yet"
 msgstr "아직 달성하지 않음"
+
+msgctxt "ProtonCards"
+msgid "Not for this device"
+msgstr "이 기기용 아님"
 
 msgctxt "TvShell"
 msgid "Not for this device"
@@ -4625,6 +4605,14 @@ msgid "Search plugins"
 msgstr "검색 플러그인"
 
 msgctxt "PluginPanel"
+msgid "Search plugins need Python. It is installed with the first one you add."
+msgstr "검색 플러그인에는 Python이 필요합니다. 처음 추가하는 플러그인과 함께 설치됩니다."
+
+msgctxt "TvShell"
+msgid "Search plugins need Python. It is installed with the first one you add."
+msgstr "검색 플러그인에는 Python이 필요합니다. 처음 추가하는 플러그인과 함께 설치됩니다."
+
+msgctxt "PluginPanel"
 msgid "Search the Internet Archive"
 msgstr "Internet Archive 검색"
 
@@ -5599,8 +5587,8 @@ msgid "Standard"
 msgstr "표준"
 
 msgctxt "SettingsWords"
-msgid "Standard follows Valve's own Proton and is the steady choice. GE-Proton is a community build with newer fixes, which some games need. Either is fetched the first time it is used."
-msgstr "표준은 Valve의 Proton을 따르는 안정적인 선택입니다. GE-Proton은 더 새로운 수정 사항이 담긴 커뮤니티 빌드로, 일부 게임에 필요합니다. 둘 다 처음 사용할 때 가져옵니다."
+msgid "Standard follows Valve's own Proton and is the steady choice. GE-Proton is a community build with newer fixes, which some games need. Proton-CachyOS is another, by the makers of CachyOS: it is fetched as soon as you choose it, and takes about 1.5 GB of room. The others are fetched the first time they are used."
+msgstr "표준은 Valve의 Proton을 따르는 안정적인 선택입니다. GE-Proton은 최신 수정이 들어간 커뮤니티 빌드로, 일부 게임에 필요합니다. Proton-CachyOS는 CachyOS 제작자들이 만든 또 다른 빌드로, 선택하는 즉시 가져오며 약 1.5GB의 공간을 차지합니다. 나머지 둘은 처음 사용할 때 가져옵니다."
 
 msgctxt "TvShell"
 msgid "Stars"
@@ -6194,6 +6182,14 @@ msgctxt "VideoControls"
 msgid "Turn the sound on"
 msgstr "소리 켜기"
 
+msgctxt "ProtonCards"
+msgid "Turning this on installs it."
+msgstr "켜면 설치됩니다."
+
+msgctxt "TvShell"
+msgid "Turning this on installs it."
+msgstr "켜면 설치됩니다."
+
 msgctxt "DesktopShell"
 msgid "Type a name and press Enter, or paste a link to a project. Only apps that work on this device are listed."
 msgstr "이름을 입력하고 Enter를 누르거나 프로젝트 링크를 붙여 넣으세요. 이 기기에서 작동하는 앱만 표시됩니다."
@@ -6703,6 +6699,10 @@ msgid "What it is"
 msgstr "무엇인지"
 
 msgctxt "PluginPanel"
+msgid "What it is sent"
+msgstr "전송되는 내용"
+
+msgctxt "TvShell"
 msgid "What it is sent"
 msgstr "전송되는 내용"
 
@@ -7331,6 +7331,14 @@ msgstr "{} ({})와(과) {} ({})은(는) 같은 앱입니다."
 msgctxt "OptionCard"
 msgid "{} download"
 msgstr "다운로드 {}"
+
+msgctxt "DetailsBody"
+msgid "{} follows by itself."
+msgstr "이어서 {}이(가) 자동으로 설치됩니다."
+
+msgctxt "TvShell"
+msgid "{} follows by itself."
+msgstr "이어서 {}이(가) 자동으로 설치됩니다."
 
 msgctxt "SamePanel"
 msgid "{} from {}"

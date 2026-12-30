@@ -61,12 +61,12 @@ msgid "A risk"
 msgstr "一项风险"
 
 msgctxt "RecipePanel"
-msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works is used without asking; any other is yours to choose."
-msgstr "运行配方是其他人发现这个 Windows 程序在这里运行所需要的设置。如果有足够多使用与你类似系统的人说某个配方有效，就会直接使用它；其他配方由你自己选择。"
+msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works, or that was made for a game launcher, is used without asking; any other is yours to choose."
+msgstr "运行配方是其他人发现这个 Windows 程序在这里运行所需要的设置。如果有足够多使用与你类似系统的人说某个配方有效，或者它是为游戏启动器准备的，就会直接使用它；其他配方由你自己选择。"
 
 msgctxt "TvShell"
-msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works is used without asking; any other is yours to choose."
-msgstr "运行配方是其他人发现这个 Windows 程序在这里运行所需要的设置。如果有足够多使用与你类似系统的人说某个配方有效，就会直接使用它；其他配方由你自己选择。"
+msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works, or that was made for a game launcher, is used without asking; any other is yours to choose."
+msgstr "运行配方是其他人发现这个 Windows 程序在这里运行所需要的设置。如果有足够多使用与你类似系统的人说某个配方有效，或者它是为游戏启动器准备的，就会直接使用它；其他配方由你自己选择。"
 
 msgctxt "ReviewForm"
 msgid "A short title"
@@ -1316,7 +1316,7 @@ msgstr "Crumpet Market 会自行把种子下载到你的下载文件夹，并在
 
 msgctxt "SettingsWords"
 msgid "Crumpet Market fetches a list that is the same for everyone, from GitHub. Which app you are looking at is not told. Switched off, the list is not fetched, and nothing from it is shown."
-msgstr "Crumpet Market 会从 GitHub 获取一份对所有人都相同的列表，不会透露你正在查看哪个应用。关闭后，不会获取该列表，也不会显示其中的任何内容。"
+msgstr "Crumpet Market 会从 GitHub 获取一份对所有人都相同的列表，不会告知你正在查看哪个应用。关闭后，不会获取该列表，也不会显示其中的任何内容。"
 
 msgctxt "SettingsCards"
 msgid "Crumpet Market goes by what its sources say: Steam's adult-only marks, an app's own age rating, and its list of well-known adult sites. A site it has never heard of is not recognised, and most sources say nothing about age at all."
@@ -1995,8 +1995,8 @@ msgid "GitHub access"
 msgstr "GitHub 访问"
 
 msgctxt "SettingsWords"
-msgid "GitHub and Valve. For the first Windows app: that this device fetched what runs it. Each time one starts: whether there is a newer Proton. Which app it is, is not told."
-msgstr "GitHub 和 Valve。安装第一个 Windows 应用时：这台设备获取了运行它所需的程序。每次启动这类应用时：是否有更新的 Proton。不会告知是哪个应用。"
+msgid "GitHub and Valve. For the first Windows app: that this device fetched what runs it. Each time one starts: whether there is a newer Proton. Proton-CachyOS is asked about when you choose it and at each check for updates. Which app it is, is not told."
+msgstr "GitHub 和 Valve。安装第一个 Windows 应用时：这台设备获取了运行它所需的程序。每次启动这类应用时：是否有更新的 Proton。选择 Proton-CachyOS 时以及每次检查更新时会询问它的版本。不会告知是哪个应用。"
 
 msgctxt "SettingsWords"
 msgid "GitHub has more than these. The ones changed lately are listed."
@@ -2020,7 +2020,7 @@ msgstr "GitHub，仅一次，在首次开启音乐时：此设备获取了音乐
 
 msgctxt "SettingsWords"
 msgid "GitHub: how to set apps up, which websites suit a TV and, if you added a plugin from Community, which plugins were reported. Which app you are looking at is not told."
-msgstr "GitHub：如何设置应用、哪些网站适合电视，以及（如果你添加了社区插件）哪些插件被举报。不会透露你正在查看哪个应用。"
+msgstr "GitHub：如何设置应用、哪些网站适合电视，以及（如果你添加了社区插件）哪些插件被举报。不会告知你正在查看哪个应用。"
 
 msgctxt "SettingsCards"
 msgid "Go back"
@@ -2226,30 +2226,6 @@ msgstr "安装"
 msgctxt "TvShell"
 msgid "Install"
 msgstr "安装"
-
-msgctxt "PluginsBody"
-msgid "Install App Installer from the Microsoft Store, then open Crumpet Market again."
-msgstr "从 Microsoft Store 安装“应用安装程序”，然后重新打开 Crumpet Market。"
-
-msgctxt "TvShell"
-msgid "Install App Installer from the Microsoft Store, then open Crumpet Market again."
-msgstr "从 Microsoft Store 安装“应用安装程序”，然后重新打开 Crumpet Market。"
-
-msgctxt "ProtonCards"
-msgid "Install GameMode to use this."
-msgstr "安装 GameMode 后即可使用。"
-
-msgctxt "ProtonCards"
-msgid "Install MangoHud to use this."
-msgstr "安装 MangoHud 后即可使用。"
-
-msgctxt "PluginPanel"
-msgid "Install Python to use search plugins."
-msgstr "安装 Python 后即可使用搜索插件。"
-
-msgctxt "TvShell"
-msgid "Install Python to use search plugins."
-msgstr "安装 Python 后即可使用搜索插件。"
 
 msgctxt "TvShell"
 msgid "Install again"
@@ -3067,6 +3043,10 @@ msgstr "尚未获得"
 msgctxt "TvShell"
 msgid "Not earned yet"
 msgstr "尚未获得"
+
+msgctxt "ProtonCards"
+msgid "Not for this device"
+msgstr "不适用于此设备"
 
 msgctxt "TvShell"
 msgid "Not for this device"
@@ -4625,6 +4605,14 @@ msgid "Search plugins"
 msgstr "搜索插件"
 
 msgctxt "PluginPanel"
+msgid "Search plugins need Python. It is installed with the first one you add."
+msgstr "搜索插件需要 Python。添加第一个插件时会一并安装。"
+
+msgctxt "TvShell"
+msgid "Search plugins need Python. It is installed with the first one you add."
+msgstr "搜索插件需要 Python。添加第一个插件时会一并安装。"
+
+msgctxt "PluginPanel"
 msgid "Search the Internet Archive"
 msgstr "搜索 Internet Archive"
 
@@ -5599,8 +5587,8 @@ msgid "Standard"
 msgstr "标准"
 
 msgctxt "SettingsWords"
-msgid "Standard follows Valve's own Proton and is the steady choice. GE-Proton is a community build with newer fixes, which some games need. Either is fetched the first time it is used."
-msgstr "“标准”跟随 Valve 自己的 Proton，是稳妥的选择。GE-Proton 是社区构建，包含较新的修复，有些游戏需要它。两者都会在首次使用时下载。"
+msgid "Standard follows Valve's own Proton and is the steady choice. GE-Proton is a community build with newer fixes, which some games need. Proton-CachyOS is another, by the makers of CachyOS: it is fetched as soon as you choose it, and takes about 1.5 GB of room. The others are fetched the first time they are used."
+msgstr "“标准”跟随 Valve 自家的 Proton，是稳妥的选择。GE-Proton 是社区版本，包含部分游戏需要的较新修复。Proton-CachyOS 是另一个版本，由 CachyOS 的开发者制作：选择后立即下载，约占 1.5 GB 空间。另外两个在首次使用时下载。"
 
 msgctxt "TvShell"
 msgid "Stars"
@@ -6194,6 +6182,14 @@ msgctxt "VideoControls"
 msgid "Turn the sound on"
 msgstr "打开声音"
 
+msgctxt "ProtonCards"
+msgid "Turning this on installs it."
+msgstr "开启时会自动安装。"
+
+msgctxt "TvShell"
+msgid "Turning this on installs it."
+msgstr "开启时会自动安装。"
+
 msgctxt "DesktopShell"
 msgid "Type a name and press Enter, or paste a link to a project. Only apps that work on this device are listed."
 msgstr "输入名称并按 Enter，或粘贴项目链接。仅列出能在此设备上使用的应用。"
@@ -6703,6 +6699,10 @@ msgid "What it is"
 msgstr "这是什么"
 
 msgctxt "PluginPanel"
+msgid "What it is sent"
+msgstr "会向它发送什么"
+
+msgctxt "TvShell"
 msgid "What it is sent"
 msgstr "会向它发送什么"
 
@@ -7331,6 +7331,14 @@ msgstr "{}（{}）和 {}（{}）是同一个应用。"
 msgctxt "OptionCard"
 msgid "{} download"
 msgstr "{} 下载"
+
+msgctxt "DetailsBody"
+msgid "{} follows by itself."
+msgstr "随后会自动安装 {}。"
+
+msgctxt "TvShell"
+msgid "{} follows by itself."
+msgstr "随后会自动安装 {}。"
 
 msgctxt "SamePanel"
 msgid "{} from {}"

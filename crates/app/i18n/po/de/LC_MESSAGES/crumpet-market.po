@@ -61,12 +61,12 @@ msgid "A risk"
 msgstr "Ein Risiko"
 
 msgctxt "RecipePanel"
-msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works is used without asking; any other is yours to choose."
-msgstr "Ein Ausführungsrezept ist das, was andere herausgefunden haben, damit dieses Windows-Programm hier läuft. Eines, von dem genug Leute mit einem System wie deinem sagen, dass es funktioniert, wird ohne Nachfrage verwendet; jedes andere kannst du selbst wählen."
+msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works, or that was made for a game launcher, is used without asking; any other is yours to choose."
+msgstr "Ein Ausführungsrezept ist das, was andere herausgefunden haben, damit dieses Windows-Programm hier läuft. Eines, von dem genug Leute mit einem System wie deinem sagen, dass es funktioniert, oder das für einen Spiele-Launcher gemacht ist, wird ohne Nachfrage verwendet; jedes andere kannst du selbst wählen."
 
 msgctxt "TvShell"
-msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works is used without asking; any other is yours to choose."
-msgstr "Ein Ausführungsrezept ist das, was andere herausgefunden haben, damit dieses Windows-Programm hier läuft. Eines, von dem genug Leute mit einem System wie deinem sagen, dass es funktioniert, wird ohne Nachfrage verwendet; jedes andere kannst du selbst wählen."
+msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works, or that was made for a game launcher, is used without asking; any other is yours to choose."
+msgstr "Ein Ausführungsrezept ist das, was andere herausgefunden haben, damit dieses Windows-Programm hier läuft. Eines, von dem genug Leute mit einem System wie deinem sagen, dass es funktioniert, oder das für einen Spiele-Launcher gemacht ist, wird ohne Nachfrage verwendet; jedes andere kannst du selbst wählen."
 
 msgctxt "ReviewForm"
 msgid "A short title"
@@ -1997,8 +1997,8 @@ msgid "GitHub access"
 msgstr "GitHub-Zugang"
 
 msgctxt "SettingsWords"
-msgid "GitHub and Valve. For the first Windows app: that this device fetched what runs it. Each time one starts: whether there is a newer Proton. Which app it is, is not told."
-msgstr "GitHub und Valve. Bei der ersten Windows-App: dass dieses Gerät geladen hat, was sie ausführt. Bei jedem Start einer solchen App: ob es ein neueres Proton gibt. Welche App es ist, erfahren sie nicht."
+msgid "GitHub and Valve. For the first Windows app: that this device fetched what runs it. Each time one starts: whether there is a newer Proton. Proton-CachyOS is asked about when you choose it and at each check for updates. Which app it is, is not told."
+msgstr "GitHub und Valve. Bei der ersten Windows-App: dass dieses Gerät geladen hat, was sie ausführt. Bei jedem Start einer solchen App: ob es ein neueres Proton gibt. Nach Proton-CachyOS wird gefragt, wenn du es auswählst, und bei jeder Suche nach Updates. Welche App es ist, erfahren sie nicht."
 
 msgctxt "SettingsWords"
 msgid "GitHub has more than these. The ones changed lately are listed."
@@ -2229,30 +2229,6 @@ msgstr "Installieren"
 msgctxt "TvShell"
 msgid "Install"
 msgstr "Installieren"
-
-msgctxt "PluginsBody"
-msgid "Install App Installer from the Microsoft Store, then open Crumpet Market again."
-msgstr "Installiere App Installer aus dem Microsoft Store und öffne Crumpet Market dann erneut."
-
-msgctxt "TvShell"
-msgid "Install App Installer from the Microsoft Store, then open Crumpet Market again."
-msgstr "Installiere App Installer aus dem Microsoft Store und öffne Crumpet Market dann erneut."
-
-msgctxt "ProtonCards"
-msgid "Install GameMode to use this."
-msgstr "Installiere GameMode, um dies zu nutzen."
-
-msgctxt "ProtonCards"
-msgid "Install MangoHud to use this."
-msgstr "Installiere MangoHud, um dies zu nutzen."
-
-msgctxt "PluginPanel"
-msgid "Install Python to use search plugins."
-msgstr "Installiere Python, um Such-Plugins zu nutzen."
-
-msgctxt "TvShell"
-msgid "Install Python to use search plugins."
-msgstr "Installiere Python, um Such-Plugins zu nutzen."
 
 msgctxt "TvShell"
 msgid "Install again"
@@ -3071,6 +3047,10 @@ msgstr "Noch nicht freigeschaltet"
 msgctxt "TvShell"
 msgid "Not earned yet"
 msgstr "Noch nicht freigeschaltet"
+
+msgctxt "ProtonCards"
+msgid "Not for this device"
+msgstr "Nicht für dieses Gerät"
 
 msgctxt "TvShell"
 msgid "Not for this device"
@@ -4629,6 +4609,14 @@ msgid "Search plugins"
 msgstr "Such-Plugins"
 
 msgctxt "PluginPanel"
+msgid "Search plugins need Python. It is installed with the first one you add."
+msgstr "Such-Plugins brauchen Python. Es wird mit dem ersten installiert, das du hinzufügst."
+
+msgctxt "TvShell"
+msgid "Search plugins need Python. It is installed with the first one you add."
+msgstr "Such-Plugins brauchen Python. Es wird mit dem ersten installiert, das du hinzufügst."
+
+msgctxt "PluginPanel"
 msgid "Search the Internet Archive"
 msgstr "Das Internet Archive durchsuchen"
 
@@ -5605,8 +5593,8 @@ msgid "Standard"
 msgstr "Standard"
 
 msgctxt "SettingsWords"
-msgid "Standard follows Valve's own Proton and is the steady choice. GE-Proton is a community build with newer fixes, which some games need. Either is fetched the first time it is used."
-msgstr "Standard folgt Valves eigenem Proton und ist die verlässliche Wahl. GE-Proton ist ein Community-Build mit neueren Korrekturen, die manche Spiele brauchen. Beides wird bei der ersten Verwendung geladen."
+msgid "Standard follows Valve's own Proton and is the steady choice. GE-Proton is a community build with newer fixes, which some games need. Proton-CachyOS is another, by the makers of CachyOS: it is fetched as soon as you choose it, and takes about 1.5 GB of room. The others are fetched the first time they are used."
+msgstr "Standard folgt Valves eigenem Proton und ist die solide Wahl. GE-Proton ist ein Community-Build mit neueren Korrekturen, die manche Spiele brauchen. Proton-CachyOS ist ein weiterer, von den Machern von CachyOS: Es wird geholt, sobald du es auswählst, und braucht etwa 1,5 GB Platz. Die anderen werden bei der ersten Verwendung geholt."
 
 msgctxt "TvShell"
 msgid "Stars"
@@ -6200,6 +6188,14 @@ msgctxt "VideoControls"
 msgid "Turn the sound on"
 msgstr "Ton einschalten"
 
+msgctxt "ProtonCards"
+msgid "Turning this on installs it."
+msgstr "Beim Einschalten wird es installiert."
+
+msgctxt "TvShell"
+msgid "Turning this on installs it."
+msgstr "Beim Einschalten wird es installiert."
+
 msgctxt "DesktopShell"
 msgid "Type a name and press Enter, or paste a link to a project. Only apps that work on this device are listed."
 msgstr "Gib einen Namen ein und drücke Enter, oder füge einen Projektlink ein. Es werden nur Apps gezeigt, die auf diesem Gerät funktionieren."
@@ -6709,6 +6705,10 @@ msgid "What it is"
 msgstr "Was es ist"
 
 msgctxt "PluginPanel"
+msgid "What it is sent"
+msgstr "Was ihr gesendet wird"
+
+msgctxt "TvShell"
 msgid "What it is sent"
 msgstr "Was ihr gesendet wird"
 
@@ -7355,6 +7355,14 @@ msgstr "{} ({}) und {} ({}) sind dieselbe App."
 msgctxt "OptionCard"
 msgid "{} download"
 msgstr "{} Download"
+
+msgctxt "DetailsBody"
+msgid "{} follows by itself."
+msgstr "{} folgt von selbst."
+
+msgctxt "TvShell"
+msgid "{} follows by itself."
+msgstr "{} folgt von selbst."
 
 msgctxt "SamePanel"
 msgid "{} from {}"

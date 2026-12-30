@@ -576,9 +576,21 @@ impl App {
         if there || !self.opens_sites_in_browser() {
             return self.open_address(ui, &url);
         }
-        // Installing is behind the PIN where one is set, and nobody was asked for it here.
-        if self.needs_pin_to_install("") {
-            return self.toast(ui, "On a TV this opens in Crumpet Browser, a browser for TVs. Installing it needs this device's PIN: open Crumpet Browser's page and install it there, or use your phone.", true);
+        // Where installing asks for the PIN, it goes in once that is given.
+        let waiting = |ui: &AppWindow| {
+            let store = ui.global::<Store>();
+            store.get_signin_state() == 2 || store.get_store_signin_state() == 2
+        };
+        if self.asks_pin_to_install() {
+            let turn = self.browser_turn.load(Ordering::SeqCst);
+            let then = move |app: &Arc<App>, ui: &AppWindow| {
+                // (Unless Back ended the sign-in, or it was done meanwhile from another device.)
+                if app.browser_turn.load(Ordering::SeqCst) == turn && waiting(ui) {
+                    app.open_address(ui, &url);
+                }
+            };
+            let first = self.first_for(crumpet_fetch::told::Helper::Browser);
+            return self.ask_first(ui, first, String::new(), crate::first::Then::Do(Box::new(then)));
         }
         // Back ends the sign-in, and with it this download and what would open after it.
         let turn = self.browser_turn.fetch_add(1, Ordering::SeqCst) + 1;
@@ -605,11 +617,9 @@ impl App {
                 if app.browser_turn.load(Ordering::SeqCst) != turn {
                     return;
                 }
-                let store = ui.global::<Store>();
-                store.set_sign_in_fetching(false);
+                ui.global::<Store>().set_sign_in_fetching(false);
                 // (Done meanwhile from another device.)
-                let waiting = store.get_signin_state() == 2 || store.get_store_signin_state() == 2;
-                if !waiting {
+                if !waiting(ui) {
                     return;
                 }
                 match fetched {
@@ -827,9 +837,24 @@ impl App {
     /// window of the store's own. Either way the store receives only the account's
     /// number and the ids of what it owns.
     pub fn steam_signin(self: &Arc<Self>, ui: &AppWindow) {
-        let generation = self.steam_generation.fetch_add(1, Ordering::SeqCst) + 1;
         let store = ui.global::<Store>();
         let via_browser = store.get_shell() == Shell::Tv;
+        // On a TV it is done in Crumpet Browser. Where installing asks for the PIN and that
+        // is not here yet, it goes in first, once the PIN is given.
+        if via_browser && self.asks_pin_to_install() && install::find_tv_browser(&self.dirs).is_none() {
+            let first = self.first_for(crumpet_fetch::told::Helper::Browser);
+            // (Asked for from the screen with the code: not if Back ended that, or a phone did it.)
+            let code_shown = store.get_steam_state() == 3;
+            let turn = self.browser_turn.load(Ordering::SeqCst);
+            let then = move |app: &Arc<App>, ui: &AppWindow| {
+                let shown = ui.global::<Store>().get_steam_state() == 3;
+                if !code_shown || (shown && app.browser_turn.load(Ordering::SeqCst) == turn) {
+                    app.steam_signin(ui);
+                }
+            };
+            return self.ask_first(ui, first, String::new(), crate::first::Then::Do(Box::new(then)));
+        }
+        let generation = self.steam_generation.fetch_add(1, Ordering::SeqCst) + 1;
         store.set_steam_state(if via_browser { 2 } else { 1 });
         self.job(
             move |app| app.steam_ask(via_browser, generation),
@@ -1133,13 +1158,6 @@ impl App {
                 .transpose();
         }
         let going = || self.steam_generation.load(Ordering::SeqCst) == generation;
-        // Installing is behind the PIN where one is set, and nobody was asked for it here.
-        // Never cleared: nobody was asked for the PIN for this.
-        if install::find_tv_browser(&self.dirs).is_none() && self.needs_pin_to_install("") {
-            return Err(Error::Unsupported(
-                "On a TV you sign in to Steam in Crumpet Browser, a browser for TVs. Installing it needs this device's PIN: open Crumpet Browser's page, install it there, then sign in.".into(),
-            ));
-        }
         // Not there yet: fetched first, without the person having to go and get it.
         let browser = self.ensure_browser(&mut |_, _| going())?;
         // The answer comes back as a file only this user can read, removed once read.

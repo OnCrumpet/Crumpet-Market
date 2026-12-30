@@ -408,7 +408,9 @@ impl App {
         let known = self.state.lock().unwrap().installed(id).cloned();
         let Some(entry) = known.or_else(|| self.as_an_entry(id)) else {
             // Taken off since it was last looked for: looked again, so that its row goes.
-            if let Some(name) = self.outside_name(id) {
+            // (Of the others here that the store did not install, that is not known.)
+            let looked_for = matches!(app_id.source, SourceKind::Sparkle | SourceKind::Scoop);
+            if let Some(name) = self.outside_name(id).filter(|_| looked_for) {
                 self.toast(ui, &format!("{name} is no longer on this device."), true);
                 self.scan_installed(ui);
             }
@@ -444,11 +446,20 @@ impl App {
                 if details.unavailable_reason.as_deref() == Some(crumpet_fetch::catalog::NEWEST_HERE) {
                     app.has_the_newest(ui, &id);
                     store.set_updating_id(SharedString::new());
-                    app.toast(ui, crumpet_fetch::catalog::NEWEST_HERE, false);
+                    app.toast(ui, &format!("{} already has the newest version", entry.name), false);
                     app.scan_installed(ui);
                     return app.update_next(ui);
                 }
                 let Some(release) = details.release.clone().filter(|r| !r.options.is_empty()) else {
+                    // (Or it brought itself up to the newest one for this Mac, and its maker has
+                    // a newer one that is not: then what was waiting is in already.)
+                    if asked.source == crumpet_fetch::model::SourceKind::Sparkle {
+                        app.has_the_newest(ui, &id);
+                        app.scan_installed(ui);
+                        if let Some(why) = &details.unavailable_reason {
+                            return fail(format!("Couldn't update {}: {why}", entry.name));
+                        }
+                    }
                     return fail(format!("{} no longer has a file for this device", entry.name));
                 };
                 // Its project was renamed since: its entry follows it there first, so that
@@ -493,14 +504,11 @@ impl App {
                     return app.update_next(ui);
                 }
                 // One its maker wants chosen by whoever has it (it may need a new licence,
-                // and the old one goes): never by "Update", which cannot say so. Its page
-                // does, before its own button is pressed.
+                // and the old one goes): its page opens, and asks.
                 if release.options[option].plan.action == install::Action::UpgradeMacApp {
                     store.set_updating_id(SharedString::new());
-                    let why = "Its maker wants you to choose this version yourself: it may need a new licence";
-                    app.toast(ui, why, true);
-                    app.open(ui, &id);
-                    return app.update_next(ui);
+                    *app.install_when_loaded.lock().unwrap() = Some(id.clone());
+                    return app.open(ui, &id);
                 }
                 // The checks an install from its page makes, made here, since this
                 // update does not go through its page.
@@ -538,6 +546,10 @@ impl App {
                     lacks_fuse: false,
                     seen: Some(seen),
                     replaces: None,
+                    got: Vec::new(),
+                    unattended: quiet,
+                    only_first: false,
+                    updates: true,
                     details,
                 };
                 app.start_install(ui, waiting, true);
@@ -546,6 +558,7 @@ impl App {
     }
 
     pub fn check_updates(self: &Arc<Self>, ui: &AppWindow, announce: bool) {
+        self.renew_proton();
         let store = ui.global::<Store>();
         let apps: Vec<(AppId, String)> = self
             .state()

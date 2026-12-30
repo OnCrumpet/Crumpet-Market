@@ -59,6 +59,20 @@ impl App {
         runrecipe::system_of(family).to_string()
     }
 
+    /// The pieces the recipe an install of this Windows program would follow puts in, whose
+    /// licences it accepts. (Asks the published list: not for the window's own thread.)
+    pub(crate) fn pieces_put_in(&self, id: &str, name: &str, url: &str) -> Vec<String> {
+        let own = self.dirs.config.join("run-recipes");
+        let kept = self.dirs.cache.join("run-recipes-kept.json");
+        let offers = runrecipe::offers_kept(self.catalog().http().as_ref(), &own, Some(&kept), name, url);
+        // (One they chose before is followed again.)
+        let folder = winrun::folder_for_app(&self.dirs, id, self.state().installed(id));
+        let chosen = winrun::chosen_recipe(&self.dirs, &folder, url);
+        runrecipe::pick(&offers, chosen.as_deref(), &self.recipe_system())
+            .map(|offer| offer.recipe.winetricks.clone())
+            .unwrap_or_default()
+    }
+
     /// Nothing of the last page's recipes is left.
     pub(crate) fn clear_recipes(&self, ui: &AppWindow) {
         let store = ui.global::<Store>();
@@ -84,6 +98,9 @@ impl App {
     pub(crate) fn load_recipes(self: &Arc<Self>, ui: &AppWindow) {
         self.clear_recipes(ui);
         let this = ui.global::<Store>().get_app().id.to_string();
+        // (Taken here: a wish for this reading of them, and no later one.)
+        let wanted = self.install_with_recipe.lock().unwrap().take();
+        let install = wanted.is_some_and(|page| page.eq_ignore_ascii_case(&this));
         let Some((name, url)) = self.windows_installer() else {
             *self.recipe_pieces.lock().unwrap() = Some((this, Vec::new()));
             self.show_agreements(ui);
@@ -125,6 +142,9 @@ impl App {
                 let pieces = picked().map(|offer| offer.recipe.winetricks.clone()).unwrap_or_default();
                 *app.recipe_pieces.lock().unwrap() = Some((this.clone(), pieces));
                 app.show_agreements(ui);
+                if install {
+                    app.when_answered(ui, |app, ui| app.install(ui, 0));
+                }
                 // What it is set up with: for one that is installed, what was really
                 // followed; else what an install would follow.
                 let would = picked().map(|offer| offer.recipe.id.clone()).or(chosen.clone().filter(|_| lost));
@@ -190,6 +210,7 @@ impl App {
         let folder = winrun::folder_for_app(&self.dirs, &this, self.state().installed(&this));
         let installed = self.windows_folder(&this).is_some();
         let id = id.to_string();
+        let chosen_for = this.clone();
         self.job(
             move |app| {
                 runrecipe::choose(&app.dirs.config, &winrun::key_of(&folder), Some(&id))?;
@@ -206,10 +227,13 @@ impl App {
             },
             move |app, ui, done: crumpet_fetch::Result<bool>| match done {
                 Ok(again) => {
-                    app.load_recipes(ui);
+                    // What only an install puts in is put in by one, once the recipe has
+                    // been read again (an install goes by what it says).
                     if again {
-                        app.toast(ui, "Chosen. Install it again to put in what this recipe needs.", false);
+                        *app.install_with_recipe.lock().unwrap() = Some(chosen_for.clone());
+                        app.toast(ui, "Chosen. Putting in what this recipe needs…", false);
                     }
+                    app.load_recipes(ui);
                 }
                 Err(e) => app.toast(ui, &format!("That could not be kept: {e}"), true),
             },
@@ -232,8 +256,9 @@ impl App {
         let Some(folder) = self.windows_folder(&this) else { return };
         let Some(recipe) = winrun::recipe_of(&folder) else { return };
         let proton = match winrun::proton_for(&folder) {
-            Some(_) => "ge",    // (not shown)
-            None => "standard", // (not shown)
+            Some(crumpet_fetch_install::protons::CACHYOS) => "cachyos", // (not shown)
+            Some(_) => "ge",                                            // (not shown)
+            None => "standard",                                         // (not shown)
         };
         let vote = crumpet_fetch::report::Vote {
             issue: u64::try_from(store.get_vote_issue()).unwrap_or(0),

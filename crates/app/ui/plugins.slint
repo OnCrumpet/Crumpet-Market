@@ -462,7 +462,7 @@ export component PluginsBody inherits Rectangle {
                 }
                 if Store.can-set-up-winget : HorizontalLayout {
                     spacing: 12px;
-                    Text { horizontal-stretch: 1; text: @tr("Set up winget to get apps from it.") + " " + @tr("Install App Installer from the Microsoft Store, then open Crumpet Market again."); color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; vertical-alignment: center; }
+                    Text { horizontal-stretch: 1; text: @tr("Set up winget to get apps from it."); color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; vertical-alignment: center; }
                     VerticalLayout { alignment: center; Button { text: @tr("Set up winget"); clicked => { Store.set-up("winget"); } } }
                 }
                 if Store.can-set-up-snapd : HorizontalLayout {

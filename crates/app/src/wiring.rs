@@ -17,6 +17,7 @@ use crate::{
 };
 use crumpet_fetch::model::{AppId, SourceKind};
 use crumpet_fetch::platform::FormFactor;
+use crumpet_fetch::switches::Switches;
 use crumpet_fetch::{Error, Platform};
 use crumpet_fetch_install::install::{self, Dirs};
 use crumpet_fetch_install::os::Change as SystemChange;
@@ -77,7 +78,19 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     let family_opened = crumpet_fetch::parental::Family::open_told(&state_path.library);
     // What a Crumpet Market from before that file changed since is written into it.
     crate::state::hear_older_markets(&state_path);
+    // The same of the switches. (A damaged file is set aside: the settings' own count.)
+    let switches_opened = Switches::open(&state_path.library).1;
+    crate::state::hear_older_switches(&state_path);
+    // (Read before the state is: what another app switches in between is then its doing.)
+    let switches_on_disk = Switches::read(&Switches::file(&state_path.library));
     let (mut state, opened) = State::open(&state_path);
+    let settings_read = matches!(opened, crate::state::Opened::Read | crate::state::Opened::Fresh);
+    if settings_read {
+        state.keep_switches(&state_path);
+    }
+    // Without such a file it is as the settings have them, and so it is where the file
+    // cannot be read: it is not written over for the start alone.
+    let switches_on_disk = switches_on_disk.unwrap_or_else(|| state.settings.switches());
     let family_unread =
         matches!(family_opened.1, crate::state::Opened::SetAside(_) | crate::state::Opened::Unreadable(_));
     if family_unread {
@@ -275,6 +288,8 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         library_on_disk: Mutex::new(library_on_disk),
         library_stamp: Mutex::new(None),
         family_on_disk: Mutex::new(family_on_disk),
+        switches_on_disk: Mutex::new(switches_on_disk),
+        switched_elsewhere: Mutex::new(None),
         library_stale: Mutex::new(None),
         keeper,
         keys_in_file,
@@ -304,7 +319,10 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         same_asked: Mutex::new(String::new()),
         install_started: Mutex::new(None),
         installing: Mutex::new(None),
-        helper_install: Mutex::new(None),
+        afters: Default::default(),
+        stand_ins: Default::default(),
+        can_go_on: Default::default(),
+        first_asked: Default::default(),
         news_kept: Mutex::new(std::collections::VecDeque::new()),
         problem: Mutex::new(None),
         broken_source: Mutex::new(None),
@@ -315,7 +333,14 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         windows_stand_in,
         android_possible,
         android_offered,
-        winget_missing: options.winget_missing,
+        winget_missing: options.winget_missing.into(),
+        after_winget: Mutex::new(Vec::new()),
+        installing_only_first: std::sync::atomic::AtomicBool::new(false),
+        setting_up_winget: Default::default(),
+        install_with_recipe: Default::default(),
+        cachyos_coming: Default::default(),
+        cachyos_stop: Default::default(),
+        cachyos_chosen: Default::default(),
         system_motion: options.platform.is_none() && crumpet_fetch::platform::system_reduces_motion(),
         osk: Mutex::new(osk::Model::default()),
         handoff: Mutex::new(None),
@@ -482,10 +507,12 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         corner_failed: Mutex::new(None),
         steam_coming: Mutex::default(),
         page_reason: Mutex::default(),
+        page_option: Mutex::default(),
         steam_watching: Default::default(),
         leftovers: Mutex::new(Vec::new()),
         guard: Mutex::new(None),
         change_accepted: Mutex::new(None),
+        upgrade_accepted: Mutex::new(None),
         source_accepted: Mutex::new(None),
         store_offer: Mutex::new(None),
         shared_plugins: Default::default(),
@@ -538,8 +565,16 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     #[cfg(not(target_os = "android"))]
     app.show_browsers(&ui.global::<Store>());
     app.say_how_settings_opened(&ui, &opened);
-    if family_unread && matches!(opened, crate::state::Opened::Read | crate::state::Opened::Fresh) {
+    if family_unread && settings_read {
         app.say_family_was_unread(&ui);
+    } else if settings_read
+        && matches!(switches_opened, crate::state::Opened::SetAside(_) | crate::state::Opened::Unreadable(_))
+    {
+        app.toast(
+            &ui,
+            "What is switched on and off in Plugins could not be read, so Crumpet Market went back to its own copy of it. Look at it in Plugins.",
+            true,
+        );
     }
     app.restore_known_sources();
     app.take_over(&ui);
@@ -778,6 +813,9 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
                 && app.hidden_downloads.load(Ordering::SeqCst) > 0;
             if hidden {
                 app.cancel_hidden.lock().unwrap().store(true, Ordering::SeqCst);
+                return;
+            }
+            if app.cancel_first(ui) {
                 return;
             }
             // The system's package manager at work: stopped half way it can leave
@@ -1119,7 +1157,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
             "flathub" => app.turn_on_flathub(ui),
             "multilib" => app.turn_on_multilib(ui),
             "snapd" => app.request_setting(ui, Change::SetUp(Helper::Snapd)),
-            "winget" => app.open_app_installer(ui),
+            "winget" => app.request_setting(ui, Change::SetUpWinget),
             _ => app.request_setting(ui, Change::SetUp(Helper::Flatpak)),
         }
     });
@@ -1181,34 +1219,60 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     on!(on_set_windows_apps, |app, ui, on| { app.request_setting(ui, Change::WindowsApps(on)) });
     on!(on_set_android_apps, |app, ui, on| { app.request_setting(ui, Change::AndroidApps(on)) });
     on!(on_set_windows_proton, |app, ui, which| {
-        app.change_windows(ui, None, |choices| {
-            choices.proton = if which == 1 {
-                crumpet_fetch_install::winrun::Proton::Ge
-            } else {
-                crumpet_fetch_install::winrun::Proton::Unset
-            };
-        });
+        use crumpet_fetch_install::winrun::Proton;
+        let proton = match which {
+            1 => Proton::Ge,
+            2 => Proton::Cachyos,
+            _ => Proton::Unset,
+        };
+        app.choose_proton(ui, None, proton);
     });
     on!(on_set_windows_overlay, |app, ui, on| {
-        app.change_windows(ui, None, |choices| choices.overlay = on.then_some(true));
+        let change = move |app: &Arc<App>, ui: &AppWindow| {
+            app.change_windows(ui, None, |choices| choices.overlay = on.then_some(true));
+        };
+        match on {
+            true => app.turn_on_with(ui, crumpet_fetch::told::Helper::MangoHud, change),
+            false => change(&app, ui),
+        }
     });
     on!(on_set_windows_gamemode, |app, ui, on| {
-        app.change_windows(ui, None, |choices| choices.gamemode = on.then_some(true));
+        let change = move |app: &Arc<App>, ui: &AppWindow| {
+            app.change_windows(ui, None, |choices| choices.gamemode = on.then_some(true));
+        };
+        match on {
+            true => app.turn_on_with(ui, crumpet_fetch::told::Helper::GameMode, change),
+            false => change(&app, ui),
+        }
     });
     on!(on_set_windows_app, |app, ui, id, proton, overlay| {
         use crumpet_fetch_install::winrun::Proton;
-        app.change_windows(ui, Some(&id), |choices| {
-            choices.proton = match proton {
-                1 => Proton::Standard,
-                2 => Proton::Ge,
-                _ => Proton::Unset,
-            };
-            choices.overlay = match overlay {
-                1 => Some(true),
-                2 => Some(false),
-                _ => None,
-            };
+        let proton = match proton {
+            1 => Proton::Standard,
+            2 => Proton::Ge,
+            3 => Proton::Cachyos,
+            _ => Proton::Unset,
+        };
+        let shown_for = id.clone();
+        app.choose_proton(ui, Some(&id), proton);
+        let change = move |app: &Arc<App>, ui: &AppWindow| {
+            app.change_windows(ui, Some(&id), |choices| {
+                choices.overlay = match overlay {
+                    1 => Some(true),
+                    2 => Some(false),
+                    _ => None,
+                };
+            });
+        };
+        // (Its Proton alone was changed: what it shows over the game stays as it was.)
+        let shown = app.windows_folder(&shown_for).is_some_and(|folder| {
+            use crumpet_fetch_install::winrun::{app_choices, Choices};
+            Choices::read(&app_choices(&folder)).overlay == Some(true)
         });
+        match overlay {
+            1 if !shown => app.turn_on_with(ui, crumpet_fetch::told::Helper::MangoHud, change),
+            _ => change(&app, ui),
+        }
     });
     on!(on_open_windows_tool, |app, ui, id| {
         let opened = app
