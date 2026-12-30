@@ -4347,6 +4347,7 @@
  "{} answered with error {}.": "{} ответил ошибкой {}.",
  "{} asked Crumpet Market to wait": "{} попросил Crumpet Market подождать",
  "{} available": "Доступно: {}",
+ "{} brings a new source of apps, which the PIN guards.": "{} добавляет новый источник приложений, который защищён PIN.",
  "{} build": "сборка {}",
  "{} build; supported as a secondary ABI": "Сборка {}; поддерживается как дополнительный ABI",
  "{} builds it from source code.": "{} собирает его из исходного кода.",

@@ -4199,6 +4199,7 @@
  "{} answered with error {}.": "{} 返回了错误 {}。",
  "{} asked Crumpet Market to wait": "{} 请 Crumpet Market 稍候",
  "{} available": "{} 可用",
+ "{} brings a new source of apps, which the PIN guards.": "{} 会添加新的应用来源，该操作受 PIN 保护。",
  "{} build": "{} 构建版",
  "{} build; supported as a secondary ABI": "{} 版本；作为次要 ABI 受支持",
  "{} builds it from source code.": "{} 从源代码构建它。",

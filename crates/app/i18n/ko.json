@@ -4199,6 +4199,7 @@
  "{} answered with error {}.": "{}이(가) 오류 {}(으)로 응답했습니다.",
  "{} asked Crumpet Market to wait": "{}에서 Crumpet Market에 기다려 달라고 했습니다",
  "{} available": "{} 사용 가능",
+ "{} brings a new source of apps, which the PIN guards.": "{}은(는) 새로운 앱 소스를 추가하며, 이는 PIN으로 보호됩니다.",
  "{} build": "{} 빌드",
  "{} build; supported as a secondary ABI": "{} 빌드; 보조 ABI로 지원됨",
  "{} builds it from source code.": "{}이(가) 소스 코드에서 빌드합니다.",

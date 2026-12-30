@@ -15,7 +15,7 @@ use crate::text::l;
 use crate::{App, AppWindow, Store, Waiting};
 use crumpet_fetch::agreements::Agreement;
 use crumpet_fetch::model::{AppId, InstallOption};
-use crumpet_fetch::told::{First, Helper, Told};
+use crumpet_fetch::told::{self, First, Helper, Told};
 use crumpet_fetch::Error;
 use crumpet_fetch_install::first::{self, name_of};
 use crumpet_fetch_install::install::Action;
@@ -34,6 +34,33 @@ pub(crate) enum Then {
     Page,
     /// Something else that was asked for: a game's switch, a search plugin.
     Do(Later),
+    /// Something that needed this itself before it could be looked for (Steam, which comes
+    /// through Flatpak here), and what waits for that.
+    First(First, Box<Then>),
+}
+
+impl Then {
+    /// The install all of it is for, where it is one.
+    fn install(&self) -> Option<&Waiting> {
+        match self {
+            Then::Install(waiting) => Some(waiting),
+            Then::First(_, then) => then.install(),
+            _ => None,
+        }
+    }
+
+    fn is_no_install_of_a_page(&self) -> bool {
+        match self {
+            Then::Do(_) => true,
+            Then::First(_, then) => then.is_no_install_of_a_page(),
+            _ => false,
+        }
+    }
+
+    /// The app whose install goes on then, by its id.
+    fn app(&self) -> Option<String> {
+        self.install().map(|waiting| waiting.details.summary.id.to_string())
+    }
 }
 
 pub(crate) type After = first::After<Then>;
@@ -113,7 +140,7 @@ impl App {
             store.set_install_state(0);
             store.set_queued(false);
         }
-        self.put_in_first(ui, first, page, Then::Install(Box::new(waiting)));
+        self.put_in_source_first(ui, first, page, Then::Install(Box::new(waiting)));
     }
 
     /// An install stopped at something that is missing, which can be put in: done, and the
@@ -137,6 +164,24 @@ impl App {
         self.put_in_first(ui, first, page, then);
     }
 
+    /// Install `first`, which an install turned out to need. Where it brings a new source of
+    /// apps (Flatpak, snapd), the PIN is asked for as it is on every other way to one, unless
+    /// installing has asked for it already.
+    fn put_in_source_first(self: &Arc<Self>, ui: &AppWindow, first: First, page: String, then: Then) {
+        let settings = self.state().settings;
+        let source = first.any.iter().any(|id| brings_a_source(&id.to_string()).is_some());
+        if !source || settings.pin_hash.is_empty() || settings.pin_for_installs {
+            return self.put_in_first(ui, first, page, then);
+        }
+        self.show_first(&ui.global::<Store>());
+        self.when_answered(ui, move |app, ui| {
+            let title = format!("Enter the PIN to install {}", first.name);
+            let why = format!("{} brings a new source of apps, which the PIN guards.", first.name);
+            *app.first_asked.lock().unwrap() = Some((first, page, then));
+            app.ask(ui, 2, &title, &why, Guarded::First);
+        });
+    }
+
     /// The question about something needed first was answered with a yes.
     pub(crate) fn first_allowed(self: &Arc<Self>, ui: &AppWindow) {
         let Some((first, page, then)) = self.first_asked.lock().unwrap().take() else { return };
@@ -158,8 +203,8 @@ impl App {
             return;
         }
         for (_, _, then) in refused {
-            if let Then::Install(waiting) = then {
-                self.afters.lock().unwrap().let_go(&waiting.details.summary.id.to_string());
+            if let Some(app) = then.app() {
+                self.afters.lock().unwrap().let_go(&app);
             }
         }
         self.show_first(&ui.global::<Store>());
@@ -180,10 +225,7 @@ impl App {
     /// The same, where what installs it is here.
     pub(crate) fn begin_first(self: &Arc<Self>, ui: &AppWindow, first: First, page: String, then: Then) {
         let store = ui.global::<Store>();
-        let app = match &then {
-            Then::Install(waiting) => Some(waiting.details.summary.id.to_string()),
-            _ => None,
-        };
+        let app = then.app();
         let key = {
             // Asked for a second time: it is on its way, unless it was paused.
             let mut afters = self.afters.lock().unwrap();
@@ -212,6 +254,12 @@ impl App {
                 let (waiting, owed) = match found {
                     Ok(found) => found,
                     Err(told) => {
+                        // It needs something itself: that goes in, and it is looked for again.
+                        if let told::Action::Install(helper) = told.action {
+                            let Some(after) = app.afters.lock().unwrap().take(key) else { return };
+                            let then = Then::First(first, Box::new(after.then));
+                            return app.put_in_source_first(ui, app.first_for(helper), after.page, then);
+                        }
                         let gone = {
                             let mut afters = app.afters.lock().unwrap();
                             let first = afters.take(key);
@@ -391,7 +439,7 @@ impl App {
             "" => "What it needs could not be installed.".to_string(),
             name => format!("{name} could not be installed."),
         };
-        if last.page.is_empty() || matches!(last.then, Then::Do(_)) {
+        if last.page.is_empty() || last.then.is_no_install_of_a_page() {
             return self.toast(
                 ui,
                 &format!("{} {}", crate::i18n::tr(&could_not), crate::i18n::tr(&told.summary)),
@@ -409,10 +457,7 @@ impl App {
             said.log = std::fs::copy(self.install_log_path(id), self.install_log_path(page)).is_ok();
         }
         if store.get_details_open() && same(store.get_app().id.as_str(), &last.page) {
-            store.set_install_index(match &last.then {
-                Then::Install(waiting) => waiting.index,
-                _ => 0,
-            });
+            store.set_install_index(last.then.install().map_or(0, |waiting| waiting.index));
             store.set_install_state(3);
             store.set_install_message(l(said.summary.as_str()));
             self.show_install_log(ui);
@@ -420,10 +465,7 @@ impl App {
             self.show_glance(&store);
             return;
         }
-        let asked = match &last.then {
-            Then::Install(waiting) => waiting.name.clone(),
-            _ => name.to_string(),
-        };
+        let asked = last.then.install().map_or_else(|| name.to_string(), |waiting| waiting.name.clone());
         self.failed_away.lock().unwrap().insert(last.page.to_lowercase(), said);
         self.toast_about(ui, &format!("{asked} could not be installed."), &last.page);
     }
@@ -437,6 +479,7 @@ impl App {
                 Then::Install(waiting) => self.start_install(ui, *waiting, true),
                 Then::Page => self.install_page(ui, &after.page),
                 Then::Do(then) => then(self, ui),
+                Then::First(first, then) => self.put_in_first(ui, first, after.page, *then),
             }
         }
     }
@@ -476,12 +519,23 @@ impl App {
     /// sources it now has are searched, and what waited goes on.
     fn source_set_up(self: &Arc<Self>, helper: Helper, done: Vec<After>) {
         let flatpak = helper == Helper::Flatpak;
+        // It waits on until then, and its page says so (it had its Install button again,
+        // under the system's question for a password). Cancelled meanwhile, it is let go of.
+        let keys: Vec<u64> = {
+            let mut afters = self.afters.lock().unwrap();
+            done.into_iter().map(|a| afters.wait(name_of(helper), &a.page, a.app, a.then)).collect()
+        };
         self.job(
             move |app| match flatpak {
                 true => crumpet_fetch_install::install::add_flathub(&app.dirs),
                 false => Ok(()),
             },
             move |app, ui, added| {
+                let done: Vec<After> = {
+                    let mut afters = app.afters.lock().unwrap();
+                    keys.into_iter().filter_map(|key| afters.take(key)).collect()
+                };
+                app.show_first(&ui.global::<Store>());
                 if let Err(e) = added {
                     app.first_failed(ui, done, name_of(helper), e.told(""), None);
                     return app.next_in_line(ui);
@@ -511,10 +565,7 @@ impl App {
     /// What waited for winget, which could not be set up.
     pub(crate) fn first_not_begun(self: &Arc<Self>, ui: &AppWindow, waited: Vec<(First, String, Then)>, told: &Told) {
         for (first, page, then) in waited {
-            let app = match &then {
-                Then::Install(waiting) => Some(waiting.details.summary.id.to_string()),
-                _ => None,
-            };
+            let app = then.app();
             let rest = app.as_ref().map(|id| self.afters.lock().unwrap().let_go(id)).unwrap_or_default();
             let after = After { id: String::new(), name: first.name.clone(), page, app, then, key: 0 };
             let gone = std::iter::once(after).chain(rest).collect();
