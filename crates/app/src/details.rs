@@ -907,10 +907,7 @@ impl App {
                 | SourceKind::Winget
         ));
         store.set_is_website(matches!(details.summary.id.source, SourceKind::Web | SourceKind::XboxCloud));
-        store.set_details_elsewhere(matches!(
-            details.summary.id.source,
-            SourceKind::GooglePlay | SourceKind::Amazon | SourceKind::XboxCloud
-        ));
+        store.set_details_elsewhere(details_elsewhere(details.summary.id.source));
         store.set_is_steam(details.summary.id.source == SourceKind::Steam);
         // By its name too, now that it is known: opened by its id alone (from a link,
         // or a list whose card shows another source of it), the page had no name to
@@ -2091,6 +2088,11 @@ fn same_page(a: &str, b: &str) -> bool {
 fn on_path(program: &str) -> Option<PathBuf> {
     let folders = std::env::var_os("PATH")?;
     std::env::split_paths(&folders).map(|folder| folder.join(program)).find(|path| path.is_file())
+}
+
+/// Are its ratings and the like on pages that are not read here (`Store.details-elsewhere`)?
+pub(crate) fn details_elsewhere(source: SourceKind) -> bool {
+    matches!(source, SourceKind::GooglePlay | SourceKind::Amazon | SourceKind::XboxCloud)
 }
 
 /// What an app costs, beside others: `shown` is what its card says. No price at a source that

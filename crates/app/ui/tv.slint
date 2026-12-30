@@ -7739,7 +7739,7 @@ export component TvShell inherits Rectangle {
                                 HorizontalLayout {
                                     alignment: start;
                                     spacing: 9 * u;
-                                    Text { text: Store.app.author + (Store.app.verified ? "  ✓ " + @tr("verified") : ""); color: Theme.text-dim; font-size: 12 * u; overflow: elide; vertical-alignment: center; }
+                                    if Store.app.author != "" || Store.app.verified : Text { text: Store.app.author + (Store.app.verified ? "  ✓ " + @tr("verified") : ""); color: Theme.text-dim; font-size: 12 * u; overflow: elide; vertical-alignment: center; }
                                     // How well it suits this device, in a word or two.
                                     // (Not of what will not run here at all: how well it would
                                     // suit the device is then beside the point.)

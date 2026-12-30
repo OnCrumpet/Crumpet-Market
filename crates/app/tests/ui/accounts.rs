@@ -962,6 +962,7 @@ fn a_sign_in_to_amazon_from_before_is_forgotten_and_its_games_stay() {
         assert!(!s.has("Keep this version") && !s.has("Keep Tidewater Lanterns at this version"), "{shell:?}");
         // What Amazon's own pages say of it is not read, so it is not said that they say nothing.
         assert!(!s.has("Amazon Games keeps no ratings or download counts."), "{shell:?}");
+        assert!(store.get_review_stores().row_count() == 0 && !s.has("Reviews"), "{shell:?}");
         assert!(store.get_can_open() && store.get_unavailable().is_empty(), "{shell:?}");
         // There is no such source to switch on or off.
         assert!(!store.get_sources().iter().any(|source| ["amazon", "xcloud"].contains(&source.id.as_str())));
