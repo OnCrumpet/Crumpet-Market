@@ -341,11 +341,11 @@ fn its_prices_and_its_add_ons_say_the_whole_sale() {
     }
 }
 
-/// A TV app's page in a window of this size. (Steam is there: without it the button is for
+/// The page of a game on sale in a window of this size. (Steam is there: without it the button is for
 /// getting Steam.)
-fn a_tvs_app_page(width: f32, height: f32) -> Session {
+fn a_games_page(shell: Shell, width: f32, height: f32) -> Session {
     STEAM_LIBRARY.with(|libraries| *libraries.borrow_mut() = Some(vec![std::env::temp_dir()]));
-    let s = start("linux-x64-arch", Shell::Tv);
+    let s = start("linux-x64-arch", shell);
     STEAM_LIBRARY.with(|libraries| *libraries.borrow_mut() = None);
     s.ui.window().set_size(LogicalSize::new(width, height));
     s.app.open(&s.ui, "steam:4100010");
@@ -357,7 +357,7 @@ fn a_tvs_app_page(width: f32, height: f32) -> Session {
 #[test]
 fn a_tvs_button_keeps_its_words_beside_a_sale_in_every_language() {
     for (width, height) in [(1920.0, 1080.0), (1280.0, 800.0)] {
-        let s = a_tvs_app_page(width, height);
+        let s = a_games_page(Shell::Tv, width, height);
         for (size, (now, was, off)) in
             [1.0, 1.15, 1.3].into_iter().flat_map(|size| [(size, HOLLOW_PEAKS), (size, LONG)])
         {
@@ -365,10 +365,9 @@ fn a_tvs_button_keeps_its_words_beside_a_sale_in_every_language() {
             let app = s.store().get_app();
             s.store().set_app(AppCard { price: now.into(), was: was.into(), discount: off.into(), ..app });
             whole(&s, "TvButton", (now, was, off), &format!("{width}, text {size}, {now}, the button"));
-            for language in ["ar", "de", "es", "fr", "hi", "it", "ja", "ko", "pt", "ru", "zh", ""] {
-                slint::select_bundled_translation(language).expect("a language it has");
-                settle();
-                button_keeps_its_words(&s, now, &format!("{width}, text {size}, {now}, {language:?}"));
+            for language in ["en", "ar", "de", "es", "fr", "hi", "it", "ja", "ko", "pt", "ru", "zh"] {
+                let words = button_says(&s, language);
+                button_keeps_its_words(&s, &words, now, &format!("{width}, text {size}, {now}"));
             }
         }
     }
@@ -380,7 +379,7 @@ fn a_tvs_button_keeps_its_words_beside_a_sale_in_every_language() {
 fn a_long_price_stays_inside_the_facts_of_a_tvs_app_page() {
     for (width, height) in [(1920.0, 1080.0), (1280.0, 800.0)] {
         for size in [1.0, 1.3] {
-            let s = a_tvs_app_page(width, height);
+            let s = a_games_page(Shell::Tv, width, height);
             s.store().set_text_size(size);
             let row = s.store().get_price_rows().row_data(0).expect("its price at Steam");
             s.activate("About");
@@ -396,15 +395,62 @@ fn a_long_price_stays_inside_the_facts_of_a_tvs_app_page() {
     }
 }
 
-/// The words of the button with this price are no higher than it is: of three lines in it,
-/// only the middle one was to be seen.
-fn button_keeps_its_words(s: &Session, price: &str, what: &str) {
+/// The main button's words are now "Open its store page" as this language has it.
+/// (Words are put into it: what the code says is in one language for all these tests.)
+fn button_says(s: &Session, language: &str) -> String {
+    let says = "Open its store page";
+    let file = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("i18n/{language}.json"));
+    let all: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(file).unwrap()).unwrap();
+    let words = if language == "en" { says } else { all[says].as_str().expect("it is translated") };
+    let mut option = s.store().get_options().row_data(0).expect("a way to get it");
+    option.verb = words.into();
+    s.store().get_options().set_row_data(0, option);
+    settle();
+    words.to_string()
+}
+
+/// The button with this price says these words, and they are no higher than it is: of three
+/// lines in it, only the middle one was to be seen.
+fn button_keeps_its_words(s: &Session, said: &str, price: &str, what: &str) {
     let buttons = s.ui.root_element().query_descendants().match_inherits("TvButton").find_all();
     let has = |button: &ElementHandle| button.query_descendants().match_accessible_label(price).find_first().is_some();
     let button = buttons.into_iter().find(has).unwrap_or_else(|| panic!("{what}: no button with {price}"));
-    let said = button.accessible_label().expect("a button says what it does");
-    let words = button.query_descendants().match_accessible_label(&said).find_all();
+    assert_eq!(button.accessible_label().unwrap_or_default(), said, "{what}");
+    let words = button.query_descendants().match_accessible_label(said).find_all();
     let words = words.iter().map(|words| words.size().height).fold(0.0, f32::max);
     assert!(words > 0.0, "{what}: {said:?} is not drawn");
-    assert!(words <= button.size().height + 0.5, "{what}: {said:?} is {words} high in {}", button.size().height);
+    // (Less than the button, not as high: then it would be the room for them that is measured.)
+    assert!(words < button.size().height - 0.5, "{what}: {said:?} is {words} high in {}", button.size().height);
+}
+
+/// The bar that stays on a computer while reading down an app's page: its button is inside the
+/// window, and has the whole sale or, where there is no room for it, no price at all.
+#[test]
+fn the_bar_that_stays_says_the_whole_sale_or_no_price() {
+    for width in [700.0, 760.0, 820.0, 900.0, 1100.0, 1280.0] {
+        let s = a_games_page(Shell::Desktop, width, 500.0);
+        settle();
+        for _ in 0..3 {
+            let position = slint::LogicalPosition::new(width * 0.6, 300.0);
+            s.ui.window().dispatch_event(WindowEvent::PointerScrolled { position, delta_x: 0.0, delta_y: -200.0 });
+            settle();
+        }
+        for (now, was, off) in [HOLLOW_PEAKS, LONG] {
+            let app = s.store().get_app();
+            s.store().set_app(AppCard { price: now.into(), was: was.into(), discount: off.into(), ..app });
+            for language in ["en", "ru"] {
+                let said = button_says(&s, language);
+                let what = format!("{width}, {now}, {language}: the bar that stays");
+                let bars = s.ui.root_element().query_descendants().match_inherits("MainBar").find_all();
+                let bar = bars.iter().find(|bar| bar.absolute_position().y < 120.0);
+                let bar = bar.unwrap_or_else(|| panic!("{what} is not there"));
+                assert!(bar.absolute_position().x + bar.size().width <= width - 16.0, "{what} runs out of the window");
+                let has = |words: &str| bar.query_descendants().match_accessible_label(words).find_first().is_some();
+                assert!(has(&said), "{what} does not say {said}");
+                if width >= 900.0 || has(now) || has(off) {
+                    whole(&s, "MainBar", (now, was, off), &what);
+                }
+            }
+        }
+    }
 }
