@@ -1168,10 +1168,11 @@ fn on_tv_typing_with_the_search_bar_highlighted_goes_straight_into_it() {
 fn on_a_tv_an_apps_page_at_its_source_opens_in_the_browser() {
     let s = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
     s.app.open(&s.ui, "github:lumen-labs/lumen");
-    // Under Safety, with what its source does to keep the person safe, is the way
-    // to its page there; OK opens it.
-    s.activate("Safety");
-    s.tv_down_until("See it on GitHub  ↗");
+    // Under About, with its other pages, is the way to its page there; OK opens it.
+    s.activate("About");
+    // (Its website is that same page: one page, one row.)
+    assert!(!s.has("Its website"));
+    s.tv_down_to("See it on GitHub");
     // Without Crumpet Browser on the TV it goes to whatever browser there is.
     s.press(Key::Return);
     assert_eq!(*s.opened.lock().unwrap(), [PathBuf::from("https://github.com/lumen-labs/lumen")]);
@@ -1267,9 +1268,9 @@ fn a_tv_can_reach_the_projects_own_page() {
 fn a_tv_reaches_the_rest_of_an_apps_page_from_more() {
     let s = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
     s.store().invoke_open("github:kestrel-sh/kestrel".into());
-    // Under Safety, with the rest of what there is to know before trusting it.
-    s.activate("Safety");
-    s.tv_down_until("Is this the same app as another listing?");
+    // The last row under About.
+    s.activate("About");
+    s.tv_down_to("Is this the same app as another listing?");
     // Saying it is the same app as another listing: its name is typed on the
     // keyboard (here, put where the keyboard puts it), found, picked and sent.
     s.activate("Is this the same app as another listing?");
@@ -1290,18 +1291,26 @@ fn a_tv_reaches_the_rest_of_an_apps_page_from_more() {
     assert_eq!(s.saved().settings.reported_same.len(), 1);
     s.press(Key::Return);
     assert!(!s.store().get_same_open(), "OK on Close goes back to the list");
-    // What installing it will do is there to read, as the desk's "What will happen?".
-    s.press(Key::DownArrow);
+    // The technical details open to be read, with what installing it will do, as the
+    // desk's "What will happen?", and what the facts beside the list say.
+    while !s.tv_on("Technical details") {
+        s.press(Key::UpArrow);
+    }
+    assert!(!s.has("What will happen?"), "not a button of its own as well");
     s.press(Key::Return);
-    assert!(s.has("What will happen?") && s.has("OK or Back to close."));
+    assert!(s.has("What will happen when you install"));
     assert!(s.has("2.  Check it against the SHA-256 published with the release"));
-    s.press(Key::Return);
-    // The technical details open to be read, and Back leaves each thing in turn.
-    s.press(Key::DownArrow);
-    s.press(Key::Return);
-    assert!(s.has("Up and Down to read. OK or Back to close."));
+    assert_eq!(s.labelled("From: GitHub").len(), 2, "beside the list, and again in full");
+    // Its end is reached with Down, and what the facts said is not said again there.
+    for _ in 0..20 {
+        s.press(Key::DownArrow);
+    }
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(400));
+    assert!(s.has("Known to Crumpet Market as: github:kestrel-sh/kestrel"));
+    assert!(s.has("Popularity: 23k stars on GitHub") && !s.has("Popularity: 23k stars"));
+    // Back leaves each thing in turn, and the remote is where it was.
     s.press(Key::Escape);
-    assert!(s.has("Technical details") && s.store().get_details_open());
+    assert!(s.tv_on("Technical details") && s.store().get_details_open());
     s.press(Key::Escape);
     assert!(s.store().get_details_open(), "Back goes up to the tabs, not off the page");
 }
@@ -2050,12 +2059,11 @@ fn a_tv_has_what_the_desk_has_the_welcome_the_comparison_and_the_rest() {
     // A made-up catalog says so on a TV too.
     assert!(s.has("Demo catalogue"));
 
-    // Apps that do the same job, side by side, under Safety. (Without motion: the
+    // Apps that do the same job, side by side, after more like it. (Without motion: the
     // page is where it is going at once, as the test's clock stands still.)
     let s = start_with("linux-x64-arch", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
     s.app.open(&s.ui, "flathub:io.quillpad.Quillpad");
-    s.activate("Safety");
-    s.tv_down_until("Compare side by side");
+    s.tv_down_to("Compare side by side");
     s.activate("Compare side by side");
     for said in ["Rating", "Licence", "Security", "Used by", "Reviewed by Flathub, Sandboxed", "8.3k installs a month"]
     {
@@ -2104,14 +2112,19 @@ fn a_tv_lists_all_that_is_known_of_an_app_and_shows_what_an_install_is_doing() {
     // Every one has a few words under it that fit beside the button.
     assert!(all.iter().all(|check| check.note.chars().count() <= 40), "short lines");
     assert!(s.has(&format!("All {} things about it", all.row_count())));
-    // Right from the last button is the column; OK lists them all; Back closes.
+    // Right from the last button is the column; OK goes to all of them, under Safety;
+    // Back goes up to the tabs, and from there to the button.
     for _ in 0..3 {
         s.press(Key::RightArrow);
     }
     s.press(Key::Return);
-    assert!(s.has("Everything about Tidewave"));
+    assert!(s.has("What is known about it") && s.tv_on(&said_of(&all.row_data(0).unwrap())));
     s.press(Key::Escape);
-    assert!(!s.has("Everything about Tidewave") && store.get_details_open());
+    assert!(store.get_details_open());
+    s.press(Key::UpArrow);
+    for _ in 0..3 {
+        s.press(Key::RightArrow);
+    }
     // A project's figures are its stars and its downloads, not a rating made up.
     let app = store.get_app();
     assert!(app.fig1_note.contains("GitHub") && !app.fig1.contains('★'), "{} {}", app.fig1, app.fig1_note);
@@ -2145,15 +2158,21 @@ fn a_tv_shows_what_is_under_each_tab_of_an_apps_page() {
     // Overview says what it is in its makers' words, under that name.
     s.press(Key::DownArrow);
     assert!(s.has("What it is"));
-    // Safety: what is known of it as a list, warnings first, beside what an
-    // install will do; OK on one tells it in full, and Back closes that.
+    // Safety: the security review to read, and what is known of it as a list, warnings
+    // first, beside the review; OK on one tells it in full, and Back closes that.
     while !s.has("What is known about it") {
         s.press(Key::RightArrow);
     }
-    assert!(s.has("What will happen when you install"));
+    assert!(!s.has("What will happen when you install"), "that is with the technical details");
     let all = store.get_glance_all();
     let first = all.row_data(0).unwrap();
     assert!(first.mark == 2 || first.mark == 3, "a warning first: {}", first.title);
+    s.press(Key::DownArrow);
+    assert!(s.tv_on("Read the security review"));
+    s.press(Key::Return);
+    assert!(s.has("Security review") && s.has("OK or Back to close."));
+    s.press(Key::Return);
+    assert!(!s.has("Security review") && s.tv_on("Read the security review"));
     s.press(Key::DownArrow);
     s.press(Key::Return);
     assert!(s.has("OK or Back to close.") && s.has(&format!("About {}", store.get_app().name)));
@@ -2653,46 +2672,59 @@ fn a_later_start_goes_to_its_page_on_a_desk_too() {
     assert_eq!(store.get_page(), 0);
 }
 
+/// How one of the things known of an app is told, in the list of them.
+fn said_of(check: &crumpet_market::Check) -> String {
+    let mark = match check.mark {
+        0 => "Good: ",
+        2 | 4 => "Caution: ",
+        3 => "Problem: ",
+        _ => "",
+    };
+    let note = if check.note.is_empty() { String::new() } else { format!(". {}", check.note) };
+    format!("{mark}{}{note}", check.title)
+}
+
 /// Found by Crumpet OS's audience: "All 8 things" opened a list of seven, with no word of the
-/// eighth.
+/// eighth. The remote's own is always whole, from the first to the last, and back.
 #[test]
-fn the_list_of_everything_known_of_an_app_shows_as_many_as_there_is_room_for() {
+fn the_list_of_everything_known_of_an_app_is_gone_through_to_its_end() {
     let s = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
     s.ui.window().set_size(slint::LogicalSize::new(1920.0, 1080.0));
     s.app.open(&s.ui, "github:tidewave/tidewave");
-    let known = |n: usize| {
-        let row = |at: usize| crumpet_market::Check {
+    let rows: Vec<crumpet_market::Check> = (1..=20)
+        .map(|at| crumpet_market::Check {
             title: format!("Thing {at}").into(),
             note: "Said".into(),
             mark: 1,
             ..Default::default()
-        };
-        s.store().set_glance_all(slint::ModelRc::new(slint::VecModel::from((1..=n).map(row).collect::<Vec<_>>())));
-    };
-    // Of a row: whether the whole of it is in sight, above the line on how to read them.
-    let in_sight = |at: usize| {
-        // (What is cut off whole is not found at all.)
-        let Some(row) = s.labelled(&format!("Thing {at}. Said")).pop() else { return false };
-        let line = s.labelled("Up and Down to read. OK tells that one in full. Back closes.").pop().unwrap();
-        let top = s.labelled("Everything about Tidewave").pop().unwrap();
-        let over = top.absolute_position().y + top.size().height;
-        let end = row.absolute_position().y + row.size().height;
-        assert!(line.absolute_position().y + line.size().height <= 1080.0, "the line itself is on the screen");
-        row.absolute_position().y >= over && end <= line.absolute_position().y
-    };
-    known(8);
+        })
+        .collect();
+    s.store().set_glance_all(slint::ModelRc::new(slint::VecModel::from(rows)));
     for _ in 0..3 {
         s.press(Key::RightArrow);
     }
     s.press(Key::Return);
-    assert!((1..=8).all(&in_sight), "all eight");
-    // More than fit: the remote's own is always whole, and the next one is seen to follow.
-    known(20);
-    assert!(!in_sight(20));
+    let whole = |at: usize| {
+        // (The head of the page is lower once the remote is down the list, and the tabs higher.)
+        let tabs = s.labelled("Safety").pop().unwrap();
+        let tabs = tabs.absolute_position().y + tabs.size().height;
+        let name = format!("Thing {at}. Said");
+        assert!(s.tv_on(&name), "{at}");
+        let row = s.labelled(&name).pop().unwrap();
+        let top = row.absolute_position().y;
+        assert!(top >= tabs, "{at} is cut off under the tabs: {top}, {tabs}");
+        assert!(top + row.size().height <= 1080.0 - 54.0, "{at} is cut off at the end of the page: {top}");
+    };
+    whole(1);
     for at in 2..=20 {
         s.press(Key::DownArrow);
         i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
-        assert!(in_sight(at) && in_sight((at + 1).min(20)), "{at}");
+        whole(at);
+    }
+    for at in (1..=19).rev() {
+        s.press(Key::UpArrow);
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+        whole(at);
     }
 }
 

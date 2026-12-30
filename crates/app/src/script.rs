@@ -52,6 +52,8 @@ pub(crate) fn screenshot_after_script(
             let there = match what {
                 "loaded" => !store.get_details_loading() && store.get_options().row_count() > 0,
                 "installed" => store.get_install_state() != 1,
+                "checked" => !store.get_checking_updates(),
+                "updated" => store.get_updating_id().is_empty(),
                 // The sources have answered (the person's own torrent plugins may be out still),
                 // and pressing a result opens it.
                 "found" => store.get_searched() && !store.get_searching() && !store.get_results_just_moved(),

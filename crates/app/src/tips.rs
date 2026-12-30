@@ -141,7 +141,7 @@ pub(crate) struct Noticed {
     pub multilib: bool,
     pub kernel: bool,
     pub keyring: bool,
-    /// Android games could be offered, and are not.
+    /// Android apps could be offered, and are not.
     pub android: bool,
     /// A TV that opens websites in Crumpet Browser, which is not here yet.
     pub browser: bool,
@@ -477,8 +477,8 @@ impl App {
                 MORE,
             ),
             Suggestion::Android => (
-                l("Play Android games here"),
-                l("Free games from F-Droid, set up through Teacake and kept apart from your files. The first one needs up to about 650 MB of downloads."),
+                l("Use Android apps here"),
+                l("Free apps and games from F-Droid and from their makers, set up through Teacake and kept apart from your files. The first one needs up to about 650 MB of downloads."),
                 l("Switch it on"),
                 MORE,
             ),
@@ -567,7 +567,7 @@ impl App {
             Some(Suggestion::Multilib) => store.invoke_set_up("multilib".into()), // (not shown)
             Some(Suggestion::Kernel) => store.invoke_see_fallback_kernel(),
             Some(Suggestion::Keyring) => self.find_keyring(ui),
-            Some(Suggestion::Android) => self.request_setting(ui, Change::AndroidGames(true)),
+            Some(Suggestion::Android) => self.request_setting(ui, Change::AndroidApps(true)),
             Some(Suggestion::Browser) => self.open(ui, "github:OnCrumpet/Crumpet-Browser"), // (not shown)
             Some(Suggestion::Community) => self.open_community(ui),
             Some(Suggestion::Sync) => self.show_settings(ui, 8, 11),

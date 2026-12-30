@@ -161,6 +161,12 @@ fn start_on(
         std::fs::create_dir_all(dirs.config.join("market")).unwrap();
         std::fs::write(&state_file, state.to_string()).unwrap();
     }
+    // Android apps are off until somebody switches them on: on such a computer they have, where
+    // the seed does not say.
+    if state.is_object() && preset.ends_with("+android") && state.pointer("/settings/show_android_apps").is_none() {
+        state["settings"]["show_android_apps"] = true.into();
+        std::fs::write(&state_file, state.to_string()).unwrap();
+    }
     // A stand-in for the password prompt: it notes what it was asked to run and succeeds.
     #[cfg(unix)]
     {
@@ -198,7 +204,7 @@ fn start_on(
                 Some(preset) => (preset, true),
                 None => (preset, false),
             };
-            // A Linux computer on which Android games are offered (see `teacake`).
+            // A Linux computer on which Android apps are offered (see `teacake`).
             let (preset, android) = match preset.strip_suffix("+android") {
                 Some(preset) => (preset, true),
                 None => (preset, false),
@@ -455,18 +461,6 @@ impl Session {
         }
     }
 
-    /// On a TV app's page: press Down until something with this label has come into
-    /// view under the tabs (what is below the screen is not there to be found).
-    fn tv_down_until(&self, label: &str) {
-        for _ in 0..12 {
-            if self.has(label) {
-                return;
-            }
-            self.press(Key::DownArrow);
-        }
-        assert!(self.has(label), "{label:?} was not reached by going down the page");
-    }
-
     /// Trigger the element's default accessible action, as a screen reader would.
     fn activate(&self, label: &str) {
         let found = self.labelled(label);
@@ -594,6 +588,7 @@ fn start_as_store_with(preset: &str, store_app: &str, seed: &str) -> Session {
 
 fn start_as_store_in(dirs: Dirs, preset: &str, store_app: &str, seed: &str) -> Session {
     init_backend();
+    crumpet_fetch::demo::DOWNLOAD_STEP_MS.store(0, Ordering::Relaxed);
     std::fs::create_dir_all(dirs.config.join("market")).unwrap();
     std::fs::write(dirs.config.join("market").join("demo-settings.json"), seed).unwrap();
     let options = Options {
