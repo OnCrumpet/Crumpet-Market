@@ -1912,6 +1912,7 @@ impl App {
             author: card.author.to_string(),
             summary: card.summary.to_string(),
             brought: false,
+            adult: card.adult || self.known_adult.lock().unwrap().contains(card.id.as_str()),
         };
         let mut added = false;
         self.update_state(ui, |state| added = state.toggle_favourite(favourite));

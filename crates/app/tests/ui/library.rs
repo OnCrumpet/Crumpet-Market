@@ -685,6 +685,7 @@ fn games_on_a_wishlist_join_the_favourites_once() {
         author: String::new(),
         summary: String::new(),
         brought: false,
+        adult: false,
     };
     s.app.show_brought(&s.ui, vec![one]);
     assert_eq!(s.store().get_toast(), "Portal 2 from your wishlist is now in your Favourites.");
