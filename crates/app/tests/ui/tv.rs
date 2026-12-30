@@ -84,12 +84,14 @@ fn the_top_bar_is_reachable_from_an_app_page_on_a_tv() {
     assert!(s.store().get_details_open());
     // Up from the page's buttons is the top bar; Down is the page again, still open,
     // and OK there is the page's own button, not the bar's.
-    s.press(Key::UpArrow);
+    // (By way of the app's sources, where it has more than one: what one search finds to be the
+    // same app holds for the whole program, and other tests search beside this one.)
+    s.tv_up_to("Home");
     s.press(Key::DownArrow);
     assert!(s.store().get_details_open());
     assert_eq!(s.store().get_page(), 0);
     // Up, along to Library, OK: the app's page is put away and the library is shown.
-    s.press(Key::UpArrow);
+    s.tv_up_to("Home");
     s.press(Key::RightArrow);
     s.press(Key::Return);
     assert!(!s.store().get_details_open());
@@ -97,7 +99,7 @@ fn the_top_bar_is_reachable_from_an_app_page_on_a_tv() {
     // And Home from an app's page, the same way.
     s.store().invoke_open(first.id.clone());
     assert!(s.store().get_details_open());
-    s.press(Key::UpArrow);
+    s.tv_up_to("Library");
     s.press(Key::LeftArrow);
     s.press(Key::Return);
     assert!(!s.store().get_details_open());
@@ -105,7 +107,7 @@ fn the_top_bar_is_reachable_from_an_app_page_on_a_tv() {
     // Back in the bar, on an app's page, is the page again; Back again closes it.
     s.press(Key::Return);
     assert!(s.store().get_details_open());
-    s.press(Key::UpArrow);
+    s.tv_up_to("Home");
     s.press(Key::Escape);
     assert!(s.store().get_details_open());
     s.press(Key::Escape);
