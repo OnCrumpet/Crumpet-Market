@@ -701,6 +701,8 @@ fn the_remote_is_on_the_source_it_shows() {
 #[test]
 fn the_keyboard_stays_on_its_source_in_compare() {
     let s = start("linux-x64-arch", Shell::Desktop);
+    // (A search is what tells which entries are one app: it has tabs only after one.)
+    s.app.search(&s.ui, "relay");
     s.app.open_named(&s.ui, "pacman:relay");
     s.ui.window().set_size(slint::LogicalSize::new(1280.0, 1600.0));
     wait(50);

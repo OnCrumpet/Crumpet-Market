@@ -53,7 +53,13 @@ impl App {
     fn giveaways_again(self: &Arc<Self>, ui: &AppWindow, turn: u64) {
         let now = now_unix();
         let given = self.giveaways.lock().unwrap();
-        let wait = if given.is_empty() { SOONER } else { next_look(now, given.iter().filter_map(|one| one.until)) };
+        let wait = match given.is_empty() {
+            // (A test plays minutes in a moment, on made-up games whose end is counted from the
+            // second it began: how soon this comes would be another each time.)
+            _ if self.inline => AGAIN,
+            true => SOONER,
+            false => next_look(now, given.iter().filter_map(|one| one.until)),
+        };
         drop(given);
         let (app, weak) = (self.clone(), ui.as_weak());
         slint::Timer::single_shot(Duration::from_secs(wait), move || {
