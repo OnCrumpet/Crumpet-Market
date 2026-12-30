@@ -64,6 +64,12 @@ export component AppWindow inherits Window {
     // desktop window all get the layout that fits.
     out property <Shell> effective: Store.shell == Shell.tv ? Shell.tv : Store.adaptive ? (self.width < 700px ? Shell.mobile : Shell.desktop) : Store.shell;
 
+    // (A tablet turned on its side has the computer's layout, with room for more.)
+    changed effective => { Store.layout-changed(); }
+    // So wide that Today's picks have room for more pictures (see `Picks.listed`).
+    out property <bool> roomy: effective == Shell.desktop && self.width >= 2000px;
+    changed roomy => { Store.layout-changed(); }
+
     // A finger presses on the phone layout: whatever can be pressed there takes
     // presses over a larger area than it is drawn (see Theme.hit).
     property <bool> fingers: effective == Shell.mobile;

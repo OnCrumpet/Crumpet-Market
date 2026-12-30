@@ -140,13 +140,118 @@ fn a_sale_is_whole_on_every_card_of_a_computers_and_a_phones_home() {
         for (look, place) in looks {
             for sale in [MADE_UP, LONG] {
                 for (corner, card) in with_other_corners(sale) {
-                    // (With a wide picture, as most games come: how much is off is beside it.)
+                    // (With a wide picture, as most games come: how much is off may be on it.)
                     let card = if look == 1 { AppCard { icon: wide_picture(), ..card } } else { card };
                     home_with(&s, look, vec![card.clone(), card]);
                     whole(&s, place, sale, &format!("{shell:?} {width}, {place}, {corner}"));
                 }
             }
         }
+    }
+}
+
+/// What a game is, in more than the two lines a tile has for it.
+const ABOUT: &str = "A made-up game about a forge under a mountain, its last smith and the winter that will not \
+    end, told over nine evenings by everybody who ever owed them anything, and by one who still does today.";
+const DEAR: Sale = ("$38.99", "$59.99", "−35%");
+
+/// A game on sale with all a store says of it.
+fn told(sale: Sale) -> AppCard {
+    AppCard {
+        icon: wide_picture(),
+        summary: ABOUT.into(),
+        byline: "Quiet Forge".into(),
+        rating: "4.7".into(),
+        rating_mark: "94%".into(),
+        rating_said: "94% · 28K".into(),
+        ..priced(sale)
+    }
+}
+
+/// The tiles of the banner of what is on sale, with these games in it.
+fn sale_tiles(s: &Session, games: Vec<AppCard>) -> Vec<ElementHandle> {
+    let count = games.len();
+    home_with(s, 1, games);
+    settle();
+    let tiles = s.ui.root_element().query_descendants().match_inherits("SaleTile").find_all();
+    assert_eq!(tiles.len(), count);
+    tiles
+}
+
+/// These words in a tile, all of them inside it and each under the one before.
+fn in_order(tile: &ElementHandle, words: &[&str], what: &str) {
+    let mut under = tile.absolute_position().y;
+    let foot = under + tile.size().height;
+    for said in words {
+        let word = tile.query_descendants().match_accessible_label(*said).find_all().into_iter().next();
+        let word = word.unwrap_or_else(|| panic!("{what}: {said:?} is not on the tile"));
+        let (y, height) = (word.absolute_position().y, word.size().height);
+        assert!(height > 1.0 && word.size().width > 1.0, "{what}: {said:?} has no room");
+        assert!(y >= under - 0.5, "{what}: {said:?} at {y} lies on what is above it, which ends at {under}");
+        assert!(y + height <= foot + 0.5, "{what}: {said:?} ends at {}, its tile at {foot}", y + height);
+        under = y + height;
+    }
+}
+
+#[test]
+fn a_game_on_sale_says_who_made_it_and_what_players_think_of_it() {
+    let broad: &[&str] = &["Salegame", "Quiet Forge", "94% · 28K", "Steam", DEAR.0, ABOUT];
+    let narrow: &[&str] = &["Salegame", "Quiet Forge", "94% · 28K", DEAR.0];
+    for (shell, width, games, words) in [
+        (Shell::Desktop, 2293.0, 4, broad),
+        (Shell::Desktop, 1920.0, 4, broad),
+        (Shell::Desktop, 1600.0, 4, narrow),
+        (Shell::Desktop, 1280.0, 4, narrow),
+        // (Three share the room of four, and one has it to itself.)
+        (Shell::Desktop, 1600.0, 3, broad),
+        (Shell::Desktop, 1280.0, 1, broad),
+        (Shell::Desktop, 900.0, 4, narrow),
+        (Shell::Mobile, 800.0, 4, narrow),
+        (Shell::Mobile, 412.0, 4, narrow),
+        (Shell::Mobile, 360.0, 2, narrow),
+    ] {
+        let what = format!("{shell:?} {width}, {games} games");
+        let s = start(if shell == Shell::Mobile { "android-arm64" } else { "windows-x64" }, shell);
+        s.ui.window().set_size(LogicalSize::new(width, 3000.0));
+        for (corner, card) in [
+            ("on sale", told(DEAR)),
+            ("installed", AppCard { installed: true, ..told(DEAR) }),
+            ("a word of caution", AppCard { alert: "Anti-cheat may not work".into(), ..told(DEAR) }),
+        ] {
+            // (With how much is off beside it, a phone's price takes the maker's line.)
+            let words: &[&str] =
+                if shell == Shell::Mobile && corner != "on sale" { &["Salegame", "94% · 28K", DEAR.0] } else { words };
+            for tile in sale_tiles(&s, vec![card; games]) {
+                in_order(&tile, words, &format!("{what}, {corner}"));
+            }
+            whole(&s, "SaleTile", DEAR, &format!("{what}, {corner}"));
+        }
+        // A long price takes two lines, and all of the tile still fits. (On a narrow one the
+        // second is the maker's.)
+        let long: &[&str] = if words == broad {
+            &["Salegame", "Quiet Forge", "94% · 28K", "Steam", LONG.0, ABOUT]
+        } else {
+            &["Salegame", "94% · 28K", LONG.0]
+        };
+        for tile in sale_tiles(&s, vec![AppCard { installed: true, ..told(LONG) }; games]) {
+            in_order(&tile, long, &format!("{what}, a long price"));
+        }
+        whole(&s, "SaleTile", LONG, &format!("{what}, a long price"));
+    }
+}
+
+#[test]
+fn a_game_on_sale_with_little_known_of_it_says_that_much() {
+    let s = start("windows-x64", Shell::Desktop);
+    let bare = |summary: &str| AppCard { summary: summary.into(), more: "Version 2".into(), ..priced(DEAR) };
+    s.ui.window().set_size(LogicalSize::new(2293.0, 3000.0));
+    for tile in sale_tiles(&s, vec![AppCard { byline: "Puzzle".into(), ..bare("") }; 4]) {
+        in_order(&tile, &["Salegame", "Puzzle", "Steam", DEAR.0, "Version 2"], "little known");
+    }
+    // Where the tile is narrow, what the game is stands in the place of what is not known.
+    s.ui.window().set_size(LogicalSize::new(1280.0, 3000.0));
+    for tile in sale_tiles(&s, vec![bare("A made-up game."); 4]) {
+        in_order(&tile, &["Salegame", "Version 2", "A made-up game.", DEAR.0], "no maker, no rating");
     }
 }
 

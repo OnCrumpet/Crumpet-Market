@@ -624,6 +624,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     }
     on!(on_search, |app, ui, query| { app.search(ui, &query) });
     on!(on_open_tag, |app, ui, tag, id| { app.open_tag(ui, &tag, &id) });
+    on!(on_layout_changed, |app, ui| { app.load_pick_looks(ui) });
     on!(on_leave_search, |app, ui| { app.leave_search(ui) });
     on!(on_set_language, |app, ui, code| { app.set_language(ui, &code) });
     on!(on_next_language, |app, ui| { app.next_language(ui) });

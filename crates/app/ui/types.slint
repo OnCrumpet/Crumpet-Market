@@ -111,6 +111,15 @@ export struct AppCard {
     // beside the source's name.
     source-hue: int,
     more-hues: [int],
+    // What stands under its name: who makes it, or where nobody says, a website's
+    // address or the kind of thing it is.
+    byline: string,
+    // What a tile says where there is no rating and no count of how many use it, so that
+    // the line is not left empty: its version, where a website opens. "" elsewhere.
+    foot: string,
+    // Two or three more things known of it ("Open source  ·  3k installs a month"), for
+    // the lines a short description leaves free. Nothing the tile says elsewhere.
+    more: string,
     // In a row of what the person used lately ("Continue playing"): everything in it
     // is installed, so it is shown at full strength and without saying so.
     recent: bool,
@@ -148,6 +157,14 @@ export struct PickLook {
     icon: image,
     // What kind of thing it is, in a few words ("Roguelite", "Hack and Slash").
     tags: [string],
+    // On a desk, for a wide window: all of its pictures (the first two among them), what
+    // else is known of it, and the start of its description.
+    shots: [image],
+    figures: [PreviewFigure],
+    about: string,
+    // For one that no description is known of (a website): what holds for all that its source
+    // has, as its page says it.
+    told: [SafetyFact],
 }
 
 export struct Section {
@@ -1996,6 +2013,8 @@ export global Store {
     callback password-submit();
     callback password-cancel();
     callback open(string);
+    // The window has changed between the phone's layout and the computer's, or a very wide one's.
+    callback layout-changed();
     // Open an app's page at one of its tabs (8: News), as Home's news does: the
     // post the person pressed is under that tab, not under Overview.
     callback open-at(string, int);

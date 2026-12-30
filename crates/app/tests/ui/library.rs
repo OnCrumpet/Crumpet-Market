@@ -412,6 +412,13 @@ fn the_library_shows_the_device_the_store_and_what_was_installed_some_other_way(
     let also = rows.iter().find(|(title, _)| title == "Installed").expect("a row for what came from elsewhere");
     // With it, what the system's own package manager installed.
     assert_eq!(also.1, ["Paint Box", "harbor"]);
+    // Each names where it is from, and the device's own tile says what it is.
+    let cards: Vec<_> =
+        s.store().get_tv_library_rows().iter().flat_map(|row| row.apps.iter().collect::<Vec<_>>()).collect();
+    let paint = cards.iter().find(|card| card.name == "Paint Box").unwrap();
+    assert!(paint.source == "Flathub" && paint.source_hue > 0, "{} {}", paint.source, paint.source_hue);
+    let device = cards.iter().find(|card| card.id == "crumpet:this-device").unwrap();
+    assert_eq!(device.byline, "This device's own software");
     // The same app is marked installed wherever the store shows it.
     assert!(s.app.card(&AppSummary::new(AppId::parse("flathub:org.example.Paint").unwrap(), "Paint Box")).installed);
 

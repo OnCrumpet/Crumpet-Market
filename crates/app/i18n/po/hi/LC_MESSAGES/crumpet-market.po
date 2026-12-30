@@ -164,6 +164,10 @@ msgctxt "SettingsWords"
 msgid "Accepted for installs, each with where to read it."
 msgstr "इंस्टॉल के लिए स्वीकार किए गए, हर एक के साथ उसे पढ़ने की जगह।"
 
+msgctxt "PickPanel"
+msgid "Access"
+msgstr "पहुँच"
+
 msgctxt "SafetyRows"
 msgid "Access"
 msgstr "पहुँच"
@@ -1536,6 +1540,10 @@ msgctxt "TvShell"
 msgid "Download anyway: {}"
 msgstr "फिर भी डाउनलोड करें: {}"
 
+msgctxt "PickPanel"
+msgid "Download check"
+msgstr "डाउनलोड की जाँच"
+
 msgctxt "SafetyRows"
 msgid "Download check"
 msgstr "डाउनलोड की जाँच"
@@ -2077,6 +2085,10 @@ msgstr "होम"
 msgctxt "SettingsCards"
 msgid "How Windows apps run"
 msgstr "Windows ऐप कैसे चलते हैं"
+
+msgctxt "PickPanel"
+msgid "How it is built"
+msgstr "यह कैसे बनता है"
 
 msgctxt "SafetyRows"
 msgid "How it is built"
@@ -4324,6 +4336,10 @@ msgctxt "TvShell"
 msgid "Review"
 msgstr "समीक्षा"
 
+msgctxt "PickPanel"
+msgid "Review process"
+msgstr "समीक्षा प्रक्रिया"
+
 msgctxt "SafetyRows"
 msgid "Review process"
 msgstr "समीक्षा प्रक्रिया"
@@ -6294,6 +6310,10 @@ msgstr "अपडेट"
 
 msgctxt "TvFacts"
 msgid "Updated"
+msgstr "अपडेट"
+
+msgctxt "PickPanel"
+msgid "Updates"
 msgstr "अपडेट"
 
 msgctxt "SafetyRows"
