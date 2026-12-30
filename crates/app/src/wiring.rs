@@ -727,6 +727,11 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         let tips = weak.upgrade().map(|ui| ui.global::<Store>().get_tips());
         tips.and_then(|tips| tips.iter().position(|tip| tip.id == id)).map_or(-1, |at| at as i32)
     });
+    ui.global::<Store>().on_system_tiles(|letters, facts, taken| {
+        let facts: Vec<crate::Fact> = facts.iter().collect();
+        let laid = crate::system_face::tiles(letters.max(0) as usize, &facts, taken);
+        ModelRc::new(VecModel::from(laid))
+    });
     ui.global::<Store>().on_picture_at(|id, given, size, _| crate::pictures::picture_drawn(&id, given, size));
     // Larger pictures are decoded off this thread, where there is another to do it on.
     if !app.inline {
@@ -744,6 +749,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         None => crumpet_fetch::version::is_newer(&offered, &installed),
     });
     crate::focus::wire(&ui);
+    crate::dropdown::wire(&ui);
     // An arrow that moved nothing, outside the TV layout: as Tab or Shift+Tab.
     ui.global::<Store>().on_step_focus({
         let weak = ui.as_weak();
@@ -855,6 +861,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         app.request_setting(ui, Change::ConnectQbittorrent(address.into(), name.into(), password.into()))
     });
     on!(on_remove_torrent_plugin, |app, ui, name| { app.remove_torrent_plugin(ui, &name) });
+    on!(on_page_sign_in_press, |app, ui| { app.page_sign_in(ui) });
     on!(on_connect_steam, |app, ui| {
         app.show_settings(ui, 4, 9);
     });
@@ -929,6 +936,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     });
     on!(on_github_signin, |app, ui| { app.github_signin_shown(ui) });
     on!(on_preview, |app, ui, card, row, place| { app.preview(ui, &card, &row, place) });
+    on!(on_look_at_ways, |app, ui| { app.load_pictures(ui) });
     on!(on_find_keyring, |app, ui| { app.find_keyring(ui) });
     on!(on_github_cancel, |app, ui| { app.github_cancel(ui) });
     on!(on_same_search, |app, ui, words| { app.same_search(ui, words.as_str()) });

@@ -166,7 +166,7 @@ fn android_apps_have_a_switch_where_they_can_run() {
 }
 
 /// Switched off, Android apps are no longer offered; one that is here still has its page.
-/// (On Windows a folder's name cannot stand in the seed as it is.)
+/// [Not tried on Windows.]
 #[cfg(unix)]
 #[test]
 fn an_android_app_that_is_here_is_looked_after_with_the_switch_off() {

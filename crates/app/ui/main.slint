@@ -1,16 +1,17 @@
 import { Theme, Sounds, SystemKeyboard } from "@CrumpetKit";
-import { Shell, Store, AppCard, Section, OptionRow, HiddenRow, Fact, LibraryRow, ReviewRow, SourceChoice, Tip, TvChoice, OskKey } from "types.slint";
+import { Dropdown, Shell, Store, AppCard, Section, OptionRow, HiddenRow, Fact, LibraryRow, ReviewRow, SourceChoice, Tip, TvWay, OskKey } from "types.slint";
 import { DesktopShell } from "desktop.slint";
 import { MobileShell } from "mobile.slint";
 import { TvShell } from "tv.slint";
 import { BrowserPicker, GateOverlay, MatchPicker, PictureOverlay, SystemLogPanel, VideoOverlay } from "overlays.slint";
+import { DropdownList } from "dropdown.slint";
 // Chinese, Japanese and Korean, for a system that has no font for them: Noto Sans CJK
 // (SIL Open Font License, see fonts/NotoSansCJK-LICENSE.txt), cut down to the
 // characters Crumpet Market's own text uses (scripts/cjk-font.py makes it again).
 import "fonts/NotoSansCJK-Regular-subset.otf";
 import "fonts/NotoSansCJK-Bold-subset.otf";
 
-export { Store, Shell, Theme, Sounds, SystemKeyboard, AppCard, Section, OptionRow, HiddenRow, Fact, LibraryRow, ReviewRow, SourceChoice, Tip, TvChoice, OskKey }
+export { Dropdown, Store, Shell, Theme, Sounds, SystemKeyboard, AppCard, Section, OptionRow, HiddenRow, Fact, LibraryRow, ReviewRow, SourceChoice, Tip, TvWay, OskKey }
 export { SettingsWords } from "settings-words.slint";
 
 // The store in the system tray: it stays there when its window is closed, keeping
@@ -168,6 +169,16 @@ export component AppWindow inherits Window {
         y: 0;
         width: parent.width;
         height: parent.height;
+    }
+    // The choices of a setting that drops down (a TV steps through them instead).
+    if effective != Shell.tv && Dropdown.which != 0 : DropdownList {
+        x: 0;
+        y: 0;
+        width: parent.width;
+        height: parent.height;
+        compact: effective == Shell.mobile;
+        inset-top: root.safe-area-insets.top;
+        inset-bottom: root.safe-area-insets.bottom;
     }
     // "Which of these is it?", from an app's About (the TV draws its own).
     if effective != Shell.tv && Store.picker-open : MatchPicker {

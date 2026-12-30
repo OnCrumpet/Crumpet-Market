@@ -374,6 +374,14 @@ msgctxt "TvShell"
 msgid "Allow at GitHub"
 msgstr "在 GitHub 上允许"
 
+msgctxt "SignInNotice"
+msgid "Already own it on {}? Sign in to see if you can install it here."
+msgstr "已在 {} 拥有它？登录即可查看能否在此安装。"
+
+msgctxt "TvShell"
+msgid "Already own it on {}? Sign in to see if you can install it here."
+msgstr "已在 {} 拥有它？登录即可查看能否在此安装。"
+
 msgctxt "SettingsCards"
 msgid "Also show apps that do not run on this device"
 msgstr "同时显示无法在此设备上运行的应用"
@@ -1250,6 +1258,10 @@ msgctxt "DetailsBody"
 msgid "Couldn't load this app"
 msgstr "无法加载此应用"
 
+msgctxt "DropdownList"
+msgid "Country for prices"
+msgstr "价格所用的国家/地区"
+
 msgctxt "SettingsCards"
 msgid "Country for prices"
 msgstr "价格所用的国家/地区"
@@ -1911,8 +1923,8 @@ msgid "Game controller"
 msgstr "游戏手柄"
 
 msgctxt "SettingsCards"
-msgid "Game controller: its D-pad or stick moves about, its lower button is OK and its right one Back. Switch this off if every press counts twice, which happens where something else (Steam, for one) already turns the controller into key presses."
-msgstr "游戏手柄：方向键或摇杆用于移动，下方按键是确定，右侧按键是返回。如果每次按键都被算作两次，请关闭此项；当其他程序（例如 Steam）已经把手柄转换成按键时会出现这种情况。"
+msgid "Game controller: use it to move around Crumpet Market. If every press counts twice, another app such as Steam is handling it too, so switch this off here."
+msgstr "游戏手柄：用它在 Crumpet Market 中移动。如果每次按键都被算作两次，说明其他应用（例如 Steam）也在使用手柄，请在此处关闭。"
 
 msgctxt "SettingsWords"
 msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown, except from GitHub, GitLab and Codeberg, where anyone can publish: from there, only what people picked is offered."
@@ -2140,10 +2152,6 @@ msgid "Information"
 msgstr "信息"
 
 msgctxt "SystemBody"
-msgid "Information"
-msgstr "信息"
-
-msgctxt "TvShell"
 msgid "Information"
 msgstr "信息"
 
@@ -2462,6 +2470,10 @@ msgstr "文件类型"
 msgctxt "GameKinds"
 msgid "Kinds of game"
 msgstr "游戏类型"
+
+msgctxt "DropdownList"
+msgid "Language"
+msgstr "语言"
 
 msgctxt "SettingsCards"
 msgid "Language"
@@ -2823,6 +2835,10 @@ msgstr "更多类似的"
 msgctxt "PluginsBody"
 msgid "More repositories ({})"
 msgstr "更多软件库（{}）"
+
+msgctxt "TvShell"
+msgid "More ways"
+msgstr "其他方式"
 
 msgctxt "ResultOrder"
 msgid "Most popular"
@@ -3232,6 +3248,10 @@ msgctxt "FamilyRow"
 msgid "Official"
 msgstr "官方"
 
+msgctxt "TvShell"
+msgid "Official"
+msgstr "官方"
+
 msgctxt "SettingsCards"
 msgid "On"
 msgstr "开"
@@ -3528,10 +3548,6 @@ msgctxt "TvShell"
 msgid "Other stores"
 msgstr "其他商店"
 
-msgctxt "TvShell"
-msgid "Other ways"
-msgstr "其他方式"
-
 msgctxt "FamilyPanel"
 msgid "Other ways to use {}"
 msgstr "使用 {} 的其他方式"
@@ -3555,6 +3571,10 @@ msgstr "概览"
 msgctxt "TvShell"
 msgid "Overview"
 msgstr "概览"
+
+msgctxt "TvShell"
+msgid "Own it on {}? Sign in"
+msgstr "已在 {} 拥有？登录"
 
 msgctxt "DetailsBody"
 msgid "PHONE APP"
@@ -5098,11 +5118,11 @@ msgctxt "TvShell"
 msgid "Shown: torrent {}"
 msgstr "正在显示：种子 {}"
 
-msgctxt "DetailsBody"
+msgctxt "PluginsBody"
 msgid "Sign in"
 msgstr "登录"
 
-msgctxt "PluginsBody"
+msgctxt "SignInNotice"
 msgid "Sign in"
 msgstr "登录"
 
@@ -5122,7 +5142,15 @@ msgctxt "SettingsCards"
 msgid "Sign in on Epic's page in the window that opened. Close it to stop."
 msgstr "在打开的窗口中的 Epic 页面上登录。关闭窗口即可停止。"
 
+msgctxt "SignInNotice"
+msgid "Sign in on Epic's page in the window that opened. Close it to stop."
+msgstr "在打开的窗口中的 Epic 页面上登录。关闭窗口即可停止。"
+
 msgctxt "SettingsCards"
+msgid "Sign in on GOG's page in the window that opened. Close it to stop."
+msgstr "在打开的窗口中的 GOG 页面上登录。关闭窗口即可停止。"
+
+msgctxt "SignInNotice"
 msgid "Sign in on GOG's page in the window that opened. Close it to stop."
 msgstr "在打开的窗口中的 GOG 页面上登录。关闭窗口即可停止。"
 
@@ -5182,22 +5210,6 @@ msgctxt "TvShell"
 msgid "Sign in to GitHub for more searches an hour"
 msgstr "登录 GitHub，每小时可搜索更多次"
 
-msgctxt "DetailsBody"
-msgid "Sign in to Steam"
-msgstr "登录 Steam"
-
-msgctxt "TvShell"
-msgid "Sign in to Steam"
-msgstr "登录 Steam"
-
-msgctxt "DetailsBody"
-msgid "Sign in to Steam in Settings to see what you own."
-msgstr "在设置中登录 Steam，即可看到你拥有的内容。"
-
-msgctxt "TvShell"
-msgid "Sign in to Steam in Settings to see what you own."
-msgstr "在设置中登录 Steam，即可看到你拥有的内容。"
-
 msgctxt "SettingsCards"
 msgid "Sign in to Steam in a browser"
 msgstr "在浏览器中登录 Steam"
@@ -5227,6 +5239,10 @@ msgid "Sign in to see your Epic games here, install them and start them. Epic's 
 msgstr "登录后即可在此查看、安装和启动你的 Epic 游戏。会打开 Epic 自己的登录页面，你的密码只会发送给 Epic。Epic 没有为其他应用提供官方方式：Crumpet Market 使用专为此制作的开放程序 Legendary，它会在你首次登录时下载。当 Epic 作出更改时，它可能会停止工作。你的登录信息与其他登录信息保存在同一处；退出登录会将其删除。"
 
 msgctxt "PluginsBody"
+msgid "Sign in to {}"
+msgstr "登录 {}"
+
+msgctxt "SignInNotice"
 msgid "Sign in to {}"
 msgstr "登录 {}"
 
@@ -5566,6 +5582,10 @@ msgctxt "SettingsCards"
 msgid "Stop waiting"
 msgstr "停止等待"
 
+msgctxt "SignInNotice"
+msgid "Stop waiting"
+msgstr "停止等待"
+
 msgctxt "TvShell"
 msgid "Stop waiting"
 msgstr "停止等待"
@@ -5578,7 +5598,15 @@ msgctxt "SettingsCards"
 msgid "Stop waiting for Epic"
 msgstr "停止等待 Epic"
 
+msgctxt "SignInNotice"
+msgid "Stop waiting for Epic"
+msgstr "停止等待 Epic"
+
 msgctxt "SettingsCards"
+msgid "Stop waiting for GOG"
+msgstr "停止等待 GOG"
+
+msgctxt "SignInNotice"
 msgid "Stop waiting for GOG"
 msgstr "停止等待 GOG"
 
@@ -6103,6 +6131,10 @@ msgid "Unofficial"
 msgstr "非官方"
 
 msgctxt "TvShell"
+msgid "Unofficial"
+msgstr "非官方"
+
+msgctxt "TvShell"
 msgid "Up and Down move through the list. OK changes the highlighted setting. Left is the list of sections."
 msgstr "上下键在列表中移动。确定键更改高亮的设置。左键是分区列表。"
 
@@ -6486,7 +6518,15 @@ msgctxt "DetailsBody"
 msgid "Watch the video of {} on YouTube"
 msgstr "在 YouTube 上观看“{}”的视频"
 
+msgctxt "TvShell"
+msgid "Ways to use {}"
+msgstr "使用 {} 的方式"
+
 msgctxt "BrowserPicker"
+msgid "Web apps open in"
+msgstr "网页应用的打开方式"
+
+msgctxt "DropdownList"
 msgid "Web apps open in"
 msgstr "网页应用的打开方式"
 
@@ -6793,6 +6833,10 @@ msgstr "是，我已满 18 岁"
 msgctxt "TvShell"
 msgid "You added this to the system."
 msgstr "这是你添加到系统中的。"
+
+msgctxt "TvShell"
+msgid "You are here"
+msgstr "当前页面"
 
 msgctxt "SettingsCards"
 msgid "You are signed in. GitHub allows 5,000 requests an hour."

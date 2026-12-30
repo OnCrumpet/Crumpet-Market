@@ -113,8 +113,8 @@ fn fillers(card: &AppCard, page: Option<&(AppSummary, String)>) -> Vec<PreviewFi
     // (Its source's own name in the maker's place says nothing: its chip says that.)
     let author: SharedString = match (card.author.is_empty(), app) {
         (true, Some(app)) if app.author != app.id.source.label() => app.author.as_str().into(),
-        // (Nor a website's address where that is its chip; and the system's own card says there what it is.)
-        _ if card.author == card.source || card.id == crate::cards::SYSTEM_CARD => Default::default(),
+        // (Nor a website's address where that is its chip.)
+        _ if card.author == card.source => Default::default(),
         _ => card.author.clone(),
     };
     // A website is listed with its address in the maker's place: "youtube.com" made nothing.
@@ -337,6 +337,26 @@ impl App {
             store.set_preview_chips(ModelRc::default());
             store.set_preview_figures(ModelRc::default());
             store.set_preview_line(card.summary.clone());
+            return;
+        }
+        // The system itself: which one, whether it is up to date, and the device's own
+        // figures. (Its state was said three times over, and "Installed" beside it.)
+        if card.id == crate::cards::SYSTEM_CARD {
+            use slint::Model;
+            let tone = match store.get_system_state() {
+                2 if !store.get_system_restart() => tone::GOOD,
+                3 | 5 => tone::NOTE,
+                _ if store.get_system_restart() => tone::NOTE,
+                _ => tone::PLAIN,
+            };
+            // (Its state first: a plate that has no room is left out whole.)
+            let state = PreviewChip { text: store.get_system_headline(), tone, hue: -1, ..Default::default() };
+            let chips: Vec<PreviewChip> = std::iter::once(state).chain(store.get_system_chips().iter()).collect();
+            let figures: Vec<PreviewFigure> =
+                crate::system_face::figures(&store).into_iter().map(|(value, label)| figure(value, label)).collect();
+            store.set_preview_chips(ModelRc::new(VecModel::from(chips)));
+            store.set_preview_figures(ModelRc::new(VecModel::from(figures)));
+            store.set_preview_line(store.get_system_tagline());
             return;
         }
         // A tile that opens a whole list ("See all 10"): what it opens, and nothing more.

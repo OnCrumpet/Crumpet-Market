@@ -482,7 +482,7 @@ is written and tested but not yet tried on a real machine. Plainly:
 | **System updates** | A real update of over a hundred packages was installed through the app on Arch. Finds updates correctly on Debian. On openSUSE Tumbleweed the one update waiting was installed for real inside a container, and Ubuntu's notice of a newer release was seen in one. Fedora's have not been installed through the app. Firmware updates were run against fwupd's own test device, never on real firmware |
 | **Restarting apps updated while open** | On Linux only. Tried for real on Ubuntu 24.04, in a container with a stand-in for the password prompt: a Flatpak and a package were each updated while open, one at a time and together, then closed and opened again in the new version. An open AppImage (Crumpet Browser) was updated through Crumpet Market and restarted in the new version, in a container too, not on a real desktop. pacman, dnf, zypper and apk are tested only against stand-ins. Windows programs run through Proton or Wine are not covered |
 | **TV** | Works with arrow keys, OK and Back. Used on a Linux TV with a physical remote by the project's owner, whose reports shaped the layout; not tried on other TVs or remotes |
-| **Music on a TV** | New. Recorded from the running app on Linux, where the music, an install's bells and its chime came as they should. In an emulator of Android 17 it plays, stops when the app is left and goes on when it is back. Not yet heard through a real TV's speakers, nor on Windows or macOS |
+| **Music on a TV** | New. Recorded from the running app on Linux, where the music, an install's bells and its chime came as they should. In an emulator of Android 17 it plays, stops when the app is left and goes on when it is back. Heard on one real TV, where what was left of it after five minutes alone sounded wrong; it is silent then now, which has not been tried on a TV yet. Not yet heard on Windows or macOS |
 
 Crumpet's testers try apps, and an app they tried says so: "Tested on Fedora
 Linux", or "Did not work in our test", with the version, the system, the day and whether
@@ -519,7 +519,7 @@ only as trustworthy as whoever published it.
   a phone until you switch it on. While something installs, bells join in, and a chime
   says how it ended. While you type or read a long text, only its ambience stays. It is silent
   during a video or behind another window, thins out after a minute without a key
-  press, and stops after ten. Settings
+  press, and stops after five. Settings
   has three levels and Off.
 - **Your preferred kind of app.** Where an app comes more than one way on Linux
   (a Flatpak, an AppImage, a system package), Crumpet Market offers first what suits the

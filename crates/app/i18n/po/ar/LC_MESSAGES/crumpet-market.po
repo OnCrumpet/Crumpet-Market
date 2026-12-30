@@ -384,6 +384,14 @@ msgctxt "TvShell"
 msgid "Allow at GitHub"
 msgstr "السماح في GitHub"
 
+msgctxt "SignInNotice"
+msgid "Already own it on {}? Sign in to see if you can install it here."
+msgstr "أتملكها على {} بالفعل؟ سجّل الدخول لمعرفة ما إذا كان يمكنك تثبيتها هنا."
+
+msgctxt "TvShell"
+msgid "Already own it on {}? Sign in to see if you can install it here."
+msgstr "أتملكها على {} بالفعل؟ سجّل الدخول لمعرفة ما إذا كان يمكنك تثبيتها هنا."
+
 msgctxt "SettingsCards"
 msgid "Also show apps that do not run on this device"
 msgstr "إظهار التطبيقات التي لا تعمل على هذا الجهاز أيضًا"
@@ -1260,6 +1268,10 @@ msgctxt "DetailsBody"
 msgid "Couldn't load this app"
 msgstr "تعذّر تحميل هذا التطبيق"
 
+msgctxt "DropdownList"
+msgid "Country for prices"
+msgstr "بلد الأسعار"
+
 msgctxt "SettingsCards"
 msgid "Country for prices"
 msgstr "بلد الأسعار"
@@ -1921,8 +1933,8 @@ msgid "Game controller"
 msgstr "يد التحكم"
 
 msgctxt "SettingsCards"
-msgid "Game controller: its D-pad or stick moves about, its lower button is OK and its right one Back. Switch this off if every press counts twice, which happens where something else (Steam, for one) already turns the controller into key presses."
-msgstr "يد التحكم: الأسهم أو العصا للتنقل، والزر السفلي للموافقة والأيمن للرجوع. أوقف هذا إذا احتُسبت كل ضغطة مرتين، ويحدث ذلك عندما يحوّل شيء آخر (مثل Steam) يد التحكم إلى ضغطات مفاتيح."
+msgid "Game controller: use it to move around Crumpet Market. If every press counts twice, another app such as Steam is handling it too, so switch this off here."
+msgstr "يد التحكم: استخدمها للتنقل في Crumpet Market. إذا احتُسبت كل ضغطة مرتين، فهناك تطبيق آخر مثل Steam يستخدمها أيضًا، فأوقف هذا هنا."
 
 msgctxt "SettingsWords"
 msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown, except from GitHub, GitLab and Codeberg, where anyone can publish: from there, only what people picked is offered."
@@ -2155,10 +2167,6 @@ msgid "Information"
 msgstr "معلومات"
 
 msgctxt "SystemBody"
-msgid "Information"
-msgstr "معلومات"
-
-msgctxt "TvShell"
 msgid "Information"
 msgstr "معلومات"
 
@@ -2477,6 +2485,10 @@ msgstr "نوع الملف"
 msgctxt "GameKinds"
 msgid "Kinds of game"
 msgstr "أنواع الألعاب"
+
+msgctxt "DropdownList"
+msgid "Language"
+msgstr "اللغة"
 
 msgctxt "SettingsCards"
 msgid "Language"
@@ -2843,6 +2855,10 @@ msgstr "المزيد مثل هذا"
 msgctxt "PluginsBody"
 msgid "More repositories ({})"
 msgstr "مستودعات أخرى ({})"
+
+msgctxt "TvShell"
+msgid "More ways"
+msgstr "طرق أخرى"
 
 msgctxt "ResultOrder"
 msgid "Most popular"
@@ -3252,6 +3268,10 @@ msgctxt "FamilyRow"
 msgid "Official"
 msgstr "رسمي"
 
+msgctxt "TvShell"
+msgid "Official"
+msgstr "رسمي"
+
 msgctxt "SettingsCards"
 msgid "On"
 msgstr "مفعّل"
@@ -3548,10 +3568,6 @@ msgctxt "TvShell"
 msgid "Other stores"
 msgstr "متاجر أخرى"
 
-msgctxt "TvShell"
-msgid "Other ways"
-msgstr "طرق أخرى"
-
 msgctxt "FamilyPanel"
 msgid "Other ways to use {}"
 msgstr "طرق أخرى لاستخدام {}"
@@ -3575,6 +3591,10 @@ msgstr "نظرة عامة"
 msgctxt "TvShell"
 msgid "Overview"
 msgstr "نظرة عامة"
+
+msgctxt "TvShell"
+msgid "Own it on {}? Sign in"
+msgstr "تملكها على {}؟ سجّل الدخول"
 
 msgctxt "DetailsBody"
 msgid "PHONE APP"
@@ -5128,11 +5148,11 @@ msgctxt "TvShell"
 msgid "Shown: torrent {}"
 msgstr "معروض: التورنت {}"
 
-msgctxt "DetailsBody"
+msgctxt "PluginsBody"
 msgid "Sign in"
 msgstr "تسجيل الدخول"
 
-msgctxt "PluginsBody"
+msgctxt "SignInNotice"
 msgid "Sign in"
 msgstr "تسجيل الدخول"
 
@@ -5152,7 +5172,15 @@ msgctxt "SettingsCards"
 msgid "Sign in on Epic's page in the window that opened. Close it to stop."
 msgstr "سجّل الدخول في صفحة Epic في النافذة التي فُتحت. أغلقها للإيقاف."
 
+msgctxt "SignInNotice"
+msgid "Sign in on Epic's page in the window that opened. Close it to stop."
+msgstr "سجّل الدخول في صفحة Epic في النافذة التي فُتحت. أغلقها للإيقاف."
+
 msgctxt "SettingsCards"
+msgid "Sign in on GOG's page in the window that opened. Close it to stop."
+msgstr "سجّل الدخول في صفحة GOG في النافذة التي فُتحت. أغلقها للإيقاف."
+
+msgctxt "SignInNotice"
 msgid "Sign in on GOG's page in the window that opened. Close it to stop."
 msgstr "سجّل الدخول في صفحة GOG في النافذة التي فُتحت. أغلقها للإيقاف."
 
@@ -5212,22 +5240,6 @@ msgctxt "TvShell"
 msgid "Sign in to GitHub for more searches an hour"
 msgstr "سجّل الدخول إلى GitHub لعمليات بحث أكثر في الساعة"
 
-msgctxt "DetailsBody"
-msgid "Sign in to Steam"
-msgstr "تسجيل الدخول إلى Steam"
-
-msgctxt "TvShell"
-msgid "Sign in to Steam"
-msgstr "تسجيل الدخول إلى Steam"
-
-msgctxt "DetailsBody"
-msgid "Sign in to Steam in Settings to see what you own."
-msgstr "سجّل الدخول إلى Steam في الإعدادات لترى ما تملكه."
-
-msgctxt "TvShell"
-msgid "Sign in to Steam in Settings to see what you own."
-msgstr "سجّل الدخول إلى Steam في الإعدادات لترى ما تملكه."
-
 msgctxt "SettingsCards"
 msgid "Sign in to Steam in a browser"
 msgstr "تسجيل الدخول إلى Steam في متصفح"
@@ -5257,6 +5269,10 @@ msgid "Sign in to see your Epic games here, install them and start them. Epic's 
 msgstr "سجّل الدخول لترى ألعابك على Epic هنا وتثبّتها وتشغّلها. تُفتح صفحة تسجيل الدخول الخاصة بـ Epic، ولا تصل كلمة مرورك إلا إلى Epic. لا توفّر Epic طريقة رسمية للتطبيقات الأخرى: يستخدم Crumpet Market برنامج Legendary، وهو برنامج مفتوح صُنع لهذا، ويُجلب عند أول تسجيل دخول لك. قد يتوقف عن العمل عندما تغيّر Epic شيئًا. تُحفظ بيانات تسجيل دخولك في المكان نفسه مع بياناتك الأخرى؛ وتسجيل الخروج يزيلها."
 
 msgctxt "PluginsBody"
+msgid "Sign in to {}"
+msgstr "تسجيل الدخول إلى {}"
+
+msgctxt "SignInNotice"
 msgid "Sign in to {}"
 msgstr "تسجيل الدخول إلى {}"
 
@@ -5596,6 +5612,10 @@ msgctxt "SettingsCards"
 msgid "Stop waiting"
 msgstr "إيقاف الانتظار"
 
+msgctxt "SignInNotice"
+msgid "Stop waiting"
+msgstr "إيقاف الانتظار"
+
 msgctxt "TvShell"
 msgid "Stop waiting"
 msgstr "إيقاف الانتظار"
@@ -5608,7 +5628,15 @@ msgctxt "SettingsCards"
 msgid "Stop waiting for Epic"
 msgstr "إيقاف انتظار Epic"
 
+msgctxt "SignInNotice"
+msgid "Stop waiting for Epic"
+msgstr "إيقاف انتظار Epic"
+
 msgctxt "SettingsCards"
+msgid "Stop waiting for GOG"
+msgstr "إيقاف انتظار GOG"
+
+msgctxt "SignInNotice"
 msgid "Stop waiting for GOG"
 msgstr "إيقاف انتظار GOG"
 
@@ -6133,6 +6161,10 @@ msgid "Unofficial"
 msgstr "غير رسمي"
 
 msgctxt "TvShell"
+msgid "Unofficial"
+msgstr "غير رسمي"
+
+msgctxt "TvShell"
 msgid "Up and Down move through the list. OK changes the highlighted setting. Left is the list of sections."
 msgstr "أعلى وأسفل للتنقل في القائمة. موافق يغيّر الإعداد المحدد. يسار لقائمة الأقسام."
 
@@ -6516,7 +6548,15 @@ msgctxt "DetailsBody"
 msgid "Watch the video of {} on YouTube"
 msgstr "شاهد فيديو {} على YouTube"
 
+msgctxt "TvShell"
+msgid "Ways to use {}"
+msgstr "طرق استخدام {}"
+
 msgctxt "BrowserPicker"
+msgid "Web apps open in"
+msgstr "تُفتح تطبيقات الويب في"
+
+msgctxt "DropdownList"
 msgid "Web apps open in"
 msgstr "تُفتح تطبيقات الويب في"
 
@@ -6823,6 +6863,10 @@ msgstr "نعم، عمري 18 عامًا أو أكثر"
 msgctxt "TvShell"
 msgid "You added this to the system."
 msgstr "أنت أضفت هذا إلى النظام."
+
+msgctxt "TvShell"
+msgid "You are here"
+msgstr "أنت هنا"
 
 msgctxt "SettingsCards"
 msgid "You are signed in. GitHub allows 5,000 requests an hour."

@@ -374,6 +374,14 @@ msgctxt "TvShell"
 msgid "Allow at GitHub"
 msgstr "GitHub에서 허용"
 
+msgctxt "SignInNotice"
+msgid "Already own it on {}? Sign in to see if you can install it here."
+msgstr "{}에서 이미 보유하고 있나요? 로그인하면 여기서 설치할 수 있는지 확인할 수 있습니다."
+
+msgctxt "TvShell"
+msgid "Already own it on {}? Sign in to see if you can install it here."
+msgstr "{}에서 이미 보유하고 있나요? 로그인하면 여기서 설치할 수 있는지 확인할 수 있습니다."
+
 msgctxt "SettingsCards"
 msgid "Also show apps that do not run on this device"
 msgstr "이 기기에서 실행되지 않는 앱도 표시"
@@ -1250,6 +1258,10 @@ msgctxt "DetailsBody"
 msgid "Couldn't load this app"
 msgstr "이 앱을 불러올 수 없습니다"
 
+msgctxt "DropdownList"
+msgid "Country for prices"
+msgstr "가격 기준 국가"
+
 msgctxt "SettingsCards"
 msgid "Country for prices"
 msgstr "가격 기준 국가"
@@ -1911,8 +1923,8 @@ msgid "Game controller"
 msgstr "게임 컨트롤러"
 
 msgctxt "SettingsCards"
-msgid "Game controller: its D-pad or stick moves about, its lower button is OK and its right one Back. Switch this off if every press counts twice, which happens where something else (Steam, for one) already turns the controller into key presses."
-msgstr "게임 컨트롤러: 방향 패드나 스틱으로 이동하고, 아래 버튼은 확인, 오른쪽 버튼은 뒤로입니다. 누를 때마다 두 번씩 입력되면 끄세요. 다른 것(예: Steam)이 이미 컨트롤러를 키 입력으로 바꾸고 있을 때 생깁니다."
+msgid "Game controller: use it to move around Crumpet Market. If every press counts twice, another app such as Steam is handling it too, so switch this off here."
+msgstr "게임 컨트롤러: Crumpet Market에서 이동할 때 사용합니다. 누를 때마다 두 번씩 입력되면 Steam 같은 다른 앱도 컨트롤러를 사용하고 있는 것이니 여기서 끄세요."
 
 msgctxt "SettingsWords"
 msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown, except from GitHub, GitLab and Codeberg, where anyone can publish: from there, only what people picked is offered."
@@ -2140,10 +2152,6 @@ msgid "Information"
 msgstr "정보"
 
 msgctxt "SystemBody"
-msgid "Information"
-msgstr "정보"
-
-msgctxt "TvShell"
 msgid "Information"
 msgstr "정보"
 
@@ -2462,6 +2470,10 @@ msgstr "파일 종류"
 msgctxt "GameKinds"
 msgid "Kinds of game"
 msgstr "게임 종류"
+
+msgctxt "DropdownList"
+msgid "Language"
+msgstr "언어"
 
 msgctxt "SettingsCards"
 msgid "Language"
@@ -2823,6 +2835,10 @@ msgstr "비슷한 것 더 보기"
 msgctxt "PluginsBody"
 msgid "More repositories ({})"
 msgstr "저장소 더 보기({})"
+
+msgctxt "TvShell"
+msgid "More ways"
+msgstr "다른 방법"
 
 msgctxt "ResultOrder"
 msgid "Most popular"
@@ -3232,6 +3248,10 @@ msgctxt "FamilyRow"
 msgid "Official"
 msgstr "공식"
 
+msgctxt "TvShell"
+msgid "Official"
+msgstr "공식"
+
 msgctxt "SettingsCards"
 msgid "On"
 msgstr "켬"
@@ -3528,10 +3548,6 @@ msgctxt "TvShell"
 msgid "Other stores"
 msgstr "다른 스토어"
 
-msgctxt "TvShell"
-msgid "Other ways"
-msgstr "다른 방법"
-
 msgctxt "FamilyPanel"
 msgid "Other ways to use {}"
 msgstr "{}을(를) 사용하는 다른 방법"
@@ -3555,6 +3571,10 @@ msgstr "개요"
 msgctxt "TvShell"
 msgid "Overview"
 msgstr "개요"
+
+msgctxt "TvShell"
+msgid "Own it on {}? Sign in"
+msgstr "{}에서 보유 중? 로그인"
 
 msgctxt "DetailsBody"
 msgid "PHONE APP"
@@ -5098,11 +5118,11 @@ msgctxt "TvShell"
 msgid "Shown: torrent {}"
 msgstr "표시 중: 토렌트 {}"
 
-msgctxt "DetailsBody"
+msgctxt "PluginsBody"
 msgid "Sign in"
 msgstr "로그인"
 
-msgctxt "PluginsBody"
+msgctxt "SignInNotice"
 msgid "Sign in"
 msgstr "로그인"
 
@@ -5122,7 +5142,15 @@ msgctxt "SettingsCards"
 msgid "Sign in on Epic's page in the window that opened. Close it to stop."
 msgstr "열린 창의 Epic 페이지에서 로그인하세요. 중지하려면 창을 닫으세요."
 
+msgctxt "SignInNotice"
+msgid "Sign in on Epic's page in the window that opened. Close it to stop."
+msgstr "열린 창의 Epic 페이지에서 로그인하세요. 중지하려면 창을 닫으세요."
+
 msgctxt "SettingsCards"
+msgid "Sign in on GOG's page in the window that opened. Close it to stop."
+msgstr "열린 창의 GOG 페이지에서 로그인하세요. 중지하려면 창을 닫으세요."
+
+msgctxt "SignInNotice"
 msgid "Sign in on GOG's page in the window that opened. Close it to stop."
 msgstr "열린 창의 GOG 페이지에서 로그인하세요. 중지하려면 창을 닫으세요."
 
@@ -5182,22 +5210,6 @@ msgctxt "TvShell"
 msgid "Sign in to GitHub for more searches an hour"
 msgstr "GitHub에 로그인해 시간당 검색 횟수 늘리기"
 
-msgctxt "DetailsBody"
-msgid "Sign in to Steam"
-msgstr "Steam에 로그인"
-
-msgctxt "TvShell"
-msgid "Sign in to Steam"
-msgstr "Steam에 로그인"
-
-msgctxt "DetailsBody"
-msgid "Sign in to Steam in Settings to see what you own."
-msgstr "가지고 있는 게임을 보려면 설정에서 Steam에 로그인하세요."
-
-msgctxt "TvShell"
-msgid "Sign in to Steam in Settings to see what you own."
-msgstr "가지고 있는 게임을 보려면 설정에서 Steam에 로그인하세요."
-
 msgctxt "SettingsCards"
 msgid "Sign in to Steam in a browser"
 msgstr "브라우저에서 Steam에 로그인"
@@ -5227,6 +5239,10 @@ msgid "Sign in to see your Epic games here, install them and start them. Epic's 
 msgstr "로그인하면 여기서 Epic 게임을 보고, 설치하고, 시작할 수 있습니다. Epic 자체 로그인 페이지가 열리며, 비밀번호는 Epic에만 전달됩니다. Epic은 다른 앱을 위한 공식 방법을 제공하지 않습니다. Crumpet Market는 이를 위해 만들어진 공개 프로그램 Legendary를 사용하며, 처음 로그인할 때 가져옵니다. Epic이 무언가를 바꾸면 작동하지 않을 수 있습니다. 로그인 정보는 다른 로그인 정보와 같은 곳에 보관되며, 로그아웃하면 삭제됩니다."
 
 msgctxt "PluginsBody"
+msgid "Sign in to {}"
+msgstr "{}에 로그인"
+
+msgctxt "SignInNotice"
 msgid "Sign in to {}"
 msgstr "{}에 로그인"
 
@@ -5566,6 +5582,10 @@ msgctxt "SettingsCards"
 msgid "Stop waiting"
 msgstr "기다리지 않기"
 
+msgctxt "SignInNotice"
+msgid "Stop waiting"
+msgstr "기다리지 않기"
+
 msgctxt "TvShell"
 msgid "Stop waiting"
 msgstr "기다리지 않기"
@@ -5578,7 +5598,15 @@ msgctxt "SettingsCards"
 msgid "Stop waiting for Epic"
 msgstr "Epic 기다리지 않기"
 
+msgctxt "SignInNotice"
+msgid "Stop waiting for Epic"
+msgstr "Epic 기다리지 않기"
+
 msgctxt "SettingsCards"
+msgid "Stop waiting for GOG"
+msgstr "GOG 기다리지 않기"
+
+msgctxt "SignInNotice"
 msgid "Stop waiting for GOG"
 msgstr "GOG 기다리지 않기"
 
@@ -6103,6 +6131,10 @@ msgid "Unofficial"
 msgstr "비공식"
 
 msgctxt "TvShell"
+msgid "Unofficial"
+msgstr "비공식"
+
+msgctxt "TvShell"
 msgid "Up and Down move through the list. OK changes the highlighted setting. Left is the list of sections."
 msgstr "위와 아래로 목록을 이동합니다. 확인은 강조된 설정을 바꿉니다. 왼쪽은 섹션 목록입니다."
 
@@ -6486,7 +6518,15 @@ msgctxt "DetailsBody"
 msgid "Watch the video of {} on YouTube"
 msgstr "YouTube에서 {} 영상 보기"
 
+msgctxt "TvShell"
+msgid "Ways to use {}"
+msgstr "{}을(를) 사용하는 방법"
+
 msgctxt "BrowserPicker"
+msgid "Web apps open in"
+msgstr "웹 앱을 여는 브라우저"
+
+msgctxt "DropdownList"
 msgid "Web apps open in"
 msgstr "웹 앱을 여는 브라우저"
 
@@ -6793,6 +6833,10 @@ msgstr "예, 만 18세 이상입니다"
 msgctxt "TvShell"
 msgid "You added this to the system."
 msgstr "직접 시스템에 추가한 항목입니다."
+
+msgctxt "TvShell"
+msgid "You are here"
+msgstr "현재 위치"
 
 msgctxt "SettingsCards"
 msgid "You are signed in. GitHub allows 5,000 requests an hour."

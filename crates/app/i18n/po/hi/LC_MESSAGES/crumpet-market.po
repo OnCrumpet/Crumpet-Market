@@ -376,6 +376,14 @@ msgctxt "TvShell"
 msgid "Allow at GitHub"
 msgstr "GitHub पर अनुमति दें"
 
+msgctxt "SignInNotice"
+msgid "Already own it on {}? Sign in to see if you can install it here."
+msgstr "{} पर यह पहले से आपके पास है? यहाँ इंस्टॉल हो सकता है या नहीं, यह देखने के लिए साइन इन करें।"
+
+msgctxt "TvShell"
+msgid "Already own it on {}? Sign in to see if you can install it here."
+msgstr "{} पर यह पहले से आपके पास है? यहाँ इंस्टॉल हो सकता है या नहीं, यह देखने के लिए साइन इन करें।"
+
 msgctxt "SettingsCards"
 msgid "Also show apps that do not run on this device"
 msgstr "वे ऐप भी दिखाएँ जो इस डिवाइस पर नहीं चलते"
@@ -1252,6 +1260,10 @@ msgctxt "DetailsBody"
 msgid "Couldn't load this app"
 msgstr "यह ऐप लोड नहीं हो सका"
 
+msgctxt "DropdownList"
+msgid "Country for prices"
+msgstr "कीमतों के लिए देश"
+
 msgctxt "SettingsCards"
 msgid "Country for prices"
 msgstr "कीमतों के लिए देश"
@@ -1913,8 +1925,8 @@ msgid "Game controller"
 msgstr "गेम कंट्रोलर"
 
 msgctxt "SettingsCards"
-msgid "Game controller: its D-pad or stick moves about, its lower button is OK and its right one Back. Switch this off if every press counts twice, which happens where something else (Steam, for one) already turns the controller into key presses."
-msgstr "गेम कंट्रोलर: इसका डी-पैड या स्टिक घुमाता है, नीचे का बटन OK है और दायाँ बटन वापस। अगर हर दबाव दो बार गिना जाए तो इसे बंद करें; ऐसा तब होता है जब कोई और चीज़ (जैसे Steam) पहले से कंट्रोलर को कुंजी दबाव में बदल रही हो।"
+msgid "Game controller: use it to move around Crumpet Market. If every press counts twice, another app such as Steam is handling it too, so switch this off here."
+msgstr "गेम कंट्रोलर: इससे Crumpet Market में घूमें। अगर हर दबाव दो बार गिना जाए, तो Steam जैसा कोई दूसरा ऐप भी कंट्रोलर को संभाल रहा है; तब इसे यहाँ बंद करें।"
 
 msgctxt "SettingsWords"
 msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown, except from GitHub, GitLab and Codeberg, where anyone can publish: from there, only what people picked is offered."
@@ -2143,10 +2155,6 @@ msgid "Information"
 msgstr "जानकारी"
 
 msgctxt "SystemBody"
-msgid "Information"
-msgstr "जानकारी"
-
-msgctxt "TvShell"
 msgid "Information"
 msgstr "जानकारी"
 
@@ -2465,6 +2473,10 @@ msgstr "फ़ाइल का प्रकार"
 msgctxt "GameKinds"
 msgid "Kinds of game"
 msgstr "गेम के प्रकार"
+
+msgctxt "DropdownList"
+msgid "Language"
+msgstr "भाषा"
 
 msgctxt "SettingsCards"
 msgid "Language"
@@ -2827,6 +2839,10 @@ msgstr "ऐसे और"
 msgctxt "PluginsBody"
 msgid "More repositories ({})"
 msgstr "और रिपॉज़िटरी ({})"
+
+msgctxt "TvShell"
+msgid "More ways"
+msgstr "अन्य तरीक़े"
 
 msgctxt "ResultOrder"
 msgid "Most popular"
@@ -3236,6 +3252,10 @@ msgctxt "FamilyRow"
 msgid "Official"
 msgstr "आधिकारिक"
 
+msgctxt "TvShell"
+msgid "Official"
+msgstr "आधिकारिक"
+
 msgctxt "SettingsCards"
 msgid "On"
 msgstr "चालू"
@@ -3532,10 +3552,6 @@ msgctxt "TvShell"
 msgid "Other stores"
 msgstr "दूसरे स्टोर"
 
-msgctxt "TvShell"
-msgid "Other ways"
-msgstr "अन्य तरीक़े"
-
 msgctxt "FamilyPanel"
 msgid "Other ways to use {}"
 msgstr "{} इस्तेमाल करने के अन्य तरीके"
@@ -3559,6 +3575,10 @@ msgstr "अवलोकन"
 msgctxt "TvShell"
 msgid "Overview"
 msgstr "अवलोकन"
+
+msgctxt "TvShell"
+msgid "Own it on {}? Sign in"
+msgstr "{} पर आपके पास है? साइन इन करें"
 
 msgctxt "DetailsBody"
 msgid "PHONE APP"
@@ -5104,11 +5124,11 @@ msgctxt "TvShell"
 msgid "Shown: torrent {}"
 msgstr "दिख रहा है: टोरेंट {}"
 
-msgctxt "DetailsBody"
+msgctxt "PluginsBody"
 msgid "Sign in"
 msgstr "साइन इन करें"
 
-msgctxt "PluginsBody"
+msgctxt "SignInNotice"
 msgid "Sign in"
 msgstr "साइन इन करें"
 
@@ -5128,7 +5148,15 @@ msgctxt "SettingsCards"
 msgid "Sign in on Epic's page in the window that opened. Close it to stop."
 msgstr "जो विंडो खुली है उसमें Epic के पेज पर साइन इन करें। रोकने के लिए उसे बंद करें।"
 
+msgctxt "SignInNotice"
+msgid "Sign in on Epic's page in the window that opened. Close it to stop."
+msgstr "जो विंडो खुली है उसमें Epic के पेज पर साइन इन करें। रोकने के लिए उसे बंद करें।"
+
 msgctxt "SettingsCards"
+msgid "Sign in on GOG's page in the window that opened. Close it to stop."
+msgstr "जो विंडो खुली है उसमें GOG के पेज पर साइन इन करें। रोकने के लिए उसे बंद करें।"
+
+msgctxt "SignInNotice"
 msgid "Sign in on GOG's page in the window that opened. Close it to stop."
 msgstr "जो विंडो खुली है उसमें GOG के पेज पर साइन इन करें। रोकने के लिए उसे बंद करें।"
 
@@ -5188,22 +5216,6 @@ msgctxt "TvShell"
 msgid "Sign in to GitHub for more searches an hour"
 msgstr "घंटे में ज़्यादा खोजों के लिए GitHub में साइन इन करें"
 
-msgctxt "DetailsBody"
-msgid "Sign in to Steam"
-msgstr "Steam में साइन इन करें"
-
-msgctxt "TvShell"
-msgid "Sign in to Steam"
-msgstr "Steam में साइन इन करें"
-
-msgctxt "DetailsBody"
-msgid "Sign in to Steam in Settings to see what you own."
-msgstr "आपके पास क्या है, यह देखने के लिए सेटिंग्स में Steam में साइन इन करें।"
-
-msgctxt "TvShell"
-msgid "Sign in to Steam in Settings to see what you own."
-msgstr "आपके पास क्या है, यह देखने के लिए सेटिंग्स में Steam में साइन इन करें।"
-
 msgctxt "SettingsCards"
 msgid "Sign in to Steam in a browser"
 msgstr "ब्राउज़र में Steam में साइन इन करें"
@@ -5233,6 +5245,10 @@ msgid "Sign in to see your Epic games here, install them and start them. Epic's 
 msgstr "अपने Epic गेम यहाँ देखने, इंस्टॉल करने और शुरू करने के लिए साइन इन करें। Epic का अपना साइन-इन पेज खुलता है, और आपका पासवर्ड केवल Epic को जाता है। दूसरे ऐप के लिए Epic का कोई आधिकारिक तरीका नहीं है: Crumpet Market इसके लिए बना एक खुला प्रोग्राम Legendary इस्तेमाल करता है, जो आपके पहली बार साइन इन करने पर लाया जाता है। Epic के कुछ बदलने पर यह काम करना बंद कर सकता है। आपका साइन-इन आपके अन्य साइन-इन वाली ही जगह पर रखा जाता है; साइन आउट करने पर वह हटा दिया जाता है।"
 
 msgctxt "PluginsBody"
+msgid "Sign in to {}"
+msgstr "{} में साइन इन करें"
+
+msgctxt "SignInNotice"
 msgid "Sign in to {}"
 msgstr "{} में साइन इन करें"
 
@@ -5572,6 +5588,10 @@ msgctxt "SettingsCards"
 msgid "Stop waiting"
 msgstr "इंतज़ार बंद करें"
 
+msgctxt "SignInNotice"
+msgid "Stop waiting"
+msgstr "इंतज़ार बंद करें"
+
 msgctxt "TvShell"
 msgid "Stop waiting"
 msgstr "इंतज़ार बंद करें"
@@ -5584,7 +5604,15 @@ msgctxt "SettingsCards"
 msgid "Stop waiting for Epic"
 msgstr "Epic का इंतज़ार बंद करें"
 
+msgctxt "SignInNotice"
+msgid "Stop waiting for Epic"
+msgstr "Epic का इंतज़ार बंद करें"
+
 msgctxt "SettingsCards"
+msgid "Stop waiting for GOG"
+msgstr "GOG का इंतज़ार बंद करें"
+
+msgctxt "SignInNotice"
 msgid "Stop waiting for GOG"
 msgstr "GOG का इंतज़ार बंद करें"
 
@@ -6109,6 +6137,10 @@ msgid "Unofficial"
 msgstr "अनौपचारिक"
 
 msgctxt "TvShell"
+msgid "Unofficial"
+msgstr "अनौपचारिक"
+
+msgctxt "TvShell"
 msgid "Up and Down move through the list. OK changes the highlighted setting. Left is the list of sections."
 msgstr "ऊपर और नीचे से सूची में चलें। OK हाइलाइट की गई सेटिंग बदलता है। बायाँ अनुभागों की सूची है।"
 
@@ -6492,7 +6524,15 @@ msgctxt "DetailsBody"
 msgid "Watch the video of {} on YouTube"
 msgstr "YouTube पर {} का वीडियो देखें"
 
+msgctxt "TvShell"
+msgid "Ways to use {}"
+msgstr "{} इस्तेमाल करने के तरीके"
+
 msgctxt "BrowserPicker"
+msgid "Web apps open in"
+msgstr "वेब ऐप्स इसमें खुलते हैं"
+
+msgctxt "DropdownList"
 msgid "Web apps open in"
 msgstr "वेब ऐप्स इसमें खुलते हैं"
 
@@ -6799,6 +6839,10 @@ msgstr "हाँ, मेरी उम्र 18 या उससे ज़्य
 msgctxt "TvShell"
 msgid "You added this to the system."
 msgstr "इसे आपने सिस्टम में जोड़ा है।"
+
+msgctxt "TvShell"
+msgid "You are here"
+msgstr "आप यहाँ हैं"
 
 msgctxt "SettingsCards"
 msgid "You are signed in. GitHub allows 5,000 requests an hour."

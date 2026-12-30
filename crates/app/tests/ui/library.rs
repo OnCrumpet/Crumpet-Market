@@ -1041,8 +1041,8 @@ fn a_game_steam_installs_shows_its_progress_joins_the_library_and_can_be_uninsta
     // A game that costs money, Steam is here and the store is not signed in to it:
     // whether it is owned is not known, and the page says how to know.
     s.app.open(&s.ui, "steam:4100010");
-    assert!(s.store().get_steam_owned_unknown());
-    assert!(s.has("Sign in to Steam in Settings to see what you own."));
+    assert_eq!(s.store().get_page_sign_in(), 3);
+    assert!(s.has("Already own it on Steam? Sign in to see if you can install it here."));
     // "See it in Steam" opens its page there: nothing is installed, and the Activity
     // list keeps no row for it.
     s.store().invoke_install(0);
@@ -1059,7 +1059,7 @@ fn a_game_steam_installs_shows_its_progress_joins_the_library_and_can_be_uninsta
     account.owned = vec![4_100_010];
     s.app.steam_signed_in(&s.ui, account);
     s.app.open(&s.ui, "steam:4100010");
-    assert!(!s.store().get_steam_owned_unknown(), "signed in: known");
+    assert_eq!(s.store().get_page_sign_in(), 0, "signed in: known");
     s.store().invoke_install(0);
     let opened: Vec<String> = s.opened.lock().unwrap().iter().map(|p| p.display().to_string()).collect();
     assert!(opened.iter().any(|p| p == "steam://install/4100010"), "{opened:?} {:?}", s.store().get_toast());
@@ -1321,7 +1321,6 @@ fn remove_says_what_it_does_to_each_kind_of_app() {
 }
 
 /// An Android app on a Linux takes what was saved in it with it, whichever source it is from.
-/// (On Windows a folder's name cannot stand in the seed as it is.)
 #[test]
 #[cfg(target_os = "linux")]
 fn remove_says_that_what_was_saved_in_an_android_app_goes_too() {

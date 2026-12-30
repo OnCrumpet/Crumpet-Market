@@ -282,6 +282,135 @@ fn window_width_picks_desktop_or_mobile() {
     assert_eq!(ui.get_effective(), Shell::Desktop);
 }
 
+/// On a wide screen what a page shows stands in the middle of the room beside the
+/// sidebar, as an app's page does, and not against the sidebar with the rest empty.
+/// In a small window it starts at the page's edge and runs past neither side.
+#[test]
+fn a_desktops_pages_stand_in_the_middle_of_a_wide_window() {
+    let seed = r#"{"settings":{"welcomed":true},"library":[
+        {"id":"github:tidewave/tidewave","name":"Tidewave","version":"v3.3.0","label":"AppImage · x86_64","installed_at":1794000000}]}"#;
+    let s = start_with("linux-x64-arch", Shell::Desktop, Some(seed));
+    let mut wrong = Vec::new();
+    // Each page, and what on it reaches its left and its right edge.
+    for (page, body, edges) in [
+        (3, "SettingsBody", ["DeviceEntry", "SettingsCard"]),
+        (4, "SettingsBody", ["DeviceEntry", "InfoRow"]),
+        (2, "LibraryBody", ["SystemCard", "SystemCard"]),
+        (6, "PluginsBody", ["PluginCard", "PluginCard"]),
+        (5, "TipsBody", ["TipCard", "TipCard"]),
+    ] {
+        s.store().set_page(page);
+        for width in [2560.0, 1920.0, 1400.0, 1100.0, 900.0] {
+            s.ui.window().set_size(slint::LogicalSize::new(width, 1300.0));
+            i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+            let sides = |of: &ElementHandle| {
+                let from = of.absolute_position().x;
+                (from, from + of.size().width)
+            };
+            let bodies = s.ui.root_element().query_descendants().match_inherits(body).find_all();
+            let room = bodies.first().unwrap_or_else(|| panic!("page {page} is a {body}"));
+            let of = |name: &str| -> Vec<(f32, f32)> {
+                let all = room.query_descendants().match_inherits(name).find_all();
+                assert!(!all.is_empty(), "page {page} has a {name}");
+                all.iter().map(sides).collect()
+            };
+            let first = of(edges[0]).iter().map(|(from, _)| *from).fold(f32::MAX, f32::min);
+            let last = of(edges[1]).iter().map(|(_, to)| *to).fold(f32::MIN, f32::max);
+            let (from, to) = sides(room);
+            let (left, right) = (first - from, to - last);
+            let at = format!("page {page} at {width}: {left} free on the left, {right} on the right");
+            let at_edge = left <= 32.0;
+            let middle =
+                (left - right).abs() <= 10.0 && (left > 100.0 || width < 1500.0) && (at_edge || width > 1000.0);
+            // What stands beside the list of sections begins after it.
+            let apart = edges[0] == edges[1] || {
+                let list = of(edges[0]).iter().map(|(_, to)| *to).fold(f32::MIN, f32::max);
+                of(edges[1]).iter().all(|(from, _)| *from >= list)
+            };
+            if !(left >= 0.0 && right >= 0.0 && middle && apart) {
+                wrong.push(at);
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+/// In Settings, Tab comes to the list of sections before what is beside it, and the wheel
+/// scrolls the page also where the pointer is over that list or in the room beside it.
+#[test]
+fn the_sections_of_settings_come_first_and_the_wheel_works_beside_them() {
+    use slint::platform::WindowEvent;
+    for (width, page, inside) in [(900.0, 3, "Language"), (2560.0, 3, "Language"), (2560.0, 4, "Check again")] {
+        let s = start("linux-x64-arch", Shell::Desktop);
+        s.ui.window().set_size(slint::LogicalSize::new(width, 500.0));
+        s.store().set_page(page);
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+        let list = s.ui.root_element().query_descendants().match_inherits("DeviceEntry").find_first().unwrap();
+        let device = list.accessible_label().unwrap().to_string();
+        let mut met = Vec::new();
+        for _ in 0..40 {
+            s.press(Key::Tab);
+            met.extend(s.focused());
+            if met.iter().any(|m| m == inside) {
+                break;
+            }
+        }
+        let at = |label: &str| met.iter().position(|m| m == label);
+        assert!(at(&device).is_some() && at(&device) < at(inside), "page {page} at {width}: {met:?}");
+
+        // Over the list, then (where there is any) in the room before it.
+        let s = start("linux-x64-arch", Shell::Desktop);
+        s.ui.window().set_size(slint::LogicalSize::new(width, 500.0));
+        s.store().set_page(page);
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+        let name = if page == 3 { "SettingsCard" } else { "SystemHeadline" };
+        let top = || {
+            let all = s.ui.root_element().query_descendants().match_inherits(name).find_all();
+            all.iter().map(|e| e.absolute_position().y).fold(f32::MAX, f32::min)
+        };
+        let list = s.ui.root_element().query_descendants().match_inherits("DeviceEntry").find_first().unwrap();
+        let (x, y) = (list.absolute_position().x, list.absolute_position().y + 20.0);
+        for x in if width > 1500.0 { vec![x + 50.0, x - 200.0] } else { vec![x + 50.0] } {
+            let before = top();
+            for (delta_y, moved) in [(-40.0, -40.0), (1000.0, 0.0)] {
+                let position = slint::LogicalPosition::new(x, y);
+                s.ui.window().dispatch_event(WindowEvent::PointerScrolled { position, delta_x: 0.0, delta_y });
+                i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+                assert_eq!((top() - before).round(), moved, "page {page} at {width}, the wheel at {x} by {delta_y}");
+            }
+        }
+    }
+
+    // Turned as far as it goes, it stops where the wheel over the page itself does. And
+    // the device page, opened after that, moves by its own turns alone.
+    let s = start("linux-x64-arch", Shell::Desktop);
+    s.ui.window().set_size(slint::LogicalSize::new(1280.0, 500.0));
+    s.store().set_page(3);
+    let turn = |x: f32, delta_y: f32| {
+        let position = slint::LogicalPosition::new(x, 300.0);
+        s.ui.window().dispatch_event(WindowEvent::PointerScrolled { position, delta_x: 0.0, delta_y });
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+    };
+    let first = |name: &str| {
+        let all = s.ui.root_element().query_descendants().match_inherits(name).find_all();
+        all.iter().map(|e| e.absolute_position().y).fold(f32::MAX, f32::min)
+    };
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+    let list = s.ui.root_element().query_descendants().match_inherits("DeviceEntry").find_first().unwrap();
+    let (list, page) = (list.absolute_position().x + 50.0, list.absolute_position().x + 400.0);
+    turn(page, -100000.0);
+    let end = first("SettingsCard");
+    turn(page, 100000.0);
+    assert!(first("SettingsCard") > end, "the page is longer than the window");
+    turn(list, -100000.0);
+    assert_eq!(first("SettingsCard"), end, "the end of the page");
+    s.store().set_page(4);
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+    let before = first("SystemHeadline");
+    turn(list, -40.0);
+    assert_eq!((first("SystemHeadline") - before).round(), -40.0, "the device page after Settings was scrolled");
+}
+
 /// What a tile says along its edges (where it comes from and its corner's word at
 /// the top, what it costs at the bottom) stays inside the tile, however much a tile
 /// has to say. A long name is cut short instead of pushing the rest out.

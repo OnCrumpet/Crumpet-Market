@@ -374,6 +374,14 @@ msgctxt "TvShell"
 msgid "Allow at GitHub"
 msgstr "GitHub で許可する"
 
+msgctxt "SignInNotice"
+msgid "Already own it on {}? Sign in to see if you can install it here."
+msgstr "{} ですでに持っていますか？サインインすると、ここでインストールできるか確認できます。"
+
+msgctxt "TvShell"
+msgid "Already own it on {}? Sign in to see if you can install it here."
+msgstr "{} ですでに持っていますか？サインインすると、ここでインストールできるか確認できます。"
+
 msgctxt "SettingsCards"
 msgid "Also show apps that do not run on this device"
 msgstr "このデバイスで動作しないアプリも表示する"
@@ -1250,6 +1258,10 @@ msgctxt "DetailsBody"
 msgid "Couldn't load this app"
 msgstr "このアプリを読み込めませんでした"
 
+msgctxt "DropdownList"
+msgid "Country for prices"
+msgstr "価格の国"
+
 msgctxt "SettingsCards"
 msgid "Country for prices"
 msgstr "価格の国"
@@ -1911,8 +1923,8 @@ msgid "Game controller"
 msgstr "ゲームコントローラー"
 
 msgctxt "SettingsCards"
-msgid "Game controller: its D-pad or stick moves about, its lower button is OK and its right one Back. Switch this off if every press counts twice, which happens where something else (Steam, for one) already turns the controller into key presses."
-msgstr "ゲームコントローラー：十字キーまたはスティックで移動し、下のボタンが決定、右のボタンが戻るです。1 回の操作が 2 回分になる場合はオフにしてください。ほかのもの（たとえば Steam）がすでにコントローラーをキー入力に変換していると起こります。"
+msgid "Game controller: use it to move around Crumpet Market. If every press counts twice, another app such as Steam is handling it too, so switch this off here."
+msgstr "ゲームコントローラー：Crumpet Market の操作に使えます。1 回の操作が 2 回分になる場合は、Steam などほかのアプリもコントローラーを使っています。ここでオフにしてください。"
 
 msgctxt "SettingsWords"
 msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown, except from GitHub, GitLab and Codeberg, where anyone can publish: from there, only what people picked is offered."
@@ -2140,10 +2152,6 @@ msgid "Information"
 msgstr "情報"
 
 msgctxt "SystemBody"
-msgid "Information"
-msgstr "情報"
-
-msgctxt "TvShell"
 msgid "Information"
 msgstr "情報"
 
@@ -2462,6 +2470,10 @@ msgstr "ファイルの種類"
 msgctxt "GameKinds"
 msgid "Kinds of game"
 msgstr "ゲームの種類"
+
+msgctxt "DropdownList"
+msgid "Language"
+msgstr "言語"
 
 msgctxt "SettingsCards"
 msgid "Language"
@@ -2823,6 +2835,10 @@ msgstr "似ているもの"
 msgctxt "PluginsBody"
 msgid "More repositories ({})"
 msgstr "ほかのリポジトリ（{}）"
+
+msgctxt "TvShell"
+msgid "More ways"
+msgstr "ほかの方法"
 
 msgctxt "ResultOrder"
 msgid "Most popular"
@@ -3232,6 +3248,10 @@ msgctxt "FamilyRow"
 msgid "Official"
 msgstr "公式"
 
+msgctxt "TvShell"
+msgid "Official"
+msgstr "公式"
+
 msgctxt "SettingsCards"
 msgid "On"
 msgstr "オン"
@@ -3528,10 +3548,6 @@ msgctxt "TvShell"
 msgid "Other stores"
 msgstr "ほかのストア"
 
-msgctxt "TvShell"
-msgid "Other ways"
-msgstr "ほかの方法"
-
 msgctxt "FamilyPanel"
 msgid "Other ways to use {}"
 msgstr "{} のほかの使い方"
@@ -3555,6 +3571,10 @@ msgstr "概要"
 msgctxt "TvShell"
 msgid "Overview"
 msgstr "概要"
+
+msgctxt "TvShell"
+msgid "Own it on {}? Sign in"
+msgstr "{} で所有済み？サインイン"
 
 msgctxt "DetailsBody"
 msgid "PHONE APP"
@@ -5098,11 +5118,11 @@ msgctxt "TvShell"
 msgid "Shown: torrent {}"
 msgstr "表示中：トレント {}"
 
-msgctxt "DetailsBody"
+msgctxt "PluginsBody"
 msgid "Sign in"
 msgstr "サインイン"
 
-msgctxt "PluginsBody"
+msgctxt "SignInNotice"
 msgid "Sign in"
 msgstr "サインイン"
 
@@ -5122,7 +5142,15 @@ msgctxt "SettingsCards"
 msgid "Sign in on Epic's page in the window that opened. Close it to stop."
 msgstr "開いたウィンドウで Epic のページにサインインしてください。中止するにはウィンドウを閉じます。"
 
+msgctxt "SignInNotice"
+msgid "Sign in on Epic's page in the window that opened. Close it to stop."
+msgstr "開いたウィンドウで Epic のページにサインインしてください。中止するにはウィンドウを閉じます。"
+
 msgctxt "SettingsCards"
+msgid "Sign in on GOG's page in the window that opened. Close it to stop."
+msgstr "開いたウィンドウで GOG のページにサインインしてください。中止するにはウィンドウを閉じます。"
+
+msgctxt "SignInNotice"
 msgid "Sign in on GOG's page in the window that opened. Close it to stop."
 msgstr "開いたウィンドウで GOG のページにサインインしてください。中止するにはウィンドウを閉じます。"
 
@@ -5182,22 +5210,6 @@ msgctxt "TvShell"
 msgid "Sign in to GitHub for more searches an hour"
 msgstr "GitHub にサインインして 1 時間あたりの検索回数を増やす"
 
-msgctxt "DetailsBody"
-msgid "Sign in to Steam"
-msgstr "Steam にサインイン"
-
-msgctxt "TvShell"
-msgid "Sign in to Steam"
-msgstr "Steam にサインイン"
-
-msgctxt "DetailsBody"
-msgid "Sign in to Steam in Settings to see what you own."
-msgstr "持っているものを見るには、設定で Steam にサインインしてください。"
-
-msgctxt "TvShell"
-msgid "Sign in to Steam in Settings to see what you own."
-msgstr "持っているものを見るには、設定で Steam にサインインしてください。"
-
 msgctxt "SettingsCards"
 msgid "Sign in to Steam in a browser"
 msgstr "ブラウザーで Steam にサインイン"
@@ -5227,6 +5239,10 @@ msgid "Sign in to see your Epic games here, install them and start them. Epic's 
 msgstr "サインインすると、Epic のゲームをここで表示、インストール、起動できます。Epic のサインインページが開き、パスワードは Epic にだけ送られます。Epic はほかのアプリ向けの公式な方法を用意していません。Crumpet Market は、そのために作られたオープンなプログラム Legendary を使い、最初のサインイン時に取得します。Epic が何かを変更すると、動かなくなることがあります。サインイン情報はほかのものと同じ場所に保存され、サインアウトすると削除されます。"
 
 msgctxt "PluginsBody"
+msgid "Sign in to {}"
+msgstr "{} にサインイン"
+
+msgctxt "SignInNotice"
 msgid "Sign in to {}"
 msgstr "{} にサインイン"
 
@@ -5566,6 +5582,10 @@ msgctxt "SettingsCards"
 msgid "Stop waiting"
 msgstr "待つのをやめる"
 
+msgctxt "SignInNotice"
+msgid "Stop waiting"
+msgstr "待つのをやめる"
+
 msgctxt "TvShell"
 msgid "Stop waiting"
 msgstr "待つのをやめる"
@@ -5578,7 +5598,15 @@ msgctxt "SettingsCards"
 msgid "Stop waiting for Epic"
 msgstr "Epic を待つのをやめる"
 
+msgctxt "SignInNotice"
+msgid "Stop waiting for Epic"
+msgstr "Epic を待つのをやめる"
+
 msgctxt "SettingsCards"
+msgid "Stop waiting for GOG"
+msgstr "GOG を待つのをやめる"
+
+msgctxt "SignInNotice"
 msgid "Stop waiting for GOG"
 msgstr "GOG を待つのをやめる"
 
@@ -6103,6 +6131,10 @@ msgid "Unofficial"
 msgstr "非公式"
 
 msgctxt "TvShell"
+msgid "Unofficial"
+msgstr "非公式"
+
+msgctxt "TvShell"
 msgid "Up and Down move through the list. OK changes the highlighted setting. Left is the list of sections."
 msgstr "上下でリストを移動します。OK で選択中の設定を変更します。左はセクションの一覧です。"
 
@@ -6486,7 +6518,15 @@ msgctxt "DetailsBody"
 msgid "Watch the video of {} on YouTube"
 msgstr "「{}」の動画を YouTube で見る"
 
+msgctxt "TvShell"
+msgid "Ways to use {}"
+msgstr "{} の使い方"
+
 msgctxt "BrowserPicker"
+msgid "Web apps open in"
+msgstr "Web アプリを開くブラウザー"
+
+msgctxt "DropdownList"
 msgid "Web apps open in"
 msgstr "Web アプリを開くブラウザー"
 
@@ -6793,6 +6833,10 @@ msgstr "はい、18 歳以上です"
 msgctxt "TvShell"
 msgid "You added this to the system."
 msgstr "あなたがシステムに追加したものです。"
+
+msgctxt "TvShell"
+msgid "You are here"
+msgstr "表示中"
 
 msgctxt "SettingsCards"
 msgid "You are signed in. GitHub allows 5,000 requests an hour."

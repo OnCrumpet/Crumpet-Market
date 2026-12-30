@@ -376,6 +376,14 @@ msgctxt "TvShell"
 msgid "Allow at GitHub"
 msgstr "Consenti su GitHub"
 
+msgctxt "SignInNotice"
+msgid "Already own it on {}? Sign in to see if you can install it here."
+msgstr "Ce l'hai già su {}? Accedi per vedere se puoi installarlo qui."
+
+msgctxt "TvShell"
+msgid "Already own it on {}? Sign in to see if you can install it here."
+msgstr "Ce l'hai già su {}? Accedi per vedere se puoi installarlo qui."
+
 msgctxt "SettingsCards"
 msgid "Also show apps that do not run on this device"
 msgstr "Mostra anche le app che non funzionano su questo dispositivo"
@@ -1252,6 +1260,10 @@ msgctxt "DetailsBody"
 msgid "Couldn't load this app"
 msgstr "Impossibile caricare questa app"
 
+msgctxt "DropdownList"
+msgid "Country for prices"
+msgstr "Paese per i prezzi"
+
 msgctxt "SettingsCards"
 msgid "Country for prices"
 msgstr "Paese per i prezzi"
@@ -1913,8 +1925,8 @@ msgid "Game controller"
 msgstr "Controller di gioco"
 
 msgctxt "SettingsCards"
-msgid "Game controller: its D-pad or stick moves about, its lower button is OK and its right one Back. Switch this off if every press counts twice, which happens where something else (Steam, for one) already turns the controller into key presses."
-msgstr "Controller di gioco: la croce direzionale o la levetta spostano, il tasto in basso è OK e quello a destra Indietro. Disattivalo se ogni pressione conta due volte, cosa che succede quando qualcos'altro (Steam, per esempio) trasforma già il controller in pressioni di tasti."
+msgid "Game controller: use it to move around Crumpet Market. If every press counts twice, another app such as Steam is handling it too, so switch this off here."
+msgstr "Controller di gioco: usalo per muoverti in Crumpet Market. Se ogni pressione conta due volte, anche un'altra app, come Steam, lo sta usando: disattivalo qui."
 
 msgctxt "SettingsWords"
 msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown, except from GitHub, GitLab and Codeberg, where anyone can publish: from there, only what people picked is offered."
@@ -2143,10 +2155,6 @@ msgid "Information"
 msgstr "Informazioni"
 
 msgctxt "SystemBody"
-msgid "Information"
-msgstr "Informazioni"
-
-msgctxt "TvShell"
 msgid "Information"
 msgstr "Informazioni"
 
@@ -2465,6 +2473,10 @@ msgstr "Tipo di file"
 msgctxt "GameKinds"
 msgid "Kinds of game"
 msgstr "Tipi di gioco"
+
+msgctxt "DropdownList"
+msgid "Language"
+msgstr "Lingua"
 
 msgctxt "SettingsCards"
 msgid "Language"
@@ -2827,6 +2839,10 @@ msgstr "Altri simili"
 msgctxt "PluginsBody"
 msgid "More repositories ({})"
 msgstr "Altri repository ({})"
+
+msgctxt "TvShell"
+msgid "More ways"
+msgstr "Altri modi"
 
 msgctxt "ResultOrder"
 msgid "Most popular"
@@ -3236,6 +3252,10 @@ msgctxt "FamilyRow"
 msgid "Official"
 msgstr "Ufficiale"
 
+msgctxt "TvShell"
+msgid "Official"
+msgstr "Ufficiale"
+
 msgctxt "SettingsCards"
 msgid "On"
 msgstr "Attivo"
@@ -3532,10 +3552,6 @@ msgctxt "TvShell"
 msgid "Other stores"
 msgstr "Altri negozi"
 
-msgctxt "TvShell"
-msgid "Other ways"
-msgstr "Altri modi"
-
 msgctxt "FamilyPanel"
 msgid "Other ways to use {}"
 msgstr "Altri modi per usare {}"
@@ -3559,6 +3575,10 @@ msgstr "Panoramica"
 msgctxt "TvShell"
 msgid "Overview"
 msgstr "Panoramica"
+
+msgctxt "TvShell"
+msgid "Own it on {}? Sign in"
+msgstr "Ce l'hai su {}? Accedi"
 
 msgctxt "DetailsBody"
 msgid "PHONE APP"
@@ -5104,11 +5124,11 @@ msgctxt "TvShell"
 msgid "Shown: torrent {}"
 msgstr "Mostrato: torrent {}"
 
-msgctxt "DetailsBody"
+msgctxt "PluginsBody"
 msgid "Sign in"
 msgstr "Accedi"
 
-msgctxt "PluginsBody"
+msgctxt "SignInNotice"
 msgid "Sign in"
 msgstr "Accedi"
 
@@ -5128,7 +5148,15 @@ msgctxt "SettingsCards"
 msgid "Sign in on Epic's page in the window that opened. Close it to stop."
 msgstr "Accedi dalla pagina di Epic nella finestra che si è aperta. Chiudila per interrompere."
 
+msgctxt "SignInNotice"
+msgid "Sign in on Epic's page in the window that opened. Close it to stop."
+msgstr "Accedi dalla pagina di Epic nella finestra che si è aperta. Chiudila per interrompere."
+
 msgctxt "SettingsCards"
+msgid "Sign in on GOG's page in the window that opened. Close it to stop."
+msgstr "Accedi dalla pagina di GOG nella finestra che si è aperta. Chiudila per interrompere."
+
+msgctxt "SignInNotice"
 msgid "Sign in on GOG's page in the window that opened. Close it to stop."
 msgstr "Accedi dalla pagina di GOG nella finestra che si è aperta. Chiudila per interrompere."
 
@@ -5188,22 +5216,6 @@ msgctxt "TvShell"
 msgid "Sign in to GitHub for more searches an hour"
 msgstr "Accedi a GitHub per più ricerche all'ora"
 
-msgctxt "DetailsBody"
-msgid "Sign in to Steam"
-msgstr "Accedi a Steam"
-
-msgctxt "TvShell"
-msgid "Sign in to Steam"
-msgstr "Accedi a Steam"
-
-msgctxt "DetailsBody"
-msgid "Sign in to Steam in Settings to see what you own."
-msgstr "Accedi a Steam nelle Impostazioni per vedere cosa possiedi."
-
-msgctxt "TvShell"
-msgid "Sign in to Steam in Settings to see what you own."
-msgstr "Accedi a Steam nelle Impostazioni per vedere cosa possiedi."
-
 msgctxt "SettingsCards"
 msgid "Sign in to Steam in a browser"
 msgstr "Accedi a Steam in un browser"
@@ -5233,6 +5245,10 @@ msgid "Sign in to see your Epic games here, install them and start them. Epic's 
 msgstr "Accedi per vedere qui i tuoi giochi Epic, installarli e avviarli. Si apre la pagina di accesso di Epic, e la tua password va solo a Epic. Epic non ha un modo ufficiale per farlo da altre app: Crumpet Market usa Legendary, un programma aperto creato per questo, che viene scaricato al tuo primo accesso. Può smettere di funzionare quando Epic cambia qualcosa. Il tuo accesso viene conservato nello stesso posto degli altri; uscendo viene rimosso."
 
 msgctxt "PluginsBody"
+msgid "Sign in to {}"
+msgstr "Accedi a {}"
+
+msgctxt "SignInNotice"
 msgid "Sign in to {}"
 msgstr "Accedi a {}"
 
@@ -5572,6 +5588,10 @@ msgctxt "SettingsCards"
 msgid "Stop waiting"
 msgstr "Smetti di attendere"
 
+msgctxt "SignInNotice"
+msgid "Stop waiting"
+msgstr "Smetti di attendere"
+
 msgctxt "TvShell"
 msgid "Stop waiting"
 msgstr "Smetti di attendere"
@@ -5584,7 +5604,15 @@ msgctxt "SettingsCards"
 msgid "Stop waiting for Epic"
 msgstr "Smetti di attendere Epic"
 
+msgctxt "SignInNotice"
+msgid "Stop waiting for Epic"
+msgstr "Smetti di attendere Epic"
+
 msgctxt "SettingsCards"
+msgid "Stop waiting for GOG"
+msgstr "Smetti di attendere GOG"
+
+msgctxt "SignInNotice"
 msgid "Stop waiting for GOG"
 msgstr "Smetti di attendere GOG"
 
@@ -6109,6 +6137,10 @@ msgid "Unofficial"
 msgstr "Non ufficiale"
 
 msgctxt "TvShell"
+msgid "Unofficial"
+msgstr "Non ufficiale"
+
+msgctxt "TvShell"
 msgid "Up and Down move through the list. OK changes the highlighted setting. Left is the list of sections."
 msgstr "Su e Giù scorrono l’elenco. OK cambia l’impostazione evidenziata. Sinistra è l’elenco delle sezioni."
 
@@ -6492,7 +6524,15 @@ msgctxt "DetailsBody"
 msgid "Watch the video of {} on YouTube"
 msgstr "Guarda il video di {} su YouTube"
 
+msgctxt "TvShell"
+msgid "Ways to use {}"
+msgstr "Modi per usare {}"
+
 msgctxt "BrowserPicker"
+msgid "Web apps open in"
+msgstr "Le app web si aprono in"
+
+msgctxt "DropdownList"
 msgid "Web apps open in"
 msgstr "Le app web si aprono in"
 
@@ -6799,6 +6839,10 @@ msgstr "Sì, ho almeno 18 anni"
 msgctxt "TvShell"
 msgid "You added this to the system."
 msgstr "Hai aggiunto questo al sistema."
+
+msgctxt "TvShell"
+msgid "You are here"
+msgstr "Sei qui"
 
 msgctxt "SettingsCards"
 msgid "You are signed in. GitHub allows 5,000 requests an hour."
