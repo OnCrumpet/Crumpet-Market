@@ -1211,11 +1211,11 @@ fn with_a_teacake(s: &Session, package: &str, answer: &str, list: &str) {
     std::fs::create_dir_all(engine).unwrap();
 }
 
-/// An Android game on Linux is Teacake's to take off: it is asked to, and the game stays in
+/// An Android app on Linux is Teacake's to take off: it is asked to, and the app stays in
 /// the library, still there to be removed, where it could not.
 #[test]
 #[cfg(target_os = "linux")]
-fn an_android_game_on_linux_is_removed_by_teacake() {
+fn an_android_app_on_linux_is_removed_by_teacake() {
     let seed = r#"{"settings":{"welcomed":true},"library":[
       {"id":"fdroid:org.example.mines","name":"Harbor Mines","version":"1.0","store_managed":true,
        "path":"{root}/Applications/Android/org.example.mines/run","installed_at":1700000000}]}"#;
@@ -1273,19 +1273,20 @@ fn an_android_game_on_linux_is_removed_by_teacake() {
 }
 
 /// Removed with an update of it paused: nothing of that is left to carry on. (The made-up
-/// F-Droid gives no checksums, without which nothing is fetched, so this game is said to be
-/// from GitHub: which it is goes by the file that starts it.)
+/// F-Droid gives no checksums, without which nothing is fetched, so this one is from GitHub:
+/// which kind it is goes by the file that starts it.)
 #[test]
 #[cfg(target_os = "linux")]
-fn an_android_game_removed_with_its_update_paused_leaves_nothing_to_resume() {
+fn an_android_app_removed_with_its_update_paused_leaves_nothing_to_resume() {
     let id = "github:tidewave/tidewave";
     let seed = r#"{"settings":{"welcomed":true},"library":[
       {"id":"github:tidewave/tidewave","name":"Tidewave","version":"v0.0.1","store_managed":true,
        "path":"{root}/Applications/Android/org.example.lantern/run","installed_at":1700000000}]}"#;
-    let s = start_with("linux-x64-arch", Shell::Desktop, Some(seed));
+    let s = start_with("linux-x64-arch+android", Shell::Desktop, Some(seed));
     let has = r#"{"ok":true,"data":[{"package":"org.example.lantern","engine":"apk-starter"}]}"#;
     with_a_teacake(&s, "org.example.lantern", r#"echo '{"ok":true,"data":{}}'"#, has);
     s.app.open(&s.ui, id);
+    assert!(s.store().get_options().row_data(0).unwrap().label.starts_with("APK"), "an update of the Android app");
     s.app.pause_the_next_download();
     s.store().invoke_install(0);
     assert_eq!(s.store().get_install_state(), 4, "{}", s.store().get_install_message());
@@ -1304,16 +1305,11 @@ fn remove_says_what_it_does_to_each_kind_of_app() {
       {"id":"github:a/bundle","name":"Bundle","version":"1","flatpak":"org.example.Bundle"},
       {"id":"flathub:org.example.Paint","name":"Paint","version":"1"},
       {"id":"openstore:weather.example","name":"Weather","version":"1"},
-      {"id":"fdroid:org.example.mines","name":"Mines","version":"1","store_managed":true},
       {"id":"github:a/known","name":"Known","version":"1","file":"a.tar.gz"}]}"#;
     let s = start_with("linux-x64-debian", Shell::Desktop, Some(seed));
     let rows = s.store().get_everything();
     let said = |id: &str| rows.iter().find(|row| row.card.id == id).expect(id).removal.to_string();
     assert_eq!(said("github:a/placed"), "This deletes the app's file from your Applications folder.");
-    assert_eq!(
-        said("fdroid:org.example.mines"),
-        "This uninstalls it from this device, with everything you saved in it."
-    );
     assert_eq!(
         said("recipe:larkspur"),
         "This uninstalls it, with the settings it keeps on the system. Your own files stay."
@@ -1322,4 +1318,160 @@ fn remove_says_what_it_does_to_each_kind_of_app() {
         assert_eq!(said(id), "This uninstalls it from this device.", "{id}");
     }
     assert!(said("github:a/known").starts_with("This only forgets the app here."));
+}
+
+/// An Android app on a Linux takes what was saved in it with it, whichever source it is from.
+/// (On Windows a folder's name cannot stand in the seed as it is.)
+#[test]
+#[cfg(target_os = "linux")]
+fn remove_says_that_what_was_saved_in_an_android_app_goes_too() {
+    let seed = r#"{"settings":{"welcomed":true},"library":[
+      {"id":"fdroid:org.example.mines","name":"Mines","version":"1","store_managed":true,
+       "path":"{root}/Applications/Android/org.example.mines/run"},
+      {"id":"github:a/lamp","name":"Lamp","version":"1","store_managed":true,
+       "path":"{root}/Applications/Android/org.example.lamp/run"}]}"#;
+    let s = start_with("linux-x64-debian", Shell::Desktop, Some(seed));
+    let rows = s.store().get_everything();
+    for id in ["fdroid:org.example.mines", "github:a/lamp"] {
+        let row = rows.iter().find(|row| row.card.id == id).expect(id);
+        assert_eq!(row.removal, "This uninstalls it from this device, with everything you saved in it.", "{id}");
+    }
+}
+
+/// Its page, open meanwhile, goes by what is here: once the Android app is removed, the version
+/// for Linux can be had again. With Android apps switched off, the app itself cannot.
+#[test]
+#[cfg(target_os = "linux")]
+fn the_page_of_an_android_app_that_was_removed_offers_what_can_be_had_now() {
+    let id = "github:tidewave/tidewave";
+    let seed = r#"{"settings":{"welcomed":true,"show_android_apps":ON},"library":[
+      {"id":"github:tidewave/tidewave","name":"Tidewave","version":"v3.3.0","store_managed":true,"label":"APK · x86_64",
+       "path":"{root}/Applications/Android/org.example.tidewave/run","installed_at":1700000000}]}"#;
+    let has = r#"{"ok":true,"data":[{"package":"org.example.tidewave","engine":"apk-starter"}]}"#;
+    for on in [true, false] {
+        let s = start_with("linux-x64-arch+android", Shell::Desktop, Some(&seed.replace("ON", &on.to_string())));
+        with_a_teacake(&s, "org.example.tidewave", r#"echo '{"ok":true,"data":{}}'"#, has);
+        s.app.open(&s.ui, id);
+        let android = |s: &Session| -> Vec<bool> {
+            s.store().get_options().iter().map(|option| option.label.starts_with("APK")).collect()
+        };
+        assert!(android(&s).iter().all(|android| *android));
+        s.app.remove_from_library(&s.ui, id);
+        assert_eq!(s.store().get_toast(), "Tidewave uninstalled");
+        assert!(!android(&s)[0], "the version for Linux leads");
+        assert_eq!(android(&s).contains(&true), on);
+    }
+}
+
+/// The same the other way round, where the version made for Linux was a package.
+#[test]
+#[cfg(target_os = "linux")]
+fn the_page_of_a_package_that_was_removed_offers_the_android_app_again() {
+    let seed = r#"{"settings":{"welcomed":true},"library":[
+      {"id":"github:tidewave/tidewave","name":"Tidewave","version":"v3.3.0","package":"apt:tidewave"}]}"#;
+    let s = start_with("linux-x64-debian+android", Shell::Desktop, Some(seed));
+    s.app.open(&s.ui, "github:tidewave/tidewave");
+    let android = || s.store().get_options().iter().any(|option| option.label.starts_with("APK"));
+    assert!(s.store().get_options().row_count() > 0 && !android());
+    s.app.remove_from_library(&s.ui, "github:tidewave/tidewave");
+    assert_eq!(s.store().get_toast(), "Tidewave uninstalled");
+    assert!(android());
+}
+
+/// A project's Android app was here, and its page was seen. Once it is removed, the project is
+/// known by what it leads with again, which is made for Linux.
+#[test]
+#[cfg(target_os = "linux")]
+fn a_project_is_not_called_android_once_its_android_app_is_removed() {
+    use crumpet_fetch::model::{AppId, AppSummary};
+    const COUCHPLAY: &str = "github:couchplay/couchplay";
+    let seed = r#"{"settings":{"welcomed":true},"library":[
+      {"id":"github:couchplay/couchplay","name":"Couchplay","version":"v6.0.0","store_managed":true,"label":"APK · Universal",
+       "path":"{root}/Applications/Android/org.example.couchplay/run","installed_at":1700000000}]}"#;
+    let s = start_with("linux-x64-arch+android", Shell::Desktop, Some(seed));
+    let has = r#"{"ok":true,"data":[{"package":"org.example.couchplay","engine":"apk-starter"}]}"#;
+    with_a_teacake(&s, "org.example.couchplay", r#"echo '{"ok":true,"data":{}}'"#, has);
+    // (Two that no other test opens: what is known to be one app is known to the whole run.)
+    let app = |id: &str, name: &str| {
+        let mut app = AppSummary::new(AppId::parse(id).unwrap(), name);
+        app.homepage = format!(
+            "https://{}.{}/{}",
+            app.id.source.prefix(),
+            if id.starts_with("github") { "com" } else { "org" },
+            app.id.key
+        );
+        app
+    };
+    let (couchplay, other) = (app(COUCHPLAY, "Couchplay"), app("codeberg:fernleaf/fernleaf", "Fernleaf"));
+    let mut entry = AppSummary::new(AppId::parse("brew:couchplay").unwrap(), "Couchplay");
+    entry.homepage = other.homepage.clone();
+    entry.links = vec![("source", couchplay.homepage.clone())];
+    crumpet_fetch::merge::remember([&couchplay, &other, &entry]);
+    let called_android = || {
+        let tabs = s.store().get_source_tabs();
+        let tab = tabs.iter().find(|tab| tab.id == COUCHPLAY).expect("a tab of its own");
+        tab.why.contains("Android version, through Teacake")
+    };
+    s.app.open(&s.ui, COUCHPLAY);
+    assert!(s.store().get_options().iter().all(|option| option.label.starts_with("APK")));
+    s.app.open(&s.ui, "github:kestrel-sh/kestrel");
+    s.app.remove_from_library(&s.ui, COUCHPLAY);
+    s.store().invoke_switch_source("codeberg:fernleaf/fernleaf".into());
+    assert!(!called_android());
+}
+
+/// A version for Linux that took an Android app's place goes together with that app. Where
+/// Teacake cannot remove that one now, both stay, and so does the way to remove them.
+#[test]
+#[cfg(target_os = "linux")]
+fn an_android_app_that_a_linux_version_replaced_is_not_forgotten() {
+    let seed = r#"{"settings":{"welcomed":true},"library":[
+      {"id":"github:a/mines","name":"Harbor Mines","version":"2.0","store_managed":true,
+       "path":"{root}/Applications/mines.AppImage","file":"mines.AppImage",
+       "left_behind":["{root}/Applications/Android/org.example.mines/run"]}]}"#;
+    let has = r#"{"ok":true,"data":[{"package":"org.example.mines","engine":"apk-starter"}]}"#;
+    let left = |answer: &str| {
+        let s = start_with("linux-x64-arch", Shell::Desktop, Some(seed));
+        with_a_teacake(&s, "org.example.mines", answer, has);
+        std::fs::write(s.dirs.applications.join("mines.AppImage"), "x").unwrap();
+        s.app.remove_from_library(&s.ui, "github:a/mines");
+        let on_disk = |name: &str| s.dirs.applications.join(name).exists();
+        (
+            s.app.state().installed("github:a/mines").is_some(),
+            on_disk("mines.AppImage"),
+            on_disk("Android/org.example.mines/run"),
+            s.store().get_toast().to_string(),
+        )
+    };
+    let failed = r#"echo '{"ok":false,"error":{"kind":"engine_start","message":"it did not start"}}'; exit 1"#;
+    assert_eq!(left(failed), (true, true, true, "Harbor Mines could not be uninstalled.".to_string()));
+    let went = left(r#"echo '{"ok":true,"data":{}}'"#);
+    assert_eq!(went, (false, false, false, "Harbor Mines uninstalled".to_string()));
+}
+
+/// The same where the version for Linux is a package, or a Flatpak, which something else
+/// removes: Teacake is asked first, and that one only once the Android app is gone.
+#[test]
+#[cfg(target_os = "linux")]
+fn an_android_app_that_a_package_replaced_goes_before_the_package() {
+    let has = r#"{"ok":true,"data":[{"package":"org.example.mines","engine":"apk-starter"}]}"#;
+    let failed = r#"echo '{"ok":false,"error":{"kind":"engine_start","message":"it did not start"}}'; exit 1"#;
+    let removed = r#"echo '{"ok":true,"data":{}}'"#;
+    for by in [r#""package":"apt:harbor-mines""#, r#""flatpak":"org.example.Mines""#] {
+        let seed = r#"{"settings":{"welcomed":true},"library":[
+          {"id":"github:a/mines","name":"Harbor Mines","version":"2.0",BY,
+           "left_behind":["{root}/Applications/Android/org.example.mines/run"]}]}"#;
+        let s = start_with("linux-x64-debian", Shell::Desktop, Some(&seed.replace("BY", by)));
+        let run = s.dirs.applications.join("Android/org.example.mines/run");
+        with_a_teacake(&s, "org.example.mines", failed, has);
+        s.app.remove_from_library(&s.ui, "github:a/mines");
+        assert_eq!(s.store().get_toast(), "Harbor Mines could not be uninstalled.", "{by}");
+        assert!(run.is_file() && s.app.state().installed("github:a/mines").is_some(), "{by}");
+        with_a_teacake(&s, "org.example.mines", removed, has);
+        s.app.remove_from_library(&s.ui, "github:a/mines");
+        // (Whether the other went is that one's to say, as for any other.)
+        assert!(!run.exists(), "{by}");
+        assert!(s.app.state().installed("github:a/mines").is_none_or(|entry| entry.left_behind.is_empty()), "{by}");
+        assert_ne!(s.store().get_toast(), "Harbor Mines could not be uninstalled.", "{by}");
+    }
 }

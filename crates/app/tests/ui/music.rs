@@ -14,7 +14,7 @@ impl Session {
     }
 
     /// The whole of a long page is in view: only that can be found.
-    fn tall(self) -> Session {
+    pub(crate) fn tall(self) -> Session {
         let width = if self.ui.get_effective() == Shell::Mobile { 412.0 } else { 1280.0 };
         self.ui.window().set_size(slint::LogicalSize::new(width, 6000.0));
         self
@@ -179,6 +179,8 @@ fn privacy_says_where_the_music_comes_from() {
     s.store().set_page(3);
     i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
     s.press(Key::DownArrow);
+    s.tv_down_to("What leaves this device");
+    s.press(Key::RightArrow);
     s.tv_down_to(&format!("Having the music on: {says}"));
 }
 

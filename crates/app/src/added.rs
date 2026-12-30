@@ -551,6 +551,8 @@ impl App {
                 let scanned = [&code.verification_uri_complete, &code.verification_uri];
                 let scanned = scanned.into_iter().find(|page| !page.is_empty()).cloned().unwrap_or_default();
                 store.set_store_signin_picture(code_image(&scanned));
+                store.set_store_signin_whole(scanned.as_str().into());
+                app.sign_in_shown();
                 store.set_store_signin_state(2);
                 let asked = to.clone();
                 app.job(
@@ -634,6 +636,7 @@ impl App {
         store.set_store_signin_id(SharedString::new());
         store.set_store_signin_code(SharedString::new());
         store.set_store_signin_page(SharedString::new());
+        store.set_store_signin_whole(SharedString::new());
         store.set_store_signin_picture(slint::Image::default());
     }
 

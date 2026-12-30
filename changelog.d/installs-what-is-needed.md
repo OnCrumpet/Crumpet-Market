@@ -7,3 +7,5 @@
   same, and Steam comes from Flathub there, with what controllers need ("steam-devices").
 - Turning on GameMode or MangoHud installs it, adding a search plugin brings Python, and a
   Windows without winget gets it from Market.
+- On a TV with a PIN, a sign-in that opens in Crumpet Browser asks for the PIN and installs
+  the browser, where it used to send you to the browser's page.
