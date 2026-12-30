@@ -2832,6 +2832,10 @@ msgctxt "PluginsBody"
 msgid "More repositories ({})"
 msgstr "저장소 더 보기({})"
 
+msgctxt "TvShell"
+msgid "More ways"
+msgstr "다른 방법"
+
 msgctxt "ResultOrder"
 msgid "Most popular"
 msgstr "인기순"
@@ -3240,6 +3244,10 @@ msgctxt "FamilyRow"
 msgid "Official"
 msgstr "공식"
 
+msgctxt "TvShell"
+msgid "Official"
+msgstr "공식"
+
 msgctxt "SettingsCards"
 msgid "On"
 msgstr "켬"
@@ -3535,10 +3543,6 @@ msgstr "다른 곳에서는 이 이름으로 둘 이상을 알고 있습니다. 
 msgctxt "TvShell"
 msgid "Other stores"
 msgstr "다른 스토어"
-
-msgctxt "TvShell"
-msgid "Other ways"
-msgstr "다른 방법"
 
 msgctxt "FamilyPanel"
 msgid "Other ways to use {}"
@@ -6111,6 +6115,10 @@ msgid "Unofficial"
 msgstr "비공식"
 
 msgctxt "TvShell"
+msgid "Unofficial"
+msgstr "비공식"
+
+msgctxt "TvShell"
 msgid "Up and Down move through the list. OK changes the highlighted setting. Left is the list of sections."
 msgstr "위와 아래로 목록을 이동합니다. 확인은 강조된 설정을 바꿉니다. 왼쪽은 섹션 목록입니다."
 
@@ -6494,6 +6502,10 @@ msgctxt "DetailsBody"
 msgid "Watch the video of {} on YouTube"
 msgstr "YouTube에서 {} 영상 보기"
 
+msgctxt "TvShell"
+msgid "Ways to use {}"
+msgstr "{}을(를) 사용하는 방법"
+
 msgctxt "BrowserPicker"
 msgid "Web apps open in"
 msgstr "웹 앱을 여는 브라우저"
@@ -6805,6 +6817,10 @@ msgstr "예, 만 18세 이상입니다"
 msgctxt "TvShell"
 msgid "You added this to the system."
 msgstr "직접 시스템에 추가한 항목입니다."
+
+msgctxt "TvShell"
+msgid "You are here"
+msgstr "현재 위치"
 
 msgctxt "SettingsCards"
 msgid "You are signed in. GitHub allows 5,000 requests an hour."

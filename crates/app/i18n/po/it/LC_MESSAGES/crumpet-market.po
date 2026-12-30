@@ -2836,6 +2836,10 @@ msgctxt "PluginsBody"
 msgid "More repositories ({})"
 msgstr "Altri repository ({})"
 
+msgctxt "TvShell"
+msgid "More ways"
+msgstr "Altri modi"
+
 msgctxt "ResultOrder"
 msgid "Most popular"
 msgstr "Più popolari"
@@ -3244,6 +3248,10 @@ msgctxt "FamilyRow"
 msgid "Official"
 msgstr "Ufficiale"
 
+msgctxt "TvShell"
+msgid "Official"
+msgstr "Ufficiale"
+
 msgctxt "SettingsCards"
 msgid "On"
 msgstr "Attivo"
@@ -3539,10 +3547,6 @@ msgstr "Altri siti conoscono più di una cosa con questo nome. Ciò che la pagin
 msgctxt "TvShell"
 msgid "Other stores"
 msgstr "Altri negozi"
-
-msgctxt "TvShell"
-msgid "Other ways"
-msgstr "Altri modi"
 
 msgctxt "FamilyPanel"
 msgid "Other ways to use {}"
@@ -6117,6 +6121,10 @@ msgid "Unofficial"
 msgstr "Non ufficiale"
 
 msgctxt "TvShell"
+msgid "Unofficial"
+msgstr "Non ufficiale"
+
+msgctxt "TvShell"
 msgid "Up and Down move through the list. OK changes the highlighted setting. Left is the list of sections."
 msgstr "Su e Giù scorrono l’elenco. OK cambia l’impostazione evidenziata. Sinistra è l’elenco delle sezioni."
 
@@ -6500,6 +6508,10 @@ msgctxt "DetailsBody"
 msgid "Watch the video of {} on YouTube"
 msgstr "Guarda il video di {} su YouTube"
 
+msgctxt "TvShell"
+msgid "Ways to use {}"
+msgstr "Modi per usare {}"
+
 msgctxt "BrowserPicker"
 msgid "Web apps open in"
 msgstr "Le app web si aprono in"
@@ -6811,6 +6823,10 @@ msgstr "Sì, ho almeno 18 anni"
 msgctxt "TvShell"
 msgid "You added this to the system."
 msgstr "Hai aggiunto questo al sistema."
+
+msgctxt "TvShell"
+msgid "You are here"
+msgstr "Sei qui"
 
 msgctxt "SettingsCards"
 msgid "You are signed in. GitHub allows 5,000 requests an hour."

@@ -2832,6 +2832,10 @@ msgctxt "PluginsBody"
 msgid "More repositories ({})"
 msgstr "ほかのリポジトリ（{}）"
 
+msgctxt "TvShell"
+msgid "More ways"
+msgstr "ほかの方法"
+
 msgctxt "ResultOrder"
 msgid "Most popular"
 msgstr "人気順"
@@ -3240,6 +3244,10 @@ msgctxt "FamilyRow"
 msgid "Official"
 msgstr "公式"
 
+msgctxt "TvShell"
+msgid "Official"
+msgstr "公式"
+
 msgctxt "SettingsCards"
 msgid "On"
 msgstr "オン"
@@ -3535,10 +3543,6 @@ msgstr "この名前のものはほかのサイトに複数あります。ペー
 msgctxt "TvShell"
 msgid "Other stores"
 msgstr "ほかのストア"
-
-msgctxt "TvShell"
-msgid "Other ways"
-msgstr "ほかの方法"
 
 msgctxt "FamilyPanel"
 msgid "Other ways to use {}"
@@ -6111,6 +6115,10 @@ msgid "Unofficial"
 msgstr "非公式"
 
 msgctxt "TvShell"
+msgid "Unofficial"
+msgstr "非公式"
+
+msgctxt "TvShell"
 msgid "Up and Down move through the list. OK changes the highlighted setting. Left is the list of sections."
 msgstr "上下でリストを移動します。OK で選択中の設定を変更します。左はセクションの一覧です。"
 
@@ -6494,6 +6502,10 @@ msgctxt "DetailsBody"
 msgid "Watch the video of {} on YouTube"
 msgstr "「{}」の動画を YouTube で見る"
 
+msgctxt "TvShell"
+msgid "Ways to use {}"
+msgstr "{} の使い方"
+
 msgctxt "BrowserPicker"
 msgid "Web apps open in"
 msgstr "Web アプリを開くブラウザー"
@@ -6805,6 +6817,10 @@ msgstr "はい、18 歳以上です"
 msgctxt "TvShell"
 msgid "You added this to the system."
 msgstr "あなたがシステムに追加したものです。"
+
+msgctxt "TvShell"
+msgid "You are here"
+msgstr "表示中"
 
 msgctxt "SettingsCards"
 msgid "You are signed in. GitHub allows 5,000 requests an hour."

@@ -1029,6 +1029,14 @@ impl App {
         });
     }
 
+    /// Has an app's own picture been asked for? (Public for the tests: a website's comes
+    /// from the site, which learns of the visit.)
+    #[doc(hidden)]
+    pub fn asked_for_picture(&self, id: &str) -> bool {
+        let key = AppId::parse(id).map(|id| crumpet_fetch::icons::app_key(&id));
+        key.is_some_and(|key| self.pictures_requested.lock().unwrap().contains(&key))
+    }
+
     /// Fetch pictures for every app on screen that does not have one yet. Runs after
     /// each job, so whatever a job put on screen gets its pictures; owners already asked
     /// for are skipped, which is also what ends the chain.
@@ -1104,6 +1112,13 @@ impl App {
         }
         shown.push(store.get_app().id.to_string());
         shown.extend(store.get_similar().iter().map(|c| c.id.to_string()));
+        // The other ways to use a service, once their list was opened: a website's picture
+        // is the site's own, and it need not learn of whoever only looked at another app.
+        let ways: Vec<String> = match store.get_ways_seen() == store.get_app().id {
+            true => store.get_tv_ways().iter().map(|way| way.card.id.to_string()).collect(),
+            false => Vec::new(),
+        };
+        shown.extend(ways.iter().cloned());
         // The home page, the library and the open app: few enough that a project's
         // own logo is looked for. A page of search results is not.
         let few: HashSet<String> = shown.iter().cloned().collect();
@@ -1115,6 +1130,7 @@ impl App {
         }
         on_a_page.insert(store.get_app().id.to_string());
         on_a_page.extend(store.get_similar().iter().map(|c| c.id.to_string()));
+        on_a_page.extend(ways);
         shown.extend(store.get_results().iter().map(|c| c.id.to_string()));
         // What the person has just opened or searched for.
         let mut opened: HashSet<String> = HashSet::new();
@@ -1569,6 +1585,15 @@ impl App {
         }
         repaint(store.get_results());
         repaint(store.get_similar());
+        let ways = store.get_tv_ways();
+        for row in 0..ways.row_count() {
+            let Some(mut way) = ways.row_data(row) else { continue };
+            // (Large, as the one the remote is on is drawn.)
+            if let Some(icon) = large(&way.card).filter(|_| !way.card.adult) {
+                way.card.icon = icon;
+                ways.set_row_data(row, way);
+            }
+        }
         repaint(store.get_owned());
         repaint(store.get_owned_epic());
         repaint(store.get_owned_amazon());
