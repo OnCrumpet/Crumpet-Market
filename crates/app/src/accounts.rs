@@ -7,6 +7,7 @@ use crate::{App, AppWindow, Shell, Store};
 use crumpet_fetch::model::{AppId, SourceKind};
 use crumpet_fetch::Error;
 use crumpet_fetch_accounts::my_games;
+use crumpet_fetch_accounts::phone::{FromPhone, Sent, What};
 use crumpet_fetch_accounts::window::{SignInWindow, Titles};
 use crumpet_fetch_install::install;
 use slint::{ComponentHandle, SharedString};
@@ -179,6 +180,8 @@ impl App {
                     }
                 };
                 store.set_signin_code(code.user_code.as_str().into());
+                store.set_signin_picture(code_image(&code.verification_uri));
+                app.sign_in_shown();
                 store.set_signin_state(2);
                 app.job(
                     move |app| {
@@ -349,7 +352,6 @@ impl App {
     ) {
         let store = ui.global::<Store>();
         store.set_gog_state(0);
-        store.set_gog_qr(slint::Image::default());
         match result {
             Ok(Some((account, lasting))) => {
                 // GOG's key to the account goes where sign-ins are kept, and nowhere
@@ -384,77 +386,29 @@ impl App {
         }
     }
 
-    /// Sign in to GOG on a TV with the person's phone: the TV shows a code to scan,
-    /// the phone signs in on GOG's own page in its own browser, and what GOG's
-    /// sign-in ends with comes back sealed so that only this TV can read it (see
-    /// `crumpet_fetch_accounts::sealed`). For a TV with a remote and no keyboard, and for whoever
-    /// would rather not type a password with one.
+    /// Sign in to GOG on a TV from another device: the TV shows a code to scan and one to
+    /// type, the person signs in on GOG's own page in that device's own browser, and what
+    /// GOG's sign-in ends with comes back sealed so that only this TV can read it (see
+    /// `crumpet_fetch_accounts::phone`). For a TV with a remote and no keyboard, and for
+    /// whoever would rather not type a password with one.
     pub fn gog_signin_phone(self: &Arc<Self>, ui: &AppWindow) {
-        use crumpet_fetch_accounts::handoff;
-        use crumpet_fetch_accounts::sealed;
+        use crumpet_fetch_accounts::gog_account;
         let generation = self.gog_play.keys.changed();
-        let store = ui.global::<Store>();
-        // The page the TV answers with itself says only where to look and that it worked.
-        let page = handoff::Page {
-            what: crate::i18n::tr("Scan the code on your TV to sign in."),
-            send: String::new(),
-            done: crate::i18n::tr("Sent. Look at your TV."),
-            sealed: true,
-        };
-        let made = sealed::Seal::new().and_then(|seal| Ok((seal, handoff::start(page)?)));
-        let (seal, waiting) = match made {
-            Ok(made) => made,
-            Err(e) => {
-                return self.toast(
-                    ui,
-                    &format!("Couldn't start the sign-in for your phone: {e}. Is this device on your home network?"),
-                    true,
-                )
-            }
-        };
-        let to = waiting.url().trim_start_matches("http://").to_string(); // (not shown)
-        let address = seal.address(&to, "gog", crate::i18n::language()); // (not shown)
-        store.set_gog_qr(code_image(&address));
-        store.set_gog_state(3);
-        if let Some(scanned) = &self.scanned {
-            scanned(&address);
-        }
+        self.phone_sheet(ui);
+        ui.global::<Store>().set_gog_state(3);
         self.job(
-            move |app| -> crumpet_fetch::Result<Option<(crumpet_fetch_accounts::gog_account::Account, String)>> {
-                use crumpet_fetch_accounts::gog_account;
-                let started = std::time::Instant::now();
-                // The page answers for ten minutes; so long is waited, unless the
-                // person stops it first.
-                // Only what this TV's own key sealed is taken for a code. Anything
-                // else that arrives (made up by someone who saw the address go by)
-                // is passed over, a few times, and the phone's own waited for.
-                let mut made_up = 0;
-                let code = loop {
-                    if app.gog_play.keys.sign_in() != generation {
-                        return Ok(None);
-                    }
-                    if let Some(sent) = waiting.take() {
-                        let opened = seal
-                            .open(&sent)
-                            .and_then(|code| gog_account::code_of(&serde_json::json!({ "code": code }).to_string()));
-                        match opened {
-                            Some(code) => break code,
-                            None => made_up += 1,
-                        }
-                        if made_up >= 20 {
-                            return Err(Error::Unsupported(
-                                "What came from your phone was not sealed for this device. Scan the code again.".into(),
-                            ));
-                        }
-                        continue;
-                    }
-                    // (Under test a stand-in plays the phone, and is given a moment.)
-                    let patience = std::time::Duration::from_secs(if app.inline { 5 } else { 600 });
-                    if started.elapsed() > patience {
-                        return Err(Error::Unsupported("Nothing came from your phone. Try again.".into()));
-                    }
-                    std::thread::sleep(std::time::Duration::from_millis(300));
+            move |app| -> crumpet_fetch::Result<Option<(gog_account::Account, String)>> {
+                let Some(code) = app.phones_answer(What::Gog, &|| app.gog_play.keys.sign_in() == generation)? else {
+                    return Ok(None);
                 };
+                // The codes have done their work; what follows takes a moment.
+                app.on_ui(|ui| {
+                    let store = ui.global::<Store>();
+                    // (Unless Back was pressed just now.)
+                    if store.get_gog_state() == 3 {
+                        store.set_gog_state(1);
+                    }
+                });
                 gog_account::library(app.catalog().http().as_ref(), &code).map(Some)
             },
             move |app, ui, result| {
@@ -464,6 +418,224 @@ impl App {
                 app.gog_signed_in(ui, result);
             },
         );
+    }
+
+    /// The whole screen is about to show a sign-in's codes: none yet.
+    pub(crate) fn phone_sheet(&self, ui: &AppWindow) {
+        let store = ui.global::<Store>();
+        store.set_phone_picture(slint::Image::default());
+        store.set_phone_code(SharedString::new());
+        store.set_phone_page(
+            crumpet_fetch_accounts::sealed::PAGE.trim_start_matches("https://").trim_end_matches('/').into(),
+        ); // (not shown)
+        store.set_phone_unreachable(false);
+        self.sign_in_shown();
+    }
+
+    /// Wait for a sign-in done on another device, showing its codes meanwhile. `None` where
+    /// it was called off (`going` says no). Called off the interface's thread.
+    pub(crate) fn phones_answer(&self, what: What, going: &dyn Fn() -> bool) -> crumpet_fetch::Result<Option<String>> {
+        let waiting = self.phone_codes(what, going);
+        let started = std::time::Instant::now();
+        // Only what this TV's own key sealed is taken for an answer. Anything else that
+        // arrives (made up by someone who saw the address go by) is passed over, a few
+        // times, and the real one waited for.
+        let mut made_up = 0;
+        while going() {
+            match waiting.as_ref().and_then(FromPhone::take) {
+                Some(Sent::Answer(answer)) => return Ok(Some(answer)),
+                Some(Sent::MadeUp) => {
+                    made_up += 1;
+                    if made_up >= 20 {
+                        return Err(Error::Unsupported(
+                            "What came from your phone was not sealed for this device. Scan the code again.".into(),
+                        ));
+                    }
+                    continue;
+                }
+                None => {}
+            }
+            // The page answers for ten minutes; so long is waited, unless the person stops
+            // it first. (Under test a stand-in plays the phone, and is given a moment.)
+            let patience = std::time::Duration::from_secs(if self.inline { 5 } else { 600 });
+            if started.elapsed() > patience {
+                return Err(Error::Unsupported("Nothing came from your phone. Try again.".into()));
+            }
+            std::thread::sleep(std::time::Duration::from_millis(if self.inline { 20 } else { 300 }));
+        }
+        Ok(None)
+    }
+
+    /// Start answering another device, and show the codes that lead to it. `None` where
+    /// none could: that is said on screen, where signing in on the TV itself is still offered.
+    fn phone_codes(&self, what: What, going: &dyn Fn() -> bool) -> Option<FromPhone> {
+        // The page the TV answers with itself says only where to look and that it worked.
+        let look = crate::i18n::tr("Scan the code on your TV to sign in.");
+        let done = crate::i18n::tr("Sent. Look at your TV.");
+        let waiting = FromPhone::start(what, crate::i18n::language(), &look, &done).ok();
+        if !going() {
+            return None;
+        }
+        let address = waiting.as_ref().map(|waiting| waiting.address().to_string()).unwrap_or_default();
+        let code = waiting.as_ref().and_then(|waiting| waiting.code()).unwrap_or_default().to_string();
+        let (shown, unreachable) = (address.clone(), waiting.is_none());
+        self.on_ui(move |ui| {
+            let store = ui.global::<Store>();
+            store.set_phone_code(code.as_str().into());
+            store.set_phone_unreachable(unreachable);
+            if !shown.is_empty() {
+                store.set_phone_picture(code_image(&shown));
+            }
+        });
+        if let Some(scanned) = self.scanned.as_ref().filter(|_| !address.is_empty()) {
+            scanned(&address);
+        }
+        waiting
+    }
+
+    /// Do this on the interface's thread, soon (at once where there is only that one).
+    pub(crate) fn on_ui(&self, what: impl FnOnce(&AppWindow) + Send + 'static) {
+        match self.inline {
+            true => {
+                if let Some(ui) = self.ui.upgrade() {
+                    what(&ui);
+                }
+            }
+            false => {
+                let _ = self.ui.upgrade_in_event_loop(move |ui| what(&ui));
+            }
+        }
+    }
+
+    /// A sign-in fills the TV's screen from now on.
+    pub(crate) fn sign_in_shown(&self) {
+        *self.sign_in_since.lock().unwrap() = Some(std::time::Instant::now());
+        self.let_go_of_browser();
+    }
+
+    /// The browser that an earlier sign-in was being fetched for is waited for no more: a
+    /// download that hangs must not hold up the next sign-in.
+    fn let_go_of_browser(&self) {
+        self.browser_turn.fetch_add(1, Ordering::SeqCst);
+        self.on_ui(|ui| ui.global::<Store>().set_sign_in_fetching(false));
+    }
+
+    /// "Sign in on this TV", from the screen with the codes: the same store's sign-in in
+    /// Crumpet Browser, which a remote can drive. GitHub's and an added store's codes stay
+    /// good there; the others' are let go of.
+    pub fn sign_in_here(self: &Arc<Self>, ui: &AppWindow) {
+        // The press that brought the screen up, held a little long, is not an answer to it.
+        let just_now = |since: std::time::Instant| since.elapsed().as_millis() < 700;
+        if !self.inline && self.sign_in_since.lock().unwrap().is_some_and(just_now) {
+            return;
+        }
+        let store = ui.global::<Store>();
+        if store.get_signin_state() == 2 {
+            self.open_on_tv(ui, "https://github.com/login/device".into());
+        } else if store.get_store_signin_state() == 2 {
+            self.open_on_tv(ui, store.get_store_signin_whole().into());
+        } else if store.get_steam_state() == 3 {
+            self.steam_signin(ui);
+        } else if store.get_gog_state() == 3 {
+            self.gog_signin(ui);
+        } else if store.get_epic_state() == 3 {
+            self.epic_signin(ui);
+        } else if store.get_amazon_state() == 3 {
+            self.amazon_signin(ui);
+        }
+    }
+
+    /// Back, on that screen.
+    pub fn sign_in_stop(self: &Arc<Self>, ui: &AppWindow) {
+        self.let_go_of_browser();
+        let store = ui.global::<Store>();
+        // (Also while GitHub is still being asked for its code.)
+        if store.get_signin_state() != 0 {
+            self.github_cancel(ui);
+        } else if store.get_store_signin_state() == 2 {
+            self.stop_store_signin(ui);
+        } else if store.get_steam_state() == 3 {
+            self.steam_cancel(ui);
+        } else if store.get_gog_state() == 3 {
+            self.gog_cancel(ui);
+        } else if store.get_epic_state() == 3 {
+            self.epic_cancel(ui);
+        } else if store.get_amazon_state() == 3 {
+            self.amazon_cancel(ui);
+        }
+    }
+
+    /// Open a page a remote can be used on: in Crumpet Browser, fetched first where it is
+    /// not here, on a TV that runs it; elsewhere in what opens pages there.
+    fn open_on_tv(self: &Arc<Self>, ui: &AppWindow, url: String) {
+        let store = ui.global::<Store>();
+        if store.get_sign_in_fetching() {
+            return;
+        }
+        let there = install::find_tv_browser(&self.dirs).is_some();
+        if there || !self.opens_sites_in_browser() {
+            return self.open_address(ui, &url);
+        }
+        // Installing is behind the PIN where one is set, and nobody was asked for it here.
+        if self.needs_pin_to_install("") {
+            return self.toast(ui, "On a TV this opens in Crumpet Browser, a browser for TVs. Installing it needs this device's PIN: open Crumpet Browser's page and install it there, or use your phone.", true);
+        }
+        // Back ends the sign-in, and with it this download and what would open after it.
+        let turn = self.browser_turn.fetch_add(1, Ordering::SeqCst) + 1;
+        store.set_sign_in_fetching(true);
+        self.job(
+            move |app| {
+                let going = || app.browser_turn.load(Ordering::SeqCst) == turn;
+                let begun = std::time::Instant::now();
+                loop {
+                    let fetched = app.ensure_browser(&mut |_, _| going()).map(|_| ());
+                    // One stopped a moment ago holds the file until its last question to the
+                    // network ends (half a minute at most): waited for, not taken for another
+                    // app's.
+                    let held =
+                        matches!(&fetched, Err(e) if e.to_string().contains(crumpet_fetch::http::ALREADY_COMING));
+                    if !held || !going() || begun.elapsed().as_secs() > 40 {
+                        return fetched;
+                    }
+                    std::thread::sleep(std::time::Duration::from_millis(500));
+                }
+            },
+            move |app, ui, fetched| {
+                app.record_fetched(ui);
+                if app.browser_turn.load(Ordering::SeqCst) != turn {
+                    return;
+                }
+                let store = ui.global::<Store>();
+                store.set_sign_in_fetching(false);
+                // (Done meanwhile from another device.)
+                let waiting = store.get_signin_state() == 2 || store.get_store_signin_state() == 2;
+                if !waiting {
+                    return;
+                }
+                match fetched {
+                    Ok(()) => app.open_address(ui, &url),
+                    Err(e) => app.toast(ui, &e.to_string(), true),
+                }
+            },
+        );
+    }
+
+    /// Sign in to a store the way this layout does it: with the codes on a TV, in a window
+    /// of the store's elsewhere.
+    pub(crate) fn sign_in_to(self: &Arc<Self>, ui: &AppWindow, kind: SourceKind) {
+        let on_tv = ui.global::<Store>().get_shell() == Shell::Tv;
+        match (kind, on_tv) {
+            (SourceKind::GitHub, _) => self.github_signin_shown(ui),
+            (SourceKind::Steam, true) => self.steam_signin_qr(ui),
+            (SourceKind::Steam, false) => self.steam_signin(ui),
+            (SourceKind::Gog, true) => self.gog_signin_phone(ui),
+            (SourceKind::Gog, false) => self.gog_signin(ui),
+            (SourceKind::Epic, true) => self.epic_signin_phone(ui),
+            (SourceKind::Epic, false) => self.epic_signin(ui),
+            (SourceKind::Amazon, true) => self.amazon_signin_phone(ui),
+            (SourceKind::Amazon, false) => self.amazon_signin(ui),
+            _ => {}
+        }
     }
 
     /// Tell the catalog which GOG games the person owns, so that it offers their
@@ -567,7 +739,6 @@ impl App {
         self.forget_hand_back(GOG_HAND_BACK);
         close_signin_window();
         ui.global::<Store>().set_gog_state(0);
-        ui.global::<Store>().set_gog_qr(slint::Image::default());
     }
 
     /// Where the sign-in window keeps its session with Steam, and with GOG.
@@ -856,16 +1027,19 @@ impl App {
         let store = ui.global::<Store>();
         store.set_steam_qr(slint::Image::default());
         store.set_steam_qr_scanned(false);
+        // On a TV there is a code to type as well, for a phone whose camera is not to hand:
+        // it holds the very address the picture does.
+        self.phone_sheet(ui);
         store.set_steam_state(3);
         self.job(
-            |app| steam_qr::start(app.catalog().http().as_ref(), "Crumpet Market"),
+            move |app| steam_qr::start(app.catalog().http().as_ref(), "Crumpet Market"),
             move |app, ui, started| {
                 if app.steam_generation.load(Ordering::SeqCst) != generation {
                     return;
                 }
                 match started {
                     Ok(session) => {
-                        ui.global::<Store>().set_steam_qr(code_image(&session.challenge_url));
+                        app.show_steams_code(ui, &session.challenge_url);
                         app.steam_qr_wait(session, generation, std::time::Instant::now());
                     }
                     Err(e) => {
@@ -875,6 +1049,15 @@ impl App {
                 }
             },
         );
+    }
+
+    /// Draw Steam's code, and on a TV put the letters to type beside it.
+    fn show_steams_code(&self, ui: &AppWindow, address: &str) {
+        let store = ui.global::<Store>();
+        store.set_steam_qr(code_image(address));
+        if store.get_shell() == Shell::Tv {
+            store.set_phone_code(crumpet_fetch_accounts::phone::steams_code(address).unwrap_or_default().into());
+        }
     }
 
     /// Ask Steam once, after the wait it asks for, whether the code was approved; then
@@ -922,7 +1105,7 @@ impl App {
                     Ok(Poll::Waiting { scanned }) => {
                         store.set_steam_qr_scanned(scanned);
                         if session.challenge_url != shown {
-                            store.set_steam_qr(code_image(&session.challenge_url));
+                            app.show_steams_code(ui, &session.challenge_url);
                         }
                         app.steam_qr_wait(session, generation, since);
                     }

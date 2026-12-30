@@ -1,10 +1,11 @@
 //! The TV layout, driven by a remote.
 
+use super::remote::{settle, tv};
 use super::*;
 
 #[test]
 fn moving_to_another_row_after_scrolling_along_one_starts_at_its_beginning() {
-    let s = start("linux-tv", Shell::Tv);
+    let s = start_with("linux-tv", Shell::Tv, Some(&no_tips()));
     let rows = s.store().get_tv_rows();
     // A long row with a row of cards above it (not today's picks, which are a banner).
     let long = (2..rows.row_count())
@@ -41,7 +42,7 @@ fn moving_to_another_row_after_scrolling_along_one_starts_at_its_beginning() {
 
 #[test]
 fn tv_is_driven_entirely_by_the_remote() {
-    let s = start("android-tv", Shell::Tv);
+    let s = start_with("android-tv", Shell::Tv, Some(&no_tips()));
     assert_eq!(s.ui.get_effective(), Shell::Tv);
     let rows = s.store().get_tv_rows();
     // Today's picks are above the first row, where the remote starts.
@@ -178,7 +179,7 @@ fn the_tv_has_a_library_page_and_a_home_that_is_the_store() {
 
 #[test]
 fn the_tv_app_page_has_one_main_button_and_the_rest_a_step_away() {
-    let s = start("android-tv", Shell::Tv);
+    let s = start_with("android-tv", Shell::Tv, Some(&no_tips()));
     s.press(Key::DownArrow);
     s.press(Key::RightArrow);
     s.press(Key::Return);
@@ -641,6 +642,11 @@ fn on_a_tv_the_remote_signs_in_to_epic_through_the_browser_and_out_again() {
     s.tv_down_to("Epic Games");
     s.press(Key::DownArrow);
     s.tv_down_to("Epic Games");
+    // OK brings up the screen with the codes (here at once: nobody scans them), and OK
+    // there is "Sign in on this TV".
+    s.store().set_epic_state(3);
+    settle();
+    assert!(s.has("Sign in on this TV"));
     s.press(Key::Return);
     let (_, args) = s.web_opened.lock().unwrap().last().cloned().expect("Crumpet Browser was started");
     assert!(args.starts_with("--hand-back=epic-sign-in --hand-back-to="), "{args}");
@@ -671,6 +677,11 @@ fn on_a_tv_the_remote_signs_in_to_amazon_through_the_browser_and_out_again() {
     s.tv_down_to("Amazon Games");
     s.press(Key::DownArrow);
     s.tv_down_to("Amazon Games");
+    // OK brings up the screen with the codes (here at once: nobody scans them), and OK
+    // there is "Sign in on this TV".
+    s.store().set_amazon_state(3);
+    settle();
+    assert!(s.has("Sign in on this TV"));
     s.press(Key::Return);
     let (_, args) = s.web_opened.lock().unwrap().last().cloned().expect("Crumpet Browser was started");
     assert!(args.starts_with("--hand-back=amazon-sign-in --hand-back-to="), "{args}");
@@ -687,11 +698,16 @@ fn on_a_tv_the_remote_signs_in_to_amazon_through_the_browser_and_out_again() {
     assert!(!s.dirs.config.join("secrets.json").exists(), "nothing of the sign-in is left");
 }
 
-/// Signing in to GOG with a phone: the TV shows a code, the phone signs in at GOG and
-/// hands the result back sealed, and the TV opens it. The phone here is a stand-in
-/// that does what the page does, over a real connection to the TV's own address.
-#[test]
-fn on_a_tv_gog_sign_in_can_come_sealed_from_a_phone() {
+thread_local! {
+    /// The window of the test below, for its stand-in of a phone to read the typed code off.
+    static ON_SCREEN: std::cell::RefCell<Option<slint::Weak<crumpet_market::AppWindow>>> = const { std::cell::RefCell::new(None) };
+}
+
+/// Sign in to a store of a TV from another device: the TV shows its codes, the phone signs
+/// in at the store and hands the result back sealed, and the TV opens it. The phone here
+/// is a stand-in that does what the page does, over a real connection to the TV's own
+/// address, from the code it scanned or (`typed`) from the letters on the screen.
+fn from_a_phone(typed: bool, words: &'static str, press: impl Fn(&Store)) -> (crumpet_market::AppWindow, String) {
     init_backend();
     crumpet_fetch::demo::DOWNLOAD_STEP_MS.store(0, Ordering::Relaxed);
     let dirs = dirs_in(&temp_root());
@@ -705,9 +721,18 @@ fn on_a_tv_gog_sign_in_can_come_sealed_from_a_phone() {
         dirs: Some(dirs.clone()),
         scanned: Some(Arc::new(move |address: &str| {
             seen.lock().unwrap().push(address.to_string());
-            // The phone: GOG's sign-in ended with this code; sealed with the key in
-            // the address, and the browser sent on to the TV with it.
-            let onward = crumpet_fetch_accounts::sealed::as_the_page_would(address, "one-time-code-1").unwrap();
+            // The store's sign-in ended with these words; sealed with the key in the
+            // address, or made of the letters, and the browser sent on to the TV with it.
+            let onward = match typed {
+                false => crumpet_fetch_accounts::sealed::as_the_page_would(address, words),
+                true => {
+                    let ui = ON_SCREEN.with(|ui| ui.borrow().as_ref().and_then(slint::Weak::upgrade)).unwrap();
+                    let code = ui.global::<Store>().get_phone_code();
+                    assert_eq!(code.len(), 19, "four times four letters: {code}");
+                    crumpet_fetch_accounts::phone::as_the_page_would(&code, words)
+                }
+            };
+            let onward = onward.unwrap();
             std::thread::spawn(move || {
                 use std::io::{Read, Write};
                 std::thread::sleep(std::time::Duration::from_millis(200));
@@ -724,16 +749,116 @@ fn on_a_tv_gog_sign_in_can_come_sealed_from_a_phone() {
         ..Default::default()
     };
     let (ui, _app) = build(&options).unwrap();
-    let store = ui.global::<Store>();
-    store.invoke_gog_signin_phone();
+    ON_SCREEN.with(|on| *on.borrow_mut() = Some(ui.as_weak()));
+    press(&ui.global::<Store>());
     let address = shown.lock().unwrap().first().cloned().expect("a code was shown");
-    // The page on the web, and after its # what no server is sent: where on the home
-    // network to hand the result, the key, which sign-in, the person's language.
-    let (page, kept) = address.split_once('#').unwrap();
-    assert_eq!(page, "https://oncrumpet.github.io/Crumpet-Market/signin/");
-    assert!(kept.starts_with("to=") && kept.contains("&k=") && kept.ends_with("&s=gog&l=en"), "{kept}");
-    assert!(store.get_gog_signed_in(), "{}", store.get_toast());
-    assert_eq!(store.get_gog_state(), 0, "and the code is gone from the screen");
+    (ui, address)
+}
+
+#[test]
+fn on_a_tv_every_store_can_be_signed_in_to_from_a_phone() {
+    let here = crumpet_fetch_accounts::handoff::own_address();
+    if !here.is_some_and(|ip| matches!(ip, std::net::IpAddr::V4(v4) if v4.is_private())) {
+        // (A TV offers no codes there either, and says so: see the test below.)
+        return eprintln!("not tried: this machine is on no home network");
+    }
+    for typed in [false, true] {
+        let (ui, address) = from_a_phone(typed, "one-time-code-1", |store| store.invoke_gog_signin_phone());
+        let store = ui.global::<Store>();
+        // The page on the web, and after its # what no server is sent: where on the home
+        // network to hand the result, the key, which sign-in, the person's language.
+        let (page, kept) = address.split_once('#').unwrap();
+        assert_eq!(page, "https://oncrumpet.github.io/Crumpet-Market/signin/");
+        assert!(kept.starts_with("to=") && kept.contains("&k=") && kept.ends_with("&s=gog&l=en"), "{kept}");
+        assert!(store.get_gog_signed_in(), "{}", store.get_toast());
+        assert_eq!(store.get_gog_state(), 0, "and the code is gone from the screen");
+
+        let (ui, address) =
+            from_a_phone(typed, "0123456789abcdef0123456789abcdef", |store| store.invoke_epic_signin_phone());
+        let store = ui.global::<Store>();
+        assert!(address.ends_with("&s=epic&l=en"), "{address}");
+        // (Where Legendary is to be had, which reads the library; else that is said.)
+        assert_eq!(store.get_epic_state(), 0, "{}", store.get_toast());
+        assert!(!store.get_toast().contains("phone"), "{}", store.get_toast());
+
+        let (ui, address) =
+            from_a_phone(typed, "0123456789abcdef0123456789abcdef", |store| store.invoke_amazon_signin_phone());
+        let store = ui.global::<Store>();
+        assert!(address.ends_with("&s=amazon&l=en"), "{address}");
+        assert_eq!(store.get_amazon_state(), 0, "{}", store.get_toast());
+        assert!(!store.get_toast().contains("phone"), "{}", store.get_toast());
+    }
+}
+
+/// Whichever account it is, its screen has all three ways: a picture to scan, a link with a
+/// code, and the button to sign in on the TV; and Back leaves it.
+#[test]
+fn a_tvs_sign_in_screen_offers_all_three_ways() {
+    let s = tv();
+    let store = s.store();
+    store.set_page(3);
+    store.set_phone_code("81G0-4A14-D2PF-2DBX".into());
+    type Set = fn(&Store<'_>, i32);
+    let accounts: [(&str, Set); 4] = [
+        ("GOG", |store, state| store.set_gog_state(state)),
+        ("Epic", |store, state| store.set_epic_state(state)),
+        ("Amazon", |store, state| store.set_amazon_state(state)),
+        ("Steam", |store, state| store.set_steam_state(state)),
+    ];
+    for (name, set) in accounts {
+        set(&store, 3);
+        settle();
+        assert!(s.has(&format!("Sign in to {name}")), "{name}");
+        assert!(s.has("Sign-in code 81G0-4A14-D2PF-2DBX"), "{name}");
+        assert!(s.tv_on("Sign in on this TV"), "{name}: {:?}", s.focused());
+        s.press(Key::Escape);
+        settle();
+        assert!(!s.has("Sign in on this TV"), "{name}: Back leaves it");
+        assert_eq!(store.get_page(), 3, "{name}: and nothing else");
+    }
+    // Back also ends GitHub's while its code is still on its way.
+    store.set_signin_state(1);
+    settle();
+    assert!(s.has("Sign in to GitHub"));
+    s.press(Key::Escape);
+    settle();
+    assert_eq!((store.get_signin_state(), store.get_page()), (0, 3), "it is stopped, and nothing else");
+    // Where no phone can reach the TV, that is said, and it can be done there.
+    store.set_phone_unreachable(true);
+    store.set_phone_code("".into());
+    store.set_epic_state(3);
+    settle();
+    assert!(s.tv_on("Sign in on this TV"));
+    assert!(!s.has("QR code to scan with your phone's camera"));
+}
+
+/// What there is to read in a TV's Settings is beside the list, never a stop in it.
+#[test]
+fn a_tvs_settings_list_holds_nothing_that_is_only_to_be_read() {
+    let s = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
+    s.store().set_page(3);
+    s.press(Key::DownArrow);
+    // The facts of what leaves the device are one row; Right goes into them, and Left back.
+    s.tv_down_to("What leaves this device");
+    let facts =
+        ["Searching, opening or resting on an app: ", "What others know of an app: ", "Extra pictures and prices: "];
+    s.press(Key::RightArrow);
+    for fact in facts {
+        assert!(s.focused().is_some_and(|on| on.starts_with(fact)), "{fact}: {:?}", s.focused());
+        s.press(Key::DownArrow);
+    }
+    s.press(Key::LeftArrow);
+    assert!(s.tv_on("What leaves this device"), "{:?}", s.focused());
+    // All the way down and up again, no fact is a stop.
+    for key in [Key::DownArrow, Key::UpArrow] {
+        let mut stops = Vec::new();
+        for _ in 0..200 {
+            s.press(key);
+            stops.extend(s.focused());
+        }
+        assert!(stops.iter().any(|on| on == "Sign in to Steam, to see what you own"), "{stops:?}");
+        assert!(!stops.iter().any(|on| facts.iter().any(|fact| on.starts_with(fact)) || on == "No PIN is set"));
+    }
 }
 
 /// A Crumpet Browser from before it could sign anyone in to GOG never says it was asked:
@@ -930,8 +1055,7 @@ fn the_tv_has_a_settings_tab_with_every_setting_reachable_by_remote() {
         "Torrent client",
         "Also show apps that do not run on this device",
         "Ratings and reviews",
-        "Sign in to Steam with a QR code, to see what you own",
-        "Or sign in to Steam in a browser (Crumpet Browser)",
+        "Sign in to Steam, to see what you own",
         "Sign in to Epic",
         "Sign in to Amazon",
         "Family mode: nothing for adults is shown anywhere",
@@ -1081,10 +1205,11 @@ fn on_tv_typing_with_the_search_bar_highlighted_goes_straight_into_it() {
 fn on_a_tv_an_apps_page_at_its_source_opens_in_the_browser() {
     let s = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
     s.app.open(&s.ui, "github:lumen-labs/lumen");
-    // Under Safety, with what its source does to keep the person safe, is the way
-    // to its page there; OK opens it.
-    s.activate("Safety");
-    s.tv_down_until("See it on GitHub  ↗");
+    // Under About, with its other pages, is the way to its page there; OK opens it.
+    s.activate("About");
+    // (Its website is that same page: one page, one row.)
+    assert!(!s.has("Its website"));
+    s.tv_down_to("See it on GitHub");
     // Without Crumpet Browser on the TV it goes to whatever browser there is.
     s.press(Key::Return);
     assert_eq!(*s.opened.lock().unwrap(), [PathBuf::from("https://github.com/lumen-labs/lumen")]);
@@ -1180,9 +1305,9 @@ fn a_tv_can_reach_the_projects_own_page() {
 fn a_tv_reaches_the_rest_of_an_apps_page_from_more() {
     let s = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
     s.store().invoke_open("github:kestrel-sh/kestrel".into());
-    // Under Safety, with the rest of what there is to know before trusting it.
-    s.activate("Safety");
-    s.tv_down_until("Is this the same app as another listing?");
+    // The last row under About.
+    s.activate("About");
+    s.tv_down_to("Is this the same app as another listing?");
     // Saying it is the same app as another listing: its name is typed on the
     // keyboard (here, put where the keyboard puts it), found, picked and sent.
     s.activate("Is this the same app as another listing?");
@@ -1203,18 +1328,26 @@ fn a_tv_reaches_the_rest_of_an_apps_page_from_more() {
     assert_eq!(s.saved().settings.reported_same.len(), 1);
     s.press(Key::Return);
     assert!(!s.store().get_same_open(), "OK on Close goes back to the list");
-    // What installing it will do is there to read, as the desk's "What will happen?".
-    s.press(Key::DownArrow);
+    // The technical details open to be read, with what installing it will do, as the
+    // desk's "What will happen?", and what the facts beside the list say.
+    while !s.tv_on("Technical details") {
+        s.press(Key::UpArrow);
+    }
+    assert!(!s.has("What will happen?"), "not a button of its own as well");
     s.press(Key::Return);
-    assert!(s.has("What will happen?") && s.has("OK or Back to close."));
+    assert!(s.has("What will happen when you install"));
     assert!(s.has("2.  Check it against the SHA-256 published with the release"));
-    s.press(Key::Return);
-    // The technical details open to be read, and Back leaves each thing in turn.
-    s.press(Key::DownArrow);
-    s.press(Key::Return);
-    assert!(s.has("Up and Down to read. OK or Back to close."));
+    assert_eq!(s.labelled("From: GitHub").len(), 2, "beside the list, and again in full");
+    // Its end is reached with Down, and what the facts said is not said again there.
+    for _ in 0..20 {
+        s.press(Key::DownArrow);
+    }
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(400));
+    assert!(s.has("Known to Crumpet Market as: github:kestrel-sh/kestrel"));
+    assert!(s.has("Popularity: 23k stars on GitHub") && !s.has("Popularity: 23k stars"));
+    // Back leaves each thing in turn, and the remote is where it was.
     s.press(Key::Escape);
-    assert!(s.has("Technical details") && s.store().get_details_open());
+    assert!(s.tv_on("Technical details") && s.store().get_details_open());
     s.press(Key::Escape);
     assert!(s.store().get_details_open(), "Back goes up to the tabs, not off the page");
 }
@@ -1792,12 +1925,11 @@ fn a_tv_has_what_the_desk_has_the_welcome_the_comparison_and_the_rest() {
     // A made-up catalog says so on a TV too.
     assert!(s.has("Demo catalogue"));
 
-    // Apps that do the same job, side by side, under Safety. (Without motion: the
+    // Apps that do the same job, side by side, after more like it. (Without motion: the
     // page is where it is going at once, as the test's clock stands still.)
     let s = start_with("linux-x64-arch", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
     s.app.open(&s.ui, "flathub:io.quillpad.Quillpad");
-    s.activate("Safety");
-    s.tv_down_until("Compare side by side");
+    s.tv_down_to("Compare side by side");
     s.activate("Compare side by side");
     for said in ["Rating", "Licence", "Security", "Used by", "Reviewed by Flathub, Sandboxed", "8.3k installs a month"]
     {
@@ -1822,6 +1954,8 @@ fn a_tv_has_what_the_desk_has_the_welcome_the_comparison_and_the_rest() {
     s.store().set_page(3);
     s.press(Key::DownArrow);
     s.tv_down_to("Ratings and reviews");
+    s.tv_down_to("What leaves this device");
+    s.press(Key::RightArrow);
     s.tv_down_to("Signing in: Only the store signed in to");
 }
 
@@ -1844,14 +1978,19 @@ fn a_tv_lists_all_that_is_known_of_an_app_and_shows_what_an_install_is_doing() {
     // Every one has a few words under it that fit beside the button.
     assert!(all.iter().all(|check| check.note.chars().count() <= 40), "short lines");
     assert!(s.has(&format!("All {} things about it", all.row_count())));
-    // Right from the last button is the column; OK lists them all; Back closes.
+    // Right from the last button is the column; OK goes to all of them, under Safety;
+    // Back goes up to the tabs, and from there to the button.
     for _ in 0..3 {
         s.press(Key::RightArrow);
     }
     s.press(Key::Return);
-    assert!(s.has("Everything about Tidewave"));
+    assert!(s.has("What is known about it") && s.tv_on(&said_of(&all.row_data(0).unwrap())));
     s.press(Key::Escape);
-    assert!(!s.has("Everything about Tidewave") && store.get_details_open());
+    assert!(store.get_details_open());
+    s.press(Key::UpArrow);
+    for _ in 0..3 {
+        s.press(Key::RightArrow);
+    }
     // A project's figures are its stars and its downloads, not a rating made up.
     let app = store.get_app();
     assert!(app.fig1_note.contains("GitHub") && !app.fig1.contains('★'), "{} {}", app.fig1, app.fig1_note);
@@ -1885,15 +2024,21 @@ fn a_tv_shows_what_is_under_each_tab_of_an_apps_page() {
     // Overview says what it is in its makers' words, under that name.
     s.press(Key::DownArrow);
     assert!(s.has("What it is"));
-    // Safety: what is known of it as a list, warnings first, beside what an
-    // install will do; OK on one tells it in full, and Back closes that.
+    // Safety: the security review to read, and what is known of it as a list, warnings
+    // first, beside the review; OK on one tells it in full, and Back closes that.
     while !s.has("What is known about it") {
         s.press(Key::RightArrow);
     }
-    assert!(s.has("What will happen when you install"));
+    assert!(!s.has("What will happen when you install"), "that is with the technical details");
     let all = store.get_glance_all();
     let first = all.row_data(0).unwrap();
     assert!(first.mark == 2 || first.mark == 3, "a warning first: {}", first.title);
+    s.press(Key::DownArrow);
+    assert!(s.tv_on("Read the security review"));
+    s.press(Key::Return);
+    assert!(s.has("Security review") && s.has("OK or Back to close."));
+    s.press(Key::Return);
+    assert!(!s.has("Security review") && s.tv_on("Read the security review"));
     s.press(Key::DownArrow);
     s.press(Key::Return);
     assert!(s.has("OK or Back to close.") && s.has(&format!("About {}", store.get_app().name)));
@@ -2244,15 +2389,17 @@ fn a_remote_can_read_every_line_of_what_leaves_the_device() {
     let s = start("android-arm64", Shell::Tv);
     s.store().set_page(3);
     s.press(Key::DownArrow);
+    s.tv_down_to("What leaves this device");
+    s.press(Key::RightArrow);
     for line in [
-        "Searching or opening an app: The stores switched on for this device, or that app's own",
+        "Searching, opening or resting on an app: The stores switched on for this device, or that app's own",
         "Setting up a Windows game on Linux: The database of umu, which runs Windows games: the game's number at its store",
         "Signing in: Only the store signed in to",
     ] {
         s.tv_down_to(line);
-        s.press(Key::Return);
-        assert!(s.tv_on(line), "OK leaves the remote where it is");
     }
+    s.press(Key::Escape);
+    assert!(s.tv_on("What leaves this device"), "Back goes back to the list");
     s.tv_down_to("Sign in to GitHub for more searches an hour");
 }
 
@@ -2391,46 +2538,59 @@ fn a_later_start_goes_to_its_page_on_a_desk_too() {
     assert_eq!(store.get_page(), 0);
 }
 
+/// How one of the things known of an app is told, in the list of them.
+fn said_of(check: &crumpet_market::Check) -> String {
+    let mark = match check.mark {
+        0 => "Good: ",
+        2 | 4 => "Caution: ",
+        3 => "Problem: ",
+        _ => "",
+    };
+    let note = if check.note.is_empty() { String::new() } else { format!(". {}", check.note) };
+    format!("{mark}{}{note}", check.title)
+}
+
 /// Found by Crumpet OS's audience: "All 8 things" opened a list of seven, with no word of the
-/// eighth.
+/// eighth. The remote's own is always whole, from the first to the last, and back.
 #[test]
-fn the_list_of_everything_known_of_an_app_shows_as_many_as_there_is_room_for() {
+fn the_list_of_everything_known_of_an_app_is_gone_through_to_its_end() {
     let s = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
     s.ui.window().set_size(slint::LogicalSize::new(1920.0, 1080.0));
     s.app.open(&s.ui, "github:tidewave/tidewave");
-    let known = |n: usize| {
-        let row = |at: usize| crumpet_market::Check {
+    let rows: Vec<crumpet_market::Check> = (1..=20)
+        .map(|at| crumpet_market::Check {
             title: format!("Thing {at}").into(),
             note: "Said".into(),
             mark: 1,
             ..Default::default()
-        };
-        s.store().set_glance_all(slint::ModelRc::new(slint::VecModel::from((1..=n).map(row).collect::<Vec<_>>())));
-    };
-    // Of a row: whether the whole of it is in sight, above the line on how to read them.
-    let in_sight = |at: usize| {
-        // (What is cut off whole is not found at all.)
-        let Some(row) = s.labelled(&format!("Thing {at}. Said")).pop() else { return false };
-        let line = s.labelled("Up and Down to read. OK tells that one in full. Back closes.").pop().unwrap();
-        let top = s.labelled("Everything about Tidewave").pop().unwrap();
-        let over = top.absolute_position().y + top.size().height;
-        let end = row.absolute_position().y + row.size().height;
-        assert!(line.absolute_position().y + line.size().height <= 1080.0, "the line itself is on the screen");
-        row.absolute_position().y >= over && end <= line.absolute_position().y
-    };
-    known(8);
+        })
+        .collect();
+    s.store().set_glance_all(slint::ModelRc::new(slint::VecModel::from(rows)));
     for _ in 0..3 {
         s.press(Key::RightArrow);
     }
     s.press(Key::Return);
-    assert!((1..=8).all(&in_sight), "all eight");
-    // More than fit: the remote's own is always whole, and the next one is seen to follow.
-    known(20);
-    assert!(!in_sight(20));
+    let whole = |at: usize| {
+        // (The head of the page is lower once the remote is down the list, and the tabs higher.)
+        let tabs = s.labelled("Safety").pop().unwrap();
+        let tabs = tabs.absolute_position().y + tabs.size().height;
+        let name = format!("Thing {at}. Said");
+        assert!(s.tv_on(&name), "{at}");
+        let row = s.labelled(&name).pop().unwrap();
+        let top = row.absolute_position().y;
+        assert!(top >= tabs, "{at} is cut off under the tabs: {top}, {tabs}");
+        assert!(top + row.size().height <= 1080.0 - 54.0, "{at} is cut off at the end of the page: {top}");
+    };
+    whole(1);
     for at in 2..=20 {
         s.press(Key::DownArrow);
         i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
-        assert!(in_sight(at) && in_sight((at + 1).min(20)), "{at}");
+        whole(at);
+    }
+    for at in (1..=19).rev() {
+        s.press(Key::UpArrow);
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+        whole(at);
     }
 }
 
@@ -2454,4 +2614,32 @@ fn a_chosen_card_with_a_long_name_draws_nothing_over_anything() {
         let end = about.absolute_position().y + about.size().height;
         assert!(end <= from[0].absolute_position().y, "{end}");
     }
+}
+
+/// The boxes at the top of Home are of the app itself: whatever the remote is on, what it
+/// costs stands under its name and never in a box, and no two boxes say the same.
+#[test]
+fn the_boxes_at_the_top_of_home_never_say_what_it_costs() {
+    let s = tv();
+    let store = s.store();
+    let mut sold = 0;
+    for row in store.get_tv_rows().iter() {
+        for (place, card) in row.apps.iter().enumerate() {
+            store.invoke_preview(card.clone(), row.title.clone(), place as i32);
+            let figures: Vec<_> = store.get_preview_figures().iter().collect();
+            assert!(figures.len() <= 4);
+            for figure in &figures {
+                assert!(!figure.value.is_empty() && !figure.label.is_empty(), "{}: {figure:?}", card.id);
+                assert!(card.price.is_empty() || figure.value != card.price, "{}: {figure:?}", card.id);
+                assert_eq!(figures.iter().filter(|other| other.value == figure.value).count(), 1, "{figure:?}");
+            }
+            let priced = !card.price.is_empty() && !card.installed && !card.id.starts_with("tip:");
+            if priced {
+                sold += 1;
+                let said = store.get_preview_prices().iter().any(|chip| chip.text.starts_with(card.price.as_str()));
+                assert!(said, "{} costs {}", card.id, card.price);
+            }
+        }
+    }
+    assert!(sold > 0, "nothing here is sold: this tries nothing");
 }

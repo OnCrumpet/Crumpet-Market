@@ -1348,6 +1348,8 @@ fn what_leaves_the_device_names_where_archs_packages_are_looked_for() {
         let said = |s: &Session, line: &str| {
             if shell == Shell::Tv {
                 open_tv_settings(s);
+                s.tv_down_to("What leaves this device");
+                s.press(Key::RightArrow);
                 return s.tv_down_to(line);
             }
             // (Tall enough for the whole of it: what is out of sight is not found.)
