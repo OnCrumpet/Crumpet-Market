@@ -11,6 +11,7 @@ use crate::{
 use crumpet_fetch::catalog::UpdateStatus;
 use crumpet_fetch::index::Section as CoreSection;
 use crumpet_fetch::model::{age_label, date_from_unix, AppId, AppSummary, SourceKind};
+use crumpet_fetch::picks::Why;
 use crumpet_fetch::platform::FormFactor;
 use crumpet_fetch::related::Member;
 use crumpet_fetch::source::in_a_browser;
@@ -28,14 +29,31 @@ struct Cheaper {
     off: SharedString,
 }
 
-/// How many apps at the start of each home row the day's picks are chosen among.
-const PICKED_FROM_EACH_ROW: usize = 4;
 /// How many picks the top of the home page turns through in a day.
 const PICKS: usize = 5;
-/// The rows a TV's picks come from (Crumpet Market's own, by their titles): what was made
-/// for a TV (on a gaming handheld, under that name), and things to watch and play. Its first row already keeps to those.
-const TV_PICKS_FROM: [&str; 5] =
-    ["Made for TV", "Works on handhelds", crumpet_fetch::essentials::MOST_POPULAR, "Music and video", "Games"]; // (not shown)
+
+/// Why an app is one of the day's picks, in a few words for its banner.
+fn picked_for(why: &Why) -> SharedString {
+    match why {
+        Why::Popular => l("Among the most used"),
+        Why::Rising(store) => l(format!("On the rise at {store}")),
+        Why::Because(name) => l(format!("Because you have {name}")),
+        Why::Updated => l("Updated lately and rated well"),
+        Why::Gem => l("Known to few, rated very highly"),
+        Why::Any => SharedString::new(),
+    }
+}
+
+/// How one of Crumpet Market's own rows was made, for the line under its title.
+fn how_made(title: &str) -> &'static str {
+    match title {
+        "Made for TV" => "Made to be used on a TV, the most used first",
+        "Works on handhelds" => "Works with a handheld’s controls, the most used first",
+        "Web apps" => "Websites that open like an app, the most used first",
+        "Operating systems" => "Given away by their makers, for another computer",
+        _ => "What people use most, kept to what runs here",
+    }
+}
 
 /// Apps named in a line: "Quill", "Quill and Handoff", "Quill, Handoff and Tunebox",
 /// and past three, how many more.
@@ -197,6 +215,47 @@ impl App {
         self.refresh_timed(ui);
     }
 
+    /// Has all come that the day's picks are chosen from? They are settled for the day then.
+    pub fn picks_can_settle(&self) -> bool {
+        let come = [&self.collections_in, &self.charts_in, &self.ratings_in, &self.looked_through];
+        come.iter().all(|come| come.load(Ordering::SeqCst))
+    }
+
+    /// The day's picks, as cards that say why each is one (see `crumpet_fetch::picks`).
+    fn picks_of_the_day(&self, own_rows: &[CoreSection], demo: bool) -> Vec<AppCard> {
+        let mut have: Vec<(AppId, String)> = Vec::new();
+        for app in &self.state.lock().unwrap().library {
+            have.extend(AppId::parse(&app.id).map(|id| (id, app.name.clone())));
+        }
+        for (id, name) in &self.elsewhere.read().unwrap().apps {
+            have.extend(AppId::parse(id).map(|id| (id, name.clone())));
+        }
+        let lists = self.collections.lock().unwrap().clone();
+        let from = crumpet_fetch::picks::From {
+            rows: own_rows,
+            lists: &lists,
+            all_in: self.picks_can_settle(),
+            have: &have,
+            all_here: self.looked_through.load(Ordering::SeqCst),
+            // (Under test it is always the first day, so the page is the same whenever the
+            // tests run.)
+            day: if self.inline { 0 } else { now_unix() / (24 * 60 * 60) },
+            how_many: PICKS,
+        };
+        // (The made-up catalog has nothing to say of the days: its apps are not the device's.)
+        let kept = (self.real_device && !demo).then_some(self.dirs.cache.as_path());
+        let picks = self.catalog().picks_of_the_day(kept, from);
+        picks
+            .iter()
+            .map(|pick| AppCard {
+                picked_for: picked_for(&pick.why),
+                ..self.filled_pick(at_the_top(self.card(&pick.app)))
+            })
+            // (On the device after all, by what only a card finds out.)
+            .filter(|card| !card.installed)
+            .collect()
+    }
+
     fn refresh_timed(&self, ui: &AppWindow) {
         let began = std::time::Instant::now();
         self.refresh_now(ui);
@@ -213,8 +272,8 @@ impl App {
         for row in &mut featured {
             row.apps.retain(|app| !crumpet_fetch::model::is_itself(&app.id));
         }
-        // Crumpet Market's own rows, before the sources' lists join them: what the pick of the
-        // day is chosen from, so it is never simply what a store is selling this week.
+        // Crumpet Market's own rows, before the sources' lists join them: what the day's picks
+        // are chosen from first, so that they are never simply what a store is selling this week.
         let own_rows = featured.clone();
         // Each app of Crumpet Market's own rows from the source its page would lead
         // with, where it is known at several. (A store's own lists stay that store's.)
@@ -271,7 +330,7 @@ impl App {
                 continue;
             }
             // A source's list of one kind of app (Flathub's games) joins the row of
-            // that kind, after the names everyone knows.
+            // that kind, after the apps used most.
             match featured.iter_mut().find(|row| row.title == section.title) {
                 Some(row) => row.apps.extend(section.apps),
                 // Nobody writes code from the sofa: a TV gets no rows it did not have.
@@ -337,8 +396,8 @@ impl App {
                 row.note = said.replace("{}", &from.join(", ")).into();
             }
         }
-        // Every other row says how it was made, under its title: Crumpet Market's own choice,
-        // and whose lists joined it; or a source's own list, marked in its colour.
+        // Every other row says how it was made, under its title: what is most used, and whose
+        // lists joined it; or a source's own list, marked in its colour.
         let own: HashMap<&str, HashSet<String>> = own_rows
             .iter()
             .map(|row| (row.title.as_str(), row.apps.iter().map(|app| app.id.to_string()).collect()))
@@ -354,8 +413,8 @@ impl App {
             }
             let from = joined.iter().map(|label| i18n::tr(label)).collect::<Vec<_>>().join(", ");
             (row.note, row.marked) = match (mine.is_some(), joined.len()) {
-                (true, 0) => (l("Chosen by Crumpet Market, kept to what runs here"), false),
-                (true, _) => (l(format!("Chosen by Crumpet Market, then from {from}")), false),
+                (true, 0) => (l(how_made(&list.title)), false),
+                (true, _) => (l(format!("What people use most, then from {from}")), false),
                 (false, 1) => (l(format!("{from}’s own list, kept to what runs here")), true),
                 (false, _) => (l(format!("From {from}, kept to what runs here")), false),
             };
@@ -439,34 +498,7 @@ impl App {
         if !own_row && !featured.iter().any(|s| i18n::tr(&s.title) == store.get_category().as_str()) {
             store.set_category(SharedString::new());
         }
-        // The day's picks: from the first few of each of Crumpet Market's own rows (the names worth
-        // knowing, not the end of a long list), those not on the device already, a
-        // different one first each day. Only when all of those are installed are they
-        // among them.
-        let offered: Vec<AppCard> = {
-            let mut seen = HashSet::new();
-            own_rows
-                .iter()
-                .map(|s| CoreSection {
-                    title: s.title.clone(),
-                    apps: s.apps.iter().filter(|app| !on_tv || app.suits_tv()).cloned().collect(),
-                })
-                .collect::<Vec<_>>()
-                .iter()
-                // A TV's picks are things to watch and play: its other rows are there
-                // to be found, not put first on a screen across the room.
-                .filter(|s| !on_tv || TV_PICKS_FROM.contains(&s.title.as_str()))
-                .flat_map(|s| s.apps.iter().take(PICKED_FROM_EACH_ROW))
-                .filter(|a| !a.adult && seen.insert(a.id.to_string()))
-                .map(|a| self.card(a))
-                .collect()
-        };
-        // (Under test it is always the first day, so the page is the same whenever the
-        // tests run.)
-        let day = if self.inline { 0 } else { now_unix() / (24 * 60 * 60) };
-        let picks: Vec<AppCard> =
-            crate::cards::picks_of_the_day(&offered, day, PICKS).into_iter().map(at_the_top).collect();
-        let picks: Vec<AppCard> = picks.into_iter().map(|pick| self.filled_pick(pick)).collect();
+        let picks = self.picks_of_the_day(&own_rows, store.get_demo());
         if let Some(made) = crate::models::put(store.get_picks(), picks.clone()) {
             store.set_picks(made);
         }
@@ -1694,19 +1726,26 @@ impl App {
     /// Fetch the lists the sources keep (what is popular on Flathub and the like) and
     /// add them to the home page. The page is usable before they arrive.
     pub fn load_collections(self: &Arc<Self>, ui: &AppWindow) {
-        let _ = ui;
         // What is fetched at the end of the page belonged to the lists as they were.
         self.later.lock().unwrap().clear();
         self.later_asked.store(false, Ordering::SeqCst);
         self.later_paging.lock().unwrap().clear();
         self.later_empty.store(0, Ordering::SeqCst);
         self.load_giveaways();
+        // (By the same settings: the language, the stores that are on, what is recommended.)
+        self.load_charts(ui);
         // The kinds of app the person has: their sources' lists of those come first
         // at the end of the page.
         self.catalog().set_interests(self.interests());
+        let asked = self.collections_asked.fetch_add(1, Ordering::SeqCst) + 1;
         self.job(
             |app| app.catalog().collections(24),
-            |app, ui, sections| {
+            move |app, ui, sections| {
+                // Asked for again meanwhile (Family mode switched on, then an age chosen):
+                // these are by the settings as they were, and the later ones are on the way.
+                if app.collections_asked.load(Ordering::SeqCst) != asked {
+                    return;
+                }
                 *app.collections.lock().unwrap() = sections;
                 app.collections_in.store(true, Ordering::SeqCst);
                 app.refresh(ui);
@@ -2004,15 +2043,41 @@ impl App {
         );
     }
 
+    /// Bring the stores' numbers of how much each app is used up to date, where the copy kept
+    /// is old, and put the home page in their order (see `crumpet_fetch::charts`). Nothing is
+    /// fetched for a made-up device or catalog.
+    pub fn load_charts(self: &Arc<Self>, ui: &AppWindow) {
+        if !self.real_device || ui.global::<Store>().get_demo() {
+            self.charts_in.store(true, Ordering::SeqCst);
+            return;
+        }
+        self.job(
+            |app| app.catalog().load_charts(&app.dirs.cache),
+            |app, ui, changed| {
+                let first = !app.charts_in.swap(true, Ordering::SeqCst);
+                if changed || first {
+                    app.refresh(ui);
+                }
+            },
+        );
+    }
+
     pub fn load_ratings(self: &Arc<Self>, ui: &AppWindow) {
         let _ = ui;
         if self.state().settings.hide_ratings {
+            self.ratings_in.store(true, Ordering::SeqCst);
             return;
         }
         self.job(
             |app| app.catalog().load_ratings(&app.dirs.cache),
             |app, ui, loaded| {
-                if app.state().settings.hide_ratings {
+                // (The day's picks go by them, and are settled once they have come, or have not.)
+                let first = !app.ratings_in.swap(true, Ordering::SeqCst);
+                let hidden = app.state().settings.hide_ratings;
+                if first && (hidden || !loaded) {
+                    app.refresh(ui);
+                }
+                if hidden {
                     // Switched off while they were on their way.
                     app.catalog().drop_ratings();
                 } else if loaded {

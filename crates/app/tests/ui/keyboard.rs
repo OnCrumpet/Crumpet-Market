@@ -113,14 +113,15 @@ fn keys_are_heard_after_a_button_has_taken_itself_away() {
 fn escape_from_an_apps_page_comes_back_to_its_tile() {
     for (preset, shell) in [("linux-x64-debian", Shell::Desktop), ("android-arm64", Shell::Mobile)] {
         let s = start(preset, shell);
-        tab_to(&s, "View Tidewave");
+        let first = view_first_pick(&s);
+        tab_to(&s, &first);
         s.press(Key::Return);
         assert!(s.store().get_details_open(), "{preset}");
         tab_to(&s, "Safety");
         s.press(Key::Escape);
         assert!(!s.store().get_details_open(), "{preset}");
         a_moment();
-        assert_eq!(s.focused().as_deref(), Some("View Tidewave"), "{preset}");
+        assert_eq!(s.focused().as_deref(), Some(first.as_str()), "{preset}");
     }
 }
 
