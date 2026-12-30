@@ -182,6 +182,10 @@ pub(crate) fn page_of(catalog: &Catalog, id: &AppId) -> Option<(AppSummary, Stri
 /// it is.)
 fn told_of(source: SourceKind, app: Option<&AppSummary>, system: &str) -> Vec<crumpet_fetch::safety::Fact> {
     use crumpet_fetch::safety::{of_app, of_source, About};
+    // (The person's own files come from no source there is something to say of.)
+    if source == SourceKind::Retro {
+        return Vec::new();
+    }
     let mut facts = match app {
         Some(app) => of_app(app, None, Vec::new(), system),
         // Which repository it is in is not known, and with it who reviews and signs it:
@@ -193,9 +197,12 @@ fn told_of(source: SourceKind, app: Option<&AppSummary>, system: &str) -> Vec<cr
     // A recipe's may be a whole system, to be put on a USB stick: it is not updated, nor does
     // it reach anything here.
     let whole_system = source == SourceKind::Recipe && app.is_none_or(|app| app.categories.contains(&"systems")); // (not shown)
-    let then = match whole_system {
-        true => [About::Build, About::Download],
-        false => [About::Access, About::Updates],
+    let then = match source {
+        _ if whole_system => [About::Build, About::Download],
+        // (Who updates it is told by its file: Chrome's brings a repository of its maker's,
+        // and is updated with the system. The file is not known here.)
+        SourceKind::Recipe => [About::Build, About::Access],
+        _ => [About::Access, About::Updates],
     };
     facts.retain(|fact| fact.about == first || then.contains(&fact.about));
     facts
@@ -643,6 +650,9 @@ mod tests {
         // USB stick, reaches nothing here.
         let recipe = app(SourceKind::Recipe, "forge");
         assert!(texts(&recipe).iter().any(|said| said.starts_with("Not sandboxed")), "{:?}", texts(&recipe));
+        // (Not who updates it, which differs from file to file.)
+        assert!(!texts(&recipe).iter().any(|said| said.contains("updates")), "{:?}", texts(&recipe));
+        assert_eq!(texts(&recipe).len(), 3);
         let image = AppSummary { categories: vec!["systems"], ..recipe };
         assert!(!texts(&image).iter().any(|said| said.starts_with("Not sandboxed")), "{:?}", texts(&image));
         // A package's repository says who reviews it.
@@ -650,6 +660,7 @@ mod tests {
         assert_eq!(texts(&package("extra"))[0], "Arch Linux's packagers review every package.");
         assert!(texts(&package("chaotic-aur"))[0].starts_with("Nobody at CachyOS reviews"));
         assert!(told_of(SourceKind::Pacman, None, "CachyOS").is_empty());
+        assert!(texts(&app(SourceKind::Retro, "forge")).is_empty());
         // The banner measures three.
         for app in [package("extra"), image, app(SourceKind::Web, "forge.example")] {
             assert_eq!(texts(&app).len(), 3, "{:?}", texts(&app));
