@@ -323,7 +323,9 @@ fn its_prices_and_its_add_ons_say_the_whole_sale() {
         }]));
         settle();
         s.activate(if shell == Shell::Tv { "About" } else { "Prices" });
-        whole(&s, "", MADE_UP, &format!("{shell:?} {width}, its prices"));
+        // (On a TV they are in a column that shows nothing past its edge.)
+        let place = if shell == Shell::Tv { "TvAside" } else { "" };
+        whole(&s, place, MADE_UP, &format!("{shell:?} {width}, its prices"));
         if shell == Shell::Tv {
             // The same facts again, on the page that reads them in full.
             s.tv_down_to("Technical details");
@@ -337,4 +339,72 @@ fn its_prices_and_its_add_ons_say_the_whole_sale() {
         s.activate("Add-ons");
         whole(&s, "", MADE_UP, &format!("{shell:?} {width}, an add-on"));
     }
+}
+
+/// A TV app's page in a window of this size. (Steam is there: without it the button is for
+/// getting Steam.)
+fn a_tvs_app_page(width: f32, height: f32) -> Session {
+    STEAM_LIBRARY.with(|libraries| *libraries.borrow_mut() = Some(vec![std::env::temp_dir()]));
+    let s = start("linux-x64-arch", Shell::Tv);
+    STEAM_LIBRARY.with(|libraries| *libraries.borrow_mut() = None);
+    s.ui.window().set_size(LogicalSize::new(width, height));
+    s.app.open(&s.ui, "steam:4100010");
+    s
+}
+
+/// The main button of a TV app's page, with larger text, one of the longest prices and in
+/// every language: it keeps all its words beside the price.
+#[test]
+fn a_tvs_button_keeps_its_words_beside_a_sale_in_every_language() {
+    for (width, height) in [(1920.0, 1080.0), (1280.0, 800.0)] {
+        let s = a_tvs_app_page(width, height);
+        for (size, (now, was, off)) in
+            [1.0, 1.15, 1.3].into_iter().flat_map(|size| [(size, HOLLOW_PEAKS), (size, LONG)])
+        {
+            s.store().set_text_size(size);
+            let app = s.store().get_app();
+            s.store().set_app(AppCard { price: now.into(), was: was.into(), discount: off.into(), ..app });
+            whole(&s, "TvButton", (now, was, off), &format!("{width}, text {size}, {now}, the button"));
+            for language in ["ar", "de", "es", "fr", "hi", "it", "ja", "ko", "pt", "ru", "zh", ""] {
+                slint::select_bundled_translation(language).expect("a language it has");
+                settle();
+                button_keeps_its_words(&s, now, &format!("{width}, text {size}, {now}, {language:?}"));
+            }
+        }
+    }
+}
+
+/// The same with the facts beside a TV app's page: they are in a column that shows nothing
+/// past its edge.
+#[test]
+fn a_long_price_stays_inside_the_facts_of_a_tvs_app_page() {
+    for (width, height) in [(1920.0, 1080.0), (1280.0, 800.0)] {
+        for size in [1.0, 1.3] {
+            let s = a_tvs_app_page(width, height);
+            s.store().set_text_size(size);
+            let row = s.store().get_price_rows().row_data(0).expect("its price at Steam");
+            s.activate("About");
+            // (Further down, so that the top of the page makes room for them.)
+            s.tv_down_to("Is this the same app as another listing?");
+            for (now, was, off) in [HOLLOW_PEAKS, LONG] {
+                let row =
+                    crumpet_market::PriceRow { price: now.into(), was: was.into(), off: off.into(), ..row.clone() };
+                s.store().set_price_rows(list(vec![row]));
+                whole(&s, "TvAside", (now, was, off), &format!("{width}, text {size}, {now}, the facts"));
+            }
+        }
+    }
+}
+
+/// The words of the button with this price are no higher than it is: of three lines in it,
+/// only the middle one was to be seen.
+fn button_keeps_its_words(s: &Session, price: &str, what: &str) {
+    let buttons = s.ui.root_element().query_descendants().match_inherits("TvButton").find_all();
+    let has = |button: &ElementHandle| button.query_descendants().match_accessible_label(price).find_first().is_some();
+    let button = buttons.into_iter().find(has).unwrap_or_else(|| panic!("{what}: no button with {price}"));
+    let said = button.accessible_label().expect("a button says what it does");
+    let words = button.query_descendants().match_accessible_label(&said).find_all();
+    let words = words.iter().map(|words| words.size().height).fold(0.0, f32::max);
+    assert!(words > 0.0, "{what}: {said:?} is not drawn");
+    assert!(words <= button.size().height + 0.5, "{what}: {said:?} is {words} high in {}", button.size().height);
 }

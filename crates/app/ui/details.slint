@@ -4096,7 +4096,8 @@ export component DetailsBody inherits Rectangle {
             AppIcon { initials: Store.app.initials; tint: Store.app.tint; icon: Store.app.icon; size: 36px; may-widen: true; }
             Text { horizontal-stretch: 1; text: Store.app.name; color: Theme.text; font-size: Theme.text-heading; font-weight: 700; vertical-alignment: center; overflow: elide; }
             MainBar {
-                width: root.compact ? 190px : root.main-sale ? 360px : 300px;
+                // (Beside a price on sale its words go on longer in some languages than in English.)
+                width: root.compact ? 190px : root.main-sale ? clamp(self.min-width, 360px, 480px) : 300px;
                 text: root.main-text;
                 note: root.compact || root.main-sale ? "" : root.main-note;
                 price: Store.app.price;
