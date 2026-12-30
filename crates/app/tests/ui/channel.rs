@@ -84,6 +84,8 @@ fn open_tab(s: &Session, shell: Shell) {
         s.press(Key::DownArrow);
         to_tab(s);
     } else {
+        // (How much of a phone's page fits differs with each system's letters.)
+        whole(s, shell);
         s.activate(TAB);
     }
     i_slint_backend_testing::mock_elapsed_time(Duration::from_secs(1));
