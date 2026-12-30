@@ -19,11 +19,11 @@ export global Letters {
     }
 }
 
-// Crumpet Market's own drawings, for the plugins that are no one place (`From::Mark` in
-// src/plugin_looks.rs).
+// Crumpet Market's own drawings, for the plugins that are no one place or whose picture is not
+// to be used (`From::Mark` in src/plugin_looks.rs).
 global Marks {
     pure public function of(drawing: int) -> image {
-        return drawing == 1 ? @image-url("icons/link.svg") : drawing == 2 ? @image-url("icons/download.svg") : drawing == 3 ? @image-url("icons/archive.svg") : drawing == 4 ? @image-url("icons/library.svg") : @image-url("icons/play.svg");
+        return drawing == 1 ? @image-url("icons/link.svg") : drawing == 2 ? @image-url("icons/download.svg") : drawing == 3 ? @image-url("icons/archive.svg") : drawing == 4 ? @image-url("icons/library.svg") : drawing == 6 ? @image-url("icons/device.svg") : @image-url("icons/play.svg");
     }
 }
 

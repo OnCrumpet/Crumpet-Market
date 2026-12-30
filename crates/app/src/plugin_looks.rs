@@ -44,7 +44,8 @@ enum From {
     System,
     /// Crumpet Market's.
     Own,
-    /// No one place: a drawing (`Marks` in ui/plugin-settings.slint).
+    /// No one place, or one whose picture is not to be used: a drawing (`Marks` in
+    /// ui/plugin-settings.slint).
     Mark(i32),
 }
 
@@ -108,11 +109,12 @@ const LOOKS: &[Look] = &[
     look("watch:key", From::Site("www.movieofthenight.com"), "", ""), // (not shown)
     look("server:jellyfin", From::Site("jellyfin.org"), "", ""), // (not shown)
     look("server:emby", From::Site("emby.media"), "", ""), // (not shown)
-    look("server:plex", From::Site("www.plex.tv"), "", ""), // (not shown)
+    // (Plex wants to be asked before its logo is used, and has not been yet.)
+    look("server:plex", From::Mark(6), "", ""), // (not shown)
     look("info:steamgriddb", From::Site("www.steamgriddb.com"), "", "Q125001208"), // (not shown)
     look("info:isthereanydeal", From::Site("isthereanydeal.com"), "", "Q125180978"), // (not shown)
     look("info:ratings", From::Site("www.gnome.org"), "", ""), // (not shown)
-    look("info:tests", From::Own, "", ""),                // (not shown)
+    look("info:tests", From::Own, "", ""),      // (not shown)
 ];
 
 fn look_of(id: &str) -> Option<&'static Look> {
@@ -531,6 +533,12 @@ mod tests {
             assert!(LOOKS[..n].iter().all(|other| other.id != look.id), "{}", look.id);
             assert!(look.item.is_empty() || meta::wikidata::is_item(look.item), "{}", look.item);
         }
+    }
+
+    /// Its terms ask for written permission first.
+    #[test]
+    fn plexs_logo_is_not_used() {
+        assert!(matches!(look_of("server:plex").unwrap().from, From::Mark(_)));
     }
 
     #[test]
