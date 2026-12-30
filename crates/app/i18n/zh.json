@@ -3401,6 +3401,7 @@
  "The AUR has no review process. Other users can report bad packages.": "AUR 没有审核流程。其他用户可以举报有问题的软件包。",
  "The AUR is for Arch based systems": "AUR 适用于基于 Arch 的系统",
  "The AUR is not a store. It holds build scripts that Arch users share with each other, and nobody reviews them before they appear. The script runs on this computer and installs with administrator rights. Install only what you trust.": "AUR 不是商店。它存放的是 Arch 用户彼此分享的构建脚本，在发布之前没有人审核。脚本在这台电脑上运行，并以管理员权限安装。只安装你信任的东西。",
+ "The Android version it replaced will be removed, with everything you saved in that one.": "被它取代的 Android 版本会被移除，包括你保存在那个版本中的所有内容。",
  "The App Store": "App Store",
  "The AppImages on this computer do not say where their updates come from, so Crumpet Market cannot look after them.": "这台电脑上的 AppImage 没有说明更新来源，因此 Crumpet Market 无法管理它们。",
  "The Bitwarden password manager, from Bitwarden": "Bitwarden 密码管理器，来自 Bitwarden",
