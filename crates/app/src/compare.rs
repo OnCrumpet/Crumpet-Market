@@ -576,7 +576,10 @@ impl App {
         row(
             "Sandbox",
             source_says(&|at| match option(at).is_none() && for_android(at) {
-                true => CompareCell::default(),
+                true => CompareCell {
+                    asking: !matches!(asked[at], Some(Asked::Answered(..) | Asked::Silent)),
+                    ..Default::default()
+                },
                 false => sandbox(&summaries[at], option(at), own(at), &system),
             }),
         );

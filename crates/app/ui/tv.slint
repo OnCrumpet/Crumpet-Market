@@ -3796,6 +3796,8 @@ export component TvShell inherits Rectangle {
             root.tab-pick = 0;
             root.key-was = "";
             root.line = 1;
+            // (On Pause or Resume of what is coming down, never on Cancel.)
+            root.act = (root.busy || root.paused) && root.n-second > 0 ? 1 : 0;
             root.on-col = false;
             root.on-fav = false;
             root.on-rel = false;
@@ -4130,6 +4132,8 @@ export component TvShell inherits Rectangle {
         root.rv-store = 0;
         root.viewer = false;
         root.about-open = false;
+        root.story-open = false;
+        root.post-open = false;
         root.about-scroll = 0;
         root.link = 0;
     }
