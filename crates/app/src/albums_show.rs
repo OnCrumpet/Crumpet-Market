@@ -79,8 +79,14 @@ fn card(card: &Card, own_row: bool, of_one: bool) -> AlbumCard {
         ink,
         figure,
         round: person,
-        initials: initials(&card.name).into(),
+        initials: persons_letters(&card.name),
     }
+}
+
+/// The letters of an artist without a photo. Both are capitals, as in a person's own
+/// initials: "JV", where a service's tile says "Sp".
+fn persons_letters(name: &str) -> SharedString {
+    initials(name).to_uppercase().into()
 }
 
 /// A song that opens its album.
@@ -332,7 +338,7 @@ fn paint_page(albums: &Albums, opened: &Opened) {
         }
         None => {}
     }
-    page.initials = initials(&page.name).into();
+    page.initials = persons_letters(&page.name);
     page.genres = opened.more.genres.join(", ").into();
     if let Some(about) = &opened.more.about {
         page.about = about.text.as_str().into();
@@ -397,6 +403,11 @@ mod tests {
         let twins = figures.windows(2).filter(|pair| pair[0] == pair[1]).count();
         assert!(twins < 15, "{twins} of 59 beside the same");
         assert!(figures.iter().all(|figure| *figure >= 0));
+    }
+
+    #[test]
+    fn an_artist_has_capitals_until_there_is_a_photo() {
+        assert_eq!(["Juno Vale", "Sölvi Ránsson", "湯気", "Ö"].map(persons_letters), ["JV", "SR", "湯気", "Ö"]);
     }
 
     #[test]
