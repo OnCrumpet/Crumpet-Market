@@ -27,6 +27,11 @@ fn flatpak_stores(state: &State) -> Vec<crumpet_fetch::source::flatpaks::Added> 
     state.settings.flatpak_stores.iter().map(crate::state::FlatpakStore::for_fetch).collect()
 }
 
+/// Said of an app that an Android version of it was here before (see `App::took_androids_place`).
+fn android_goes_too() -> SharedString {
+    l("The Android version it replaced goes too, with everything you saved in that one.")
+}
+
 /// An app that is being put on the device is not taken off at the same time.
 fn wait_to_remove(name: &str) -> String {
     format!("{name} is being installed or updated. Remove it when that has finished.")
@@ -650,24 +655,37 @@ impl App {
         }
     }
 
+    /// What the Library says before an app in it is removed.
+    pub(crate) fn removal_said(&self, entry: &InstalledApp) -> SharedString {
+        let own = l(crate::pages::removal(&entry.id, Some(entry), self.is_android_app(entry)));
+        match self.took_androids_place(entry) {
+            true => format!("{own} {}", android_goes_too()).into(),
+            false => own,
+        }
+    }
+
     /// What is said on the open app's page beside Uninstall, and on a TV as Remove asks to
-    /// be pressed again: of an Android app on a Linux, that what was saved in it goes too, in
-    /// the Library's own words; of one installed from a package file, that on apt it is purged
-    /// and its settings on the system (a software source its package set up) go with it. And,
-    /// in place of the choice of updating by itself, that its maker's source updates it with
-    /// the system.
+    /// be pressed again, of what goes with the app: with an Android app on a Linux, what was
+    /// saved in it (also with one that this app took the place of); with one installed from a
+    /// package file, on apt, its settings on the system (a software source its package set
+    /// up). And, in place of the choice of updating by itself, that its maker's source updates
+    /// it with the system.
     pub(crate) fn show_uninstall_note(&self, store: &Store, entry: Option<&InstalledApp>) {
-        let purged = entry.is_some_and(|entry| entry.package.starts_with("apt:")); // (not shown)
-        let (note, more) = if entry.is_some_and(|entry| self.is_teacakes(entry)) {
-            (l(crate::pages::removal("", entry, true)), SharedString::new())
-        } else if purged {
-            (
-                l("This also removes its system settings."),
-                l("Crumpet Market installed it from a package file, so apt removes it together with the settings it keeps on the system, such as a software source it set up. Your own files stay."),
-            )
-        } else {
-            (SharedString::new(), SharedString::new())
-        };
+        let mut takes: Vec<SharedString> = Vec::new();
+        let mut more = SharedString::new();
+        if let Some(entry) = entry {
+            let purged = entry.package.starts_with("apt:"); // (not shown)
+            if self.is_android_app(entry) {
+                takes.push(l(crate::pages::removal(&entry.id, Some(entry), true)));
+            } else if purged {
+                takes.push(l("This also removes its system settings."));
+                more = l("Crumpet Market installed it from a package file, so apt removes it together with the settings it keeps on the system, such as a software source it set up. Your own files stay.");
+            }
+            if self.took_androids_place(entry) {
+                takes.push(android_goes_too());
+            }
+        }
+        let note = SharedString::from(takes.join(" "));
         store.set_uninstall_note(note);
         store.set_uninstall_note_more(more);
         // Its maker's own source brings its updates with the system's: nothing here to choose.
@@ -2483,10 +2501,22 @@ impl App {
     /// Is this an Android app that was set up on this Linux through Teacake, or one that was
     /// until a version for Linux took its place (which Teacake then removes with it)?
     pub(crate) fn is_teacakes(&self, entry: &InstalledApp) -> bool {
-        let placed = entry.path.iter().filter(|_| entry.store_managed);
-        placed
-            .chain(&entry.left_behind)
-            .any(|path| crumpet_fetch_install::teacake::folder_of(&self.dirs, Path::new(path)).is_some())
+        self.is_android_app(entry) || self.took_androids_place(entry)
+    }
+
+    /// Is this itself an Android app that was set up on this Linux through Teacake?
+    fn is_android_app(&self, entry: &InstalledApp) -> bool {
+        entry.store_managed && entry.path.as_ref().is_some_and(|path| self.is_in_teacakes_care(path))
+    }
+
+    /// Was this an Android app here until a version for Linux took its place? (That one is
+    /// still here, and goes when this does.)
+    fn took_androids_place(&self, entry: &InstalledApp) -> bool {
+        entry.left_behind.iter().any(|path| self.is_in_teacakes_care(path))
+    }
+
+    fn is_in_teacakes_care(&self, path: &str) -> bool {
+        crumpet_fetch_install::teacake::folder_of(&self.dirs, Path::new(path)).is_some()
     }
 
     /// Did a package file or a Flatpak become this app, which the system or Flatpak removes?

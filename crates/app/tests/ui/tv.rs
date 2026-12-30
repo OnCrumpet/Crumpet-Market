@@ -2507,6 +2507,17 @@ fn a_tv_says_that_what_was_saved_in_an_android_app_goes_too() {
         assert_eq!(s.has(says), takes, "{place}");
         let told: Vec<_> = s.labelled(asks).iter().filter_map(|row| row.accessible_description()).collect();
         assert_eq!(told.iter().any(|told| told == says), takes, "{place}: {told:?}");
+        // While something of its is coming down, Remove is under a tab, and says the same.
+        s.press(Key::Escape);
+        s.store().set_install_state(1);
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(1000));
+        s.activate("Manage");
+        s.tv_down_to("Remove");
+        assert!(!s.has(says));
+        s.press(Key::Return);
+        assert_eq!(s.has(says), takes, "{place}, under the tab");
+        let told: Vec<_> = s.labelled(asks).iter().filter_map(|row| row.accessible_description()).collect();
+        assert_eq!(told.iter().any(|told| told.ends_with(says)), takes, "{place}: {told:?}");
     }
 }
 
