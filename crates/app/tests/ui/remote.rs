@@ -4,7 +4,7 @@
 use super::*;
 use std::time::Duration;
 
-fn tv() -> Session {
+pub(crate) fn tv() -> Session {
     start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#))
 }
 
@@ -20,7 +20,7 @@ fn hold(s: &Session, key: Key) {
 }
 
 /// Long enough for the remote to be where it was taken to.
-fn settle() {
+pub(crate) fn settle() {
     for _ in 0..3 {
         i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(900));
     }
@@ -75,13 +75,13 @@ fn a_tv_sent_to_settings_for_one_thing_has_the_remote_on_it() {
     s.store().invoke_connect_steam();
     assert_eq!(s.store().get_page(), 3);
     settle();
-    assert!(s.tv_on("Sign in to Steam with a QR code, to see what you own"));
+    assert!(s.tv_on("Sign in to Steam, to see what you own"));
     // Again, from somewhere else and after another setting was looked at.
     s.press(Key::DownArrow);
     s.store().set_page(0);
     s.store().invoke_connect_steam();
     settle();
-    assert!(s.tv_on("Sign in to Steam with a QR code, to see what you own"));
+    assert!(s.tv_on("Sign in to Steam, to see what you own"));
 }
 
 #[test]

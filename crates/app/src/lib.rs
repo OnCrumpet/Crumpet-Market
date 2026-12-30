@@ -440,6 +440,10 @@ pub struct App {
     signin: SignIn,
     /// Under test: who plays the person's phone, when a code is shown for it.
     scanned: Option<options::Scanned>,
+    /// When a sign-in's codes came to fill a TV's screen (see `App::sign_in_here`).
+    sign_in_since: Mutex<Option<std::time::Instant>>,
+    /// Which move of the remote the preview above a TV's rows is at.
+    preview_turn: AtomicU64,
     /// The sign-in window can be had on this device (the program for it is here, or
     /// a test brought a stand-in): a store's own page can then post a review in it.
     signin_ready: bool,
@@ -795,6 +799,8 @@ pub struct App {
     self_program: Option<PathBuf>,
     /// Bumped when a sign-in to GitHub starts or is cancelled, so an older one stops.
     signin_generation: AtomicU64,
+    /// Which sign-in the browser is being fetched for (see `App::open_on_tv`).
+    browser_turn: AtomicU64,
     /// Where Steam's library is, when a test says; otherwise the usual places.
     steam_libraries: Option<Vec<PathBuf>>,
     /// Search results are narrowed to this source, when one is chosen.

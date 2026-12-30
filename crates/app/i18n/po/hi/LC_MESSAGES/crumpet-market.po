@@ -32,6 +32,14 @@ msgctxt "TvQuestion"
 msgid "A game controller is connected. Crumpet Market has a layout with large text for the sofa, driven with the arrow keys of a remote or keyboard. You can change this later in Settings."
 msgstr "गेम कंट्रोलर जुड़ा है। Crumpet Market में सोफ़े से इस्तेमाल के लिए बड़े अक्षरों वाला लेआउट है, जो रिमोट या कीबोर्ड के तीर बटनों से चलता है। इसे बाद में सेटिंग्स में बदल सकते हैं।"
 
+msgctxt "TvSignIn"
+msgid "A phone cannot reach this TV: no home network was found. Sign in on this TV instead."
+msgstr "फ़ोन इस टीवी तक नहीं पहुँच सकता: कोई घरेलू नेटवर्क नहीं मिला। इसके बजाय इसी टीवी पर साइन इन करें।"
+
+msgctxt "TvSignIn"
+msgid "A phone cannot reach this handheld: no home network was found. Sign in on this handheld instead."
+msgstr "फ़ोन इस हैंडहेल्ड तक नहीं पहुँच सकता: कोई घरेलू नेटवर्क नहीं मिला। इसके बजाय इसी हैंडहेल्ड पर साइन इन करें।"
+
 msgctxt "PluginsBody"
 msgid "A plugin is a public repository on GitHub with one small file in it. There is nothing to sign up for."
 msgstr "प्लगइन GitHub पर एक सार्वजनिक रिपॉज़िटरी है जिसमें एक छोटी फ़ाइल होती है। कहीं साइन अप करने की ज़रूरत नहीं है।"
@@ -1240,10 +1248,6 @@ msgctxt "SettingsWords"
 msgid "Copyright © the Crumpet Market contributors. Crumpet Market is free software: you may share and change it under the GNU General Public License, version 3. It comes with no warranty."
 msgstr "Copyright © Crumpet Market के योगदानकर्ता। Crumpet Market मुक्त सॉफ़्टवेयर है: आप इसे GNU General Public License, संस्करण 3 के तहत साझा और बदल सकते हैं। इसके साथ कोई वारंटी नहीं है।"
 
-msgctxt "TvShell"
-msgid "Copyright © the Crumpet Market contributors. Crumpet Market is free software: you may share and change it under the GNU General Public License, version 3. It comes with no warranty."
-msgstr "Copyright © Crumpet Market के योगदानकर्ता। Crumpet Market मुक्त सॉफ़्टवेयर है: आप इसे GNU General Public License, संस्करण 3 के तहत साझा और बदल सकते हैं। इसके साथ कोई वारंटी नहीं है।"
-
 msgctxt "DetailsBody"
 msgid "Couldn't load this app"
 msgstr "यह ऐप लोड नहीं हो सका"
@@ -1900,6 +1904,10 @@ msgctxt "SettingsWords"
 msgid "GOG games keep achievements, statistics and leaderboards through GOG Galaxy, which Crumpet Market does not use. While a GOG game you started from Crumpet Market runs, Crumpet Market runs Comet in its place, an open program made for this, so that what you earn reaches your GOG account. Comet is fetched from its makers the first time. It is given your GOG sign-in while it runs, and keeps none of it. A few games do not find it yet."
 msgstr "GOG गेम उपलब्धियाँ, आँकड़े और लीडरबोर्ड GOG Galaxy के ज़रिए रखते हैं, जिसका Crumpet Market उपयोग नहीं करता। जब Crumpet Market से शुरू किया गया कोई GOG गेम चल रहा होता है, तब Crumpet Market उसकी जगह Comet चलाता है, जो इसी के लिए बना एक खुला प्रोग्राम है, ताकि आप जो हासिल करें वह आपके GOG खाते तक पहुँचे। Comet पहली बार उसके निर्माताओं से लाया जाता है। चलते समय उसे आपका GOG साइन-इन मिलता है, और वह उसमें से कुछ भी नहीं रखता। कुछ गेम अभी उसे नहीं ढूँढ पाते।"
 
+msgctxt "SettingsWords"
+msgid "GOG's own sign-in page opens in a small window."
+msgstr "GOG का अपना साइन-इन पेज एक छोटी विंडो में खुलता है।"
+
 msgctxt "SettingsCards"
 msgid "Game controller"
 msgstr "गेम कंट्रोलर"
@@ -2125,6 +2133,10 @@ msgstr "अगर किसी अपडेट के बाद कुछ का
 msgctxt "SettingsWords"
 msgid "If you run Prowlarr or Jackett, a search can also ask it, and with it every torrent site you set up there. Give its address and the API key from its own settings. Which sites are searched is decided there: Crumpet Market adds none. The key is kept in Crumpet Market's settings file on this device."
 msgstr "अगर आप Prowlarr या Jackett चलाते हैं, तो खोज उससे भी पूछ सकती है, और उसके साथ उन सभी टॉरेंट साइटों से जो आपने वहाँ सेट की हैं। उसका पता और उसकी अपनी सेटिंग्स में मौजूद API कुंजी दें। कौन सी साइटें खोजी जाएँ, यह वहीं तय होता है: Crumpet Market कोई नहीं जोड़ता। कुंजी इस डिवाइस पर Crumpet Market की सेटिंग फ़ाइल में रखी जाती है।"
+
+msgctxt "SettingsWords"
+msgid "In the small window you cannot sign in through Google, Apple or a console."
+msgstr "छोटी विंडो में आप Google, Apple या किसी कंसोल से साइन इन नहीं कर सकते।"
 
 msgctxt "SettingsCards"
 msgid "Include pre-releases"
@@ -2928,10 +2940,6 @@ msgctxt "GateOverlay"
 msgid "No"
 msgstr "नहीं"
 
-msgctxt "TvShell"
-msgid "No PIN is set"
-msgstr "कोई PIN सेट नहीं है"
-
 msgctxt "DesktopShell"
 msgid "No apps for this device"
 msgstr "इस डिवाइस के लिए कोई ऐप नहीं"
@@ -2945,10 +2953,6 @@ msgid "No apps for this device"
 msgstr "इस डिवाइस के लिए कोई ऐप नहीं"
 
 msgctxt "SettingsWords"
-msgid "No keyring was found on this system, so Crumpet Market keeps your sign-ins in a private file that only you can read. A keyring keeps them encrypted and opens with your login."
-msgstr "इस सिस्टम पर कोई कीरिंग नहीं मिली, इसलिए Crumpet Market आपके साइन-इन एक निजी फ़ाइल में रखता है जिसे केवल आप पढ़ सकते हैं। कीरिंग उन्हें एन्क्रिप्ट करके रखती है और आपके लॉगिन के साथ खुलती है।"
-
-msgctxt "TvShell"
 msgid "No keyring was found on this system, so Crumpet Market keeps your sign-ins in a private file that only you can read. A keyring keeps them encrypted and opens with your login."
 msgstr "इस सिस्टम पर कोई कीरिंग नहीं मिली, इसलिए Crumpet Market आपके साइन-इन एक निजी फ़ाइल में रखता है जिसे केवल आप पढ़ सकते हैं। कीरिंग उन्हें एन्क्रिप्ट करके रखती है और आपके लॉगिन के साथ खुलती है।"
 
@@ -3037,6 +3041,10 @@ msgid "Not now"
 msgstr "अभी नहीं"
 
 msgctxt "TipCard"
+msgid "Not now: {}"
+msgstr "अभी नहीं: {}"
+
+msgctxt "TipsBanners"
 msgid "Not now: {}"
 msgstr "अभी नहीं: {}"
 
@@ -3300,10 +3308,6 @@ msgctxt "TvShell"
 msgid "On your phone"
 msgstr "अपने फ़ोन पर"
 
-msgctxt "TvShell"
-msgid "On your phone or computer, open github.com/login/device and enter:"
-msgstr "अपने फ़ोन या कंप्यूटर पर github.com/login/device खोलें और यह डालें:"
-
 msgctxt "ServerPanel"
 msgid "On {}"
 msgstr "{} पर"
@@ -3315,6 +3319,10 @@ msgstr "{} पर"
 msgctxt "TvShell"
 msgid "On-screen keyboard"
 msgstr "ऑन-स्क्रीन कीबोर्ड"
+
+msgctxt "TvSignIn"
+msgid "One moment…"
+msgstr "एक पल…"
 
 msgctxt "BrowserPicker"
 msgid "One not installed is installed for you, and your web apps open in it once it is in."
@@ -3416,7 +3424,7 @@ msgctxt "SettingsCards"
 msgid "Open that page"
 msgstr "वह पेज खोलें"
 
-msgctxt "TvShell"
+msgctxt "TvSignIn"
 msgid "Open the Steam app on your phone, scan this code and approve the sign-in there."
 msgstr "अपने फ़ोन पर Steam ऐप खोलें, यह कोड स्कैन करें और वहाँ साइन इन मंज़ूर करें।"
 
@@ -3531,14 +3539,6 @@ msgstr "या इसे ऐसे फ़ोल्डर में रखें 
 msgctxt "SettingsCards"
 msgid "Or paste a personal access token (one with no scopes is enough):"
 msgstr "या पर्सनल एक्सेस टोकन पेस्ट करें (बिना किसी स्कोप वाला काफ़ी है):"
-
-msgctxt "TvShell"
-msgid "Or sign in to GOG with your phone"
-msgstr "या अपने फ़ोन से GOG में साइन इन करें"
-
-msgctxt "TvShell"
-msgid "Or sign in to Steam in a browser (Crumpet Browser)"
-msgstr "या ब्राउज़र (Crumpet Browser) में Steam में साइन इन करें"
 
 msgctxt "SettingsCards"
 msgid "Or type a folder's full path and press Enter"
@@ -3812,7 +3812,7 @@ msgctxt "SettingsCards"
 msgid "Preferred kind of app"
 msgstr "पसंद का ऐप प्रकार"
 
-msgctxt "TvShell"
+msgctxt "TvSignIn"
 msgid "Press Back to stop."
 msgstr "रोकने के लिए वापस दबाएँ।"
 
@@ -3843,6 +3843,10 @@ msgstr "अगली भाषा के लिए OK दबाएँ"
 msgctxt "TvShell"
 msgid "Press OK to type"
 msgstr "लिखने के लिए OK दबाएँ"
+
+msgctxt "TvShell"
+msgid "Press Right to read on"
+msgstr "आगे पढ़ने के लिए दायाँ बटन दबाएँ"
 
 msgctxt "PluginsBody"
 msgid "Press again to forget it"
@@ -3948,7 +3952,7 @@ msgctxt "SettingsCards"
 msgid "QR code to scan with the Steam app"
 msgstr "Steam ऐप से स्कैन करने के लिए QR कोड"
 
-msgctxt "TvShell"
+msgctxt "TvSignIn"
 msgid "QR code to scan with the Steam app"
 msgstr "Steam ऐप से स्कैन करने के लिए QR कोड"
 
@@ -3961,6 +3965,10 @@ msgid "QR code to scan with your phone's camera"
 msgstr "फ़ोन के कैमरे से स्कैन करने के लिए QR कोड"
 
 msgctxt "TvShell"
+msgid "QR code to scan with your phone's camera"
+msgstr "फ़ोन के कैमरे से स्कैन करने के लिए QR कोड"
+
+msgctxt "TvSignIn"
 msgid "QR code to scan with your phone's camera"
 msgstr "फ़ोन के कैमरे से स्कैन करने के लिए QR कोड"
 
@@ -4461,26 +4469,26 @@ msgid "Scan a code with the Steam app on your phone. Nothing to type. Steam give
 msgstr "अपने फ़ोन पर Steam ऐप से एक कोड स्कैन करें। कुछ टाइप नहीं करना। Steam, Crumpet Market को आपके खाते की एक कुंजी देता है, जिसे Crumpet Market एक बार यह पढ़ने के लिए इस्तेमाल करता है कि आपके पास क्या है और आपने कितनी देर खेला, फिर फेंक देता है। अपने घंटे अपडेट करने के लिए फिर से साइन इन करें।"
 
 msgctxt "TvShell"
-msgid "Scan the code with the Steam app on your phone"
-msgstr "अपने फ़ोन के Steam ऐप से कोड स्कैन करें"
+msgid "Scan a code with your phone, open a link on any device, or sign in on this TV."
+msgstr "अपने फ़ोन से कोड स्कैन करें, किसी भी डिवाइस पर लिंक खोलें, या इसी टीवी पर साइन इन करें।"
 
 msgctxt "TvShell"
-msgid "Scan this code with your phone's camera. The page that opens takes you to GOG's own sign-in, and then hands the result to this TV."
-msgstr "इस कोड को अपने फ़ोन के कैमरे से स्कैन करें। जो पेज खुलता है वह आपको GOG के अपने साइन-इन पर ले जाता है, फिर नतीजा इस टीवी को देता है।"
-
-msgctxt "TvShell"
-msgid "Scan this code with your phone's camera. The page that opens takes you to GOG's own sign-in, and then hands the result to this handheld."
-msgstr "इस कोड को अपने फ़ोन के कैमरे से स्कैन करें। जो पेज खुलता है वह आपको GOG के अपने साइन-इन पर ले जाता है, फिर नतीजा इस हैंडहेल्ड को देता है।"
+msgid "Scan a code with your phone, open a link on any device, or sign in on this handheld."
+msgstr "अपने फ़ोन से कोड स्कैन करें, किसी भी डिवाइस पर लिंक खोलें, या इसी हैंडहेल्ड पर साइन इन करें।"
 
 msgctxt "SettingsCards"
 msgid "Scan this with the Steam app on your phone and approve the sign-in there."
 msgstr "इसे अपने फ़ोन के Steam ऐप से स्कैन करें और वहाँ साइन इन मंज़ूर करें।"
 
+msgctxt "TvSignIn"
+msgid "Scan this with the Steam app on your phone, or open {} and enter this code:"
+msgstr "इसे अपने फ़ोन के Steam ऐप से स्कैन करें, या {} खोलें और यह कोड डालें:"
+
 msgctxt "PluginsBody"
 msgid "Scan this with your phone, or open {} and enter this code:"
 msgstr "इसे अपने फ़ोन से स्कैन करें, या {} खोलें और यह कोड डालें:"
 
-msgctxt "TvShell"
+msgctxt "TvSignIn"
 msgid "Scan this with your phone, or open {} and enter this code:"
 msgstr "इसे अपने फ़ोन से स्कैन करें, या {} खोलें और यह कोड डालें:"
 
@@ -4488,7 +4496,7 @@ msgctxt "SettingsCards"
 msgid "Scanned. Approve it in the Steam app."
 msgstr "स्कैन हो गया। Steam ऐप में इसे मंज़ूर करें।"
 
-msgctxt "TvShell"
+msgctxt "TvSignIn"
 msgid "Scanned. Approve it in the Steam app."
 msgstr "स्कैन हो गया। Steam ऐप में इसे मंज़ूर करें।"
 
@@ -4593,8 +4601,8 @@ msgid "Searching or opening an app"
 msgstr "कोई ऐप खोजना या खोलना"
 
 msgctxt "TvShell"
-msgid "Searching or opening an app"
-msgstr "कोई ऐप खोजना या खोलना"
+msgid "Searching, opening or resting on an app"
+msgstr "किसी ऐप को खोजना, खोलना या उस पर रुकना"
 
 msgctxt "DesktopShell"
 msgid "Searching…"
@@ -4621,6 +4629,10 @@ msgid "Security details"
 msgstr "सुरक्षा विवरण"
 
 msgctxt "SaleBanner"
+msgid "See all"
+msgstr "सभी देखें"
+
+msgctxt "TipsBanners"
 msgid "See all"
 msgstr "सभी देखें"
 
@@ -4952,10 +4964,6 @@ msgctxt "SystemBody"
 msgid "Show all {}"
 msgstr "सभी {} दिखाएँ"
 
-msgctxt "TvShell"
-msgid "Show code"
-msgstr "कोड दिखाएँ"
-
 msgctxt "AchievementsPanel"
 msgid "Show fewer"
 msgstr "कम दिखाएँ"
@@ -5172,6 +5180,14 @@ msgctxt "SettingsCards"
 msgid "Sign in on Steam's page in the window that opened. Close it to stop."
 msgstr "जो विंडो खुली है उसमें Steam के पेज पर साइन इन करें। रोकने के लिए उसे बंद करें।"
 
+msgctxt "TvSignIn"
+msgid "Sign in on this TV"
+msgstr "इस टीवी पर साइन इन करें"
+
+msgctxt "TvSignIn"
+msgid "Sign in on this handheld"
+msgstr "इस हैंडहेल्ड पर साइन इन करें"
+
 msgctxt "SettingsCards"
 msgid "Sign in to Amazon"
 msgstr "Amazon में साइन इन करें"
@@ -5195,10 +5211,6 @@ msgstr "GOG में साइन इन करें"
 msgctxt "TvShell"
 msgid "Sign in to GOG"
 msgstr "GOG में साइन इन करें"
-
-msgctxt "TvShell"
-msgid "Sign in to GOG with your phone"
-msgstr "अपने फ़ोन से GOG में साइन इन करें"
 
 msgctxt "LimitBanner"
 msgid "Sign in to GitHub"
@@ -5237,30 +5249,34 @@ msgid "Sign in to Steam with a QR code"
 msgstr "QR कोड से Steam में साइन इन करें"
 
 msgctxt "TvShell"
-msgid "Sign in to Steam with a QR code, to see what you own"
-msgstr "अपने गेम देखने के लिए QR कोड से Steam में साइन इन करें"
+msgid "Sign in to Steam, to see what you own"
+msgstr "आपके पास क्या है यह देखने के लिए Steam में साइन इन करें"
 
 msgctxt "SettingsWords"
 msgid "Sign in to see the games you got from Amazon, with Prime for instance, install them and start them. Amazon's own sign-in page opens, and your password goes to Amazon alone. Amazon has no official way for other apps to do this: Crumpet Market uses Nile, an open program made for it, which is fetched when you first sign in. It can stop working when Amazon changes something. This device then shows as \"Amazon Games\" among the devices in your Amazon account. The key Amazon gives is one for your account, not for the games alone: it is kept in the same place as your other sign-ins and used for the games only; signing out ends it."
 msgstr "Amazon से मिले अपने गेम, जैसे Prime के साथ मिले, देखने, इंस्टॉल करने और शुरू करने के लिए साइन इन करें। Amazon का अपना साइन-इन पेज खुलता है, और आपका पासवर्ड केवल Amazon को जाता है। दूसरे ऐप के लिए Amazon का कोई आधिकारिक तरीका नहीं है: Crumpet Market इसके लिए बना एक खुला प्रोग्राम Nile इस्तेमाल करता है, जो आपके पहली बार साइन इन करने पर लाया जाता है। Amazon के कुछ बदलने पर यह काम करना बंद कर सकता है। इसके बाद यह डिवाइस आपके Amazon खाते के डिवाइसों में \"Amazon Games\" नाम से दिखता है। Amazon जो कुंजी देता है वह आपके खाते की है, केवल गेम की नहीं: वह आपके अन्य साइन-इन वाली ही जगह पर रखी जाती है और केवल गेम के लिए इस्तेमाल होती है; साइन आउट करने पर वह ख़त्म हो जाती है।"
 
 msgctxt "SettingsWords"
-msgid "Sign in to see which GOG games you already own. GOG's own sign-in page opens in a small window. Crumpet Market keeps the key GOG gives it, in the same place as your other sign-ins, so that it can fetch your games; signing out removes it."
-msgstr "यह देखने के लिए साइन इन करें कि आपके पास पहले से कौन-से GOG गेम हैं। GOG का अपना साइन-इन पेज एक छोटी विंडो में खुलता है। Crumpet Market वह कुंजी, जो GOG उसे देता है, आपके अन्य साइन-इन वाली ही जगह पर रखता है ताकि आपके गेम ला सके; साइन आउट करने पर वह हटा दी जाती है।"
+msgid "Sign in to see which GOG games you already own. Crumpet Market keeps the key GOG gives it, in the same place as your other sign-ins, so that it can fetch your games; signing out removes it."
+msgstr "यह देखने के लिए साइन इन करें कि आपके पास पहले से कौन-से GOG गेम हैं। Crumpet Market वह कुंजी, जो GOG उसे देता है, आपके अन्य साइन-इन वाली ही जगह पर रखता है ताकि आपके गेम ला सके; साइन आउट करने पर वह हटा दी जाती है।"
 
 msgctxt "SettingsWords"
 msgid "Sign in to see which Steam games you already own and how long you have played them. Crumpet Market keeps that list on this device. Choose how:"
 msgstr "साइन इन करें और देखें कि आपके पास कौन-से Steam गेम पहले से हैं और आपने उन्हें कितनी देर खेला। Crumpet Market वह सूची इसी डिवाइस पर रखता है। तरीका चुनें:"
 
 msgctxt "SettingsWords"
-msgid "Sign in to see your Epic games here, install them and start them. Epic's own sign-in page opens, and your password goes to Epic alone. In the small window you cannot sign in through Google, Apple or a console. Epic has no official way for other apps to do this: Crumpet Market uses Legendary, an open program made for it, which is fetched when you first sign in. It can stop working when Epic changes something. Your sign-in is kept in the same place as your others; signing out removes it."
-msgstr "अपने Epic गेम यहाँ देखने, इंस्टॉल करने और शुरू करने के लिए साइन इन करें। Epic का अपना साइन-इन पेज खुलता है, और आपका पासवर्ड केवल Epic को जाता है। छोटी विंडो में आप Google, Apple या किसी कंसोल से साइन इन नहीं कर सकते। दूसरे ऐप के लिए Epic का कोई आधिकारिक तरीका नहीं है: Crumpet Market इसके लिए बना एक खुला प्रोग्राम Legendary इस्तेमाल करता है, जो आपके पहली बार साइन इन करने पर लाया जाता है। Epic के कुछ बदलने पर यह काम करना बंद कर सकता है। आपका साइन-इन आपके अन्य साइन-इन वाली ही जगह पर रखा जाता है; साइन आउट करने पर वह हटा दिया जाता है।"
+msgid "Sign in to see your Epic games here, install them and start them. Epic's own sign-in page opens, and your password goes to Epic alone. Epic has no official way for other apps to do this: Crumpet Market uses Legendary, an open program made for it, which is fetched when you first sign in. It can stop working when Epic changes something. Your sign-in is kept in the same place as your others; signing out removes it."
+msgstr "अपने Epic गेम यहाँ देखने, इंस्टॉल करने और शुरू करने के लिए साइन इन करें। Epic का अपना साइन-इन पेज खुलता है, और आपका पासवर्ड केवल Epic को जाता है। दूसरे ऐप के लिए Epic का कोई आधिकारिक तरीका नहीं है: Crumpet Market इसके लिए बना एक खुला प्रोग्राम Legendary इस्तेमाल करता है, जो आपके पहली बार साइन इन करने पर लाया जाता है। Epic के कुछ बदलने पर यह काम करना बंद कर सकता है। आपका साइन-इन आपके अन्य साइन-इन वाली ही जगह पर रखा जाता है; साइन आउट करने पर वह हटा दिया जाता है।"
 
 msgctxt "PluginsBody"
 msgid "Sign in to {}"
 msgstr "{} में साइन इन करें"
 
 msgctxt "TvShell"
+msgid "Sign in to {}"
+msgstr "{} में साइन इन करें"
+
+msgctxt "TvSignIn"
 msgid "Sign in to {}"
 msgstr "{} में साइन इन करें"
 
@@ -5329,6 +5345,10 @@ msgid "Sign-in code {}"
 msgstr "साइन-इन कोड {}"
 
 msgctxt "TvShell"
+msgid "Sign-in code {}"
+msgstr "साइन-इन कोड {}"
+
+msgctxt "TvSignIn"
 msgid "Sign-in code {}"
 msgstr "साइन-इन कोड {}"
 
@@ -5540,7 +5560,11 @@ msgctxt "SettingsCards"
 msgid "Steam asks you to accept its Web API terms before it makes a key. Crumpet Market then asks Steam for one, and you approve it in the Steam app on your phone."
 msgstr "कुंजी बनाने से पहले Steam आपसे अपनी Web API शर्तें स्वीकार करने को कहता है। फिर Crumpet Market Steam से कुंजी माँगता है, और आप उसे अपने फ़ोन के Steam ऐप में स्वीकृत करते हैं।"
 
-msgctxt "TvShell"
+msgctxt "TvSignIn"
+msgid "Steam changes this code about every 20 seconds. The one you began to type still works for a moment."
+msgstr "Steam यह कोड लगभग हर 20 सेकंड में बदलता है। जिसे आपने टाइप करना शुरू किया था, वह थोड़ी देर और काम करता है।"
+
+msgctxt "TvSignIn"
 msgid "Steam gives Crumpet Market a key to your account. Crumpet Market uses it once to read what you own, then throws it away."
 msgstr "Steam Crumpet Market को आपके खाते की एक चाबी देता है। Crumpet Market उसे आपके गेम पढ़ने के लिए एक बार इस्तेमाल करता है, फिर फेंक देता है।"
 
@@ -5879,6 +5903,10 @@ msgstr "कंप्यूटर और फ़ोन लेआउट की थ�
 msgctxt "TvShell"
 msgid "Themes"
 msgstr "थीम"
+
+msgctxt "TvSignIn"
+msgid "There, you are asked for the code above: note it first."
+msgstr "वहाँ ऊपर वाला कोड माँगा जाएगा: पहले उसे लिख लें।"
 
 msgctxt "SettingsCards"
 msgid "These apply to every Windows app, unless an app below says otherwise."
@@ -6460,10 +6488,6 @@ msgctxt "SettingsCards"
 msgid "Waiting for the Steam app…"
 msgstr "Steam ऐप का इंतज़ार है…"
 
-msgctxt "TvShell"
-msgid "Waiting for the Steam app…"
-msgstr "Steam ऐप का इंतज़ार है…"
-
 msgctxt "GitHubLeave"
 msgid "Waiting for you to enter it. This page updates by itself."
 msgstr "आपके कोड डालने का इंतज़ार है। यह पेज अपने-आप अपडेट होता है।"
@@ -6476,13 +6500,9 @@ msgctxt "SettingsCards"
 msgid "Waiting for you to enter it. This page updates by itself."
 msgstr "आपके कोड डालने का इंतज़ार है। यह पेज अपने-आप अपडेट होता है।"
 
-msgctxt "TvShell"
-msgid "Waiting for you to enter it. This page updates by itself."
-msgstr "आपके कोड डालने का इंतज़ार है। यह पेज अपने-आप अपडेट होता है।"
-
-msgctxt "TvShell"
-msgid "Waiting for your phone…"
-msgstr "आपके फ़ोन का इंतज़ार है…"
+msgctxt "TvSignIn"
+msgid "Waiting for you. This page updates by itself."
+msgstr "आपका इंतज़ार है। यह पेज अपने-आप अपडेट होता है।"
 
 msgctxt "SystemBody"
 msgid "Waiting to be installed"
@@ -6604,6 +6624,10 @@ msgctxt "SettingsCards"
 msgid "What leaves this device"
 msgstr "इस डिवाइस से क्या बाहर जाता है"
 
+msgctxt "TvShell"
+msgid "What leaves this device"
+msgstr "इस डिवाइस से क्या बाहर जाता है"
+
 msgctxt "SettingsCards"
 msgid "What others know of an app"
 msgstr "ऐप के बारे में दूसरे क्या जानते हैं"
@@ -6648,13 +6672,13 @@ msgctxt "TvShell"
 msgid "What you have typed"
 msgstr "आपने जो लिखा है"
 
-msgctxt "TvShell"
-msgid "What your phone sends is sealed with a key that is only in this code: scan it where you would type a password. Your phone and this TV must be on the same home network."
-msgstr "आपका फ़ोन जो भेजता है वह उस कुंजी से सील होता है जो केवल इस कोड में है: इसे वहीं स्कैन करें जहाँ आप पासवर्ड टाइप करते। आपका फ़ोन और यह टीवी एक ही घरेलू नेटवर्क पर होने चाहिए।"
+msgctxt "TvSignIn"
+msgid "What your phone sends is sealed with a key made from this code, which only this TV has: enter it nowhere else. Both must be on the same home network."
+msgstr "आपका फ़ोन जो भेजता है वह इस कोड से बनी कुंजी से सील होता है, जो केवल इस टीवी के पास है: इसे कहीं और न डालें। दोनों एक ही घरेलू नेटवर्क पर होने चाहिए।"
 
-msgctxt "TvShell"
-msgid "What your phone sends is sealed with a key that is only in this code: scan it where you would type a password. Your phone and this handheld must be on the same home network."
-msgstr "आपका फ़ोन जो भेजता है वह उस कुंजी से सील होता है जो केवल इस कोड में है: इसे वहीं स्कैन करें जहाँ आप पासवर्ड टाइप करते। आपका फ़ोन और यह हैंडहेल्ड एक ही घरेलू नेटवर्क पर होने चाहिए।"
+msgctxt "TvSignIn"
+msgid "What your phone sends is sealed with a key made from this code, which only this handheld has: enter it nowhere else. Both must be on the same home network."
+msgstr "आपका फ़ोन जो भेजता है वह इस कोड से बनी कुंजी से सील होता है, जो केवल इस हैंडहेल्ड के पास है: इसे कहीं और न डालें। दोनों एक ही घरेलू नेटवर्क पर होने चाहिए।"
 
 msgctxt "WhatsNew"
 msgid "What's new"
@@ -6737,10 +6761,6 @@ msgid "Windows apps"
 msgstr "Windows ऐप"
 
 msgctxt "SettingsWords"
-msgid "Windows apps you install show up here, each with its own choices."
-msgstr "आपके इंस्टॉल किए Windows ऐप यहाँ दिखते हैं, हर एक अपने विकल्पों के साथ।"
-
-msgctxt "TvShell"
 msgid "Windows apps you install show up here, each with its own choices."
 msgstr "आपके इंस्टॉल किए Windows ऐप यहाँ दिखते हैं, हर एक अपने विकल्पों के साथ।"
 
@@ -6936,10 +6956,6 @@ msgctxt "SettingsWords"
 msgid "Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Market's own files."
 msgstr "आपके साइन-इन आपके सिस्टम की कीरिंग में एन्क्रिप्ट करके रखे जाते हैं, Crumpet Market की अपनी फ़ाइलों में नहीं।"
 
-msgctxt "TvShell"
-msgid "Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Market's own files."
-msgstr "आपके साइन-इन आपके सिस्टम की कीरिंग में एन्क्रिप्ट करके रखे जाते हैं, Crumpet Market की अपनी फ़ाइलों में नहीं।"
-
 msgctxt "SettingsCards"
 msgid "Your system asks for less motion, so it stays on."
 msgstr "आपका सिस्टम कम एनिमेशन चाहता है, इसलिए यह चालू रहता है।"
@@ -6949,10 +6965,6 @@ msgid "Your system asks for less motion, so it stays on."
 msgstr "आपका सिस्टम कम एनिमेशन चाहता है, इसलिए यह चालू रहता है।"
 
 msgctxt "SettingsWords"
-msgid "Your system's keyring is locked or did not answer. Sign-ins kept there are not in use until Crumpet Market is started again with it unlocked, and one made meanwhile is kept in a private file that only you can read."
-msgstr "आपके सिस्टम की कीरिंग लॉक है या उसने जवाब नहीं दिया। वहाँ रखे साइन-इन तब तक उपयोग में नहीं आएँगे जब तक Crumpet Market को कीरिंग अनलॉक करके दोबारा शुरू न किया जाए, और इस बीच किया गया साइन-इन एक निजी फ़ाइल में रखा जाता है जिसे केवल आप पढ़ सकते हैं।"
-
-msgctxt "TvShell"
 msgid "Your system's keyring is locked or did not answer. Sign-ins kept there are not in use until Crumpet Market is started again with it unlocked, and one made meanwhile is kept in a private file that only you can read."
 msgstr "आपके सिस्टम की कीरिंग लॉक है या उसने जवाब नहीं दिया। वहाँ रखे साइन-इन तब तक उपयोग में नहीं आएँगे जब तक Crumpet Market को कीरिंग अनलॉक करके दोबारा शुरू न किया जाए, और इस बीच किया गया साइन-इन एक निजी फ़ाइल में रखा जाता है जिसे केवल आप पढ़ सकते हैं।"
 

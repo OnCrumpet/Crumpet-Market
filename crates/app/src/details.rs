@@ -233,6 +233,9 @@ impl App {
         if id == crate::cards::LIMIT_SIGNIN_CARD {
             return self.github_signin_shown(ui);
         }
+        if let Some(tip) = id.strip_prefix(crate::cards::TIP_CARD) {
+            return if tip.is_empty() { self.open_tips(ui) } else { self.take_tip(ui, tip) };
+        }
         if id == SYSTEM_CARD {
             store.set_details_open(false);
             // The device page is listed in Settings.

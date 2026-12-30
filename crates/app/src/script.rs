@@ -52,6 +52,8 @@ pub(crate) fn screenshot_after_script(
             let there = match what {
                 "loaded" => !store.get_details_loading() && store.get_options().row_count() > 0,
                 "installed" => store.get_install_state() != 1,
+                "checked" => !store.get_checking_updates(),
+                "updated" => store.get_updating_id().is_empty(),
                 // The sources have answered (the person's own torrent plugins may be out still),
                 // and pressing a result opens it.
                 "found" => store.get_searched() && !store.get_searching() && !store.get_results_just_moved(),
@@ -352,6 +354,27 @@ pub(crate) fn screenshot_after_script(
                                 let shown = store.get_app().id.to_string();
                                 app.show_borrowed(&store, &shown, &crate::borrowed::made_up_safety(), None);
                             }
+                            // A TV's sign-in screen with a code to type, which a machine
+                            // that is on no home network has none of. (Made up.)
+                            "sign-in" => {
+                                store.set_phone_code("81G0-4A14-D2PF-2DBX".into()); // (not shown)
+                                store.set_phone_picture(crate::pictures::code_image("https://example.com/")); // (not shown)
+                                store.set_phone_page("oncrumpet.github.io/Crumpet-Market/signin".into()); // (not shown)
+                                store.set_epic_state(3);
+                            }
+                            // Steam's, which the demo's Steam approves at once.
+                            "steam-sign-in" => {
+                                store.set_phone_code("C8H4-88F8-ZF9G-4AG0".into()); // (not shown)
+                                store.set_steam_qr(crate::pictures::code_image("https://example.com/")); // (not shown)
+                                store.set_phone_page("oncrumpet.github.io/Crumpet-Market/signin".into()); // (not shown)
+                                store.set_steam_state(3);
+                            }
+                            // GitHub's own, whose code is asked for on GitHub's page.
+                            "github-sign-in" => {
+                                store.set_signin_code("AB12-CD34".into()); // (not shown)
+                                store.set_signin_picture(crate::pictures::code_image("https://example.com/")); // (not shown)
+                                store.set_signin_state(2);
+                            }
                             "loading" => store.set_details_loading(true),
                             "error" => store.set_details_error(GONE.into()),
                             _ => eprintln!("unknown state \"{state}\""), // (not shown)
@@ -535,6 +558,21 @@ pub(crate) fn describe(ui: &AppWindow) -> String {
             store.get_sections().iter().map(|s| s.title.to_string()).collect::<Vec<_>>().join(" | ")
         ),
         format!("tv_rows={}", store.get_tv_rows().iter().map(|s| s.title.to_string()).collect::<Vec<_>>().join(" | ")),
+        // The top of a TV's Home: what the remote is on, what it costs and what its boxes say.
+        format!("preview={} · {}", store.get_preview_for(), store.get_preview_line()),
+        format!(
+            "preview_prices={}",
+            store.get_preview_prices().iter().map(|chip| chip.text.to_string()).collect::<Vec<_>>().join(" | ")
+        ),
+        format!(
+            "preview_figures={}",
+            store
+                .get_preview_figures()
+                .iter()
+                .map(|figure| format!("{} ({})", figure.value, figure.label))
+                .collect::<Vec<_>>()
+                .join(" | ")
+        ),
         format!("results={}", store.get_results().row_count()),
         format!("searching={}", store.get_searching()),
         format!("library={}", store.get_library().row_count()),

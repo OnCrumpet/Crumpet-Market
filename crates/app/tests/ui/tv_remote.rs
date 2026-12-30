@@ -136,19 +136,19 @@ fn the_last_setting_can_be_seen() {
 fn githubs_code_is_shown_wherever_the_sign_in_was_started() {
     let s = start_with("linux-tv", Shell::Tv, Some(STILL));
     let store = s.store();
-    let cancelled = Rc::new(Cell::new(0));
-    let seen = cancelled.clone();
-    store.on_github_cancel(move || seen.set(seen.get() + 1));
     store.set_signin_code("ABCD-1234".into());
     store.set_signin_state(2);
     wait(50);
     assert!(s.has("Sign-in code ABCD-1234"), "from Home, where nothing else shows it");
-    // OK does nothing under it, and Back stops the sign-in.
+    // OK signs in on the TV, not what is under it, and Back stops the sign-in.
+    let here = Rc::new(Cell::new(0));
+    let pressed = here.clone();
+    store.on_sign_in_here(move || pressed.set(pressed.get() + 1));
     s.press(Key::Return);
+    assert_eq!(here.get(), 1);
     assert!(!store.get_details_open());
     s.press(Key::Escape);
-    assert_eq!(cancelled.get(), 1);
-    store.set_signin_state(0);
+    assert_eq!(store.get_signin_state(), 0);
     wait(50);
     assert!(!s.has("Sign-in code ABCD-1234"));
 }

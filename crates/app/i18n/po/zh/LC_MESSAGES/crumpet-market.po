@@ -32,6 +32,14 @@ msgctxt "TvQuestion"
 msgid "A game controller is connected. Crumpet Market has a layout with large text for the sofa, driven with the arrow keys of a remote or keyboard. You can change this later in Settings."
 msgstr "已连接游戏手柄。Crumpet Market 有适合在沙发上使用的大字布局，可用遥控器或键盘的方向键操作。之后可在“设置”中更改。"
 
+msgctxt "TvSignIn"
+msgid "A phone cannot reach this TV: no home network was found. Sign in on this TV instead."
+msgstr "手机无法连接到这台电视：没有找到家庭网络。请改为在这台电视上登录。"
+
+msgctxt "TvSignIn"
+msgid "A phone cannot reach this handheld: no home network was found. Sign in on this handheld instead."
+msgstr "手机无法连接到这台掌机：没有找到家庭网络。请改为在这台掌机上登录。"
+
 msgctxt "PluginsBody"
 msgid "A plugin is a public repository on GitHub with one small file in it. There is nothing to sign up for."
 msgstr "插件就是 GitHub 上的一个公开仓库，里面有一个小文件。无需注册任何账户。"
@@ -1238,10 +1246,6 @@ msgctxt "SettingsWords"
 msgid "Copyright © the Crumpet Market contributors. Crumpet Market is free software: you may share and change it under the GNU General Public License, version 3. It comes with no warranty."
 msgstr "Copyright © Crumpet Market 贡献者。Crumpet Market 是自由软件：你可以依照 GNU 通用公共许可证第 3 版分享和修改它。它不提供任何担保。"
 
-msgctxt "TvShell"
-msgid "Copyright © the Crumpet Market contributors. Crumpet Market is free software: you may share and change it under the GNU General Public License, version 3. It comes with no warranty."
-msgstr "Copyright © Crumpet Market 贡献者。Crumpet Market 是自由软件：你可以依照 GNU 通用公共许可证第 3 版分享和修改它。它不提供任何担保。"
-
 msgctxt "DetailsBody"
 msgid "Couldn't load this app"
 msgstr "无法加载此应用"
@@ -1898,6 +1902,10 @@ msgctxt "SettingsWords"
 msgid "GOG games keep achievements, statistics and leaderboards through GOG Galaxy, which Crumpet Market does not use. While a GOG game you started from Crumpet Market runs, Crumpet Market runs Comet in its place, an open program made for this, so that what you earn reaches your GOG account. Comet is fetched from its makers the first time. It is given your GOG sign-in while it runs, and keeps none of it. A few games do not find it yet."
 msgstr "GOG 游戏通过 GOG Galaxy 保存成就、统计数据和排行榜，而 Crumpet Market 不使用 GOG Galaxy。当你从 Crumpet Market 启动的 GOG 游戏运行时，Crumpet Market 会运行 Comet 来代替它，这是一个专为此打造的开源程序，让你获得的成就同步到你的 GOG 账户。Comet 会在第一次使用时从其作者处下载。它在运行期间获得你的 GOG 登录信息，并且不会保留任何内容。少数游戏暂时还找不到它。"
 
+msgctxt "SettingsWords"
+msgid "GOG's own sign-in page opens in a small window."
+msgstr "GOG 自己的登录页面会在一个小窗口中打开。"
+
 msgctxt "SettingsCards"
 msgid "Game controller"
 msgstr "游戏手柄"
@@ -2122,6 +2130,10 @@ msgstr "如果更新后有东西不能用了，可以改为启动更新前的镜
 msgctxt "SettingsWords"
 msgid "If you run Prowlarr or Jackett, a search can also ask it, and with it every torrent site you set up there. Give its address and the API key from its own settings. Which sites are searched is decided there: Crumpet Market adds none. The key is kept in Crumpet Market's settings file on this device."
 msgstr "如果你在运行 Prowlarr 或 Jackett，搜索时也可以询问它，以及你在其中设置的所有种子站点。请填写它的地址和它自己设置中的 API 密钥。搜索哪些站点由它决定：Crumpet Market 不会添加任何站点。密钥保存在此设备上 Crumpet Market 的设置文件中。"
+
+msgctxt "SettingsWords"
+msgid "In the small window you cannot sign in through Google, Apple or a console."
+msgstr "在小窗口中无法通过 Google、Apple 或游戏主机账户登录。"
 
 msgctxt "SettingsCards"
 msgid "Include pre-releases"
@@ -2924,10 +2936,6 @@ msgctxt "GateOverlay"
 msgid "No"
 msgstr "否"
 
-msgctxt "TvShell"
-msgid "No PIN is set"
-msgstr "未设置 PIN"
-
 msgctxt "DesktopShell"
 msgid "No apps for this device"
 msgstr "没有适合此设备的应用"
@@ -2941,10 +2949,6 @@ msgid "No apps for this device"
 msgstr "没有适合此设备的应用"
 
 msgctxt "SettingsWords"
-msgid "No keyring was found on this system, so Crumpet Market keeps your sign-ins in a private file that only you can read. A keyring keeps them encrypted and opens with your login."
-msgstr "此系统上未找到密钥环，因此 Crumpet Market 将您的登录信息保存在只有您能读取的私有文件中。密钥环会加密保存它们，并在您登录系统时打开。"
-
-msgctxt "TvShell"
 msgid "No keyring was found on this system, so Crumpet Market keeps your sign-ins in a private file that only you can read. A keyring keeps them encrypted and opens with your login."
 msgstr "此系统上未找到密钥环，因此 Crumpet Market 将您的登录信息保存在只有您能读取的私有文件中。密钥环会加密保存它们，并在您登录系统时打开。"
 
@@ -3033,6 +3037,10 @@ msgid "Not now"
 msgstr "以后再说"
 
 msgctxt "TipCard"
+msgid "Not now: {}"
+msgstr "以后再说：{}"
+
+msgctxt "TipsBanners"
 msgid "Not now: {}"
 msgstr "以后再说：{}"
 
@@ -3296,10 +3304,6 @@ msgctxt "TvShell"
 msgid "On your phone"
 msgstr "用手机"
 
-msgctxt "TvShell"
-msgid "On your phone or computer, open github.com/login/device and enter:"
-msgstr "在手机或电脑上打开 github.com/login/device 并输入："
-
 msgctxt "ServerPanel"
 msgid "On {}"
 msgstr "在 {} 上"
@@ -3311,6 +3315,10 @@ msgstr "在 {} 上"
 msgctxt "TvShell"
 msgid "On-screen keyboard"
 msgstr "屏幕键盘"
+
+msgctxt "TvSignIn"
+msgid "One moment…"
+msgstr "请稍候…"
 
 msgctxt "BrowserPicker"
 msgid "One not installed is installed for you, and your web apps open in it once it is in."
@@ -3412,7 +3420,7 @@ msgctxt "SettingsCards"
 msgid "Open that page"
 msgstr "打开该页面"
 
-msgctxt "TvShell"
+msgctxt "TvSignIn"
 msgid "Open the Steam app on your phone, scan this code and approve the sign-in there."
 msgstr "在手机上打开 Steam 应用，扫描此二维码并在应用中批准登录。"
 
@@ -3527,14 +3535,6 @@ msgstr "或者把它放在你在设备之间同步的文件夹中（例如用 Sy
 msgctxt "SettingsCards"
 msgid "Or paste a personal access token (one with no scopes is enough):"
 msgstr "或粘贴个人访问令牌（无需任何权限范围）："
-
-msgctxt "TvShell"
-msgid "Or sign in to GOG with your phone"
-msgstr "或用手机登录 GOG"
-
-msgctxt "TvShell"
-msgid "Or sign in to Steam in a browser (Crumpet Browser)"
-msgstr "或在浏览器（Crumpet Browser）中登录 Steam"
 
 msgctxt "SettingsCards"
 msgid "Or type a folder's full path and press Enter"
@@ -3808,7 +3808,7 @@ msgctxt "SettingsCards"
 msgid "Preferred kind of app"
 msgstr "首选应用类型"
 
-msgctxt "TvShell"
+msgctxt "TvSignIn"
 msgid "Press Back to stop."
 msgstr "按返回键停止。"
 
@@ -3839,6 +3839,10 @@ msgstr "按 OK 切换到下一种语言"
 msgctxt "TvShell"
 msgid "Press OK to type"
 msgstr "按 OK 键输入"
+
+msgctxt "TvShell"
+msgid "Press Right to read on"
+msgstr "按右键继续阅读"
 
 msgctxt "PluginsBody"
 msgid "Press again to forget it"
@@ -3944,7 +3948,7 @@ msgctxt "SettingsCards"
 msgid "QR code to scan with the Steam app"
 msgstr "供 Steam 应用扫描的二维码"
 
-msgctxt "TvShell"
+msgctxt "TvSignIn"
 msgid "QR code to scan with the Steam app"
 msgstr "供 Steam 应用扫描的二维码"
 
@@ -3957,6 +3961,10 @@ msgid "QR code to scan with your phone's camera"
 msgstr "用手机相机扫描的二维码"
 
 msgctxt "TvShell"
+msgid "QR code to scan with your phone's camera"
+msgstr "用手机相机扫描的二维码"
+
+msgctxt "TvSignIn"
 msgid "QR code to scan with your phone's camera"
 msgstr "用手机相机扫描的二维码"
 
@@ -4457,26 +4465,26 @@ msgid "Scan a code with the Steam app on your phone. Nothing to type. Steam give
 msgstr "用手机上的 Steam 应用扫描二维码，无需输入。Steam 会给 Crumpet Market 一个你账户的密钥，Crumpet Market 只用它读取一次你拥有的游戏和游玩时长，然后丢弃。要更新时长，请重新登录。"
 
 msgctxt "TvShell"
-msgid "Scan the code with the Steam app on your phone"
-msgstr "用手机上的 Steam 应用扫描二维码"
+msgid "Scan a code with your phone, open a link on any device, or sign in on this TV."
+msgstr "用手机扫描二维码、在任意设备上打开链接，或在这台电视上登录。"
 
 msgctxt "TvShell"
-msgid "Scan this code with your phone's camera. The page that opens takes you to GOG's own sign-in, and then hands the result to this TV."
-msgstr "用手机相机扫描此二维码。打开的页面会带你前往 GOG 自己的登录页面，然后把结果交给这台电视。"
-
-msgctxt "TvShell"
-msgid "Scan this code with your phone's camera. The page that opens takes you to GOG's own sign-in, and then hands the result to this handheld."
-msgstr "用手机相机扫描此二维码。打开的页面会带你前往 GOG 自己的登录页面，然后把结果交给这台掌机。"
+msgid "Scan a code with your phone, open a link on any device, or sign in on this handheld."
+msgstr "用手机扫描二维码、在任意设备上打开链接，或在这台掌机上登录。"
 
 msgctxt "SettingsCards"
 msgid "Scan this with the Steam app on your phone and approve the sign-in there."
 msgstr "用手机上的 Steam 应用扫描此码，并在应用中批准登录。"
 
+msgctxt "TvSignIn"
+msgid "Scan this with the Steam app on your phone, or open {} and enter this code:"
+msgstr "用手机上的 Steam 应用扫描，或打开 {} 并输入此代码："
+
 msgctxt "PluginsBody"
 msgid "Scan this with your phone, or open {} and enter this code:"
 msgstr "用手机扫描此码，或打开 {} 并输入此代码："
 
-msgctxt "TvShell"
+msgctxt "TvSignIn"
 msgid "Scan this with your phone, or open {} and enter this code:"
 msgstr "用手机扫描此码，或打开 {} 并输入此代码："
 
@@ -4484,7 +4492,7 @@ msgctxt "SettingsCards"
 msgid "Scanned. Approve it in the Steam app."
 msgstr "已扫描。请在 Steam 应用中批准。"
 
-msgctxt "TvShell"
+msgctxt "TvSignIn"
 msgid "Scanned. Approve it in the Steam app."
 msgstr "已扫描。请在 Steam 应用中批准。"
 
@@ -4589,8 +4597,8 @@ msgid "Searching or opening an app"
 msgstr "搜索或打开应用"
 
 msgctxt "TvShell"
-msgid "Searching or opening an app"
-msgstr "搜索或打开应用"
+msgid "Searching, opening or resting on an app"
+msgstr "搜索、打开或停留在某个应用上"
 
 msgctxt "DesktopShell"
 msgid "Searching…"
@@ -4617,6 +4625,10 @@ msgid "Security details"
 msgstr "安全详情"
 
 msgctxt "SaleBanner"
+msgid "See all"
+msgstr "查看全部"
+
+msgctxt "TipsBanners"
 msgid "See all"
 msgstr "查看全部"
 
@@ -4948,10 +4960,6 @@ msgctxt "SystemBody"
 msgid "Show all {}"
 msgstr "显示全部 {}"
 
-msgctxt "TvShell"
-msgid "Show code"
-msgstr "显示二维码"
-
 msgctxt "AchievementsPanel"
 msgid "Show fewer"
 msgstr "显示更少"
@@ -5166,6 +5174,14 @@ msgctxt "SettingsCards"
 msgid "Sign in on Steam's page in the window that opened. Close it to stop."
 msgstr "在打开的窗口中的 Steam 页面上登录。关闭窗口即可停止。"
 
+msgctxt "TvSignIn"
+msgid "Sign in on this TV"
+msgstr "在这台电视上登录"
+
+msgctxt "TvSignIn"
+msgid "Sign in on this handheld"
+msgstr "在这台掌机上登录"
+
 msgctxt "SettingsCards"
 msgid "Sign in to Amazon"
 msgstr "登录 Amazon"
@@ -5189,10 +5205,6 @@ msgstr "登录 GOG"
 msgctxt "TvShell"
 msgid "Sign in to GOG"
 msgstr "登录 GOG"
-
-msgctxt "TvShell"
-msgid "Sign in to GOG with your phone"
-msgstr "用手机登录 GOG"
 
 msgctxt "LimitBanner"
 msgid "Sign in to GitHub"
@@ -5231,30 +5243,34 @@ msgid "Sign in to Steam with a QR code"
 msgstr "用二维码登录 Steam"
 
 msgctxt "TvShell"
-msgid "Sign in to Steam with a QR code, to see what you own"
-msgstr "用二维码登录 Steam，查看你拥有的内容"
+msgid "Sign in to Steam, to see what you own"
+msgstr "登录 Steam，查看你拥有的内容"
 
 msgctxt "SettingsWords"
 msgid "Sign in to see the games you got from Amazon, with Prime for instance, install them and start them. Amazon's own sign-in page opens, and your password goes to Amazon alone. Amazon has no official way for other apps to do this: Crumpet Market uses Nile, an open program made for it, which is fetched when you first sign in. It can stop working when Amazon changes something. This device then shows as \"Amazon Games\" among the devices in your Amazon account. The key Amazon gives is one for your account, not for the games alone: it is kept in the same place as your other sign-ins and used for the games only; signing out ends it."
 msgstr "登录后即可查看、安装和启动你从 Amazon 获得的游戏，例如随 Prime 获得的游戏。会打开 Amazon 自己的登录页面，你的密码只会发送给 Amazon。Amazon 没有为其他应用提供官方方式：Crumpet Market 使用专为此制作的开放程序 Nile，在你首次登录时获取。当 Amazon 做出更改时，它可能会停止工作。之后，此设备会以 \"Amazon Games\" 的名称出现在你 Amazon 账户的设备列表中。Amazon 给出的密钥适用于你的整个账户，而不只是游戏：它与你的其他登录信息保存在同一位置，并且只用于游戏；退出登录后即失效。"
 
 msgctxt "SettingsWords"
-msgid "Sign in to see which GOG games you already own. GOG's own sign-in page opens in a small window. Crumpet Market keeps the key GOG gives it, in the same place as your other sign-ins, so that it can fetch your games; signing out removes it."
-msgstr "登录以查看您已拥有哪些 GOG 游戏。GOG 自己的登录页面会在一个小窗口中打开。Crumpet Market 会把 GOG 给它的密钥与您的其他登录信息保存在同一处，以便获取您的游戏；退出登录会将其删除。"
+msgid "Sign in to see which GOG games you already own. Crumpet Market keeps the key GOG gives it, in the same place as your other sign-ins, so that it can fetch your games; signing out removes it."
+msgstr "登录以查看您已拥有哪些 GOG 游戏。Crumpet Market 会把 GOG 给它的密钥与您的其他登录信息保存在同一处，以便获取您的游戏；退出登录会将其删除。"
 
 msgctxt "SettingsWords"
 msgid "Sign in to see which Steam games you already own and how long you have played them. Crumpet Market keeps that list on this device. Choose how:"
 msgstr "登录以查看你已拥有哪些 Steam 游戏以及各玩了多久。Crumpet Market 将该列表保存在此设备上。选择方式："
 
 msgctxt "SettingsWords"
-msgid "Sign in to see your Epic games here, install them and start them. Epic's own sign-in page opens, and your password goes to Epic alone. In the small window you cannot sign in through Google, Apple or a console. Epic has no official way for other apps to do this: Crumpet Market uses Legendary, an open program made for it, which is fetched when you first sign in. It can stop working when Epic changes something. Your sign-in is kept in the same place as your others; signing out removes it."
-msgstr "登录后即可在此查看、安装和启动你的 Epic 游戏。会打开 Epic 自己的登录页面，你的密码只会发送给 Epic。在小窗口中无法通过 Google、Apple 或游戏主机账户登录。Epic 没有为其他应用提供官方方式：Crumpet Market 使用专为此制作的开放程序 Legendary，它会在你首次登录时下载。当 Epic 作出更改时，它可能会停止工作。你的登录信息与其他登录信息保存在同一处；退出登录会将其删除。"
+msgid "Sign in to see your Epic games here, install them and start them. Epic's own sign-in page opens, and your password goes to Epic alone. Epic has no official way for other apps to do this: Crumpet Market uses Legendary, an open program made for it, which is fetched when you first sign in. It can stop working when Epic changes something. Your sign-in is kept in the same place as your others; signing out removes it."
+msgstr "登录后即可在此查看、安装和启动你的 Epic 游戏。会打开 Epic 自己的登录页面，你的密码只会发送给 Epic。Epic 没有为其他应用提供官方方式：Crumpet Market 使用专为此制作的开放程序 Legendary，它会在你首次登录时下载。当 Epic 作出更改时，它可能会停止工作。你的登录信息与其他登录信息保存在同一处；退出登录会将其删除。"
 
 msgctxt "PluginsBody"
 msgid "Sign in to {}"
 msgstr "登录 {}"
 
 msgctxt "TvShell"
+msgid "Sign in to {}"
+msgstr "登录 {}"
+
+msgctxt "TvSignIn"
 msgid "Sign in to {}"
 msgstr "登录 {}"
 
@@ -5323,6 +5339,10 @@ msgid "Sign-in code {}"
 msgstr "登录代码 {}"
 
 msgctxt "TvShell"
+msgid "Sign-in code {}"
+msgstr "登录代码 {}"
+
+msgctxt "TvSignIn"
 msgid "Sign-in code {}"
 msgstr "登录代码 {}"
 
@@ -5534,7 +5554,11 @@ msgctxt "SettingsCards"
 msgid "Steam asks you to accept its Web API terms before it makes a key. Crumpet Market then asks Steam for one, and you approve it in the Steam app on your phone."
 msgstr "Steam 要求你先接受其 Web API 条款才能创建密钥。然后 Crumpet Market 向 Steam 申请，你在手机上的 Steam 应用中批准。"
 
-msgctxt "TvShell"
+msgctxt "TvSignIn"
+msgid "Steam changes this code about every 20 seconds. The one you began to type still works for a moment."
+msgstr "Steam 大约每 20 秒更换一次此代码。您已开始输入的代码仍会短暂有效。"
+
+msgctxt "TvSignIn"
 msgid "Steam gives Crumpet Market a key to your account. Crumpet Market uses it once to read what you own, then throws it away."
 msgstr "Steam 会给 Crumpet Market 一把访问你账户的密钥。Crumpet Market 只用它读取一次你拥有的内容，随后丢弃。"
 
@@ -5873,6 +5897,10 @@ msgstr "电脑和手机布局的主题"
 msgctxt "TvShell"
 msgid "Themes"
 msgstr "主题"
+
+msgctxt "TvSignIn"
+msgid "There, you are asked for the code above: note it first."
+msgstr "那里会要求输入上面的代码：请先记下来。"
 
 msgctxt "SettingsCards"
 msgid "These apply to every Windows app, unless an app below says otherwise."
@@ -6454,10 +6482,6 @@ msgctxt "SettingsCards"
 msgid "Waiting for the Steam app…"
 msgstr "正在等待 Steam 应用…"
 
-msgctxt "TvShell"
-msgid "Waiting for the Steam app…"
-msgstr "正在等待 Steam 应用…"
-
 msgctxt "GitHubLeave"
 msgid "Waiting for you to enter it. This page updates by itself."
 msgstr "正在等待你输入。此页面会自动更新。"
@@ -6470,13 +6494,9 @@ msgctxt "SettingsCards"
 msgid "Waiting for you to enter it. This page updates by itself."
 msgstr "正在等待你输入。此页面会自动更新。"
 
-msgctxt "TvShell"
-msgid "Waiting for you to enter it. This page updates by itself."
-msgstr "正在等待你输入。此页面会自动更新。"
-
-msgctxt "TvShell"
-msgid "Waiting for your phone…"
-msgstr "正在等待你的手机…"
+msgctxt "TvSignIn"
+msgid "Waiting for you. This page updates by itself."
+msgstr "正在等待你。此页面会自动更新。"
 
 msgctxt "SystemBody"
 msgid "Waiting to be installed"
@@ -6598,6 +6618,10 @@ msgctxt "SettingsCards"
 msgid "What leaves this device"
 msgstr "哪些信息会离开本设备"
 
+msgctxt "TvShell"
+msgid "What leaves this device"
+msgstr "哪些信息会离开本设备"
+
 msgctxt "SettingsCards"
 msgid "What others know of an app"
 msgstr "其他服务对应用的了解"
@@ -6642,13 +6666,13 @@ msgctxt "TvShell"
 msgid "What you have typed"
 msgstr "你已输入的内容"
 
-msgctxt "TvShell"
-msgid "What your phone sends is sealed with a key that is only in this code: scan it where you would type a password. Your phone and this TV must be on the same home network."
-msgstr "手机发送的内容用仅存在于此二维码中的密钥加密：请只在你能放心输入密码的地方扫描它。手机和这台电视必须在同一个家庭网络中。"
+msgctxt "TvSignIn"
+msgid "What your phone sends is sealed with a key made from this code, which only this TV has: enter it nowhere else. Both must be on the same home network."
+msgstr "手机发送的内容会用由此代码生成的密钥加密，只有这台电视拥有该密钥：请不要在其他地方输入。两者必须在同一家庭网络中。"
 
-msgctxt "TvShell"
-msgid "What your phone sends is sealed with a key that is only in this code: scan it where you would type a password. Your phone and this handheld must be on the same home network."
-msgstr "手机发送的内容用仅存在于此二维码中的密钥加密：请只在你能放心输入密码的地方扫描它。手机和这台掌机必须在同一个家庭网络中。"
+msgctxt "TvSignIn"
+msgid "What your phone sends is sealed with a key made from this code, which only this handheld has: enter it nowhere else. Both must be on the same home network."
+msgstr "手机发送的内容会用由此代码生成的密钥加密，只有这台掌机拥有该密钥：请不要在其他地方输入。两者必须在同一家庭网络中。"
 
 msgctxt "WhatsNew"
 msgid "What's new"
@@ -6731,10 +6755,6 @@ msgid "Windows apps"
 msgstr "Windows 应用"
 
 msgctxt "SettingsWords"
-msgid "Windows apps you install show up here, each with its own choices."
-msgstr "你安装的 Windows 应用会显示在这里，每个都有自己的选项。"
-
-msgctxt "TvShell"
 msgid "Windows apps you install show up here, each with its own choices."
 msgstr "你安装的 Windows 应用会显示在这里，每个都有自己的选项。"
 
@@ -6930,10 +6950,6 @@ msgctxt "SettingsWords"
 msgid "Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Market's own files."
 msgstr "您的登录信息加密保存在系统的密钥环中，而不在 Crumpet Market 自己的文件里。"
 
-msgctxt "TvShell"
-msgid "Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Market's own files."
-msgstr "您的登录信息加密保存在系统的密钥环中，而不在 Crumpet Market 自己的文件里。"
-
 msgctxt "SettingsCards"
 msgid "Your system asks for less motion, so it stays on."
 msgstr "你的系统要求减少动效，因此此项保持开启。"
@@ -6943,10 +6959,6 @@ msgid "Your system asks for less motion, so it stays on."
 msgstr "你的系统要求减少动效，因此此项保持开启。"
 
 msgctxt "SettingsWords"
-msgid "Your system's keyring is locked or did not answer. Sign-ins kept there are not in use until Crumpet Market is started again with it unlocked, and one made meanwhile is kept in a private file that only you can read."
-msgstr "系统的密钥环已锁定或没有响应。在密钥环解锁的情况下重新启动 Crumpet Market 之前，保存在其中的登录信息不会被使用；在此期间进行的登录会保存在只有您能读取的私有文件中。"
-
-msgctxt "TvShell"
 msgid "Your system's keyring is locked or did not answer. Sign-ins kept there are not in use until Crumpet Market is started again with it unlocked, and one made meanwhile is kept in a private file that only you can read."
 msgstr "系统的密钥环已锁定或没有响应。在密钥环解锁的情况下重新启动 Crumpet Market 之前，保存在其中的登录信息不会被使用；在此期间进行的登录会保存在只有您能读取的私有文件中。"
 

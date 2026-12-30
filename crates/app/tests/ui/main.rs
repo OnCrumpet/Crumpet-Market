@@ -392,6 +392,14 @@ fn start(preset: &str, shell: Shell) -> Session {
     start_with(preset, shell, Some(r#"{"settings":{"welcomed":true}}"#))
 }
 
+/// What a person who put every suggestion for Crumpet Market itself away for good has: Home
+/// without its row of them, for the tests of the rows around it.
+fn no_tips() -> String {
+    let ids = "github updates tv steam gog epic amazon flatpak flathub kernel keyring browser community multilib android sync family music";
+    let away: Vec<String> = ids.split(' ').map(|id| format!(r#"{{"tip":"{id}","since":1,"times":2}}"#)).collect();
+    format!(r#"{{"settings":{{"welcomed":true,"tips_away":[{}]}}}}"#, away.join(","))
+}
+
 impl Session {
     fn store(&self) -> Store<'_> {
         self.ui.global::<Store>()
