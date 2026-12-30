@@ -5530,8 +5530,9 @@ export component TvShell inherits Rectangle {
         property <int> bar-tight: bar-all.preferred-width <= self.bar-room ? 0 : bar-some.preferred-width <= self.bar-room ? 1 : bar-few.preferred-width <= self.bar-room ? 2 : bar-few.preferred-width <= self.bar-room + (root.has-cats ? 70 : 60) * u ? 3 : 4;
         // Where it is still too much (a handheld's screen in German, large text): the logo
         // without the name, everything closer, and then the words as small as they have to be.
+        // (Down to half: a computer with no font but a wide one, such as DejaVu, needs it.)
         property <length> bar-least: self.width - 2 * margin - (Store.demo ? bar-demo.preferred-width + 18 * u : 0px) - (root.has-cats ? 142 : 126) * u;
-        property <float> bar-scale: self.bar-tight < 4 ? 1 : max(0.6, min(1, self.bar-least / bar-few.preferred-width));
+        property <float> bar-scale: self.bar-tight < 4 ? 1 : max(0.5, min(1, self.bar-least / bar-few.preferred-width));
         HorizontalLayout {
             x: margin;
             y: top;
