@@ -4,6 +4,7 @@
 //
 // Each is one stop on the way down, as a row is, and the remote goes along what it holds
 // with Left and Right (`at`), as along a row's tiles.
+import { TvGiveawayBanner } from "@CrumpetKit";
 import { Theme } from "theme.slint";
 import { AppCard, HomeNews, HomeReview, Section, Store } from "types.slint";
 import { AppIcon, Marquee, Whole } from "widgets.slint";
@@ -33,7 +34,7 @@ export global TvTold {
 export global TvBanners {
     // Is a row that looks like this (`Section.look`) one of these banners?
     public pure function is(look: int) -> bool {
-        look == 1 || look == 2 || look == 5 || look == 6 || look == 7 || look == 9 || look == 10
+        look == 1 || look == 2 || look == 5 || look == 6 || look == 7 || look == 9 || look == 10 || look == 15
     }
     // Each banner's own colour. (What is on sale has the green of a lower price, a new
     // version the blue of an update, a review its app's own.)
@@ -693,4 +694,14 @@ export component TvRowBanner inherits Rectangle {
     if root.section.look == 7 : TvReviewBanner { section: root.section; u: root.u; focused: root.focused; near: root.near; clicked => { root.chosen(0); } }
     if root.section.look == 9 : TvRoomBanner { section: root.section; u: root.u; focused: root.focused; at: root.at; near: root.near; chosen(i) => { root.chosen(i); } }
     if root.section.look == 10 : TvChartBanner { section: root.section; u: root.u; focused: root.focused; at: root.at; near: root.near; chosen(i) => { root.chosen(i); } }
+    // (Crumpet Kit's own, for the other apps too.)
+    if root.section.look == 15 : TvGiveawayBanner {
+        games: Store.home-giveaways;
+        u: root.u;
+        focused: root.focused;
+        at: root.at;
+        told: TvTold.page;
+        art(one, large) => { root.near ? Store.picture-at(one.id, one.picture, 3, Store.pictures-tick) : one.picture }
+        chosen(i) => { root.chosen(i); }
+    }
 }

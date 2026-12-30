@@ -305,6 +305,7 @@ impl App {
     pub(crate) fn stores_changed(self: &Arc<Self>, ui: &AppWindow) {
         self.rebuild_catalog();
         self.collections.lock().unwrap().clear();
+        self.giveaways.lock().unwrap().clear();
         self.load_collections(ui);
         self.refresh_settings(ui);
         self.refresh(ui);

@@ -877,7 +877,8 @@ fn home_shows_one_review_whole() {
         assert!(row.apps.iter().all(|card| !card.alert.starts_with("For ")), "{}", row.title);
     }
     for shell in [Shell::Desktop, Shell::Mobile] {
-        let s = start("linux-x64-debian", shell);
+        // (High enough for the row to be drawn.)
+        let s = start("linux-x64-debian", shell).tall();
         let review = s.store().get_home_review();
         assert!(!review.app.id.is_empty(), "{shell:?}: no review");
         // The most helpful of four stars or more, as the service gave it.
