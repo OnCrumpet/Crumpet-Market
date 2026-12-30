@@ -2586,7 +2586,9 @@ impl App {
         let mut left = left.filter(|left| {
             winrun::folder_of(&self.dirs, left).is_some() || install::unpacked::folder_of(&self.dirs, left).is_some()
         });
-        if entry.store_managed
+        // (Also where a Flatpak came after it. What the system's package manager removes leaves
+        // those folders alone.)
+        if AppId::parse(&entry.package).is_none()
             && (left.any(|left| left.is_file()) || windows.is_file() || unpacked.is_some_and(|run| run.is_file()))
         {
             return true;

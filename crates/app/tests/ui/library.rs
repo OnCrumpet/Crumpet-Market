@@ -1354,14 +1354,17 @@ fn remove_says_what_it_does_to_each_kind_of_app() {
     s.app.open(&s.ui, "github:a/placed");
     assert_eq!(s.store().get_uninstall_note(), "", "a file is a file");
     // What an earlier version was unpacked into, or its Windows, is here still: it goes too.
-    let windows = crumpet_fetch_install::winrun::folder_for_app(&s.dirs, "github:a/placed", None);
-    let unpacked = s.dirs.applications.join("Unpacked").join(windows.file_name().unwrap());
-    for folder in [windows, unpacked] {
-        std::fs::create_dir_all(&folder).unwrap();
-        std::fs::write(folder.join("run"), "").unwrap();
-        s.app.open(&s.ui, "github:a/placed");
-        assert_eq!(s.store().get_uninstall_note(), whole, "{}", folder.display());
-        std::fs::remove_dir_all(&folder).unwrap();
+    // (With a Flatpak that came after it too, and with one that is only kept in the library.)
+    for id in ["github:a/placed", "github:a/bundle", "github:a/known"] {
+        let windows = crumpet_fetch_install::winrun::folder_for_app(&s.dirs, id, None);
+        let unpacked = s.dirs.applications.join("Unpacked").join(windows.file_name().unwrap());
+        for folder in [windows, unpacked] {
+            std::fs::create_dir_all(&folder).unwrap();
+            std::fs::write(folder.join("run"), "").unwrap();
+            s.app.open(&s.ui, id);
+            assert_eq!(s.store().get_uninstall_note(), whole, "{id}, {}", folder.display());
+            std::fs::remove_dir_all(&folder).unwrap();
+        }
     }
     assert_eq!(
         said("recipe:larkspur"),
