@@ -348,6 +348,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         torrent_view: Mutex::new((0, 0)),
         match_items: Mutex::new(Default::default()),
         borrowed: Mutex::new(Default::default()),
+        proton_shown: Mutex::new(None),
         catalog_factory,
         host,
         system,
