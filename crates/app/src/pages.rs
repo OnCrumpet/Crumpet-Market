@@ -302,7 +302,7 @@ impl App {
                 continue;
             }
             // A source's list of one kind of app (Flathub's games) joins the row of
-            // that kind, after the names everyone knows.
+            // that kind, after the apps used most.
             match featured.iter_mut().find(|row| row.title == section.title) {
                 Some(row) => row.apps.extend(section.apps),
                 // Nobody writes code from the sofa: a TV gets no rows it did not have.

@@ -141,8 +141,8 @@ pub struct Settings {
     pub downloads_dir: String,
     /// Ask where to save each download. Off unless the person switched it on.
     pub ask_where: bool,
-    /// Do not recommend the hand-kept list of apps nearly everyone expects: no rows
-    /// of them on the home page, no extra weight in a search.
+    /// Do not put forward the apps and sites used most: no rows of them on the home
+    /// page, no extra weight in a search.
     pub hide_essentials: bool,
     /// Do not show what Crumpet's own testers found, count it in a search or fetch it.
     pub hide_own_tests: bool,
