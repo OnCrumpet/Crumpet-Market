@@ -3455,6 +3455,8 @@ export component TvShell inherits Rectangle {
         root.tab-for = Store.page-key;
         root.c-top = 0;
         root.c-bot = 0;
+        // (What was asked under the tab left, "Remove" or "Sign out", is not answered on another.)
+        root.remove-armed = false;
     }
     function tab-step(d: int) {
         // The next tab that is there, that way along the line.

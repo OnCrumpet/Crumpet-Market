@@ -2987,6 +2987,38 @@ fn a_tv_asks_before_removing_when_its_menu_is_touched() {
     assert!(s.saved().shared.library.is_empty());
 }
 
+/// What Remove asked under its tab is not answered by the first touch after another tab was
+/// open. ("Sign out", under the tab "Plugin", asks in the same way: a touch meant for the one
+/// was the answer to the other.)
+#[test]
+fn a_tv_asks_again_after_another_tab_was_touched() {
+    let seed = r#"{"settings":{"welcomed":true},"library":[{"id":"github:tidewave/tidewave","name":"Tidewave",
+      "version":"v3.3.0","file":"Tidewave-3.3.0-x86_64.AppImage","path":"{root}/Applications/Tidewave.AppImage","store_managed":true,"installed_at":1700000000}]}"#;
+    let s = start_with("linux-tv", Shell::Tv, Some(seed));
+    std::fs::create_dir_all(&s.dirs.applications).unwrap();
+    std::fs::write(s.dirs.applications.join("Tidewave.AppImage"), "x").unwrap();
+    s.app.open(&s.ui, "github:tidewave/tidewave");
+    // Something is coming down: Remove is under a tab of its own meanwhile.
+    s.store().set_install_state(1);
+    let a_while = || i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(500));
+    let asks = "Press OK again to remove Tidewave from this TV";
+    a_while();
+    s.activate("Manage");
+    a_while();
+    s.activate("Remove");
+    a_while();
+    assert!(s.has(asks), "on {:?}", s.focused());
+    s.activate("Overview");
+    a_while();
+    s.activate("Manage");
+    a_while();
+    assert!(!s.has(asks));
+    s.activate("Remove");
+    a_while();
+    assert_eq!(s.saved().shared.library.len(), 1, "it has only asked");
+    assert!(s.has(asks));
+}
+
 /// The words for what kind of thing an app is, over the rows: those that fit are shown
 /// whole, and none runs under the figures beside them. (On a Steam Deck's screen
 /// "Tactical" ran under "Top this week".)
