@@ -41,12 +41,25 @@ public class Playing extends Service {
     private static String stopWord = "Stop";
     private static String pauseWord = "Pause";
     private static String playWord = "Play";
-    private static boolean sounds;
+    private static volatile boolean sounds;
     private static volatile int pressed = NOTHING;
     private static volatile Playing here;
+    /** Something is on; and the service was asked for and has not shown itself yet. */
+    private static volatile boolean wanted;
+    private static volatile boolean coming;
 
     private MediaSession session;
     private AudioFocusRequest focus;
+    /** One and the same for as long as this is there: it is let go of by it. */
+    private final AudioManager.OnAudioFocusChangeListener changed = new AudioManager.OnAudioFocusChangeListener() {
+        // (Written out: Android's own library on its own lacks what a `->` is built with.)
+        @Override
+        public void onAudioFocusChange(int change) {
+            if (change == AudioManager.AUDIOFOCUS_LOSS || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
+                pressed = PAUSE;
+            }
+        }
+    };
     /** Headphones were pulled out: it is not to go on through the speaker. */
     private final BroadcastReceiver unplugged = new BroadcastReceiver() {
         @Override
@@ -69,12 +82,18 @@ public class Playing extends Service {
         name = what;
         line = detail;
         sounds = heard;
+        wanted = true;
         Playing now = here;
         if (now != null) {
             now.tell(asks);
             return true;
         }
+        if (coming) {
+            // (It reads what is said here by then.)
+            return true;
+        }
         try {
+            coming = true;
             Intent intent = new Intent(activity, Playing.class);
             if (Build.VERSION.SDK_INT >= 26) {
                 activity.startForegroundService(intent);
@@ -85,6 +104,7 @@ public class Playing extends Service {
         } catch (RuntimeException e) {
             // Not declared, or refused away from the screen: it plays on while Crumpet
             // Market is on screen.
+            coming = false;
             return false;
         }
     }
@@ -92,6 +112,12 @@ public class Playing extends Service {
     /** Nothing is on any more. */
     public static void stop(Activity activity) {
         sounds = false;
+        wanted = false;
+        if (coming) {
+            // One that was asked to come to the front and is stopped before it did ends the
+            // whole app. It looks at `wanted` once it has.
+            return;
+        }
         try {
             activity.stopService(new Intent(activity, Playing.class));
         } catch (RuntimeException e) {
@@ -109,6 +135,8 @@ public class Playing extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
+        // (Pressed for what was on the last time.)
+        pressed = NOTHING;
         session = new MediaSession(this, "CrumpetMarket");
         session.setCallback(new MediaSession.Callback() {
             @Override
@@ -145,14 +173,25 @@ public class Playing extends Service {
         } else {
             startForeground(Notices.PLAYING, notice);
         }
-        if (action == null) {
+        coming = false;
+        if (!wanted) {
+            stopSelf();
+        } else if (action == null) {
             tell(sounds);
         }
         return START_NOT_STICKY;
     }
 
+    /** Crumpet Market was swept away: what plays goes with it, and its notification too. */
+    @Override
+    public void onTaskRemoved(Intent root) {
+        pressed = END;
+        stopSelf();
+        super.onTaskRemoved(root);
+    }
+
     /** The session and the notification, as things are. */
-    private void tell(boolean ask) {
+    private synchronized void tell(boolean ask) {
         session.setMetadata(new MediaMetadata.Builder()
                 .putString(MediaMetadata.METADATA_KEY_TITLE, name)
                 .putString(MediaMetadata.METADATA_KEY_ARTIST, line)
@@ -189,15 +228,6 @@ public class Playing extends Service {
     @SuppressWarnings("deprecation")
     private void askForSound() {
         AudioManager audio = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
-        // (Written out: Android's own library on its own lacks what a `->` is built with.)
-        AudioManager.OnAudioFocusChangeListener changed = new AudioManager.OnAudioFocusChangeListener() {
-            @Override
-            public void onAudioFocusChange(int change) {
-                if (change == AudioManager.AUDIOFOCUS_LOSS || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
-                    pressed = PAUSE;
-                }
-            }
-        };
         if (Build.VERSION.SDK_INT >= 26) {
             letGoOfSound();
             focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
@@ -213,9 +243,13 @@ public class Playing extends Service {
         }
     }
 
+    @SuppressWarnings("deprecation")
     private void letGoOfSound() {
-        if (Build.VERSION.SDK_INT >= 26 && focus != null) {
-            ((AudioManager) getSystemService(Context.AUDIO_SERVICE)).abandonAudioFocusRequest(focus);
+        AudioManager audio = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+        if (Build.VERSION.SDK_INT < 26) {
+            audio.abandonAudioFocus(changed);
+        } else if (focus != null) {
+            audio.abandonAudioFocusRequest(focus);
             focus = null;
         }
     }
@@ -250,8 +284,9 @@ public class Playing extends Service {
     }
 
     @Override
-    public void onDestroy() {
+    public synchronized void onDestroy() {
         here = null;
+        coming = false;
         letGoOfSound();
         if (listening) {
             listening = false;

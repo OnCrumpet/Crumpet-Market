@@ -4137,12 +4137,12 @@ msgid "Radio"
 msgstr "Радио"
 
 msgctxt "SettingsWords"
-msgid "Radio Browser is told your country, what you search for and which station you started. The station you listen to and the sites that keep the pictures see this device's network address, as any website does."
-msgstr "Radio Browser узнаёт вашу страну, что вы ищете и какую станцию включили. Станция, которую вы слушаете, и сайты, где лежат картинки, видят сетевой адрес этого устройства, как любой сайт."
+msgid "Radio Browser is told your country, what you search for in Music, the kind of station you pick and which station you started. The station you listen to and the sites that keep the pictures see this device's network address, as any website does."
+msgstr "Radio Browser узнаёт вашу страну, что вы ищете в «Музыке», какой вид станций выбираете и какую станцию включили. Станция, которую вы слушаете, и сайты, где лежат картинки, видят сетевой адрес этого устройства, как любой сайт."
 
 msgctxt "SettingsWords"
-msgid "Radio Browser: your country, what you search for and which station you started. Podcasts: GitHub, that this device fetched the list. The stations and shows themselves, once you open or play them"
-msgstr "Radio Browser: ваша страна, что вы ищете и какую станцию включили. Подкасты: GitHub — что это устройство загрузило список. Сами станции и передачи, когда вы их открываете или слушаете"
+msgid "Radio Browser: your country, what you search for, the kind of station you pick and which station you started. Podcasts: GitHub, that this device fetched the list. The stations and shows themselves, once their pictures are shown or you open or play them"
+msgstr "Radio Browser: ваша страна, что вы ищете, какой вид станций выбираете и какую станцию включили. Подкасты: GitHub — что это устройство загрузило список. Сами станции и передачи, когда показываются их картинки или вы их открываете или слушаете"
 
 msgctxt "TvListen"
 msgid "Radio and podcasts"
@@ -6043,8 +6043,8 @@ msgid "The list couldn't be fetched"
 msgstr "Не удалось загрузить список"
 
 msgctxt "SettingsWords"
-msgid "The list of podcasts is fetched once a week and searched on this device: what you look for is told to nobody. A show's own servers see this device's network address when you open the show or listen to it."
-msgstr "Список подкастов загружается раз в неделю, а поиск идёт на этом устройстве: никто не узнаёт, что вы ищете. Серверы передачи видят сетевой адрес этого устройства, когда вы её открываете или слушаете."
+msgid "The list of podcasts is fetched once a week and searched on this device. (What you type on the front of Music is looked for among radio stations too, for as long as Radio is on.) A show's own servers see this device's network address when its picture is shown and when you open the show or listen to it."
+msgstr "Список подкастов загружается раз в неделю, а поиск идёт на этом устройстве. (То, что вы набираете на первой странице «Музыки», ищется и среди радиостанций, пока радио включено.) Серверы передачи видят сетевой адрес этого устройства, когда показывается её картинка и когда вы её открываете или слушаете."
 
 msgctxt "SettingsWords"
 msgid "The list of reported plugins couldn't be read, so one that was reported may be among these."

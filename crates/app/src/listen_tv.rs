@@ -88,8 +88,9 @@ impl Line {
     /// The columns the remote can be on. (The player's are its buttons' own numbers.)
     fn stops(&self, live: bool) -> Vec<i32> {
         match self.kind {
+            // (As Crumpet Kit's `PlayerKeys` has them beside each other.)
             kind::PLAYER if live => vec![1, 3, 4, 5],
-            kind::PLAYER => (0..6).collect(),
+            kind::PLAYER => vec![0, 1, 2, 6, 4, 5],
             kind::ACTS => (0..self.acts.len() as i32).collect(),
             kind::TILES => (0..self.cards.len() as i32).collect(),
             kind::EPISODE => vec![0, 1],
@@ -98,12 +99,26 @@ impl Line {
     }
 }
 
-/// Where the remote is: the line by its key, and the place on it.
+/// Where the remote is: the line by its key, the place on it, and the tile that is there.
 #[derive(Clone, PartialEq, Debug, Default)]
 pub(crate) struct Spot {
     key: String,
     line: usize,
     column: i32,
+    card: SharedString,
+}
+
+impl Spot {
+    fn at(lines: &[Line], line: usize, column: i32) -> Spot {
+        let there = &lines[line];
+        let card = there.cards.get(column as usize).map(|card| card.id.clone()).unwrap_or_default();
+        Spot { key: there.key.clone(), line, column, card }
+    }
+
+    /// Is something else there now than before, though no arrow was pressed?
+    fn was_moved_from(&self, before: &Spot) -> bool {
+        !before.key.is_empty() && (self.key != before.key || self.card != before.card)
+    }
 }
 
 thread_local! {
@@ -126,9 +141,11 @@ fn settled(spot: &Spot, lines: &[Line], live: bool) -> Spot {
     let after = (spot.line.min(lines.len())..lines.len()).find(can);
     let line = same.or(after).or_else(|| (0..lines.len().min(spot.line)).rev().find(can));
     let Some(line) = line else { return Spot::default() };
-    let stops = lines[line].stops(live);
-    let column = stops.iter().copied().min_by_key(|stop| (stop - spot.column).abs()).unwrap_or(0);
-    Spot { key: lines[line].key.clone(), line, column }
+    // (The tile it is on may be at another place in its row: what was just begun goes first.)
+    let tile = lines[line].cards.iter().position(|card| !spot.card.is_empty() && card.id == spot.card);
+    let to = tile.map_or(spot.column, |at| at as i32);
+    let column = lines[line].stops(live).into_iter().min_by_key(|stop| (stop - to).abs()).unwrap_or(0);
+    Spot::at(lines, line, column)
 }
 
 /// One line up or down. Nothing where there is none.
@@ -151,7 +168,7 @@ fn moved(spot: &Spot, lines: &[Line], live: bool, down: bool) -> Option<Spot> {
         _ => 0,
     };
     let column = stops.iter().copied().min_by_key(|stop| (stop - column).abs()).unwrap_or(0);
-    Some(Spot { key: there.key.clone(), line, column })
+    Some(Spot::at(lines, line, column))
 }
 
 /// How far the page is pushed up so that this line is whole on the screen, and some of the
@@ -226,8 +243,13 @@ fn lines(air: &Air, room: f32) -> Vec<Line> {
                 row("kept", "Your stations", cards(&air.get_kept_stations()));
                 row("followed", "Podcasts you follow", cards(&air.get_followed()));
             }
-            row("stations", "Radio", cards(&air.get_stations()));
-            row("shows", "Podcasts", cards(&air.get_shows()));
+            // (Switched off, what was there before is not there any more.)
+            if air.get_radio() {
+                row("stations", "Radio", cards(&air.get_stations()));
+            }
+            if air.get_podcasts() {
+                row("shows", "Podcasts", cards(&air.get_shows()));
+            }
             for (key, there, busy, said, none) in [
                 ("radio", air.get_radio(), air.get_radio_busy(), air.get_radio_trouble(), "No station of that name"),
                 (
@@ -255,7 +277,7 @@ fn lines(air: &Air, room: f32) -> Vec<Line> {
             }
             lines.push(acts("first", SharedString::new(), first));
             if !air.get_trouble().is_empty() {
-                lines.push(words("trouble", air.get_trouble()));
+                lines.extend(trouble("again", air.get_trouble()));
             }
             lines.extend(air.get_episodes().iter().map(|episode| Line {
                 key: format!("episode:{}", episode.id),
@@ -353,7 +375,11 @@ impl App {
         air.set_tv_tile(tiles(air.get_tv_room()).1);
         let live = air.get_on().live;
         LINES.with(|lines| *lines.borrow_mut() = new);
+        let before = SPOT.with(|spot| spot.borrow().clone());
         self.stand(&air, |spot, lines| Some(settled(spot, lines, live)));
+        if SPOT.with(|spot| spot.borrow().was_moved_from(&before)) {
+            air.set_tv_moved(air.get_tv_moved() + 1);
+        }
     }
 
     /// Put the remote somewhere, and say what is there. False where there is nowhere to go.
@@ -394,7 +420,7 @@ impl App {
         SPOT.with(|spot| *spot.borrow_mut() = Spot::default());
         if on_player {
             self.show_sound(ui);
-            SPOT.with(|spot| *spot.borrow_mut() = Spot { key: "player".into(), line: 0, column: 1 });
+            SPOT.with(|spot| *spot.borrow_mut() = Spot { key: "player".into(), column: 1, ..Spot::default() });
             self.show_tv_air(ui);
             return;
         }
@@ -421,7 +447,7 @@ impl App {
                     let stops = lines.get(spot.line)?.stops(live);
                     let at = stops.iter().position(|stop| *stop == spot.column)?;
                     let to = if pressed == key::RIGHT { at + 1 } else { at.checked_sub(1)? };
-                    Some(Spot { column: *stops.get(to)?, ..spot.clone() })
+                    Some(Spot::at(lines, spot.line, *stops.get(to)?))
                 });
             }
             key::OK => return self.tv_air_press(ui),
@@ -429,7 +455,7 @@ impl App {
                 let of = air.get_view();
                 if of != view::SHOW && !air.get_words().is_empty() {
                     air.set_words(SharedString::new());
-                    self.look_for_sound(ui, 0);
+                    self.look_for_sound(ui, false);
                 } else if of == view::FRONT {
                     air.set_tv(false);
                     return then::LEAVE;
@@ -446,7 +472,7 @@ impl App {
                             Some(found) => found,
                             None => (lines.iter().position(|line| line.key == "first")?, 0),
                         };
-                        Some(Spot { key: lines[line].key.clone(), line, column: column as i32 })
+                        Some(Spot::at(lines, line, column as i32))
                     });
                 }
             }
@@ -459,8 +485,8 @@ impl App {
     pub(crate) fn tv_air_touch(self: &Arc<Self>, ui: &AppWindow, line: i32, column: i32) -> i32 {
         let air = ui.global::<Air>();
         self.stand(&air, |_, lines| {
-            let line = usize::try_from(line).ok()?;
-            Some(Spot { key: lines.get(line)?.key.clone(), line, column })
+            let line = usize::try_from(line).ok().filter(|line| *line < lines.len())?;
+            Some(Spot::at(lines, line, column))
         });
         self.tv_air_press(ui)
     }
@@ -476,6 +502,7 @@ impl App {
                 2 => self.skip_sound(ui, 30),
                 3 => self.keep_sound(ui),
                 4 => self.sound_elsewhere(ui),
+                6 => self.show_sound(ui),
                 _ => self.stop_sound(ui),
             },
             kind::TILES => {
@@ -499,15 +526,15 @@ impl App {
                     }
                     act::NEAR | act::EVERYWHERE => {
                         air.set_near(pressed.id == act::NEAR);
-                        self.look_for_sound(ui, 0);
+                        self.look_for_sound(ui, false);
                     }
                     act::FOLLOW => self.follow_show(ui),
                     act::SITE => ui.global::<crate::Store>().invoke_open_url(air.get_show_site()),
                     act::MORE => self.more_sound(ui),
-                    act::AGAIN => self.look_for_sound(ui, 0),
+                    act::AGAIN => self.look_for_sound(ui, false),
                     kind => {
                         air.set_kind(kind - act::KIND);
-                        self.look_for_sound(ui, 0);
+                        self.look_for_sound(ui, false);
                     }
                 }
             }
@@ -521,7 +548,7 @@ impl App {
     fn stand_first(&self, air: &Air) {
         self.stand(air, |_, lines| {
             let line = lines.iter().position(|line| line.key == "first")?;
-            Some(Spot { key: "first".into(), line, column: 0 })
+            Some(Spot::at(lines, line, 0))
         });
     }
 }
@@ -547,7 +574,7 @@ mod tests {
     }
 
     fn spot(key: &str, line: usize, column: i32) -> Spot {
-        Spot { key: key.into(), line, column }
+        Spot { key: key.into(), line, column, ..Spot::default() }
     }
 
     #[test]
@@ -573,6 +600,22 @@ mod tests {
         assert_eq!(settled(&spot("begun", 2, 9), &page, false), spot("found:0", 3, 4));
         assert_eq!(settled(&spot("begun", 9, 0), &page, false), spot("found:1", 4, 0));
         assert_eq!(settled(&spot("begun", 9, 0), &[], false), Spot::default());
+    }
+
+    #[test]
+    fn the_remote_stays_on_its_tile_and_says_when_it_could_not() {
+        let named = |ids: &[&str]| {
+            let cards = ids.iter().map(|id| SoundCard { id: (*id).into(), ..SoundCard::default() }).collect();
+            vec![Line { cards, ..tiles_of("begun", 0) }]
+        };
+        let on_second = Spot::at(&named(&["a", "b", "c"]), 0, 1);
+        // It was played, and leads its row now.
+        let after = settled(&on_second, &named(&["b", "a", "c"]), false);
+        assert_eq!((after.column, after.was_moved_from(&on_second)), (0, false));
+        // It is gone, and another one is there.
+        let after = settled(&on_second, &named(&["a", "c"]), false);
+        assert_eq!((after.column, after.was_moved_from(&on_second)), (1, true));
+        assert!(!on_second.was_moved_from(&Spot::default()), "the page was only opened");
     }
 
     #[test]

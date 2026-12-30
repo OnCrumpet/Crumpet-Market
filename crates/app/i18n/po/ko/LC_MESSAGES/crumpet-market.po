@@ -4129,12 +4129,12 @@ msgid "Radio"
 msgstr "라디오"
 
 msgctxt "SettingsWords"
-msgid "Radio Browser is told your country, what you search for and which station you started. The station you listen to and the sites that keep the pictures see this device's network address, as any website does."
-msgstr "Radio Browser는 사용자의 나라, 검색한 내용, 재생한 방송국을 알게 됩니다. 듣고 있는 방송국과 그림을 보관하는 사이트는 어느 웹사이트나 그렇듯 이 기기의 네트워크 주소를 봅니다."
+msgid "Radio Browser is told your country, what you search for in Music, the kind of station you pick and which station you started. The station you listen to and the sites that keep the pictures see this device's network address, as any website does."
+msgstr "Radio Browser는 사용자의 나라, 음악에서 검색한 내용, 고른 방송국 종류, 재생한 방송국을 알게 됩니다. 듣고 있는 방송국과 그림을 보관하는 사이트는 어느 웹사이트나 그렇듯 이 기기의 네트워크 주소를 봅니다."
 
 msgctxt "SettingsWords"
-msgid "Radio Browser: your country, what you search for and which station you started. Podcasts: GitHub, that this device fetched the list. The stations and shows themselves, once you open or play them"
-msgstr "Radio Browser: 나라, 검색한 내용, 재생한 방송국. 팟캐스트: GitHub에 이 기기가 목록을 받았다는 사실. 방송국과 프로그램 자체에는 열거나 재생할 때"
+msgid "Radio Browser: your country, what you search for, the kind of station you pick and which station you started. Podcasts: GitHub, that this device fetched the list. The stations and shows themselves, once their pictures are shown or you open or play them"
+msgstr "Radio Browser: 나라, 검색한 내용, 고른 방송국 종류, 재생한 방송국. 팟캐스트: GitHub에 이 기기가 목록을 받았다는 사실. 방송국과 프로그램 자체에는 그림이 표시되거나 열거나 재생할 때"
 
 msgctxt "TvListen"
 msgid "Radio and podcasts"
@@ -6031,8 +6031,8 @@ msgid "The list couldn't be fetched"
 msgstr "목록을 가져오지 못했습니다"
 
 msgctxt "SettingsWords"
-msgid "The list of podcasts is fetched once a week and searched on this device: what you look for is told to nobody. A show's own servers see this device's network address when you open the show or listen to it."
-msgstr "팟캐스트 목록은 일주일에 한 번 받아 이 기기에서 검색합니다. 무엇을 찾는지는 아무에게도 전해지지 않습니다. 프로그램을 열거나 들으면 그 프로그램의 서버가 이 기기의 네트워크 주소를 봅니다."
+msgid "The list of podcasts is fetched once a week and searched on this device. (What you type on the front of Music is looked for among radio stations too, for as long as Radio is on.) A show's own servers see this device's network address when its picture is shown and when you open the show or listen to it."
+msgstr "팟캐스트 목록은 일주일에 한 번 받아 이 기기에서 검색합니다. (라디오가 켜져 있는 동안에는 음악의 첫 페이지에 입력한 내용을 라디오 방송국에서도 찾습니다.) 프로그램의 그림이 표시될 때, 그리고 프로그램을 열거나 들을 때 그 프로그램의 서버가 이 기기의 네트워크 주소를 봅니다."
 
 msgctxt "SettingsWords"
 msgid "The list of reported plugins couldn't be read, so one that was reported may be among these."

@@ -4149,12 +4149,12 @@ msgid "Radio"
 msgstr "الراديو"
 
 msgctxt "SettingsWords"
-msgid "Radio Browser is told your country, what you search for and which station you started. The station you listen to and the sites that keep the pictures see this device's network address, as any website does."
-msgstr "يعرف Radio Browser بلدك وما تبحث عنه والمحطة التي شغّلتها. وترى المحطة التي تستمع إليها والمواقع التي تحفظ الصور عنوان هذا الجهاز على الشبكة، كأي موقع."
+msgid "Radio Browser is told your country, what you search for in Music, the kind of station you pick and which station you started. The station you listen to and the sites that keep the pictures see this device's network address, as any website does."
+msgstr "يعرف Radio Browser بلدك وما تبحث عنه في الموسيقى ونوع المحطات الذي تختاره والمحطة التي شغّلتها. وترى المحطة التي تستمع إليها والمواقع التي تحفظ الصور عنوان هذا الجهاز على الشبكة، كأي موقع."
 
 msgctxt "SettingsWords"
-msgid "Radio Browser: your country, what you search for and which station you started. Podcasts: GitHub, that this device fetched the list. The stations and shows themselves, once you open or play them"
-msgstr "Radio Browser: بلدك وما تبحث عنه والمحطة التي شغّلتها. البودكاست: GitHub، أن هذا الجهاز جلب القائمة. والمحطات والبرامج نفسها عندما تفتحها أو تشغّلها"
+msgid "Radio Browser: your country, what you search for, the kind of station you pick and which station you started. Podcasts: GitHub, that this device fetched the list. The stations and shows themselves, once their pictures are shown or you open or play them"
+msgstr "Radio Browser: بلدك وما تبحث عنه ونوع المحطات الذي تختاره والمحطة التي شغّلتها. البودكاست: GitHub، أن هذا الجهاز جلب القائمة. والمحطات والبرامج نفسها عندما تُعرض صورها أو تفتحها أو تشغّلها"
 
 msgctxt "TvListen"
 msgid "Radio and podcasts"
@@ -6061,8 +6061,8 @@ msgid "The list couldn't be fetched"
 msgstr "تعذّر جلب القائمة"
 
 msgctxt "SettingsWords"
-msgid "The list of podcasts is fetched once a week and searched on this device: what you look for is told to nobody. A show's own servers see this device's network address when you open the show or listen to it."
-msgstr "تُجلب قائمة البودكاست مرة في الأسبوع ويجري البحث فيها على هذا الجهاز: لا يعرف أحد ما تبحث عنه. وترى خوادم البرنامج عنوان هذا الجهاز على الشبكة عندما تفتح البرنامج أو تستمع إليه."
+msgid "The list of podcasts is fetched once a week and searched on this device. (What you type on the front of Music is looked for among radio stations too, for as long as Radio is on.) A show's own servers see this device's network address when its picture is shown and when you open the show or listen to it."
+msgstr "تُجلب قائمة البودكاست مرة في الأسبوع ويجري البحث فيها على هذا الجهاز. (ما تكتبه في الصفحة الأولى من الموسيقى يُبحث عنه أيضًا بين محطات الراديو ما دام الراديو مفعّلًا.) وترى خوادم البرنامج عنوان هذا الجهاز على الشبكة عندما تُعرض صورته وعندما تفتح البرنامج أو تستمع إليه."
 
 msgctxt "SettingsWords"
 msgid "The list of reported plugins couldn't be read, so one that was reported may be among these."

@@ -22,7 +22,7 @@ use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::cell::RefCell;
 use std::collections::{HashMap, VecDeque};
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -50,7 +50,13 @@ const EPISODES_AT_ONCE: usize = 30;
 /// How far an episode has come is written down this often while it plays.
 const WRITTEN_EVERY: Duration = Duration::from_secs(15);
 
-/// Pictures come from as many places as there are stations: a few at a time.
+/// The list of podcasts is made anew once a week: an app that is never closed reads it again
+/// after this long.
+const LIST_KEPT: Duration = Duration::from_secs(24 * 60 * 60);
+
+/// Pictures come from as many places as there are stations: a few at a time. One that did
+/// not come is asked for again after a while.
+const PICTURE_AGAIN: Duration = Duration::from_secs(10 * 60);
 const PICTURES_AT_ONCE: usize = 6;
 /// As many pictures are kept decoded, 160 KB each.
 const PICTURES_KEPT: usize = 300;
@@ -81,16 +87,26 @@ pub(crate) struct Listening {
     plays: Option<Plays>,
     player: Mutex<Option<Box<dyn Fn(Do) + Send>>>,
     on: Mutex<Option<On>>,
+    /// Where it comes from: what another player is handed.
+    from: Mutex<Option<From>>,
     /// The last the player said, and when how far it is was last written down.
     now: Mutex<Option<Now>>,
     written: Mutex<Option<Instant>>,
+    /// Where the person went to in it, until it is heard there.
+    sought: Mutex<Option<f64>>,
+    /// They said themselves that it was heard: how far it is does not change that.
+    marked: AtomicBool,
+    /// That this device is full was said, and is not said again every few seconds.
+    full: AtomicBool,
+    /// Another player is to have it, once it is known where the sound is.
+    elsewhere: AtomicBool,
     /// Counts up with each thing put on, as the player does (`Now::of`).
     played: AtomicU64,
-    /// A station is told of to the directory once, when it is first heard.
-    counted: AtomicBool,
+    /// It was heard since it was put on.
+    heard: AtomicBool,
     kept: Mutex<Kept>,
-    /// The list of podcasts, once it was needed.
-    list: Mutex<Option<Arc<List>>>,
+    /// The list of podcasts, once it was needed, and since when.
+    list: Mutex<Option<(Instant, Arc<List>)>>,
     /// What is on screen, to be played or opened by its id.
     stations: Mutex<HashMap<String, Station>>,
     shows: Mutex<HashMap<String, Show>>,
@@ -98,6 +114,8 @@ pub(crate) struct Listening {
     /// Counts up with each question: an answer to an earlier one is late.
     front_turn: AtomicU64,
     look_turn: AtomicU64,
+    /// Where the whole list goes on: the next page of stations, or so many shows on.
+    look_next: AtomicUsize,
     /// The front was filled for this language, country and family mode.
     front_for: Mutex<Option<String>>,
     pictures: Mutex<Pictures>,
@@ -106,8 +124,8 @@ pub(crate) struct Listening {
 #[derive(Default)]
 struct Pictures {
     wanted: VecDeque<String>,
-    /// Being fetched, or known to be none.
-    asked: std::collections::HashSet<String>,
+    /// Being fetched, or not to be had, and since when.
+    asked: HashMap<String, Instant>,
     under_way: usize,
 }
 
@@ -147,6 +165,13 @@ fn list<T: Clone + 'static>(rows: Vec<T>) -> ModelRc<T> {
 /// An episode by its show and its own name for itself, which is only its own there.
 fn id_of(show: &Show, episode: &Episode) -> String {
     format!("{}\u{1f}{}", show.feed, episode.id)
+}
+
+/// What another player is handed: the sound itself where it was found, not a list or a page
+/// that only leads to it. What is not known to have it over https is only named as it is
+/// written once the person agreed to that.
+fn to_hand_over(found: Option<String>, address: &str, agreed: bool) -> String {
+    found.unwrap_or_else(|| if agreed { address.to_string() } else { over_https(address) })
 }
 
 /// The kinds to narrow a list by, "All" first.
@@ -207,8 +232,12 @@ impl App {
     fn keep_listening(&self, ui: &AppWindow, change: impl FnOnce(&mut Kept)) {
         match Kept::change(&self.kept_file(), change) {
             Ok(kept) => self.has_kept(ui, kept),
-            Err(e) => self.toast(ui, &format!("Couldn't save your settings: {e}"), true),
+            Err(e) => self.cannot_save(ui, &e),
         }
+    }
+
+    fn cannot_save(&self, ui: &AppWindow, why: &Error) {
+        self.toast(ui, &format!("Couldn't save your settings: {why}"), true);
     }
 
     /// Is there anything under the tab?
@@ -282,6 +311,12 @@ impl App {
         let (has_radio, has_podcasts) = (self.listening.is_on(RADIO), self.listening.is_on(PODCASTS));
         air.set_radio(has_radio);
         air.set_podcasts(has_podcasts);
+        if !has_radio {
+            air.set_stations(ModelRc::default());
+        }
+        if !has_podcasts {
+            air.set_shows(ModelRc::default());
+        }
         self.show_own(ui, &ask);
         let words = air.get_words().trim().to_string();
         let state = format!("{ask:?} {words} {has_radio} {has_podcasts}"); // (not shown)
@@ -336,8 +371,16 @@ impl App {
         }
         if has_podcasts {
             self.job(
-                move |app| app.podcast_list().map(|list| look_among(&list, &ask, &words, None, true, 0, FRONT_HAS).0),
-                move |app, ui, found| {
+                move |app| {
+                    let list = app.podcast_list()?;
+                    let near = look_among(&list, &ask, &words, None, true, 0, FRONT_HAS).0;
+                    // (Few languages have none.)
+                    Ok(match near.is_empty() {
+                        true => look_among(&list, &ask, &words, None, false, 0, FRONT_HAS).0,
+                        false => near,
+                    })
+                },
+                move |app, ui, found: crumpet_fetch::Result<Vec<Show>>| {
                     if late(app) {
                         return;
                     }
@@ -399,23 +442,24 @@ impl App {
         let ask = self.listen_ask();
         let hidden = match &*self.listening.on.lock().unwrap() {
             Some(On::Station(station)) => radio::hidden(&ask, station),
-            Some(On::Episode(show, episode)) => {
-                podcasts::hidden(&ask, show) || (ask.policy.family_mode && episode.explicit)
-            }
+            Some(On::Episode(show, episode)) => podcasts::hidden_episode(&ask, show, episode),
             None => false,
         };
         if hidden {
             self.stop_sound(ui);
         }
-        if ui.global::<Store>().get_home_tab() == TAB || ui.global::<Store>().get_shell() == Shell::Tv {
+        // (A TV's page of them is made anew when it is opened.)
+        if ui.global::<Store>().get_home_tab() == TAB || ui.global::<Air>().get_tv() {
             self.show_listening(ui, view::FRONT);
         }
     }
 
     /// The list of podcasts: from this device, or fetched where there is none or it is old.
     fn podcast_list(&self) -> crumpet_fetch::Result<Arc<List>> {
-        if let Some(list) = &*self.listening.list.lock().unwrap() {
-            return Ok(list.clone());
+        if let Some((since, list)) = &*self.listening.list.lock().unwrap() {
+            if since.elapsed() < LIST_KEPT {
+                return Ok(list.clone());
+            }
         }
         let file = self.dirs.cache.join("listen").join("podcasts.gz"); // (not shown)
         let http = self.catalog().http();
@@ -425,7 +469,7 @@ impl App {
             Ok(list) => Arc::new(list),
             Err(e) => return Err(fetched.err().unwrap_or(e)),
         };
-        *self.listening.list.lock().unwrap() = Some(list.clone());
+        *self.listening.list.lock().unwrap() = Some((Instant::now(), list.clone()));
         Ok(list)
     }
 
@@ -447,7 +491,7 @@ impl App {
         air.set_near(true);
         air.set_kinds(list(kinds(to)));
         air.set_near_name(self.near_name(to));
-        self.look_for_sound(ui, 0);
+        self.look_for_sound(ui, false);
     }
 
     /// The person's country, or their language's own name.
@@ -471,25 +515,34 @@ impl App {
         let to = if air.get_view() == view::SHOW { air.get_from() } else { view::FRONT };
         self.listening.look_turn.fetch_add(1, Ordering::SeqCst);
         air.set_busy(false);
+        // (What went wrong was on the page that is left.)
+        air.set_trouble(SharedString::new());
         air.set_view(to);
         if to == view::FRONT {
             self.show_front(ui);
+        } else if air.get_found().row_count() == 0 {
+            // It was left before its answer came, which was then not waited for.
+            self.look_for_sound(ui, false);
         } else {
             self.mark_cards(ui);
         }
     }
 
-    /// Words were typed, a kind was chosen, or there is more to see: `from` is how many are
-    /// shown already.
-    pub(crate) fn look_for_sound(self: &Arc<Self>, ui: &AppWindow, from: usize) {
+    /// Words were typed, a kind was chosen, or (`more`) what is shown is to go on.
+    pub(crate) fn look_for_sound(self: &Arc<Self>, ui: &AppWindow, more: bool) {
         let air = ui.global::<Air>();
         let of = air.get_view();
         if of == view::FRONT {
             return self.show_front(ui);
         }
         if of == view::SHOW {
+            // "Try again", where its episodes did not come.
+            if !air.get_trouble().is_empty() {
+                self.open_show(ui, &air.get_show().id);
+            }
             return;
         }
+        let from = if more { self.listening.look_next.load(Ordering::SeqCst) } else { 0 };
         let turn = self.listening.look_turn.fetch_add(1, Ordering::SeqCst) + 1;
         let words = air.get_words().trim().to_string();
         // (Whoever types a name means that one, wherever it is.)
@@ -498,26 +551,29 @@ impl App {
         let ask = self.listen_ask();
         air.set_busy(true);
         air.set_trouble(SharedString::new());
-        if from == 0 {
+        if !more {
             air.set_found(ModelRc::default());
             air.set_more(false);
         }
         self.show_tv_air(ui);
         self.job(
-            move |app| -> crumpet_fetch::Result<(Vec<Station>, Vec<Show>, bool)> {
+            move |app| -> crumpet_fetch::Result<(Vec<Station>, Vec<Show>, bool, usize)> {
                 if of == view::RADIO {
                     let wanted = radio::Wanted {
                         words,
                         kind: kind.and_then(|kind| radio::KINDS.get(kind)).map(|(word, _)| word.to_string()),
                         country: near.then(|| ask.country.clone()).filter(|country| !country.is_empty()),
-                        page: from as u32 / radio::PAGE + u32::from(from as u32 % radio::PAGE != 0),
+                        // (Not counted from what is shown: what cannot be played or is
+                        // for adults was left out of that.)
+                        page: from as u32,
                     };
                     let page = radio::stations(app.catalog().http().as_ref(), &ask, &wanted)?;
-                    return Ok((page.stations, Vec::new(), page.more));
+                    return Ok((page.stations, Vec::new(), page.more, from + 1));
                 }
                 let kind = kind.and_then(|kind| podcasts::KINDS.get(kind)).map(|(letter, _)| *letter);
                 let (shows, more) = look_among(&*app.podcast_list()?, &ask, &words, kind, near, from, AT_ONCE);
-                Ok((Vec::new(), shows, more))
+                let next = from + shows.len();
+                Ok((Vec::new(), shows, more, next))
             },
             move |app, ui, found| {
                 if app.listening.look_turn.load(Ordering::SeqCst) != turn {
@@ -526,8 +582,9 @@ impl App {
                 let air = ui.global::<Air>();
                 air.set_busy(false);
                 match found {
-                    Ok((stations, shows, more)) => {
-                        let before = if from == 0 { Vec::new() } else { air.get_found().iter().collect() };
+                    Ok((stations, shows, goes_on, next)) => {
+                        app.listening.look_next.store(next, Ordering::SeqCst);
+                        let before = if more { air.get_found().iter().collect() } else { Vec::new() };
                         let had: std::collections::HashSet<SharedString> =
                             before.iter().map(|card: &SoundCard| card.id.clone()).collect();
                         let cards = stations.iter().map(|one| app.station_card(one));
@@ -535,7 +592,7 @@ impl App {
                         let new = cards.filter(|card| !had.contains(&card.id));
                         let all: Vec<SoundCard> = before.into_iter().chain(new.collect::<Vec<_>>()).collect();
                         air.set_found(list(all));
-                        air.set_more(more);
+                        air.set_more(goes_on);
                     }
                     Err(e) => air.set_trouble(l(e.to_string())),
                 }
@@ -552,7 +609,7 @@ impl App {
             return self.show_episodes(ui, shown);
         }
         if !air.get_busy() {
-            self.look_for_sound(ui, air.get_found().row_count());
+            self.look_for_sound(ui, true);
         }
     }
 
@@ -611,12 +668,8 @@ impl App {
 
     fn show_feed(&self, ui: &AppWindow, mut feed: Feed) {
         let ask = self.listen_ask();
-        if ask.policy.family_mode {
-            feed.episodes.retain(|episode| !episode.explicit);
-            if podcasts::hidden(&ask, &feed.show) {
-                feed.episodes.clear();
-            }
-        }
+        let Feed { show, episodes, .. } = &mut feed;
+        episodes.retain(|episode| !podcasts::hidden_episode(&ask, show, episode));
         let air = ui.global::<Air>();
         air.set_show(self.show_card(&feed.show));
         air.set_show_about(feed.about.as_str().into());
@@ -626,7 +679,13 @@ impl App {
     }
 
     fn show_episodes(&self, ui: &AppWindow, most: usize) {
-        let air = ui.global::<Air>();
+        self.put_episodes(&ui.global::<Air>(), most);
+        // (Not in there: it asks what is kept and what is on as well, and would wait for ever
+        // for what is held there.)
+        self.show_tv_air(ui);
+    }
+
+    fn put_episodes(&self, air: &Air, most: usize) {
         let feed = self.listening.feed.lock().unwrap();
         let Some(feed) = &*feed else { return };
         let kept = self.listening.kept.lock().unwrap();
@@ -660,7 +719,6 @@ impl App {
         let rows: Vec<EpisodeLine> = feed.episodes.iter().take(most).map(line).collect();
         air.set_more_episodes(feed.episodes.len() > rows.len());
         put(&air.get_episodes(), rows, |rows| air.set_episodes(rows));
-        self.show_tv_air(ui);
     }
 
     fn episode_named(&self, id: &str) -> Option<(Show, Episode)> {
@@ -678,6 +736,9 @@ impl App {
 
     pub(crate) fn mark_episode(self: &Arc<Self>, ui: &AppWindow, id: &str, heard: bool) {
         let Some((show, episode)) = self.episode_named(id) else { return };
+        if self.is_what_is_on(id) {
+            self.listening.marked.store(heard, Ordering::SeqCst);
+        }
         self.keep_listening(ui, |kept| kept.mark(&show, &episode, heard));
         self.show_what_changed(ui);
     }
@@ -715,9 +776,13 @@ impl App {
             (kept.may_be_plain(what.address()), at)
         };
         let of = self.listening.played.fetch_add(1, Ordering::SeqCst) + 1;
-        self.listening.counted.store(false, Ordering::SeqCst);
+        for flag in [&self.listening.heard, &self.listening.marked, &self.listening.full, &self.listening.elsewhere] {
+            flag.store(false, Ordering::SeqCst);
+        }
+        *self.listening.sought.lock().unwrap() = None;
         *self.listening.written.lock().unwrap() = Some(Instant::now());
         let from = From::address(self.catalog().http(), what.address(), plain);
+        *self.listening.from.lock().unwrap() = Some(from.clone());
         let item = Item { from, live: matches!(what, On::Station(_)), at };
         *self.listening.on.lock().unwrap() = Some(what);
         self.heard_of(ui, Now { is: Is::Coming, at, of, ..Now::default() });
@@ -770,18 +835,22 @@ impl App {
         if changed {
             self.hush_music(ui);
         }
+        // (Another player was to have it, and it is known now where it is, or that it cannot
+        // be found out here.)
+        let elsewhere = now.is != Is::Coming && self.listening.elsewhere.swap(false, Ordering::SeqCst);
         if let (Is::Failed, Some(why)) = (now.is, &now.why) {
             if let Error::PlainHttp { host, .. } = &**why {
                 // (Not at the address it was led to, which can be another each time.)
-                self.ask_plain_sound(ui, on.address(), host, false);
+                self.ask_plain_sound(ui, on.address(), host, elsewhere);
             }
         }
         if now.is == Is::Playing {
-            if let On::Station(station) = &on {
-                if !self.listening.counted.swap(true, Ordering::SeqCst) {
-                    let (station, ask) = (station.clone(), self.listen_ask());
-                    self.job(move |app| radio::played(app.catalog().http().as_ref(), &ask, &station), |_, _, ()| {});
-                }
+            *self.listening.sought.lock().unwrap() = None;
+            let first = !self.listening.heard.swap(true, Ordering::SeqCst);
+            // The directory is told once.
+            if let (On::Station(station), true) = (&on, first) {
+                let (station, ask) = (station.clone(), self.listen_ask());
+                self.job(move |app| radio::played(app.catalog().http().as_ref(), &ask, &station), |_, _, ()| {});
             }
         }
         let due = |last: &Option<Instant>| last.is_none_or(|last| last.elapsed() >= WRITTEN_EVERY);
@@ -794,6 +863,10 @@ impl App {
             let shown = ui.global::<Air>().get_episodes().row_count();
             self.show_episodes(ui, shown.max(EPISODES_AT_ONCE));
         }
+        let asks = matches!(now.why.as_deref(), Some(Error::PlainHttp { .. }));
+        if elsewhere && !asks {
+            self.sound_elsewhere(ui);
+        }
     }
 
     /// Write down how far the episode that is on was heard.
@@ -802,19 +875,28 @@ impl App {
         let on = self.listening.on.lock().unwrap().clone();
         let now = self.listening.now.lock().unwrap().clone();
         let (Some(On::Episode(show, episode)), Some(now)) = (on, now) else { return };
-        let at = match now.is {
-            Is::Playing | Is::Paused => now.at,
-            Is::Ended => now.seconds.unwrap_or(now.at),
-            _ => return,
-        };
-        self.keep_listening(ui, |kept| {
+        let ended = now.is == Is::Ended;
+        if now.is == Is::Nothing || self.listening.marked.load(Ordering::SeqCst) && !ended {
+            return;
+        }
+        // Where the person went to counts before it is heard there. One that was neither
+        // heard nor gone to a place in stays as it was.
+        let sought = *self.listening.sought.lock().unwrap();
+        let heard = self.listening.heard.load(Ordering::SeqCst).then_some(now.at);
+        let Some(at) = sought.or(heard).or(ended.then_some(now.at)) else { return };
+        let written = Kept::change(&self.kept_file(), |kept| {
             // (One that says nowhere how long it is was heard when it ended.)
-            if now.is == Is::Ended {
+            if ended {
                 kept.mark(&show, &episode, true);
             } else {
                 kept.listened(&show, &episode, at, now.seconds);
             }
         });
+        match written {
+            Ok(kept) => self.has_kept(ui, kept),
+            Err(e) if !self.listening.full.swap(true, Ordering::SeqCst) => self.cannot_save(ui, &e),
+            Err(_) => {}
+        }
     }
 
     /// The bar, as things are.
@@ -869,24 +951,22 @@ impl App {
         let on = self.listening.on.lock().unwrap().clone();
         let now = self.listening.now.lock().unwrap().clone();
         let (Some(on), Some(now)) = (on, now) else { return air.set_on(SoundOn::default()) };
-        let kept = self.listening.kept.lock().unwrap();
-        let (name, line, picture, seed, is_kept) = match &on {
+        let (name, line, picture, seed) = match &on {
             On::Station(station) => (
                 &station.name,
                 if now.playing.is_empty() { about_station(station) } else { now.playing.clone() },
                 station.picture.clone(),
                 &station.id,
-                kept.has_station(&station.id),
             ),
             On::Episode(show, episode) => (
                 &episode.title,
                 show.title.clone(),
                 episode.picture.clone().or_else(|| show.picture.clone()),
                 &show.feed,
-                kept.follows(&show.feed),
             ),
         };
         let live = matches!(on, On::Station(_));
+        let is_kept = live && self.listening.kept.lock().unwrap().has_station(seed);
         let seconds = now.seconds.or(match &on {
             On::Episode(_, episode) => episode.seconds.map(f64::from),
             On::Station(_) => None,
@@ -911,20 +991,23 @@ impl App {
             at: seconds.filter(|long| *long > 0.0).map_or(0.0, |long| (now.at / long).clamp(0.0, 1.0)) as f32,
             time: clock(now.at).into(),
             left: seconds.map(|long| format!("-{}", clock(long - now.at))).unwrap_or_default().into(),
-            can_keep: true,
+            // (An episode's show is followed on its page, where it says so in words.)
+            can_keep: live,
             kept: is_kept,
+            from: if live { SharedString::new() } else { l("All episodes") },
         });
     }
 
     pub(crate) fn toggle_sound(self: &Arc<Self>, ui: &AppWindow) {
         let is = self.listening.now.lock().unwrap().as_ref().map(|now| now.is);
         match is {
-            Some(Is::Playing) => self.tell_player(ui, Do::Pause),
+            Some(Is::Playing | Is::Coming) => self.tell_player(ui, Do::Pause),
             // (A station that is paused is let go of and asked for anew: what was on the air
             // meanwhile is gone.)
-            Some(Is::Paused) => self.tell_player(ui, Do::GoOn),
-            // Whoever does not want to wait for it any longer.
-            Some(Is::Coming) => self.stop_sound(ui),
+            Some(Is::Paused) => {
+                self.listening.marked.store(false, Ordering::SeqCst);
+                self.tell_player(ui, Do::GoOn);
+            }
             Some(Is::Ended | Is::Failed) => {
                 let on = self.listening.on.lock().unwrap().clone();
                 if let Some(on) = on {
@@ -956,6 +1039,8 @@ impl App {
         if let Some(now) = &mut *self.listening.now.lock().unwrap() {
             now.at = at;
         }
+        *self.listening.sought.lock().unwrap() = Some(at);
+        self.listening.marked.store(false, Ordering::SeqCst);
         self.tell_player(ui, Do::Seek(at));
         self.show_on(ui);
     }
@@ -969,16 +1054,27 @@ impl App {
     }
 
     pub(crate) fn stop_sound(self: &Arc<Self>, ui: &AppWindow) {
+        if self.end_sound(ui) {
+            self.hush_music(ui);
+            self.show_what_changed(ui);
+        }
+    }
+
+    /// Whatever is on ends here, and how far it was is written down. (All there is to do when
+    /// the window is gone: on Android the program can go on without it, and what plays would
+    /// have no button any more.)
+    pub(crate) fn end_sound(self: &Arc<Self>, ui: &AppWindow) -> bool {
         if self.listening.on.lock().unwrap().is_none() {
-            return;
+            return false;
         }
         self.write_place(ui);
         *self.listening.on.lock().unwrap() = None;
         *self.listening.now.lock().unwrap() = None;
+        *self.listening.from.lock().unwrap() = None;
+        self.listening.elsewhere.store(false, Ordering::SeqCst);
         self.tell_player(ui, Do::Stop);
-        self.hush_music(ui);
         self.show_on(ui);
-        self.show_what_changed(ui);
+        true
     }
 
     /// Something else is to be heard: a trailer.
@@ -989,15 +1085,12 @@ impl App {
         }
     }
 
-    /// Keep the station that is on, or follow the show the episode is from; or let go of it.
+    /// Keep the station that is on, or let go of it.
     pub(crate) fn keep_sound(self: &Arc<Self>, ui: &AppWindow) {
         let on = self.listening.on.lock().unwrap().clone();
-        let Some(on) = on else { return };
+        let Some(On::Station(station)) = on else { return };
         self.keep_listening(ui, |kept| {
-            match &on {
-                On::Station(station) => kept.turn_station(station),
-                On::Episode(show, _) => kept.turn_show(show),
-            };
+            kept.turn_station(&station);
         });
         self.show_what_changed(ui);
     }
@@ -1040,21 +1133,27 @@ impl App {
     pub(crate) fn sound_elsewhere(self: &Arc<Self>, ui: &AppWindow) {
         let on = self.listening.on.lock().unwrap().clone();
         let Some(on) = on else { return };
-        let mut address = on.address().to_string();
-        let agreed = self.listening.kept.lock().unwrap().may_be_plain(&address);
-        if !agreed {
-            // The other player asks nobody: what may not be heard here is asked about first,
-            // and what is heard here without a question comes over https.
-            let why = self.listening.now.lock().unwrap().as_ref().and_then(|now| now.why.clone());
-            if let Some(Error::PlainHttp { host, .. }) = why.as_deref() {
-                return self.ask_plain_sound(ui, &address, host, true);
-            }
-            address = over_https(&address);
-        }
         let name = match &on {
             On::Station(station) => station.name.clone(),
             On::Episode(_, episode) => episode.title.clone(),
         };
+        let agreed = self.listening.kept.lock().unwrap().may_be_plain(on.address());
+        let (is, why) = match &*self.listening.now.lock().unwrap() {
+            Some(now) => (now.is, now.why.clone()),
+            None => return,
+        };
+        // The other player asks nobody: what may not be heard here is asked about first, and
+        // what is heard here without a question comes over https.
+        if let (false, Some(Error::PlainHttp { host, .. })) = (agreed, why.as_deref()) {
+            return self.ask_plain_sound(ui, on.address(), host, true);
+        }
+        let found = self.listening.from.lock().unwrap().as_ref().and_then(From::found);
+        if is == Is::Coming && found.is_none() {
+            // Whether it is one to ask about, and where it is, is being found out just now.
+            self.listening.elsewhere.store(true, Ordering::SeqCst);
+            return self.toast(ui, &format!("Opening {name}…"), false);
+        }
+        let address = to_hand_over(found, on.address(), agreed);
         match self.open_elsewhere(&name, &address) {
             Ok(()) => self.stop_sound(ui),
             Err(e) => self.toast(ui, &e.to_string(), true),
@@ -1163,7 +1262,7 @@ impl App {
                 let address = address.to_string();
                 if !address.is_empty()
                     && !have
-                    && !pictures.asked.contains(&address)
+                    && pictures.asked.get(&address).is_none_or(|since| since.elapsed() >= PICTURE_AGAIN)
                     && !pictures.wanted.contains(&address)
                 {
                     pictures.wanted.push_back(address);
@@ -1186,7 +1285,7 @@ impl App {
                 pictures.under_way -= 1;
                 return;
             };
-            pictures.asked.insert(address.clone());
+            pictures.asked.insert(address.clone(), Instant::now());
             address
         };
         let asked = address.clone();
@@ -1327,7 +1426,7 @@ pub(crate) fn wire(ui: &AppWindow, app: &Arc<App>) {
     }
     on!(on_go, |app, ui, to| app.show_listening(ui, to));
     on!(on_back, |app, ui| app.listening_back(ui));
-    on!(on_look, |app, ui| app.look_for_sound(ui, 0));
+    on!(on_look, |app, ui| app.look_for_sound(ui, false));
     on!(on_see_more, |app, ui| app.more_sound(ui));
     on!(on_pick, |app, ui, card| app.pick_sound(ui, &card));
     on!(on_play_episode, |app, ui, id| app.play_episode(ui, &id));
@@ -1386,6 +1485,15 @@ mod tests {
     fn time_is_said_as_on_a_clock() {
         assert_eq!((clock(0.4), clock(760.9), clock(3723.0)), ("0:00".into(), "12:40".into(), "1:02:03".into()));
         assert_eq!((clock(-5.0), clock(f64::NAN)), ("0:00".to_string(), "0:00".to_string()));
+    }
+
+    #[test]
+    fn another_player_is_handed_the_sound_and_not_a_way_there() {
+        let (http, https) = ("http://one.example/listen.pls", "https://one.example/listen.pls");
+        let found = || Some("https://cdn.example/7.mp3".to_string());
+        assert_eq!(to_hand_over(found(), http, false), "https://cdn.example/7.mp3");
+        assert_eq!(to_hand_over(None, http, false), https);
+        assert_eq!(to_hand_over(None, http, true), http);
     }
 
     #[test]

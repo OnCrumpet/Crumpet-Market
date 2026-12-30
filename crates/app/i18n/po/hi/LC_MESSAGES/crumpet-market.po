@@ -4133,12 +4133,12 @@ msgid "Radio"
 msgstr "रेडियो"
 
 msgctxt "SettingsWords"
-msgid "Radio Browser is told your country, what you search for and which station you started. The station you listen to and the sites that keep the pictures see this device's network address, as any website does."
-msgstr "Radio Browser को आपका देश, आप क्या खोजते हैं और आपने कौन-सा स्टेशन चलाया, यह पता चलता है। आप जो स्टेशन सुनते हैं और जिन साइटों पर तस्वीरें हैं, वे इस डिवाइस का नेटवर्क पता देखती हैं, जैसे कोई भी वेबसाइट देखती है।"
+msgid "Radio Browser is told your country, what you search for in Music, the kind of station you pick and which station you started. The station you listen to and the sites that keep the pictures see this device's network address, as any website does."
+msgstr "Radio Browser को आपका देश, आप संगीत में क्या खोजते हैं, आप किस तरह का स्टेशन चुनते हैं और आपने कौन-सा स्टेशन चलाया, यह पता चलता है। आप जो स्टेशन सुनते हैं और जिन साइटों पर तस्वीरें हैं, वे इस डिवाइस का नेटवर्क पता देखती हैं, जैसे कोई भी वेबसाइट देखती है।"
 
 msgctxt "SettingsWords"
-msgid "Radio Browser: your country, what you search for and which station you started. Podcasts: GitHub, that this device fetched the list. The stations and shows themselves, once you open or play them"
-msgstr "Radio Browser: आपका देश, आप क्या खोजते हैं और आपने कौन-सा स्टेशन चलाया। पॉडकास्ट: GitHub, कि इस डिवाइस ने सूची ली। स्टेशन और शो खुद, जब आप उन्हें खोलते या चलाते हैं"
+msgid "Radio Browser: your country, what you search for, the kind of station you pick and which station you started. Podcasts: GitHub, that this device fetched the list. The stations and shows themselves, once their pictures are shown or you open or play them"
+msgstr "Radio Browser: आपका देश, आप क्या खोजते हैं, आप किस तरह का स्टेशन चुनते हैं और आपने कौन-सा स्टेशन चलाया। पॉडकास्ट: GitHub, कि इस डिवाइस ने सूची ली। स्टेशन और शो खुद, जब उनकी तस्वीरें दिखती हैं या आप उन्हें खोलते या चलाते हैं"
 
 msgctxt "TvListen"
 msgid "Radio and podcasts"
@@ -6037,8 +6037,8 @@ msgid "The list couldn't be fetched"
 msgstr "सूची नहीं लाई जा सकी"
 
 msgctxt "SettingsWords"
-msgid "The list of podcasts is fetched once a week and searched on this device: what you look for is told to nobody. A show's own servers see this device's network address when you open the show or listen to it."
-msgstr "पॉडकास्ट की सूची हफ़्ते में एक बार ली जाती है और इसी डिवाइस पर खोजी जाती है: आप क्या खोजते हैं, यह किसी को नहीं बताया जाता। जब आप कोई शो खोलते या सुनते हैं, तो उसके अपने सर्वर इस डिवाइस का नेटवर्क पता देखते हैं।"
+msgid "The list of podcasts is fetched once a week and searched on this device. (What you type on the front of Music is looked for among radio stations too, for as long as Radio is on.) A show's own servers see this device's network address when its picture is shown and when you open the show or listen to it."
+msgstr "पॉडकास्ट की सूची हफ़्ते में एक बार ली जाती है और इसी डिवाइस पर खोजी जाती है। (जब तक रेडियो चालू है, संगीत के पहले पेज पर आप जो लिखते हैं उसे रेडियो स्टेशनों में भी खोजा जाता है।) किसी शो की तस्वीर दिखने पर और जब आप शो खोलते या सुनते हैं, तब उसके अपने सर्वर इस डिवाइस का नेटवर्क पता देखते हैं।"
 
 msgctxt "SettingsWords"
 msgid "The list of reported plugins couldn't be read, so one that was reported may be among these."

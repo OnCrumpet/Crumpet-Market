@@ -4133,12 +4133,12 @@ msgid "Radio"
 msgstr "Rádio"
 
 msgctxt "SettingsWords"
-msgid "Radio Browser is told your country, what you search for and which station you started. The station you listen to and the sites that keep the pictures see this device's network address, as any website does."
-msgstr "O Radio Browser fica sabendo o seu país, o que você busca e qual estação você ligou. A estação que você ouve e os sites que guardam as imagens veem o endereço de rede deste dispositivo, como qualquer site."
+msgid "Radio Browser is told your country, what you search for in Music, the kind of station you pick and which station you started. The station you listen to and the sites that keep the pictures see this device's network address, as any website does."
+msgstr "O Radio Browser fica sabendo o seu país, o que você busca em Música, o tipo de estação que você escolhe e qual estação você ligou. A estação que você ouve e os sites que guardam as imagens veem o endereço de rede deste dispositivo, como qualquer site."
 
 msgctxt "SettingsWords"
-msgid "Radio Browser: your country, what you search for and which station you started. Podcasts: GitHub, that this device fetched the list. The stations and shows themselves, once you open or play them"
-msgstr "Radio Browser: seu país, o que você busca e qual estação você ligou. Podcasts: GitHub, que este dispositivo baixou a lista. As próprias estações e programas, quando você os abre ou ouve"
+msgid "Radio Browser: your country, what you search for, the kind of station you pick and which station you started. Podcasts: GitHub, that this device fetched the list. The stations and shows themselves, once their pictures are shown or you open or play them"
+msgstr "Radio Browser: seu país, o que você busca, o tipo de estação que você escolhe e qual estação você ligou. Podcasts: GitHub, que este dispositivo baixou a lista. As próprias estações e programas, quando as imagens deles são mostradas ou você os abre ou ouve"
 
 msgctxt "TvListen"
 msgid "Radio and podcasts"
@@ -6037,8 +6037,8 @@ msgid "The list couldn't be fetched"
 msgstr "Não foi possível obter a lista"
 
 msgctxt "SettingsWords"
-msgid "The list of podcasts is fetched once a week and searched on this device: what you look for is told to nobody. A show's own servers see this device's network address when you open the show or listen to it."
-msgstr "A lista de podcasts é baixada uma vez por semana e a busca é feita neste dispositivo: ninguém fica sabendo o que você procura. Os servidores de um programa veem o endereço de rede deste dispositivo quando você o abre ou ouve."
+msgid "The list of podcasts is fetched once a week and searched on this device. (What you type on the front of Music is looked for among radio stations too, for as long as Radio is on.) A show's own servers see this device's network address when its picture is shown and when you open the show or listen to it."
+msgstr "A lista de podcasts é baixada uma vez por semana e a busca é feita neste dispositivo. (O que você digita na primeira página de Música também é procurado entre as estações de rádio enquanto Rádio estiver ativado.) Os servidores de um programa veem o endereço de rede deste dispositivo quando a imagem dele é mostrada e quando você o abre ou ouve."
 
 msgctxt "SettingsWords"
 msgid "The list of reported plugins couldn't be read, so one that was reported may be among these."

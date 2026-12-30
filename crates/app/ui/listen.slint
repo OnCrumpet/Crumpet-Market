@@ -110,6 +110,8 @@ export global Air {
     in property <int> tv-column;
     in-out property <float> tv-scroll;
     in property <float> tv-tile: 116;
+    // Counts up when something else came to be where the remote is, with no arrow pressed.
+    in property <int> tv-moved;
     // What the side of the page says of what the remote is on.
     in property <SoundCard> tv-seen;
     in property <string> tv-about;
@@ -382,7 +384,7 @@ export component ListenBody inherits Rectangle {
                 }
                 if Air.show-about != "" && root.compact : About { }
                 if Air.busy && Air.episodes.length == 0 : Busy { }
-                if Air.trouble != "" : EmptyState { title: Air.trouble; error: true; }
+                if Air.trouble != "" : EmptyState { title: Air.trouble; error: true; action: @tr("Try again"); acted => { Air.look(); } }
                 if Air.episodes.length > 0 : Title { compact: root.compact; text: @tr("Episodes"); }
                 VerticalLayout {
                     for one in Air.episodes : VerticalLayout {

@@ -2,9 +2,10 @@
 //! stations and shows are the demo's; the player is a stand-in, told of here and answered for.
 
 use super::*;
+use crumpet_fetch::listen::kept::Kept;
 use crumpet_fetch::listen::{PODCASTS, RADIO};
-use crumpet_fetch_listen::{Do, Is, Now};
-use crumpet_market::Air;
+use crumpet_fetch_listen::{Do, Is, Now, Reading};
+use crumpet_market::{Air, SoundCard};
 
 /// The player's answers, given by the test.
 fn hears(s: &Session, now: Now) {
@@ -18,6 +19,7 @@ fn playing(of: u64, at: f64, seconds: Option<f64>) -> Now {
 /// What the player was asked for since the last time this was asked, in a word each.
 fn asked(s: &Session) -> Vec<String> {
     let word = |what: &Do| match what {
+        Do::Play(item) if item.from.may_be_plain() => "play live, over http too".to_string(),
         Do::Play(item) if item.live => "play live".to_string(),
         Do::Play(item) => format!("play from {}", item.at),
         Do::Pause => "pause".into(),
@@ -34,6 +36,47 @@ fn air(s: &Session) -> Air<'_> {
 
 fn names(cards: slint::ModelRc<crumpet_market::SoundCard>) -> Vec<String> {
     cards.iter().map(|card| card.name.to_string()).collect()
+}
+
+fn wait(ms: u64) {
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(ms));
+}
+
+fn saved_in(folder: &std::path::Path) -> Option<PathBuf> {
+    std::fs::read_dir(folder).ok()?.flatten().map(|entry| entry.path()).find_map(|path| match path.is_dir() {
+        true => saved_in(&path),
+        false => path.to_string_lossy().ends_with("listening.json").then_some(path),
+    })
+}
+
+/// Where the first episode of the show that is open would be gone on with, as written down.
+fn place(s: &Session) -> f64 {
+    let kept = Kept::read(&saved_in(s.dirs.config.parent().unwrap()).expect("something is written down"));
+    kept.place(&air(s).get_show().id, "12")
+}
+
+/// Open the demo's first show, and play its first episode.
+fn play_first(s: &Session) -> slint::SharedString {
+    let shows = air(s).get_shows();
+    air(s).invoke_pick(shows.iter().find(|show| show.name == "The Long Kettle").expect("it is among the shows"));
+    let first = air(s).get_episodes().row_data(0).unwrap().id;
+    air(s).invoke_play_episode(first.clone());
+    first
+}
+
+/// The address another player was handed.
+fn handed(s: &Session) -> Option<String> {
+    let file = s.opened.lock().unwrap().pop()?;
+    std::fs::read_to_string(file).ok()?.lines().last().map(str::to_string)
+}
+
+/// To the page of them on a TV.
+fn open_on_a_tv(s: &Session) {
+    s.tv_tab("Categories");
+    wait(900);
+    s.click("Radio and podcasts");
+    wait(900);
+    assert!(air(s).get_tv(), "its page is open");
 }
 
 /// The buttons that do not fit a phone's bar are under it, once it is pressed.
@@ -101,6 +144,7 @@ fn an_episode_goes_on_where_it_was_left() {
         s.click("Forward 30 seconds");
         s.click("Back 15 seconds");
         assert_eq!(asked(&s), ["seek 430", "seek 415"], "{shell:?}");
+        hears(&s, playing(1, 699.0, Some(1800.0)));
         hears(&s, Now { is: Is::Paused, ..playing(1, 700.0, Some(1800.0)) });
         s.click("Stop");
         s.click("Back");
@@ -131,9 +175,13 @@ fn what_is_only_sent_over_plain_http_is_asked_about_once() {
     assert!(s.store().get_gate_text().contains("vinyl.example"), "{}", s.store().get_gate_text());
     assert_eq!(asked(&s), [""; 0], "nothing is played before they agree");
     s.click("Listen anyway");
-    assert_eq!(asked(&s), ["play live"]);
+    assert_eq!(asked(&s), ["play live, over http too"]);
     hears(&s, playing(2, 1.0, None));
     assert!(s.has("Now playing: Sunday Vinyl") && s.store().get_gate() == 0);
+    // Nor is it asked the next time.
+    s.click("Stop");
+    s.click("Sunday Vinyl");
+    assert_eq!(asked(&s), ["stop", "play live, over http too"]);
 }
 
 #[test]
@@ -170,10 +218,6 @@ fn stations_and_podcasts_are_looked_for_by_name_and_kind() {
 #[test]
 fn another_player_is_not_handed_what_was_not_agreed_to() {
     use crumpet_fetch::Error;
-    let handed = |s: &Session| {
-        let file = s.opened.lock().unwrap().pop()?;
-        std::fs::read_to_string(file).ok()?.lines().last().map(str::to_string)
-    };
     let s = start("linux-x64-arch", Shell::Desktop);
     s.click("Music");
     s.click("Sunday Vinyl");
@@ -233,13 +277,7 @@ fn what_cannot_be_read_any_more_is_said_to_be_kept_aside() {
     s.click("Music");
     s.click("Kettle FM");
     s.click("Save it");
-    fn find(folder: &std::path::Path) -> Option<PathBuf> {
-        std::fs::read_dir(folder).ok()?.flatten().map(|entry| entry.path()).find_map(|path| match path.is_dir() {
-            true => find(&path),
-            false => path.to_string_lossy().ends_with("listening.json").then_some(path),
-        })
-    }
-    let file = find(s.dirs.config.parent().unwrap()).expect("what was saved is in a file");
+    let file = saved_in(s.dirs.config.parent().unwrap()).expect("what was saved is in a file");
     std::fs::write(&file, "{").unwrap();
     s.click("Discover");
     s.click("Music");
@@ -299,4 +337,225 @@ fn a_tv_plays_a_station_and_goes_back_the_way_it_came() {
     assert!(!air(&s).get_tv());
     assert_eq!(asked(&s), [""; 0]);
     assert!(s.has("Now playing: Night Train Jazz"));
+}
+
+/// While it is still being fetched nobody knows whether the person has to be asked, nor where
+/// the sound is: the other player gets it as soon as that is known.
+#[test]
+fn another_player_is_handed_what_is_still_on_its_way_once_it_is_found() {
+    let s = start("linux-x64-arch", Shell::Desktop);
+    s.click("Music");
+    s.click("Kettle FM");
+    s.click("Open in another player");
+    assert_eq!(handed(&s), None, "it is not known yet");
+    assert!(s.store().get_toast().contains("Kettle FM"), "and it is said that it is being opened");
+    // (What the real player does with it: it finds the sound.)
+    let Some(Do::Play(item)) = s.sound.lock().unwrap().first().cloned() else { panic!("nothing was put on") };
+    assert!(Reading::open(&item.from, true).is_ok());
+    hears(&s, playing(1, 0.0, None));
+    assert_eq!(handed(&s), item.from.found());
+    assert_eq!(asked(&s), ["play live", "stop"], "it is not played here as well");
+}
+
+fn paused(of: u64, at: f64) -> Now {
+    Now { is: Is::Paused, ..playing(of, at, Some(1800.0)) }
+}
+
+/// Gone on with and lost before anything was heard: where it was left is not lost with it.
+#[test]
+fn an_episode_that_does_not_come_keeps_its_place() {
+    let s = start("linux-x64-arch", Shell::Desktop);
+    s.click("Music");
+    let first = play_first(&s);
+    hears(&s, playing(1, 700.0, Some(1800.0)));
+    hears(&s, paused(1, 700.0));
+    s.click("Stop");
+    assert_eq!(place(&s), 700.0);
+    air(&s).invoke_play_episode(first);
+    hears(&s, Now { is: Is::Failed, ..playing(2, 0.0, None) });
+    assert_eq!(place(&s), 700.0);
+}
+
+/// Gone to another place in it, and stopped before it was heard there: it is that place.
+#[test]
+fn where_the_person_went_to_counts_before_it_is_heard() {
+    let s = start("linux-x64-arch", Shell::Desktop);
+    s.click("Music");
+    let first = play_first(&s);
+    hears(&s, playing(1, 700.0, Some(1800.0)));
+    s.click("Forward 30 seconds");
+    // (The player still says where it was.)
+    hears(&s, Now { is: Is::Coming, ..playing(1, 700.0, Some(1800.0)) });
+    s.click("Stop");
+    assert_eq!(place(&s), 730.0);
+    // While it is on its way it can be paused, and is not let go of.
+    asked(&s);
+    air(&s).invoke_play_episode(first);
+    s.click("Pause");
+    assert_eq!(asked(&s), ["play from 730", "pause"]);
+}
+
+/// Marked as heard, it stays so while it plays on; not once the person goes on with it.
+#[test]
+fn an_episode_marked_as_heard_while_it_plays_stays_so() {
+    let s = start("linux-x64-arch", Shell::Desktop);
+    s.click("Music");
+    let first = play_first(&s);
+    hears(&s, playing(1, 740.0, Some(1800.0)));
+    air(&s).invoke_mark_episode(first, true);
+    hears(&s, paused(1, 750.0));
+    assert!(air(&s).get_episodes().row_data(0).unwrap().heard);
+    s.click("Back 15 seconds");
+    hears(&s, playing(1, 735.0, Some(1800.0)));
+    hears(&s, paused(1, 736.0));
+    assert_eq!(place(&s), 736.0);
+}
+
+/// Stations that are left out (for adults, or not to be played) do not count: the next page is
+/// the next page.
+#[test]
+fn show_more_goes_on_to_the_page_after_the_last() {
+    let s = start("linux-x64-arch", Shell::Desktop);
+    s.click("Music");
+    s.click("Radio: Show all");
+    let answers = || std::fs::read_dir(s.dirs.cache.join("listen")).unwrap().count();
+    let before = answers();
+    for page in 1..=2 {
+        air(&s).invoke_see_more();
+        assert_eq!(answers(), before + page, "one that was not asked for before");
+    }
+}
+
+/// From a show whose episodes did not come: tried again, or left without its trouble.
+#[test]
+fn a_show_that_did_not_come_is_tried_again_and_left() {
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = start(if shell == Shell::Tv { "linux-tv" } else { "linux-x64-arch" }, shell);
+        match shell {
+            Shell::Tv => open_on_a_tv(&s),
+            _ => s.click("Music"),
+        }
+        air(&s).invoke_go(2);
+        let gone = SoundCard { id: "https://gone.example/feed".into(), kind: 1, ..SoundCard::default() };
+        air(&s).invoke_pick(gone.clone());
+        air(&s).invoke_back();
+        assert!(air(&s).get_trouble().is_empty(), "{shell:?}: it was the show's");
+        // (Now it is opened before the list has come.)
+        air(&s).set_found(slint::ModelRc::default());
+        air(&s).invoke_pick(gone);
+        assert!(!air(&s).get_trouble().is_empty(), "{shell:?}");
+        assert!(s.has("Try again"), "{shell:?}");
+        s.click("Try again");
+        assert!(air(&s).get_view() == 3 && !air(&s).get_trouble().is_empty(), "{shell:?}");
+        air(&s).invoke_back();
+        assert!(air(&s).get_found().row_count() > 0, "{shell:?}: the list is there");
+    }
+}
+
+/// The bar leads to the episode's show in every layout, and only a station has the star.
+#[test]
+fn the_bar_leads_to_the_show() {
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = start(if shell == Shell::Tv { "linux-tv" } else { "linux-x64-arch" }, shell);
+        match shell {
+            Shell::Tv => open_on_a_tv(&s),
+            _ => s.click("Music"),
+        }
+        play_first(&s);
+        hears(&s, playing(1, 20.0, Some(1800.0)));
+        air(&s).invoke_back();
+        assert_eq!(air(&s).get_view(), 0, "{shell:?}");
+        open_the_bar(&s, shell);
+        assert!(!s.has("Save it"), "{shell:?}: a show is followed on its page");
+        match shell {
+            Shell::Desktop => air(&s).invoke_show_it(),
+            _ => s.click("All episodes"),
+        }
+        assert_eq!((air(&s).get_view(), air(&s).get_show().name.as_str()), (3, "The Long Kettle"), "{shell:?}");
+    }
+}
+
+/// What is said stands over the bar of what plays, whose buttons stay to be pressed.
+#[test]
+fn what_is_said_does_not_cover_the_bar() {
+    for shell in [Shell::Desktop, Shell::Mobile] {
+        let s = start("linux-x64-arch", shell);
+        s.click("Music");
+        s.click("Kettle FM");
+        hears(&s, playing(1, 1.0, None));
+        s.store().set_toast("Something is said".into());
+        wait(900);
+        let said = &s.labelled("Something is said")[0];
+        let bar = &s.labelled("Now playing: Kettle FM")[0];
+        let end = said.absolute_position().y + said.size().height;
+        assert!(end <= bar.absolute_position().y, "{shell:?}: {end} {}", bar.absolute_position().y);
+    }
+}
+
+/// A tile of what was begun, pressed on a TV after a show was looked at.
+#[test]
+fn a_tv_goes_on_with_an_episode_from_its_tile() {
+    let s = start("linux-tv", Shell::Tv);
+    open_on_a_tv(&s);
+    play_first(&s);
+    hears(&s, playing(1, 700.0, Some(1800.0)));
+    air(&s).invoke_stop();
+    asked(&s);
+    air(&s).invoke_tv_key(5);
+    wait(900);
+    let begun = air(&s).get_begun().row_data(0).expect("it can be gone on with").name;
+    for _ in 0..6 {
+        if s.focused().as_deref() == Some(begun.as_str()) {
+            break;
+        }
+        s.press(Key::UpArrow);
+    }
+    for _ in 0..6 {
+        if s.focused().as_deref() == Some(begun.as_str()) {
+            break;
+        }
+        s.press(Key::DownArrow);
+    }
+    assert_eq!(s.focused().as_deref(), Some(begun.as_str()));
+    s.press(Key::Return);
+    assert_eq!(asked(&s), ["play from 700"]);
+}
+
+/// What the remote is on may go by itself: the second of two quick presses is not for what
+/// came in its place.
+#[test]
+fn a_tv_takes_no_press_for_what_only_just_came_under_the_remote() {
+    let s = start("linux-tv", Shell::Tv);
+    open_on_a_tv(&s);
+    s.click("Kettle FM");
+    hears(&s, playing(1, 1.0, None));
+    asked(&s);
+    s.press(Key::UpArrow);
+    s.press(Key::UpArrow);
+    for _ in 0..3 {
+        s.press(Key::RightArrow);
+    }
+    assert_eq!(s.focused().as_deref(), Some("Stop"));
+    s.press(Key::Return);
+    assert_eq!(asked(&s), ["stop"]);
+    assert_eq!(s.focused().as_deref(), Some("All podcasts"));
+    s.press(Key::Return);
+    assert_eq!(air(&s).get_view(), 0, "all podcasts were not asked for");
+    wait(900);
+    s.press(Key::Return);
+    assert_eq!(air(&s).get_view(), 2, "a moment later they are");
+}
+
+/// Switched off on a TV, no row of them is left on its page; and Family mode asks nobody for
+/// a page that is not open.
+#[test]
+fn a_tv_shows_nothing_of_what_is_switched_off() {
+    let s = start("linux-tv", Shell::Tv);
+    s.store().invoke_set_family_mode(true);
+    assert_eq!(air(&s).get_stations().row_count(), 0, "the page was never opened");
+    open_on_a_tv(&s);
+    assert!(s.has("Kettle FM") && s.has("The Long Kettle"));
+    s.store().invoke_switch_plugin(RADIO.into(), false);
+    air(&s).invoke_tv_open(false);
+    assert!(!s.has("Kettle FM") && !s.has("All stations") && s.has("The Long Kettle"));
 }

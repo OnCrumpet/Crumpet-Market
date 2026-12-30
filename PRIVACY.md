@@ -104,9 +104,10 @@ from other people's. The
 - GitHub, for the music, once, the first time it is on (on a TV it is from the start):
   GitHub learns that this device fetched it;
 - Radio Browser, a public directory of radio stations, when you open Music or search it:
-  your country, the words you search for and the number of a station you start. The
-  station itself, and wherever stations and shows keep their pictures, see your network
-  address as any website does;
+  your country, the words you search for (on the front of Music those you look for a
+  podcast with too), the kind of station you pick and the number of a station you start.
+  The station itself, and wherever stations and shows keep their pictures, see your
+  network address as any website does;
 - GitHub, for the list of podcasts, once a week while you use them: that this device
   fetched it. The list is searched on your device. A show's own servers learn that this
   device opened it and which episode you play; what you follow and how far you listened

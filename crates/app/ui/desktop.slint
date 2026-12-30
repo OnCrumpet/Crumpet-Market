@@ -843,10 +843,11 @@ export component DesktopShell inherits Rectangle {
                 }
             }
             // What is playing, under everything.
-            SoundBar { }
+            playing := SoundBar { }
         }
         // (Among what hears the keys, so that Escape is heard while "Show" on it has
         // the keyboard.)
-        Toast { }
+        // (Over the bar of what plays, not on it.)
+        Toast { bottom: 24px + playing.preferred-height; }
     }
 }

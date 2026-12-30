@@ -1367,6 +1367,7 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
         screenshot_after_script(&ui, app.clone(), script, options.settle_ms, path, options.report.clone());
     }
     let ran = ui.run();
+    app.end_sound(&ui);
     // On Android the program can go on without its window, and so does an install.
     #[cfg(target_os = "android")]
     app.window_gone();

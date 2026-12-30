@@ -1728,6 +1728,8 @@ export component TvShell inherits Rectangle {
         running: root.just-moved;
         triggered => { root.just-moved = false; }
     }
+    property <int> listen-moved: Air.tv-moved;
+    changed listen-moved => { root.just-moved = true; }
     // In a search's results, the app the remote is on: another one has taken its place, with
     // no arrow pressed, when more sources answered. (What fills an empty page is not that.)
     property <string> pointed-at: Store.page == 1 && !Store.details-open && rows.length > root.cur-row && rows[root.cur-row].apps.length > root.cur-col ? rows[root.cur-row].apps[root.cur-col].id : "";

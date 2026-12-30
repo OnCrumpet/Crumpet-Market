@@ -100,6 +100,33 @@ fn the_tv_layout_falls_no_further_behind() {
     println!("The TV layout owes {owed} things the other layouts have.");
 }
 
+/// Radio and podcasts have a store of their own, `Air`, and a page of their own on a TV, which
+/// is laid out in `listen_tv.rs`. Whatever the other layouts can ask of it is asked there too.
+/// (The phone and the desktop draw the same parts: `ListenBody`, `SoundBar`.)
+#[test]
+fn a_tv_can_do_with_radio_and_podcasts_what_the_others_can() {
+    let source = |file: &str| {
+        let path = format!("{}/src/{file}", env!("CARGO_MANIFEST_DIR"));
+        std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{path}: {e}"))
+    };
+    let (shown, wired, tv) = (ui("listen.slint"), source("listen.rs"), source("listen_tv.rs"));
+    // (With the arrows a remote skips instead: buttons 0 and 2 of the player.)
+    let excused = ["sought"];
+    let mut seen = 0;
+    for line in wired.lines().filter_map(|line| line.trim().strip_prefix("on!(on_")) {
+        let (name, rest) = line.split_once(',').expect("a name and what it does");
+        let name = name.replace('_', "-");
+        if name.starts_with("tv-") || excused.contains(&name.as_str()) {
+            continue;
+        }
+        assert!(shown.contains(&format!("Air.{name}(")), "nothing on the page or the bar asks for {name}");
+        let does = rest.split_once("app.").and_then(|(_, rest)| rest.split_once('(')).expect("a function").0;
+        assert!(tv.contains(&format!("self.{does}(")), "a TV cannot do {name:?} ({does})");
+        seen += 1;
+    }
+    assert!(seen > 10, "only {seen} were found");
+}
+
 /// The desktop and the phone draw text in the sizes of one scale (`Theme.text-*`), and
 /// their boxes with its corners: a size typed in by hand drifts from the rest. Only
 /// the few large titles, each in one place, are sized by themselves.
