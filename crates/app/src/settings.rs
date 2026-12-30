@@ -663,7 +663,7 @@ impl App {
         let theme = self.theme_override.clone().unwrap_or_else(|| self.state().settings.theme);
         light_or_dark(ui, form == FormFactor::Tv, &theme);
         store.set_page(0);
-        store.set_details_open(false);
+        self.close_details(ui);
         if changed {
             // What suits a TV differs (TV builds first, websites on Linux), so the lists
             // are fetched again for the new shape.
@@ -708,6 +708,9 @@ impl App {
         store.set_platform_title(l(platform.title()));
         store.set_device_name(l(platform.friendly()));
         self.refresh_settings(ui);
+        // ("Your system's browser", in the list of them.)
+        #[cfg(not(target_os = "android"))]
+        self.show_browsers(&store);
         self.show_system(ui, 0, "");
         self.load_collections(ui);
         self.refresh(ui);

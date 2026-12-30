@@ -164,6 +164,10 @@ msgctxt "SettingsWords"
 msgid "Accepted for installs, each with where to read it."
 msgstr "为安装而接受，每项都附有阅读位置。"
 
+msgctxt "PickPanel"
+msgid "Access"
+msgstr "访问权限"
+
 msgctxt "SafetyRows"
 msgid "Access"
 msgstr "访问权限"
@@ -374,6 +378,14 @@ msgctxt "TvShell"
 msgid "Allow at GitHub"
 msgstr "在 GitHub 上允许"
 
+msgctxt "SignInNotice"
+msgid "Already own it on {}? Sign in to see if you can install it here."
+msgstr "已在 {} 拥有它？登录即可查看能否在此安装。"
+
+msgctxt "TvShell"
+msgid "Already own it on {}? Sign in to see if you can install it here."
+msgstr "已在 {} 拥有它？登录即可查看能否在此安装。"
+
 msgctxt "SettingsCards"
 msgid "Also show apps that do not run on this device"
 msgstr "同时显示无法在此设备上运行的应用"
@@ -385,6 +397,10 @@ msgstr "同时显示无法在此设备上运行的应用"
 msgctxt "SettingsWords"
 msgid "Also show what its uploader stated no rights for. Each is marked \"Uploader stated no rights\": much of it is somebody's property, kept by the Archive as a library keeps things."
 msgstr "同时显示上传者未注明权利的内容。每一项都标为“上传者未注明权利”：其中很多是别人的财产，由 Archive 像图书馆一样保存。"
+
+msgctxt "ComparePanel"
+msgid "Also sold at"
+msgstr "也在以下商店出售"
 
 msgctxt "DetailsBody"
 msgid "Always"
@@ -562,6 +578,14 @@ msgctxt "TvShell"
 msgid "Asking GitHub what people have shared…"
 msgstr "正在向 GitHub 查询大家分享的内容…"
 
+msgctxt "ComparePanel"
+msgid "Asking it…"
+msgstr "正在询问…"
+
+msgctxt "TvCompareFact"
+msgid "Asking it…"
+msgstr "正在询问…"
+
 msgctxt "SettingsWords"
 msgid "Asks the system for its full speed while a Windows app runs."
 msgstr "在 Windows 应用运行时请求系统全速运行。"
@@ -634,11 +658,19 @@ msgctxt "OptionCard"
 msgid "Best for this device"
 msgstr "最适合此设备"
 
+msgctxt "ComparePanel"
+msgid "Best here"
+msgstr "此处最佳"
+
 msgctxt "SettingsCards"
 msgid "Best here"
 msgstr "此处最佳"
 
 msgctxt "SourceTabs"
+msgid "Best here"
+msgstr "此处最佳"
+
+msgctxt "SourceWords"
 msgid "Best here"
 msgstr "此处最佳"
 
@@ -1002,6 +1034,10 @@ msgctxt "BrowserPicker"
 msgid "Close"
 msgstr "关闭"
 
+msgctxt "ComparePanel"
+msgid "Close"
+msgstr "关闭"
+
 msgctxt "DetailsBody"
 msgid "Close"
 msgstr "关闭"
@@ -1026,7 +1062,7 @@ msgctxt "VideoOverlay"
 msgid "Close"
 msgstr "关闭"
 
-msgctxt "DetailsBody"
+msgctxt "ComparePanel"
 msgid "Close the list of sources"
 msgstr "关闭来源列表"
 
@@ -1070,7 +1106,11 @@ msgctxt "TvShell"
 msgid "Community"
 msgstr "社区"
 
-msgctxt "SourceTabs"
+msgctxt "SourceEnd"
+msgid "Compare"
+msgstr "比较"
+
+msgctxt "SourceFit"
 msgid "Compare"
 msgstr "比较"
 
@@ -1249,6 +1289,10 @@ msgstr "Copyright © Crumpet Market 贡献者。Crumpet Market 是自由软件�
 msgctxt "DetailsBody"
 msgid "Couldn't load this app"
 msgstr "无法加载此应用"
+
+msgctxt "DropdownList"
+msgid "Country for prices"
+msgstr "价格所用的国家/地区"
 
 msgctxt "SettingsCards"
 msgid "Country for prices"
@@ -1521,6 +1565,10 @@ msgstr "仍然下载：{}"
 msgctxt "TvShell"
 msgid "Download anyway: {}"
 msgstr "仍然下载：{}"
+
+msgctxt "PickPanel"
+msgid "Download check"
+msgstr "下载检查"
 
 msgctxt "SafetyRows"
 msgid "Download check"
@@ -1850,6 +1898,10 @@ msgctxt "SimilarPanel"
 msgid "From"
 msgstr "来自"
 
+msgctxt "TvBesideBanner"
+msgid "From"
+msgstr "来自"
+
 msgctxt "TvFacts"
 msgid "From"
 msgstr "来自"
@@ -1911,8 +1963,8 @@ msgid "Game controller"
 msgstr "游戏手柄"
 
 msgctxt "SettingsCards"
-msgid "Game controller: its D-pad or stick moves about, its lower button is OK and its right one Back. Switch this off if every press counts twice, which happens where something else (Steam, for one) already turns the controller into key presses."
-msgstr "游戏手柄：方向键或摇杆用于移动，下方按键是确定，右侧按键是返回。如果每次按键都被算作两次，请关闭此项；当其他程序（例如 Steam）已经把手柄转换成按键时会出现这种情况。"
+msgid "Game controller: use it to move around Crumpet Market. If every press counts twice, another app such as Steam is handling it too, so switch this off here."
+msgstr "游戏手柄：用它在 Crumpet Market 中移动。如果每次按键都被算作两次，说明其他应用（例如 Steam）也在使用手柄，请在此处关闭。"
 
 msgctxt "SettingsWords"
 msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown, except from GitHub, GitLab and Codeberg, where anyone can publish: from there, only what people picked is offered."
@@ -2063,6 +2115,10 @@ msgctxt "SettingsCards"
 msgid "How Windows apps run"
 msgstr "Windows 应用的运行方式"
 
+msgctxt "PickPanel"
+msgid "How it is built"
+msgstr "构建方式"
+
 msgctxt "SafetyRows"
 msgid "How it is built"
 msgstr "构建方式"
@@ -2140,10 +2196,6 @@ msgid "Information"
 msgstr "信息"
 
 msgctxt "SystemBody"
-msgid "Information"
-msgstr "信息"
-
-msgctxt "TvShell"
 msgid "Information"
 msgstr "信息"
 
@@ -2231,6 +2283,10 @@ msgctxt "CardSaid"
 msgid "Installed"
 msgstr "已安装"
 
+msgctxt "ComparePanel"
+msgid "Installed"
+msgstr "已安装"
+
 msgctxt "CornerPill"
 msgid "Installed"
 msgstr "已安装"
@@ -2239,7 +2295,7 @@ msgctxt "DetailsBody"
 msgid "Installed"
 msgstr "已安装"
 
-msgctxt "SimilarPanel"
+msgctxt "TvBesideBanner"
 msgid "Installed"
 msgstr "已安装"
 
@@ -2262,6 +2318,10 @@ msgstr "已从 {} 安装"
 msgctxt "SettingsWords"
 msgid "Installers and other files Crumpet Market downloads are saved here. Apps that run as one file (AppImages) are then moved to the Applications folder in your home folder; packages, Flatpaks and store apps go where your system puts them."
 msgstr "Crumpet Market 下载的安装程序和其他文件保存在这里。单文件运行的应用（AppImage）随后会移到主文件夹下的 Applications 文件夹；软件包、Flatpak 和商店应用则放在系统指定的位置。"
+
+msgctxt "ComparePanel"
+msgid "Installing from {}"
+msgstr "从 {} 安装"
 
 msgctxt "SourceTabs"
 msgid "Installing from {}"
@@ -2367,6 +2427,14 @@ msgctxt "SettingsCards"
 msgid "Its privacy page"
 msgstr "其隐私页面"
 
+msgctxt "ComparePanel"
+msgid "Its source did not answer"
+msgstr "来源没有回应"
+
+msgctxt "TvShell"
+msgid "Its source did not answer"
+msgstr "来源没有回应"
+
 msgctxt "BorrowedSafety"
 msgid "Its weakest checks"
 msgstr "最薄弱的几项检查"
@@ -2462,6 +2530,10 @@ msgstr "文件类型"
 msgctxt "GameKinds"
 msgid "Kinds of game"
 msgstr "游戏类型"
+
+msgctxt "DropdownList"
+msgid "Language"
+msgstr "语言"
 
 msgctxt "SettingsCards"
 msgid "Language"
@@ -2904,6 +2976,10 @@ msgctxt "CornerPill"
 msgid "New version"
 msgstr "新版本"
 
+msgctxt "TvBesideBanner"
+msgid "New version"
+msgstr "新版本"
+
 msgctxt "TvShell"
 msgid "New version"
 msgstr "新版本"
@@ -3256,10 +3332,6 @@ msgctxt "PluginsBody"
 msgid "On GitHub since"
 msgstr "在 GitHub 上的时间"
 
-msgctxt "SettingsCards"
-msgid "On a game's Prices tab, every authorised store's price and the lowest it has been."
-msgstr "在游戏的“价格”标签页中，显示每家授权商店的价格和历史最低价。"
-
 msgctxt "SettingsWords"
 msgid "On an app's page, Crumpet Market asks Wikidata and Wikipedia what the app is, OSV.dev and OpenSSF Scorecard about its security, Repology and endoflife.date how current it is, and GitLab what F-Droid notes about it. For the badges on Steam games it asks ProtonDB. Each learns which app was asked about, and this device's network address. Apps from lists you added yourself are never asked about."
 msgstr "在应用页面上，Crumpet Market 会向 Wikidata 和 Wikipedia 查询这是什么应用，向 OSV.dev 和 OpenSSF Scorecard 查询其安全性，向 Repology 和 endoflife.date 查询其版本是否较新，并向 GitLab 查询 F-Droid 对它的说明。Steam 游戏上的标记则向 ProtonDB 查询。每一方都会知道查询的是哪个应用，以及本设备的网络地址。你自己添加的列表中的应用绝不会被查询。"
@@ -3283,6 +3355,10 @@ msgstr "在此设备或其他任何设备上打开 github.com/login/device 并�
 msgctxt "TvShell"
 msgid "On this or any other device, open github.com/login/device and enter this code:"
 msgstr "在此设备或其他任何设备上打开 github.com/login/device 并输入此代码："
+
+msgctxt "ComparePanel"
+msgid "On this page"
+msgstr "当前页面"
 
 msgctxt "TvShell"
 msgid "On your phone"
@@ -3432,6 +3508,10 @@ msgctxt "AddOnsPanel"
 msgid "Open {}"
 msgstr "打开{}"
 
+msgctxt "ArtCard"
+msgid "Open {}"
+msgstr "打开{}"
+
 msgctxt "CreditsPanel"
 msgid "Open {}"
 msgstr "打开{}"
@@ -3449,10 +3529,6 @@ msgid "Open {}"
 msgstr "打开{}"
 
 msgctxt "NotOffered"
-msgid "Open {}"
-msgstr "打开{}"
-
-msgctxt "SimilarPanel"
 msgid "Open {}"
 msgstr "打开{}"
 
@@ -3559,6 +3635,10 @@ msgstr "概览"
 msgctxt "TvShell"
 msgid "Overview"
 msgstr "概览"
+
+msgctxt "TvShell"
+msgid "Own it on {}? Sign in"
+msgstr "已在 {} 拥有？登录"
 
 msgctxt "DetailsBody"
 msgid "PHONE APP"
@@ -3852,6 +3932,10 @@ msgctxt "SimilarPanel"
 msgid "Price"
 msgstr "价格"
 
+msgctxt "TvBesideBanner"
+msgid "Price"
+msgstr "价格"
+
 msgctxt "TvFacts"
 msgid "Price"
 msgstr "价格"
@@ -3860,11 +3944,7 @@ msgctxt "TvShell"
 msgid "Price"
 msgstr "价格"
 
-msgctxt "DetailsBody"
-msgid "Prices"
-msgstr "价格"
-
-msgctxt "PricesPanel"
+msgctxt "SourceEnd"
 msgid "Prices"
 msgstr "价格"
 
@@ -3953,6 +4033,10 @@ msgid "Rating"
 msgstr "评分"
 
 msgctxt "SimilarPanel"
+msgid "Rating"
+msgstr "评分"
+
+msgctxt "TvBesideBanner"
 msgid "Rating"
 msgstr "评分"
 
@@ -4304,6 +4388,10 @@ msgctxt "TvShell"
 msgid "Review"
 msgstr "评价"
 
+msgctxt "PickPanel"
+msgid "Review process"
+msgstr "审核流程"
+
 msgctxt "SafetyRows"
 msgid "Review process"
 msgstr "审核流程"
@@ -4459,6 +4547,14 @@ msgstr "已扫描。请在 Steam 应用中批准。"
 msgctxt "TvSignIn"
 msgid "Scanned. Approve it in the Steam app."
 msgstr "已扫描。请在 Steam 应用中批准。"
+
+msgctxt "Strip"
+msgid "Scroll left"
+msgstr "向左滚动"
+
+msgctxt "Strip"
+msgid "Scroll right"
+msgstr "向右滚动"
 
 msgctxt "DesktopShell"
 msgid "Search"
@@ -5102,11 +5198,11 @@ msgctxt "TvShell"
 msgid "Shown: torrent {}"
 msgstr "正在显示：种子 {}"
 
-msgctxt "DetailsBody"
+msgctxt "PluginsBody"
 msgid "Sign in"
 msgstr "登录"
 
-msgctxt "PluginsBody"
+msgctxt "SignInNotice"
 msgid "Sign in"
 msgstr "登录"
 
@@ -5126,7 +5222,15 @@ msgctxt "SettingsCards"
 msgid "Sign in on Epic's page in the window that opened. Close it to stop."
 msgstr "在打开的窗口中的 Epic 页面上登录。关闭窗口即可停止。"
 
+msgctxt "SignInNotice"
+msgid "Sign in on Epic's page in the window that opened. Close it to stop."
+msgstr "在打开的窗口中的 Epic 页面上登录。关闭窗口即可停止。"
+
 msgctxt "SettingsCards"
+msgid "Sign in on GOG's page in the window that opened. Close it to stop."
+msgstr "在打开的窗口中的 GOG 页面上登录。关闭窗口即可停止。"
+
+msgctxt "SignInNotice"
 msgid "Sign in on GOG's page in the window that opened. Close it to stop."
 msgstr "在打开的窗口中的 GOG 页面上登录。关闭窗口即可停止。"
 
@@ -5186,22 +5290,6 @@ msgctxt "TvShell"
 msgid "Sign in to GitHub for more searches an hour"
 msgstr "登录 GitHub，每小时可搜索更多次"
 
-msgctxt "DetailsBody"
-msgid "Sign in to Steam"
-msgstr "登录 Steam"
-
-msgctxt "TvShell"
-msgid "Sign in to Steam"
-msgstr "登录 Steam"
-
-msgctxt "DetailsBody"
-msgid "Sign in to Steam in Settings to see what you own."
-msgstr "在设置中登录 Steam，即可看到你拥有的内容。"
-
-msgctxt "TvShell"
-msgid "Sign in to Steam in Settings to see what you own."
-msgstr "在设置中登录 Steam，即可看到你拥有的内容。"
-
 msgctxt "SettingsCards"
 msgid "Sign in to Steam in a browser"
 msgstr "在浏览器中登录 Steam"
@@ -5231,6 +5319,10 @@ msgid "Sign in to see your Epic games here, install them and start them. Epic's 
 msgstr "登录后即可在此查看、安装和启动你的 Epic 游戏。会打开 Epic 自己的登录页面，你的密码只会发送给 Epic。Epic 没有为其他应用提供官方方式：Crumpet Market 使用专为此制作的开放程序 Legendary，它会在你首次登录时下载。当 Epic 作出更改时，它可能会停止工作。你的登录信息与其他登录信息保存在同一处；退出登录会将其删除。"
 
 msgctxt "PluginsBody"
+msgid "Sign in to {}"
+msgstr "登录 {}"
+
+msgctxt "SignInNotice"
 msgid "Sign in to {}"
 msgstr "登录 {}"
 
@@ -5391,6 +5483,10 @@ msgid "Similar apps"
 msgstr "类似应用"
 
 msgctxt "SideBySide"
+msgid "Size"
+msgstr "大小"
+
+msgctxt "TvBesideBanner"
 msgid "Size"
 msgstr "大小"
 
@@ -5570,6 +5666,10 @@ msgctxt "SettingsCards"
 msgid "Stop waiting"
 msgstr "停止等待"
 
+msgctxt "SignInNotice"
+msgid "Stop waiting"
+msgstr "停止等待"
+
 msgctxt "TvShell"
 msgid "Stop waiting"
 msgstr "停止等待"
@@ -5582,7 +5682,15 @@ msgctxt "SettingsCards"
 msgid "Stop waiting for Epic"
 msgstr "停止等待 Epic"
 
+msgctxt "SignInNotice"
+msgid "Stop waiting for Epic"
+msgstr "停止等待 Epic"
+
 msgctxt "SettingsCards"
+msgid "Stop waiting for GOG"
+msgstr "停止等待 GOG"
+
+msgctxt "SignInNotice"
 msgid "Stop waiting for GOG"
 msgstr "停止等待 GOG"
 
@@ -5633,6 +5741,10 @@ msgstr "切换"
 msgctxt "SettingsWords"
 msgid "Switch off any place you do not want apps from. It is then left out of searches and the home page; an app from it can still be opened by its link."
 msgstr "关闭你不想从中获取应用的来源。之后搜索和首页都不再包含它；来自它的应用仍可通过链接打开。"
+
+msgctxt "ComparePanel"
+msgid "Switch to {}"
+msgstr "切换到 {}"
 
 msgctxt "SourceTabs"
 msgid "Switch to {}"
@@ -5801,6 +5913,14 @@ msgstr "评分服务通过本设备生成的一个编号识别在这里写的评
 msgctxt "TvShell"
 msgid "The ratings service knows the reviews written here by this number: {}. To have them removed, give it the number; odrs.gnome.org/privacy says how."
 msgstr "评分服务通过这个编号识别在这里写的评价：{}。若要删除它们，请提供这个编号；odrs.gnome.org/privacy 说明了方法。"
+
+msgctxt "ComparePanel"
+msgid "The same at each:"
+msgstr "各处相同："
+
+msgctxt "TvShell"
+msgid "The same at each:"
+msgstr "各处相同："
 
 msgctxt "SettingsCards"
 msgid "The service GNOME and KDE use"
@@ -6266,6 +6386,10 @@ msgctxt "TvFacts"
 msgid "Updated"
 msgstr "更新于"
 
+msgctxt "PickPanel"
+msgid "Updates"
+msgstr "更新"
+
 msgctxt "SafetyRows"
 msgid "Updates"
 msgstr "更新"
@@ -6338,6 +6462,10 @@ msgctxt "TvShell"
 msgid "Use the usual folder"
 msgstr "使用默认文件夹"
 
+msgctxt "ComparePanel"
+msgid "Use this one"
+msgstr "使用此来源"
+
 msgctxt "OtherSource"
 msgid "Use this source"
 msgstr "使用此来源"
@@ -6370,11 +6498,7 @@ msgctxt "CardSaid"
 msgid "Usually {}"
 msgstr "原价 {}"
 
-msgctxt "PickPrice"
-msgid "Usually {}"
-msgstr "原价 {}"
-
-msgctxt "Price"
+msgctxt "UsualPrice"
 msgid "Usually {}"
 msgstr "原价 {}"
 
@@ -6506,6 +6630,10 @@ msgctxt "BrowserPicker"
 msgid "Web apps open in"
 msgstr "网页应用的打开方式"
 
+msgctxt "DropdownList"
+msgid "Web apps open in"
+msgstr "网页应用的打开方式"
+
 msgctxt "SettingsCards"
 msgid "Web apps open in"
 msgstr "网页应用的打开方式"
@@ -6565,10 +6693,6 @@ msgstr "下载内容"
 msgctxt "PluginsBody"
 msgid "What it can do"
 msgstr "它能做什么"
-
-msgctxt "PricesPanel"
-msgid "What it costs at each store that sells it."
-msgstr "它在每家出售它的商店的价格。"
 
 msgctxt "TvShell"
 msgid "What it did, step by step"
@@ -6690,13 +6814,17 @@ msgctxt "VideoControls"
 msgid "Where the video is"
 msgstr "视频位置"
 
-msgctxt "DetailsBody"
+msgctxt "ComparePanel"
 msgid "Where to get {}"
 msgstr "从哪里获取 {}"
 
 msgctxt "TvShell"
 msgid "Where to get {}"
 msgstr "从哪里获取 {}"
+
+msgctxt "SettingsCards"
+msgid "Where you compare a game's stores: every authorised store's price, and the lowest it has been."
+msgstr "在你比较游戏商店的地方：每个授权商店的价格，以及历史最低价。"
 
 msgctxt "FactsPanel"
 msgid "Which of these is it?"
@@ -6738,7 +6866,7 @@ msgctxt "SettingsCards"
 msgid "Wishlists"
 msgstr "愿望单"
 
-msgctxt "PricesPanel"
+msgctxt "ComparePanel"
 msgid "With your own IsThereAnyDeal key, in Settings › Accounts, every authorised store's price and the lowest it has been are shown here too."
 msgstr "有了你自己的 IsThereAnyDeal 密钥（设置 › 账户），这里还会显示每家授权商店的价格和历史最低价。"
 
@@ -6934,6 +7062,10 @@ msgctxt "SettingsWords"
 msgid "Your system's keyring is locked or did not answer. Sign-ins kept there are not in use until Crumpet Market is started again with it unlocked, and one made meanwhile is kept in a private file that only you can read."
 msgstr "系统的密钥环已锁定或没有响应。在密钥环解锁的情况下重新启动 Crumpet Market 之前，保存在其中的登录信息不会被使用；在此期间进行的登录会保存在只有您能读取的私有文件中。"
 
+msgctxt "ComparePanel"
+msgid "Yours"
+msgstr "已拥有"
+
 msgctxt "LibraryBody"
 msgid "Yours on Amazon"
 msgstr "你在 Amazon 上的游戏"
@@ -6981,6 +7113,14 @@ msgstr "许可证"
 msgctxt "TvShell"
 msgid "newest"
 msgstr "最新"
+
+msgctxt "ComparePanel"
+msgid "not known"
+msgstr "未知"
+
+msgctxt "TvCompareFact"
+msgid "not known"
+msgstr "未知"
 
 msgctxt "DetailsBody"
 msgid "not on this device yet"
@@ -7033,26 +7173,6 @@ msgstr "已验证"
 msgctxt "TvShell"
 msgid "verified"
 msgstr "已验证"
-
-msgctxt "Figures"
-msgid "was {}"
-msgstr "原价 {}"
-
-msgctxt "PricesPanel"
-msgid "was {}"
-msgstr "原价 {}"
-
-msgctxt "SourceTabs"
-msgid "was {}"
-msgstr "原价 {}"
-
-msgctxt "TvFacts"
-msgid "was {}"
-msgstr "原价 {}"
-
-msgctxt "TvShell"
-msgid "was {}"
-msgstr "原价 {}"
 
 msgctxt "WhatsNew"
 msgid "what is new"
@@ -7216,7 +7336,11 @@ msgctxt "TvShell"
 msgid "{} keeps no ratings or download counts."
 msgstr "{} 不提供评分或下载次数。"
 
-msgctxt "SourceTabs"
+msgctxt "SourceEnd"
+msgid "{} more"
+msgstr "另外 {} 个"
+
+msgctxt "SourceFit"
 msgid "{} more"
 msgstr "另外 {} 个"
 
@@ -7245,6 +7369,10 @@ msgid "{} stars out of 5"
 msgstr "{} 星（满分 5 星）"
 
 msgctxt "StarsSaid"
+msgid "{} stars out of 5"
+msgstr "{} 星（满分 5 星）"
+
+msgctxt "TvReviewBanner"
 msgid "{} stars out of 5"
 msgstr "{} 星（满分 5 星）"
 

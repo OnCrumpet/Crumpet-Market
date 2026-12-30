@@ -164,6 +164,10 @@ msgctxt "SettingsWords"
 msgid "Accepted for installs, each with where to read it."
 msgstr "Приняты при установках, у каждой указано, где её прочитать."
 
+msgctxt "PickPanel"
+msgid "Access"
+msgstr "Доступ"
+
 msgctxt "SafetyRows"
 msgid "Access"
 msgstr "Доступ"
@@ -378,6 +382,14 @@ msgctxt "TvShell"
 msgid "Allow at GitHub"
 msgstr "Разрешить на GitHub"
 
+msgctxt "SignInNotice"
+msgid "Already own it on {}? Sign in to see if you can install it here."
+msgstr "Уже есть в {}? Войдите, чтобы узнать, можно ли установить здесь."
+
+msgctxt "TvShell"
+msgid "Already own it on {}? Sign in to see if you can install it here."
+msgstr "Уже есть в {}? Войдите, чтобы узнать, можно ли установить здесь."
+
 msgctxt "SettingsCards"
 msgid "Also show apps that do not run on this device"
 msgstr "Показывать и приложения, которые не работают на этом устройстве"
@@ -389,6 +401,10 @@ msgstr "Показывать и приложения, которые не раб
 msgctxt "SettingsWords"
 msgid "Also show what its uploader stated no rights for. Each is marked \"Uploader stated no rights\": much of it is somebody's property, kept by the Archive as a library keeps things."
 msgstr "Показывать и то, для чего загрузивший не указал прав. Каждый такой результат помечен «Загрузивший не указал прав»: многое из этого — чья-то собственность, которую Archive хранит, как библиотека."
+
+msgctxt "ComparePanel"
+msgid "Also sold at"
+msgstr "Также продаётся в"
 
 msgctxt "DetailsBody"
 msgid "Always"
@@ -566,6 +582,14 @@ msgctxt "TvShell"
 msgid "Asking GitHub what people have shared…"
 msgstr "Спрашиваем у GitHub, чем поделились люди…"
 
+msgctxt "ComparePanel"
+msgid "Asking it…"
+msgstr "Спрашиваем…"
+
+msgctxt "TvCompareFact"
+msgid "Asking it…"
+msgstr "Спрашиваем…"
+
 msgctxt "SettingsWords"
 msgid "Asks the system for its full speed while a Windows app runs."
 msgstr "Запрашивает у системы полную скорость, пока работает приложение Windows."
@@ -638,11 +662,19 @@ msgctxt "OptionCard"
 msgid "Best for this device"
 msgstr "Лучшее для этого устройства"
 
+msgctxt "ComparePanel"
+msgid "Best here"
+msgstr "Лучшее здесь"
+
 msgctxt "SettingsCards"
 msgid "Best here"
 msgstr "Лучшее здесь"
 
 msgctxt "SourceTabs"
+msgid "Best here"
+msgstr "Лучшее здесь"
+
+msgctxt "SourceWords"
 msgid "Best here"
 msgstr "Лучшее здесь"
 
@@ -1006,6 +1038,10 @@ msgctxt "BrowserPicker"
 msgid "Close"
 msgstr "Закрыть"
 
+msgctxt "ComparePanel"
+msgid "Close"
+msgstr "Закрыть"
+
 msgctxt "DetailsBody"
 msgid "Close"
 msgstr "Закрыть"
@@ -1030,7 +1066,7 @@ msgctxt "VideoOverlay"
 msgid "Close"
 msgstr "Закрыть"
 
-msgctxt "DetailsBody"
+msgctxt "ComparePanel"
 msgid "Close the list of sources"
 msgstr "Закрыть список источников"
 
@@ -1074,7 +1110,11 @@ msgctxt "TvShell"
 msgid "Community"
 msgstr "Сообщество"
 
-msgctxt "SourceTabs"
+msgctxt "SourceEnd"
+msgid "Compare"
+msgstr "Сравнить"
+
+msgctxt "SourceFit"
 msgid "Compare"
 msgstr "Сравнить"
 
@@ -1253,6 +1293,10 @@ msgstr "Copyright © участники разработки Crumpet Market. Cru
 msgctxt "DetailsBody"
 msgid "Couldn't load this app"
 msgstr "Не удалось загрузить это приложение"
+
+msgctxt "DropdownList"
+msgid "Country for prices"
+msgstr "Страна для цен"
 
 msgctxt "SettingsCards"
 msgid "Country for prices"
@@ -1525,6 +1569,10 @@ msgstr "Всё равно скачать: {}"
 msgctxt "TvShell"
 msgid "Download anyway: {}"
 msgstr "Всё равно скачать: {}"
+
+msgctxt "PickPanel"
+msgid "Download check"
+msgstr "Проверка загрузки"
 
 msgctxt "SafetyRows"
 msgid "Download check"
@@ -1854,6 +1902,10 @@ msgctxt "SimilarPanel"
 msgid "From"
 msgstr "Источник"
 
+msgctxt "TvBesideBanner"
+msgid "From"
+msgstr "Источник"
+
 msgctxt "TvFacts"
 msgid "From"
 msgstr "Источник"
@@ -1915,8 +1967,8 @@ msgid "Game controller"
 msgstr "Игровой контроллер"
 
 msgctxt "SettingsCards"
-msgid "Game controller: its D-pad or stick moves about, its lower button is OK and its right one Back. Switch this off if every press counts twice, which happens where something else (Steam, for one) already turns the controller into key presses."
-msgstr "Игровой контроллер: крестовина или стик перемещают, нижняя кнопка — ОК, правая — Назад. Отключите, если каждое нажатие считается дважды: так бывает, когда что-то ещё (например, Steam) уже превращает контроллер в нажатия клавиш."
+msgid "Game controller: use it to move around Crumpet Market. If every press counts twice, another app such as Steam is handling it too, so switch this off here."
+msgstr "Игровой контроллер: с ним можно перемещаться по Crumpet Market. Если каждое нажатие считается дважды, контроллер использует и другое приложение, например Steam: тогда отключите это здесь."
 
 msgctxt "SettingsWords"
 msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown, except from GitHub, GitLab and Codeberg, where anyone can publish: from there, only what people picked is offered."
@@ -2069,6 +2121,10 @@ msgctxt "SettingsCards"
 msgid "How Windows apps run"
 msgstr "Как запускаются приложения Windows"
 
+msgctxt "PickPanel"
+msgid "How it is built"
+msgstr "Как оно собирается"
+
 msgctxt "SafetyRows"
 msgid "How it is built"
 msgstr "Как оно собирается"
@@ -2146,10 +2202,6 @@ msgid "Information"
 msgstr "Сведения"
 
 msgctxt "SystemBody"
-msgid "Information"
-msgstr "Сведения"
-
-msgctxt "TvShell"
 msgid "Information"
 msgstr "Сведения"
 
@@ -2237,6 +2289,10 @@ msgctxt "CardSaid"
 msgid "Installed"
 msgstr "Установлено"
 
+msgctxt "ComparePanel"
+msgid "Installed"
+msgstr "Установлено"
+
 msgctxt "CornerPill"
 msgid "Installed"
 msgstr "Установлено"
@@ -2245,7 +2301,7 @@ msgctxt "DetailsBody"
 msgid "Installed"
 msgstr "Установлено"
 
-msgctxt "SimilarPanel"
+msgctxt "TvBesideBanner"
 msgid "Installed"
 msgstr "Установлено"
 
@@ -2268,6 +2324,10 @@ msgstr "Установлено из {}"
 msgctxt "SettingsWords"
 msgid "Installers and other files Crumpet Market downloads are saved here. Apps that run as one file (AppImages) are then moved to the Applications folder in your home folder; packages, Flatpaks and store apps go where your system puts them."
 msgstr "Здесь сохраняются установщики и другие файлы, которые загружает Crumpet Market. Приложения из одного файла (AppImage) затем перемещаются в папку Applications в вашей домашней папке; пакеты, Flatpak и приложения из магазинов попадают туда, куда их помещает система."
+
+msgctxt "ComparePanel"
+msgid "Installing from {}"
+msgstr "Устанавливается из {}"
 
 msgctxt "SourceTabs"
 msgid "Installing from {}"
@@ -2373,6 +2433,14 @@ msgctxt "SettingsCards"
 msgid "Its privacy page"
 msgstr "Его страница о конфиденциальности"
 
+msgctxt "ComparePanel"
+msgid "Its source did not answer"
+msgstr "Источник не ответил"
+
+msgctxt "TvShell"
+msgid "Its source did not answer"
+msgstr "Источник не ответил"
+
 msgctxt "BorrowedSafety"
 msgid "Its weakest checks"
 msgstr "Его самые слабые проверки"
@@ -2468,6 +2536,10 @@ msgstr "Тип файла"
 msgctxt "GameKinds"
 msgid "Kinds of game"
 msgstr "Жанры игр"
+
+msgctxt "DropdownList"
+msgid "Language"
+msgstr "Язык"
 
 msgctxt "SettingsCards"
 msgid "Language"
@@ -2912,6 +2984,10 @@ msgctxt "CornerPill"
 msgid "New version"
 msgstr "Новая версия"
 
+msgctxt "TvBesideBanner"
+msgid "New version"
+msgstr "Новая версия"
+
 msgctxt "TvShell"
 msgid "New version"
 msgstr "Новая версия"
@@ -3264,10 +3340,6 @@ msgctxt "PluginsBody"
 msgid "On GitHub since"
 msgstr "На GitHub"
 
-msgctxt "SettingsCards"
-msgid "On a game's Prices tab, every authorised store's price and the lowest it has been."
-msgstr "На вкладке «Цены» у игры — цена в каждом официальном магазине и самая низкая цена за всё время."
-
 msgctxt "SettingsWords"
 msgid "On an app's page, Crumpet Market asks Wikidata and Wikipedia what the app is, OSV.dev and OpenSSF Scorecard about its security, Repology and endoflife.date how current it is, and GitLab what F-Droid notes about it. For the badges on Steam games it asks ProtonDB. Each learns which app was asked about, and this device's network address. Apps from lists you added yourself are never asked about."
 msgstr "На странице приложения Crumpet Market спрашивает у Wikidata и Wikipedia, что это за приложение, у OSV.dev и OpenSSF Scorecard — о его безопасности, у Repology и endoflife.date — насколько оно свежее, а у GitLab — что отмечает о нём F-Droid. Для значков на играх Steam он спрашивает ProtonDB. Каждый из них узнаёт, о каком приложении был запрос, и сетевой адрес этого устройства. О приложениях из списков, которые вы добавили сами, никогда не спрашивается."
@@ -3291,6 +3363,10 @@ msgstr "На этом или любом другом устройстве отк
 msgctxt "TvShell"
 msgid "On this or any other device, open github.com/login/device and enter this code:"
 msgstr "На этом или любом другом устройстве откройте github.com/login/device и введите этот код:"
+
+msgctxt "ComparePanel"
+msgid "On this page"
+msgstr "На этой странице"
 
 msgctxt "TvShell"
 msgid "On your phone"
@@ -3440,6 +3516,10 @@ msgctxt "AddOnsPanel"
 msgid "Open {}"
 msgstr "Открыть {}"
 
+msgctxt "ArtCard"
+msgid "Open {}"
+msgstr "Открыть {}"
+
 msgctxt "CreditsPanel"
 msgid "Open {}"
 msgstr "Открыть {}"
@@ -3457,10 +3537,6 @@ msgid "Open {}"
 msgstr "Открыть {}"
 
 msgctxt "NotOffered"
-msgid "Open {}"
-msgstr "Открыть {}"
-
-msgctxt "SimilarPanel"
 msgid "Open {}"
 msgstr "Открыть {}"
 
@@ -3567,6 +3643,10 @@ msgstr "Обзор"
 msgctxt "TvShell"
 msgid "Overview"
 msgstr "Обзор"
+
+msgctxt "TvShell"
+msgid "Own it on {}? Sign in"
+msgstr "Уже есть в {}? Войти"
 
 msgctxt "DetailsBody"
 msgid "PHONE APP"
@@ -3860,6 +3940,10 @@ msgctxt "SimilarPanel"
 msgid "Price"
 msgstr "Цена"
 
+msgctxt "TvBesideBanner"
+msgid "Price"
+msgstr "Цена"
+
 msgctxt "TvFacts"
 msgid "Price"
 msgstr "Цена"
@@ -3868,11 +3952,7 @@ msgctxt "TvShell"
 msgid "Price"
 msgstr "Цена"
 
-msgctxt "DetailsBody"
-msgid "Prices"
-msgstr "Цены"
-
-msgctxt "PricesPanel"
+msgctxt "SourceEnd"
 msgid "Prices"
 msgstr "Цены"
 
@@ -3961,6 +4041,10 @@ msgid "Rating"
 msgstr "Оценка"
 
 msgctxt "SimilarPanel"
+msgid "Rating"
+msgstr "Оценка"
+
+msgctxt "TvBesideBanner"
 msgid "Rating"
 msgstr "Оценка"
 
@@ -4312,6 +4396,10 @@ msgctxt "TvShell"
 msgid "Review"
 msgstr "Отзыв"
 
+msgctxt "PickPanel"
+msgid "Review process"
+msgstr "Процедура проверки"
+
 msgctxt "SafetyRows"
 msgid "Review process"
 msgstr "Процедура проверки"
@@ -4467,6 +4555,14 @@ msgstr "Отсканировано. Подтвердите вход в прил�
 msgctxt "TvSignIn"
 msgid "Scanned. Approve it in the Steam app."
 msgstr "Отсканировано. Подтвердите вход в приложении Steam."
+
+msgctxt "Strip"
+msgid "Scroll left"
+msgstr "Прокрутить влево"
+
+msgctxt "Strip"
+msgid "Scroll right"
+msgstr "Прокрутить вправо"
 
 msgctxt "DesktopShell"
 msgid "Search"
@@ -5114,11 +5210,11 @@ msgctxt "TvShell"
 msgid "Shown: torrent {}"
 msgstr "Показан торрент {}"
 
-msgctxt "DetailsBody"
+msgctxt "PluginsBody"
 msgid "Sign in"
 msgstr "Войти"
 
-msgctxt "PluginsBody"
+msgctxt "SignInNotice"
 msgid "Sign in"
 msgstr "Войти"
 
@@ -5138,7 +5234,15 @@ msgctxt "SettingsCards"
 msgid "Sign in on Epic's page in the window that opened. Close it to stop."
 msgstr "Войдите на странице Epic в открывшемся окне. Закройте его, чтобы остановить."
 
+msgctxt "SignInNotice"
+msgid "Sign in on Epic's page in the window that opened. Close it to stop."
+msgstr "Войдите на странице Epic в открывшемся окне. Закройте его, чтобы остановить."
+
 msgctxt "SettingsCards"
+msgid "Sign in on GOG's page in the window that opened. Close it to stop."
+msgstr "Войдите на странице GOG в открывшемся окне. Закройте его, чтобы остановить."
+
+msgctxt "SignInNotice"
 msgid "Sign in on GOG's page in the window that opened. Close it to stop."
 msgstr "Войдите на странице GOG в открывшемся окне. Закройте его, чтобы остановить."
 
@@ -5198,22 +5302,6 @@ msgctxt "TvShell"
 msgid "Sign in to GitHub for more searches an hour"
 msgstr "Войдите в GitHub, чтобы искать больше раз в час"
 
-msgctxt "DetailsBody"
-msgid "Sign in to Steam"
-msgstr "Войти в Steam"
-
-msgctxt "TvShell"
-msgid "Sign in to Steam"
-msgstr "Войти в Steam"
-
-msgctxt "DetailsBody"
-msgid "Sign in to Steam in Settings to see what you own."
-msgstr "Войдите в Steam в настройках, чтобы увидеть, что у вас есть."
-
-msgctxt "TvShell"
-msgid "Sign in to Steam in Settings to see what you own."
-msgstr "Войдите в Steam в настройках, чтобы увидеть, что у вас есть."
-
 msgctxt "SettingsCards"
 msgid "Sign in to Steam in a browser"
 msgstr "Войти в Steam через браузер"
@@ -5243,6 +5331,10 @@ msgid "Sign in to see your Epic games here, install them and start them. Epic's 
 msgstr "Войдите, чтобы видеть здесь свои игры Epic, устанавливать и запускать их. Откроется страница входа самой Epic, и ваш пароль получит только Epic. Официального способа делать это из других приложений у Epic нет: Crumpet Market использует Legendary — открытую программу, созданную для этого; она загружается при первом входе. Она может перестать работать, когда Epic что-то изменит. Данные входа хранятся там же, где и остальные; при выходе они удаляются."
 
 msgctxt "PluginsBody"
+msgid "Sign in to {}"
+msgstr "Вход в {}"
+
+msgctxt "SignInNotice"
 msgid "Sign in to {}"
 msgstr "Вход в {}"
 
@@ -5403,6 +5495,10 @@ msgid "Similar apps"
 msgstr "Похожие приложения"
 
 msgctxt "SideBySide"
+msgid "Size"
+msgstr "Размер"
+
+msgctxt "TvBesideBanner"
 msgid "Size"
 msgstr "Размер"
 
@@ -5582,6 +5678,10 @@ msgctxt "SettingsCards"
 msgid "Stop waiting"
 msgstr "Не ждать"
 
+msgctxt "SignInNotice"
+msgid "Stop waiting"
+msgstr "Не ждать"
+
 msgctxt "TvShell"
 msgid "Stop waiting"
 msgstr "Не ждать"
@@ -5594,7 +5694,15 @@ msgctxt "SettingsCards"
 msgid "Stop waiting for Epic"
 msgstr "Не ждать Epic"
 
+msgctxt "SignInNotice"
+msgid "Stop waiting for Epic"
+msgstr "Не ждать Epic"
+
 msgctxt "SettingsCards"
+msgid "Stop waiting for GOG"
+msgstr "Не ждать GOG"
+
+msgctxt "SignInNotice"
 msgid "Stop waiting for GOG"
 msgstr "Не ждать GOG"
 
@@ -5645,6 +5753,10 @@ msgstr "Сменить"
 msgctxt "SettingsWords"
 msgid "Switch off any place you do not want apps from. It is then left out of searches and the home page; an app from it can still be opened by its link."
 msgstr "Выключите источники, из которых вам не нужны приложения. Они исчезнут из поиска и с главной страницы; приложение оттуда по-прежнему можно открыть по ссылке."
+
+msgctxt "ComparePanel"
+msgid "Switch to {}"
+msgstr "Переключиться на {}"
 
 msgctxt "SourceTabs"
 msgid "Switch to {}"
@@ -5813,6 +5925,14 @@ msgstr "Сервис оценок узнаёт отзывы, написанны�
 msgctxt "TvShell"
 msgid "The ratings service knows the reviews written here by this number: {}. To have them removed, give it the number; odrs.gnome.org/privacy says how."
 msgstr "Сервис оценок узнаёт отзывы, написанные здесь, по этому номеру: {}. Чтобы их удалили, сообщите ему номер; как — написано на odrs.gnome.org/privacy."
+
+msgctxt "ComparePanel"
+msgid "The same at each:"
+msgstr "Везде одинаково:"
+
+msgctxt "TvShell"
+msgid "The same at each:"
+msgstr "Везде одинаково:"
 
 msgctxt "SettingsCards"
 msgid "The service GNOME and KDE use"
@@ -6278,6 +6398,10 @@ msgctxt "TvFacts"
 msgid "Updated"
 msgstr "Обновлено"
 
+msgctxt "PickPanel"
+msgid "Updates"
+msgstr "Обновления"
+
 msgctxt "SafetyRows"
 msgid "Updates"
 msgstr "Обновления"
@@ -6350,6 +6474,10 @@ msgctxt "TvShell"
 msgid "Use the usual folder"
 msgstr "Использовать обычную папку"
 
+msgctxt "ComparePanel"
+msgid "Use this one"
+msgstr "Выбрать"
+
 msgctxt "OtherSource"
 msgid "Use this source"
 msgstr "Использовать этот источник"
@@ -6382,11 +6510,7 @@ msgctxt "CardSaid"
 msgid "Usually {}"
 msgstr "Обычная цена: {}"
 
-msgctxt "PickPrice"
-msgid "Usually {}"
-msgstr "Обычная цена: {}"
-
-msgctxt "Price"
+msgctxt "UsualPrice"
 msgid "Usually {}"
 msgstr "Обычная цена: {}"
 
@@ -6518,6 +6642,10 @@ msgctxt "BrowserPicker"
 msgid "Web apps open in"
 msgstr "Веб-приложения открываются в"
 
+msgctxt "DropdownList"
+msgid "Web apps open in"
+msgstr "Веб-приложения открываются в"
+
 msgctxt "SettingsCards"
 msgid "Web apps open in"
 msgstr "Веб-приложения открываются в"
@@ -6577,10 +6705,6 @@ msgstr "Что скачалось"
 msgctxt "PluginsBody"
 msgid "What it can do"
 msgstr "Что он может"
-
-msgctxt "PricesPanel"
-msgid "What it costs at each store that sells it."
-msgstr "Сколько оно стоит в каждом магазине, где продаётся."
 
 msgctxt "TvShell"
 msgid "What it did, step by step"
@@ -6702,13 +6826,17 @@ msgctxt "VideoControls"
 msgid "Where the video is"
 msgstr "Место в видео"
 
-msgctxt "DetailsBody"
+msgctxt "ComparePanel"
 msgid "Where to get {}"
 msgstr "Где получить {}"
 
 msgctxt "TvShell"
 msgid "Where to get {}"
 msgstr "Где получить {}"
+
+msgctxt "SettingsCards"
+msgid "Where you compare a game's stores: every authorised store's price, and the lowest it has been."
+msgstr "Там, где вы сравниваете магазины игры: цена в каждом авторизованном магазине и самая низкая за всё время."
 
 msgctxt "FactsPanel"
 msgid "Which of these is it?"
@@ -6750,7 +6878,7 @@ msgctxt "SettingsCards"
 msgid "Wishlists"
 msgstr "Списки желаемого"
 
-msgctxt "PricesPanel"
+msgctxt "ComparePanel"
 msgid "With your own IsThereAnyDeal key, in Settings › Accounts, every authorised store's price and the lowest it has been are shown here too."
 msgstr "С вашим собственным ключом IsThereAnyDeal (Настройки › Аккаунты) здесь показываются и цены всех официальных магазинов, и самая низкая цена за всё время."
 
@@ -6946,6 +7074,10 @@ msgctxt "SettingsWords"
 msgid "Your system's keyring is locked or did not answer. Sign-ins kept there are not in use until Crumpet Market is started again with it unlocked, and one made meanwhile is kept in a private file that only you can read."
 msgstr "Связка ключей вашей системы заблокирована или не ответила. Хранящиеся в ней данные входа не используются, пока Crumpet Market не будет запущен снова с разблокированной связкой, а вход, выполненный за это время, хранится в личном файле, который можете прочитать только вы."
 
+msgctxt "ComparePanel"
+msgid "Yours"
+msgstr "Ваше"
+
 msgctxt "LibraryBody"
 msgid "Yours on Amazon"
 msgstr "Ваши на Amazon"
@@ -6993,6 +7125,14 @@ msgstr "лицензия"
 msgctxt "TvShell"
 msgid "newest"
 msgstr "новейшая"
+
+msgctxt "ComparePanel"
+msgid "not known"
+msgstr "неизвестно"
+
+msgctxt "TvCompareFact"
+msgid "not known"
+msgstr "неизвестно"
 
 msgctxt "DetailsBody"
 msgid "not on this device yet"
@@ -7045,26 +7185,6 @@ msgstr "проверен"
 msgctxt "TvShell"
 msgid "verified"
 msgstr "проверен"
-
-msgctxt "Figures"
-msgid "was {}"
-msgstr "раньше {}"
-
-msgctxt "PricesPanel"
-msgid "was {}"
-msgstr "раньше {}"
-
-msgctxt "SourceTabs"
-msgid "was {}"
-msgstr "раньше {}"
-
-msgctxt "TvFacts"
-msgid "was {}"
-msgstr "раньше {}"
-
-msgctxt "TvShell"
-msgid "was {}"
-msgstr "раньше {}"
 
 msgctxt "WhatsNew"
 msgid "what is new"
@@ -7264,7 +7384,11 @@ msgctxt "TvShell"
 msgid "{} keeps no ratings or download counts."
 msgstr "{} не ведёт оценок и счётчиков загрузок."
 
-msgctxt "SourceTabs"
+msgctxt "SourceEnd"
+msgid "{} more"
+msgstr "ещё {}"
+
+msgctxt "SourceFit"
 msgid "{} more"
 msgstr "ещё {}"
 
@@ -7293,6 +7417,10 @@ msgid "{} stars out of 5"
 msgstr "{} из 5 звёзд"
 
 msgctxt "StarsSaid"
+msgid "{} stars out of 5"
+msgstr "{} из 5 звёзд"
+
+msgctxt "TvReviewBanner"
 msgid "{} stars out of 5"
 msgstr "{} из 5 звёзд"
 

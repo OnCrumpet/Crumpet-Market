@@ -66,11 +66,21 @@ fn owed_licences(
     agreements::not_yet(&agreements::of_app(app, How::Winget), accepted).into_iter().cloned().collect()
 }
 
+/// Has another of the app's sources been chosen, which has not answered yet? What the page
+/// lists is then still the last one's, and the person has just turned that down: nothing
+/// is fetched from it, whichever button, file or question's answer asked for it.
+pub(crate) fn left_already(store: &Store) -> bool {
+    !store.get_switching_to().is_empty()
+}
+
 impl App {
     /// Fetch a file the store would not install on this device. It is checked like any
     /// other download and shown in the downloads folder; nothing is run or recorded.
     pub fn download_hidden(self: &Arc<Self>, ui: &AppWindow, index: i32) {
         let store = ui.global::<Store>();
+        if left_already(&store) {
+            return;
+        }
         // One such download at a time, and none while this page's own install runs.
         if store.get_install_state() == 1 || self.hidden_downloads.load(Ordering::SeqCst) > 0 {
             return;
@@ -367,6 +377,12 @@ impl App {
         let store = ui.global::<Store>();
         if store.get_install_state() == 1 {
             return;
+        }
+        if left_already(&store) {
+            // (What was said yes to was for this one time, and is not kept for a later one.)
+            self.forget_answers();
+            let card = store.get_app();
+            return self.toast_about(ui, &format!("{} could not be installed.", card.name), &card.id);
         }
         let (here, answered_as) = {
             let current = self.current.lock().unwrap();
@@ -1175,7 +1191,10 @@ impl App {
                 // Nor is a page that has been shut: the last app shown stays on
                 // record behind Home or the Library, and a failure was "said" on a
                 // page nobody was looking at, with no message at all.
+                // Nor one on its way to another of the app's sources: what is said on it
+                // goes with it.
                 let on_page = store.get_details_open()
+                    && !left_already(&store)
                     && store.get_app().id.as_str().eq_ignore_ascii_case(&details.summary.id.to_string());
                 // Its page was shut while it went on: nothing is under way there any more.
                 // Left as it was, Crumpet Market went on believing that something was
@@ -1212,7 +1231,7 @@ impl App {
                         app.install_event(ui, &whose.0, &whose.1, event);
                         // The browser chosen for web apps, now here: they open in it.
                         #[cfg(not(target_os = "android"))]
-                        app.browser_installed(&whose.0);
+                        app.browser_installed(ui, &whose.0);
                     }
                     Err(crumpet_fetch::Error::Cancelled) => {}
                     // (The line Fetch tells, about this app by name: the list has no
@@ -1792,7 +1811,10 @@ impl App {
         let (id, name) = (id.to_string(), name.to_string());
         self.when_answered(ui, move |app, ui| {
             let store = ui.global::<Store>();
-            match store.get_details_open() && store.get_app().id.as_str().eq_ignore_ascii_case(&id) {
+            // (On its way to another of its sources, the page is no longer this one's: a yes
+            // would come to nothing.)
+            let here = store.get_details_open() && store.get_app().id.as_str().eq_ignore_ascii_case(&id);
+            match here && !left_already(&store) {
                 true => ask(app, ui),
                 false => app.toast_about(ui, &format!("{name} could not be installed."), &id),
             }

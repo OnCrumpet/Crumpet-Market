@@ -140,7 +140,7 @@ fn a_favourite_on_sale_shows_its_cut_and_the_person_is_told() {
     };
     let new = vec![price("steam:620", "Portal 2", 50)];
     s.app.show_prices(&s.ui, vec![new[0].clone(), price("gog:7", "Messiah", 0)], new);
-    assert_eq!(s.store().get_toast(), "Portal 2 is on sale: −50%, now $4.99.");
+    assert_eq!(s.store().get_toast(), "Portal 2 is on sale: −50%, now $4.99 instead of $9.99.");
     let cards: Vec<_> = s.store().get_favourites().iter().collect();
     let portal = cards.iter().find(|card| card.id == "steam:620").unwrap();
     assert_eq!((portal.discount.as_str(), portal.was.as_str(), portal.price.as_str()), ("−50%", "$9.99", "$4.99"));
@@ -412,6 +412,15 @@ fn the_library_shows_the_device_the_store_and_what_was_installed_some_other_way(
     let also = rows.iter().find(|(title, _)| title == "Installed").expect("a row for what came from elsewhere");
     // With it, what the system's own package manager installed.
     assert_eq!(also.1, ["Paint Box", "harbor"]);
+    // Each names where it is from, and the device's own tile says which version it is.
+    let cards: Vec<_> =
+        s.store().get_tv_library_rows().iter().flat_map(|row| row.apps.iter().collect::<Vec<_>>()).collect();
+    let paint = cards.iter().find(|card| card.name == "Paint Box").unwrap();
+    assert!(paint.source == "Flathub" && paint.source_hue > 0, "{} {}", paint.source, paint.source_hue);
+    let device = cards.iter().find(|card| card.id == "crumpet:this-device").unwrap();
+    let version: Vec<_> = s.store().get_system_chips().iter().map(|chip| chip.text.to_string()).collect();
+    assert_eq!(device.byline, version.join(" · "));
+    assert!(!device.byline.is_empty());
     // The same app is marked installed wherever the store shows it.
     assert!(s.app.card(&AppSummary::new(AppId::parse("flathub:org.example.Paint").unwrap(), "Paint Box")).installed);
 
@@ -818,6 +827,13 @@ fn home_has_news_from_the_persons_apps() {
             s.app.open(&s.ui, "steam:4100010");
             assert_eq!(s.store().get_opened_at_for(), "");
         }
+        // On a TV the post itself is what the remote is on, not a tile of its game.
+        if shell == Shell::Tv {
+            s.tv_down_to("Hollow Peaks: The winter routes are open");
+            assert_eq!(s.ui.root_element().query_descendants().match_inherits("TvNewsBanner").find_all().len(), 1);
+            s.press(Key::Return);
+            assert_eq!(s.store().get_app().id, "steam:4100010");
+        }
     }
 }
 
@@ -921,6 +937,17 @@ fn home_says_what_is_taking_room() {
         let shown: Vec<(String, String)> =
             row.apps.iter().map(|card| (card.name.to_string(), card.size.to_string())).collect();
         assert_eq!(shown, [("Big".to_string(), "3.0 MB".to_string()), ("Small".to_string(), "1.0 MB".to_string())]);
+        // What share of the whole disk each is, and what is free, as a TV's bar shows it.
+        let shares: Vec<f32> = s.store().get_home_room_shares().iter().collect();
+        assert_eq!(shares.len(), 2, "{shell:?}");
+        assert!(shares[0] > shares[1] && shares[1] > 0.0 && shares[0] < 1.0, "{shell:?}: {shares:?}");
+        let free = s.store().get_home_room_free();
+        assert!((0.0..1.0).contains(&free), "{shell:?}: {free}");
+        if shell == Shell::Tv {
+            s.tv_down_to("Big");
+            s.press(Key::RightArrow);
+            assert!(s.tv_on("Small"), "along the banner, app by app");
+        }
     }
     std::fs::remove_dir_all(&folder).unwrap();
 }
@@ -1041,8 +1068,8 @@ fn a_game_steam_installs_shows_its_progress_joins_the_library_and_can_be_uninsta
     // A game that costs money, Steam is here and the store is not signed in to it:
     // whether it is owned is not known, and the page says how to know.
     s.app.open(&s.ui, "steam:4100010");
-    assert!(s.store().get_steam_owned_unknown());
-    assert!(s.has("Sign in to Steam in Settings to see what you own."));
+    assert_eq!(s.store().get_page_sign_in(), 3);
+    assert!(s.has("Already own it on Steam? Sign in to see if you can install it here."));
     // "See it in Steam" opens its page there: nothing is installed, and the Activity
     // list keeps no row for it.
     s.store().invoke_install(0);
@@ -1059,7 +1086,7 @@ fn a_game_steam_installs_shows_its_progress_joins_the_library_and_can_be_uninsta
     account.owned = vec![4_100_010];
     s.app.steam_signed_in(&s.ui, account);
     s.app.open(&s.ui, "steam:4100010");
-    assert!(!s.store().get_steam_owned_unknown(), "signed in: known");
+    assert_eq!(s.store().get_page_sign_in(), 0, "signed in: known");
     s.store().invoke_install(0);
     let opened: Vec<String> = s.opened.lock().unwrap().iter().map(|p| p.display().to_string()).collect();
     assert!(opened.iter().any(|p| p == "steam://install/4100010"), "{opened:?} {:?}", s.store().get_toast());
