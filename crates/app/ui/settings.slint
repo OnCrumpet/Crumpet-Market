@@ -374,9 +374,9 @@ export component SettingsCards inherits Rectangle {
             }
 
             if Store.settings-section == 2 && Store.android-possible : SettingsCard {
-                title: @tr("Android games");
+                title: @tr("Android apps");
                 ToggleRow {
-                    title: @tr("Offer Android games");
+                    title: @tr("Offer Android apps");
                     about: SettingsWords.android;
                     checked: Store.android-apps;
                     toggled(on) => { Store.set-android-apps(on); }
