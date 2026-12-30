@@ -299,7 +299,7 @@ fn rows_of(seen: &Seen, computer: Option<&str>, installed: bool) -> Vec<ServerRo
         };
         let on =
             ServerRow { switch: true, on: one.shared, enabled: can, ..row("share", l("Other devices at home"), note) };
-        rows.extend(Some(on).filter(|_| !seen.always_shared));
+        rows.extend((!seen.always_shared).then_some(on));
     }
     let folders = one.map(|one| &one.folders).or(seen.folders.as_ref());
     // (Which folders there are is that computer's to say.)
