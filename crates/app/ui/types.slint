@@ -7,9 +7,12 @@ export enum Shell { desktop, mobile, tv }
 
 // One of the chips under the name in a TV's home preview: its words, its colour
 // (0 plain, 1 good, 2 for a TV, 3 worth a note) and, for where it is from, the
-// source's colour as a dot (-1: none).
+// source's colour as a dot (-1: none). A price on sale has the usual one in `was` and
+// how much is off in `off` ("−50%").
 export struct PreviewChip {
     text: string,
+    was: string,
+    off: string,
     tone: int,
     hue: int,
 }
@@ -100,11 +103,23 @@ export struct AppCard {
     more-sources: int,
     // Where another of them that works here costs less: "$17.99 on GOG". "" else.
     cheaper: string,
+    // That one's usual price and how much is off, where it is on sale there.
+    cheaper-was: string,
+    cheaper-off: string,
     // Which source it comes from, as a place in `Theme.source-hues` (0 for none),
     // and the same for up to two of its other sources: their colours are the dots
     // beside the source's name.
     source-hue: int,
     more-hues: [int],
+    // What stands under its name: who makes it, or where nobody says, a website's
+    // address or the kind of thing it is.
+    byline: string,
+    // What a tile says where there is no rating and no count of how many use it, so that
+    // the line is not left empty: its version, where a website opens. "" elsewhere.
+    foot: string,
+    // Two or three more things known of it ("Open source  ·  3k installs a month"), for
+    // the lines a short description leaves free. Nothing the tile says elsewhere.
+    more: string,
     // In a row of what the person used lately ("Continue playing"): everything in it
     // is installed, so it is shown at full strength and without saying so.
     recent: bool,
@@ -142,27 +157,34 @@ export struct PickLook {
     icon: image,
     // What kind of thing it is, in a few words ("Roguelite", "Hack and Slash").
     tags: [string],
+    // On a desk, for a wide window: all of its pictures (the first two among them), what
+    // else is known of it, and the start of its description.
+    shots: [image],
+    figures: [PreviewFigure],
+    about: string,
+    // For one that no description is known of (a website): what holds for all that its source
+    // has, as its page says it.
+    told: [SafetyFact],
 }
 
 export struct Section {
     title: string,
     apps: [AppCard],
-    // How the home page shows it: 0 a row of cards; 1 a banner of what is on sale, its
-    // first few as small tiles; 2 a banner of one app's new version, its first app;
+    // How the home page shows it (on a TV the banners are in `ui/tv-banners.slint`):
+    // 0 a row of cards; 1 a banner of what is on sale, its first few as small tiles; 2 a banner of one app's new version, its first app;
     // 3 the day's picks, one at a time, turning on their own (a TV's row of them).
     look: int,
     // A banner's line under its title; a row's, how it was made.
     note: string,
     // A row that is one source's own list: its heading has a dot of that source's colour.
     marked: bool,
-    // 5 (look): apps that do the same job as one the person has, as a small table
-    // (a TV's row of cards); the one they have first. 6: what the makers of apps the
-    // person has wrote lately (`Store.home-news`; on a TV, cards titled with them).
-    // 7: one review of one of the day's picks (`Store.home-review`; on a TV, its card
-    // with the review's words). 8: where the person's apps come from
+    // 5 (look): apps that do the same job as one the person has, as a small table; the
+    // one they have first. 6: what the makers of apps the person has wrote lately
+    // (`Store.home-news`, in the order of the row's apps).
+    // 7: one review of one of the day's picks (`Store.home-review`). 8: where the person's apps come from
     // (`Store.home-sources`; a TV has its row of sources to browse). 9: what is
-    // taking room on the device, largest first (a TV's row of the same cards). 10:
-    // what is popular now across the stores, numbered (a TV's row, in that order).
+    // taking room on the device, largest first (`Store.home-room-shares`). 10:
+    // what is popular now across the stores, numbered.
     // 11: a TV's row of the sources to browse by themselves (`Store.browse-tiles`).
     // 13 (look): a store said to stop asking for a while (`Store.limit-title`), with
     // "Sign in to GitHub" where `marked` (signing in would help).
@@ -267,11 +289,15 @@ export struct Weighed {
     name: string,
     rating: string,
     price: string,
+    // On sale: the usual price, and how much is off.
+    was: string,
+    off: string,
     licence: string,
     safety: string,
     source: string,
     used: string,
-    // The most telling of those in one line, for under its name in a list.
+    // The most telling of those in one line, for under its name in a list. (Not a price
+    // on sale, which is shown beside it as every other is.)
     line: string,
 }
 
@@ -324,7 +350,9 @@ export struct HomeReview {
 export struct HomeNews {
     app: AppCard,
     title: string,
+    // How long ago and who wrote it; and the first alone, where there is no room for both.
     meta: string,
+    ago: string,
     text: string,
     // Its picture, or its video's still (`video`), where it has one.
     picture: image,
@@ -487,6 +515,21 @@ export struct Fact {
     value: string,
 }
 
+// One of those as a box on the page about this device: its line and its half of it (or
+// all of it), and, of the disk, how much of it is taken (0 to 1; -1 of anything else).
+export struct SystemTile {
+    name: string,
+    value: string,
+    row: int,
+    column: int,
+    wide: bool,
+    share: float,
+    // How many lines its words take where they may not move, and how many more than one
+    // each the rows above it take.
+    lines: int,
+    above: int,
+}
+
 // One update waiting for the operating system.
 export struct SystemUpdate {
     name: string,
@@ -519,8 +562,6 @@ export struct VersionChoice {
     on: bool,
 }
 
-// A row of the TV's list of other choices on an app's page: another way to use the
-// service, or the same app from another source.
 // A key of the TV's on-screen keyboard. `col` and `span` count in half keys.
 export struct OskKey {
     label: string,
@@ -537,13 +578,13 @@ export struct OskKey {
     erase: bool,
 }
 
-export struct TvChoice {
-    id: string,
-    name: string,
-    // A few words under the name on what this choice is.
-    note: string,
-    // Set on the first row of each group: what the group is.
-    heading: string,
+// One of the ways to use a service, in the list behind a TV's "More ways": the app, with
+// its picture, and whether the service's owner made it.
+export struct TvWay {
+    card: AppCard,
+    official: bool,
+    // The app whose page it is.
+    here: bool,
 }
 
 // The same five things about a source, under its name.
@@ -585,8 +626,17 @@ export struct SourceTab {
     // What is worth knowing of it beside the others: its price, its version, or
     // that it is the person's already ("Yours", "Installed"). "" when not known.
     fact: string,
-    // A price before a sale, to strike through beside the one in `fact`.
+    // What it costs there ("$17.99", "Free"), also where `fact` says something else of
+    // it; "" where that is not known, and for a torrent, which has no price.
+    price: string,
+    // Which version it has, where that is known and there is room to say it.
+    version: string,
+    // 1 installed from there, 2 the person's own (bought there); 0 neither.
+    state: int,
+    // A price before a sale, to strike through beside the one in `fact`, and how much
+    // is off ("−50%").
     was: string,
+    off: string,
     on: bool,
     // The one thing that sets it apart, for the list of them all; and whether that
     // is why Crumpet Market shows it first (1) or a caution (2).
@@ -594,6 +644,40 @@ export struct SourceTab {
     why-mark: int,
     // All the app's torrents, as one tab: how many (0 for a store's tab).
     torrents: int,
+}
+
+// One of the app's sources in the comparison of them all: a column of it (on a TV, a row
+// to press with its facts beside it).
+export struct CompareSource {
+    id: string,
+    label: string,
+    hue: int,
+    on: bool,
+    // As a `SourceTab`'s.
+    state: int,
+    why: string,
+    why-mark: int,
+    // It could not be asked: what stands under it is only what holds for the source.
+    silent: bool,
+}
+
+// What one source answers in one row of the comparison: a few words and a smaller line
+// under them; 1 the better of them, 2 something to mind, 0 neither. A price has the
+// usual one and how much is off, on sale.
+export struct CompareCell {
+    text: string,
+    note: string,
+    was: string,
+    off: string,
+    mark: int,
+    asking: bool,
+}
+
+export struct CompareRow {
+    name: string,
+    // It is what the app costs.
+    price: bool,
+    cells: [CompareCell],
 }
 
 // One torrent of an app, in the list of them its Torrents tab opens.
@@ -641,13 +725,14 @@ export struct BrowserChoice {
     on: bool,
 }
 
-// One store's price of an app, on its Prices tab: the store, its price now and
-// before a sale, a note ("Lowest there: $9.99"), and where to buy it (IsThereAnyDeal's
-// link, as it is) or the app's own tab at that store (`id`).
+// One store's price of an app, where its sources are compared: the store, its price now and
+// before a sale, how much is off, a note ("Lowest there: $9.99"), and where to buy it (IsThereAnyDeal's
+// link, as it is), and the app's id at that store where it is one of its own sources (`id`).
 export struct PriceRow {
     store: string,
     price: string,
     was: string,
+    off: string,
     note: string,
     link: string,
     id: string,
@@ -797,6 +882,32 @@ export struct LibraryRow {
     outside: bool,
 }
 
+// A setting whose choices are a list that drops down from it (`ChoiceField` in
+// settings.slint): which one is open, and where its field is in the window. The list
+// lies over the page (`DropdownList` in dropdown.slint), one for all of them. (Not in
+// `Store`: a TV has these settings in forms of its own, and no use for this.)
+export global Dropdown {
+    // 0 none, 1 the language, 2 the browser web apps open in, 3 the country for prices.
+    in-out property <int> which;
+    out property <length> x;
+    out property <length> y;
+    out property <length> width;
+    out property <length> height;
+    public function open(which: int, x: length, y: length, width: length, height: length) {
+        self.x = x;
+        self.y = y;
+        self.width = width;
+        self.height = height;
+        self.which = which;
+    }
+    // The next choice of the open list whose name begins with what was typed, from this
+    // place on and round; -1 where none does.
+    callback named(which: int, typed: string, from: int) -> int;
+    // Whether a key is a letter of a name (not Shift, Backspace or F5, which come as keys
+    // with a text of their own).
+    pure callback letter(string) -> bool;
+}
+
 export global Store {
     // --- device -----------------------------------------------------------------
     in property <Shell> shell: Shell.desktop;
@@ -819,8 +930,8 @@ export global Store {
     pure callback newer(string, string, string) -> bool;
     // An app's picture at the size something larger than a tile draws it: the app's
     // id, the picture its tile has (returned until the larger one is decoded, and
-    // for an app that has none), 1 for the size at the top of a page or 2 for the
-    // largest, and `pictures-tick`, which changes when larger pictures have arrived,
+    // for an app that has none), 1 for the size at the top of a page, 2 for the
+    // largest, 3 for a tile that is a game's wide art or 4 for the same on a large card, and `pictures-tick`, which changes when larger pictures have arrived,
     // so that whatever asked asks again.
     pure callback picture-at(string, image, int, int) -> image;
     in property <int> pictures-tick;
@@ -894,6 +1005,14 @@ export global Store {
     // --- details ----------------------------------------------------------------
     in-out property <bool> details-open;
     in property <bool> details-loading;
+    // Another source of the open app was chosen and is being asked (its id): the page
+    // stays the last one's, whole, until the answer is here, and only the switch shows
+    // the one chosen. `switch-slow` once it has taken long enough to say so.
+    in property <string> switching-to;
+    in property <bool> switch-slow;
+    // Whose page this is, whichever of its sources it is on now: the tab that is open
+    // is kept by it.
+    in property <string> page-key;
     in property <string> details-error;
     in property <AppCard> app;
     // Every source that has this app, when more than one does. `id` is the app's id at
@@ -905,11 +1024,18 @@ export global Store {
     in property <string> next-source;
     // The same sources for the switch on the page: the person's own first
     // (installed, then owned), then Crumpet Market's pick, then the rest. `source-tabs` are
-    // those the switch has room for (four at most, the one shown always among
-    // them), `source-more` how many it leaves to the list of them all,
-    // `source-list`. Empty where there is one source: nothing to switch.
+    // for the tabs, of which the page shows as many as it has room for (`SourceFit`),
+    // `source-list` for the list of them all. Empty where there is one source: nothing to
+    // switch.
     in property <[SourceTab]> source-tabs;
     in property <[SourceTab]> source-list;
+    // The same sources (all but the torrents) set side by side: a row for each thing they
+    // differ in, `compare-same` what they all have alike in a line, and `open-compare` to
+    // be called when it is opened, which is when each source is asked.
+    in property <[CompareSource]> compare-sources;
+    in property <[CompareRow]> compare-rows;
+    in property <string> compare-same;
+    callback open-compare();
     // The torrents of the app on the page, likeliest to work here first; and whether
     // the page is on one of them (its tab is open).
     in property <[TorrentChoice]> torrent-choices;
@@ -938,7 +1064,6 @@ export global Store {
     // The same, of the app a TV's preview at the top of a list is showing.
     in property <[string]> preview-tags;
     in property <bool> on-torrent;
-    in property <int> source-more;
     // Which of `source-tabs` the page is showing.
     in property <int> source-at;
     // At a glance: the four things most worth knowing of the app from the source the
@@ -988,6 +1113,9 @@ export global Store {
     // what the app says of itself, and for each the same few facts, with this
     // app's own first.
     in property <[AppCard]> similar;
+    // A picture of each at work, in the same order; empty for one with none, or with wide
+    // art of its own. Each is fetched once it is in view (`similar-seen`).
+    in property <[image]> similar-pictures;
     in property <string> similar-kind;
     in property <bool> similar-guessed;
     in property <[Weighed]> weighed;
@@ -1019,7 +1147,7 @@ export global Store {
     // copyright). "" for anything that is no torrent.
     in property <string> torrent-found-on;
     in property <string> torrent-found-page;
-    // The Prices tab of a paid app: each store's price (never a torrent's), the lowest
+    // What a paid app costs: each store's price (never a torrent's), the lowest
     // it has been (IsThereAnyDeal's, with the person's own key), the lowest the
     // person has seen it, where that is from, and whether to say a key would add
     // every authorised store.
@@ -1028,6 +1156,10 @@ export global Store {
     in property <string> price-seen;
     in property <Credit> price-credit;
     in property <bool> price-ask-key;
+    // Any of `price-rows` is a store the app has no page for here (`link`, and no `id`);
+    // and whether there is anything of these to show beside the app's own price.
+    in property <bool> price-elsewhere;
+    in property <bool> price-more;
     // The person's own SteamGridDB and IsThereAnyDeal keys are kept (Settings ›
     // Accounts); `save-game-key(0, …)` keeps SteamGridDB's, `(1, …)` IsThereAnyDeal's,
     // and an empty key forgets it.
@@ -1092,9 +1224,13 @@ export global Store {
     // Flatpak, for an app of Flathub), which is not here: its id. "" when nothing is
     // missing. The app's own button does both; where the app has none until then, the
     // main button is `helper-label`.
-    // For the TV's Versions list: the other versions and sources as rows to choose,
-    // each labelled with what choosing it does.
-    in property <[TvChoice]> tv-choices;
+    // For a TV, every way to use the service on this device, the page's own app first.
+    // Empty where there is no other.
+    in property <[TvWay]> tv-ways;
+    // The app whose list of them was opened, for their pictures to be fetched then and not
+    // before; and the list has just been opened.
+    in-out property <string> ways-seen;
+    callback look-at-ways();
     in property <string> helper-id;
     in property <string> helper-label;
     // What it is called: "Steam", "Flatpak".
@@ -1261,6 +1397,11 @@ export global Store {
     // Home's "What people say": one review of one of the day's picks, as written.
     // Its app's id is "" where there is none to show.
     in property <HomeReview> home-review;
+    // Home's "Room on this device": how much of all its room each app there takes, in
+    // the order of the row's apps, and how much is free, from 0 to 1 (-1 where the
+    // device does not say).
+    in property <[float]> home-room-shares;
+    in property <float> home-room-free: -1;
     // Home's "Where your apps come from": each source in use, in its colour.
     in property <[SourceTile]> home-sources;
     // The same of each tile in a TV's row "Browse one source", in the row's order
@@ -1470,10 +1611,25 @@ export global Store {
     in property <[AppCard]> owned-amazon;
 
     // --- this device ------------------------------------------------------------
-    // "Ubuntu 24.04.1 LTS" and "Linux 6.8.0 · x86_64".
+    // Its name alone ("Ubuntu"), its version ("24.04.1 LTS"), and version and edition as
+    // plates beside the name ("Version 24.04.1 LTS", "Noble Numbat").
     in property <string> system-name;
+    in property <string> system-version;
+    in property <[PreviewChip]> system-chips;
+    // How long ago this image of it was made, where its version says ("5 days ago").
+    in property <string> system-built;
+    // "Linux 6.8.0 · x86_64".
     in property <string> system-tagline;
+    // Its own logo, where the device has one, else the plain sign of a device; and the
+    // logo's colour.
+    in property <image> system-logo;
+    in property <color> system-tint: #4571c6;
+    out property <image> system-plain-logo: @image-url("icons/system.svg");
     in property <[Fact]> system-facts;
+    // How much of the disk is taken, 0 to 1 (-1: not known).
+    in property <float> system-taken: -1;
+    // The facts as boxes, where half a line has room for so many letters.
+    pure callback system-tiles(int, [Fact], float) -> [SystemTile];
     // The store can check for and install this system's updates.
     in property <bool> system-supported;
     // Updating never asks for a password here (Crumpet OS).
@@ -1572,9 +1728,14 @@ export global Store {
     in property <string> reviews-from;
     // Go to where the Steam account is connected (Settings, Accounts).
     callback connect-steam();
-    // A Steam game that costs money, Steam is on this device and Crumpet Market is not
-    // signed in to it: whether the person owns it is not known, which is said.
-    in property <bool> steam-owned-unknown;
+    // The page is a game's at a store Crumpet Market is not signed in to, so that whether
+    // the person owns it is not known: said, with the way to sign in. Which account:
+    // 0 none, 3 Steam, 4 GOG, 5 Epic.
+    in property <int> page-sign-in;
+    // How far signing in to that one has got, as `gog-state` says it.
+    out property <int> page-sign-in-state: self.page-sign-in == 3 ? self.steam-state : self.page-sign-in == 4 ? self.gog-state : self.page-sign-in == 5 ? self.epic-state : 0;
+    // Sign in to it, from the page; or, while its sign-in is waited for, stop waiting.
+    callback page-sign-in-press();
     // "312 games and tools", when signed in.
     in property <string> steam-summary;
     // Said when Steam, asked again unseen, no longer knew the sign-in; "" otherwise.
@@ -1932,6 +2093,8 @@ export global Store {
     callback password-submit();
     callback password-cancel();
     callback open(string);
+    // The window has changed between the phone's layout and the computer's, or a very wide one's.
+    callback layout-changed();
     // Open an app's page at one of its tabs (8: News), as Home's news does: the
     // post the person pressed is under that tab, not under Overview.
     callback open-at(string, int);
@@ -1943,6 +2106,8 @@ export global Store {
     callback switch-source(string);
     // Fetch everything in the category of this name ("" for none in particular).
     callback browse-category(string);
+    // This one of the similar apps has come into view: a picture of it may be fetched.
+    callback similar-seen(int);
     // A row of apps (by its title) has come into view: its websites' icons may be fetched.
     callback row-seen(string);
     // The home page has gone on to its end: every source has said it has no more.
@@ -1973,7 +2138,7 @@ export global Store {
     // On to what followed the control that is gone; false where there is nothing.
     callback focus-past() -> bool;
     // How many windows are open over the page, which have the keyboard to themselves.
-    out property <int> windows: (self.gate != 0 ? 1 : 0) + (self.browser-picker-open ? 1 : 0) + (self.picker-open ? 1 : 0) + (self.system-log-open ? 1 : 0);
+    out property <int> windows: (self.gate != 0 ? 1 : 0) + (self.browser-picker-open ? 1 : 0) + (self.picker-open ? 1 : 0) + (self.system-log-open ? 1 : 0) + (Dropdown.which != 0 ? 1 : 0);
     // Page Up, Page Down, Home and End on the page in view, which has a scroller of its
     // own: each watches `turn-tick`, and goes to where `turned` says.
     out property <int> turn-tick;
@@ -2032,6 +2197,8 @@ export global Store {
     // The browser a computer's web apps open in (`browsers`), its name ("Firefox"),
     // and whether it gives a website a window of its own (else a tab).
     in property <[BrowserChoice]> browsers;
+    // The one chosen of them, as its list has it ("Brave  ·  Not installed").
+    in property <string> browser-chosen;
     in property <string> web-browser;
     in property <bool> web-browser-window;
     in-out property <bool> browser-picker-open;

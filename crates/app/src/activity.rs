@@ -119,7 +119,9 @@ impl App {
     /// music hears it here as well (its bells, and the chime they end with).
     pub(crate) fn install_event(&self, ui: &AppWindow, id: &str, name: &str, event: InstallEvent) {
         let store = ui.global::<Store>();
-        let on_page = store.get_details_open() && store.get_app().id.as_str().eq_ignore_ascii_case(id);
+        let on_page = store.get_details_open()
+            && !crate::installing::left_already(&store)
+            && store.get_app().id.as_str().eq_ignore_ascii_case(id);
         match event {
             InstallEvent::Started => {
                 self.music_install_started(id);

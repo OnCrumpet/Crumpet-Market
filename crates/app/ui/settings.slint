@@ -1,7 +1,8 @@
 // The Settings page, shared by the desktop and phone layouts.
 
+import { Sounds } from "@CrumpetKit";
 import { Theme } from "theme.slint";
-import { VersionChoice, Store } from "types.slint";
+import { Dropdown, VersionChoice, Store } from "types.slint";
 import { SettingsWords } from "settings-words.slint";
 import { TipsEntry } from "tips.slint";
 import { Callout, ChipRow, ChoiceChip, Button, Busy, ConfirmButton, Press, Toggle, ToggleRow, SafetyRows, SafetyTally, TextField } from "widgets.slint";
@@ -90,6 +91,67 @@ export component SettingsCard inherits Rectangle {
     }
 }
 
+// A setting chosen from a list that drops down: what is chosen now, and a press opens
+// the rest (`DropdownList` in dropdown.slint).
+component ChoiceField inherits Rectangle {
+    // As `Dropdown.which` numbers them.
+    in property <int> which;
+    in property <string> name;
+    in property <string> value;
+    // As `ChoiceChip` has it: for names in a writing of their own.
+    in property <string> font-family;
+    in property <bool> compact;
+    property <bool> open: Dropdown.which == root.which;
+    height: compact ? 44px : 38px;
+    function drop() {
+        Sounds.play(1);
+        if (root.which == 2) {
+            // (One may have been installed or removed since.)
+            Store.look-at-browsers();
+        }
+        Dropdown.open(root.which, field.absolute-position.x, field.absolute-position.y, field.width, field.height);
+    }
+    field := Rectangle {
+        x: 0;
+        width: compact ? parent.width : min(parent.width, 340px);
+        border-radius: Theme.corner;
+        background: press.has-hover || root.open ? Theme.surface-2 : Theme.surface;
+        border-width: 1px;
+        border-color: root.open ? Theme.accent : Theme.edge;
+        accessible-role: combobox;
+        accessible-label: root.name;
+        accessible-value: root.value;
+        accessible-expandable: true;
+        accessible-expanded: root.open;
+        accessible-action-default => { root.drop(); }
+        accessible-action-expand => { root.drop(); }
+        press := Press {
+            ring-radius: Theme.corner;
+            clicked => { root.drop(); }
+        }
+        HorizontalLayout {
+            padding-left: 14px;
+            padding-right: 12px;
+            spacing: 10px;
+            Text {
+                horizontal-stretch: 1;
+                text: root.value;
+                font-family: root.font-family;
+                color: Theme.text;
+                font-size: Theme.text-body;
+                font-weight: 600;
+                vertical-alignment: center;
+                overflow: elide;
+                accessible-role: none;
+            }
+            VerticalLayout {
+                alignment: center;
+                Image { source: @image-url("icons/down.svg"); colorize: Theme.text-dim; width: 16px; height: 16px; accessible-role: none; }
+            }
+        }
+    }
+}
+
 // Settings, including what the store detected about this device.
 // One kind of request, and where it goes.
 component PrivacyRow inherits Rectangle {
@@ -115,6 +177,9 @@ export component SettingsCards inherits Rectangle {
     // How wide what is on the page may be. The page itself fills the window, so the
     // wheel scrolls it wherever the pointer is, also beside what it shows.
     in property <length> widest: 100000px;
+    // How far the wheel was turned beside the page, in all (settings-page.slint): the
+    // page follows it.
+    in property <length> wheeled;
     in property <bool> compact;
     property <bool> token-saved: false;
     Flickable {
@@ -126,6 +191,13 @@ export component SettingsCards inherits Rectangle {
             if (Store.page == 3 && !Store.details-open) {
                 self.content-y = Store.turned(self.content-y, self.height, self.content-height);
             }
+        }
+        property <length> followed;
+        property <length> wheeled: root.wheeled;
+        init => { self.followed = root.wheeled; }
+        changed wheeled => {
+            self.content-y = clamp(self.content-y + self.wheeled - self.followed, min(0px, self.height - self.content-height), 0px);
+            self.followed = self.wheeled;
         }
         VerticalLayout {
             padding: compact ? 16px : 32px;
@@ -139,42 +211,15 @@ export component SettingsCards inherits Rectangle {
                 // In English as well, always: findable by someone who cannot read
                 // the language Crumpet Market is in.
                 title: @tr("Language") == "Language" ? "Language" : @tr("Language") + "  ·  Language";
-                // On a phone, one row that slides: two names in two writings side by side
-                // ("简体中文 · Chinese", "日本語 · Japanese") are wider than a small phone.
-                if compact : ChipRow {
-                    height: 32px;
-                    under: Theme.surface;
-                    for language in Store.languages : ChoiceChip {
-                        text: language.label;
-                        font-family: "Noto Sans CJK SC";
-                        selected: language.on;
-                        clicked => { Store.set-language(language.id); }
-                    }
-                }
-                // As many to a row as there is room for: five across were wider than the
-                // page in a window a little under full width, and pushed every card of
-                // this page off its right edge.
-                property <length> room: min(root.width, root.widest) - 96px;
-                property <int> per-row: self.room >= 760px ? 5 : self.room >= 590px ? 4 : self.room >= 430px ? 3 : 2;
-                if !compact : VerticalLayout {
-                    spacing: 12px;
-                    for r in Math.ceil(Store.languages.length / parent.per-row) : HorizontalLayout {
-                        spacing: 8px;
-                        alignment: start;
-                        // Only this row's own: one that is hidden still takes its share
-                        // of the spacing, which pushed each row further in than the last.
-                        for i in per-row : ChoiceChip {
-                            property <int> at: r * per-row + i;
-                            visible: self.at < Store.languages.length;
-                            width: self.visible ? self.preferred-width : 0;
-                            text: self.visible ? Store.languages[self.at].label : "";
-                            // "中文 · Chinese": its own name in its own writing, which the
-                            // system may have no font for (see main.slint).
-                            font-family: "Noto Sans CJK SC";
-                            selected: self.visible && Store.languages[self.at].on;
-                            clicked => { Store.set-language(Store.languages[self.at].id); }
-                        }
-                    }
+                ChoiceField {
+                    which: 1;
+                    // (As the card is called.)
+                    name: parent.title;
+                    value: Store.language-name;
+                    // "中文 · Chinese": its own name in its own writing, which the
+                    // system may have no font for (see main.slint).
+                    font-family: "Noto Sans CJK SC";
+                    compact: root.compact;
                 }
             }
 
@@ -228,23 +273,11 @@ export component SettingsCards inherits Rectangle {
                     font-size: Theme.text-small;
                     wrap: word-wrap;
                 }
-                // In rows of as many as fit, as the languages are.
-                property <length> room: min(root.width, root.widest) - 96px;
-                property <int> per-row: self.room >= 760px ? 3 : self.room >= 430px ? 2 : 1;
-                VerticalLayout {
-                    spacing: 8px;
-                    for r in Math.ceil(Store.browsers.length / parent.per-row) : HorizontalLayout {
-                        spacing: 8px;
-                        alignment: start;
-                        for i in per-row : ChoiceChip {
-                            property <int> at: r * per-row + i;
-                            visible: self.at < Store.browsers.length;
-                            width: self.visible ? self.preferred-width : 0;
-                            text: self.visible ? Store.browsers[self.at].name + (Store.browsers[self.at].note != "" ? "  ·  " + Store.browsers[self.at].note : "") : "";
-                            selected: self.visible && Store.browsers[self.at].on;
-                            clicked => { Store.pick-browser(Store.browsers[self.at].key); }
-                        }
-                    }
+                ChoiceField {
+                    which: 2;
+                    name: @tr("Web apps open in");
+                    value: Store.browser-chosen;
+                    compact: root.compact;
                 }
             }
             if Store.settings-section == 0 : SettingsCard {
@@ -289,7 +322,7 @@ export component SettingsCards inherits Rectangle {
                     wrap: word-wrap;
                 }
                 ToggleRow {
-                    about: @tr("Game controller: its D-pad or stick moves about, its lower button is OK and its right one Back. Switch this off if every press counts twice, which happens where something else (Steam, for one) already turns the controller into key presses.");
+                    about: @tr("Game controller: use it to move around Crumpet Market. If every press counts twice, another app such as Steam is handling it too, so switch this off here.");
                     label: @tr("Game controller");
                     checked: Store.gamepad;
                     toggled(on) => { Store.set-gamepad(on); }
@@ -400,16 +433,13 @@ export component SettingsCards inherits Rectangle {
             if Store.settings-section == 2 : SettingsCard {
                 title: @tr("Country for prices");
                 Text { text: SettingsWords.country; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; }
-                // As many to a line as fit.
-                FlexboxLayout {
-                    spacing: 8px;
-                    for country in Store.countries : ChoiceChip {
-                        text: country.label;
-                        // "日本", "대한민국": a country's own name, as for the languages above.
-                        font-family: "Noto Sans CJK SC";
-                        selected: country.on;
-                        clicked => { Store.set-country(country.id); }
-                    }
+                ChoiceField {
+                    which: 3;
+                    name: @tr("Country for prices");
+                    value: Store.country-name;
+                    // "日本", "대한민국": a country's own name, as for the languages above.
+                    font-family: "Noto Sans CJK SC";
+                    compact: root.compact;
                 }
             }
 
@@ -857,7 +887,7 @@ export component SettingsCards inherits Rectangle {
                 Text { text: @tr("Each is optional, free from its site, and kept on this device with your other sign-ins."); color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
                 for place[i] in [
                     { name: @tr("SteamGridDB key"), about: @tr("Artwork for a game that has none of its own."), kept: Store.has-steamgriddb-key },
-                    { name: @tr("IsThereAnyDeal key"), about: @tr("On a game's Prices tab, every authorised store's price and the lowest it has been."), kept: Store.has-itad-key },
+                    { name: @tr("IsThereAnyDeal key"), about: @tr("Where you compare a game's stores: every authorised store's price, and the lowest it has been."), kept: Store.has-itad-key },
                 ] : VerticalLayout {
                     spacing: 4px;
                     Text { text: place.name; color: Theme.text; font-size: Theme.text-body; font-weight: 600; }

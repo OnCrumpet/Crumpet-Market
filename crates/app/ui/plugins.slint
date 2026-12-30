@@ -213,7 +213,10 @@ export component PluginsBody inherits Rectangle {
         changed view => { self.content-y = 0; }
         VerticalLayout {
             padding: root.pad;
-            padding-right: root.pad + max(0px, root.width - root.widest);
+            // In the middle of a wide screen, as an app's page is.
+            property <length> side: root.pad + max(0px, (root.width - root.widest) / 2);
+            padding-left: self.side;
+            padding-right: self.side;
             padding-top: compact ? 8px : 14px;
             spacing: 14px;
             alignment: start;

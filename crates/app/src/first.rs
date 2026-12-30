@@ -236,6 +236,8 @@ impl App {
         if self.installing.lock().unwrap().is_none() {
             store.set_install_progress(0.0);
         }
+        // (Python may be here since: it is looked for among the Windows programs then too.)
+        self.offer_windows_now(ui);
         // (A second press where Install was is no wish to cancel.)
         *self.install_started.lock().unwrap() = Some(std::time::Instant::now());
         self.show_first(&store);
@@ -249,7 +251,14 @@ impl App {
                 }
                 let (waiting, owed) = match found {
                     Ok(found) => found,
-                    Err(told) => {
+                    Err(mut told) => {
+                        // Python, for a Windows program, where the person wants none here: it
+                        // would be a password for nothing.
+                        let for_windows = told.action == told::Action::Install(Helper::Python)
+                            && app.platform.read().unwrap().needs_python_for_windows();
+                        if for_windows && app.state().settings.hide_windows_apps {
+                            *told = Told::new("Windows apps are switched off in Settings.");
+                        }
                         // It needs something itself: that goes in, and it is looked for again.
                         if let told::Action::Install(helper) = told.action {
                             let Some(after) = app.afters.lock().unwrap().take(key) else { return };
@@ -336,7 +345,10 @@ impl App {
                 let done = self.afters.lock().unwrap().done(&whose);
                 match brings_a_source(&whose) {
                     Some(helper) => self.source_set_up(helper, done),
-                    None => self.can_go_on.lock().unwrap().extend(done),
+                    None => {
+                        self.offer_windows_now(ui);
+                        self.can_go_on.lock().unwrap().extend(done)
+                    }
                 }
             }
             // Paused: it waits as before.

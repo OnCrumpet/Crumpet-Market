@@ -32,7 +32,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APP = os.path.join(ROOT, "crates/app")
 # Messages the code puts together from parts, which no one literal holds.
 PUT_TOGETHER = [
-    "Makers' websites",
+    # The source of apps fetched from their makers' own websites.
+    "Direct",
     # The first row of Home and its chip, which Crumpet Fetch names in one word
     # (`essentials::rows`): it stood in English in every language.
     "Essentials",
@@ -116,7 +117,7 @@ NOT_SHOWN_TEXTS = {"Retro games", "Games for older consoles, from your own folde
 # What the gathering takes for words, and nobody is shown: how a line of pacman's own
 # output starts and what Flatpak and a French winget say, which Crumpet Fetch looks for, and what a
 # test in the middle of its `window.rs` writes in a file.
-NOT_FOR_PEOPLE = {":: unable to satisfy", "requires the runtime", "ID de l’Editeur", "Took {} back: {}"} | {"signed in", "someone else"}
+NOT_FOR_PEOPLE = {":: unable to satisfy", "requires the runtime", "ID de l’Editeur", "Took {} back: {}"} | {"signed in", "someone else", "hip hop"}
 # Parts of the app whose text nobody is shown: they talk to the system, not the person.
 NOT_SHOWN = {"main.rs", "askpass.rs", "instance.rs", "i18n.rs"}
 
@@ -137,8 +138,9 @@ def rust_paths():
     # holds other stores' names for kinds of app, and handheld.rs makers' names for
     # their machines: compared and never shown.
     passed_over = ("demo.rs", "i18n.rs", "tests.rs", "recipe.rs", "themes.rs", "handheld.rs", os.path.join("categories", "map.rs"))
-    in_tests = os.sep + "tests" + os.sep
-    return [path for path in paths if in_tests not in path and not path.endswith(passed_over + NOT_SHOWN_OF_FETCH)]
+    # (Crumpet Fetch's demo folder is what made-up services say.)
+    made_up = (os.sep + "tests" + os.sep, os.sep + "demo" + os.sep)
+    return [path for path in paths if not any(folder in path for folder in made_up) and not path.endswith(passed_over + NOT_SHOWN_OF_FETCH)]
 
 
 def rust_strings():
