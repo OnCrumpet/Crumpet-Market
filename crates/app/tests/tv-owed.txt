@@ -74,6 +74,7 @@ steam-key-note = the same
 steam-key-answer = the same
 updates-names = the TV's top bar says how many, "Library · 2 updates", and its library has each by name, with "Update apps" above them
 updates-ready = the same: the TV's top bar and library
+some-without-updates = a TV has no line that calls everything up to date; what a check found is said in passing, in words that go by the same (`check_updates` in src/updates.rs)
 home-refresh = the tile "Refresh" in the row that closes the home page (`home:refresh` in src/cards.rs)
 home-ended = the band "You have reached the end" that closes the home page, a row of its own with its two buttons (look 12; src/pages.rs, ui/tv.slint)
 home-end-note = the same band's second line (the row's note)
