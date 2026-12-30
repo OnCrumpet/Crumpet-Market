@@ -102,7 +102,7 @@ fn row_title(title: &str) -> SharedString {
 /// person's apps, what Flatpak, Windows, Android or the system's package manager has is
 /// uninstalled by them, and anything else is only forgotten here. `kept` is its entry
 /// in the library (none for one that something else put on the device), and `teacakes` that
-/// it is an Android app on a Linux (see `App::is_teacakes`).
+/// it is an Android app on a Linux (see `App::removal_said`).
 pub(crate) fn removal(id: &str, kept: Option<&crate::state::InstalledApp>, teacakes: bool) -> &'static str {
     match teacakes {
         // (Its app takes its folder with it.)
@@ -512,7 +512,7 @@ impl App {
                     status,
                     status_text: l(status_text),
                     store_managed: app.store_managed,
-                    removal: l(removal(&app.id, Some(app), self.is_teacakes(app))),
+                    removal: self.removal_said(app),
                     outside: false,
                 }
             })

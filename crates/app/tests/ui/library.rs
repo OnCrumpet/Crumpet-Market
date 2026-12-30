@@ -1364,6 +1364,67 @@ fn remove_says_that_what_was_saved_in_an_android_app_goes_too() {
     }
 }
 
+/// Its own page says so too, beside Uninstall and before it is pressed. There is no more to
+/// tell, so no "More info"; and an app that takes nothing with it says nothing.
+#[test]
+#[cfg(target_os = "linux")]
+fn the_page_of_an_android_app_says_that_what_was_saved_in_it_goes_too() {
+    let seed = r#"{"settings":{"welcomed":true},"library":[
+      {"id":"github:tidewave/tidewave","name":"Tidewave","version":"v3.3.0","store_managed":true,
+       "path":"{root}/Applications/PLACE/run","installed_at":1700000000}]}"#;
+    let says = "This uninstalls it from this device, with everything you saved in it.";
+    for (place, takes) in [("Android/org.example.tidewave", true), ("Tidewave", false)] {
+        for shell in [Shell::Desktop, Shell::Mobile] {
+            let s = start_with("linux-x64-arch+android", shell, Some(&seed.replace("PLACE", place)));
+            s.app.open(&s.ui, "github:tidewave/tidewave");
+            // (Tall enough for all of it: what is scrolled out of view is not found.)
+            s.ui.window()
+                .set_size(slint::LogicalSize::new(if shell == Shell::Mobile { 412.0 } else { 1280.0 }, 4000.0));
+            s.click("Manage");
+            assert!(s.has("Uninstall Tidewave"), "{shell:?}, {place}");
+            assert_eq!(s.has(says), takes, "{shell:?}, {place}");
+            assert!(!s.has("More info"), "{shell:?}, {place}");
+        }
+    }
+}
+
+/// An Android app that a version for Linux took the place of goes with that one, and what was
+/// saved in it too. The Library and the page say so, and still what the package takes: they do
+/// not say that what was saved in the version for Linux goes.
+#[test]
+#[cfg(target_os = "linux")]
+fn what_an_android_app_that_was_replaced_takes_with_it_is_said_of_the_one_that_replaced_it() {
+    let too = "The Android version it replaced will be removed, with everything you saved in that one.";
+    let kinds = [
+        (
+            r#""package":"apt:tidewave""#,
+            "This uninstalls it, with the settings it keeps on the system. Your own files stay. ",
+            "This also removes its system settings. ",
+        ),
+        (
+            r#""store_managed":true,"path":"{root}/Applications/Tidewave.AppImage""#,
+            "This deletes the app's file from your Applications folder. ",
+            "",
+        ),
+    ];
+    for (by, row, page) in kinds {
+        let seed = r#"{"settings":{"welcomed":true},"library":[
+          {"id":"github:tidewave/tidewave","name":"Tidewave","version":"v3.3.0",BY,
+           "left_behind":["{root}/Applications/Android/org.example.tidewave/run"]}]}"#;
+        let s = start_with("linux-x64-debian+android", Shell::Desktop, Some(&seed.replace("BY", by)));
+        let said = s.store().get_everything().iter().next().unwrap().removal;
+        assert_eq!(said, format!("{row}{too}"));
+        s.app.open(&s.ui, "github:tidewave/tidewave");
+        s.click("Manage");
+        assert!(s.has(&format!("{page}{too}")), "{by}");
+        assert_eq!(s.has("More info"), by.contains("apt:"), "{by}");
+        // On a TV the reason, which is of the package, comes before the Android version.
+        let whole = s.store().get_uninstall_note_whole();
+        assert!(whole.starts_with(page) && whole.ends_with(too), "{whole}");
+        assert_eq!(whole.contains("Your own files stay. The Android version"), by.contains("apt:"), "{whole}");
+    }
+}
+
 /// Its page, open meanwhile, goes by what is here: once the Android app is removed, the version
 /// for Linux can be had again. With Android apps switched off, the app itself cannot.
 #[test]

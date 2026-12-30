@@ -3020,6 +3020,7 @@
  "The AUR has no review process. Other users can report bad packages.": "L'AUR n'a aucun processus d'examen. D'autres utilisateurs peuvent signaler les mauvais paquets.",
  "The AUR is for Arch based systems": "AUR est réservé aux systèmes basés sur Arch",
  "The AUR is not a store. It holds build scripts that Arch users share with each other, and nobody reviews them before they appear. The script runs on this computer and installs with administrator rights. Install only what you trust.": "L'AUR n'est pas une boutique. Il contient des scripts de construction que les utilisateurs d'Arch partagent entre eux, et personne ne les relit avant leur parution. Le script s'exécute sur cet ordinateur et installe avec les droits d'administrateur. N'installez que ce en quoi vous avez confiance.",
+ "The Android version it replaced will be removed, with everything you saved in that one.": "La version Android qu'il a remplacée sera supprimée, avec tout ce que vous y avez enregistré.",
  "The App Store": "L’App Store",
  "The AppImages on this computer do not say where their updates come from, so Crumpet Market cannot look after them.": "Les AppImages de cet ordinateur n’indiquent pas d’où viennent leurs mises à jour ; Crumpet Market ne peut donc pas s’en occuper.",
  "The Bitwarden password manager, from Bitwarden": "Le gestionnaire de mots de passe Bitwarden, par Bitwarden",

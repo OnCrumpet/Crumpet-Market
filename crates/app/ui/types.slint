@@ -1495,8 +1495,11 @@ export global Store {
     in property <bool> can-uninstall;
     // What uninstalling it does beyond the app, in one line, and the reason for whoever
     // asks: an app installed from a package file goes with its system settings.
+    // An Android app on a Linux goes with what was saved in it, and has no more to say.
     in property <string> uninstall-note;
     in property <string> uninstall-note-more;
+    // Both at once, for a TV, which says them while Remove asks to be pressed again.
+    in property <string> uninstall-note-whole;
     // How it is kept up to date where that is not Crumpet Market's to choose: a
     // package that set up its maker's own software source updates with the system.
     in property <string> package-updates;

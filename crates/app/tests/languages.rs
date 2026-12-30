@@ -230,6 +230,8 @@ fn every_language_says_everything_and_the_interface_follows_the_one_chosen() {
     assert!(shows(&ui, &library["de"]) && !shows(&ui, "Library"), "the sidebar is in German");
     assert_ne!(store.get_system_headline(), "Not checked yet");
     assert!(store.get_languages().iter().any(|choice| choice.id == "de" && choice.on));
+    // Only one language's answers are kept, so today's picks were asked about again.
+    assert!(store.get_pick_looks().iter().any(|look| !look.about.is_empty()), "asked again");
     assert!(std::fs::read_to_string(&state).unwrap().contains(r#""language": "de""#), "and it is kept");
     drop(ui);
 
