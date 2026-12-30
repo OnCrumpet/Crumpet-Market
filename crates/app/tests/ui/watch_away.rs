@@ -20,9 +20,23 @@ struct Line {
     /// Each page of a service's list has only the first title of it, and says that there is
     /// more, until that many were given.
     pages: AtomicUsize,
+    /// How many pictures the person's own server was asked for, where it is reached over https.
+    from_home: AtomicUsize,
+}
+
+/// The demo's server, at an address like that of anybody's pictures.
+const OVER_HTTPS: &str = "https://home.example.org";
+
+fn at_demo(url: &str) -> String {
+    url.replacen(OVER_HTTPS, made::SERVER, 1)
 }
 
 struct Held(Arc<Line>);
+
+thread_local! {
+    /// What happens while the next picture of the person's own server is on its way.
+    static MEANWHILE: std::cell::RefCell<Option<Box<dyn FnOnce()>>> = const { std::cell::RefCell::new(None) };
+}
 
 impl Held {
     fn up(&self) -> Result<()> {
@@ -36,15 +50,15 @@ impl Held {
 impl Http for Held {
     fn get(&self, url: &str) -> Result<String> {
         self.up()?;
-        DemoHttp.get(url)
+        DemoHttp.get(&at_demo(url))
     }
     fn get_private(&self, url: &str) -> Result<String> {
         self.up()?;
-        DemoHttp.get_private(url)
+        DemoHttp.get_private(&at_demo(url))
     }
     fn get_signed(&self, url: &str, authorization: &str) -> Result<String> {
         self.up()?;
-        DemoHttp.get_signed(url, authorization)
+        DemoHttp.get_signed(&at_demo(url), authorization)
     }
     fn get_with_key(&self, url: &str, header: &str, key: &str) -> Result<String> {
         self.up()?;
@@ -62,11 +76,20 @@ impl Http for Held {
     }
     fn post_signed(&self, url: &str, authorization: &str, body: &str) -> Result<String> {
         self.up()?;
-        DemoHttp.post_signed(url, authorization, body)
+        DemoHttp.post_signed(&at_demo(url), authorization, body)
     }
     fn download(&self, url: &str, dest: &Path, progress: &mut dyn FnMut(u64, Option<u64>) -> bool) -> Result<String> {
         self.up()?;
-        DemoHttp.download(url, dest, progress)
+        let from_home = url.starts_with(OVER_HTTPS);
+        if from_home {
+            self.0.from_home.fetch_add(1, Ordering::SeqCst);
+        }
+        if let Some(meanwhile) = MEANWHILE.with(|next| next.borrow_mut().take_if(|_| from_home)) {
+            meanwhile();
+            // (Its folder may be gone, and be made again for the next one just then.)
+            std::fs::create_dir_all(dest.parent().unwrap())?;
+        }
+        DemoHttp.download(&at_demo(url), dest, progress)
     }
 }
 
@@ -286,4 +309,54 @@ fn what_is_marked_does_not_keep_an_address_at_home() {
     }
     let list = std::fs::read_to_string(s.dirs.config.join("demo-watchlist.json")).unwrap();
     assert!(list.contains("The Lantern Keeper") && !list.contains("192.168.1.20"), "{list}");
+}
+
+/// Signed out while one of the server's pictures is on its way: that one comes too late and is
+/// not kept, and the others are not asked for as if they were anybody's, now or later.
+#[test]
+fn a_servers_pictures_are_nobodys_after_signing_out() {
+    let (s, line) = start_held(Shell::Desktop);
+    s.sign_in_at(OVER_HTTPS);
+    let id = s.watch().get_servers().row_data(0).unwrap().id;
+    let ui = s.ui.as_weak();
+    MEANWHILE.with(|next| {
+        *next.borrow_mut() = Some(Box::new(move || ui.unwrap().global::<Watch>().invoke_sign_out_server(id)));
+    });
+    s.store().set_page(0);
+    to_the_tab(&s, Shell::Desktop);
+    assert!(MEANWHILE.with(|next| next.borrow().is_none()), "a picture of theirs was asked for");
+    assert_eq!(s.watch().get_servers().row_count(), 0, "and they signed out meanwhile");
+    // Away, and back again.
+    s.click("Movies & TV");
+    settle();
+    assert_eq!(s.store().get_home_tab(), 0);
+    to_the_tab(&s, Shell::Desktop);
+    assert_eq!(s.store().get_home_tab(), 3);
+    assert_eq!(line.from_home.load(Ordering::SeqCst), 1, "only the one that was on its way");
+    let kept = std::fs::read_dir(s.dirs.cache.join("watch-pictures")).expect("the others are kept").flatten();
+    let theirs: Vec<_> =
+        kept.map(|entry| entry.file_name()).filter(|name| name.to_string_lossy().starts_with("own-")).collect();
+    assert!(theirs.is_empty(), "{theirs:?}");
+}
+
+/// A title's page that was open when they signed out may still have the picture at home: marked
+/// then, the list does not keep that address either.
+#[test]
+fn what_is_marked_after_signing_out_keeps_no_address_at_home() {
+    let (s, line) = start_held(Shell::Desktop);
+    s.sign_in_at(OVER_HTTPS);
+    let id = s.watch().get_servers().row_data(0).unwrap().id;
+    s.store().set_page(0);
+    to_the_tab(&s, Shell::Desktop);
+    let own = s.watch().get_rows().iter().find(|row| row.key.starts_with("own")).expect("their own row");
+    line.down.store(true, Ordering::SeqCst);
+    s.watch().invoke_open(own.cards.row_data(0).unwrap().key);
+    settle();
+    s.watch().invoke_sign_out_server(id);
+    settle();
+    assert_eq!(s.watch().get_servers().row_count(), 0);
+    s.watch().invoke_mark();
+    assert!(s.watch().get_title().marked);
+    let list = std::fs::read_to_string(s.dirs.config.join("demo-watchlist.json")).unwrap();
+    assert!(list.contains(s.watch().get_title().name.as_str()) && !list.contains("home.example.org"), "{list}");
 }

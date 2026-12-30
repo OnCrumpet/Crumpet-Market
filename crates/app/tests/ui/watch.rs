@@ -53,10 +53,14 @@ impl Session {
     }
 
     pub(super) fn sign_in_at_home(&self) {
+        self.sign_in_at(made::SERVER);
+    }
+
+    pub(super) fn sign_in_at(&self, server: &str) {
         self.plugin_page("server:jellyfin");
         self.watch().invoke_sign_in_server(
             "server:jellyfin".into(),
-            made::SERVER.into(),
+            server.into(),
             made::SERVER_NAME.into(),
             made::SERVER_PASSWORD.into(),
         );

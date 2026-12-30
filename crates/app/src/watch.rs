@@ -12,7 +12,7 @@ use crumpet_fetch::watch::services::Service;
 use crumpet_fetch::watch::{self, links, open, Ask, Guide, Kind, Paid, Sort, Title, TitleId, Wanted};
 use crumpet_fetch_accounts::{media_server, secrets};
 use slint::{ComponentHandle, Global, Model};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, LazyLock};
 
 /// The tab's number (`Store.home-tab`).
@@ -233,6 +233,9 @@ pub(crate) struct Watching {
     pub(crate) has_server: bool,
     pub(crate) services: Vec<Service>,
     pub(crate) theirs: Theirs,
+    /// Every address a server of theirs was at since the start. (A card or a page may still have
+    /// a picture there after they signed out or the server moved.)
+    homes: HashSet<String>,
     /// The front page's rows, and what a search's page has.
     pub(crate) rows: Vec<Row>,
     pub(crate) found: Vec<Row>,
@@ -296,18 +299,46 @@ impl Watching {
 
     /// What the person has or chose is another now: said again of everything that is there.
     fn has_now(&mut self, theirs: Theirs) {
+        self.homes.extend(theirs.shelves.iter().map(|shelf| shelf.address.clone()));
         self.read.renew(&theirs);
         self.opened.iter_mut().filter_map(|opened| opened.page.as_mut()).for_each(|page| page.renew(&theirs));
         self.theirs = theirs;
+    }
+
+    /// They sign out of a server: it is theirs no more from here on, and an answer that is on its
+    /// way with what they had does not bring it back.
+    fn leave(&mut self, server: &str) {
+        let known = self.theirs_known == self.theirs_asked;
+        let mut theirs = self.theirs.clone();
+        theirs.shelves.retain(|shelf| shelf.server != server);
+        self.has_now(theirs);
+        self.theirs_asked = self.number();
+        if known {
+            self.theirs_known = self.theirs_asked;
+        }
+    }
+
+    /// Whether an address is at a server that was theirs and is not now.
+    pub(crate) fn was_home(&self, address: &str) -> bool {
+        let is_at = |home: &String| {
+            let after = address.strip_prefix(home.as_str());
+            !home.is_empty() && after.is_some_and(|after| after.is_empty() || after.starts_with(['/', '?', '#']))
+        };
+        self.theirs.at_home(address).is_none() && self.homes.iter().any(is_at)
     }
 
     /// Everything goes: another country, another language, or Family mode, under which what
     /// was here may be nothing to show.
     fn begin_anew(&mut self) {
         let before = std::mem::take(self);
-        let own_asked = before.own_asked;
-        *self =
-            Watching { asked: before.asked, only: before.only, kept: before.kept, own_asked, ..Watching::default() };
+        *self = Watching {
+            asked: before.asked,
+            only: before.only,
+            kept: before.kept,
+            own_asked: before.own_asked,
+            homes: before.homes,
+            ..Watching::default()
+        };
     }
 
     /// The services that are switched on.
@@ -486,6 +517,21 @@ impl App {
         if self.on_watch(ui) {
             self.open_watch(ui);
         }
+    }
+
+    /// The person signs out of a server: nothing of it is shown or asked for from now on,
+    /// however long the server takes to hear of it.
+    pub(crate) fn leave_server(self: &Arc<Self>, ui: &AppWindow, server: &str) {
+        {
+            let mut watching = self.watching.lock().unwrap();
+            watching.leave(server);
+            watching.read.outdated(true);
+        }
+        crate::watch_pictures::forget_theirs();
+        self.lay_out_watch();
+        self.paint_watch(ui);
+        // (Of another server of theirs, from what is kept of it here.)
+        self.read_stale_rows();
     }
 
     /// The person's choices or lists changed here: the rows that go by them are laid out and
@@ -964,7 +1010,9 @@ impl App {
             let mut title = page.details.title.clone();
             // (An address at the person's own server is not for a list that outlives the
             // sign-in there.)
-            title.poster = title.poster.filter(|address| watching.theirs.at_home(address).is_none());
+            title.poster = title
+                .poster
+                .filter(|address| watching.theirs.at_home(address).is_none() && !watching.was_home(address));
             (title, page.marked)
         };
         match front::mark(&self.watch_files().watchlist, &title, !marked) {
@@ -1155,6 +1203,38 @@ mod tests {
 
     fn on() -> Row {
         Row::On(Box::new(open::services("DE").remove(0)), Kind::Show)
+    }
+
+    /// They signed out, or the server moved: a card may still have a picture at the address.
+    #[test]
+    fn an_address_that_was_at_home_is_not_anybodys() {
+        let shelf = |server: &str, address: &str| watch::shelf::Shelf {
+            software: watch::shelf::Software::Jellyfin,
+            server: server.into(),
+            user: String::new(),
+            name: String::new(),
+            address: address.into(),
+            items: Vec::new(),
+            read: 0,
+        };
+        let has = |shelves| Theirs { shelves, ..Theirs::default() };
+        let mut watching = Watching::default();
+        watching.has_now(has(vec![shelf("a", "https://a.example.org"), shelf("b", "https://b.example.org")]));
+        let (at_a, at_b) = ("https://a.example.org/Items/1", "https://b.example.org/Items/1");
+        assert!(!watching.was_home(at_a) && !watching.was_home(at_b));
+        let asked = watching.theirs_asked;
+        watching.leave("a");
+        assert!(watching.was_home(at_a) && !watching.was_home(at_b));
+        assert!(watching.theirs_asked != asked, "an answer on its way does not bring it back");
+        assert_eq!(watching.theirs_known, watching.theirs_asked, "and the tab does not wait for one");
+        assert!(!watching.was_home("https://a.example.org.example.com/1.jpg"));
+        watching.has_now(has(vec![shelf("b", "https://moved.example.org")]));
+        assert!(watching.was_home(at_b) && watching.was_home(at_a));
+        watching.begin_anew();
+        assert!(watching.was_home(at_a) && watching.was_home("https://moved.example.org/1.jpg"));
+        // Signed in there again.
+        watching.has_now(has(vec![shelf("a", "https://a.example.org")]));
+        assert!(!watching.was_home(at_a));
     }
 
     /// The person searched, switched something off or signed out meanwhile.

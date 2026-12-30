@@ -147,6 +147,11 @@ fn not_asked(key: &str) {
     PICTURES.with(|pictures| pictures.borrow_mut().asked.remove(key));
 }
 
+/// Whether a picture came from a server that was theirs and is not now.
+fn theirs_no_more(address: Option<String>) -> impl Fn(&App) -> bool + Send + 'static {
+    move |app| address.as_ref().is_some_and(|address| app.watching.lock().unwrap().was_home(address))
+}
+
 fn waits(key: &str) {
     PICTURES.with(|pictures| pictures.borrow_mut().waiting.insert(key.to_string()));
 }
@@ -191,6 +196,8 @@ impl App {
         }
         let key = key.to_string();
         let edge = self.poster_edge(ui);
+        let theirs = address.as_deref().and_then(|address| self.home_of(address));
+        let gone = theirs_no_more(address.clone());
         self.job(
             {
                 let key = key.clone();
@@ -204,11 +211,12 @@ impl App {
                         (None, None) => None,
                     };
                     let Some(address) = address else { return Ok(None) };
-                    app.picture_at(&address, edge).map(|found| found.map(|found| (key, found)))
+                    app.picture_of(&address, theirs, edge).map(|found| found.map(|found| (key, found)))
                 }
             },
             move |app, ui, found: crumpet_fetch::Result<_>| match found {
-                Ok(Some((key, pixels))) => app.watch_picture_came(ui, key, pixels),
+                Ok(_) if gone(app) => not_asked(&key),
+                Ok(Some((key, found))) => app.watch_picture_came(ui, key, found),
                 Ok(None) => waits(&key),
                 Err(_) => not_asked(&key),
             },
@@ -221,13 +229,23 @@ impl App {
         waiting.iter().for_each(|key| self.watch_card_seen(ui, key));
     }
 
-    /// Fetch a picture, or take the copy that is on the device, and decode it.
-    fn picture_at(&self, address: &str, edge: u32) -> crumpet_fetch::Result<Option<Found>> {
+    /// Which of the person's own servers an address is at.
+    fn home_of(&self, address: &str) -> Option<String> {
+        self.watching.lock().unwrap().theirs.at_home(address).map(|shelf| shelf.server.clone())
+    }
+
+    /// Fetch a picture, or take the copy that is on the device, and decode it. `theirs` is the
+    /// server it was at when it was asked for: it may have waited for its turn since, and what
+    /// was theirs is nobody's once they signed out, not everybody's.
+    fn picture_of(&self, address: &str, theirs: Option<String>, edge: u32) -> crumpet_fetch::Result<Option<Found>> {
         let _turn = FETCHING.turn();
-        let server = self.watching.lock().unwrap().theirs.at_home(address).map(|shelf| shelf.server.clone());
-        // (Without encryption only from their own server: nobody else's is to be had so, and
-        // this one may be signed out of by now.)
-        if server.is_none() && !address.starts_with("https://") {
+        let server = self.home_of(address);
+        if theirs.is_some() && theirs != server {
+            return Ok(None);
+        }
+        // (Without encryption only from their own server: nobody else's is to be had so.)
+        let was_home = || self.watching.lock().unwrap().was_home(address);
+        if server.is_none() && (was_home() || !address.starts_with("https://")) {
             return Ok(None);
         }
         let mut folder = self.watch_pictures_folder();
@@ -235,8 +253,17 @@ impl App {
             folder.push(folder_of(server));
         }
         let http = self.catalog().http();
-        let file =
-            crumpet_fetch::icons::fetch_picture(http.as_ref(), &folder, &file_key(address), address, MOST_BYTES)?;
+        let file = crumpet_fetch::icons::fetch_picture(http.as_ref(), &folder, &file_key(address), address, MOST_BYTES);
+        // (They signed out while it came. What was kept of that server may be gone already, and
+        // this one goes after it.)
+        if let Some(server) = server.as_ref().filter(|_| was_home()) {
+            let there = crumpet_fetch_accounts::media_server::servers(&self.keeper);
+            if !there.iter().any(|still| still.id == *server) {
+                self.forget_pictures_of(server);
+            }
+            return Ok(None);
+        }
+        let file = file?;
         let pixels = file.and_then(|file| decode_pixels(&file, edge));
         Ok(pixels.map(|pixels| Found { pixels, of_theirs: server.is_some() }))
     }
@@ -338,9 +365,12 @@ impl App {
         if !first_time(&key, &address) {
             return;
         }
+        let theirs = self.home_of(&address);
+        let gone = theirs_no_more(Some(address.clone()));
         self.job(
-            move |app| app.picture_at(&address, edge),
+            move |app| app.picture_of(&address, theirs, edge),
             move |app, ui, found| match found {
+                Ok(_) if gone(app) => not_asked(&key),
                 Ok(Some(found)) => {
                     app.watch_picture_came(ui, key, found);
                     if logo {
