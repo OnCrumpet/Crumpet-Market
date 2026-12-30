@@ -221,8 +221,8 @@ msgid "Add a store"
 msgstr "إضافة متجر"
 
 msgctxt "SettingsWords"
-msgid "Add a store somebody else runs by its address. It can be a Flatpak store, a store in Crumpet's own format, a list of apps, or on Android an F-Droid repository. You see who runs it before you add it. Its apps are then searched and installed like any others."
-msgstr "أضف متجرًا يديره شخص آخر عن طريق عنوانه. قد يكون متجر Flatpak، أو متجرًا بتنسيق Crumpet الخاص، أو قائمة تطبيقات، أو مستودع F-Droid على Android. ترى من يديره قبل أن تضيفه. بعد ذلك يمكن البحث عن تطبيقاته وتثبيتها كغيرها."
+msgid "Add a store somebody else runs by its address. It can be a Flatpak store, a store in Crumpet's own format, a list of apps or, where Android apps can be installed, an F-Droid repository. You see who runs it before you add it. Its apps are then searched and installed like any others."
+msgstr "أضف متجرًا يديره شخص آخر عن طريق عنوانه. قد يكون متجر Flatpak، أو متجرًا بتنسيق Crumpet الخاص، أو قائمة تطبيقات، أو مستودع F-Droid حيث يمكن تثبيت تطبيقات Android. ترى من يديره قبل أن تضيفه. بعد ذلك يمكن البحث عن تطبيقاته وتثبيتها كغيرها."
 
 msgctxt "PluginsBody"
 msgid "Add by address"
@@ -456,13 +456,13 @@ msgctxt "TvShell"
 msgid "Android app repositories"
 msgstr "مستودعات تطبيقات Android"
 
+msgctxt "SettingsCards"
+msgid "Android apps"
+msgstr "تطبيقات Android"
+
 msgctxt "SettingsWords"
 msgid "Android apps can also come from repositories in F-Droid's format, each run by somebody else: a project for its own apps, or a person who gathers many. Switch one on and its apps are searched and shown under its own name. Each says who built its apps. To add another, paste the link from its own page under Add by address."
 msgstr "يمكن أن تأتي تطبيقات Android أيضًا من مستودعات بتنسيق F-Droid، يدير كلًا منها طرف آخر: مشروع لتطبيقاته الخاصة، أو شخص يجمع الكثير منها. شغّل أحدها ليتم البحث في تطبيقاته وعرضها باسمه. يذكر كل منها من بنى تطبيقاته. لإضافة مستودع آخر، الصق الرابط من صفحته تحت «الإضافة بالعنوان»."
-
-msgctxt "SettingsCards"
-msgid "Android games"
-msgstr "ألعاب Android"
 
 msgctxt "TvShell"
 msgid "Announcement"
@@ -1369,8 +1369,8 @@ msgid "Crumpet Market sets Windows programs up to run here through Proton, each 
 msgstr "يُعدّ Crumpet Market برامج Windows لتعمل هنا عبر Proton، كل منها في مجلد خاص به. يعمل معظمها، وليس كلها. يحتاج الأول إلى تنزيل نحو 700 ميغابايت."
 
 msgctxt "SettingsWords"
-msgid "Crumpet Market sets up free games from F-Droid to run here through Teacake, kept apart from your files. They are made for touch screens, so some are hard to play with a mouse, a controller or a remote. The first one needs up to about 650 MB of downloads and 2 GB of room."
-msgstr "يُعدّ Crumpet Market ألعابًا حرة من F-Droid لتعمل هنا عبر Teacake، معزولةً عن ملفاتك. وهي مصممة لشاشات اللمس، لذا يصعب لعب بعضها بالفأرة أو يد التحكم أو جهاز التحكم عن بُعد. تحتاج الأولى إلى تنزيل ما يصل إلى نحو 650 ميغابايت وإلى مساحة 2 غيغابايت."
+msgid "Crumpet Market sets up Android apps to run here through Teacake, kept apart from your files. They come from F-Droid, from other repositories like it, and from makers who publish them themselves. They are made for touch screens, so some are hard to use with a mouse, a controller or a remote. The first one needs up to about 650 MB of downloads and 2 GB of room."
+msgstr "يُعدّ Crumpet Market تطبيقات Android لتعمل هنا عبر Teacake، معزولةً عن ملفاتك. تأتي من F-Droid ومن مستودعات أخرى مثله ومن مطوّرين ينشرونها بأنفسهم. وهي مصممة لشاشات اللمس، لذا يصعب استخدام بعضها بالفأرة أو يد التحكم أو جهاز التحكم عن بُعد. يحتاج الأول إلى تنزيل ما يصل إلى نحو 650 ميغابايت وإلى مساحة 2 غيغابايت."
 
 msgctxt "SettingsWords"
 msgid "Crumpet Market speaks to qBittorrent through its web interface, which you switch on in qBittorrent's own settings and give a name and a password. Torrents are handed to it, their progress is shown on their pages, and a search also asks the plugins installed in it. The password is kept in Crumpet Market's settings file on this device."
@@ -1793,8 +1793,8 @@ msgid "For ages: what is rated for older children is left out too"
 msgstr "للأعمار: يُستبعد أيضًا ما صُنّف لأطفال أكبر سنًا"
 
 msgctxt "SettingsWords"
-msgid "For the first Android game, GitHub and Flathub: that this device fetched what runs it"
-msgstr "لأول لعبة Android، ‏GitHub وFlathub: أن هذا الجهاز جلب ما يشغّلها"
+msgid "For the first Android app, GitHub and Flathub: that this device fetched what runs it"
+msgstr "لأول تطبيق Android، ‏GitHub وFlathub: أن هذا الجهاز جلب ما يشغّله"
 
 msgctxt "TorrentsPanel"
 msgid "For this device ({})"
@@ -3233,12 +3233,12 @@ msgid "Off, adult things are only ever found by searching. On, they may also app
 msgstr "عند الإيقاف، لا تُوجد أشياء البالغين إلا بالبحث. عند التشغيل، قد تظهر أيضًا في الصفحة الرئيسية، محجوبة كما في أي مكان آخر."
 
 msgctxt "SettingsCards"
-msgid "Offer Android games"
-msgstr "عرض ألعاب Android"
+msgid "Offer Android apps"
+msgstr "عرض تطبيقات Android"
 
 msgctxt "TvShell"
-msgid "Offer Android games, set up to run here through Teacake"
-msgstr "عرض ألعاب Android المُعدّة للعمل هنا عبر Teacake"
+msgid "Offer Android apps, set up to run here through Teacake"
+msgstr "عرض تطبيقات Android المُعدّة للعمل هنا عبر Teacake"
 
 msgctxt "SettingsCards"
 msgid "Offer Windows apps"
