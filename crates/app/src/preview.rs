@@ -125,10 +125,8 @@ fn fillers(card: &AppCard, page: Option<&(AppSummary, String)>) -> Vec<PreviewFi
         true => add(author, "website"),
         false => add(author, "made by"),
     }
-    let day = page.map(|(_, day)| day.get(..10).unwrap_or(day)).unwrap_or_default();
-    let ahead = crumpet_fetch::model::date_from_unix(crate::state::now_unix() as i64).as_str() < day;
-    // (Steam names the day of a game that is still to come: it is not released.)
-    add(came_out(day), if ahead { "comes out" } else { "released" });
+    let day = page.map(|(_, day)| day.as_str()).unwrap_or_default();
+    add(came_out(day), if crate::text::is_ahead(day) { "comes out" } else { "released" });
     // (Only a game's: of an app, "Works on TVs" beside its source says what there is to say.)
     let plays = app.filter(|app| game(Some(app.id.source))).map(|app| app.controls).unwrap_or_default();
     match (plays.gamepad, plays.partly) {

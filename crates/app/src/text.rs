@@ -548,6 +548,12 @@ pub(crate) fn plain_licence(licence: &str) -> String {
     }
 }
 
+/// Is this day (`YYYY-MM-DD…`) still to come? Steam names the one a game is planned for.
+pub(crate) fn is_ahead(day: &str) -> bool {
+    let today = crumpet_fetch::model::date_from_unix(crate::state::now_unix() as i64);
+    today.as_str() < day.get(..10).unwrap_or(day)
+}
+
 /// A date as people say it: "today", "yesterday", "5 days ago", "3 weeks ago",
 /// "5 months ago", "2 years ago". What is not a date (`2026-12-10`, with or without
 /// a time after it), or lies ahead, is given back as it came.

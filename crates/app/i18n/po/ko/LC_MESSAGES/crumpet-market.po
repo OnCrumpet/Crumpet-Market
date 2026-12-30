@@ -1046,6 +1046,14 @@ msgctxt "SourceTabs"
 msgid "Comes from {}"
 msgstr "출처: {}"
 
+msgctxt "DetailsBody"
+msgid "Comes out"
+msgstr "출시 예정"
+
+msgctxt "TvFacts"
+msgid "Comes out"
+msgstr "출시 예정"
+
 msgctxt "ExtrasPanel"
 msgid "Comes with it"
 msgstr "함께 제공"
@@ -1530,7 +1538,7 @@ msgctxt "SettingsWords"
 msgid "Download hands the torrent to whichever program this device opens magnet links with. Crumpet Market cannot say how far that program has got."
 msgstr "다운로드를 누르면 이 기기가 마그넷 링크를 여는 프로그램에 토렌트를 넘깁니다. 그 프로그램의 진행 상황은 Crumpet Market가 알 수 없습니다."
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Download size"
 msgstr "다운로드 크기"
 
@@ -1554,7 +1562,7 @@ msgctxt "TvShell"
 msgid "Downloading…  {}%"
 msgstr "다운로드 중…  {}%"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Downloads"
 msgstr "다운로드"
 
@@ -1621,10 +1629,6 @@ msgstr "매시간"
 msgctxt "DetailsBody"
 msgid "Every way to install on {}"
 msgstr "{}에 설치하는 모든 방법"
-
-msgctxt "TvShell"
-msgid "Everything about {}"
-msgstr "{}의 모든 것"
 
 msgctxt "LibraryBody"
 msgid "Everything is up to date"
@@ -1851,6 +1855,10 @@ msgid "From"
 msgstr "제공"
 
 msgctxt "SimilarPanel"
+msgid "From"
+msgstr "제공"
+
+msgctxt "TvFacts"
 msgid "From"
 msgstr "제공"
 
@@ -2087,7 +2095,7 @@ msgctxt "BorrowedSafety"
 msgid "How its project keeps house"
 msgstr "프로젝트 관리 상태"
 
-msgctxt "TvShell"
+msgctxt "TvSecurity"
 msgid "How its project keeps house"
 msgstr "프로젝트 관리 상태"
 
@@ -2459,7 +2467,7 @@ msgctxt "TvShell"
 msgid "Kind of app to offer first when there is a choice"
 msgstr "선택할 수 있을 때 먼저 제안할 앱 종류"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Kind of file"
 msgstr "파일 종류"
 
@@ -2491,7 +2499,7 @@ msgctxt "TvShell"
 msgid "Last checked {}"
 msgstr "마지막 확인: {}"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Last update"
 msgstr "마지막 업데이트"
 
@@ -2560,11 +2568,15 @@ msgctxt "SimilarPanel"
 msgid "Licence"
 msgstr "라이선스"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Licence"
 msgstr "라이선스"
 
 msgctxt "TvShell"
+msgid "Licence"
+msgstr "라이선스"
+
+msgctxt "TvFacts"
 msgid "Licence you accept"
 msgstr "동의하는 라이선스"
 
@@ -2692,7 +2704,7 @@ msgctxt "SettingsWords"
 msgid "Low"
 msgstr "작게"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Lowest"
 msgstr "최저"
 
@@ -2712,7 +2724,7 @@ msgctxt "DetailsBody"
 msgid "Made by"
 msgstr "제작"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Made by"
 msgstr "제작"
 
@@ -3143,6 +3155,10 @@ msgstr "확인"
 msgctxt "TvShell"
 msgid "OK changes it"
 msgstr "OK로 바꾸기"
+
+msgctxt "TvReader"
+msgid "OK or Back to close."
+msgstr "OK 또는 뒤로 가기로 닫습니다."
 
 msgctxt "TvShell"
 msgid "OK or Back to close."
@@ -3696,7 +3712,7 @@ msgctxt "VideoControls"
 msgid "Play"
 msgstr "재생"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Play time"
 msgstr "플레이 시간"
 
@@ -3756,7 +3772,7 @@ msgctxt "TvShell"
 msgid "Point your phone's camera at the code. What you type there appears on this handheld. Your phone must be on the same network as this handheld."
 msgstr "휴대폰 카메라로 코드를 비추세요. 거기서 입력한 내용이 이 휴대용 게임기에 나타납니다. 휴대폰이 이 휴대용 게임기와 같은 네트워크에 있어야 합니다."
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Popularity"
 msgstr "인기도"
 
@@ -3844,6 +3860,10 @@ msgctxt "SimilarPanel"
 msgid "Price"
 msgstr "가격"
 
+msgctxt "TvFacts"
+msgid "Price"
+msgstr "가격"
+
 msgctxt "TvShell"
 msgid "Price"
 msgstr "가격"
@@ -3869,10 +3889,6 @@ msgid "Problem"
 msgstr "문제"
 
 msgctxt "DetailsBody"
-msgid "Project page"
-msgstr "프로젝트 페이지"
-
-msgctxt "TvShell"
 msgid "Project page"
 msgstr "프로젝트 페이지"
 
@@ -3996,6 +4012,10 @@ msgctxt "TvShell"
 msgid "Read more"
 msgstr "더 보기"
 
+msgctxt "TvWords"
+msgid "Read more"
+msgstr "더 보기"
+
 msgctxt "SummaryLines"
 msgid "Read more of what it is"
 msgstr "자세한 소개 읽기"
@@ -4015,6 +4035,10 @@ msgstr "나머지 읽기"
 msgctxt "DetailsBody"
 msgid "Read the rest of {}"
 msgstr "{} 나머지 읽기"
+
+msgctxt "TvShell"
+msgid "Read the security review"
+msgstr "보안 검토 읽기"
 
 msgctxt "CreditsPanel"
 msgid "Read {}"
@@ -4108,7 +4132,7 @@ msgctxt "DetailsBody"
 msgid "Released"
 msgstr "출시일"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Released"
 msgstr "출시일"
 
@@ -4575,6 +4599,10 @@ msgstr "보안"
 msgctxt "VerdictLine"
 msgid "Security details"
 msgstr "보안 세부 정보"
+
+msgctxt "TvShell"
+msgid "Security review"
+msgstr "보안 검토"
 
 msgctxt "SaleBanner"
 msgid "See all"
@@ -6115,12 +6143,16 @@ msgid "Up and Down to choose. OK shows the page from there, Back closes."
 msgstr "위아래로 선택합니다. 확인은 그 출처의 페이지를 보여 주고, 뒤로는 닫습니다."
 
 msgctxt "TvShell"
+msgid "Up and Down to read. Left and Right for its links. Back closes."
+msgstr "위아래로 읽습니다. 왼쪽과 오른쪽으로 링크를 고릅니다. 뒤로 가기로 닫습니다."
+
+msgctxt "TvReader"
 msgid "Up and Down to read. OK or Back to close."
 msgstr "위아래로 읽고, OK 또는 뒤로 가기로 닫습니다."
 
 msgctxt "TvShell"
-msgid "Up and Down to read. OK tells that one in full. Back closes."
-msgstr "위아래로 읽습니다. 확인을 누르면 전체를 보여줍니다. 뒤로를 누르면 닫습니다."
+msgid "Up and Down to read. OK or Back to close."
+msgstr "위아래로 읽고, OK 또는 뒤로 가기로 닫습니다."
 
 msgctxt "SettingsCards"
 msgid "Up to {}"
@@ -6238,7 +6270,7 @@ msgctxt "DetailsBody"
 msgid "Updated"
 msgstr "업데이트"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Updated"
 msgstr "업데이트"
 
@@ -6358,7 +6390,7 @@ msgctxt "DetailsBody"
 msgid "Version"
 msgstr "버전"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Version"
 msgstr "버전"
 
@@ -6603,10 +6635,6 @@ msgid "What will happen?"
 msgstr "어떻게 되나요?"
 
 msgctxt "TvShell"
-msgid "What will happen?"
-msgstr "어떻게 되나요?"
-
-msgctxt "TvShell"
 msgid "What you have typed"
 msgstr "입력한 내용"
 
@@ -6730,7 +6758,7 @@ msgctxt "DetailsBody"
 msgid "Works on"
 msgstr "지원 기기"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Works on"
 msgstr "지원 기기"
 
@@ -6834,7 +6862,7 @@ msgctxt "Welcome"
 msgid "You only see apps that can be installed on this device."
 msgstr "이 기기에 설치할 수 있는 앱만 표시됩니다."
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "You saw"
 msgstr "내가 본 가격"
 
@@ -7018,7 +7046,7 @@ msgctxt "DetailsBody"
 msgid "{0} (confirmed by {1})"
 msgstr "{0} ({1}에서 확인)"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "{0} (confirmed by {1})"
 msgstr "{0} ({1}에서 확인)"
 
@@ -7042,7 +7070,7 @@ msgctxt "TvShell"
 msgid "{0} of {1} digits"
 msgstr "{1}자리 중 {0}자리"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "{0} on {1}"
 msgstr "{0} ({1} 기준)"
 
@@ -7188,7 +7216,7 @@ msgctxt "SafetyPanel"
 msgid "{} security details"
 msgstr "{} 보안 세부 정보"
 
-msgctxt "TvShell"
+msgctxt "TvSecurity"
 msgid "{} security details"
 msgstr "{} 보안 세부 정보"
 
