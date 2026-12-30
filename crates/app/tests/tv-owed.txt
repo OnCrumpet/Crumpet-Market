@@ -8,7 +8,7 @@
 #                 (None is owed as of 2026-12-11. Keep it so.)
 
 # ---- has a form of its own on a TV, or does not belong there ----
-open-at = a TV's news row is the apps' cards titled with their posts; OK opens the app's page, whose News tab is one press along
+open-at = a TV's news banner shows the posts; OK opens the app's page, whose News tab is one press along
 opened-at = (as open-at)
 opened-at-for = (as open-at)
 ask-tv = asked only outside the TV layout
@@ -30,9 +30,7 @@ owned-epic = tv-library-rows (the shelf "Yours on Epic")
 owned-amazon = tv-library-rows (the shelf "Yours on Amazon")
 favourites-to-install = the same tile, there only while some are not installed
 game-kinds = a row of tiles above the Games page's rows
-home-news = the row of the apps, each card titled with its post
 home-sources = the row "Browse one source": a tile of its own kind per source, saying the same of it (`Store.browse-tiles`, src/pages.rs)
-home-review = a row of the app's card, with the review's words on it
 gamepad = on a TV the controller is the way in: no switch there to lock oneself out with
 install-favourites = the tile "Install them all" first in the Library's Favourites row (`install:favourites` in src/cards.rs)
 interface-mode = set-interface, from its own button

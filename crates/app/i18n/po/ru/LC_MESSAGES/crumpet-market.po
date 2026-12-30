@@ -1874,6 +1874,10 @@ msgctxt "SimilarPanel"
 msgid "From"
 msgstr "Источник"
 
+msgctxt "TvBesideBanner"
+msgid "From"
+msgstr "Источник"
+
 msgctxt "TvFacts"
 msgid "From"
 msgstr "Источник"
@@ -2262,6 +2266,10 @@ msgid "Installed"
 msgstr "Установлено"
 
 msgctxt "DetailsBody"
+msgid "Installed"
+msgstr "Установлено"
+
+msgctxt "TvBesideBanner"
 msgid "Installed"
 msgstr "Установлено"
 
@@ -2929,6 +2937,10 @@ msgid "Never"
 msgstr "Никогда"
 
 msgctxt "CornerPill"
+msgid "New version"
+msgstr "Новая версия"
+
+msgctxt "TvBesideBanner"
 msgid "New version"
 msgstr "Новая версия"
 
@@ -3884,6 +3896,10 @@ msgctxt "SimilarPanel"
 msgid "Price"
 msgstr "Цена"
 
+msgctxt "TvBesideBanner"
+msgid "Price"
+msgstr "Цена"
+
 msgctxt "TvFacts"
 msgid "Price"
 msgstr "Цена"
@@ -3985,6 +4001,10 @@ msgid "Rating"
 msgstr "Оценка"
 
 msgctxt "SimilarPanel"
+msgid "Rating"
+msgstr "Оценка"
+
+msgctxt "TvBesideBanner"
 msgid "Rating"
 msgstr "Оценка"
 
@@ -5435,6 +5455,10 @@ msgid "Similar apps"
 msgstr "Похожие приложения"
 
 msgctxt "SideBySide"
+msgid "Size"
+msgstr "Размер"
+
+msgctxt "TvBesideBanner"
 msgid "Size"
 msgstr "Размер"
 
@@ -7321,6 +7345,10 @@ msgid "{} stars out of 5"
 msgstr "{} из 5 звёзд"
 
 msgctxt "StarsSaid"
+msgid "{} stars out of 5"
+msgstr "{} из 5 звёзд"
+
+msgctxt "TvReviewBanner"
 msgid "{} stars out of 5"
 msgstr "{} из 5 звёзд"
 

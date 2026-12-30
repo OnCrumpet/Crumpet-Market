@@ -1872,6 +1872,10 @@ msgctxt "SimilarPanel"
 msgid "From"
 msgstr "Origem"
 
+msgctxt "TvBesideBanner"
+msgid "From"
+msgstr "Origem"
+
 msgctxt "TvFacts"
 msgid "From"
 msgstr "Origem"
@@ -2259,6 +2263,10 @@ msgid "Installed"
 msgstr "Instalado"
 
 msgctxt "DetailsBody"
+msgid "Installed"
+msgstr "Instalado"
+
+msgctxt "TvBesideBanner"
 msgid "Installed"
 msgstr "Instalado"
 
@@ -2925,6 +2933,10 @@ msgid "Never"
 msgstr "Nunca"
 
 msgctxt "CornerPill"
+msgid "New version"
+msgstr "Nova versão"
+
+msgctxt "TvBesideBanner"
 msgid "New version"
 msgstr "Nova versão"
 
@@ -3880,6 +3892,10 @@ msgctxt "SimilarPanel"
 msgid "Price"
 msgstr "Preço"
 
+msgctxt "TvBesideBanner"
+msgid "Price"
+msgstr "Preço"
+
 msgctxt "TvFacts"
 msgid "Price"
 msgstr "Preço"
@@ -3981,6 +3997,10 @@ msgid "Rating"
 msgstr "Avaliação"
 
 msgctxt "SimilarPanel"
+msgid "Rating"
+msgstr "Avaliação"
+
+msgctxt "TvBesideBanner"
 msgid "Rating"
 msgstr "Avaliação"
 
@@ -5429,6 +5449,10 @@ msgid "Similar apps"
 msgstr "Apps semelhantes"
 
 msgctxt "SideBySide"
+msgid "Size"
+msgstr "Tamanho"
+
+msgctxt "TvBesideBanner"
 msgid "Size"
 msgstr "Tamanho"
 
@@ -7297,6 +7321,10 @@ msgid "{} stars out of 5"
 msgstr "{} de 5 estrelas"
 
 msgctxt "StarsSaid"
+msgid "{} stars out of 5"
+msgstr "{} de 5 estrelas"
+
+msgctxt "TvReviewBanner"
 msgid "{} stars out of 5"
 msgstr "{} de 5 estrelas"
 

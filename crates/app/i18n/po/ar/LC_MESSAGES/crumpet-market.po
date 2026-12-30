@@ -1880,6 +1880,10 @@ msgctxt "SimilarPanel"
 msgid "From"
 msgstr "من"
 
+msgctxt "TvBesideBanner"
+msgid "From"
+msgstr "من"
+
 msgctxt "TvFacts"
 msgid "From"
 msgstr "من"
@@ -2271,6 +2275,10 @@ msgid "Installed"
 msgstr "مثبّت"
 
 msgctxt "DetailsBody"
+msgid "Installed"
+msgstr "مثبّت"
+
+msgctxt "TvBesideBanner"
 msgid "Installed"
 msgstr "مثبّت"
 
@@ -2941,6 +2949,10 @@ msgid "Never"
 msgstr "أبدًا"
 
 msgctxt "CornerPill"
+msgid "New version"
+msgstr "إصدار جديد"
+
+msgctxt "TvBesideBanner"
 msgid "New version"
 msgstr "إصدار جديد"
 
@@ -3896,6 +3908,10 @@ msgctxt "SimilarPanel"
 msgid "Price"
 msgstr "السعر"
 
+msgctxt "TvBesideBanner"
+msgid "Price"
+msgstr "السعر"
+
 msgctxt "TvFacts"
 msgid "Price"
 msgstr "السعر"
@@ -3997,6 +4013,10 @@ msgid "Rating"
 msgstr "التقييم"
 
 msgctxt "SimilarPanel"
+msgid "Rating"
+msgstr "التقييم"
+
+msgctxt "TvBesideBanner"
 msgid "Rating"
 msgstr "التقييم"
 
@@ -5453,6 +5473,10 @@ msgid "Similar apps"
 msgstr "تطبيقات مشابهة"
 
 msgctxt "SideBySide"
+msgid "Size"
+msgstr "الحجم"
+
+msgctxt "TvBesideBanner"
 msgid "Size"
 msgstr "الحجم"
 
@@ -7393,6 +7417,10 @@ msgid "{} stars out of 5"
 msgstr "{} من 5 نجوم"
 
 msgctxt "StarsSaid"
+msgid "{} stars out of 5"
+msgstr "{} من 5 نجوم"
+
+msgctxt "TvReviewBanner"
 msgid "{} stars out of 5"
 msgstr "{} من 5 نجوم"
 
