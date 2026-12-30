@@ -742,6 +742,8 @@ fetched once from a repository of its own, at one exact commit, checked against 
 - It follows Crumpet's music guide: at most 4 dB over the music of Crumpet OS's home screen,
   and only the ambience while somebody types, reads a long text or has been away for five
   minutes. In the tune that layer is nearly silent, so there it is brought up.
+- The sounds of moving about are always equally loud, with music or without, however loud
+  the music is set and whatever it does: they answer the person, and are not part of the tune.
 - The person's to decide: on, at its quietest, only on a TV; never over a video; never
   behind another window.
 
