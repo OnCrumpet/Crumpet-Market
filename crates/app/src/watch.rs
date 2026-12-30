@@ -590,7 +590,8 @@ impl App {
 
     /// Looked at every quarter of an hour: on a TV the tab may be left open past midnight.
     pub(crate) fn watch_goes_on(self: &Arc<Self>, ui: &AppWindow) {
-        if self.on_watch(ui) {
+        // (Not while the window is closed to the tray: nobody is looking.)
+        if self.on_watch(ui) && ui.window().is_visible() {
             self.read_stale_rows();
         }
     }

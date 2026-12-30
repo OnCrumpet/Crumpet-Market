@@ -120,7 +120,8 @@ from other people's. The
   phone, or give it your key for movies and TV: your phone
   opens a small page kept there for Crumpet Market. The page is sent nothing of yours; what
   it hands your TV is sealed: for a store with a key shown only in the code on your TV's
-  screen, and for your own server or your key so that only your TV can open it;
+  screen, and for your own server or your key, when you scan the code, so that only your TV can
+  open it (letters you type instead work as for a store);
 - GOG's cloud, for a GOG game Crumpet Market runs through Proton that has cloud saves, when
   you have signed in to GOG: the game's saves are sent there after it ends and
   brought from there before it starts, as GOG's own app does. Nothing is deleted
