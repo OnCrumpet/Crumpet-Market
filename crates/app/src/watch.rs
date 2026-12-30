@@ -1175,15 +1175,15 @@ pub(crate) fn connect(ui: &AppWindow, app: &Arc<App>) {
     on!(on_go_credit, |app, ui, page| { app.open_address(ui, &page) });
 }
 
-/// What a row's answer is kept under: a search's rows by its words too, which another search
-/// has others of.
-/// Does it go by what the person has, marked or switched on, and not only by who has what?
 /// Whether an address is at this server.
 pub(crate) fn is_at(home: &str, address: &str) -> bool {
     let after = address.strip_prefix(home);
     !home.is_empty() && after.is_some_and(|after| after.is_empty() || after.starts_with(['/', '?', '#']))
 }
 
+/// What a row's answer is kept under: a search's rows by its words too, which another search
+/// has others of.
+/// Does it go by what the person has, marked or switched on, and not only by who has what?
 fn of_theirs(row: &Row) -> bool {
     !matches!(row, Row::On(..) | Row::Found(_))
 }
