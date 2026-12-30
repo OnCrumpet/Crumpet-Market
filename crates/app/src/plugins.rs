@@ -24,7 +24,7 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
 /// Plugins, on a desk and a phone (`Store.page`).
-const PAGE: i32 = 6;
+pub(crate) const PAGE: i32 = 6;
 
 /// What the pages of Plugins show (`Store.plugins-view`).
 pub(crate) mod view {

@@ -139,15 +139,15 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     if let Some(linux) = platform.linux.as_mut().filter(|_| windows_stand_in) {
         linux.windows = !state.settings.hide_windows_apps;
     }
-    let (android_possible, android_offered) = match options.platform.is_none() && !options.demo {
-        true => {
-            let could = platform.could_run_android();
-            let (offered, looked_after) = state.android_at_start(could);
-            platform.offer_android(looked_after);
-            (could, offered)
-        }
-        false => (platform.runs_android(), platform.runs_android()),
-    };
+    let android_stand_in = options.platform.is_some() || options.demo;
+    let android_possible = if android_stand_in { platform.runs_android() } else { platform.could_run_android() };
+    let some = android_possible && state.has_android_apps(&dirs);
+    let (android_offered, looked_after) = state.android_at_start(android_possible, some);
+    match platform.linux.as_mut().filter(|_| android_stand_in) {
+        Some(linux) => linux.android = looked_after,
+        None if android_stand_in => {}
+        None => platform.offer_android(looked_after),
+    }
     let android_offered = Arc::new(AtomicBool::new(android_offered));
     // A controller with nothing else pointing at a TV: worth one question. (A gaming
     // handheld has one built in, and is not a TV.)
@@ -368,6 +368,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         later_wanted: AtomicBool::new(false),
         self_program: options.self_program.clone(),
         signin_generation: AtomicU64::new(0),
+        browser_turn: AtomicU64::new(0),
         steam_libraries: options.steam_libraries.clone(),
         result_filter: Mutex::new(None),
         result_refine: Mutex::new((0, false)),
@@ -376,11 +377,14 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         alternate_versions: Mutex::new(HashMap::new()),
         lead_why: Mutex::new(HashMap::new()),
         unusable: Mutex::default(),
+        found_for_android: Mutex::default(),
         store_led: Mutex::default(),
         limit_wake: Default::default(),
         controls_asked: Mutex::default(),
         signin: options.signin.clone().unwrap_or_else(|| Arc::new(signin_window)),
         scanned: options.scanned.clone(),
+        sign_in_since: Mutex::default(),
+        preview_turn: Default::default(),
         signin_ready: options.signin.is_some()
             || (cfg!(not(target_os = "android")) && crumpet_fetch_accounts::window::command().is_some()),
         // The demo is a made-up device with everything in place, unless told otherwise.
@@ -513,6 +517,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         install_cleared: Mutex::new(None),
     });
     let _ = app.me.set(Arc::downgrade(&app));
+    app.tell_of_android_apps();
     // The store's own picture, kept under its own app's name before anything is drawn.
     if let Some(own) = &app.store_app {
         let picture = own_icon();
@@ -714,6 +719,11 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         }
     });
     // Whether a version is an update, as the store's own check decides it.
+    let weak = ui.as_weak();
+    ui.global::<Store>().on_tip_place(move |id| {
+        let tips = weak.upgrade().map(|ui| ui.global::<Store>().get_tips());
+        tips.and_then(|tips| tips.iter().position(|tip| tip.id == id)).map_or(-1, |at| at as i32)
+    });
     ui.global::<Store>().on_picture_at(|id, given, size, _| crate::pictures::picture_drawn(&id, given, size));
     // Larger pictures are decoded off this thread, where there is another to do it on.
     if !app.inline {
@@ -930,10 +940,13 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     on!(on_steam_cancel, |app, ui| { app.steam_cancel(ui) });
     on!(on_steam_signout, |app, ui| { app.steam_signout(ui) });
     on!(on_epic_signin, |app, ui| { app.epic_signin(ui) });
+    on!(on_epic_signin_phone, |app, ui| { app.epic_signin_phone(ui) });
     on!(on_epic_cancel, |app, ui| { app.epic_cancel(ui) });
     on!(on_epic_signout, |app, ui| { app.epic_signout(ui) });
     on!(on_gog_signin, |app, ui| { app.gog_signin(ui) });
     on!(on_gog_signin_phone, |app, ui| { app.gog_signin_phone(ui) });
+    on!(on_sign_in_here, |app, ui| { app.sign_in_here(ui) });
+    on!(on_sign_in_stop, |app, ui| { app.sign_in_stop(ui) });
     on!(on_cloud_saves_look, |app, ui| {
         let id = ui.global::<Store>().get_app().id.to_string();
         app.cloud_saves(ui, &id, None)
@@ -1164,7 +1177,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     on!(on_home_refresh, |app, ui| { app.home_refresh(ui) });
     on!(on_set_auto_update, |app, ui, on| { app.request_setting(ui, Change::AutoUpdate(on)) });
     on!(on_set_windows_apps, |app, ui, on| { app.request_setting(ui, Change::WindowsApps(on)) });
-    on!(on_set_android_apps, |app, ui, on| { app.request_setting(ui, Change::AndroidGames(on)) });
+    on!(on_set_android_apps, |app, ui, on| { app.request_setting(ui, Change::AndroidApps(on)) });
     on!(on_set_windows_proton, |app, ui, which| {
         app.change_windows(ui, None, |choices| {
             choices.proton = if which == 1 {

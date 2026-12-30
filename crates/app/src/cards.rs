@@ -304,6 +304,9 @@ pub(crate) const HOME_TOP_CARD: &str = "home:top"; // (not shown)
 pub(crate) const HOME_REFRESH_CARD: &str = "home:refresh"; // (not shown)
 /// The button of the banner that says GitHub's allowance is used up, on a TV.
 pub(crate) const LIMIT_SIGNIN_CARD: &str = "limit:signin"; // (not shown)
+/// Home's banners of what would make Crumpet Market better: the suggestion's id follows, or
+/// nothing for the page of all of them.
+pub(crate) const TIP_CARD: &str = "tip:"; // (not shown)
 /// A TV's tile that searches again for something searched for lately.
 pub(crate) const RECENT_CARD: &str = "recent:"; // (not shown)
 
@@ -490,7 +493,8 @@ impl App {
         }
         // Kept for the switch between an app's sources (see `source_facts`): a
         // price where it has one, else its version.
-        let fact = if price.is_empty() { app.version.clone().unwrap_or_default() } else { i18n::tr(&price) };
+        let version = version_known(&app.id, app.version.as_deref().unwrap_or_default());
+        let fact = if price.is_empty() { version.to_string() } else { i18n::tr(&price) };
         if !fact.is_empty() {
             self.source_facts.lock().unwrap().insert(id.to_lowercase(), (fact, was.to_string()));
         }

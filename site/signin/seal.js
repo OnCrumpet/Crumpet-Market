@@ -5,9 +5,13 @@
 // to itself: it is not sent to this page's server or to anyone. "k" is a key only
 // that TV has; "to" is the TV's own address on the home network.
 //
+// Or it was opened with nothing after "#", and the person types the code the TV shows
+// beside the picture: sixteen letters that hold the TV's address and a shorter secret,
+// from which the key is worked out here and on the TV alike (see `askedFor`).
+//
 // The page takes the one-time code a store's sign-in ends with, seals it with the
 // key (AES-256-GCM, done by the browser itself), and sends the browser on to the TV
-// with the sealed code. Nothing is sent anywhere else, nothing is stored, and
+// with the sealed code. Nothing is sent anywhere else, nothing is kept, and
 // without the key the sealed code is of no use to anyone who sees it go by.
 
 'use strict';
@@ -68,14 +72,91 @@ function asked(hash) {
     return null;
   }
   if (!key || key.length !== 32) return null;
-  if (said.get('s') !== 'gog') return null;
-  return { to, key, what: 'gog', language: (said.get('l') || 'en').slice(0, 2) };
+  const what = said.get('s');
+  if (what !== 'gog' && what !== 'epic') return null;
+  return { to, key, what, language: (said.get('l') || 'en').slice(0, 2) };
 }
 
-// The one-time code in what the person pasted: the address GOG's sign-in ended at
-// (it has "code=" in it), or the code by itself.
-function codeIn(pasted) {
+// The letters a typed code is made of (no I, L, O or U), and which sign-in and which kind
+// of home address its first ones say: Crumpet Fetch's `phone.rs` has the whole layout.
+const TYPED = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+// (The third was a store that is signed in to no more: its codes are not taken.)
+const SIGN_INS = ['gog', 'epic', null, 'steam'];
+
+const hex = (bytes) => Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+const sha256 = async (bytes) => new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+
+function tenBytes(value) {
+  return Uint8Array.from({ length: 10 }, (_, at) => Number((value >> BigInt(72 - 8 * at)) & 255n));
+}
+
+// What a typed code stands for, as `asked` gives it, or null for what is no code. Only a
+// home network's address can be said in one, or one of Steam's own.
+async function askedFor(text) {
+  const letters = text.toUpperCase().replace(/[\s\u2010-\u2015-]/g, '').replace(/[IL]/g, '1').replace(/O/g, '0');
+  if (letters.length !== 16) return null;
+  let value = 0n;
+  for (const letter of letters) {
+    const at = TYPED.indexOf(letter);
+    if (at < 0) return null;
+    value = (value << 5n) | BigInt(at);
+  }
+  // Its last letter is a check on the others.
+  const check = (await sha256(tenBytes(value & ~31n)))[0] >> 3;
+  if (BigInt(check) !== (value & 31n)) return null;
+  const what = SIGN_INS[Number(value >> 77n)];
+  // Steam's holds the number in the address of Steam's own code: nobody is asked in between.
+  if (what === 'steam') {
+    if ((value >> 5n) & 15n) return null;
+    return { to: `https://s.team/q/${(value >> 73n) & 15n}/${(value >> 9n) & 0xffffffffffffffffn}`, what };
+  }
+  const size = [16n, 20n, 24n][Number((value >> 75n) & 3n)];
+  const first = [0xc0a80000n, 0xac100000n, 0x0a000000n][Number((value >> 75n) & 3n)];
+  if (!what || !size) return null;
+  const host = Number(first | ((value >> (65n - size)) & ((1n << size) - 1n)));
+  const port = 49152 + Number((value >> 65n) & 1023n);
+  const typed = await crypto.subtle.importKey('raw', tenBytes(value), 'PBKDF2', false, ['deriveBits']);
+  const how = { name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode('crumpet-market typed sign-in'), iterations: 210000 };
+  const key = new Uint8Array(await crypto.subtle.deriveBits(how, typed, 256));
+  const place = hex((await named('crumpet place\n', key)).slice(0, 16));
+  const to = `${[24, 16, 8, 0].map((shift) => (host >>> shift) & 255).join('.')}:${port}/${place}`;
+  if (!onHomeNetwork(to.split(':')[0])) return null;
+  return { to, key, what, language: '' };
+}
+
+// The SHA-256 of a name and the key: something worked out from the key for one use.
+async function named(name, key) {
+  const start = new TextEncoder().encode(name);
+  const both = new Uint8Array(start.length + key.length);
+  both.set(start);
+  both.set(key, start.length);
+  return sha256(both);
+}
+
+// What each store is called, and what the address its sign-in ends at has in it.
+const STORES = {
+  gog: { name: 'GOG', has: 'code=' },
+  epic: { name: 'Epic', has: 'authorizationCode' },
+};
+
+// The store's own sign-in page. The same two addresses Crumpet Market opens in its own
+// window on a computer, each in the name of that store's own app.
+function opens(want) {
+  if (want.what === 'gog') {
+    return 'https://auth.gog.com/auth?client_id=46899977096215655&redirect_uri=https%3A%2F%2Fembed.gog.com%2Fon_login_success%3Forigin%3Dclient&response_type=code&layout=client2';
+  }
+  return 'https://www.epicgames.com/id/login?redirectUrl=https%3A//www.epicgames.com/id/api/redirect%3FclientId%3D34a02cf8f4414e29b15921876da36f9a%26responseType%3Dcode';
+}
+
+// The one-time code in what the person pasted: the address the store's sign-in ended at
+// (for Epic, the text it shows), or the code by itself.
+function codeIn(pasted, what) {
   const text = pasted.trim();
+  if (what === 'epic') {
+    const said = /"authorizationCode"\s*:\s*"([0-9a-fA-F]{32})"/.exec(text);
+    if (said) return said[1];
+    return /^[0-9a-fA-F]{32}$/.test(text) ? text : null;
+  }
   const inAddress = /[?&]code=([A-Za-z0-9_-]{8,400})(?:[&#]|$)/.exec(text);
   if (inAddress) return inAddress[1];
   return /^[A-Za-z0-9_-]{8,400}$/.test(text) ? text : null;
@@ -98,4 +179,4 @@ function onward(to, sealed) {
   return `http://${to}?d=${sealed}`;
 }
 
-if (typeof module !== 'undefined') module.exports = { toLetters, fromLetters, onHomeNetwork, asked, codeIn, seal, onward };
+if (typeof module !== 'undefined') module.exports = { toLetters, fromLetters, onHomeNetwork, asked, askedFor, opens, codeIn, seal, onward };

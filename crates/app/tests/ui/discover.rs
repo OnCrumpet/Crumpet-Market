@@ -236,8 +236,10 @@ fn the_banner_never_offers_what_is_already_installed() {
 fn every_card_is_marked_with_its_source() {
     for preset in ["linux-x64-debian", "macos-arm64", "windows-x64"] {
         let s = start(preset, Shell::Desktop);
+        // (But for the suggestions for Crumpet Market itself, which are from no source.)
+        let rows = s.store().get_sections();
         let cards: Vec<AppCard> =
-            s.store().get_sections().iter().flat_map(|section| section.apps.iter().collect::<Vec<_>>()).collect();
+            rows.iter().filter(|row| row.look != 14).flat_map(|row| row.apps.iter().collect::<Vec<_>>()).collect();
         assert!(cards.len() > 3, "{preset}: {} cards", cards.len());
         for card in &cards {
             let id = AppId::parse(&card.id).unwrap_or_else(|| panic!("{preset}: {}", card.id));
@@ -452,7 +454,7 @@ fn what_is_on_sale_is_a_banner_of_its_own() {
     let phone = start("linux-x64-fedora", Shell::Mobile);
     let sale = phone.store().get_sections().iter().find(|row| row.title == "On sale").expect("the demo's Steam");
     assert_eq!((sale.look, sale.note.as_str()), (1, "4 games you can run, from Steam"));
-    let s = start("linux-x64-fedora", Shell::Desktop);
+    let s = start("linux-x64-fedora", Shell::Desktop).tall();
     assert!(s.has("On sale now") && s.has("4 games you can run, from Steam"));
     assert!(s.has("Hollow Peaks") && s.has("Usually $19.99"));
     s.click("See all 4 in On sale");

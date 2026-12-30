@@ -210,7 +210,7 @@ and appears only on the systems it applies to:
 | OpenStore | | | Ubuntu Touch | | Crumpet Market fetches the package, checks its SHA-512 and hands it to the phone's own installing service |
 | winget | ✓ | | | | Crumpet Market runs `winget install` |
 | Homebrew casks | | ✓ | | | Crumpet Market fetches the publisher's own download and checks it against the cask's SHA-256; Homebrew itself is not needed |
-| F-Droid | | | with Teacake, once switched on: games only | ✓ | Crumpet Market fetches the APK; on Linux Teacake installs it |
+| F-Droid, and repositories in its format | | | with Teacake, once switched on | ✓ | Crumpet Market fetches the APK; on Linux Teacake installs it |
 | Steam | ✓ | ✓ | ✓ | | Crumpet Market hands over to the Steam app |
 | Mac App Store | | ✓ | | | Crumpet Market hands over to the App Store app |
 | Microsoft Store | ✓ | | | | Crumpet Market hands over to the Store app |
@@ -284,8 +284,9 @@ off, and nothing is fetched then.
 
 ### The home page
 
-The home page costs no requests. It is composed from the bundled lists, worked out
-once and remembered:
+The home page costs no requests of its own. (On a TV the source of the app the remote
+rests on is asked about it, once, for the space at the top.) It is composed from the
+bundled lists, worked out once and remembered:
 
 - **Essentials** first, each in the version this device can use.
 - **A row per kind** (web browsers, music and video, chat, games, work, handy tools,
