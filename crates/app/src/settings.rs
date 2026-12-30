@@ -1379,6 +1379,7 @@ impl App {
             return;
         }
         self.update_state(ui, |state| state.settings.hide_windows_apps = !on);
+        self.let_go_of_cachyos(ui);
         {
             let mut platform = self.platform.write().unwrap();
             match (self.real_device, platform.linux.as_mut()) {

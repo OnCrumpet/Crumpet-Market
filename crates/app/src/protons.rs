@@ -44,7 +44,11 @@ impl App {
         if proton == Proton::Cachyos && before != proton && self.wants_cachyos() {
             return self.bring_cachyos(Some((file, before)));
         }
-        // (Nobody wants it any more: what is on its way is let go of.)
+        self.let_go_of_cachyos(ui);
+    }
+
+    /// Where nobody wants it any more, what is on its way is let go of.
+    pub(crate) fn let_go_of_cachyos(&self, ui: &AppWindow) {
         if !self.wants_cachyos() {
             self.cachyos_stop.store(true, Ordering::SeqCst);
             ui.global::<Store>().set_proton_step("".into());
