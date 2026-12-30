@@ -897,7 +897,7 @@
   "Sounds: a quiet tick or pop as you move about and press things.",
   "Sources",
   "Standard",
-  "Standard follows Valve's own Proton and is the steady choice. GE-Proton is a community build with newer fixes, which some games need. Proton-CachyOS is another, by the makers of CachyOS. Each is fetched the first time it is used.",
+  "Standard follows Valve's own Proton and is the steady choice. GE-Proton is a community build with newer fixes, which some games need. Proton-CachyOS is another, by the makers of CachyOS. Proton-CachyOS is fetched as soon as you choose it and takes about 1.5 GB, the others the first time they are used.",
   "Stars",
   "Stars on GitHub",
   "Starting Steam…",
