@@ -489,10 +489,12 @@ impl App {
         let asked_to_update = self.aur_update.lock().unwrap().take_if(|update| *update == id).is_some();
         let agreed = match asked_to_update || self.built_here(&details.summary.id) {
             true => Vec::new(),
+            // (As it was when Install was pressed: what the page came to say behind a
+            // question that was asked since has been read by nobody.)
             false => {
-                let said = self.makes_way_said.lock().unwrap();
-                if said.id == id {
-                    said.names.clone()
+                let (of, names) = std::mem::take(&mut *self.agreed_at_press.lock().unwrap());
+                if of == id {
+                    names
                 } else {
                     Vec::new()
                 }

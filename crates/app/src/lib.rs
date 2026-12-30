@@ -341,6 +341,8 @@ pub struct App {
     aur_update: Mutex<Option<String>>,
     /// What a page says of what makes way for its package.
     makes_way_said: Mutex<MakesWay>,
+    /// The app whose install was pressed last, and what its page said then would make way.
+    agreed_at_press: Mutex<(String, Vec<String>)>,
     toast_generation: Arc<AtomicU64>,
     /// What a search found with the likeliest first, and the words it was for, while it is
     /// shown in another order (see `App::show_search`).

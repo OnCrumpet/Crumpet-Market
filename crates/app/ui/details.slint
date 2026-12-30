@@ -2412,6 +2412,8 @@ export component DetailsBody inherits Rectangle {
         : root.going ? @tr("It carries on if you leave this page.")
         : root.paused ? @tr("It carries on from where it stopped.")
         : root.waiting ? @tr("It starts when the download before it has finished.")
+        // (Try again does what Install would: what makes way is said here too.)
+        : root.failed && Store.makes-way != "" && !Store.details-loading ? Store.makes-way + "\n" + Store.install-message
         : root.failed ? Store.install-message
         : root.main-off && Store.unavailable != "" ? Store.unavailable
         : Store.makes-way != "" && !Store.details-loading ? Store.makes-way
@@ -2760,6 +2762,13 @@ export component DetailsBody inherits Rectangle {
                             if root.says-below && root.problem-here : ProblemLine {
                                 problem: Store.install-problem;
                                 act => { Store.problem-action(); }
+                            }
+                            // (Its button tries again, and does what Install would.)
+                            if root.says-below && root.problem-here && Store.makes-way != "" && !Store.details-loading : Text {
+                                text: Store.makes-way;
+                                color: Theme.text-dim;
+                                font-size: Theme.text-small;
+                                wrap: word-wrap;
                             }
                             if root.says-below && root.band-says != "" && !root.problem-here : Text {
                                 text: root.band-says;

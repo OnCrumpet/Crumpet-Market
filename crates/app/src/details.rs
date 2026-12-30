@@ -201,6 +201,10 @@ impl App {
         if self.store_led.lock().unwrap().as_deref() != Some(id.to_lowercase().as_str()) {
             return;
         }
+        // (Not away from where it says why its install failed.)
+        if ui.global::<Store>().get_install_state() == 3 {
+            return;
+        }
         // Where the store would lead now, knowing what it knows (see `lead_of`): the
         // same unless this one has nothing here, or is a Windows version and one
         // made for this system has been found.
@@ -1165,8 +1169,8 @@ impl App {
 
     /// An AUR package that takes the place of another of its app's says so by its button and
     /// among its steps, before anything is done; or that it cannot, before a long build that would end so.
-    /// Asked of the AUR and pacman once the page has loaded, and again when more of the app's
-    /// sources, or what is installed, are known: what was said before is said no more.
+    /// Asked of the AUR and pacman once the page has loaded, and again when what is installed
+    /// is looked at: what was said before is said no more.
     pub(crate) fn say_what_makes_way(self: &Arc<Self>, ui: &AppWindow) {
         let store = ui.global::<Store>();
         let id = store.get_app().id.to_string();
@@ -1207,6 +1211,14 @@ impl App {
                 options.set_row_data(0, row);
             },
         );
+    }
+
+    /// Install (or Try again) is pressed: what the page says now of what makes way may go.
+    pub(crate) fn agree_to_what_is_said(&self, ui: &AppWindow) {
+        let said = self.makes_way_said.lock().unwrap();
+        let shown = !ui.global::<Store>().get_makes_way().is_empty();
+        let names = if shown { said.names.clone() } else { Vec::new() };
+        *self.agreed_at_press.lock().unwrap() = (said.id.clone(), names);
     }
 
     /// A Flathub app's button says the size of all that comes down for it, and its
@@ -1837,8 +1849,6 @@ impl App {
                     // Another source found, where the one shown has nothing here.
                     app.lead_elsewhere_if_better(ui);
                     app.show_app_sources(ui);
-                    // One of them may be here already, and make way for this one.
-                    app.say_what_makes_way(ui);
                     // Cards of it on the pages behind say so too.
                     app.refresh(ui);
                 }

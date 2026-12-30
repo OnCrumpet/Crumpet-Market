@@ -179,6 +179,16 @@ impl App {
         id.source == SourceKind::Aur && self.aur.lock().unwrap().installed.iter().any(|(name, _)| *name == id.key)
     }
 
+    /// Is this very source being installed, waiting or paused, or did that fail while nobody
+    /// looked? Then its page is where that is said, also where another of the app is here.
+    fn is_under_way(&self, id: &str) -> bool {
+        let same = |waiting: &crate::Waiting| waiting.details.summary.id.to_string().eq_ignore_ascii_case(id);
+        self.installing.lock().unwrap().as_ref().is_some_and(|(now, _)| now.eq_ignore_ascii_case(id))
+            || self.corner_failed.lock().unwrap().as_ref().is_some_and(|(failed, _, _)| failed.eq_ignore_ascii_case(id))
+            || self.download_queue.lock().unwrap().iter().any(same)
+            || self.paused.lock().unwrap().iter().any(same)
+    }
+
     /// Which source of a thing its page opens on, when it was not asked for by
     /// source: the one that is installed, else one the person's account owns, else
     /// the one asked for, unless it is known to have nothing for this device and
@@ -186,6 +196,9 @@ impl App {
     /// card on the home page gets the page with their own copy's Play button, and
     /// the other store one press away.
     pub fn lead_of(&self, id: &str) -> String {
+        if self.is_under_way(id) {
+            return id.to_string();
+        }
         let members = self.sources_of(id);
         // Installed, by Crumpet Market or any other way (pacman's Firefox, where the
         // card was Flathub's): the copy that is here, as the cards say.

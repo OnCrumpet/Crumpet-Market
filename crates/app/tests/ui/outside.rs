@@ -522,6 +522,75 @@ fn an_update_that_waited_does_not_take_the_place_of_what_was_chosen_since() {
     assert!(said.starts_with("lumen-git would replace lumen-bin, which you were not told before"), "{said}");
 }
 
+/// Install pressed before the page has said what makes way, and a question after it: what
+/// the page comes to say behind the question was read by nobody, and nothing goes for it.
+#[test]
+fn a_press_before_the_page_has_said_what_goes_replaces_nothing() {
+    let host = arch_box("lumen-git 0.1.0-1\n", "");
+    let s = start_on("linux-x64-arch", Shell::Tv, WELCOMED, Some(host.clone()));
+    s.store().invoke_set_pin();
+    s.store().invoke_gate_pin("2468".into());
+    s.store().invoke_gate_pin("2468".into());
+    s.store().invoke_set_pin_for_installs(true);
+    if s.store().get_gate() == 2 {
+        s.store().invoke_gate_pin("2468".into());
+    }
+    looked(&s);
+    s.app.search(&s.ui, "lumen");
+    s.app.switch_source(&s.ui, "aur:lumen-bin");
+    // (As it is until the AUR and pacman have answered.)
+    let says = s.store().get_makes_way();
+    s.store().set_makes_way("".into());
+    s.store().invoke_install(0);
+    assert_eq!(s.store().get_gate(), 2, "the PIN first");
+    s.store().set_makes_way(says);
+    s.store().invoke_gate_pin("2468".into());
+    assert_eq!(s.store().get_install_state(), 3);
+    let said = s.store().get_install_message();
+    assert!(said.starts_with("lumen-bin would replace lumen-git, which you were not told before"), "{said}");
+    assert!(host.changed.lock().unwrap().is_empty(), "nothing was built");
+    // Now it was said: pressed again, it goes.
+    s.store().invoke_install(0);
+    s.store().invoke_gate_pin("2468".into());
+    assert_eq!(s.store().get_install_message(), "Built and installed, in place of lumen-git.");
+    // One that failed says it beside the reason, where Try again is.
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let host = arch_box("lumen-git 0.1.0-1\n", "lumen-bin");
+        let s = start_on("linux-x64-arch", shell, WELCOMED, Some(host.clone()));
+        looked(&s);
+        s.app.search(&s.ui, "lumen");
+        s.app.switch_source(&s.ui, "aur:lumen-bin");
+        s.store().invoke_install(0);
+        let (why, says) = ("lumen-bin could not be built.", "It replaces lumen-git, another package of this app");
+        let both = format!("{says}\n{why}");
+        assert!(s.has(&both) || (s.has(why) && s.has(says)), "{shell:?}");
+    }
+}
+
+/// Another of an app's packages could not be installed, with its page closed: what leads
+/// there opens that one's page, which says why, and not that of the one that is here.
+#[test]
+fn what_failed_away_from_its_page_is_shown_on_its_own() {
+    let host = arch_box("lumen-git 0.1.0-1\n", "lumen-bin");
+    let s = start_on("linux-x64-arch", Shell::Desktop, WELCOMED, Some(host.clone()));
+    looked(&s);
+    s.app.search(&s.ui, "lumen");
+    s.app.switch_source(&s.ui, "aur:lumen-bin");
+    s.app.hold_download(&s.ui, Some(("github:tidewave/tidewave".into(), "Tidewave".into())));
+    s.store().invoke_install(0);
+    s.click("Back");
+    s.app.open(&s.ui, "aur:lumen-bin");
+    assert_eq!(s.store().get_app().id, "aur:lumen-bin", "it waits its turn, and its page says so");
+    s.click("Back");
+    s.app.hold_download(&s.ui, None);
+    s.app.open(&s.ui, "aur:lumen-bin");
+    assert_eq!((s.store().get_app().id.as_str(), s.store().get_install_state()), ("aur:lumen-bin", 3));
+    // Seen, the app opens on the one that is here again.
+    s.click("Back");
+    s.app.open(&s.ui, "aur:lumen-bin");
+    assert_eq!(s.store().get_app().id, "aur:lumen-git");
+}
+
 /// Two packages of one app are here: each has its own page, whichever is asked for.
 #[test]
 fn each_of_two_packages_of_one_app_that_are_here_opens_as_itself() {

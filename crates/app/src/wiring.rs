@@ -283,6 +283,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         install_when_loaded: Mutex::new(None),
         aur_update: Mutex::new(None),
         makes_way_said: Mutex::default(),
+        agreed_at_press: Mutex::default(),
         toast_generation: Arc::new(AtomicU64::new(0)),
         best_order: Mutex::new(None),
         results_moves: Arc::new(AtomicU64::new(0)),
@@ -711,8 +712,9 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     on!(on_problem_action, |app, ui| { app.problem_action(ui) });
     on!(on_retry_details, |app, ui| {
         let id = app.current.lock().unwrap().id.clone();
+        // (That very source: another of the app may be here.)
         if !id.is_empty() {
-            app.open(ui, &id);
+            app.switch_source(ui, &id);
         }
     });
     on!(on_select_version, |app, ui, index| { app.select_version(ui, index) });
@@ -720,6 +722,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         // Pressed twice, it is not taken out of the queue the first press put it in.
         let just_queued = app.queued_at.lock().unwrap().is_some_and(|at| at.elapsed() < crate::SAME_PRESS);
         if !(ui.global::<Store>().get_queued() && just_queued) {
+            app.agree_to_what_is_said(ui);
             app.install(ui, index);
         }
     });
