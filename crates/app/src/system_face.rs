@@ -397,6 +397,7 @@ impl App {
             initials: initials(&name).into(),
             name,
             // Its version, where it has one: its name says no more than what it is.
+            byline: which.clone(),
             author: which,
             summary: how,
             has_update: store.get_system_state() == 3,
