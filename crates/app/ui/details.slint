@@ -1073,6 +1073,39 @@ component AchievementsPanel inherits VerticalLayout {
     }
 }
 
+// On the page of a game at a store nobody is signed in to here: the person may have it
+// already, and signed in, it is installed from the page. While a sign-in is waited for,
+// where it is being done, and the way to stop.
+component SignInNotice inherits Rectangle {
+    property <string> store: Store.page-sign-in == 3 ? "Steam" : Store.page-sign-in == 4 ? "GOG" : "Epic";
+    // (Steam's is waited for in Settings, where its button leads.)
+    property <bool> waiting: Store.page-sign-in-state != 0 && Store.page-sign-in != 3;
+    border-radius: Theme.corner;
+    background: Theme.surface-2;
+    HorizontalLayout {
+        padding: 12px;
+        spacing: 12px;
+        Text {
+            horizontal-stretch: 1;
+            text: !root.waiting ? @tr("Already own it on {}? Sign in to see if you can install it here.", root.store) : Store.page-sign-in == 4 ? @tr("Sign in on GOG's page in the window that opened. Close it to stop.") : @tr("Sign in on Epic's page in the window that opened. Close it to stop.");
+            accessible-live-region: polite;
+            color: Theme.text;
+            font-size: Theme.text-label;
+            wrap: word-wrap;
+            vertical-alignment: center;
+        }
+        VerticalLayout {
+            alignment: center;
+            Button {
+                text: root.waiting ? @tr("Stop waiting") : @tr("Sign in");
+                primary: false;
+                accessible-label: root.waiting ? (Store.page-sign-in == 4 ? @tr("Stop waiting for GOG") : @tr("Stop waiting for Epic")) : @tr("Sign in to {}", root.store);
+                clicked => { Store.page-sign-in-press(); }
+            }
+        }
+    }
+}
+
 // What comes with a GOG game the person owns, each a press from their downloads
 // folder: nothing to install.
 component ExtrasPanel inherits VerticalLayout {
@@ -2846,6 +2879,10 @@ export component DetailsBody inherits Rectangle {
                   }
                 }
             }
+            // A game at a store nobody is signed in to here: owned or not is not known. Right
+            // under the buttons: below the tabs, it was off the edge of a window of the usual
+            // height on a page with a wide picture.
+            if Store.page-sign-in != 0 && Store.details-error == "" && !root.need-base : SignInNotice { }
             if root.tight && Store.glance.length > 0 : Rectangle {
                 border-radius: Theme.corner-large;
                 background: Theme.themed ? Theme.surface-2 : Theme.dark ? Theme.surface-2.brighter(0.22) : Theme.surface;
@@ -3076,12 +3113,6 @@ export component DetailsBody inherits Rectangle {
             if root.blocked && Store.runs != "" && !Store.details-loading : Callout { text: Store.runs; tone: Store.runs-state == 3 ? Theme.bad : Theme.warn; }
             // (Where the main button is the thing needed, it has said so.)
             if root.tab == 0 && root.has-option && root.best.note != "" && !root.main-helper : Callout { text: root.best.note; }
-            // A paid Steam game, with Steam here but no sign-in: owned or not is not known.
-            if root.tab == 0 && Store.steam-owned-unknown : HorizontalLayout {
-                spacing: 12px;
-                Text { horizontal-stretch: 1; text: @tr("Sign in to Steam in Settings to see what you own."); color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; vertical-alignment: center; }
-                VerticalLayout { alignment: center; Button { text: @tr("Sign in"); primary: false; accessible-label: @tr("Sign in to Steam"); clicked => { Store.connect-steam(); } } }
-            }
             // (Not where the main button already says it: "Install Steam" beside
             // "Steam is not installed on this device." said one thing twice.)
             if root.tab == 0 && Store.warning != "" && Store.helper-label == "" : Callout { text: Store.warning; }

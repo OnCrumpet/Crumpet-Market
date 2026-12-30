@@ -856,6 +856,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         app.request_setting(ui, Change::ConnectQbittorrent(address.into(), name.into(), password.into()))
     });
     on!(on_remove_torrent_plugin, |app, ui, name| { app.remove_torrent_plugin(ui, &name) });
+    on!(on_page_sign_in_press, |app, ui| { app.page_sign_in(ui) });
     on!(on_connect_steam, |app, ui| {
         app.show_settings(ui, 4, 9);
     });

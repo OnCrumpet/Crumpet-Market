@@ -1606,9 +1606,14 @@ export global Store {
     in property <string> reviews-from;
     // Go to where the Steam account is connected (Settings, Accounts).
     callback connect-steam();
-    // A Steam game that costs money, Steam is on this device and Crumpet Market is not
-    // signed in to it: whether the person owns it is not known, which is said.
-    in property <bool> steam-owned-unknown;
+    // The page is a game's at a store Crumpet Market is not signed in to, so that whether
+    // the person owns it is not known: said, with the way to sign in. Which account:
+    // 0 none, 3 Steam, 4 GOG, 5 Epic.
+    in property <int> page-sign-in;
+    // How far signing in to that one has got, as `gog-state` says it.
+    out property <int> page-sign-in-state: self.page-sign-in == 3 ? self.steam-state : self.page-sign-in == 4 ? self.gog-state : self.page-sign-in == 5 ? self.epic-state : 0;
+    // Sign in to it, from the page; or, while its sign-in is waited for, stop waiting.
+    callback page-sign-in-press();
     // "312 games and tools", when signed in.
     in property <string> steam-summary;
     // Said when Steam, asked again unseen, no longer knew the sign-in; "" otherwise.

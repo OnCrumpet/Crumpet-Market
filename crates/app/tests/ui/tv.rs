@@ -914,6 +914,116 @@ fn on_a_tv_the_remote_signs_in_to_amazon_through_the_browser_and_out_again() {
     assert!(!s.dirs.config.join("secrets.json").exists(), "nothing of the sign-in is left");
 }
 
+/// A game's page on a TV: beside its main button, the way to sign in to its store, which
+/// brings up the codes over the page, and there OK signs in on the TV itself. The page is
+/// then looked up again, with the remote on what installs the game.
+#[cfg(target_os = "linux")]
+#[test]
+fn on_a_tv_a_games_page_signs_in_to_its_store_with_the_remote() {
+    let seed = r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#;
+    let s = start_with("linux-x64-debian+windows", Shell::Tv, Some(seed));
+    if !crate::accounts::legendary_for(&s.dirs) {
+        return;
+    }
+    let id = "epic:d1f00000000000000000000000000001";
+    s.app.open(&s.ui, id);
+    settle();
+    let main = s.store().get_options().row_data(0).expect("Epic's page").verb;
+    s.press(Key::RightArrow);
+    assert!(s.tv_on("Own it on Epic? Sign in"), "on {:?}", s.focused());
+    // (The codes, here at once: nobody scans them.)
+    s.store().set_epic_state(3);
+    settle();
+    assert!(s.has("Sign in on this TV") && s.store().get_details_open());
+    s.press(Key::Return);
+    let (_, args) = s.web_opened.lock().unwrap().last().cloned().expect("Crumpet Browser was started");
+    assert!(args.starts_with("--hand-back=epic-sign-in --hand-back-to="), "{args}");
+    assert!(s.store().get_epic_signed_in(), "{}", s.store().get_toast());
+    settle();
+    assert_eq!(s.store().get_app().id, id);
+    assert!(!s.store().get_handoff_only() && !s.has("Own it on Epic? Sign in"));
+    let now = s.store().get_options().row_data(0).expect("its installer").verb;
+    assert_ne!(now, main);
+    assert!(s.tv_on(&now), "on {:?}, not {now}", s.focused());
+    // Signing in installs nothing by itself.
+    assert!(s.saved().shared.installed(id).is_none() && s.store().get_install_state() == 0);
+}
+
+/// OK on each of the places a TV's page offers a sign-in at is a press of it: the button
+/// beside the main one and, where a log to read has its place, the row among what can be
+/// done with the game.
+#[test]
+fn ok_on_a_tvs_sign_in_on_a_games_page_presses_it() {
+    let seed = r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#;
+    let s = start_with("linux-x64-debian+windows", Shell::Tv, Some(seed));
+    let pressed = std::rc::Rc::new(std::cell::Cell::new(0));
+    let seen = pressed.clone();
+    s.store().on_page_sign_in_press(move || seen.set(seen.get() + 1));
+    s.app.open(&s.ui, "epic:d1f00000000000000000000000000002");
+    settle();
+    s.press(Key::RightArrow);
+    assert!(s.tv_on("Own it on Epic? Sign in"), "on {:?}", s.focused());
+    s.press(Key::Return);
+    assert_eq!(pressed.get(), 1);
+    // Signed in, and the game is not theirs: the button goes, and the OK that comes just
+    // then is not for what came into its place.
+    let opened = s.opened.lock().unwrap().len();
+    s.store().set_page_sign_in(0);
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(20));
+    s.press(Key::Return);
+    assert_eq!((pressed.get(), s.opened.lock().unwrap().len()), (1, opened));
+    // An install went wrong, and its log is what the button beside the main one shows.
+    s.store().set_page_sign_in(5);
+    s.store().set_install_log("It went wrong.".into());
+    s.store().set_install_state(3);
+    settle();
+    assert!(!s.has("Own it on Epic? Sign in"));
+    s.tv_down_to("Sign in to Epic");
+    s.press(Key::Return);
+    assert_eq!(pressed.get(), 2);
+}
+
+/// Steam's own code, from the page of a game that costs money, with the remote alone.
+#[test]
+fn on_a_tv_a_steam_games_page_signs_in_with_steams_code() {
+    let library = temp_root().join("steamapps");
+    std::fs::create_dir_all(&library).unwrap();
+    STEAM_LIBRARY.with(|libraries| *libraries.borrow_mut() = Some(vec![library]));
+    let seed = r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#;
+    let s = start_with("linux-x64-arch", Shell::Tv, Some(seed));
+    STEAM_LIBRARY.with(|libraries| *libraries.borrow_mut() = None);
+    s.app.open(&s.ui, "steam:4100010");
+    settle();
+    s.press(Key::RightArrow);
+    assert!(s.tv_on("Own it on Steam? Sign in"), "on {:?}", s.focused());
+    // (The demo's Steam says yes to the code at once.)
+    s.press(Key::Return);
+    assert!(s.store().get_steam_signed_in(), "{}", s.store().get_toast());
+    assert!(s.store().get_details_open() && s.store().get_app().id == "steam:4100010");
+    assert_eq!(s.store().get_page_sign_in(), 0, "looked up again");
+}
+
+/// The button's own press brings up that store's codes, for another device to sign in with.
+#[test]
+fn the_button_on_a_games_page_on_a_tv_is_answered_by_a_phone() {
+    let here = crumpet_fetch_accounts::handoff::own_address();
+    if !here.is_some_and(|ip| matches!(ip, std::net::IpAddr::V4(v4) if v4.is_private())) {
+        return eprintln!("not tried: this machine is on no home network");
+    }
+    let code = "0123456789abcdef0123456789abcdef";
+    for (page, name, words) in [(4, "gog", "one-time-code-1"), (5, "epic", code)] {
+        let (ui, address) = from_a_phone(false, words, |store| {
+            store.set_page_sign_in(page);
+            store.invoke_page_sign_in_press();
+        });
+        assert!(address.contains(&format!("&s={name}&")), "{address}");
+        // (Epic's library is read by a program that may not be here.)
+        let store = ui.global::<Store>();
+        assert!(page != 4 || store.get_gog_signed_in(), "{}", store.get_toast());
+        assert!(!store.get_toast().contains("phone"), "{}", store.get_toast());
+    }
+}
+
 thread_local! {
     /// The window of the test below, for its stand-in of a phone to read the typed code off.
     static ON_SCREEN: std::cell::RefCell<Option<slint::Weak<crumpet_market::AppWindow>>> = const { std::cell::RefCell::new(None) };
