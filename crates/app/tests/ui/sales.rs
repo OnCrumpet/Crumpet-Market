@@ -324,6 +324,13 @@ fn its_prices_and_its_add_ons_say_the_whole_sale() {
         settle();
         s.activate(if shell == Shell::Tv { "About" } else { "Prices" });
         whole(&s, "", MADE_UP, &format!("{shell:?} {width}, its prices"));
+        if shell == Shell::Tv {
+            // The same facts again, on the page that reads them in full.
+            s.tv_down_to("Technical details");
+            s.press(Key::Return);
+            whole(&s, "TvReader", MADE_UP, &format!("TV {width}, the facts in full"));
+            s.press(Key::Return);
+        }
         s.store().set_price_rows(ModelRc::default());
         s.store().set_add_ons(list(vec![addon.clone()]));
         settle();
