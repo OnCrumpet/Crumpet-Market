@@ -518,6 +518,11 @@ fn social_preview(path: &std::path::Path) -> bool {
 /// light where what is drawn is dark (made for GitHub's white page), dark where it
 /// is light, so that its lettering never vanishes into the screen behind it.
 fn on_plate(picture: image::RgbaImage) -> image::RgbaImage {
+    on_plate_from(picture, 128)
+}
+
+/// The same, on the light plate unless what is drawn is lighter than `light` (0 to 255).
+pub(crate) fn on_plate_from(picture: image::RgbaImage, light: u64) -> image::RgbaImage {
     let mut picture = picture;
     let (mut sum, mut weight) = (0u64, 0u64);
     for p in picture.pixels() {
@@ -528,7 +533,7 @@ fn on_plate(picture: image::RgbaImage) -> image::RgbaImage {
     if weight == picture.pixels().len() as u64 * 255 {
         return picture;
     }
-    let dark = weight > 0 && sum / weight < 128;
+    let dark = weight > 0 && sum / weight < light;
     let plate: [u32; 3] = if dark { [0xee, 0xf0, 0xf3] } else { [0x1b, 0x1f, 0x27] };
     for p in picture.pixels_mut() {
         let a = p[3] as u32;
@@ -718,6 +723,9 @@ pub(crate) fn picture_drawn(id: &str, given: slint::Image, size: i32) -> slint::
     // Something for adults keeps its logo covered, as its tile does.
     if given.size().width == 0 {
         return given;
+    }
+    if id == crate::cards::SYSTEM_CARD {
+        return crate::system_face::logo_drawn(given, size);
     }
     let found = picture_at(
         id,
@@ -1029,6 +1037,14 @@ impl App {
         });
     }
 
+    /// Has an app's own picture been asked for? (Public for the tests: a website's comes
+    /// from the site, which learns of the visit.)
+    #[doc(hidden)]
+    pub fn asked_for_picture(&self, id: &str) -> bool {
+        let key = AppId::parse(id).map(|id| crumpet_fetch::icons::app_key(&id));
+        key.is_some_and(|key| self.pictures_requested.lock().unwrap().contains(&key))
+    }
+
     /// Fetch pictures for every app on screen that does not have one yet. Runs after
     /// each job, so whatever a job put on screen gets its pictures; owners already asked
     /// for are skipped, which is also what ends the chain.
@@ -1104,6 +1120,13 @@ impl App {
         }
         shown.push(store.get_app().id.to_string());
         shown.extend(store.get_similar().iter().map(|c| c.id.to_string()));
+        // The other ways to use a service, once their list was opened: a website's picture
+        // is the site's own, and it need not learn of whoever only looked at another app.
+        let ways: Vec<String> = match store.get_ways_seen() == store.get_app().id {
+            true => store.get_tv_ways().iter().map(|way| way.card.id.to_string()).collect(),
+            false => Vec::new(),
+        };
+        shown.extend(ways.iter().cloned());
         // The home page, the library and the open app: few enough that a project's
         // own logo is looked for. A page of search results is not.
         let few: HashSet<String> = shown.iter().cloned().collect();
@@ -1115,6 +1138,7 @@ impl App {
         }
         on_a_page.insert(store.get_app().id.to_string());
         on_a_page.extend(store.get_similar().iter().map(|c| c.id.to_string()));
+        on_a_page.extend(ways);
         shown.extend(store.get_results().iter().map(|c| c.id.to_string()));
         // What the person has just opened or searched for.
         let mut opened: HashSet<String> = HashSet::new();
@@ -1527,6 +1551,10 @@ impl App {
             if crate::updates::is_own(own.as_ref(), card.id.as_str()) {
                 return None;
             }
+            // The system's own card has the system's logo, which is not kept with the apps'.
+            if card.id == crate::cards::SYSTEM_CARD {
+                return None;
+            }
             // Something for adults keeps its logo covered in a list.
             if card.adult {
                 return None;
@@ -1569,6 +1597,15 @@ impl App {
         }
         repaint(store.get_results());
         repaint(store.get_similar());
+        let ways = store.get_tv_ways();
+        for row in 0..ways.row_count() {
+            let Some(mut way) = ways.row_data(row) else { continue };
+            // (Large, as the one the remote is on is drawn.)
+            if let Some(icon) = large(&way.card).filter(|_| !way.card.adult) {
+                way.card.icon = icon;
+                ways.set_row_data(row, way);
+            }
+        }
         repaint(store.get_owned());
         repaint(store.get_owned_epic());
         repaint(store.get_owned_amazon());

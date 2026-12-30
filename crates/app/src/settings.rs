@@ -46,8 +46,8 @@ pub enum Change {
     ConnectIndexers(String, String),
     /// One of the places apps come from, switched on or off.
     Source(String, bool),
-    /// F-Droid's Android games offered on this Linux.
-    AndroidGames(bool),
+    /// Android apps offered on this Linux.
+    AndroidApps(bool),
     /// The Internet Archive's torrents searched, and those with no rights stated.
     ArchiveSearch(bool, bool),
     /// Flatpak or snapd installed, and with it the apps of Flathub or the Snap Store.
@@ -150,6 +150,9 @@ pub(crate) fn source_named(name: &str) -> Option<SourceKind> {
     AppId::parse(&format!("{name}:x")).map(|id| id.source)
 }
 
+/// The sources that have nothing but Android apps.
+const ANDROIDS_OWN: [SourceKind; 2] = [SourceKind::FDroid, SourceKind::Repo];
+
 pub(crate) fn make_catalog(
     platform: &Platform,
     demo: bool,
@@ -174,11 +177,14 @@ pub(crate) fn make_catalog(
     catalog.include_prereleases = settings.include_prereleases;
     catalog.show_everything = settings.show_everything;
     catalog.disabled = settings.disabled_sources.iter().filter_map(|name| source_named(name)).collect();
-    // Android games switched off while some are on this Linux: theirs as a source that is
-    // switched off is, not looked in and still asked about what is installed from it.
+    // Android apps switched off while some are on this Linux: their sources as one that is
+    // switched off is, not looked in and still asked about what is installed from it. And
+    // projects' own Android apps are updated where they are here, and not offered anew.
     if !android && platform.runs_android() {
-        catalog.disabled.push(SourceKind::FDroid);
+        catalog.disabled.extend(ANDROIDS_OWN);
     }
+    // (Said too where none are here: a page that was read before still shows them.)
+    catalog.new_android_apps = android || platform.linux.is_none();
     catalog.use_own_sources(settings.own_sources.iter().map(crate::state::OwnSource::for_fetch).collect());
     let flatpaks = settings.flatpak_stores.iter().map(crate::state::FlatpakStore::for_fetch).collect();
     catalog.use_flatpak_stores(flatpaks, dirs.flatpak.clone(), dirs.flatpak_roots.clone());
@@ -338,7 +344,11 @@ impl App {
             store.set_can_turn_on_multilib(linux.is_some_and(|linux| linux.multilib_off));
         }
         // Android's app repositories, where Android apps are installed.
-        let android = self.platform.read().unwrap().os == crumpet_fetch::platform::Os::Android;
+        let android = {
+            let platform = self.platform.read().unwrap();
+            let offered = platform.runs_android() && self.android_offered.load(Ordering::SeqCst);
+            offered || platform.os == crumpet_fetch::platform::Os::Android
+        };
         store.set_repositories_here(android);
         let repositories: Vec<crate::RepositoryRow> = crumpet_fetch::fdroid::listed(&settings.repositories.for_fetch())
             .into_iter()
@@ -521,7 +531,7 @@ impl App {
         self.refresh_quota(ui);
     }
 
-    /// What can be installed here has changed (Windows programs or Android games are
+    /// What can be installed here has changed (Windows programs or Android apps are
     /// offered now, or no longer): a new catalog, and the search made again.
     pub(crate) fn offers_changed(self: &Arc<Self>, ui: &AppWindow) {
         self.rebuild_catalog();
@@ -536,20 +546,21 @@ impl App {
         }
     }
 
-    /// Offer Android games on this Linux, or stop.
-    pub(crate) fn set_android_games(self: &Arc<Self>, ui: &AppWindow, on: bool) {
+    /// Offer Android apps on this Linux, or stop.
+    pub(crate) fn set_android_apps(self: &Arc<Self>, ui: &AppWindow, on: bool) {
         if !self.android_possible {
             return;
         }
         self.update_state(ui, |state| state.settings.show_android_apps = on);
         self.android_offered.store(on, Ordering::SeqCst);
         {
-            // The games that are here, or on their way, still open, update and have pages.
-            let coming = |id: &str| id.to_lowercase().starts_with("fdroid:");
-            let installing = self.installing.lock().unwrap().as_ref().is_some_and(|(id, _)| coming(id));
-            let waiting = self.download_queue.lock().unwrap().iter().any(|w| coming(&w.details.summary.id.to_string()));
-            let paused = self.paused.lock().unwrap().iter().any(|w| coming(&w.details.summary.id.to_string()));
-            let looked_after = on || installing || waiting || paused || self.state().has_android_games();
+            // The apps that are here, or on their way, still open, update and have pages.
+            // (What is being installed now is known by its id alone, which does not say.)
+            let coming = |w: &crate::Waiting| w.option.info.format == crumpet_fetch::asset::Format::Apk;
+            let installing = self.installing.lock().unwrap().is_some();
+            let waiting = self.download_queue.lock().unwrap().iter().any(coming);
+            let paused = self.paused.lock().unwrap().iter().any(coming);
+            let looked_after = on || installing || waiting || paused || self.state().has_android_apps(&self.dirs);
             let mut platform = self.platform.write().unwrap();
             match (self.real_device, platform.linux.as_mut()) {
                 (true, _) => platform.offer_android(looked_after),
@@ -560,12 +571,12 @@ impl App {
         self.offers_changed(ui);
     }
 
-    /// The sources of this device that can be chosen from: not F-Droid's games on a Linux
+    /// The sources of this device that can be chosen from: not those of Android apps on a Linux
     /// where they are switched off, though those already here are still looked after.
     pub(crate) fn sources_here(&self) -> Vec<SourceKind> {
         let mut kinds = self.catalog().available_sources();
         if self.platform.read().unwrap().runs_android() && !self.android_offered.load(Ordering::SeqCst) {
-            kinds.retain(|kind| *kind != SourceKind::FDroid);
+            kinds.retain(|kind| !ANDROIDS_OWN.contains(kind));
         }
         kinds
     }
@@ -584,6 +595,8 @@ impl App {
             }
             Err(shared) => shared,
         };
+        // (Before anything can ask it.)
+        self.tell_of_android_apps_to(&fresh);
         *self.catalog.write().unwrap() = fresh;
         // What the old one was asked for the end of Home is not shown when it comes (see
         // `load_later_collections`): the new one may be asked again.
@@ -1163,7 +1176,7 @@ impl App {
             Change::AdultOnHome(on) | Change::AdultUncovered(on) | Change::AutoUpdate(on) => !on,
             Change::WindowsApps(on) => !on,
             Change::Source(_, on) | Change::Repository(_, on) | Change::Store(_, on) => !on,
-            Change::AndroidGames(on) => !on,
+            Change::AndroidApps(on) => !on,
             Change::ArchiveSearch(on, unstated) => {
                 (!on || !settings.archive_off) && (!unstated || settings.archive_unstated)
             }
@@ -1285,7 +1298,7 @@ impl App {
             }
             Change::ConnectIndexers(address, key) => return self.connect_indexers(ui, &address, &key),
             Change::Source(name, on) => return self.set_source(ui, &name, on),
-            Change::AndroidGames(on) => return self.set_android_games(ui, on),
+            Change::AndroidApps(on) => return self.set_android_apps(ui, on),
             Change::ArchiveSearch(on, unstated) => return self.set_archive_search(ui, on, unstated),
             Change::SetUp(helper) => return self.set_up(ui, helper),
             Change::Country(code) => return self.country_chosen(ui, &code),

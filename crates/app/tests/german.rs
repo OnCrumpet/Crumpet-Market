@@ -129,7 +129,6 @@ fn every_page_is_in_german() {
     }
     store.set_page(4);
     look("this device");
-    let _ = std::fs::remove_dir_all(&root);
 
     // A TV's keyboard has German's own letters, over the others, and begins on the q.
     store.invoke_osk_open();
@@ -138,6 +137,40 @@ fn every_page_is_in_german() {
     assert_eq!((store.get_osk_at(), store.get_osk_rows()), (4, 5));
     store.invoke_osk_tap(1);
     assert_eq!(store.get_query(), "ö");
+
+    // The buttons of a TV's own page take three lines in German where words are drawn large:
+    // the last of them is on the screen while it is lit, and so is the end of the list of
+    // what is waiting, one press of Down further.
+    let options = Options { platform: Platform::preset("linux-x64-fedora"), shell: Some(Shell::Tv), ..options };
+    let (tv, app) = build(&options).unwrap();
+    tv.window().set_size(slint::LogicalSize::new(1280.0, 720.0));
+    tv.show().unwrap();
+    app.check_system(&tv, false);
+    let store = tv.global::<Store>();
+    store.set_page(4);
+    store.set_text_size(1.3);
+    store.set_system_detail("Die Liste der Updates wurde in der letzten Stunde geholt. ".repeat(5).into());
+    let press = |key: slint::platform::Key| {
+        let text: slint::SharedString = key.into();
+        tv.window().dispatch_event(slint::platform::WindowEvent::KeyPressed { text: text.clone() });
+        tv.window().dispatch_event(slint::platform::WindowEvent::KeyReleased { text });
+    };
+    let whole = |label: &str| {
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+        let shown = i_slint_backend_testing::ElementHandle::find_by_accessible_label(&tv, label).next();
+        shown.is_some_and(|shown| shown.absolute_position().y + shown.size().height <= 720.0)
+    };
+    assert!(whole("System aktualisieren") && !whole("Desktop-Ansicht"), "more than fits");
+    for _ in 0..3 {
+        press(slint::platform::Key::RightArrow);
+    }
+    assert!(whole("Desktop-Ansicht"), "the last button");
+    let last = store.get_system_updates().iter().last().unwrap();
+    for _ in 0..store.get_system_updates().row_count() {
+        press(slint::platform::Key::DownArrow);
+    }
+    assert!(whole(&format!("{}   {}", last.name, last.change)), "the last of what is waiting");
+    let _ = std::fs::remove_dir_all(&root);
 
     // What the code asked to have translated and could not: not names and figures
     // (a number, one word, words that all begin with a capital, text already in
