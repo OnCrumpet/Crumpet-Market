@@ -1298,6 +1298,9 @@ impl App {
             }
             Change::ConnectIndexers(address, key) => return self.connect_indexers(ui, &address, &key),
             Change::Source(name, on) => return self.set_source(ui, &name, on),
+            Change::Watch(id, on) if crate::albums_plugins::is_one(&id) => {
+                return self.switch_music_plugin(ui, &id, on)
+            }
             Change::Watch(id, on) => return self.switch_watch_plugin(ui, &id, on),
             Change::AndroidApps(on) => return self.set_android_apps(ui, on),
             Change::ArchiveSearch(on, unstated) => return self.set_archive_search(ui, on, unstated),
@@ -1377,6 +1380,9 @@ impl App {
         // (Its rows and an open title's page go by it as well.)
         if self.on_watch(ui) {
             self.open_watch(ui);
+        }
+        if self.on_albums(ui) {
+            self.open_albums(ui);
         }
     }
 }

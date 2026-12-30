@@ -326,6 +326,10 @@ msgctxt "TvShell"
 msgid "Address of qBittorrent's web interface"
 msgstr "qBittorrent 网页界面的地址"
 
+msgctxt "MusicServer"
+msgid "Address of the server"
+msgstr "服务器地址"
+
 msgctxt "WatchServers"
 msgid "Address of the server"
 msgstr "服务器地址"
@@ -349,6 +353,10 @@ msgstr "首页上的成人内容"
 msgctxt "TvShell"
 msgid "Adult content uncovered (off in Family mode)"
 msgstr "不遮盖成人内容（家庭模式下关闭）"
+
+msgctxt "AlbumWords"
+msgid "Albums"
+msgstr "专辑"
 
 msgctxt "SourceFilter"
 msgid "All"
@@ -465,6 +473,10 @@ msgstr "Android 应用也可以来自 F-Droid 格式的软件库，每个软件�
 msgctxt "TvShell"
 msgid "Announcement"
 msgstr "公告"
+
+msgctxt "MusicServer"
+msgid "Another address"
+msgstr "其他地址"
 
 msgctxt "SettingsCards"
 msgid "Any age"
@@ -1250,6 +1262,10 @@ msgctxt "DetailsBody"
 msgid "Connect your Steam account to review this game."
 msgstr "连接你的 Steam 账户即可评价这款游戏。"
 
+msgctxt "MusicServer"
+msgid "Continue"
+msgstr "继续"
+
 msgctxt "CommandBox"
 msgid "Copied"
 msgstr "已复制"
@@ -1565,6 +1581,10 @@ msgstr "发现"
 msgctxt "TvShell"
 msgid "Done"
 msgstr "完成"
+
+msgctxt "TvAlbums"
+msgid "Down reads on  ·  Left goes back"
+msgstr "向下继续阅读  ·  向左返回"
 
 msgctxt "TvWatch"
 msgid "Down reads on  ·  Left goes back"
@@ -2054,6 +2074,10 @@ msgctxt "DetailsBody"
 msgid "Get updates for {} again"
 msgstr "重新接收 {} 的更新"
 
+msgctxt "AlbumWords"
+msgid "Getting the list of music. The first time takes a moment."
+msgstr "正在获取音乐列表。第一次需要一点时间。"
+
 msgctxt "GitHubAccount"
 msgid "GitHub access"
 msgstr "GitHub 访问"
@@ -2463,6 +2487,14 @@ msgctxt "TvShell"
 msgid "It goes to:"
 msgstr "它会发送到："
 
+msgctxt "AlbumWords"
+msgid "It is fetched from GitHub, and did not come. Your connection may be down."
+msgstr "列表从 GitHub 获取，但没有收到。可能是网络断开了。"
+
+msgctxt "SettingsWords"
+msgid "It learns nothing until you open its website from here. Artists and albums come from a list that is looked through on this device, so nobody learns what you look for."
+msgstr "在你从这里打开它的网站之前，它什么也不会收到。艺人和专辑来自一份在这台设备上查找的列表，因此没有人知道你在找什么。"
+
 msgctxt "DetailsBody"
 msgid "It starts when the download before it has finished."
 msgstr "前一个下载完成后开始。"
@@ -2487,6 +2519,10 @@ msgctxt "VotePanel"
 msgid "It worked"
 msgstr "可以运行"
 
+msgctxt "MusicServer"
+msgid "Its address, for example {}"
+msgstr "它的地址，例如 {}"
+
 msgctxt "WatchServers"
 msgid "Its address, for example {}"
 msgstr "它的地址，例如 {}"
@@ -2498,6 +2534,10 @@ msgstr "它的密钥"
 msgctxt "SettingsCards"
 msgid "Its privacy page"
 msgstr "其隐私页面"
+
+msgctxt "AlbumWords"
+msgid "Its songs are not known."
+msgstr "不清楚有哪些歌曲。"
 
 msgctxt "BorrowedSafety"
 msgid "Its weakest checks"
@@ -2812,6 +2852,10 @@ msgctxt "TvShell"
 msgid "Looking it up…"
 msgstr "正在查找…"
 
+msgctxt "AlbumWords"
+msgid "Looking through the list…"
+msgstr "正在查找列表…"
+
 msgctxt "SettingsCards"
 msgid "Looking…"
 msgstr "正在查找…"
@@ -2867,6 +2911,10 @@ msgstr "适合电视"
 msgctxt "TipsWords"
 msgid "Make Crumpet better"
 msgstr "让 Crumpet 更好用"
+
+msgctxt "MusicServer"
+msgid "Make a key on your server's own page and paste it here. Crumpet Market keeps it on this device with your other sign-ins."
+msgstr "在你的服务器页面上创建一个密钥并粘贴到这里。Crumpet Market 会将它与你的其他登录信息一起保存在这台设备上。"
 
 msgctxt "PluginsBody"
 msgid "Make your own"
@@ -2940,6 +2988,14 @@ msgctxt "TvShell"
 msgid "More about {}"
 msgstr "关于 {} 的更多内容"
 
+msgctxt "Makers"
+msgid "More by {}"
+msgstr "{} 的更多作品"
+
+msgctxt "TvAlbums"
+msgid "More by {}"
+msgstr "{} 的更多作品"
+
 msgctxt "DetailsBody"
 msgid "More info"
 msgstr "更多信息"
@@ -2967,6 +3023,10 @@ msgstr "更多类似的"
 msgctxt "PluginPanel"
 msgid "More repositories ({})"
 msgstr "更多软件库（{}）"
+
+msgctxt "AlbumWords"
+msgid "Most listened to"
+msgstr "最多人听"
 
 msgctxt "ResultOrder"
 msgid "Most popular"
@@ -3019,6 +3079,10 @@ msgstr "音乐"
 msgctxt "TvShell"
 msgid "Music"
 msgstr "音乐"
+
+msgctxt "AlbumWords"
+msgid "Music for “{}”"
+msgstr "“{}”的音乐"
 
 msgctxt "SettingsWords"
 msgid "Music: soft music while you look about. It steps back for the bells of an install, which end with a chime, and is silent during a video or when another window is in front. It is fetched once, 8 MB, the first time it is on."
@@ -3263,6 +3327,10 @@ msgstr "暂时没有适合这台电视的内容。按上键搜索。"
 msgctxt "TvShell"
 msgid "Nothing for this handheld yet. Press Up to search."
 msgstr "暂时没有适合这台掌机的内容。按上键搜索。"
+
+msgctxt "AlbumWords"
+msgid "Nothing found for “{}”"
+msgstr "没有找到“{}”"
 
 msgctxt "TvShell"
 msgid "Nothing has been written down yet."
@@ -3797,6 +3865,10 @@ msgid "Password to sign in to qBittorrent with"
 msgstr "登录 qBittorrent 的密码"
 
 msgctxt "GameKeys"
+msgid "Paste a key"
+msgstr "粘贴密钥"
+
+msgctxt "MusicServer"
 msgid "Paste a key"
 msgstr "粘贴密钥"
 
@@ -4616,6 +4688,10 @@ msgctxt "SettingsCards"
 msgid "Reviews you wrote"
 msgstr "你写的评价"
 
+msgctxt "TvAlbums"
+msgid "Right reads on"
+msgstr "向右继续阅读"
+
 msgctxt "TvWatch"
 msgid "Right reads on"
 msgstr "向右继续阅读"
@@ -4775,6 +4851,18 @@ msgstr "重新搜索 {}"
 msgctxt "SearchField"
 msgid "Search apps"
 msgstr "搜索应用"
+
+msgctxt "DesktopShell"
+msgid "Search artists, albums and songs"
+msgstr "搜索艺人、专辑和歌曲"
+
+msgctxt "MobileShell"
+msgid "Search artists, albums and songs"
+msgstr "搜索艺人、专辑和歌曲"
+
+msgctxt "TvShell"
+msgid "Search artists, albums and songs"
+msgstr "搜索艺人、专辑和歌曲"
 
 msgctxt "SettingsCards"
 msgid "Search for a package"
@@ -5320,6 +5408,10 @@ msgctxt "DetailsBody"
 msgid "Show the original"
 msgstr "显示原文"
 
+msgctxt "AlbumWords"
+msgid "Show the others"
+msgstr "显示其他"
+
 msgctxt "VerdictLine"
 msgid "Show the security details"
 msgstr "显示安全详情"
@@ -5391,6 +5483,10 @@ msgid "Shown: torrent {}"
 msgstr "正在显示：种子 {}"
 
 msgctxt "DetailsBody"
+msgid "Sign in"
+msgstr "登录"
+
+msgctxt "MusicServer"
 msgid "Sign in"
 msgstr "登录"
 
@@ -5533,6 +5629,10 @@ msgstr "登录以查看你已拥有哪些 Steam 游戏以及各玩了多久。Cr
 msgctxt "SettingsWords"
 msgid "Sign in to see your Epic games here, install them and start them. Epic's own sign-in page opens, and your password goes to Epic alone. Epic has no official way for other apps to do this: Crumpet Market uses Legendary, an open program made for it, which is fetched when you first sign in. It can stop working when Epic changes something. Your sign-in is kept in the same place as your others; signing out removes it."
 msgstr "登录后即可在此查看、安装和启动你的 Epic 游戏。会打开 Epic 自己的登录页面，你的密码只会发送给 Epic。Epic 没有为其他应用提供官方方式：Crumpet Market 使用专为此制作的开放程序 Legendary，它会在你首次登录时下载。当 Epic 作出更改时，它可能会停止工作。你的登录信息与其他登录信息保存在同一处；退出登录会将其删除。"
+
+msgctxt "MusicServer"
+msgid "Sign in to {}"
+msgstr "登录 {}"
 
 msgctxt "PluginCard"
 msgid "Sign in to {}"
@@ -5797,6 +5897,10 @@ msgstr "他人上传到 Internet Archive 的内容。Crumpet Market 不托管这
 msgctxt "UploadsNotice"
 msgid "Someone's uploads on the Internet Archive. Crumpet Market doesn't host them."
 msgstr "他人上传到 Internet Archive 的内容。Crumpet Market 不托管这些内容。"
+
+msgctxt "AlbumWords"
+msgid "Songs"
+msgstr "歌曲"
 
 msgctxt "ResultOrder"
 msgid "Sort by"
@@ -6118,6 +6222,10 @@ msgctxt "SettingsWords"
 msgid "The TV layout has large text and is driven with the arrow keys of a remote or keyboard. To come back from it, open This TV at the top of its screen."
 msgstr "电视布局使用大字，可用遥控器或键盘的方向键操作。要从中返回，请打开屏幕顶部的“这台电视”。"
 
+msgctxt "MusicServer"
+msgid "The address your music app uses. It works with Navidrome, Gonic and other servers that speak OpenSubsonic."
+msgstr "你的音乐应用使用的地址。支持 Navidrome、Gonic 以及其他支持 OpenSubsonic 的服务器。"
+
 msgctxt "TvShell"
 msgid "The apps come from many different places, and Crumpet Market does not review them. Only install what you trust."
 msgstr "应用来自许多不同的地方，Crumpet Market 不审核它们。请只安装你信任的应用。"
@@ -6154,6 +6262,14 @@ msgctxt "PluginsBody"
 msgid "The list couldn't be fetched"
 msgstr "无法获取列表"
 
+msgctxt "AlbumWords"
+msgid "The list no longer has it, or Family mode leaves it out."
+msgstr "列表中已没有它，或者家庭模式将其略去。"
+
+msgctxt "AlbumWords"
+msgid "The list of music could not be read"
+msgstr "无法读取音乐列表"
+
 msgctxt "SettingsWords"
 msgid "The list of reported plugins couldn't be read, so one that was reported may be among these."
 msgstr "无法读取被举报插件的列表，因此这里面可能有被举报的插件。"
@@ -6169,6 +6285,10 @@ msgstr "显示在它旁边的名字"
 msgctxt "TvShell"
 msgid "The name to show next to it"
 msgstr "显示在它旁边的名字"
+
+msgctxt "MusicServer"
+msgid "The password itself is neither kept nor sent. Crumpet Market makes a proof from it and keeps that."
+msgstr "密码本身既不保存也不发送。Crumpet Market 用它生成一个凭证，只保存该凭证。"
 
 msgctxt "SettingsCards"
 msgid "The ratings service knows the reviews written here by a number made on this device. To have them removed, give it this number; its privacy page says how."
@@ -6189,6 +6309,10 @@ msgstr "GNOME 和 KDE 使用的服务"
 msgctxt "SettingsWords"
 msgid "The sites and programs you added, and the Internet Archive until you switch it off. A torrent that is downloading also reaches its trackers and the people who share it."
 msgstr "你添加的网站和程序，以及 Internet Archive（直到你将其关闭）。正在下载的种子还会连接其 Tracker 和分享它的人。"
+
+msgctxt "AlbumWords"
+msgid "The songs could not be read."
+msgstr "无法读取歌曲。"
 
 msgctxt "SystemBody"
 msgid "The store only lists apps with a file that can be installed here. This is what it detected."
@@ -6241,6 +6365,10 @@ msgstr "电脑和手机布局的主题"
 msgctxt "TvShell"
 msgid "Themes"
 msgstr "主题"
+
+msgctxt "AlbumWords"
+msgid "There is no page of this."
+msgstr "这里没有对应的页面。"
 
 msgctxt "TvSignIn"
 msgid "There, you are asked for the code above: note it first."
@@ -6409,6 +6537,10 @@ msgstr "重试"
 msgctxt "WatchWords"
 msgid "Try again"
 msgstr "重试"
+
+msgctxt "AlbumWords"
+msgid "Try fewer words, or only the artist's name."
+msgstr "试试更少的词，或只输入艺人的名字。"
 
 msgctxt "PluginsBody"
 msgid "Turn on"
@@ -6702,6 +6834,10 @@ msgctxt "TvShell"
 msgid "Use GameMode"
 msgstr "使用 GameMode"
 
+msgctxt "MusicServer"
+msgid "Use an API key"
+msgstr "使用 API 密钥"
+
 msgctxt "TvQuestion"
 msgid "Use the TV layout"
 msgstr "使用电视布局"
@@ -6725,6 +6861,10 @@ msgstr "使用默认文件夹"
 msgctxt "OtherSource"
 msgid "Use this source"
 msgstr "使用此来源"
+
+msgctxt "MusicServer"
+msgid "Use your name and password"
+msgstr "使用用户名和密码"
 
 msgctxt "PluginCard"
 msgid "Use {}"
@@ -7118,6 +7258,10 @@ msgctxt "TvShell"
 msgid "Where to get {}"
 msgstr "从哪里获取 {}"
 
+msgctxt "AlbumWords"
+msgid "Where to listen"
+msgstr "在哪里听"
+
 msgctxt "WatchWords"
 msgid "Where to watch"
 msgstr "在哪里看"
@@ -7298,6 +7442,14 @@ msgctxt "WatchServers"
 msgid "You sign in on Plex's own page, with a code. Crumpet Market sees the servers of that account."
 msgstr "你在 Plex 自己的页面上用代码登录。Crumpet Market 可以看到该账号的服务器。"
 
+msgctxt "MusicServer"
+msgid "Your API key"
+msgstr "你的 API 密钥"
+
+msgctxt "TvShell"
+msgid "Your API key from that server"
+msgstr "你在该服务器上的 API 密钥"
+
 msgctxt "SettingsCards"
 msgid "Your Windows apps"
 msgstr "你的 Windows 应用"
@@ -7342,6 +7494,14 @@ msgctxt "TvShell"
 msgid "Your name on that server"
 msgstr "你在该服务器上的用户名"
 
+msgctxt "TvShell"
+msgid "Your name on that server, or nothing to use an API key"
+msgstr "你在该服务器上的用户名；留空则使用 API 密钥"
+
+msgctxt "MusicServer"
+msgid "Your name there"
+msgstr "你在那里的用户名"
+
 msgctxt "WatchServers"
 msgid "Your name there"
 msgstr "你在那里的用户名"
@@ -7361,6 +7521,10 @@ msgstr "需要你的密码"
 msgctxt "TvShell"
 msgid "Your password on that server"
 msgstr "你在该服务器上的密码"
+
+msgctxt "MusicServer"
+msgid "Your password there"
+msgstr "你在那里的密码"
 
 msgctxt "WatchServers"
 msgid "Your password there"
@@ -7389,6 +7553,10 @@ msgstr "你对 {} 的评价"
 msgctxt "SettingsCards"
 msgid "Your reviewer number"
 msgstr "你的评价者编号"
+
+msgctxt "SettingsWords"
+msgid "Your sign-in, and a question for the list of artists and albums there. Your own server is not told what you look for or open. At an address that begins with http, all of this crosses your network unencrypted."
+msgstr "你的登录信息，以及对那里艺人和专辑列表的请求。你自己的服务器不会得知你搜索或打开了什么。如果地址以 http 开头，这些内容会在你的网络中不加密地传输。"
 
 msgctxt "SettingsWords"
 msgid "Your sign-in. The list of what you have is read to this device and looked through here, and the pictures come from your server as you look at them. At an address that begins with http, all of this crosses your network unencrypted. For Plex, its website is asked where your servers are."

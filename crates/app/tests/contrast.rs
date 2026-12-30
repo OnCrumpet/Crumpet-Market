@@ -215,7 +215,7 @@ fn initials_in_place_of_a_picture_read_on_every_made_up_colour() {
 fn a_sources_initials_read_on_its_own_colour() {
     let stop = number(WIDGETS, "tint.darker(", "tint.darker(", ")");
     let dark = number(PLUGINS, "Theme.dark ? Theme.source-hues[plugin.hue]", ".darker(", ")");
-    // (Said in one place, for a card and for the page it opens.)
+    // (Said in one place, for a card and for the page it opens: both draw the same picture.)
     assert_eq!(PLUGINS.matches("Theme.source-hues[").count(), 2);
     assert_eq!(PLUGINS.matches("tint: Letters.ground(").count(), 1);
     for shade in Shade::both() {

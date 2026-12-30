@@ -6,7 +6,8 @@ the web: plain files, published as they are by `.github/workflows/pages.yml` to
 
 - `signin/`: the page a phone opens, from a code on a TV's screen, to sign in to a store
   (GOG, Epic or Amazon) for that TV. It also takes the person's own key for streaming
-  services, and the address, name and password of their own media server. It is static,
+  services, and the address, name and password (or, of a music
+  server, an API key) of their own media server. It is static,
   receives nothing, and stores nothing but what it was opened with, in its own tab: what
   the TV needs comes after the `#` of the page's address, which a browser sends to no
   server, and which the page takes out of the address as soon as it has read it. (A

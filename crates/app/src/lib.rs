@@ -64,6 +64,10 @@ mod wiring;
 // What the pages show.
 mod absent;
 mod achievements;
+mod albums;
+mod albums_pictures;
+mod albums_plugins;
+mod albums_show;
 mod borrowed;
 mod cards;
 pub mod carried;
@@ -582,6 +586,8 @@ pub struct App {
     room_measured_for: std::sync::atomic::AtomicUsize,
     /// The pages of movies and TV (see `watch.rs`).
     watching: Mutex<watch::Watching>,
+    /// The pages of music (see `albums.rs`; the sounds of the store itself are in `music.rs`).
+    listening: Mutex<albums::Listening>,
     /// Home's "Top this week", once asked for: each app with the ranking it is from
     /// (see `Catalog::top_this_week`). Asked once a run.
     top_this_week: Mutex<Vec<(crumpet_fetch::model::AppSummary, String)>>,

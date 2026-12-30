@@ -97,9 +97,9 @@ fn the_top_bar_is_reachable_from_an_app_page_on_a_tv() {
     open();
     assert!(s.store().get_details_open());
     s.press(Key::UpArrow);
-    // (Movies and TV is between the two.)
-    s.press(Key::LeftArrow);
-    s.press(Key::LeftArrow);
+    for _ in 0..3 {
+        s.press(Key::LeftArrow);
+    }
     s.press(Key::Return);
     assert!(!s.store().get_details_open());
     assert_eq!(s.store().get_page(), 0);
@@ -150,8 +150,7 @@ fn the_tv_has_a_library_page_and_a_home_that_is_the_store() {
     assert_eq!(library, ["This TV", "Updates available", "Installed"], "the device and the store itself come first");
     assert!(s.has("Library  ·  1 update"), "the top bar says an update is waiting");
 
-    // With the remote, from today's picks: Up to search, Up to the tabs, Right to
-    // Library, OK.
+    // With the remote, from today's picks: up to the tabs, along to Library, OK.
     s.tv_tab("Library");
     assert_eq!(s.store().get_page(), 2);
     // One app has an update: "Update apps" is there for it, with nothing else waiting.
@@ -395,7 +394,7 @@ fn the_tv_layout_has_a_way_back_that_a_remote_can_reach() {
     press(Key::UpArrow);
     press(Key::UpArrow);
     press(Key::UpArrow);
-    for _ in 0..7 {
+    for _ in 0..8 {
         press(Key::RightArrow);
     }
     press(Key::Return);
@@ -802,7 +801,7 @@ fn on_a_tv_a_key_and_a_server_are_typed_one_word_at_a_time() {
     let asks_for = |what: i32| {
         super::remote::settle();
         assert_eq!((watch.get_type_what(), store.get_osk_target()), (what, 5), "the keyboard is up for {what}");
-        assert_eq!(store.get_osk_secret(), what == 0 || what == 3, "{what}");
+        assert_eq!(store.get_osk_secret(), [0, 3, 4].contains(&what), "{what}");
     };
     let types = |words: &str| {
         store.set_tv_typed(words.into());
@@ -843,6 +842,27 @@ fn on_a_tv_a_key_and_a_server_are_typed_one_word_at_a_time() {
         assert_eq!(mark("server:jellyfin"), signed_in, "{}", watch.get_said());
         assert_eq!(watch.get_said().is_empty(), signed_in == 1);
         assert!(!store.get_tv_typed().contains(password), "and it is not left on the screen");
+    }
+
+    // A music server says what it takes: this one a name and a password, or, with nothing
+    // typed for a name, a key made there.
+    use crumpet_fetch::demo::music as heard;
+    let by_name = [(5, made::SERVER_NAME), (3, made::SERVER_PASSWORD)];
+    for (steps, signed_in) in [([(5, ""), (4, "not it")], 0), ([(5, ""), (4, heard::SERVER_KEY)], 1), (by_name, 1)] {
+        waits_for_a_phone("server:subsonic");
+        for (what, words) in [(1, "192.168.1.21:4533")].into_iter().chain(steps) {
+            asks_for(what);
+            types(words);
+        }
+        assert_eq!(mark("server:subsonic"), signed_in, "{steps:?}: {}", watch.get_said());
+        assert_eq!(watch.get_said().is_empty(), signed_in == 1);
+        assert!(!store.get_tv_typed().contains(steps[1].1), "and it is not left on the screen");
+        if signed_in == 1 {
+            store.set_page(6);
+            store.invoke_open_plugin("server:subsonic".into());
+            watch.invoke_sign_out_server(watch.get_servers().row_data(0).unwrap().id);
+            assert_eq!(mark("server:subsonic"), 0);
+        }
     }
 }
 
@@ -1718,8 +1738,10 @@ fn a_tv_has_the_settings_the_other_layouts_have() {
     let client = s.store().get_torrent_client();
     s.press(Key::Return);
     assert_ne!(s.store().get_torrent_client(), client);
-    while s.store().get_torrent_client() != 2 {
-        s.press(Key::Return);
+    for _ in 0..2 {
+        if s.store().get_torrent_client() != 2 {
+            s.press(Key::Return);
+        }
     }
     assert!(s.has("Connect to qBittorrent") && s.has("Address of qBittorrent's web interface"));
     let a_moment = || i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(100));
@@ -2658,7 +2680,7 @@ fn a_screen_reader_is_told_what_the_remotes_highlight_is_on() {
                 && tab.accessible_item_selected() == Some(true)
         })
     };
-    assert!(chosen("Home") && !chosen("Library"));
+    assert!(chosen("Home") && !chosen("Movies & TV"));
     // An app's page: its main button, then what is beside it.
     s.press(Key::DownArrow);
     s.press(Key::DownArrow);

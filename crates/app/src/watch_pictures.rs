@@ -25,9 +25,9 @@ const FILES: usize = 4000;
 const FILES_LEFT: usize = 3000;
 
 /// A picture that came, and whether it is from the person's own server.
-struct Found {
-    pixels: slint::SharedPixelBuffer<slint::Rgba8Pixel>,
-    of_theirs: bool,
+pub(crate) struct Found {
+    pub(crate) pixels: slint::SharedPixelBuffer<slint::Rgba8Pixel>,
+    pub(crate) of_theirs: bool,
 }
 
 #[derive(Default)]
@@ -46,6 +46,8 @@ struct Pictures {
 
 thread_local! {
     static PICTURES: RefCell<Pictures> = RefCell::default();
+    /// How often the person signed out of each of their servers since Market was started.
+    static SIGNED_OUT: RefCell<HashMap<String, u32>> = RefCell::default();
 }
 
 impl Pictures {
@@ -97,14 +99,35 @@ pub(crate) fn ask_again() {
     PICTURES.with(|pictures| pictures.borrow_mut().ask_again());
 }
 
-/// Signed out of a server: none of its pictures is shown any more.
-pub(crate) fn forget_theirs() {
+/// Signed out of this server: none of its pictures is shown any more.
+pub(crate) fn forget_theirs(server: &str) {
+    SIGNED_OUT.with(|signed_out| *signed_out.borrow_mut().entry(server.to_string()).or_default() += 1);
     PICTURES.with(|pictures| pictures.borrow_mut().forget_theirs());
+}
+
+/// Another number each time the person has signed out of this server: what was asked of it
+/// before that is not shown when it comes.
+pub(crate) fn times_signed_out(server: &str) -> u32 {
+    SIGNED_OUT.with(|signed_out| signed_out.borrow().get(server).copied().unwrap_or_default())
 }
 
 /// A card's picture, if it is here.
 pub(crate) fn kept(key: &str) -> Option<Image> {
     PICTURES.with(|pictures| pictures.borrow().by_key.get(key).cloned())
+}
+
+/// Keep it for every card that is drawn from now on, or until they sign out of the server it is
+/// from.
+pub(crate) fn keep(key: &str, found: Found) -> Image {
+    let image = Image::from_rgba8(found.pixels);
+    PICTURES.with(|pictures| {
+        let mut pictures = pictures.borrow_mut();
+        pictures.keep(key.to_string(), image.clone());
+        if found.of_theirs {
+            pictures.of_theirs.insert(key.to_string());
+        }
+    });
+    image
 }
 
 /// What the wide picture at the top of a title's page is kept under.
@@ -138,12 +161,13 @@ fn folder_of(server: &str) -> String {
     format!("own-{}", hashed(server)) // (not shown)
 }
 
-fn first_time(key: &str, what: &str) -> bool {
+/// Ask for something once.
+pub(crate) fn first_time(key: &str, what: &str) -> bool {
     PICTURES.with(|pictures| pictures.borrow_mut().ask(key, what))
 }
 
 /// It failed for want of a network: the next look asks again.
-fn not_asked(key: &str) {
+pub(crate) fn not_asked(key: &str) {
     PICTURES.with(|pictures| pictures.borrow_mut().asked.remove(key));
 }
 
@@ -158,7 +182,7 @@ pub(crate) fn on_dark(ui: &AppWindow) -> bool {
 
 impl App {
     /// How many pixels the shorter side of a poster is drawn at.
-    fn poster_edge(&self, ui: &AppWindow) -> u32 {
+    pub(crate) fn poster_edge(&self, ui: &AppWindow) -> u32 {
         let across = match ui.global::<Store>().get_shell() {
             // (A TV's covers grow with its screen: see `cover-w` in `ui/tv-watch.slint`.)
             Shell::Tv => ui.window().size().height as f32 / 540.0 * 118.0,
@@ -221,10 +245,30 @@ impl App {
         waiting.iter().for_each(|key| self.watch_card_seen(ui, key));
     }
 
-    /// Fetch a picture, or take the copy that is on the device, and decode it.
-    fn picture_at(&self, address: &str, edge: u32) -> crumpet_fetch::Result<Option<Found>> {
-        let _turn = FETCHING.turn();
+    /// Which of the person's own servers an address is at: one for movies, for music or both.
+    pub(crate) fn home_of(&self, address: &str) -> Option<String> {
         let server = self.watching.lock().unwrap().theirs.at_home(address).map(|shelf| shelf.server.clone());
+        server.or_else(|| self.listening.lock().unwrap().theirs.at_home(address).map(|shelf| shelf.server.clone()))
+    }
+
+    /// Fetch a picture, or take the copy that is on the device, and decode it.
+    pub(crate) fn picture_at(&self, address: &str, edge: u32) -> crumpet_fetch::Result<Option<Found>> {
+        self.picture_of(address, None, edge)
+    }
+
+    /// The same of what is on this server of theirs, and nothing if they signed out of it before
+    /// its turn came: it would be fetched, and kept, as if it were anybody's.
+    pub(crate) fn picture_of(
+        &self,
+        address: &str,
+        theirs: Option<&str>,
+        edge: u32,
+    ) -> crumpet_fetch::Result<Option<Found>> {
+        let _turn = FETCHING.turn();
+        let server = self.home_of(address);
+        if theirs.is_some() && server.as_deref() != theirs {
+            return Ok(None);
+        }
         // (Without encryption only from their own server: nobody else's is to be had so, and
         // this one may be signed out of by now.)
         if server.is_none() && !address.starts_with("https://") {
@@ -278,14 +322,7 @@ impl App {
 
     /// Draw it on every card of its title.
     fn watch_picture_came(&self, ui: &AppWindow, key: String, found: Found) {
-        let image = Image::from_rgba8(found.pixels);
-        PICTURES.with(|pictures| {
-            let mut pictures = pictures.borrow_mut();
-            pictures.keep(key.clone(), image.clone());
-            if found.of_theirs {
-                pictures.of_theirs.insert(key.clone());
-            }
-        });
+        let image = keep(&key, found);
         let watch = Watch::get(ui);
         let on_cards = |cards: ModelRc<WatchCard>| {
             for at in 0..cards.row_count() {
@@ -413,5 +450,15 @@ mod tests {
         pictures.forget_theirs();
         assert_eq!((pictures.by_key.contains_key("theirs"), pictures.by_key.contains_key("everyones")), (false, true));
         assert_eq!(pictures.order, ["everyones"]);
+    }
+
+    /// A cover that was asked of a server before they signed out of it is told by this.
+    #[test]
+    fn signing_out_is_counted_for_each_server() {
+        let before = times_signed_out("one");
+        forget_theirs("other");
+        assert_eq!(times_signed_out("one"), before);
+        forget_theirs("one");
+        assert_ne!(times_signed_out("one"), before);
     }
 }

@@ -31,8 +31,8 @@ in files only you can read:
 
 - **Crumpet Market's own settings and your recent searches**, in `market/settings.json`
   there.
-- **Movies and TV**: the titles you want to watch, in `watchlist.json`, and which services
-  you switched off, in `watch.json`. What your own media server has is in the folder for
+- **Movies, TV and music**: the titles you want to watch, in `watchlist.json`, and which
+  services you switched off, in `watch.json`. What your own media server has is in the folder for
   things read before, and is gone from there when you sign out.
 - **Your library**, in `library.json`: the apps you installed, your favourites, the
   torrents you brought, the licences you accepted, and, if you signed in to Steam, GOG,
@@ -88,8 +88,13 @@ from other people's. The
   words you search for. The
   streaming services are not asked; each has a switch under Plugins. With a key of your own,
   Movie of the Night learns the same, and that it is you;
-- your own Jellyfin, Emby or Plex server, if you sign in to it, and plex.tv for Plex: to say
-  on a title's page whether you have it already;
+- when you open "Music" on Discover: GitHub, for a list of music that is the same for everyone
+  and is searched on your device, so that nobody learns what you search for, and for the songs
+  of an album, in one of 256 parts; Wikidata, Wikimedia Commons and Wikipedia, for pictures of
+  the artists that come into view and a few lines about the one you open, which learn which
+  artist or album it was. The music services are not asked; each has a switch under Plugins;
+- your own Jellyfin, Emby or Plex server, or a music server such as Navidrome, if you sign in
+  to it, and plex.tv for Plex: to say on a page whether you have it already;
 - when you open Plugins, the website of each plugin that is switched on (GitHub, for a
   few and for those people share there), for its icon, which is then kept; and when you open the page of one, Wikidata and Wikipedia,
   for what it is, unless they are switched off;

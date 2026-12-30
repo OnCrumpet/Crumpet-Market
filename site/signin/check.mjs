@@ -177,5 +177,15 @@ for (const off of [other(64, tvs[64] ^ 1), other(1, tvs[1] ^ 1)]) {
   if (sealed !== null) wrong += console.log('SEALED to a point that is not on the curve') || 1;
 }
 
+// The page's words: every language says as many things as English does, and none of them nothing.
+const page = readFileSync(new URL('./page.js', import.meta.url), 'utf8');
+for (const name of ['WORDS', 'OWN']) {
+  const said = new Function(`${page.slice(page.indexOf(`const ${name} = {`)).split('\n};')[0]}\n}; return ${name};`)();
+  if (Object.keys(said).length !== 12) wrong += console.log(`${name} is not in twelve languages`) || 1;
+  for (const [language, texts] of Object.entries(said)) {
+    if (texts.length !== said.en.length || texts.some((text) => !text)) wrong += console.log(`${name} lacks something in ${language}`) || 1;
+  }
+}
+
 console.log(wrong ? `${wrong} wrong` : 'seal.js does what it should');
 process.exit(wrong ? 1 : 0);

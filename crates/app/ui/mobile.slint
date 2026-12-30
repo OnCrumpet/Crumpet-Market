@@ -7,6 +7,8 @@ import { ActivityStrip, OnePick, AppRow, NotOffered, RowPanel, KindFilter, Resul
 import { HomeTabs } from "home-tabs.slint";
 import { WatchBody } from "watch.slint";
 import { Watch } from "watch-types.slint";
+import { AlbumsBody } from "albums.slint";
+import { Albums } from "albums-types.slint";
 import { CategoryBanner, CategoryGrid, CategoryMark, GameKinds } from "categories.slint";
 import { DetailsBody } from "details.slint";
 import { LibraryBody } from "library.slint";
@@ -70,8 +72,9 @@ export component MobileShell inherits Rectangle {
     in property <length> inset-bottom;
     background: Theme.bg;
 
-    // Movies and TV, in the place of the home page's rows.
+    // Movies and TV, or music, in the place of the home page's rows.
     property <bool> watching: Store.page == 0 && Store.home-tab == 3 && !Store.details-open;
+    property <bool> listening: Store.page == 0 && Store.home-tab == 4 && !Store.details-open;
 
     // From one of the home page's rows shown in full, back to all of them.
     function close-row() {
@@ -154,6 +157,10 @@ export component MobileShell inherits Rectangle {
             }
             if ((event.text == Key.Escape || event.text == Key.Back) && root.watching && Watch.view > 0) {
                 Watch.back();
+                return accept;
+            }
+            if ((event.text == Key.Escape || event.text == Key.Back) && root.listening && Albums.view > 0) {
+                Albums.back();
                 return accept;
             }
             if ((event.text == Key.Escape || event.text == Key.Back) && Store.page == 0 && Store.home-tab != 0) {
@@ -270,11 +277,16 @@ export component MobileShell inherits Rectangle {
                         }
                     }
                 }
-                // Movies and TV are searched where they are: this page's own search finds apps.
+                // Movies and TV, and music, are searched where they are: this page's own search finds apps.
                 if root.watching : SearchField {
                     text <=> Store.query;
                     placeholder: @tr("Search movies and TV shows");
                     accepted(text) => { if (text != "") { Watch.search(text); } }
+                }
+                if root.listening : SearchField {
+                    text <=> Store.query;
+                    placeholder: @tr("Search artists, albums and songs");
+                    accepted(text) => { if (text != "") { Albums.search(text); } }
                 }
                 if Store.page == 1 : SearchField {
                     text <=> Store.query;
@@ -304,10 +316,14 @@ export component MobileShell inherits Rectangle {
                             vertical-stretch: 1;
                             WatchBody { on: true; compact: true; }
                         }
+                        if root.listening : Rectangle {
+                            vertical-stretch: 1;
+                            AlbumsBody { on: true; compact: true; }
+                        }
                         home-flick := Flickable {
-                            visible: !root.watching;
-                            vertical-stretch: root.watching ? 0 : 1;
-                            max-height: root.watching ? 0px : 100000px;
+                            visible: !root.watching && !root.listening;
+                            vertical-stretch: root.watching || root.listening ? 0 : 1;
+                            max-height: root.watching || root.listening ? 0px : 100000px;
                             // "Refresh" at the end of the page starts it again from the top.
                             property <int> top-tick: Store.home-top-tick;
                             changed top-tick => {

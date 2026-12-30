@@ -20,7 +20,7 @@ pub(crate) const ADD_SERVER: &str = "server"; // (not shown)
 pub(crate) const TO_PLUGINS: &str = "plugins"; // (not shown)
 
 /// Things said beside each other, with a dot between them.
-fn dotted(parts: impl IntoIterator<Item = String>) -> String {
+pub(crate) fn dotted(parts: impl IntoIterator<Item = String>) -> String {
     parts.into_iter().filter(|part| !part.is_empty()).collect::<Vec<_>>().join(" · ")
 }
 
@@ -38,7 +38,7 @@ fn score_text(score: Score) -> String {
 }
 
 /// How long a movie or an episode is.
-fn length(minutes: u32) -> String {
+pub(crate) fn length(minutes: u32) -> String {
     match (minutes / 60, minutes % 60) {
         (0, minutes) => tr(&counted(minutes.into(), "{n} min", "{n} min")),
         (hours, 0) => tr(&counted(hours.into(), "{n} h", "{n} h")),
@@ -276,7 +276,7 @@ fn title(opened: &Opened) -> WatchTitle {
 
 /// Put a list on the screen without taking apart what is there: a row keeps its place, and
 /// a card the keyboard is on keeps it, as long as it is the same.
-fn put<T: Clone + PartialEq + 'static>(
+pub(crate) fn put<T: Clone + PartialEq + 'static>(
     shown: ModelRc<T>,
     made: Vec<T>,
     same: impl Fn(&T, &T) -> bool,

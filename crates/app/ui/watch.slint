@@ -4,7 +4,7 @@
 import { CoverCard, Cover, Strip, WhereRow } from "@CrumpetKit";
 import { Theme } from "theme.slint";
 import { Store } from "types.slint";
-import { Watch, WatchCard, WatchHint, WatchRow } from "watch-types.slint";
+import { Watch, WatchCard, WatchCredit, WatchHint, WatchRow } from "watch-types.slint";
 import { Button, Busy, ChipRow, ChoiceChip, EmptyState, FadeIn, Press } from "widgets.slint";
 
 // The words of these pages that a TV says too.
@@ -31,7 +31,7 @@ export global WatchWords {
     pure public function found(words: string) -> string { @tr("Movies and TV shows for “{}”", words) }
 }
 
-component WatchHeading inherits Text {
+export component WatchHeading inherits Text {
     color: Theme.text;
     font-size: 20px;
     font-weight: 700;
@@ -39,15 +39,16 @@ component WatchHeading inherits Text {
     accessible-role: text;
 }
 
-component BackLine inherits HorizontalLayout {
+export component BackLine inherits HorizontalLayout {
+    callback pressed;
     alignment: start;
     Rectangle {
         width: line.preferred-width;
         height: 36px;
         accessible-role: button;
         accessible-label: @tr("Back");
-        accessible-action-default => { Watch.back(); }
-        Press { ring-radius: Theme.corner-small; clicked => { Watch.back(); } }
+        accessible-action-default => { root.pressed(); }
+        Press { ring-radius: Theme.corner-small; clicked => { root.pressed(); } }
         line := HorizontalLayout {
             spacing: 6px;
             padding-right: 8px;
@@ -132,9 +133,10 @@ component WatchStrip inherits VerticalLayout {
     }
 }
 
-component HintPanel inherits Rectangle {
+export component HintPanel inherits Rectangle {
     in property <WatchHint> hint;
     in property <bool> compact;
+    callback pressed;
     border-radius: Theme.corner-large;
     background: Theme.surface;
     border-width: 1px;
@@ -149,7 +151,7 @@ component HintPanel inherits Rectangle {
         }
         HorizontalLayout {
             alignment: start;
-            ChoiceChip { text: hint.action; choice: false; clicked => { Watch.hint(hint.id); } }
+            ChoiceChip { text: hint.action; choice: false; clicked => { root.pressed(); } }
         }
     }
 }
@@ -159,24 +161,26 @@ component Hints inherits VerticalLayout {
     spacing: 12px;
     if !root.compact : HorizontalLayout {
         spacing: 16px;
-        for hint in Watch.hints : HintPanel { hint: hint; horizontal-stretch: 1; preferred-width: 200px; }
+        for hint in Watch.hints : HintPanel { hint: hint; horizontal-stretch: 1; preferred-width: 200px; pressed => { Watch.hint(hint.id); } }
     }
     if root.compact : VerticalLayout {
         spacing: 12px;
-        for hint in Watch.hints : HintPanel { hint: hint; compact: true; }
+        for hint in Watch.hints : HintPanel { hint: hint; compact: true; pressed => { Watch.hint(hint.id); } }
     }
 }
 
 // Who told Crumpet Market all this: their terms ask for it wherever it is shown.
-component Credits inherits VerticalLayout {
+export component Credits inherits VerticalLayout {
+    in property <[WatchCredit]> credits: Watch.credits;
+    callback pressed(string);
     spacing: 2px;
     Text { text: WatchWords.from; color: Theme.text-dim; font-size: Theme.text-small; font-weight: 700; }
-    for credit in Watch.credits : Rectangle {
+    for credit in root.credits : Rectangle {
         height: said.preferred-height + 6px;
         accessible-role: button;
         accessible-label: credit.text;
-        accessible-action-default => { Watch.go-credit(credit.page); }
-        press := Press { ring-radius: 4px; clicked => { Watch.go-credit(credit.page); } }
+        accessible-action-default => { root.pressed(credit.page); }
+        press := Press { ring-radius: 4px; clicked => { root.pressed(credit.page); } }
         said := Text {
             width: parent.width;
             text: credit.text;
@@ -213,7 +217,7 @@ component WatchRows inherits Flickable {
             padding-right: root.side;
             VerticalLayout {
                 spacing: 6px;
-                BackLine { }
+                BackLine { pressed => { Watch.back(); } }
                 WatchHeading { text: WatchWords.found(Watch.searched); }
             }
         }
@@ -262,7 +266,7 @@ component WatchRows inherits Flickable {
         HorizontalLayout {
             padding-left: root.side;
             padding-right: root.side;
-            Credits { }
+            Credits { pressed(page) => { Watch.go-credit(page); } }
         }
     }
 }
@@ -291,7 +295,7 @@ component WatchList inherits Flickable {
         padding-top: root.compact ? 4px : 14px;
         padding-bottom: 32px;
         spacing: 14px;
-        BackLine { }
+        BackLine { pressed => { Watch.back(); } }
         VerticalLayout {
             spacing: 4px;
             WatchHeading { text: Watch.list-name; font-size: root.compact ? 22px : 26px; }
@@ -332,7 +336,7 @@ component WatchList inherits Flickable {
             ChoiceChip { text: WatchWords.go-on; choice: false; clicked => { Watch.more(); } }
         }
         if Watch.list-state == 2 : EmptyState { title: WatchWords.failed; action: WatchWords.again; acted => { Watch.more(); } }
-        Credits { }
+        Credits { pressed(page) => { Watch.go-credit(page); } }
     }
 }
 
@@ -375,7 +379,7 @@ component WatchPage inherits Flickable {
                 padding-left: root.side;
                 padding-right: root.side;
                 spacing: 14px;
-                BackLine { }
+                BackLine { pressed => { Watch.back(); } }
                 HorizontalLayout {
                     spacing: root.compact ? 16px : 28px;
                     VerticalLayout {
@@ -468,7 +472,7 @@ component WatchPage inherits Flickable {
             HorizontalLayout {
                 padding-left: root.side;
                 padding-right: root.side;
-                Credits { }
+                Credits { pressed(page) => { Watch.go-credit(page); } }
             }
         }
     }

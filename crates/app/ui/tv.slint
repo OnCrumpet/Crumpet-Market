@@ -14,6 +14,8 @@ import { VideoControls } from "overlays.slint";
 import { PluginIcon } from "plugin-settings.slint";
 import { TvWatch } from "tv-watch.slint";
 import { Watch } from "watch-types.slint";
+import { TvAlbums } from "tv-albums.slint";
+import { Albums } from "albums-types.slint";
 
 // Which highlight a screen reader is told of. The keyboard's focus stays on the whole
 // layout, which draws the remote's highlight itself, so whatever is highlighted bears a
@@ -1648,7 +1650,7 @@ export component TvShell inherits Rectangle {
         : root.signing != 0 ? TvTold.sign-in
         : root.panel-read ? TvTold.over
         : Store.details-open && (root.over-page || Store.video-open) ? TvTold.over
-        : root.zone == 1 ? (root.tab == 0 ? 0 : root.tab == 8 ? 1 : root.tab == 1 ? 2 : root.tab == 5 ? 3 : root.tab == 7 ? (root.has-cats ? 4 : 3) : root.tab == 6 ? (root.has-cats ? 5 : 4) : root.tab == 3 ? (root.has-cats ? 6 : 5) : root.tab == 4 ? (root.has-cats ? 7 : 6) : root.tab == 9 ? TvTold.corner : TvTold.page)
+        : root.zone == 1 ? (root.tab == 0 ? 0 : root.tab == 8 ? 1 : root.tab == 10 ? 2 : root.tab == 1 ? 3 : root.tab == 5 ? 4 : root.tab == 7 ? (root.has-cats ? 5 : 4) : root.tab == 6 ? (root.has-cats ? 6 : 5) : root.tab == 3 ? (root.has-cats ? 7 : 6) : root.tab == 4 ? (root.has-cats ? 8 : 7) : root.tab == 9 ? TvTold.corner : TvTold.page)
         : Store.details-open && root.sec == 7 && !root.on-fav ? root.tab-place(root.dtab)
         : root.on-settings && root.set-nav && root.set-at >= 0 ? root.set-place(root.set-at)
         : TvTold.page;
@@ -1675,6 +1677,10 @@ export component TvShell inherits Rectangle {
     // where the remote is there, is `TvWatch`'s; the search bar above it looks among them.
     property <bool> on-watch: Store.page == 0 && Store.home-tab == 3 && !root.cats-open && !Store.details-open;
     changed on-watch => { if (root.on-watch) { Watch.here(); } }
+    // And music, in the same way (`TvAlbums`).
+    property <bool> on-albums: Store.page == 0 && Store.home-tab == 4 && !root.cats-open && !Store.details-open;
+    changed on-albums => { if (root.on-albums) { Albums.here(); } }
+    property <bool> on-own-tab: root.on-watch || root.on-albums;
     property <bool> on-cats: root.cats-open && root.has-cats && Store.page == 0 && !Store.details-open;
     // The category the remote points at there, counted along the rows, and how many a row
     // has. What is said of it stands on the right, where there is room beside the tiles.
@@ -1694,6 +1700,14 @@ export component TvShell inherits Rectangle {
         if (root.on-watch) {
             if (Store.query != "") {
                 Watch.search(Store.query);
+            }
+            root.zone = 0;
+            scope.focus();
+            return;
+        }
+        if (root.on-albums) {
+            if (Store.query != "") {
+                Albums.search(Store.query);
             }
             root.zone = 0;
             scope.focus();
@@ -1736,7 +1750,7 @@ export component TvShell inherits Rectangle {
     pure function typed(event: KeyEvent) -> bool {
         !event.modifiers.control && !event.modifiers.alt && !event.modifiers.meta && Store.typable(event.text)
     }
-    property <[Section]> rows: Store.page == 2 ? Store.tv-library-rows : root.on-watch ? [] : Store.tv-rows;
+    property <[Section]> rows: Store.page == 2 ? Store.tv-library-rows : root.on-own-tab ? [] : Store.tv-rows;
     property <int> cur-row: 0;
     property <int> cur-col: 0;
     // Focused option on the details screen.
@@ -1969,7 +1983,7 @@ export component TvShell inherits Rectangle {
     function col-in-next-row() -> int {
         return root.cur-col > 2 ? 0 : max(0, min(rows[cur-row].apps.length - 1, root.cur-col));
     }
-    // What the page of movies and TV said of the last key (see `TvWatch.key`).
+    // What the page of movies and TV, or of music, said of the last key (see `TvWatch.key`).
     property <int> watch-took;
     function enter-bar() {
         // From Home, Up lands on Search: it is what people go up there for.
@@ -1982,7 +1996,7 @@ export component TvShell inherits Rectangle {
     // keeps Arabic letters from joining, which has no width: joined they are narrower than
     // the words drawn apart.)
     property <string> bar-apart: "\u{200c}"; // (not shown)
-    property <string> bar-words: @tr("Home") + root.bar-apart + @tr("Movies & TV") + root.bar-apart + (root.has-cats ? @tr("Categories") + root.bar-apart : "") + @tr("Plugins") + root.bar-apart + @tr("Settings") + root.bar-apart;
+    property <string> bar-words: @tr("Home") + root.bar-apart + @tr("Movies & TV") + root.bar-apart + @tr("Music") + root.bar-apart + (root.has-cats ? @tr("Categories") + root.bar-apart : "") + @tr("Plugins") + root.bar-apart + @tr("Settings") + root.bar-apart;
     property <string> bar-tips: TipsWords.title + (Store.tips-new > 0 ? "  ·  " + Store.tips-new : "");
     property <string> bar-tips-short: @tr("Tips") + (Store.tips-new > 0 ? "  ·  " + Store.tips-new : "");
     property <string> bar-library: Store.updates-waiting > 0 ? @tr("Library  ·  {n} update" | "Library  ·  {n} updates" % Store.updates-waiting) : @tr("Library");
@@ -1991,10 +2005,10 @@ export component TvShell inherits Rectangle {
     property <string> bar-device-short: Store.device-name + (Store.system-state == 3 ? "  ·  " + Store.system-updates.length : Store.device-trouble != "" ? "  ·  !" : "");
     // The entry of the top bar to the left or right of the focused one.
     pure function tab-left() -> int {
-        root.tab == 9 ? 4 : root.tab == 4 ? 3 : root.tab == 3 ? 6 : root.tab == 6 ? 7 : root.tab == 7 ? (root.has-cats ? 5 : 1) : root.tab == 5 ? 1 : root.tab == 1 ? 8 : 0
+        root.tab == 9 ? 4 : root.tab == 4 ? 3 : root.tab == 3 ? 6 : root.tab == 6 ? 7 : root.tab == 7 ? (root.has-cats ? 5 : 1) : root.tab == 5 ? 1 : root.tab == 1 ? 10 : root.tab == 10 ? 8 : 0
     }
     pure function tab-right() -> int {
-        root.tab == 0 ? 8 : root.tab == 8 ? 1 : root.tab == 1 ? (root.has-cats ? 5 : 7) : root.tab == 5 ? 7 : root.tab == 7 ? 6 : root.tab == 6 ? 3 : root.tab == 3 ? 4 : root.corner-here ? 9 : 4
+        root.tab == 0 ? 8 : root.tab == 8 ? 10 : root.tab == 10 ? 1 : root.tab == 1 ? (root.has-cats ? 5 : 7) : root.tab == 5 ? 7 : root.tab == 7 ? 6 : root.tab == 6 ? 3 : root.tab == 3 ? 4 : root.corner-here ? 9 : 4
     }
     // What is being installed, or failed to install away from its page, in the
     // corner: the last entry of the top bar, one Right past This TV, whose OK opens
@@ -2110,6 +2124,16 @@ export component TvShell inherits Rectangle {
             }
             root.zone = 0;
             watch-page.enter();
+        } else if (root.tab == 10) {
+            Store.leave-search();
+            // (As with movies: chosen again it does not lead away from here.)
+            if (Store.home-tab == 4) {
+                Albums.to-front();
+            } else {
+                Store.show-home-tab(4);
+            }
+            root.zone = 0;
+            albums-page.enter();
         } else if (root.tab == 1) {
             Store.page = 2;
             root.enter-library();
@@ -2316,7 +2340,9 @@ export component TvShell inherits Rectangle {
     // for each, and a row to remove each one the person added (those come last).
     // The streaming services and the person's own servers: a switch for each.
     property <int> r-watch: root.r-info + Store.information.length;
-    property <int> r-repo: root.r-watch + Store.watch-plugins.length;
+    // The places for music: a switch for each.
+    property <int> r-songs: root.r-watch + Store.watch-plugins.length;
+    property <int> r-repo: root.r-songs + Store.music-plugins.length;
     // Rows come and go here by themselves (a store answers whether it has accounts), and
     // rows are known by their numbers: the remote stays on the row it was on, and nothing
     // waits any more for a second OK, which would be another row's by now.
@@ -2560,15 +2586,15 @@ export component TvShell inherits Rectangle {
     property <[string]> set-names: [@tr("General"), @tr("Plugins"), @tr("What is shown"), @tr("Privacy"), @tr("Accounts"), @tr("Windows apps"), @tr("Family"), @tr("Updates"), @tr("Storage")];
     property <[int]> set-starts: [root.r-lang, root.src-first, root.r-kind, root.r-asked, root.r-github, Store.windows-possible ? root.win-row : root.r-fam, root.r-fam, root.r-check, root.r-dl];
     // And those of Plugins.
-    property <[string]> plug-names: [@tr("Browse one source"), @tr("Sources"), @tr("Accounts"), @tr("Other stores"), @tr("Community"), @tr("Information about apps"), @tr("Movies and TV"), @tr("Android app repositories"), @tr("Torrents")];
-    property <[int]> plug-starts: [0, root.src-first, root.r-accounts, root.r-own, root.r-look, root.r-info, root.r-watch, root.r-repo, root.r-client];
+    property <[string]> plug-names: [@tr("Browse one source"), @tr("Sources"), @tr("Accounts"), @tr("Other stores"), @tr("Community"), @tr("Information about apps"), @tr("Movies and TV"), @tr("Music"), @tr("Android app repositories"), @tr("Torrents")];
+    property <[int]> plug-starts: [0, root.src-first, root.r-accounts, root.r-own, root.r-look, root.r-info, root.r-watch, root.r-songs, root.r-repo, root.r-client];
     // Settings' second section is Plugins, which has its own page; the Windows section is
     // there only where Windows apps can run.
     pure function set-offered(i: int) -> bool {
-        root.on-plugins ? (i != 0 || root.tiles-here) && (i != 2 || Store.account-plugins.length > 0) && (i != 7 || Store.repositories-here) : i != 1 && (i != 5 || Store.windows-possible)
+        root.on-plugins ? (i != 0 || root.tiles-here) && (i != 2 || Store.account-plugins.length > 0) && (i != 8 || Store.repositories-here) : i != 1 && (i != 5 || Store.windows-possible)
     }
     pure function set-place(i: int) -> int {
-        root.on-plugins ? i - (i > 0 && !root.tiles-here ? 1 : 0) - (i > 2 && Store.account-plugins.length == 0 ? 1 : 0) - (i > 7 && !Store.repositories-here ? 1 : 0) : i - (i > 1 ? 1 : 0) - (i > 5 && !Store.windows-possible ? 1 : 0)
+        root.on-plugins ? i - (i > 0 && !root.tiles-here ? 1 : 0) - (i > 2 && Store.account-plugins.length == 0 ? 1 : 0) - (i > 8 && !Store.repositories-here ? 1 : 0) : i - (i > 1 ? 1 : 0) - (i > 5 && !Store.windows-possible ? 1 : 0)
     }
     // Into the section pointed at.
     function set-enter(i: int) {
@@ -2577,7 +2603,7 @@ export component TvShell inherits Rectangle {
         root.sys-row = root.on-plugins ? root.plug-starts[i] : root.set-starts[i];
     }
     // The section the highlighted setting is in.
-    property <int> set-in: root.on-plugins ? (root.sys-row >= root.r-client ? 8 : Store.repositories-here && root.sys-row >= root.r-repo ? 7 : root.sys-row >= root.r-watch ? 6 : root.sys-row >= root.r-info ? 5 : root.sys-row >= root.r-look ? 4 : root.sys-row >= root.r-own ? 3 : root.sys-row >= root.r-accounts ? 2 : root.sys-row >= root.src-first ? 1 : 0) : root.sys-row >= root.r-dl ? 8 : root.sys-row >= root.r-check ? 7 : root.sys-row >= root.r-fam ? 6 : Store.windows-possible && root.sys-row >= root.win-row ? 5 : root.sys-row >= root.r-github ? 4 : root.sys-row >= root.r-asked ? 3 : root.sys-row >= root.r-kind ? 2 : 0;
+    property <int> set-in: root.on-plugins ? (root.sys-row >= root.r-client ? 9 : Store.repositories-here && root.sys-row >= root.r-repo ? 8 : root.sys-row >= root.r-songs ? 7 : root.sys-row >= root.r-watch ? 6 : root.sys-row >= root.r-info ? 5 : root.sys-row >= root.r-look ? 4 : root.sys-row >= root.r-own ? 3 : root.sys-row >= root.r-accounts ? 2 : root.sys-row >= root.src-first ? 1 : 0) : root.sys-row >= root.r-dl ? 8 : root.sys-row >= root.r-check ? 7 : root.sys-row >= root.r-fam ? 6 : Store.windows-possible && root.sys-row >= root.win-row ? 5 : root.sys-row >= root.r-github ? 4 : root.sys-row >= root.r-asked ? 3 : root.sys-row >= root.r-kind ? 2 : 0;
     changed on-settings => {
         root.set-nav = false;
         root.kept-for = 0;
@@ -2602,7 +2628,7 @@ export component TvShell inherits Rectangle {
     }
     property <int> sent-row: 0;
     // Among the accounts, the first of the person's own servers: they are the last rows, after
-    // the key, and there is one to sign in to each of the three kinds.
+    // the key, and there is one to sign in to each of the four kinds.
     property <int> first-server: max(0, Store.account-plugins.length - Store.watch-accounts + 1);
     Timer {
         interval: 60ms;
@@ -2647,7 +2673,7 @@ export component TvShell inherits Rectangle {
         Store.tv-typed = root.kept-for == which ? root.kept-words : start;
         Store.osk-target = 5;
         // qBittorrent's password and the indexers' key are secrets.
-        Store.osk-secret = which == 3 || which == 5 || which == 20 || which == 23;
+        Store.osk-secret = which == 3 || which == 5 || which == 20 || which == 23 || which == 24;
         Store.osk-open();
         root.osk = true;
     }
@@ -2844,7 +2870,9 @@ export component TvShell inherits Rectangle {
             Store.set-archive-search(true, !Store.archive-unstated);
         } else if (root.sys-row == root.r-arch-copy) {
             Store.open-copyright();
-        } else if (root.sys-row >= root.r-watch && root.sys-row < root.r-repo) {
+        } else if (root.sys-row >= root.r-songs && root.sys-row < root.r-repo) {
+            Store.switch-plugin(Store.music-plugins[root.sys-row - root.r-songs].id, !Store.music-plugins[root.sys-row - root.r-songs].on);
+        } else if (root.sys-row >= root.r-watch && root.sys-row < root.r-songs) {
             Store.switch-plugin(Store.watch-plugins[root.sys-row - root.r-watch].id, !Store.watch-plugins[root.sys-row - root.r-watch].on);
         } else if (root.sys-row >= root.r-info && root.sys-row < root.r-watch) {
             Store.switch-plugin(Store.information[root.sys-row - root.r-info].id, !Store.information[root.sys-row - root.r-info].on);
@@ -4574,14 +4602,14 @@ export component TvShell inherits Rectangle {
                 } else if (event.text == Key.UpArrow) {
                     // From search, up to the tabs.
                     if (root.tab == 2) {
-                        root.tab = root.on-watch ? 8 : 0;
+                        root.tab = root.on-watch ? 8 : root.on-albums ? 10 : 0;
                     }
                 } else if (event.text == Key.DownArrow) {
                     if (root.tab == 2) {
                         // From search, down to the apps, by way of the box over them.
                         if (root.site-here) {
                             root.zone = 3;
-                        } else if (rows.length > 0 || root.on-watch) {
+                        } else if (rows.length > 0 || root.on-own-tab) {
                             root.zone = 0;
                         }
                     } else if (root.on-cats) {
@@ -4603,7 +4631,7 @@ export component TvShell inherits Rectangle {
                 } else if (event.text == Key.Escape || event.text == Key.Back || event.text == Key.Backspace) {
                     // Back from anywhere but Home goes Home; on Home there is nowhere
                     // further back, so the system may have the key.
-                    if (Store.page == 0 && !root.on-cats && !root.on-watch) {
+                    if (Store.page == 0 && !root.on-cats && !root.on-own-tab) {
                         return reject;
                     }
                     root.tab = 0;
@@ -4644,8 +4672,8 @@ export component TvShell inherits Rectangle {
                 }
                 return accept;
             }
-            if (root.on-watch) {
-                root.watch-took = watch-page.key(event);
+            if (root.on-own-tab) {
+                root.watch-took = root.on-watch ? watch-page.key(event) : albums-page.key(event);
                 if (root.watch-took == 2) {
                     return reject;
                 }
@@ -5608,12 +5636,13 @@ export component TvShell inherits Rectangle {
         bar-demo := Text { visible: false; accessible-role: none; text: Store.demo ? @tr("Demo catalogue") : ""; font-size: 10 * u; font-weight: 700; }
         // (What stands beside the words: the logo, the name, the room in and between,
         // and a little over: each word is drawn on whole pixels, and measured in one line here.)
-        property <length> bar-room: self.width - 2 * margin - (Store.demo ? bar-demo.preferred-width + 24 * u : 0px) - (root.has-cats ? 392 : 360) * u;
-        property <int> bar-tight: bar-all.preferred-width <= self.bar-room ? 0 : bar-some.preferred-width <= self.bar-room ? 1 : bar-few.preferred-width <= self.bar-room ? 2 : bar-few.preferred-width <= self.bar-room + (root.has-cats ? 80 : 70) * u ? 3 : 4;
+        property <length> bar-room: self.width - 2 * margin - (Store.demo ? bar-demo.preferred-width + 24 * u : 0px) - (root.has-cats ? 424 : 392) * u;
+        property <int> bar-tight: bar-all.preferred-width <= self.bar-room ? 0 : bar-some.preferred-width <= self.bar-room ? 1 : bar-few.preferred-width <= self.bar-room ? 2 : bar-few.preferred-width <= self.bar-room + (root.has-cats ? 90 : 80) * u ? 3 : 4;
         // Where it is still too much (a handheld's screen in German, large text): the logo
         // without the name, everything closer, and then the words as small as they have to be.
-        property <length> bar-least: self.width - 2 * margin - (Store.demo ? 18 * u : 0px) - (root.has-cats ? 134 : 121) * u;
-        property <float> bar-scale: self.bar-tight < 4 ? 1 : max(0.6, min(1, self.bar-least / (bar-few.preferred-width + (Store.demo ? bar-demo.preferred-width : 0px))));
+        property <length> bar-least: self.width - 2 * margin - (Store.demo ? 18 * u : 0px) - (root.has-cats ? 150 : 137) * u;
+        // (Under 0.6 only with the made-up catalogue's label beside them in large text.)
+        property <float> bar-scale: self.bar-tight < 4 ? 1 : max(0.35, min(1, self.bar-least / (bar-few.preferred-width + (Store.demo ? bar-demo.preferred-width : 0px))));
         HorizontalLayout {
             x: margin;
             y: top;
@@ -5640,7 +5669,7 @@ export component TvShell inherits Rectangle {
                 text: @tr("Home");
                 tight: scope.bar-tight - 2;
                 scale: scope.bar-scale;
-                current: Store.page == 0 && !Store.details-open && !root.cats-open && !root.on-watch;
+                current: Store.page == 0 && !Store.details-open && !root.cats-open && !root.on-own-tab;
                 focused: root.zone == 1 && root.tab == 0 && !search.has-focus;
                 clicked => { root.point-tab(0); }
             }
@@ -5656,6 +5685,16 @@ export component TvShell inherits Rectangle {
             }
             TvTab {
                 u: root.u;
+                text: @tr("Music");
+                tight: scope.bar-tight - 2;
+                scale: scope.bar-scale;
+                current: root.on-albums;
+                focused: root.zone == 1 && root.tab == 10 && !search.has-focus;
+                clicked => { root.point-tab(10); }
+                place: 2;
+            }
+            TvTab {
+                u: root.u;
                 text: root.bar-library;
                 shown: scope.bar-tight >= 2 ? root.bar-library-short : self.text;
                 tight: scope.bar-tight - 2;
@@ -5663,7 +5702,7 @@ export component TvShell inherits Rectangle {
                 current: root.on-library;
                 focused: root.zone == 1 && root.tab == 1 && !search.has-focus;
                 clicked => { root.point-tab(1); }
-                place: 2;
+                place: 3;
                 attention: Store.updates-waiting > 0;
             }
             if root.has-cats : TvTab {
@@ -5674,7 +5713,7 @@ export component TvShell inherits Rectangle {
                 current: root.cats-open && (Store.page == 0 || Store.page == 1) && !Store.details-open;
                 focused: root.zone == 1 && root.tab == 5 && !search.has-focus;
                 clicked => { root.point-tab(5); }
-                place: 3;
+                place: 4;
             }
             // Where apps come from, one source at a time, and what other people share.
             TvTab {
@@ -5685,7 +5724,7 @@ export component TvShell inherits Rectangle {
                 current: root.on-plugins || (Store.from-plugins && Store.page == 1 && !Store.details-open);
                 focused: root.zone == 1 && root.tab == 7 && !search.has-focus;
                 clicked => { root.point-tab(7); }
-                place: root.has-cats ? 4 : 3;
+                place: root.has-cats ? 5 : 4;
             }
             // What would make the store work better here; its number, what is new there.
             TvTab {
@@ -5697,7 +5736,7 @@ export component TvShell inherits Rectangle {
                 current: root.on-tips;
                 focused: root.zone == 1 && root.tab == 6 && !search.has-focus;
                 clicked => { root.point-tab(6); }
-                place: root.has-cats ? 5 : 4;
+                place: root.has-cats ? 6 : 5;
             }
             Rectangle { horizontal-stretch: 1; }
             TvTab {
@@ -5708,7 +5747,7 @@ export component TvShell inherits Rectangle {
                 current: root.on-settings && !root.on-plugins;
                 focused: root.zone == 1 && root.tab == 3 && !search.has-focus;
                 clicked => { root.point-tab(3); }
-                place: root.has-cats ? 6 : 5;
+                place: root.has-cats ? 7 : 6;
             }
             // The device, its updates, and the way back to the desktop layout.
             TvTab {
@@ -5720,7 +5759,7 @@ export component TvShell inherits Rectangle {
                 current: root.on-system;
                 focused: root.zone == 1 && root.tab == 4 && !search.has-focus;
                 clicked => { root.point-tab(4); }
-                place: root.has-cats ? 7 : 6;
+                place: root.has-cats ? 8 : 7;
                 attention: Store.system-state == 3;
             }
         }
@@ -5759,7 +5798,7 @@ export component TvShell inherits Rectangle {
             }
             if search.text == "" : Text {
                 x: 44 * u;
-                text: root.osk ? @tr("Pick letters, then choose search") : search.has-focus ? @tr("Type a name, then press OK") : parent.pointed ? @tr("Press OK for the keyboard") : root.on-watch ? @tr("Search movies and TV shows") : @tr("Search for apps and games");
+                text: root.osk ? @tr("Pick letters, then choose search") : search.has-focus ? @tr("Type a name, then press OK") : parent.pointed ? @tr("Press OK for the keyboard") : root.on-watch ? @tr("Search movies and TV shows") : root.on-albums ? @tr("Search artists, albums and songs") : @tr("Search for apps and games");
                 color: Theme.text-dim;
                 font-size: 15 * u;
                 vertical-alignment: center;
@@ -5781,7 +5820,7 @@ export component TvShell inherits Rectangle {
                 font-size: 15 * u;
                 single-line: true;
                 vertical-alignment: center;
-                edited => { if (!root.on-watch) { Store.typed(); } }
+                edited => { if (!root.on-own-tab) { Store.typed(); } }
                 accepted => {
                     if (root.on-watch) {
                         root.run-search();
@@ -5804,6 +5843,23 @@ export component TvShell inherits Rectangle {
                         root.activate-tab();
                     }
                 }
+            }
+        }
+
+        // ---- music ----
+        albums-page := TvAlbums {
+            visible: root.on-albums;
+            y: 112 * u;
+            width: parent.width;
+            height: parent.height - self.y;
+            u: root.u;
+            margin: root.margin;
+            bottom: root.bottom;
+            focused: root.on-albums && root.zone == 0 && !search.has-focus && !root.osk;
+            told: TvTold.page;
+            pointed => {
+                root.zone = 0;
+                scope.focus();
             }
         }
 
@@ -6519,11 +6575,25 @@ export component TvShell inherits Rectangle {
                             lift: watch-list.y;
                             plugin: service;
                             label: service.name;
-                            explain: service.about + "\n" + (service.kind == 8 ? SettingsWords.server-sent : SettingsWords.streaming-sent);
+                            explain: service.about + "\n" + (service.id == "server:subsonic" ? SettingsWords.music-server-sent : service.kind == 8 ? SettingsWords.server-sent : SettingsWords.streaming-sent);
                             note: service.status;
                             on: service.on;
                             focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-watch + i;
                             clicked => { root.sys-row = root.r-watch + i; root.extra-ok(); }
+                        }
+                    }
+                    Text { text: @tr("Music"); color: Theme.text-dim; font-size: 12 * u; font-weight: 700; }
+                    music-list := VerticalLayout {
+                        spacing: 7 * u;
+                        for service[i] in Store.music-plugins : TvSetting {
+                            u: root.u;
+                            lift: music-list.y;
+                            plugin: service;
+                            label: service.name;
+                            explain: service.about + "\n" + SettingsWords.music-sent;
+                            on: service.on;
+                            focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-songs + i;
+                            clicked => { root.sys-row = root.r-songs + i; root.extra-ok(); }
                         }
                     }
                     if Store.repositories-here : Text { text: @tr("Android app repositories"); color: Theme.text-dim; font-size: 12 * u; font-weight: 700; }
@@ -7505,7 +7575,7 @@ export component TvShell inherits Rectangle {
             }
         }
 
-        if !Store.details-open && !root.on-system && !root.on-settings && !root.on-tips && !root.on-cats && !root.on-watch : FadeIn {
+        if !Store.details-open && !root.on-system && !root.on-settings && !root.on-tips && !root.on-cats && !root.on-own-tab : FadeIn {
             // The highlighted app, large, beside what is said of it: the top of the page
             // shows the one thing pointed at, not a blank beside a line of text.
             // (Under the day's picks it is the first card of the first row: what the
@@ -11369,7 +11439,7 @@ export component TvShell inherits Rectangle {
             alignment: start;
             Text {
                 accessible-live-region: polite;
-                text: root.typing == 20 ? @tr("Your key from Movie of the Night") : root.typing == 21 ? @tr("Address of your server, for example {}", "192.168.1.10:8096") : root.typing == 22 ? @tr("Your name on that server") : root.typing == 23 ? @tr("Your password on that server") : root.typing == 1 ? @tr("Address of qBittorrent's web interface") : root.typing == 2 ? @tr("Name to sign in to qBittorrent with") : root.typing == 3 ? @tr("Password to sign in to qBittorrent with") : root.typing == 4 ? @tr("Address of Prowlarr or Jackett") : root.typing == 5 ? @tr("API key of Prowlarr or Jackett") : root.typing == 6 ? @tr("A store's address") : root.typing == 8 ? @tr("A synced folder's full path (empty to stop)") : root.typing == 10 ? @tr("Search Arch Linux's packages") : root.typing == 11 ? @tr("Downloads folder path") : @tr("A plugin's file or address");
+                text: root.typing == 20 ? @tr("Your key from Movie of the Night") : root.typing == 21 ? @tr("Address of your server, for example {}", Watch.type-example) : root.typing == 22 ? @tr("Your name on that server") : root.typing == 23 ? @tr("Your password on that server") : root.typing == 24 ? @tr("Your API key from that server") : root.typing == 25 ? @tr("Your name on that server, or nothing to use an API key") : root.typing == 1 ? @tr("Address of qBittorrent's web interface") : root.typing == 2 ? @tr("Name to sign in to qBittorrent with") : root.typing == 3 ? @tr("Password to sign in to qBittorrent with") : root.typing == 4 ? @tr("Address of Prowlarr or Jackett") : root.typing == 5 ? @tr("API key of Prowlarr or Jackett") : root.typing == 6 ? @tr("A store's address") : root.typing == 8 ? @tr("A synced folder's full path (empty to stop)") : root.typing == 10 ? @tr("Search Arch Linux's packages") : root.typing == 11 ? @tr("Downloads folder path") : @tr("A plugin's file or address");
                 color: Theme.text-dim;
                 font-size: 13 * u;
                 font-weight: 700;
@@ -11682,7 +11752,7 @@ export component TvShell inherits Rectangle {
         height: parent.height;
         u: root.u;
         tight: root.tight;
-        store: root.signing == 1 ? "GitHub" : root.signing == 2 ? Store.store-signin-name : root.signing == 3 ? "Steam" : root.signing == 4 ? "GOG" : root.signing == 5 ? "Epic" : root.signing == 6 ? "Amazon" : Watch.signing == "server:emby" ? "Emby" : "Jellyfin"; // (not shown)
+        store: root.signing == 1 ? "GitHub" : root.signing == 2 ? Store.store-signin-name : root.signing == 3 ? "Steam" : root.signing == 4 ? "GOG" : root.signing == 5 ? "Epic" : root.signing == 6 ? "Amazon" : Watch.signing == "server:emby" ? "Emby" : Watch.signing == "server:subsonic" ? "Navidrome / Subsonic" : "Jellyfin"; // (not shown)
         for-key: root.signing == 7 && Watch.signing == "watch:key"; // (not shown)
         ready: root.signing != 1 || Store.signin-state == 2;
         picture: root.signing == 1 ? Store.signin-picture : root.signing == 2 ? Store.store-signin-picture : root.signing == 3 ? Store.steam-qr : Store.phone-picture;

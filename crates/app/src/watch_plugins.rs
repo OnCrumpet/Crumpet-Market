@@ -1,5 +1,6 @@
 //! The plugins of movies and TV: a switch for each streaming service, the person's own key
-//! for who has what, and their own servers (Jellyfin, Emby, Plex), with signing in to them.
+//! for who has what, and their own servers (Jellyfin, Emby, Plex, and those for music alone
+//! that speak OpenSubsonic, such as Navidrome), with signing in to them.
 //! What is switched on and signed in to is kept by Crumpet Fetch, for every Crumpet app.
 //!
 //! On a TV each sign-in can be done there, by a link or by a code to scan: a server's own
@@ -40,6 +41,10 @@ mod typed {
     pub const ADDRESS: i32 = 1;
     pub const NAME: i32 = 2;
     pub const PASSWORD: i32 = 3;
+    /// A key made on the server's own page.
+    pub const OWN_KEY: i32 = 4;
+    /// The name, or nothing for whoever has such a key.
+    pub const NAME_OR_KEY: i32 = 5;
 }
 
 /// What the person is signed in to, as it was last read from the keyring; and what of a
@@ -61,10 +66,19 @@ fn software_of(id: &str) -> Option<Software> {
         .find(|software| id == software.plugin() || id.starts_with(&format!("{}:", software.plugin())))
 }
 
+/// What is at this address. (A server for music alone is asked in another way.)
+fn find(http: &dyn crumpet_fetch::http::Http, software: Software, address: &str) -> Result<media_server::Found> {
+    match software {
+        Software::Subsonic => media_server::look_subsonic(http, address),
+        _ => media_server::look(http, address),
+    }
+}
+
 fn about(software: Software) -> &'static str {
     match software {
-        Software::Jellyfin | Software::Emby => "Movies and TV shows on your own server",
-        Software::Plex => "Movies and TV shows on your Plex servers",
+        Software::Jellyfin | Software::Emby => "Movies, TV and music on your own server",
+        Software::Plex => "Movies, TV and music on your Plex servers",
+        Software::Subsonic => "Music on your own server",
     }
 }
 
@@ -155,7 +169,7 @@ impl App {
             accounts: rows.iter().any(|row| row.account == 1),
             rows: ModelRc::new(VecModel::from(rows)),
         };
-        vec![group("Movies and TV", rows), group("Your own movies and TV", own)]
+        vec![group("Movies and TV", rows), group("Your own movies, TV and music", own)]
     }
 
     /// The rows a TV has under "Accounts" for them: one to sign in for each kind of server,
@@ -195,6 +209,7 @@ impl App {
                 Some(Software::Jellyfin) => "https://jellyfin.org/", // (not shown)
                 Some(Software::Emby) => "https://emby.media/",       // (not shown)
                 Some(Software::Plex) => "https://www.plex.tv/",      // (not shown)
+                Some(Software::Subsonic) => "https://www.navidrome.org/", // (not shown)
                 None => "",
             },
         }
@@ -247,6 +262,10 @@ impl App {
         }
         self.show_plugins(&ui.global::<Store>());
         self.watch_theirs_changed();
+        // (The person's own servers have music too.)
+        if id.starts_with(SERVER) {
+            self.albums_changed(ui);
+        }
         if on && software_of(id).is_some() {
             self.own_servers_are_due();
             self.read_own_servers();
@@ -357,6 +376,9 @@ impl App {
             Some(software) => {
                 let empty = OwnServer { address: String::new(), name: String::new(), password: String::new() };
                 self.watching.lock().unwrap().kept.typing = Some((software, empty));
+                // (Where such a server is unless it was told otherwise.)
+                let port = if software == Software::Subsonic { 4533 } else { 8096 };
+                ui.global::<Watch>().set_type_example(format!("192.168.1.10:{port}").into()); // (not shown)
                 self.ask_to_type(ui, typed::ADDRESS);
             }
             None => self.ask_to_type(ui, typed::KEY),
@@ -379,19 +401,21 @@ impl App {
         }
         let Some((software, mut said)) = self.watching.lock().unwrap().kept.typing.take() else { return };
         // (Nothing typed calls it off. A password may be empty: some have none at home.)
-        if words.trim().is_empty() && what != typed::PASSWORD {
+        if words.trim().is_empty() && ![typed::PASSWORD, typed::NAME_OR_KEY].contains(&what) {
             return;
         }
         let next = match what {
             typed::ADDRESS => {
                 said.address = words.trim().to_string();
-                // (Its own code spares the person the rest.)
-                if software == Software::Jellyfin {
+                // (Its own code spares the person the rest; and one for music alone says first
+                // whether it takes a key.)
+                if matches!(software, Software::Jellyfin | Software::Subsonic) {
                     return self.sign_in_to_server(ui, software, said);
                 }
                 typed::NAME
             }
-            typed::NAME => {
+            typed::NAME_OR_KEY if words.trim().is_empty() => typed::OWN_KEY,
+            typed::NAME | typed::NAME_OR_KEY => {
                 said.name = words.trim().to_string();
                 typed::PASSWORD
             }
@@ -405,7 +429,8 @@ impl App {
     }
 
     /// Sign in to a server at home: with a code where only its address was given, else with
-    /// the name and the password.
+    /// the name and the password, or with a key: that stands where the password would, and
+    /// there is no name with it.
     pub(crate) fn sign_in_to_server(self: &Arc<Self>, ui: &AppWindow, software: Software, said: OwnServer) {
         self.stop_store_signin(ui);
         let turn = self.watch_signing(ui, &software.plugin());
@@ -415,7 +440,16 @@ impl App {
                 let said = said.clone();
                 move |app| {
                     let http = app.catalog().http();
-                    let found = media_server::look(http.as_ref(), &said.address)?;
+                    let found = find(http.as_ref(), software, &said.address)?;
+                    let key = software == Software::Subsonic && said.name.is_empty() && !said.password.is_empty();
+                    if key && !found.by_key {
+                        let none = "This server takes no API keys. Sign in with your name and password there.";
+                        return Err(Error::Unsupported(none.into()));
+                    }
+                    if key {
+                        let server = media_server::with_key(http.as_ref(), &app.keeper, &found, said.password.trim())?;
+                        return Ok((found, Some(server)));
+                    }
                     if said.name.is_empty() {
                         return Ok((found, None));
                     }
@@ -439,7 +473,16 @@ impl App {
                     None if ui.global::<Store>().get_shell() == Shell::Tv => {
                         app.watch_signing(ui, "");
                         app.watching.lock().unwrap().kept.typing = Some((found.software, said));
-                        app.ask_to_type(ui, typed::NAME);
+                        app.ask_to_type(ui, if found.by_key { typed::NAME_OR_KEY } else { typed::NAME });
+                    }
+                    // (Its address is good: the page asks for the rest, and for a key where it
+                    // takes one.)
+                    None if software == Software::Subsonic => {
+                        app.watch_signing(ui, "");
+                        let watch = ui.global::<Watch>();
+                        watch.set_found(found.name.as_str().into());
+                        watch.set_found_at(found.address.as_str().into());
+                        watch.set_found_keys(found.by_key);
                     }
                     None => {
                         let none = "This server gives out no codes. Sign in with your name and password there.";
@@ -526,6 +569,7 @@ impl App {
         self.let_go_of_browser();
         let names = servers.iter().map(|server| server.name.as_str()).collect::<Vec<_>>().join(", ");
         self.toast(ui, &tr("Signed in to {}").replacen("{}", &names, 1), false);
+        ui.global::<Watch>().set_found(SharedString::new());
         self.load_watch_accounts();
         self.watch_changed(ui);
         // What is there is read at once, or the first title looked up would not be found in it.
@@ -533,18 +577,23 @@ impl App {
             move |app| {
                 let files = app.watch_files();
                 let http = app.catalog().http();
-                servers
-                    .iter()
-                    .filter_map(|server| {
-                        media_server::refresh(http.as_ref(), &app.keeper, &files.shelves, server).err()
-                    })
-                    .next()
+                let read = |server: &Server| {
+                    // (Each on its own: a server may have the one and not the other.)
+                    let (http, shelves) = (http.as_ref(), &files.shelves);
+                    let music = media_server::refresh_music(http, &app.keeper, shelves, server).err();
+                    if !server.software.has_movies() {
+                        return music;
+                    }
+                    media_server::refresh(http, &app.keeper, shelves, server).err().or(music)
+                };
+                servers.iter().filter_map(read).next()
             },
             |app, ui, failed| {
                 if let Some(e) = failed {
                     app.toast(ui, &e.told("").summary, true);
                 }
                 app.watch_theirs_changed();
+                app.albums_changed(ui);
             },
         );
     }
@@ -569,6 +618,12 @@ impl App {
             |app, ui, (done, server)| {
                 match done {
                     Ok(true) => app.toast(ui, &tr("Signed out of {}").replacen("{}", &server.name, 1), false),
+                    // (It has no list of devices. What it was asked with is gone from here.)
+                    Ok(false) if server.software == Software::Subsonic => {
+                        let said =
+                            tr("Signed out of {}. If you used an API key, you can delete it on the server's own page.");
+                        app.toast(ui, &said.replacen("{}", &server.name, 1), false)
+                    }
                     // The sign-in is gone from here all the same.
                     Ok(false) => {
                         let said =
@@ -577,10 +632,11 @@ impl App {
                     }
                     Err(e) => app.toast(ui, &e.told("").summary, true),
                 }
-                crate::watch_pictures::forget_theirs();
+                crate::watch_pictures::forget_theirs(&server.id);
                 app.load_watch_accounts();
                 app.watch_theirs_changed();
                 app.watch_changed(ui);
+                app.albums_signed_out(ui, &server.id);
             },
         );
     }

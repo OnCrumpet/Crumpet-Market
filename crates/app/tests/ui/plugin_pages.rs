@@ -183,6 +183,7 @@ fn a_plugin_that_is_off_is_asked_for_its_picture_once_it_is_on() {
     // (The first start with a folder drops the small pictures an older version kept.)
     std::fs::write(icons.join("larger-pictures"), b"").unwrap();
     // (What a person shares on GitHub is kept under their name.)
+    // (A folder without this note is one from before pictures were larger, and is cleared.)
     picture.save(icons.join("mona.png")).unwrap();
     picture.save(icons.join("app-plugin-codeberg.png")).unwrap();
     let seed = r#"{"settings":{"welcomed":true,"disabled_sources":["flathub","codeberg"],

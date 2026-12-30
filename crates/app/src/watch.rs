@@ -351,17 +351,22 @@ impl App {
     /// Everything a question needs. (Reads the key from the keyring: not for the
     /// interface's thread.)
     pub(crate) fn watch_ask(&self) -> Ask {
-        let settings = self.state.lock().unwrap().settings.clone();
         Ask {
             key: self.keeper.take(secrets::STREAMING_KEY).unwrap_or_default(),
             language: i18n::language().to_string(),
             country: self.country(),
-            policy: crumpet_fetch::parental::Policy {
-                family_mode: settings.family_mode,
-                adult_on_home: settings.adult_on_home,
-                up_to_age: settings.family_age,
-            },
+            policy: self.watch_policy(),
             cache: self.dirs.cache.join("watch"), // (not shown)
+        }
+    }
+
+    /// What Family mode leaves out.
+    pub(crate) fn watch_policy(&self) -> crumpet_fetch::parental::Policy {
+        let settings = &self.state.lock().unwrap().settings;
+        crumpet_fetch::parental::Policy {
+            family_mode: settings.family_mode,
+            adult_on_home: settings.adult_on_home,
+            up_to_age: settings.family_age,
         }
     }
 
@@ -382,7 +387,7 @@ impl App {
         store.get_page() == 0 && store.get_home_tab() == TAB
     }
 
-    fn watch_goes_by(&self) -> String {
+    pub(crate) fn watch_goes_by(&self) -> String {
         let settings = &self.state.lock().unwrap().settings;
         let family = (settings.family_mode, settings.adult_on_home, settings.family_age);
         format!("{} {} {family:?}", settings.country, i18n::language()) // (not shown)
@@ -1021,7 +1026,7 @@ impl App {
         if url.starts_with("https://") {
             return self.open_address(ui, url);
         }
-        if self.watching.lock().unwrap().theirs.at_home(url).is_some() {
+        if self.home_of(url).is_some() {
             self.open_at_home(ui, url);
         }
     }
