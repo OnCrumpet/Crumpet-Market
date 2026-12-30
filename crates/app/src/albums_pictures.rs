@@ -3,7 +3,7 @@
 //! are (`watch_pictures.rs`). Every other album has a drawn cover (`albums_show::look`): the
 //! real ones belong to the record companies.
 
-use crate::watch_pictures::{first_time, Found, keep, kept, not_asked};
+use crate::watch_pictures::{first_time, keep, kept, not_asked, Found};
 use crate::{AlbumCard, Albums, App, AppWindow};
 use crumpet_fetch::music::about;
 use slint::{ComponentHandle, Global, Image, Model, ModelRc, Rgba8Pixel, SharedPixelBuffer};
@@ -71,7 +71,8 @@ impl App {
             let Some(card) = listening.card(key) else { return };
             (card.picture.clone(), card.item.clone())
         };
-        if address.is_none() && item.is_none() || !first_time(&picture_key(key), address.as_deref().unwrap_or_default()) {
+        if address.is_none() && item.is_none() || !first_time(&picture_key(key), address.as_deref().unwrap_or_default())
+        {
             return;
         }
         if let Some(address) = address {
