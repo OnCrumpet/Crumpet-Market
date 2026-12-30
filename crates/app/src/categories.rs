@@ -334,7 +334,8 @@ mod tests {
     /// Each has a picture that can be read and is drawn on, and no picture is left over.
     #[test]
     fn every_category_and_kind_of_game_has_a_picture() {
-        let titles = || categories::ALL.iter().map(|c| c.title).chain(GAME_KINDS.iter().map(|k| k.title));
+        let kinds = GAME_KINDS.iter().map(|k| k.title);
+        let titles = || categories::ALL.iter().map(|c| c.title).chain(kinds.clone()).chain([LISTENING]);
         for title in titles() {
             let look = look_of(title).unwrap_or_else(|| panic!("{title} has no picture"));
             let pixels = decode(look, true).unwrap_or_else(|| panic!("{title}: its picture cannot be read"));
