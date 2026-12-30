@@ -212,6 +212,18 @@ impl App {
         self.installing.lock().unwrap().as_ref().is_some_and(|(busy, _)| busy.eq_ignore_ascii_case(id))
     }
 
+    /// Why this file of the page is not to be installed now, on a Linux: it is an Android app
+    /// and they were switched off, or the app is here as the other kind.
+    fn kept_from_installing(&self, index: i32) -> Option<&'static str> {
+        let (id, format) = {
+            let current = self.current.lock().unwrap();
+            let option = current.release()?.options.get(index.max(0) as usize)?;
+            (current.details.as_ref()?.summary.id.clone(), option.info.format)
+        };
+        let installed = self.state().installed(&id.to_string()).is_some();
+        self.catalog().kept_from_installing(&id, installed, format)
+    }
+
     pub fn install(self: &Arc<Self>, ui: &AppWindow, index: i32) {
         let store = ui.global::<Store>();
         if store.get_install_state() == 1 {
@@ -243,6 +255,10 @@ impl App {
         // is the same app.)
         if self.updated_elsewhere(ui, &answered_as) {
             return;
+        }
+        // What is here, or the switch for Android apps, may have changed since the page was read.
+        if let Some(why) = self.kept_from_installing(index) {
+            return self.toast(ui, why, true);
         }
         // (An update the store installs by itself does not come this way, and asks
         // nothing: see `update_app`.)

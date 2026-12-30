@@ -242,7 +242,7 @@ impl Options {
                     let name = value("--as")?;
                     // "linux-x64-arch+windows": a Linux computer on which Windows
                     // programs are offered, as the tests have it.
-                    // "…+android": the same for Android games.
+                    // "…+android": the same for Android apps.
                     // "…+noflatpak": one without Flatpak, to see it offered.
                     let (preset, no_flatpak) = match name.strip_suffix("+noflatpak") {
                         Some(preset) => (preset, true),

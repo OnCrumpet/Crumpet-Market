@@ -14,6 +14,8 @@ use std::sync::{Arc, Mutex};
 pub(crate) enum Guarded {
     OpenAdult(String),
     Setting(Change),
+    /// Installing Crumpet Browser on a TV, for the sign-in page at this address.
+    BrowserForSignIn(String),
     Install(i32),
     /// Not a guard: the first install from a source where nobody checks what is
     /// published, and its short name. The question is whether to go on.
@@ -789,6 +791,10 @@ impl App {
                 self.install(ui, index);
             }
             Guarded::First => self.first_allowed(ui),
+            Guarded::BrowserForSignIn(url) => {
+                *self.install_cleared.lock().unwrap() = Some("install:browser".to_string());
+                self.open_on_tv(ui, url);
+            }
             Guarded::Favourites => {
                 *self.install_cleared.lock().unwrap() = Some("install:favourites".to_string());
                 self.install_favourites(ui);

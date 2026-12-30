@@ -395,6 +395,23 @@ const WELCOMED: Option<&str> = Some(r#"{"settings":{"welcomed":true}}"#);
 
 /// One of several updates from the AUR does not build: the others go in all the same,
 /// and nothing goes on counting as under way.
+/// Its page is read again as it goes, before the computer has been looked through: what was
+/// known of it from before must not bring it back there.
+#[test]
+#[cfg(target_os = "linux")]
+fn a_package_from_the_aur_that_was_removed_is_not_called_installed_again() {
+    let host = arch_box("lumen-bin 0.1.0-1\n", "");
+    let s = start_on("linux-x64-arch+android", Shell::Desktop, WELCOMED, Some(host.clone()));
+    looked(&s);
+    s.app.open(&s.ui, "aur:lumen-bin");
+    assert_eq!(s.store().get_installed_version(), "0.1.0-1");
+    host.foreign.lock().unwrap().clear();
+    s.app.remove_from_library(&s.ui, "aur:lumen-bin");
+    assert!(s.store().get_toast().ends_with(" uninstalled"), "{}", s.store().get_toast());
+    assert_eq!(s.store().get_installed_version(), "");
+    assert!(!s.store().get_can_uninstall());
+}
+
 #[test]
 fn an_update_from_the_aur_that_fails_does_not_hold_up_the_ones_behind_it() {
     let host = arch_box("kestrel-git 0.1.0-1\nlumen-bin 0.1.0-1\n", "kestrel-git");
