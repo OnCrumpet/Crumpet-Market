@@ -229,8 +229,8 @@ msgid "Add a store"
 msgstr "स्टोर जोड़ें"
 
 msgctxt "SettingsWords"
-msgid "Add a store somebody else runs by its address. It can be a Flatpak store, a store in Crumpet's own format, a list of apps, or on Android an F-Droid repository. You see who runs it before you add it. Its apps are then searched and installed like any others."
-msgstr "किसी और का चलाया स्टोर उसके पते से जोड़ें। यह Flatpak स्टोर, Crumpet के अपने फ़ॉर्मेट का स्टोर, ऐप की सूची, या Android पर F-Droid रिपॉज़िटरी हो सकता है। जोड़ने से पहले आप देखते हैं कि उसे कौन चलाता है। फिर उसके ऐप बाकी ऐप की तरह खोजे और इंस्टॉल किए जाते हैं।"
+msgid "Add a store somebody else runs by its address. It can be a Flatpak store, a store in Crumpet's own format, a list of apps or, where Android apps can be installed, an F-Droid repository. You see who runs it before you add it. Its apps are then searched and installed like any others."
+msgstr "किसी और का चलाया स्टोर उसके पते से जोड़ें। यह Flatpak स्टोर, Crumpet के अपने फ़ॉर्मेट का स्टोर, ऐप की सूची, या जहाँ Android ऐप इंस्टॉल हो सकते हैं वहाँ F-Droid रिपॉज़िटरी हो सकता है। जोड़ने से पहले आप देखते हैं कि उसे कौन चलाता है। फिर उसके ऐप बाकी ऐप की तरह खोजे और इंस्टॉल किए जाते हैं।"
 
 msgctxt "PluginsBody"
 msgid "Add by address"
@@ -456,13 +456,13 @@ msgctxt "TvShell"
 msgid "Android app repositories"
 msgstr "Android ऐप रिपॉज़िटरी"
 
+msgctxt "SettingsCards"
+msgid "Android apps"
+msgstr "Android ऐप"
+
 msgctxt "SettingsWords"
 msgid "Android apps can also come from repositories in F-Droid's format, each run by somebody else: a project for its own apps, or a person who gathers many. Switch one on and its apps are searched and shown under its own name. Each says who built its apps. To add another, paste the link from its own page under Add by address."
 msgstr "Android ऐप F-Droid के फ़ॉर्मेट वाली रिपॉज़िटरी से भी आ सकते हैं, जिनमें से हर एक को कोई और चलाता है: अपने ऐप के लिए कोई प्रोजेक्ट, या बहुत-से ऐप इकट्ठा करने वाला कोई व्यक्ति। किसी एक को चालू करें, तो उसके ऐप खोजे जाते हैं और उसी के नाम से दिखते हैं। हर एक बताती है कि उसके ऐप किसने बनाए। दूसरी जोड़ने के लिए, उसके अपने पेज का लिंक \"पते से जोड़ें\" में पेस्ट करें।"
-
-msgctxt "SettingsCards"
-msgid "Android games"
-msgstr "Android गेम"
 
 msgctxt "TvShell"
 msgid "Announcement"
@@ -1100,6 +1100,14 @@ msgctxt "SourceTabs"
 msgid "Comes from {}"
 msgstr "स्रोत: {}"
 
+msgctxt "DetailsBody"
+msgid "Comes out"
+msgstr "रिलीज़ की तारीख"
+
+msgctxt "TvFacts"
+msgid "Comes out"
+msgstr "रिलीज़ की तारीख"
+
 msgctxt "ExtrasPanel"
 msgid "Comes with it"
 msgstr "साथ में मिलता है"
@@ -1405,8 +1413,8 @@ msgid "Crumpet Market sets Windows programs up to run here through Proton, each 
 msgstr "Crumpet Market Windows प्रोग्रामों को Proton के ज़रिए यहाँ चलने के लिए सेट करता है, हर एक अपने फ़ोल्डर में। ज़्यादातर चलते हैं, सब नहीं। पहले के लिए लगभग 700 MB डाउनलोड चाहिए।"
 
 msgctxt "SettingsWords"
-msgid "Crumpet Market sets up free games from F-Droid to run here through Teacake, kept apart from your files. They are made for touch screens, so some are hard to play with a mouse, a controller or a remote. The first one needs up to about 650 MB of downloads and 2 GB of room."
-msgstr "Crumpet Market F-Droid के मुक्त गेम को Teacake के ज़रिए यहाँ चलने के लिए सेट करता है, आपकी फ़ाइलों से अलग रखकर। ये टच स्क्रीन के लिए बने हैं, इसलिए कुछ को माउस, कंट्रोलर या रिमोट से खेलना मुश्किल है। पहले के लिए लगभग 650 MB तक डाउनलोड और 2 GB जगह चाहिए।"
+msgid "Crumpet Market sets up Android apps to run here through Teacake, kept apart from your files. They come from F-Droid, from other repositories like it, and from makers who publish them themselves. They are made for touch screens, so some are hard to use with a mouse, a controller or a remote. The first one needs up to about 650 MB of downloads and 2 GB of room."
+msgstr "Crumpet Market Android ऐप को Teacake के ज़रिए यहाँ चलने के लिए सेट करता है, आपकी फ़ाइलों से अलग रखकर। ये F-Droid से, ऐसी ही दूसरी रिपॉज़िटरी से और खुद प्रकाशित करने वाले डेवलपर से आते हैं। ये टच स्क्रीन के लिए बने हैं, इसलिए कुछ को माउस, कंट्रोलर या रिमोट से इस्तेमाल करना मुश्किल है। पहले के लिए लगभग 650 MB तक डाउनलोड और 2 GB जगह चाहिए।"
 
 msgctxt "SettingsWords"
 msgid "Crumpet Market speaks to qBittorrent through its web interface, which you switch on in qBittorrent's own settings and give a name and a password. Torrents are handed to it, their progress is shown on their pages, and a search also asks the plugins installed in it. The password is kept in Crumpet Market's settings file on this device."
@@ -1421,8 +1429,8 @@ msgid "Crumpet Market was installed with Scoop, which also updates it: scoop upd
 msgstr "Crumpet Market को Scoop से इंस्टॉल किया गया है और वही इसे अपडेट भी करता है: scoop update crumpet-market"
 
 msgctxt "SettingsWords"
-msgid "Crumpet Market works out on this device which apps and websites are used most, from the numbers that Flathub, Homebrew and Google Play publish. On, the home page starts with them in the version for this device, and the apps people look for by name are placed a little higher in a search. Off, you get only the sources' own lists."
-msgstr "Crumpet Market इसी डिवाइस पर हिसाब लगाता है कि कौन से ऐप और वेबसाइट सबसे ज़्यादा इस्तेमाल होते हैं, उन आँकड़ों से जो Flathub, Homebrew और Google Play प्रकाशित करते हैं। चालू होने पर होम इन्हीं से शुरू होता है, इस डिवाइस के लिए बने संस्करण में, और जिन ऐप को लोग नाम से खोजते हैं वे खोज में थोड़ा ऊपर आते हैं। बंद होने पर केवल स्रोतों की अपनी सूचियाँ दिखती हैं।"
+msgid "Crumpet Market works out on this device which apps and websites are used most, from public numbers: the installs Flathub and Homebrew count, how much websites are visited, and in how many languages Wikipedia tells of an app. On, the home page starts with them in the version for this device, and the apps people look for by name are placed a little higher in a search. Off, you get only the sources' own lists."
+msgstr "Crumpet Market इसी डिवाइस पर हिसाब लगाता है कि कौन से ऐप और वेबसाइट सबसे ज़्यादा इस्तेमाल होते हैं, सार्वजनिक आँकड़ों से: Flathub और Homebrew के गिने हुए इंस्टॉल, वेबसाइटों पर कितने लोग जाते हैं, और विकिपीडिया कितनी भाषाओं में किसी ऐप के बारे में बताता है। चालू होने पर होम इन्हीं से शुरू होता है, इस डिवाइस के लिए बने संस्करण में, और जिन ऐप को लोग नाम से खोजते हैं वे खोज में थोड़ा ऊपर आते हैं। बंद होने पर केवल स्रोतों की अपनी सूचियाँ दिखती हैं।"
 
 msgctxt "SettingsCards"
 msgid "Crumpet Market {0} is available. You have {1}."
@@ -1592,7 +1600,7 @@ msgctxt "SettingsWords"
 msgid "Download hands the torrent to whichever program this device opens magnet links with. Crumpet Market cannot say how far that program has got."
 msgstr "डाउनलोड दबाने पर टॉरेंट उस प्रोग्राम को सौंपा जाता है जिससे यह डिवाइस मैग्नेट लिंक खोलता है। वह प्रोग्राम कहाँ तक पहुँचा, यह Crumpet Market नहीं बता सकता।"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Download size"
 msgstr "डाउनलोड का आकार"
 
@@ -1616,7 +1624,7 @@ msgctxt "TvShell"
 msgid "Downloading…  {}%"
 msgstr "डाउनलोड हो रहा है…  {}%"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Downloads"
 msgstr "डाउनलोड"
 
@@ -1687,10 +1695,6 @@ msgstr "{} पर इंस्टॉल करने के सभी तरी�
 msgctxt "WatchWords"
 msgid "Everyone who has it"
 msgstr "जिनके पास यह है, वे सब"
-
-msgctxt "TvShell"
-msgid "Everything about {}"
-msgstr "{} के बारे में सब कुछ"
 
 msgctxt "LibraryBody"
 msgid "Everything is up to date"
@@ -1849,8 +1853,8 @@ msgid "For example"
 msgstr "उदाहरण के लिए"
 
 msgctxt "SettingsWords"
-msgid "For the first Android game, GitHub and Flathub: that this device fetched what runs it"
-msgstr "पहले Android गेम के लिए, GitHub और Flathub को: कि इस डिवाइस ने उसे चलाने वाली चीज़ें डाउनलोड कीं"
+msgid "For the first Android app, GitHub and Flathub: that this device fetched what runs it"
+msgstr "पहले Android ऐप के लिए, GitHub और Flathub को: कि इस डिवाइस ने उसे चलाने वाली चीज़ें डाउनलोड कीं"
 
 msgctxt "TorrentsPanel"
 msgid "For this device ({})"
@@ -1937,6 +1941,10 @@ msgid "From"
 msgstr "स्रोत"
 
 msgctxt "SimilarPanel"
+msgid "From"
+msgstr "स्रोत"
+
+msgctxt "TvFacts"
 msgid "From"
 msgstr "स्रोत"
 
@@ -2186,7 +2194,7 @@ msgctxt "BorrowedSafety"
 msgid "How its project keeps house"
 msgstr "इसका प्रोजेक्ट कैसे संभाला जाता है"
 
-msgctxt "TvShell"
+msgctxt "TvSecurity"
 msgid "How its project keeps house"
 msgstr "इसका प्रोजेक्ट कैसे संभाला जाता है"
 
@@ -2582,7 +2590,7 @@ msgctxt "TvShell"
 msgid "Kind of app to offer first when there is a choice"
 msgstr "विकल्प होने पर पहले किस तरह का ऐप दिखाया जाए"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Kind of file"
 msgstr "फ़ाइल का प्रकार"
 
@@ -2614,7 +2622,7 @@ msgctxt "TvShell"
 msgid "Last checked {}"
 msgstr "पिछली जाँच {}"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Last update"
 msgstr "पिछला अपडेट"
 
@@ -2684,11 +2692,15 @@ msgctxt "SimilarPanel"
 msgid "Licence"
 msgstr "लाइसेंस"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Licence"
 msgstr "लाइसेंस"
 
 msgctxt "TvShell"
+msgid "Licence"
+msgstr "लाइसेंस"
+
+msgctxt "TvFacts"
 msgid "Licence you accept"
 msgstr "आप जो लाइसेंस स्वीकार करते हैं"
 
@@ -2820,7 +2832,7 @@ msgctxt "SettingsWords"
 msgid "Low"
 msgstr "धीमा"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Lowest"
 msgstr "सबसे कम"
 
@@ -2840,7 +2852,7 @@ msgctxt "DetailsBody"
 msgid "Made by"
 msgstr "निर्माता"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Made by"
 msgstr "निर्माता"
 
@@ -3316,6 +3328,10 @@ msgctxt "TvShell"
 msgid "OK on a source shows what it has. Under them you switch sources on and off. Left is the list of sections."
 msgstr "किसी स्रोत पर OK दबाने से उसमें मौजूद चीज़ें दिखती हैं। उसके नीचे स्रोत चालू और बंद होते हैं। बायाँ अनुभागों की सूची है।"
 
+msgctxt "TvReader"
+msgid "OK or Back to close."
+msgstr "बंद करने के लिए OK या वापस।"
+
 msgctxt "TvShell"
 msgid "OK or Back to close."
 msgstr "बंद करने के लिए OK या वापस।"
@@ -3373,12 +3389,12 @@ msgid "Off, adult things are only ever found by searching. On, they may also app
 msgstr "बंद होने पर वयस्क चीज़ें सिर्फ़ खोजने पर मिलती हैं। चालू होने पर वे होम पेज पर भी दिख सकती हैं, बाकी जगहों की तरह ढकी हुई।"
 
 msgctxt "SettingsCards"
-msgid "Offer Android games"
-msgstr "Android गेम दिखाएँ"
+msgid "Offer Android apps"
+msgstr "Android ऐप दिखाएँ"
 
 msgctxt "TvShell"
-msgid "Offer Android games, set up to run here through Teacake"
-msgstr "Android गेम दिखाएँ, जो Teacake के ज़रिए यहाँ चलने के लिए सेट किए जाते हैं"
+msgid "Offer Android apps, set up to run here through Teacake"
+msgstr "Android ऐप दिखाएँ, जो Teacake के ज़रिए यहाँ चलने के लिए सेट किए जाते हैं"
 
 msgctxt "SettingsCards"
 msgid "Offer Windows apps"
@@ -3904,7 +3920,7 @@ msgctxt "VideoControls"
 msgid "Play"
 msgstr "चलाएँ"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Play time"
 msgstr "खेलने का समय"
 
@@ -3972,7 +3988,7 @@ msgctxt "WatchWords"
 msgid "Popular"
 msgstr "लोकप्रिय"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Popularity"
 msgstr "लोकप्रियता"
 
@@ -4080,6 +4096,10 @@ msgctxt "SimilarPanel"
 msgid "Price"
 msgstr "कीमत"
 
+msgctxt "TvFacts"
+msgid "Price"
+msgstr "कीमत"
+
 msgctxt "TvShell"
 msgid "Price"
 msgstr "कीमत"
@@ -4105,10 +4125,6 @@ msgid "Problem"
 msgstr "समस्या"
 
 msgctxt "DetailsBody"
-msgid "Project page"
-msgstr "प्रोजेक्ट पेज"
-
-msgctxt "TvShell"
 msgid "Project page"
 msgstr "प्रोजेक्ट पेज"
 
@@ -4236,6 +4252,10 @@ msgctxt "TvShell"
 msgid "Read more"
 msgstr "और पढ़ें"
 
+msgctxt "TvWords"
+msgid "Read more"
+msgstr "और पढ़ें"
+
 msgctxt "SummaryLines"
 msgid "Read more of what it is"
 msgstr "यह क्या है, इसके बारे में और पढ़ें"
@@ -4255,6 +4275,10 @@ msgstr "बाक़ी पढ़ें"
 msgctxt "DetailsBody"
 msgid "Read the rest of {}"
 msgstr "{} का बाक़ी हिस्सा पढ़ें"
+
+msgctxt "TvShell"
+msgid "Read the security review"
+msgstr "सुरक्षा समीक्षा पढ़ें"
 
 msgctxt "CreditsPanel"
 msgid "Read {}"
@@ -4348,7 +4372,7 @@ msgctxt "DetailsBody"
 msgid "Released"
 msgstr "रिलीज़ हुआ"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Released"
 msgstr "रिलीज़ हुआ"
 
@@ -4855,6 +4879,10 @@ msgstr "सुरक्षा"
 msgctxt "VerdictLine"
 msgid "Security details"
 msgstr "सुरक्षा विवरण"
+
+msgctxt "TvShell"
+msgid "Security review"
+msgstr "सुरक्षा समीक्षा"
 
 msgctxt "SaleBanner"
 msgid "See all"
@@ -6497,12 +6525,16 @@ msgid "Up and Down to choose. OK shows the page from there, Back closes."
 msgstr "चुनने के लिए ऊपर और नीचे। OK वहाँ का पेज दिखाता है, Back बंद करता है।"
 
 msgctxt "TvShell"
+msgid "Up and Down to read. Left and Right for its links. Back closes."
+msgstr "पढ़ने के लिए ऊपर और नीचे। लिंक के लिए बाएँ और दाएँ। वापस से बंद होता है।"
+
+msgctxt "TvReader"
 msgid "Up and Down to read. OK or Back to close."
 msgstr "पढ़ने के लिए ऊपर और नीचे। बंद करने के लिए OK या वापस।"
 
 msgctxt "TvShell"
-msgid "Up and Down to read. OK tells that one in full. Back closes."
-msgstr "पढ़ने के लिए ऊपर और नीचे। OK उसे पूरा बताता है। वापस बंद करता है।"
+msgid "Up and Down to read. OK or Back to close."
+msgstr "पढ़ने के लिए ऊपर और नीचे। बंद करने के लिए OK या वापस।"
 
 msgctxt "SettingsCards"
 msgid "Up to {}"
@@ -6620,7 +6652,7 @@ msgctxt "DetailsBody"
 msgid "Updated"
 msgstr "अपडेट"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Updated"
 msgstr "अपडेट"
 
@@ -6752,7 +6784,7 @@ msgctxt "DetailsBody"
 msgid "Version"
 msgstr "वर्शन"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Version"
 msgstr "वर्शन"
 
@@ -7009,10 +7041,6 @@ msgid "What will happen?"
 msgstr "क्या होगा?"
 
 msgctxt "TvShell"
-msgid "What will happen?"
-msgstr "क्या होगा?"
-
-msgctxt "TvShell"
 msgid "What you have typed"
 msgstr "आपने जो लिखा है"
 
@@ -7164,7 +7192,7 @@ msgctxt "DetailsBody"
 msgid "Works on"
 msgstr "इन पर चलता है"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Works on"
 msgstr "इन पर चलता है"
 
@@ -7268,7 +7296,7 @@ msgctxt "Welcome"
 msgid "You only see apps that can be installed on this device."
 msgstr "आपको सिर्फ़ वही ऐप दिखते हैं जो इस डिवाइस पर इंस्टॉल हो सकते हैं।"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "You saw"
 msgstr "आपने देखा"
 
@@ -7504,6 +7532,10 @@ msgctxt "SourceTabs"
 msgid "was {}"
 msgstr "पहले {}"
 
+msgctxt "TvFacts"
+msgid "was {}"
+msgstr "पहले {}"
+
 msgctxt "TvShell"
 msgid "was {}"
 msgstr "पहले {}"
@@ -7520,7 +7552,7 @@ msgctxt "DetailsBody"
 msgid "{0} (confirmed by {1})"
 msgstr "{0} ({1} ने पुष्टि की)"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "{0} (confirmed by {1})"
 msgstr "{0} ({1} ने पुष्टि की)"
 
@@ -7544,7 +7576,7 @@ msgctxt "TvShell"
 msgid "{0} of {1} digits"
 msgstr "{1} में से {0} अंक"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "{0} on {1}"
 msgstr "{1} पर {0}"
 
@@ -7712,7 +7744,7 @@ msgctxt "SafetyPanel"
 msgid "{} security details"
 msgstr "{} की सुरक्षा का विवरण"
 
-msgctxt "TvShell"
+msgctxt "TvSecurity"
 msgid "{} security details"
 msgstr "{} की सुरक्षा का विवरण"
 
