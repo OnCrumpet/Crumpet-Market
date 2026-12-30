@@ -346,38 +346,62 @@ fn winget_goes_in_first_where_it_is_what_installs_the_launcher() {
     assert_eq!(store.get_install_problem().summary, "Marlin Launcher could not be installed.", "and was asked for it");
 }
 
-/// A code screen's "Sign in on this TV" needs Crumpet Browser. Where installing asks for the
-/// PIN, that is asked, the browser goes in and the sign-in's page opens in it: nobody is sent
-/// to install it. Nothing opens for a sign-in that ended meanwhile.
+/// "Sign in on this TV" needs Crumpet Browser. Where installing asks for the PIN, that is asked
+/// there and then, and the sign-in goes on: nobody is sent to another page to install it.
 #[test]
-fn signing_in_on_a_tv_puts_the_browser_in_once_the_pin_is_given() {
-    let on_the_page = |s: &Session| {
-        let (files, pages) = (s.opened.lock().unwrap(), s.web_opened.lock().unwrap());
-        let github = |text: String| text.contains("github.com/login/device");
-        files.iter().any(|file| github(file.display().to_string()))
-            || pages.iter().any(|(_, page)| github(page.clone()))
+fn signing_in_on_a_tv_asks_for_the_pin_and_puts_the_browser_in() {
+    let s = start("linux-tv", Shell::Tv);
+    s.store().invoke_set_pin();
+    s.store().invoke_gate_pin("2468".into());
+    s.store().invoke_gate_pin("2468".into());
+    s.store().invoke_set_pin_for_installs(true);
+    let browser = s.dirs.applications.join("Crumpet-Browser-x86_64.AppImage");
+    s.store().set_signin_code("ABCD-1234".into());
+    s.store().set_signin_state(2);
+    s.press(Key::Return);
+    assert_eq!(s.store().get_gate(), 2, "{}", s.store().get_toast());
+    assert!(s.has("Enter the PIN to install Crumpet Browser") && !s.has("Sign-in code ABCD-1234"));
+    // Not now: the codes are as they were.
+    s.press(Key::Escape);
+    assert!(s.store().get_gate() == 0 && s.store().get_signin_state() == 2 && !browser.exists());
+    s.press(Key::Return);
+    s.store().invoke_gate_pin("2468".into());
+    assert!(browser.is_file(), "{}", s.store().get_toast());
+    let (program, args) = s.web_opened.lock().unwrap().last().cloned().expect("Crumpet Browser was started");
+    assert_eq!((program, args.as_str()), (browser, "--url=https://github.com/login/device"));
+}
+
+/// The same for the stores whose sign-in is done in Crumpet Browser and handed back: once the
+/// PIN is given the browser goes in and the sign-in goes on in it, and no window opens that a
+/// remote cannot drive.
+#[cfg(target_os = "linux")]
+#[test]
+fn a_store_sign_in_on_a_tv_waits_for_the_browser_and_the_pin() {
+    let at = |s: &Session, store: &str, state: i32| match store {
+        "steam" => s.store().set_steam_state(state),
+        "gog" => s.store().set_gog_state(state),
+        "epic" => s.store().set_epic_state(state),
+        _ => s.store().set_amazon_state(state),
     };
-    for ended in [false, true] {
+    for (store, ended) in [("steam", false), ("gog", false), ("epic", false), ("amazon", false), ("gog", true)] {
         let s = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true}}"#));
-        s.app.stand_in("Crumpet Browser", "github:tidewave/tidewave");
+        s.app.stand_in("Crumpet Browser", "github:OnCrumpet/Crumpet-Browser");
         let enter = |pin: &str| s.store().invoke_gate_pin(pin.into());
         s.store().invoke_set_pin();
         enter("2580");
         enter("2580");
         s.store().invoke_set_pin_for_installs(true);
-        s.store().set_signin_state(2);
+        at(&s, store, 3);
         s.store().invoke_sign_in_here();
-        assert_eq!(
-            (s.store().get_gate(), s.store().get_gate_title().as_str()),
-            (2, "Enter the PIN to install Crumpet Browser")
-        );
+        assert_eq!(s.store().get_gate(), 2, "{store}: {}", s.store().get_toast());
+        let own_window = s.dirs.config.join(format!("{store}-session"));
+        assert!(s.web_opened.lock().unwrap().is_empty() && !own_window.exists(), "{store}");
         if ended {
-            s.store().set_signin_state(0);
+            at(&s, store, 0);
         }
-        assert!(!on_the_page(&s));
         enter("2580");
-        assert_eq!(s.store().get_gate(), 0);
-        assert_eq!(s.saved().shared.library.len(), 1, "{}", s.store().get_toast());
-        assert_eq!(on_the_page(&s), !ended);
+        let asked = s.web_opened.lock().unwrap().iter().any(|(_, args)| args.starts_with("--hand-back="));
+        assert_eq!((s.store().get_gate(), asked), (0, !ended), "{store}: {}", s.store().get_toast());
+        assert!(!own_window.exists(), "{store}");
     }
 }

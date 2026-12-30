@@ -12,6 +12,23 @@ use std::path::PathBuf;
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
+/// Of the choices that wait for Proton-CachyOS (the file each is kept in, and what that said
+/// before), those that still say it.
+fn still_chosen(chosen: Vec<(PathBuf, Proton)>) -> Vec<(PathBuf, Proton)> {
+    chosen.into_iter().filter(|(file, _)| Choices::read(file).proton == Proton::Cachyos).collect()
+}
+
+/// It could not be had: each goes back to what it was.
+fn put_back(chosen: Vec<(PathBuf, Proton)>) {
+    for (file, before) in chosen {
+        let mut choices = Choices::read(&file);
+        if choices.proton == Proton::Cachyos {
+            choices.proton = before;
+            let _ = choices.write(&file);
+        }
+    }
+}
+
 impl App {
     /// Run Windows apps on this Proton: all of them, or (given an id) one. One that is not
     /// here yet is fetched at once, and until it is, they run as they did.
@@ -96,19 +113,18 @@ impl App {
                     Ok(()) => {
                         app.toast(ui, &format!("{CACHYOS} is ready. Windows apps you chose it for run on it."), false)
                     }
-                    // Stopped, and chosen again since.
-                    Err(Error::Cancelled) if app.wants_cachyos() => return app.bring_cachyos(None),
-                    Err(Error::Cancelled) => {}
+                    // Stopped. What it is still chosen for goes back to what it was if the next
+                    // try fails; and that is now where it was chosen again since.
+                    Err(Error::Cancelled) => {
+                        drop(app.cachyos_chosen.lock().unwrap().splice(..0, still_chosen(chosen)));
+                        if app.wants_cachyos() {
+                            return app.bring_cachyos(None);
+                        }
+                    }
                     // The one that is here goes on being used; the next check tries again.
                     Err(_) if quiet => {}
                     Err(e) => {
-                        for (file, before) in chosen {
-                            let mut choices = Choices::read(&file);
-                            if choices.proton == Proton::Cachyos {
-                                choices.proton = before;
-                                let _ = choices.write(&file);
-                            }
-                        }
+                        put_back(chosen);
                         let told = e.told(CACHYOS);
                         let tr = crate::i18n::tr;
                         let said = [tr(&format!("{CACHYOS} could not be installed.")), tr(&told.summary)];
@@ -152,5 +168,29 @@ impl App {
             }
             (false, None) => {}
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Stopped and tried again, a choice that cannot be had still goes back to what it was
+    /// before the first try; one that was changed meanwhile stays as it is.
+    #[test]
+    fn a_choice_that_cannot_be_had_goes_back_also_after_a_stop() {
+        let dir = std::env::temp_dir().join(format!("crumpet-proton-choices-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let file = |name: &str, proton: Proton| {
+            let file = dir.join(name);
+            Choices { proton, ..Choices::default() }.write(&file).unwrap();
+            file
+        };
+        let (kept, changed) = (file("kept.json", Proton::Cachyos), file("changed.json", Proton::Standard));
+        let waiting = still_chosen(vec![(kept.clone(), Proton::Ge), (changed.clone(), Proton::Ge)]);
+        assert_eq!(waiting, [(kept.clone(), Proton::Ge)]);
+        put_back(waiting);
+        assert!(Choices::read(&kept).proton == Proton::Ge && Choices::read(&changed).proton == Proton::Standard);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }
