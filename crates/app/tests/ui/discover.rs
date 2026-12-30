@@ -1,6 +1,9 @@
 //! The home page.
 
 use super::*;
+use crumpet_kit::ui::SafetyFact;
+use crumpet_market::PreviewFigure;
+use slint::{ModelRc, VecModel};
 
 #[test]
 fn first_run_explains_the_store_once() {
@@ -245,7 +248,7 @@ fn a_tv_says_what_the_category_pointed_at_holds() {
     }
     s.press(Key::Return);
     let first = s.store().get_tv_rows().row_data(0).unwrap();
-    assert_eq!((first.look, first.apps.row_data(0).unwrap().name.as_str()), (15, "All games"));
+    assert_eq!((first.look, first.apps.row_data(0).unwrap().name.as_str()), (16, "All games"));
     s.press(Key::RightArrow);
     s.press(Key::Return);
     assert_eq!(s.store().get_browsed().id, first.apps.row_data(1).unwrap().id);
@@ -278,10 +281,10 @@ fn a_search_from_a_category_is_no_page_of_it() {
     let tv = start("linux-tv", Shell::Tv);
     let first = |tv: &Session| tv.store().get_tv_rows().row_data(0).map(|row| row.look);
     tv.store().invoke_open("category:Games".into());
-    assert_eq!(first(&tv), Some(15));
+    assert_eq!(first(&tv), Some(16));
     tv.store().invoke_search("zzqqxx".into());
     assert!(tv.store().get_searched() && tv.store().get_results().row_count() == 0);
-    assert!(first(&tv).is_some_and(|look| look != 15));
+    assert!(first(&tv).is_some_and(|look| look != 16));
 }
 
 /// A computer's window narrow enough for the phone's layout has the categories where a
@@ -589,7 +592,7 @@ fn a_heavy_list_is_fetched_only_at_the_end_of_the_home_page() {
 
 /// What a games store has on sale is a banner of its own on a desktop and a phone: how
 /// many there are and from where, the first few with their prices, and the rest a
-/// press away. A TV keeps the row, with the same line beside its title.
+/// press away. A TV has the banner too, and its games are chosen in it.
 #[test]
 fn what_is_on_sale_is_a_banner_of_its_own() {
     // (A phone and a desktop share the rows and the banner; a phone draws only the rows
@@ -616,6 +619,202 @@ fn what_is_on_sale_is_a_banner_of_its_own() {
     assert!(tv.tv_on(&second), "along the banner, game by game");
     tv.press(Key::Return);
     assert_eq!(tv.store().get_app().name, second.as_str(), "its page");
+}
+
+/// What usually costs money and is given away for a while is a banner near the top of Home,
+/// on every device: one store's and another's in turn, and Epic's own gift before what makers
+/// give away there. Chosen in it, a game's page opens.
+#[test]
+fn what_is_given_away_for_a_while_is_a_banner_near_the_top() {
+    let title = "Free for a limited time";
+    let (gift, steams, makers) = ("The Clockmaker's Stair", "Ferry Nights", "Paper Lanterns");
+    let row = |rows: slint::ModelRc<crumpet_market::Section>| {
+        let at = rows.iter().position(|row| row.look == 15).expect("no banner of giveaways");
+        let names: Vec<String> = rows.row_data(at).unwrap().apps.iter().map(|app| app.name.to_string()).collect();
+        let all = vec![steams.into(), gift.into(), makers.into()];
+        assert_eq!((rows.row_data(at).unwrap().title.as_str(), names), (title, all));
+        at
+    };
+    let phone = start("linux-x64-fedora", Shell::Mobile);
+    assert_eq!(row(phone.store().get_sections()), 0, "the first thing under the day's picks");
+    let s = start("linux-x64-fedora", Shell::Desktop).tall();
+    assert_eq!(row(s.store().get_sections()), 0);
+    assert!(s.has(title) && s.has(gift));
+    // It is there once: in no other row.
+    let elsewhere = s
+        .store()
+        .get_sections()
+        .iter()
+        .filter(|row| row.look != 15)
+        .any(|row| row.apps.iter().any(|app| [gift, steams, makers].contains(&app.name.as_str())));
+    assert!(!elsewhere);
+    // All that is said of one: how much is off, the usual price, and how long is left.
+    let said = s.store().get_home_giveaways().row_data(2).unwrap();
+    assert_eq!((said.name.as_str(), said.was.as_str(), said.store.as_str()), (makers, "$7.99", "Epic Games"));
+    assert!((said.left_in == 1 || said.left_in == 2) && said.left > 0, "{said:?}");
+    s.click(makers);
+    assert_eq!(s.store().get_app().name, makers);
+    // On a TV under the row the page opens on, and the remote goes along it.
+    let tv = start("linux-x64-fedora", Shell::Tv);
+    let at = row(tv.store().get_tv_rows());
+    assert_eq!(at, 2, "after the picks and the row the page opens on");
+    tv.tv_down_to(steams);
+    tv.press(Key::RightArrow);
+    assert!(tv.tv_on(gift));
+    tv.press(Key::Return);
+    assert_eq!(tv.store().get_app().name, gift);
+}
+
+/// The stores are asked again within the hour what they give away. Where that is what the banner
+/// says already, Home is left as it stands, and not put up anew under the person.
+#[test]
+fn home_stays_as_it_is_while_the_giveaways_do() {
+    let s = start("linux-x64-fedora", Shell::Desktop);
+    assert!(s.store().get_home_giveaways().row_count() > 0);
+    // (Something only this test put there: gone, if Home is made again. More rows than the
+    // window shows: at the end of them more are asked for.)
+    let own = |at: usize| crumpet_market::Section { title: format!("As it stood {at}").into(), ..Default::default() };
+    s.store().set_sections(ModelRc::new(VecModel::from((0..60).map(own).collect::<Vec<_>>())));
+    let an_hour =
+        || (0..62).for_each(|_| i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(60)));
+    an_hour();
+    assert_eq!(s.store().get_sections().row_data(0).unwrap().title, "As it stood 0");
+    // But where one of them says something that is no longer so, it is put right.
+    let given = s.store().get_home_giveaways();
+    let was = given.row_data(0).unwrap();
+    given.set_row_data(0, crumpet_kit::ui::Giveaway { left: was.left + 1, ..was.clone() });
+    an_hour();
+    assert_eq!(s.store().get_home_giveaways().row_data(0).unwrap().left, was.left);
+    assert_eq!(s.store().get_sections().row_data(0).unwrap().look, 15, "and Home with it");
+}
+
+/// The banner goes when what it held has ended, and comes when a store gives something away.
+/// The remote stays on what it was on; and where that is gone, a press meant for it opens
+/// nothing else.
+#[test]
+fn a_banner_of_giveaways_that_goes_or_comes_leaves_the_remote_where_it_was() {
+    let soon = |ms| i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(ms));
+    let there = |tv: &Session| tv.store().get_tv_rows().iter().any(|row| row.look == 15);
+    // (As when all of it has ended, or a store gives something away again.)
+    let give = |tv: &Session, on: bool| {
+        for store in ["steam", "epic"] {
+            tv.store().invoke_set_source(store.into(), on);
+        }
+        soon(50);
+        assert_eq!(there(tv), on);
+    };
+    let tv = start_with("linux-x64-fedora", Shell::Tv, Some(&no_tips()));
+    let rows: Vec<_> = tv.store().get_tv_rows().iter().collect();
+    let at = rows.iter().position(|row| row.look == 15).unwrap();
+    // On a row under it, further along than the banner holds games.
+    let (first, below) =
+        (rows[at + 1].apps.row_data(0).unwrap().name, rows[at + 1].apps.row_data(4).expect("a longer row").name);
+    tv.tv_down_to(&first);
+    for _ in 0..4 {
+        tv.press(Key::RightArrow);
+    }
+    assert!(tv.tv_on(&below));
+    give(&tv, false);
+    assert!(tv.tv_on(&below), "gone: {:?}", tv.focused());
+    give(&tv, true);
+    assert!(tv.tv_on(&below), "come: {:?}", tv.focused());
+    // On the banner itself: with a game that is there still, where one before it has gone.
+    tv.tv_up_to("Ferry Nights");
+    tv.press(Key::RightArrow);
+    assert!(tv.tv_on("The Clockmaker's Stair"));
+    tv.store().invoke_set_source("steam".into(), false);
+    soon(50);
+    assert!(tv.tv_on("The Clockmaker's Stair"), "one before it gone: {:?}", tv.focused());
+    // And where the banner goes.
+    soon(2_000);
+    give(&tv, false);
+    tv.press(Key::Return);
+    assert!(!tv.store().get_details_open() && tv.store().get_page() == 0, "nobody chose {:?}", tv.focused());
+    soon(1_000);
+    tv.press(Key::Return);
+    assert!(tv.store().get_details_open(), "and then what is lit opens");
+}
+
+/// The last game of the banner ends with the remote on it: a press meant for it opens nothing
+/// else.
+#[test]
+fn the_last_of_the_giveaways_gone_hands_its_press_to_no_other() {
+    let soon = |ms| i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(ms));
+    let tv = start_with("linux-x64-fedora", Shell::Tv, Some(&no_tips()));
+    tv.tv_down_to("Ferry Nights");
+    tv.press(Key::RightArrow);
+    tv.press(Key::RightArrow);
+    assert!(tv.tv_on("Paper Lanterns"));
+    soon(2_000);
+    tv.store().invoke_set_source("epic".into(), false);
+    soon(50);
+    assert!(tv.tv_on("Ferry Nights"), "{:?}", tv.focused());
+    tv.press(Key::Return);
+    assert!(!tv.store().get_details_open(), "nobody chose it");
+    soon(1_000);
+    tv.press(Key::Return);
+    assert_eq!(tv.store().get_app().name, "Ferry Nights", "and then what is lit opens");
+}
+
+/// Home gets longer above its last rows as more of it arrives. The remote on the last one goes
+/// on to what is new: not down past it, to where still more would be asked for by itself.
+#[test]
+fn a_tvs_home_that_gets_longer_does_not_carry_the_remote_down_with_its_last_row() {
+    let tv = start_with("linux-x64-fedora", Shell::Tv, Some(&no_tips()));
+    // (The page gets longer as the remote comes near its end, until there is no more of it.)
+    let last = |tv: &Session| tv.store().get_tv_rows().iter().last().unwrap().apps.row_data(0).unwrap().name;
+    for _ in 0..20 {
+        let name = last(&tv);
+        tv.tv_down_to(&name);
+        if last(&tv) == name {
+            break;
+        }
+    }
+    assert!(tv.tv_on(&last(&tv)), "on the last row: {:?}", tv.focused());
+    let rows = tv.store().get_tv_rows();
+    let at = rows.row_count() - 1;
+    let new = crumpet_market::AppCard { id: "github:new/new".into(), name: "New here".into(), ..Default::default() };
+    let helping = crumpet_market::Section {
+        title: "More of it".into(),
+        apps: slint::ModelRc::new(slint::VecModel::from(vec![new])),
+        ..Default::default()
+    };
+    let list =
+        rows.as_any().downcast_ref::<slint::VecModel<crumpet_market::Section>>().expect("a list that can be added to");
+    list.insert(at, helping);
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
+    assert!(tv.tv_on("New here"), "{:?}", tv.focused());
+}
+
+/// Nothing is offered to who has it already, and with nothing to offer there is no banner.
+#[test]
+fn the_banner_of_giveaways_offers_only_what_the_person_has_not() {
+    let given = |s: &Session| -> Vec<String> {
+        s.store().get_home_giveaways().iter().map(|one| one.name.to_string()).collect()
+    };
+    let there = |s: &Session| s.store().get_sections().iter().any(|row| row.look == 15);
+    let s = start("linux-x64-fedora", Shell::Desktop);
+    let ids: Vec<String> = s.store().get_home_giveaways().iter().map(|one| one.id.to_string()).collect();
+    let has = |ids: &[String]| {
+        let apps: Vec<_> =
+            ids.iter().map(|id| serde_json::json!({ "id": id, "name": "A game", "version": "1" })).collect();
+        serde_json::json!({ "library": apps }).to_string()
+    };
+    let one = start_with("linux-x64-fedora", Shell::Desktop, Some(&has(&ids[..1])));
+    assert_eq!(
+        (given(&one), there(&one)),
+        (vec!["The Clockmaker's Stair".to_string(), "Paper Lanterns".to_string()], true)
+    );
+    // Nor what the account signed in to has, though it is not on this device.
+    let account = crumpet_fetch::account::SteamAccount { owned: vec![4_100_060], ..Default::default() };
+    s.app.steam_signed_in(&s.ui, account);
+    assert_eq!(given(&s), ["The Clockmaker's Stair", "Paper Lanterns"]);
+    let all = start_with("linux-x64-fedora", Shell::Desktop, Some(&has(&ids)));
+    assert!(given(&all).is_empty() && !there(&all));
+    // A store that is switched off gives nothing away.
+    let off =
+        start_with("linux-x64-fedora", Shell::Desktop, Some(r#"{"settings":{"disabled_sources":["epic","steam"]}}"#));
+    assert!(given(&off).is_empty() && !there(&off));
 }
 
 /// A new major version of an app the person has is a banner of its own, under the
@@ -756,6 +955,13 @@ fn each_pick_is_shown_with_its_own_pictures() {
                 _ => {}
             }
             assert!(!look.trailer, "only a game's store has trailers");
+            // A computer's wide window has room for more, a phone does not.
+            let more = (look.shots.row_count(), look.figures.row_count(), !look.about.is_empty());
+            match (shell, pick.id.starts_with("github:")) {
+                (Shell::Desktop, true) => assert!(more.0 >= 2 && more.2, "{}: {more:?}", pick.id),
+                (Shell::Desktop, false) => {}
+                _ => assert_eq!(more, (0, 0, false), "{}", pick.id),
+            }
         }
     }
 }
@@ -780,4 +986,254 @@ fn home_has_a_chart_of_what_is_popular_now() {
     // A TV charts only what belongs on a TV: here, too few for a chart.
     let tv = start("linux-x64-debian", Shell::Tv);
     assert!(tv.store().get_tv_rows().iter().all(|row| row.look != 10));
+}
+
+/// What the one made-up pick is shown with.
+#[derive(Clone, Copy, Debug)]
+struct Made {
+    shape: i32,
+    pictures: usize,
+    /// Pictures of a phone's app.
+    tall: bool,
+    figures: usize,
+    described: bool,
+}
+
+const FULL: Made = Made { shape: 2, pictures: 2, tall: false, figures: 4, described: true };
+
+fn one_pick(s: &Session, name: &str, made: Made) {
+    let mut pick = s.store().get_picks().row_data(0).unwrap();
+    pick.name = name.into();
+    pick.summary = "Play your games from three stores.".into();
+    let (across, high) = if made.tall { (277, 600) } else { (1066, 600) };
+    let shot = slint::Image::from_rgba8(slint::SharedPixelBuffer::new(across, high));
+    let shots = vec![shot.clone(); made.pictures];
+    let figure = |value: &str, label: &str| PreviewFigure { value: value.into(), label: label.into(), warn: false };
+    let mut figures = vec![
+        figure("GPL-3.0", "licence"),
+        figure("1.2M", "downloads"),
+        figure("made-up.example", "website"),
+        figure("3 days ago", "updated"),
+    ];
+    figures.truncate(made.figures);
+    let told = |about: i32, text: &str| SafetyFact { about, text: text.into(), ..Default::default() };
+    let told = vec![
+        told(1, "Nothing is installed."),
+        told(3, "It can only do what a browser lets a website do."),
+        told(4, "Always current."),
+    ];
+    let look = PickLook {
+        shape: made.shape,
+        first: shots.first().cloned().unwrap_or_default(),
+        second: shots.get(1).cloned().unwrap_or_default(),
+        shots: ModelRc::new(VecModel::from(shots)),
+        figures: ModelRc::new(VecModel::from(figures)),
+        about: if made.described {
+            "A launcher for the games of three stores. ".repeat(16).trim().into()
+        } else {
+            "".into()
+        },
+        told: ModelRc::new(VecModel::from(if made.described { Vec::new() } else { told })),
+        ..Default::default()
+    };
+    let others = s.store().get_picks().iter().skip(1).collect::<Vec<_>>();
+    let looks = std::iter::once(look).chain(others.iter().map(|_| PickLook::default())).collect::<Vec<_>>();
+    s.store().set_picks(ModelRc::new(VecModel::from(std::iter::once(pick).chain(others).collect::<Vec<_>>())));
+    s.store().set_pick_looks(ModelRc::new(VecModel::from(looks)));
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+}
+
+/// A computer's banner is filled with what is known of the pick, whatever its source has: no
+/// stretch of it is left with nothing in it, and nothing in it lies over anything else.
+#[test]
+fn a_wide_banner_is_filled_with_what_is_known_of_the_pick() {
+    let site = Made { shape: 0, pictures: 0, figures: 0, described: false, ..FULL };
+    let looks = [
+        FULL,
+        Made { pictures: 4, ..FULL },
+        Made { pictures: 1, ..FULL },
+        Made { pictures: 1, tall: true, ..FULL },
+        Made { pictures: 4, tall: true, ..FULL },
+        Made { pictures: 2, tall: true, figures: 2, ..FULL },
+        Made { shape: 1, pictures: 3, ..FULL },
+        Made { shape: 1, pictures: 1, figures: 1, ..FULL },
+        Made { shape: 0, pictures: 0, ..FULL },
+        Made { shape: 0, pictures: 0, figures: 0, ..FULL },
+        Made { figures: 2, ..site },
+        Made { figures: 1, ..site },
+        site,
+    ];
+    for width in [900.0, 1100.0, 1180.0, 1280.0, 1440.0, 1600.0, 1700.0, 1920.0, 2030.0, 2060.0, 2293.0, 2557.0] {
+        // (Anew for each: within a minute what is given away is asked again, and then the banner
+        // is filled from the picks themselves, in place of what this test made up.)
+        let s = start("linux-x64-fedora", Shell::Desktop);
+        for made in looks {
+            let what = format!("{width}, {made:?}");
+            s.ui.window().set_size(slint::LogicalSize::new(width, 1080.0));
+            // (A window that becomes very wide asks for more pictures: before these are put in.)
+            i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+            one_pick(&s, "Quiet Forge", made);
+            let banner =
+                s.ui.root_element().query_descendants().match_inherits("Picks").find_first().expect("a banner");
+            let (at, size) = (banner.absolute_position(), banner.size());
+            let place = |one: &ElementHandle| {
+                let (one_at, one_size) = (one.absolute_position(), one.size());
+                (one_at.x - at.x, one_at.x - at.x + one_size.width, one_at.y - at.y, one_at.y - at.y + one_size.height)
+            };
+            // Where something stands: each word and each picture. (Not the banner itself, which
+            // is a button of its own.)
+            let words = banner.query_descendants().match_predicate(|one| one.accessible_label().is_some()).find_all();
+            let drawn = banner.query_descendants().match_inherits("Whole").find_all();
+            let mut taken: Vec<(f32, f32, f32, f32)> = words
+                .iter()
+                .chain(&drawn)
+                .map(place)
+                .filter(|(from, to, top, under)| under > top && to > from && to - from < size.width * 0.9)
+                .collect();
+            for (from, to, top, under) in &taken {
+                assert!(*from >= -0.5 && *to <= size.width + 0.5, "{what}: from {from} to {to}, out of the banner");
+                assert!(
+                    *top >= -0.5 && *under <= size.height + 0.5,
+                    "{what}: from {top} to {under}, out of the banner"
+                );
+            }
+            // No picture lies over a word or another picture.
+            for (n, picture) in drawn.iter().enumerate() {
+                let (from, to, top, under) = place(picture);
+                let others = words.iter().chain(&drawn[n + 1..]).map(place);
+                for other in others.filter(|other| other.1 - other.0 < size.width * 0.9 && other.1 - other.0 > 40.0) {
+                    let clear =
+                        other.0 >= to - 0.5 || other.1 <= from + 0.5 || other.2 >= under - 0.5 || other.3 <= top + 0.5;
+                    // (A game's own picture goes up to the banner's end, under the arrow there.)
+                    let at_end = made.shape == 1 && width < 2040.0;
+                    assert!(clear || at_end, "{what}: a picture from {from} to {to} over {other:?}");
+                }
+            }
+            assert!(made.pictures == 0 || !drawn.is_empty(), "{what}: none of its pictures");
+            // Nor does what is known lie over the list of the picks.
+            let part = |name: &str| banner.query_descendants().match_inherits(name).find_first();
+            if let (Some(panel), Some(list)) = (part("PickPanel"), part("PickList")) {
+                let (panel, list) = (place(&panel), place(&list));
+                assert!(panel.1 <= list.0 + 0.5 && list.1 <= size.width - 60.0, "{what}: {panel:?} and {list:?}");
+            }
+            taken.push((size.width, size.width, 0.0, 0.0));
+            taken.sort_by(|a, b| a.0.total_cmp(&b.0));
+            let mut end = 0.0_f32;
+            for (from, to, ..) in taken {
+                assert!(from - end < 300.0, "{what}: nothing from {end} to {from}");
+                end = end.max(to);
+            }
+            // With the room there is, what is known is really said.
+            if width >= 1920.0 {
+                if made.figures > 0 {
+                    assert!(s.has("GPL-3.0 licence"), "{what}");
+                }
+                assert!(made.described || s.has("Updates: Always current."), "{what}");
+            }
+        }
+    }
+}
+
+/// A tablet held sideways has the computer's layout, and its banner has all of it too.
+#[test]
+fn a_tablets_banner_is_filled_like_a_computers() {
+    let (ui, app, _) = start_unforced("android-arm64", r#"{"settings":{"welcomed":true}}"#, false);
+    let shots = || ui.global::<Store>().get_pick_looks().iter().map(|look| look.shots.row_count()).max().unwrap_or(0);
+    ui.window().set_size(slint::LogicalSize::new(412.0, 900.0));
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+    app.load_pictures(&ui);
+    assert_eq!((ui.get_effective(), shots()), (Shell::Mobile, 0));
+    ui.window().set_size(slint::LogicalSize::new(1280.0, 800.0));
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+    assert_eq!(ui.get_effective(), Shell::Desktop);
+    let looks: Vec<PickLook> = ui.global::<Store>().get_pick_looks().iter().collect();
+    assert!(looks.iter().any(|look| look.shape == 2), "the demo's picks have screenshots");
+    assert!(looks.iter().all(|look| look.shape != 2 || look.shots.row_count() >= 2));
+}
+
+/// What stands for a description is said once it is known that there is none, not while the
+/// pick is still being asked about.
+#[test]
+fn a_pick_still_being_asked_about_says_nothing_in_place_of_its_description() {
+    let s = start("linux-x64-fedora", Shell::Desktop);
+    // (One that was never asked about.)
+    let mut pick = s.store().get_picks().row_data(0).unwrap();
+    pick.id = "web:never-asked.example".into();
+    let mut picks: Vec<AppCard> = s.store().get_picks().iter().collect();
+    picks[0] = pick;
+    picks[1].id = "flathub:io.quillpad.Quillpad".into();
+    s.store().set_picks(ModelRc::new(VecModel::from(picks)));
+    s.app.show_pick_looks(&s.ui);
+    let look = s.store().get_pick_looks().row_data(0).unwrap();
+    assert_eq!((look.told.row_count(), look.figures.row_count()), (0, 0));
+    // Asked, a website has no description: what holds for websites is said.
+    s.app.load_pictures(&s.ui);
+    let look = s.store().get_pick_looks().row_data(0).unwrap();
+    assert_eq!((look.about.as_str(), look.told.row_count()), ("", 3));
+    // Of an app, its source's page says more.
+    let look = s.store().get_pick_looks().row_data(1).unwrap();
+    assert!(look.figures.row_count() > 0, "nothing is said of Quillpad");
+}
+
+/// A long name is written over two lines before any of it is cut off.
+#[test]
+fn a_picks_long_name_is_not_cut_off() {
+    let s = start("linux-x64-fedora", Shell::Desktop);
+    s.ui.window().set_size(slint::LogicalSize::new(1280.0, 1080.0));
+    let height = |name: &str| {
+        one_pick(&s, name, FULL);
+        let banner = s.ui.root_element().query_descendants().match_inherits("Picks").find_first().expect("a banner");
+        let named = banner.query_descendants().match_accessible_label(name).find_all();
+        named.iter().map(|one| one.size().height).fold(0.0, f32::max)
+    };
+    let short = height("Relay");
+    assert!(short > 0.0);
+    assert!(height("Heroic Games Launcher") > short * 1.2, "a second line");
+}
+
+/// In a very wide window all of the picks are named at the banner's end, and a press on a
+/// name turns to it; in a smaller one the dots are enough.
+#[test]
+fn a_very_wide_banner_names_all_of_the_picks() {
+    let s = start("linux-x64-fedora", Shell::Desktop);
+    let names: Vec<String> = s.store().get_picks().iter().map(|p| p.name.to_string()).collect();
+    let listed = |s: &Session| -> Vec<String> {
+        let list = s.ui.root_element().query_descendants().match_inherits("PickList").find_first();
+        let buttons = |list: ElementHandle| {
+            let all = list
+                .query_descendants()
+                .match_accessible_role(slint::private_unstable_api::re_exports::AccessibleRole::Button);
+            all.find_all().iter().filter_map(|one| Some(one.accessible_label()?.to_string())).collect()
+        };
+        list.map(buttons).unwrap_or_default()
+    };
+    s.ui.window().set_size(slint::LogicalSize::new(1280.0, 1080.0));
+    assert!(listed(&s).is_empty());
+    s.ui.window().set_size(slint::LogicalSize::new(2557.0, 1300.0));
+    assert_eq!(listed(&s), names);
+    let list = s.ui.root_element().query_descendants().match_inherits("PickList").find_first().unwrap();
+    let third = list.query_descendants().match_accessible_label(names[2].as_str()).find_first().unwrap();
+    third.invoke_accessible_default_action();
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+    assert!(s.has(&format!("View {}", names[2])), "{names:?}");
+    // It stays there: what a person has chosen does not turn on by itself.
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(60));
+    assert!(s.has(&format!("View {}", names[2])));
+}
+
+/// Home is put up anew all the time, from lists that know only the names of the day's picks:
+/// what their sources said of them stays on their cards. (That they are asked again in another
+/// language is in `tests/languages.rs`: the language is one setting for the whole program, and
+/// other tests run beside this one.)
+#[test]
+fn what_a_picks_source_said_stays_when_home_is_put_up_anew() {
+    let s = start("linux-x64-fedora", Shell::Desktop);
+    let said = || -> Vec<(String, String, String)> {
+        let picks = s.store().get_picks();
+        picks.iter().map(|p| (p.id.to_string(), p.rating.to_string(), p.headline.to_string())).collect()
+    };
+    let before = said();
+    assert!(before.iter().any(|(_, rating, headline)| !rating.is_empty() || !headline.is_empty()), "{before:?}");
+    s.app.refresh(&s.ui);
+    assert_eq!(said(), before);
 }

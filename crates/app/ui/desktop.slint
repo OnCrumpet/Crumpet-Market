@@ -1,6 +1,7 @@
 // Desktop: sidebar navigation, a search field that is always visible, and a card grid
 // that reflows with the window. Built for a pointer and a keyboard:
 // Ctrl+K or Ctrl+F jumps to search, Escape goes back, Tab walks through everything.
+import { GiveawayBanner } from "@CrumpetKit";
 import { Theme } from "theme.slint";
 import { AppCard, Section, Store } from "types.slint";
 import { AppIcon, Button, Busy, Chip, ChipRow, ChoiceChip, EmptyState, ProgressBar, SearchField, Appear, FadeIn, Press, LimitBanner, InstallCorner } from "widgets.slint";
@@ -497,6 +498,16 @@ export component DesktopShell inherits Rectangle {
                                         // A row that comes into view says so: a website's icon is fetched
                                         // from the site itself, so only for rows the person has seen.
                                         changed in-view => { if (self.in-view) { Store.row-seen(section.title); } }
+                                    // What usually costs money and is free for a while.
+                                    if Store.category == "" && section.look == 15 : VerticalLayout {
+                                        padding-bottom: 28px;
+                                        GiveawayBanner {
+                                            games: Store.home-giveaways;
+                                            art(one, large) => { large ? Store.picture-at(one.id, one.picture, 5, Store.pictures-tick) : one.picture }
+                                            chosen(id) => { Store.open(id); }
+                                            all => { Store.category = section.title; Store.browse-category(section.title); }
+                                        }
+                                    }
                                     // What is on sale, as a banner of its own while every row is shown.
                                     if Store.category == "" && section.look == 1 : VerticalLayout {
                                         padding-bottom: 28px;
@@ -550,9 +561,9 @@ export component DesktopShell inherits Rectangle {
                                     // Apps that do the same job as one the person has, as a table.
                                     if Store.category == "" && section.look == 5 : VerticalLayout {
                                         padding-bottom: 28px;
-                                        SideBySide { section: section; }
+                                        SideBySide { section: section; narrow: root.width < 1060px; }
                                     }
-                                    if section.look != 4 && section.look != 14 && ((Store.category == "" && section.look != 1 && section.look != 2 && section.look != 5 && section.look != 6 && section.look != 7 && section.look != 8 && section.look != 9 && section.look != 10 && section.look != 13) || Store.category == section.title) : VerticalLayout {
+                                    if section.look != 4 && section.look != 14 && ((Store.category == "" && section.look != 1 && section.look != 2 && section.look != 5 && section.look != 6 && section.look != 7 && section.look != 8 && section.look != 9 && section.look != 10 && section.look != 13 && section.look != 15) || Store.category == section.title) : VerticalLayout {
                                         spacing: 14px;
                                         padding-bottom: 28px;
                                         HorizontalLayout {
@@ -732,7 +743,7 @@ export component DesktopShell inherits Rectangle {
                                     spacing: 10px;
                                     for app in Store.results : ResultRow {
                                         app: app;
-                                        short-mark: root.width < 1080px;
+                                        narrow: root.width < 1080px;
                                         pointed => { Store.results-held = true; }
                                         clicked => { if (!Store.results-just-moved) { Store.open(app.id); } }
                                     }

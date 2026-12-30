@@ -1,0 +1,156 @@
+// What the page about this device is built from, on a desk, a phone and a TV: the system
+// by its logo and its name, with its version and edition beside it and not in it, how it
+// is doing, and what is known of the device in boxes. `u` is one unit of its sizes (a
+// desk's or a phone's pixel, a TV's unit).
+
+import { Theme } from "theme.slint";
+import { Store, SystemTile } from "types.slint";
+import { Marquee } from "widgets.slint";
+
+// The colour and the sign that go with the system's state: calm when fine, loud when not.
+export global SystemLook {
+    out property <bool> fine: Store.system-state == 2 && !Store.system-restart;
+    out property <color> tone: root.fine ? Theme.ok : Store.system-state == 5 ? Theme.bad : Store.system-state == 3 || Store.system-restart ? Theme.warn : Theme.text;
+}
+
+// Whether the system is up to date, as a round sign beside the words that say it.
+export component SystemMark inherits Rectangle {
+    in property <length> size: 36px;
+    width: root.size;
+    height: root.size;
+    border-radius: root.size / 2;
+    background: SystemLook.tone.with-alpha(0.16);
+    Image {
+        accessible-role: none;
+        width: root.size * 0.56;
+        height: self.width;
+        source: SystemLook.fine ? @image-url("icons/check.svg") : Store.system-state == 5 || (Store.system-restart && Store.system-state == 2) ? @image-url("icons/caution.svg") : Store.system-state == 3 || Store.system-state == 4 ? @image-url("icons/download.svg") : @image-url("icons/dash.svg");
+        colorize: SystemLook.tone;
+    }
+}
+
+// The system: its logo, its name, and under it its version and edition on plates of
+// their own, on a ground of its logo's colour.
+export component SystemHero inherits Rectangle {
+    in property <length> u: 1px;
+    in property <length> logo: 72 * u;
+    in property <length> name: 28 * u;
+    in property <length> small: 13 * u;
+    in property <length> pad: 16 * u;
+    // Without the line that says what is among the facts too.
+    in property <bool> brief;
+    height: row.preferred-height;
+    border-radius: 14 * u;
+    border-width: 1px;
+    border-color: Theme.stroke;
+    // (A wide fade shows in bands without a graphics card; with high contrast words
+    // stand on nothing but the card's own colour.)
+    background: Theme.high-contrast ? Theme.surface : Theme.plain ? Theme.surface.mix(Store.system-tint, 0.82) : @linear-gradient(100deg, Theme.surface.mix(Store.system-tint, 0.66) 0%, Theme.surface.mix(Store.system-tint, 0.94) 75%);
+    row := HorizontalLayout {
+        width: parent.width;
+        padding: root.pad;
+        spacing: root.pad;
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: root.logo;
+                height: root.logo;
+                border-radius: root.logo * 0.24;
+                clip: true;
+                Image {
+                    accessible-role: none;
+                    source: Store.system-logo;
+                    width: 100%;
+                    height: 100%;
+                    image-fit: contain;
+                }
+            }
+        }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            min-width: 0px;
+            alignment: center;
+            spacing: 6 * u;
+            // (Too long for its place, it moves along until all of it was shown.)
+            Marquee { text: Store.system-name; color: Theme.text; font-size: root.name; font-weight: 800; active: true; ground: transparent; }
+            if Store.system-chips.length > 0 : FlexboxLayout {
+                spacing: 6 * u;
+                alignment: start;
+                for chip in Store.system-chips : Rectangle {
+                    width: words.preferred-width + root.small * 1.4;
+                    height: root.small * 1.9;
+                    border-radius: root.small * 0.6;
+                    background: Theme.text.with-alpha(0.12);
+                    words := Text { text: chip.text; color: Theme.text; font-size: root.small; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+                }
+            }
+            if !root.brief : Text { text: Store.system-tagline; color: Theme.text-dim; font-size: root.small * 0.95; overflow: elide; }
+        }
+    }
+}
+
+// One thing known of the device: what it is, small, over what it says; of the disk, how
+// much of it is taken too.
+component SystemBox inherits Rectangle {
+    in property <SystemTile> tile;
+    in property <length> u;
+    in property <length> caption;
+    in property <length> value;
+    border-radius: 10 * u;
+    background: Theme.surface;
+    border-width: 1px;
+    border-color: Theme.stroke;
+    accessible-role: text;
+    accessible-label: tile.name + ": " + tile.value;
+    VerticalLayout {
+        padding-left: 12 * u;
+        padding-right: 12 * u;
+        alignment: center;
+        spacing: 1 * u;
+        // (How full the disk is, beside its name: under its figures it stood on the
+        // box's very edge on a TV.)
+        HorizontalLayout {
+            spacing: 10 * u;
+            Text { text: tile.name; accessible-role: none; color: Theme.text-dim; font-size: root.caption; overflow: elide; min-width: 0px; horizontal-stretch: tile.share >= 0 ? 0 : 1; }
+            if tile.share >= 0 : VerticalLayout {
+                horizontal-stretch: 1;
+                alignment: center;
+                Rectangle {
+                    height: 5 * u;
+                    border-radius: self.height / 2;
+                    background: Theme.surface-2;
+                    clip: true;
+                    Rectangle { x: 0; width: parent.width * tile.share; background: tile.share > 0.9 ? Theme.warn : Theme.accent; }
+                }
+            }
+        }
+        // (Too long for even a whole line, it moves along; read out, it is said whole.)
+        Marquee { text: tile.value; color: Theme.text; font-size: root.value; font-weight: 600; active: true; }
+    }
+}
+
+// All of them, two to a line where they are short enough for that.
+export component SystemBoxes inherits Rectangle {
+    in property <length> u: 1px;
+    in property <length> tall: 54 * u;
+    in property <length> gap: 8 * u;
+    in property <length> caption: 12 * u;
+    in property <length> value: 14 * u;
+    property <length> half: (root.width - root.gap) / 2;
+    // (A letter is about six tenths as wide as it is high.)
+    property <[SystemTile]> tiles: Store.system-tiles(floor((root.half - 24 * u) / (root.value * 0.6)), Store.system-facts, Store.system-taken);
+    // (Where nothing may move, one too long for even a whole line has a second.)
+    property <length> more: Theme.reduce-motion ? root.value * 1.3 : 0px;
+    property <SystemTile> last: root.tiles[root.tiles.length - 1];
+    height: root.tiles.length == 0 ? 0px : (root.last.row + 1) * (root.tall + root.gap) - root.gap + (root.last.above + root.last.lines - 1) * root.more;
+    for tile in root.tiles : SystemBox {
+        x: tile.column * (root.half + root.gap);
+        y: tile.row * (root.tall + root.gap) + tile.above * root.more;
+        width: tile.wide ? root.width : root.half;
+        height: root.tall + (tile.lines - 1) * root.more;
+        tile: tile;
+        u: root.u;
+        caption: root.caption;
+        value: root.value;
+    }
+}

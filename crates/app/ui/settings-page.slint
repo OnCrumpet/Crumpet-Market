@@ -9,10 +9,9 @@ import { SettingsCards } from "settings.slint";
 // The sections of Settings, by name, in the order they are listed.
 global SettingsSections {
     out property <[string]> names: [@tr("General"), @tr("Sources"), @tr("What is shown"), @tr("Privacy"), @tr("Accounts"), @tr("Windows apps"), @tr("Family"), @tr("Updates"), @tr("Storage")];
-    // The sources are a page of their own, Plugins; and
-    // the Windows section only where Windows apps can run.
+    // The sources and Windows apps are in Plugins, which is a page of its own.
     public pure function offered(i: int) -> bool {
-        i != 1 && (i != 5 || Store.windows-possible)
+        i != 1 && i != 5
     }
     public function open(i: int) {
         Store.settings-section = i;
@@ -112,11 +111,26 @@ export component SettingsBody inherits Rectangle {
     // Placed, not laid out: each body sizes what it shows from its own width.
     property <length> rail: 220px;
     property <length> chips: 46px;
+    // On a wide screen the sections and what is beside them stand together in the
+    // middle, as an app's page does.
+    property <length> side: max(0px, (root.width - root.rail - root.widest) / 2);
+    property <length> wheeled;
     if !compact : Rectangle {
         width: root.width;
         height: root.height;
-        VerticalLayout {
+        // The wheel scrolls the page from here too. (The page does not lie under the list
+        // of sections itself: Tab goes through what is underneath first, and would come to
+        // the sections last.)
+        TouchArea {
             x: 0;
+            width: root.side + root.rail;
+            scroll-event(event) => {
+                root.wheeled += event.delta-y;
+                accept
+            }
+        }
+        VerticalLayout {
+            x: root.side;
             y: 0;
             width: root.rail;
             height: parent.height;
@@ -135,8 +149,8 @@ export component SettingsBody inherits Rectangle {
                 clicked => { SettingsSections.open(i); }
             }
         }
-        if Store.page == 4 : SystemBody { x: root.rail; width: parent.width - root.rail; compact: false; widest: root.widest; }
-        if Store.page != 4 : SettingsCards { x: root.rail; width: parent.width - root.rail; compact: false; widest: root.widest; }
+        if Store.page == 4 : SystemBody { x: root.side + root.rail; width: parent.width - self.x; compact: false; widest: root.widest; wheeled: root.wheeled; }
+        if Store.page != 4 : SettingsCards { x: root.side + root.rail; width: parent.width - self.x; compact: false; widest: root.widest; wheeled: root.wheeled; }
     }
     if compact : Rectangle {
         width: root.width;

@@ -1,22 +1,32 @@
 //! Filling the pages from the catalog and the saved state: home, the library and the
 //! lists that load after the window is up.
 
-use crate::cards::{at_the_top, spread_shares, tint_for, SYSTEM_CARD};
+use crate::cards::{at_the_top, spread_shares, tint_for};
 use crate::pictures::picture_for;
 use crate::state::now_unix;
 use crate::text::{counted, initials, kind_of, l, ratings_text};
 use crate::{
-    categories, i18n, App, AppCard, AppWindow, LibraryRow, Section, SourceChoice, Store, TvChoice, VersionChoice,
+    categories, i18n, App, AppCard, AppWindow, LibraryRow, Section, Shell, SourceChoice, Store, TvWay, VersionChoice,
 };
 use crumpet_fetch::catalog::UpdateStatus;
 use crumpet_fetch::index::Section as CoreSection;
 use crumpet_fetch::model::{age_label, date_from_unix, AppId, AppSummary, SourceKind};
 use crumpet_fetch::platform::FormFactor;
+use crumpet_fetch::related::Member;
 use crumpet_fetch::source::in_a_browser;
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::collections::{HashMap, HashSet};
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
+
+/// Another of an app's sources that has it for less ("$17.99 on GOG"), with its usual price
+/// there and how much is off, where that is a sale.
+#[derive(Default)]
+struct Cheaper {
+    said: SharedString,
+    was: SharedString,
+    off: SharedString,
+}
 
 /// How many apps at the start of each home row the day's picks are chosen among.
 const PICKED_FROM_EACH_ROW: usize = 4;
@@ -24,7 +34,8 @@ const PICKED_FROM_EACH_ROW: usize = 4;
 const PICKS: usize = 5;
 /// The rows a TV's picks come from (Crumpet Market's own, by their titles): what was made
 /// for a TV (on a gaming handheld, under that name), and things to watch and play. Its first row already keeps to those.
-const TV_PICKS_FROM: [&str; 5] = ["Made for TV", "Works on handhelds", "Essentials", "Music and video", "Games"]; // (not shown)
+const TV_PICKS_FROM: [&str; 5] =
+    ["Made for TV", "Works on handhelds", crumpet_fetch::essentials::MOST_POPULAR, "Music and video", "Games"]; // (not shown)
 
 /// Apps named in a line: "Quill", "Quill and Handoff", "Quill, Handoff and Tunebox",
 /// and past three, how many more.
@@ -97,14 +108,10 @@ fn row_title(title: &str) -> SharedString {
 /// `App::forget_removed`): a file the store placed is deleted, a web app leaves the
 /// person's apps, what Flatpak, Windows, Android or the system's package manager has is
 /// uninstalled by them, and anything else is only forgotten here. `kept` is its entry
-/// in the library (none for one that something else put on the device), and `teacakes` that
-/// it is an Android app on a Linux (see `App::is_teacakes`).
-pub(crate) fn removal(id: &str, kept: Option<&crate::state::InstalledApp>, teacakes: bool) -> &'static str {
-    match teacakes {
-        // (Its app takes its folder with it.)
-        true => "This uninstalls it from this device, with everything you saved in it.",
-        false => removal_on(cfg!(target_os = "android"), id, kept),
-    }
+/// in the library (none for one that something else put on the device); [`App::removal_of`]
+/// knows more of one that has one.
+pub(crate) fn removal(id: &str, kept: Option<&crate::state::InstalledApp>) -> &'static str {
+    removal_on(cfg!(target_os = "android"), id, kept)
 }
 
 /// The same, told whether this is Android, where Android takes apps off.
@@ -154,6 +161,9 @@ fn removal_on(android: bool, id: &str, kept: Option<&crate::state::InstalledApp>
 /// The main button's "what it needs first" where that is turning Flathub on, not
 /// installing a package (see `App::install_helper`).
 pub(crate) const TURN_ON_FLATHUB: &str = "turn-on:flathub"; // (not shown)
+
+/// What Fetch says of a Steam game where there is no Steam.
+pub(crate) const NO_STEAM: &str = "Steam is not installed on this device.";
 /// The same for Arch's multilib (see `installing::turn_on_multilib`).
 pub(crate) const TURN_ON_MULTILIB: &str = "turn-on:multilib"; // (not shown)
 
@@ -229,6 +239,18 @@ impl App {
                 }
             }
         }
+        let later = self.later.lock().unwrap().clone();
+        // The sources' lists say more of many of them than the hand-kept rows do.
+        {
+            let collections = self.collections.lock().unwrap();
+            let listed: HashMap<&AppId, &AppSummary> =
+                collections.iter().chain(&later).flat_map(|section| &section.apps).map(|app| (&app.id, app)).collect();
+            for app in featured.iter_mut().flat_map(|row| &mut row.apps) {
+                if let Some(listed) = listed.get(&app.id) {
+                    crate::cards::filled_from(app, listed);
+                }
+            }
+        }
         // What a row above already shows is not shown again further down: the same
         // few well-known apps would otherwise fill the start of every list.
         // Nor is the same thing from another source: a game high on both Steam's and
@@ -237,8 +259,12 @@ impl App {
         for app in featured.iter().flat_map(|section| &section.apps) {
             seen.first(app);
         }
+        // (Nor in a row what the banner of giveaways has.)
+        let given = self.giveaways_left();
+        for (one, _) in &given {
+            seen.first(&one.app);
+        }
         let on_tv = self.platform.read().unwrap().form_factor == FormFactor::Tv;
-        let later = self.later.lock().unwrap().clone();
         for mut section in self.collections.lock().unwrap().iter().cloned().chain(later) {
             section.apps.retain(|app| !crumpet_fetch::model::is_itself(&app.id) && seen.first(app));
             if section.apps.is_empty() {
@@ -285,18 +311,17 @@ impl App {
         }
         let to_sections = |list: &[CoreSection]| -> Vec<Section> {
             list.iter()
-                .map(|s| Section {
-                    title: row_title(&s.title),
-                    apps: self.cards(&s.apps),
-                    kind: categories::row_kind(&s.title),
-                    ..Default::default()
+                .map(|s| {
+                    let title = row_title(&s.title);
+                    let kind = categories::row_kind(&s.title);
+                    Section { apps: self.cards_under(&title, &s.apps), title, kind, ..Default::default() }
                 })
                 .collect()
         };
         // Built once and shared with the TV's rows below: the same tiles, not a second set.
         let mut home = to_sections(&featured);
         // What a games store has on sale is a banner of its own on a desktop and a phone,
-        // saying how many there are and from where; a TV shows the row with the same line.
+        // saying how many there are and from where; so it is on a TV, with the same line.
         for (row, list) in home.iter_mut().zip(&featured) {
             if list.title == "On sale" {
                 let mut from: Vec<String> = Vec::new();
@@ -378,7 +403,7 @@ impl App {
                 home.insert(9.min(home.len()), row);
             }
             // What is taking room, largest first: a way in to removing things.
-            if let Some(row) = self.room_row() {
+            if let Some(row) = self.room_row(ui) {
                 home.insert(10.min(home.len()), row);
             }
         }
@@ -391,6 +416,15 @@ impl App {
             if let Some(at) = first.and_then(|title| home.iter().position(|row| row.title == title)) {
                 let row = home.remove(at);
                 home.insert(0, row);
+            }
+        }
+        // What is given away for a while comes before anything that is there every day, but
+        // for what the person was playing (and on a TV the row the page opens on).
+        if browsing.is_none() {
+            if let Some(row) = self.giveaways_row(ui, given) {
+                let playing = home.iter().take(2).position(|row| row.title == i18n::tr("Continue playing"));
+                let at = playing.map_or(usize::from(on_tv), |at| at + 1);
+                home.insert(at.min(home.len()), row);
             }
         }
         // Set only when they differ: the chips are made again when this is, and the
@@ -432,6 +466,7 @@ impl App {
         let day = if self.inline { 0 } else { now_unix() / (24 * 60 * 60) };
         let picks: Vec<AppCard> =
             crate::cards::picks_of_the_day(&offered, day, PICKS).into_iter().map(at_the_top).collect();
+        let picks: Vec<AppCard> = picks.into_iter().map(|pick| self.filled_pick(pick)).collect();
         if let Some(made) = crate::models::put(store.get_picks(), picks.clone()) {
             store.set_picks(made);
         }
@@ -498,7 +533,7 @@ impl App {
                     status,
                     status_text: l(status_text),
                     store_managed: app.store_managed,
-                    removal: l(removal(&app.id, Some(app), self.is_teacakes(app))),
+                    removal: self.removal_said(app),
                     outside: false,
                 }
             })
@@ -645,11 +680,11 @@ impl App {
         // Where another of an app's sources that works here costs less than the one it
         // is shown from, its card says so ("$17.99 on GOG"): the difference is seen
         // without the setting.
-        let cheaper = |group: &crumpet_fetch::merge::Group| -> SharedString {
+        let cheaper = |group: &crumpet_fetch::merge::Group| -> Cheaper {
             let lead = candidate(&group.lead);
             let lead_cents = crumpet_fetch::safety::price_cents(&lead.price);
             if lead.installed || lead.owned || lead_cents.is_none() {
-                return SharedString::new();
+                return Cheaper::default();
             }
             group
                 .others
@@ -660,15 +695,20 @@ impl App {
                 })
                 .filter_map(|other| {
                     let price = other.price.clone()?;
-                    Some((crumpet_fetch::safety::price_cents(&price)?, price, other.id.source))
+                    let sale = other.discount.as_ref();
+                    let off = sale.map(|cut| crate::cards::cut_said(cut, &price)).unwrap_or_default();
+                    let was = sale.map(|cut| cut.was.clone()).unwrap_or_default();
+                    Some((crumpet_fetch::safety::price_cents(&price)?, price, other.id.source, was, off))
                 })
                 .filter(|(cents, ..)| Some(*cents) < lead_cents)
                 .min_by_key(|(cents, ..)| *cents)
-                .map(|(_, price, kind)| {
-                    crate::i18n::tr("{} on {}")
+                .map(|(_, price, kind, was, off)| Cheaper {
+                    said: crate::i18n::tr("{} on {}")
                         .replacen("{}", &crate::i18n::tr(&price), 1)
                         .replacen("{}", &l(kind.label()), 1)
-                        .into()
+                        .into(),
+                    was: was.into(),
+                    off: off.into(),
                 })
                 .unwrap_or_default()
         };
@@ -741,6 +781,7 @@ impl App {
             let (matched, matched_what) = crumpet_fetch::rank::why(&query, app, family)
                 .map(|why| crate::cards::matched_text(&why, app))
                 .unwrap_or_default();
+            let card = crate::cards::under(card, &matched_what);
             AppCard { matched, matched_what, ..card }
         };
         let cards: Vec<AppCard> = match filter {
@@ -777,7 +818,8 @@ impl App {
                         card.source = format!("{}  ·  {}", l("Torrents"), group.others.len() + 1).into();
                     }
                     card.more_hues = crate::cards::other_hues(group.lead.id.source, &group.others);
-                    card.cheaper = cheaper(group);
+                    let less = cheaper(group);
+                    (card.cheaper, card.cheaper_was, card.cheaper_off) = (less.said, less.was, less.off);
                     card
                 })
                 .collect(),
@@ -852,27 +894,7 @@ impl App {
         // either has an update, whoever installed what.
         let mut device = Vec::new();
         if store.get_system_supported() || !store.get_system_name().is_empty() {
-            device.push(AppCard {
-                id: SYSTEM_CARD.into(),
-                name: if store.get_system_name().is_empty() {
-                    store.get_device_name()
-                } else {
-                    store.get_system_name()
-                },
-                author: "This device's own software".into(),
-                summary: store.get_system_headline(),
-                has_update: store.get_system_state() == 3,
-                installed: true,
-                tint: tint_for(SYSTEM_CARD),
-                // No picture of its own: its initials, like any app without one.
-                initials: initials(&if store.get_system_name().is_empty() {
-                    store.get_device_name()
-                } else {
-                    store.get_system_name()
-                })
-                .into(),
-                ..Default::default()
-            });
+            device.push(self.system_card(ui));
         }
         if !device.is_empty() {
             tv_library.push(section(&store.get_device_name(), device));
@@ -886,16 +908,23 @@ impl App {
             .apps
             .iter()
             .filter(|(id, _)| state.installed(id).is_none())
-            .map(|(id, name)| AppCard {
-                id: id.as_str().into(),
-                name: name.as_str().into(),
-                source: l(crate::cards::source_name(id, &state.settings)),
-                author: l(crate::cards::source_name(id, &state.settings)),
-                installed: true,
-                tint: tint_for(id),
-                initials: initials(name).into(),
-                icon: picture_for(id),
-                ..Default::default()
+            .map(|(id, name)| {
+                let filled = crate::cards::fillers_of(id, name, "", "");
+                AppCard {
+                    id: id.as_str().into(),
+                    name: name.as_str().into(),
+                    source: l(crate::cards::source_name(id, &state.settings)),
+                    source_hue: crate::cards::hue_of(id),
+                    author: l(crate::cards::source_name(id, &state.settings)),
+                    byline: filled.byline.into(),
+                    foot: filled.foot.into(),
+                    more: filled.more.into(),
+                    installed: true,
+                    tint: tint_for(id),
+                    initials: initials(name).into(),
+                    icon: picture_for(id),
+                    ..Default::default()
+                }
             })
             .collect();
         for card in &mut others {
@@ -918,7 +947,7 @@ impl App {
                 (false, _) => SharedString::new(),
             },
             store_managed: false,
-            removal: l(removal(&card.id, None, false)),
+            removal: l(removal(&card.id, None)),
             outside: true,
             card: card.clone(),
         }));
@@ -1051,14 +1080,14 @@ impl App {
                 tv.push(Section {
                     title: l("Kinds of game"),
                     apps: ModelRc::new(VecModel::from(tiles)),
-                    look: 15,
+                    look: 16,
                     ..Default::default()
                 });
             }
             let lists = self.browsing_lists.lock().unwrap().clone();
             if lists.is_empty() {
                 // A home page's row by this name: row after row of it.
-                let cards = self.cards(&apps);
+                let cards = self.cards_under(&l(&title), &apps);
                 let all: Vec<AppCard> = cards.iter().collect();
                 for (n, row) in all.chunks(8).enumerate() {
                     tv.push(Section {
@@ -1069,6 +1098,7 @@ impl App {
                     });
                 }
             }
+            let heading = l(&title);
             for (n, list) in lists.iter().enumerate() {
                 let order = l(&list.title);
                 let kind = if n == 0 { categories::row_kind(&title) } else { SharedString::new() };
@@ -1079,7 +1109,7 @@ impl App {
                     0 => format!("{} · {order}", l(&title)).into(),
                     _ => order,
                 };
-                tv.push(Section { title, kind, apps: self.cards(&list.apps), ..Default::default() });
+                tv.push(Section { title, kind, apps: self.cards_under(&heading, &list.apps), ..Default::default() });
             }
         } else if found.is_empty() {
             // The day's picks above everything, turning on their own; the remote starts on
@@ -1406,9 +1436,8 @@ impl App {
         // the first this device can use.
         let device = self.platform.read().unwrap().clone();
         let here = family.map(|family| family.here(&available, &device)).unwrap_or_default();
-        let showing = family
-            .and_then(|family| family.members.iter().find(|m| m.id.eq_ignore_ascii_case(&known_as)))
-            .map(|m| m.label.as_str());
+        let own = family.and_then(|family| family.members.iter().find(|m| m.id.eq_ignore_ascii_case(&known_as)));
+        let showing = own.map(|m| m.label.as_str());
         // The other ways to use the service: on the service's own app, everything
         // else; on an app someone else made, the service's own. Never the app being
         // shown, from whichever source: that is a choice of source, made elsewhere.
@@ -1448,22 +1477,29 @@ impl App {
         self.show_source_tabs(&store);
         store.set_app_family_name(family.map(|f| f.name.as_str()).unwrap_or_default().into());
         store.set_app_family(ModelRc::new(VecModel::from(versions)));
+        // A TV lists them behind a button beside the main one, each with its picture and
+        // the few facts of it: all of them, whichever one the page is of.
+        let ways = match own.filter(|_| store.get_shell() == Shell::Tv) {
+            Some(own) => self.ways_of(&store, own, &here, &id),
+            None => Vec::new(),
+        };
+        store.set_tv_ways(ModelRc::new(VecModel::from(ways)));
 
-        // A Steam game without Steam: offer Steam itself, from wherever this device gets it.
+        // What installing it puts in first, which is not here: Steam for a Steam game, the
+        // launcher another maker's game is played through. Its button says so, and does
+        // both (see `first`).
         let mut helper = (String::new(), String::new());
-        if id.starts_with("steam:") {
-            use crumpet_fetch::source::steam;
-            let platform = self.platform.read().unwrap().clone();
-            if self.lacks_steam() {
-                if let Some(steam_app) = steam::steam_itself(&platform, &available) {
-                    helper = (steam_app.to_string(), "Install Steam".to_string());
-                }
+        let mut helper_name = String::new();
+        if let Some(first) = self.page_needs_first(&id) {
+            if let Some(from) = first.any.first() {
+                helper = (from.to_string(), "Install".to_string());
             }
+            helper_name = first.name;
         }
+        self.name_launcher_button(&store, &id, &helper_name);
         // Not for this device until a source it needs is set up or turned on (Flatpak,
         // snapd on Ubuntu, a Flathub that is off): doing that is the main button. Which
         // reasons have a way out, and which, is Fetch's to say (`compat::fix_for`).
-        let mut helper_name = "Steam";
         if helper.0.is_empty() {
             use crumpet_fetch::told::{Action, Helper, Switched};
             // (Kept apart from `current`, which the page's own drawing holds while it
@@ -1472,23 +1508,19 @@ impl App {
             let platform = self.platform.read().unwrap().clone();
             match reason.as_deref().and_then(crumpet_fetch::compat::fix_for) {
                 Some(Action::Install(what @ (Helper::Flatpak | Helper::Snapd))) => {
-                    if let Some(package) = crumpet_fetch_install::needs::set_up_package(&platform, what) {
-                        let (label, name) = match what {
-                            Helper::Snapd => ("Set up snapd", "snapd"),
-                            _ => ("Set up Flatpak", "Flatpak"),
-                        };
-                        helper = (package.to_string(), label.to_string());
-                        helper_name = name;
+                    if let Some(package) = crumpet_fetch_install::needs::to_install(&platform, what).first() {
+                        helper = (package.to_string(), "Install".to_string());
+                        helper_name = crumpet_fetch_install::first::name_of(what).to_string();
                     }
                 }
                 // (Nothing to install: the button turns it on. See `install_helper`.)
                 Some(Action::TurnOn(Switched::Flathub)) => {
                     helper = (TURN_ON_FLATHUB.to_string(), "Turn on Flathub".to_string());
-                    helper_name = "Flathub"; // (not shown)
+                    helper_name = "Flathub".to_string();
                 }
                 Some(Action::TurnOn(Switched::Multilib)) => {
                     helper = (TURN_ON_MULTILIB.to_string(), "Turn on multilib".to_string());
-                    helper_name = "multilib"; // (not shown)
+                    helper_name = "multilib".to_string(); // (not shown)
                 }
                 _ => {}
             }
@@ -1569,25 +1601,77 @@ impl App {
         store.set_need_more(need_more.into());
         store.set_need_restart(need_restart);
         *self.needed.lock().unwrap() = needed;
-        // The same choices as rows for the TV, in two groups that each say what they
-        // are: other apps for the service, then other places to get this one.
-        let mut rows: Vec<TvChoice> = Vec::new();
-        let service = store.get_app_family_name();
-        for (n, other) in store.get_app_family().iter().enumerate() {
-            let whose = if other.official { "official" } else { "unofficial" };
-            rows.push(TvChoice {
-                id: other.id,
-                name: other.name,
-                note: if other.note.is_empty() { whose.into() } else { format!("{}  ·  {whose}", other.note).into() },
-                heading: if n == 0 { format!("Other ways to use {service}").into() } else { SharedString::new() },
-            });
+        // The button says that Steam goes in first: "Steam is not installed on this device."
+        // beside it said one thing twice. (What else there is to know of it stays.)
+        if helper_name == "Steam" {
+            let warned = store.get_warning().to_string();
+            let no_steam = i18n::tr(NO_STEAM);
+            let besides: Vec<&str> = warned.split('\n').filter(|line| *line != no_steam).collect();
+            store.set_warning(besides.join("\n").into());
         }
-        // (Its other sources are in the switch at the top of its page, and the apps
-        // that do the same job under Overview: neither is a choice of file.)
-        store.set_tv_choices(ModelRc::new(VecModel::from(rows)));
         store.set_helper_id(helper.0.into());
         store.set_helper_label(l(helper.1));
         store.set_helper_name(helper_name.into());
+        self.show_first(&store);
+    }
+
+    /// What installing the open page's app would put in first, by its best file.
+    fn page_needs_first(&self, id: &str) -> Option<crumpet_fetch::told::First> {
+        let option = self.page_option.lock().unwrap().clone().filter(|(of, _)| of.eq_ignore_ascii_case(id))?.1;
+        self.missing_for(id, &option)
+    }
+
+    /// The button of a game played through its maker's launcher: "Open in Battle.net" with
+    /// the launcher here, "Install with Battle.net" while that goes in first (`missing`).
+    fn name_launcher_button(&self, store: &Store, id: &str, missing: &str) {
+        use crumpet_fetch_install::install::Action;
+        let option = self.page_option.lock().unwrap().clone();
+        let Some((_, option)) =
+            option.filter(|(of, option)| of.eq_ignore_ascii_case(id) && option.plan.action == Action::OpenLauncher)
+        else {
+            return;
+        };
+        let options = store.get_options();
+        let Some(mut row) = options.row_data(0) else { return };
+        let words = match missing {
+            "" => option.plan.verb,
+            name => format!("Install with {name}"),
+        };
+        // (Not over what is said of one that is part of the system.)
+        if row.label == row.verb {
+            (row.label, row.verb) = (l(&words), l(&words));
+            options.set_row_data(0, row);
+        }
+    }
+
+    /// Every way to use a service on this device: the app the page is of (`own`, its
+    /// entry), then the others in the service's order, each once however many sources have
+    /// it. Nothing where there is no other. (Never `own` by its name alone: a volunteer's
+    /// package of an app is called as its maker's is.)
+    fn ways_of(&self, store: &Store, own: &Member, here: &[&Member], id: &str) -> Vec<TvWay> {
+        let way = |member: &Member, id: &str, here: bool| {
+            let id = AppId::parse(id)?;
+            let mut app = AppSummary::new(id, &member.label);
+            app.summary = i18n::tr(&member.note);
+            // (Its picture large, as the one the remote is on is drawn.)
+            let card = self.card(&app);
+            let card = if card.adult { card } else { at_the_top(card) };
+            Some(TvWay { card, official: member.official, here })
+        };
+        let mut names = vec![own.label.as_str()];
+        let mut ways: Vec<TvWay> = way(own, id, true).into_iter().collect();
+        for member in here {
+            let same = names.contains(&member.label.as_str())
+                || store.get_app_sources().iter().any(|source| source.id.eq_ignore_ascii_case(&member.id));
+            if !same {
+                names.push(&member.label);
+                ways.extend(way(member, &member.id, false));
+            }
+        }
+        if ways.len() < 2 {
+            ways.clear();
+        }
+        ways
     }
 
     /// One more step, said last, for each of the page's files of a kind ("AppImage"):
@@ -1616,6 +1700,7 @@ impl App {
         self.later_asked.store(false, Ordering::SeqCst);
         self.later_paging.lock().unwrap().clear();
         self.later_empty.store(0, Ordering::SeqCst);
+        self.load_giveaways();
         // The kinds of app the person has: their sources' lists of those come first
         // at the end of the page.
         self.catalog().set_interests(self.interests());
@@ -1841,6 +1926,9 @@ impl App {
         if !self.real_device || self.platform.read().unwrap().os != crumpet_fetch::platform::Os::Linux {
             return;
         }
+        if !self.state().settings.asks(crate::information::ANTICHEAT) {
+            return;
+        }
         self.job(
             |app| crumpet_fetch::anticheat::load(app.catalog().http().as_ref(), &app.dirs.cache),
             |app, ui, loaded| {
@@ -1924,7 +2012,10 @@ impl App {
         self.job(
             |app| app.catalog().load_ratings(&app.dirs.cache),
             |app, ui, loaded| {
-                if loaded {
+                if app.state().settings.hide_ratings {
+                    // Switched off while they were on their way.
+                    app.catalog().drop_ratings();
+                } else if loaded {
                     app.refresh(ui);
                     let store = ui.global::<Store>();
                     // Only where the ratings service knows the app: a rating its own
