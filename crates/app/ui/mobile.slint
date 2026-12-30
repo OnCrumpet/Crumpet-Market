@@ -7,7 +7,7 @@ import { ActivityStrip, OnePick, AppRow, NotOffered, RowPanel, GameKinds, KindFi
 import { DetailsBody } from "details.slint";
 import { LibraryBody } from "library.slint";
 import { SettingsBody } from "settings-page.slint";
-import { TipsBody, TipsWords } from "tips.slint";
+import { TipsBody, TipsWords, TipsBanners } from "tips.slint";
 import { PluginsBody } from "plugins.slint";
 import { PageKeys, Toast } from "overlays.slint";
 
@@ -313,6 +313,11 @@ export component MobileShell inherits Rectangle {
                                         padding: 12px;
                                         LimitBanner { title: section.title; note: section.note; signin: section.marked; compact: true; sign-in => { Store.github-signin(); } }
                                     }
+                                    // A few things that would make Crumpet Market work better here.
+                                    if Store.category == "" && section.look == 14 : HorizontalLayout {
+                                        padding: 12px;
+                                        TipsBanners { section: section; compact: true; }
+                                    }
                                     // What is taking room on this device.
                                     if Store.category == "" && section.look == 9 : HorizontalLayout {
                                         padding: 12px;
@@ -338,7 +343,7 @@ export component MobileShell inherits Rectangle {
                                         padding: 12px;
                                         SideBySide { section: section; compact: true; }
                                     }
-                                    if section.look != 4 && ((Store.category == "" && section.look != 1 && section.look != 2 && section.look != 5 && section.look != 6 && section.look != 7 && section.look != 8 && section.look != 9 && section.look != 10 && section.look != 13) || Store.category == section.title) : VerticalLayout {
+                                    if section.look != 4 && section.look != 14 && ((Store.category == "" && section.look != 1 && section.look != 2 && section.look != 5 && section.look != 6 && section.look != 7 && section.look != 8 && section.look != 9 && section.look != 10 && section.look != 13) || Store.category == section.title) : VerticalLayout {
                                         HorizontalLayout {
                                             padding-left: 16px;
                                             padding-right: 16px;

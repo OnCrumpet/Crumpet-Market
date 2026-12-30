@@ -38,9 +38,8 @@ const CHIME_NOTES: f32 = 2.0;
 const IDLE_AFTER: f32 = 60.0;
 const IDLE_FADE: f32 = 8.0;
 /// The music, over the level it was made at, in decibels: Crumpet OS's home screen plays
-/// softer, and going from there into Crumpet Market must not get suddenly louder. The bells,
-/// the chimes and the sounds of moving about stay as they were made: too quiet, they were
-/// easy to miss.
+/// softer, and going from there into Crumpet Market must not get suddenly louder. The bells
+/// and the chimes stay as they were made: too quiet, they were easy to miss.
 const MUSIC_DB: f32 = -4.5;
 /// While somebody types or reads, the players leave and these stay, this much louder than
 /// in the tune (in decibels). `texture` is nearly nothing there, and needs all of it to be
@@ -325,15 +324,6 @@ impl Mixer {
     /// Silent, and nothing is coming: no more need be asked for until something changes.
     pub fn resting(&self) -> bool {
         !self.is_wanted() && self.present.is_over(self.now)
-    }
-
-    /// How loud one of the sounds of moving about is just now: with the music, down
-    /// into its breaths too, except while the bells play.
-    #[cfg_attr(target_os = "android", allow(dead_code))]
-    pub fn press_level(&self) -> f32 {
-        let breath = self.track.breath(self.now % self.track.round);
-        let bells = self.bells.value(self.now) * self.beats.value(self.now);
-        (1.0 - (1.0 - breath) * (1.0 - bells)) * gain(self.loudness.value(self.now))
     }
 
     /// How loud a layer is at a moment, before its own level.

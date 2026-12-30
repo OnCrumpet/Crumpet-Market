@@ -210,7 +210,7 @@ and appears only on the systems it applies to:
 | OpenStore | | | Ubuntu Touch | | Crumpet Market fetches the package, checks its SHA-512 and hands it to the phone's own installing service |
 | winget | ✓ | | | | Crumpet Market runs `winget install` |
 | Homebrew casks | | ✓ | | | Crumpet Market fetches the publisher's own download and checks it against the cask's SHA-256; Homebrew itself is not needed |
-| F-Droid | | | with Teacake, once switched on: games only | ✓ | Crumpet Market fetches the APK; on Linux Teacake installs it |
+| F-Droid, and repositories in its format | | | with Teacake, once switched on | ✓ | Crumpet Market fetches the APK; on Linux Teacake installs it |
 | Steam | ✓ | ✓ | ✓ | | Crumpet Market hands over to the Steam app |
 | Mac App Store | | ✓ | | | Crumpet Market hands over to the App Store app |
 | Microsoft Store | ✓ | | | | Crumpet Market hands over to the Store app |
@@ -285,8 +285,9 @@ off, and nothing is fetched then.
 
 ### The home page
 
-The home page costs no requests. It is composed from the bundled lists, worked out
-once and remembered:
+The home page costs no requests of its own. (On a TV the source of the app the remote
+rests on is asked about it, once, for the space at the top.) It is composed from the
+bundled lists, worked out once and remembered:
 
 - **Essentials** first, each in the version this device can use.
 - **A row per kind** (web browsers, music and video, chat, games, work, handy tools,
@@ -729,6 +730,8 @@ fetched once from a repository of its own, at one exact commit, checked against 
   and only the ambience while somebody types or reads a long text. In the tune that layer is
   nearly silent, so there it is brought up. After five minutes without a key press
   only an install is still heard, and after ten only one that was under way by then.
+- The sounds of moving about are always equally loud, with music or without, however loud
+  the music is set and whatever it does: they answer the person, and are not part of the tune.
 - The person's to decide: on, at its quietest, only on a TV; never over a video; never
   behind another window.
 
