@@ -523,6 +523,22 @@ fn what_is_given_away_for_a_while_is_a_banner_near_the_top() {
     assert_eq!(tv.store().get_app().name, gift);
 }
 
+/// The stores are asked again within the hour what they give away. Where that is what the banner
+/// says already, Home is left as it stands, and not put up anew under the person.
+#[test]
+fn home_stays_as_it_is_while_the_giveaways_do() {
+    let s = start("linux-x64-fedora", Shell::Desktop);
+    assert!(s.store().get_home_giveaways().row_count() > 0);
+    // (Something only this test put there: gone, if Home is made again. More rows than the
+    // window shows: at the end of them more are asked for.)
+    let own = |at: usize| crumpet_market::Section { title: format!("As it stood {at}").into(), ..Default::default() };
+    s.store().set_sections(slint::ModelRc::new(slint::VecModel::from((0..60).map(own).collect::<Vec<_>>())));
+    for _ in 0..62 {
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(60));
+    }
+    assert_eq!(s.store().get_sections().row_data(0).unwrap().title, "As it stood 0");
+}
+
 /// The banner goes when what it held has ended, and comes when a store gives something away.
 /// The remote stays on what it was on; and where that is gone, a press meant for it opens
 /// nothing else.
