@@ -797,6 +797,32 @@ export struct LibraryRow {
     outside: bool,
 }
 
+// A setting whose choices are a list that drops down from it (`ChoiceField` in
+// settings.slint): which one is open, and where its field is in the window. The list
+// lies over the page (`DropdownList` in dropdown.slint), one for all of them. (Not in
+// `Store`: a TV has these settings in forms of its own, and no use for this.)
+export global Dropdown {
+    // 0 none, 1 the language, 2 the browser web apps open in, 3 the country for prices.
+    in-out property <int> which;
+    out property <length> x;
+    out property <length> y;
+    out property <length> width;
+    out property <length> height;
+    public function open(which: int, x: length, y: length, width: length, height: length) {
+        self.x = x;
+        self.y = y;
+        self.width = width;
+        self.height = height;
+        self.which = which;
+    }
+    // The next choice of the open list whose name begins with what was typed, from this
+    // place on and round; -1 where none does.
+    callback named(which: int, typed: string, from: int) -> int;
+    // Whether a key is a letter of a name (not Shift, Backspace or F5, which come as keys
+    // with a text of their own).
+    pure callback letter(string) -> bool;
+}
+
 export global Store {
     // --- device -----------------------------------------------------------------
     in property <Shell> shell: Shell.desktop;
@@ -1961,7 +1987,7 @@ export global Store {
     // On to what followed the control that is gone; false where there is nothing.
     callback focus-past() -> bool;
     // How many windows are open over the page, which have the keyboard to themselves.
-    out property <int> windows: (self.gate != 0 ? 1 : 0) + (self.browser-picker-open ? 1 : 0) + (self.picker-open ? 1 : 0) + (self.system-log-open ? 1 : 0);
+    out property <int> windows: (self.gate != 0 ? 1 : 0) + (self.browser-picker-open ? 1 : 0) + (self.picker-open ? 1 : 0) + (self.system-log-open ? 1 : 0) + (Dropdown.which != 0 ? 1 : 0);
     // Page Up, Page Down, Home and End on the page in view, which has a scroller of its
     // own: each watches `turn-tick`, and goes to where `turned` says.
     out property <int> turn-tick;
@@ -2020,6 +2046,8 @@ export global Store {
     // The browser a computer's web apps open in (`browsers`), its name ("Firefox"),
     // and whether it gives a website a window of its own (else a tab).
     in property <[BrowserChoice]> browsers;
+    // The one chosen of them, as its list has it ("Brave  ·  Not installed").
+    in property <string> browser-chosen;
     in property <string> web-browser;
     in property <bool> web-browser-window;
     in-out property <bool> browser-picker-open;

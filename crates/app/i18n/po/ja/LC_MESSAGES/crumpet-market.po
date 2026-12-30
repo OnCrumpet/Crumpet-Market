@@ -1250,6 +1250,10 @@ msgctxt "DetailsBody"
 msgid "Couldn't load this app"
 msgstr "このアプリを読み込めませんでした"
 
+msgctxt "DropdownList"
+msgid "Country for prices"
+msgstr "価格の国"
+
 msgctxt "SettingsCards"
 msgid "Country for prices"
 msgstr "価格の国"
@@ -1911,8 +1915,8 @@ msgid "Game controller"
 msgstr "ゲームコントローラー"
 
 msgctxt "SettingsCards"
-msgid "Game controller: its D-pad or stick moves about, its lower button is OK and its right one Back. Switch this off if every press counts twice, which happens where something else (Steam, for one) already turns the controller into key presses."
-msgstr "ゲームコントローラー：十字キーまたはスティックで移動し、下のボタンが決定、右のボタンが戻るです。1 回の操作が 2 回分になる場合はオフにしてください。ほかのもの（たとえば Steam）がすでにコントローラーをキー入力に変換していると起こります。"
+msgid "Game controller: use it to move around Crumpet Market. If every press counts twice, another app such as Steam is handling it too, so switch this off here."
+msgstr "ゲームコントローラー：Crumpet Market の操作に使えます。1 回の操作が 2 回分になる場合は、Steam などほかのアプリもコントローラーを使っています。ここでオフにしてください。"
 
 msgctxt "SettingsWords"
 msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown, except from GitHub, GitLab and Codeberg, where anyone can publish: from there, only what people picked is offered."
@@ -2462,6 +2466,10 @@ msgstr "ファイルの種類"
 msgctxt "GameKinds"
 msgid "Kinds of game"
 msgstr "ゲームの種類"
+
+msgctxt "DropdownList"
+msgid "Language"
+msgstr "言語"
 
 msgctxt "SettingsCards"
 msgid "Language"
@@ -6491,6 +6499,10 @@ msgid "Watch the video of {} on YouTube"
 msgstr "「{}」の動画を YouTube で見る"
 
 msgctxt "BrowserPicker"
+msgid "Web apps open in"
+msgstr "Web アプリを開くブラウザー"
+
+msgctxt "DropdownList"
 msgid "Web apps open in"
 msgstr "Web アプリを開くブラウザー"
 

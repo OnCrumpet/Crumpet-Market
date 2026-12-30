@@ -1252,6 +1252,10 @@ msgctxt "DetailsBody"
 msgid "Couldn't load this app"
 msgstr "Não foi possível carregar este app"
 
+msgctxt "DropdownList"
+msgid "Country for prices"
+msgstr "País para os preços"
+
 msgctxt "SettingsCards"
 msgid "Country for prices"
 msgstr "País para os preços"
@@ -1910,11 +1914,11 @@ msgstr "A página de login da própria GOG abre em uma janela pequena."
 
 msgctxt "SettingsCards"
 msgid "Game controller"
-msgstr "Comando de jogo"
+msgstr "Controle de jogo"
 
 msgctxt "SettingsCards"
-msgid "Game controller: its D-pad or stick moves about, its lower button is OK and its right one Back. Switch this off if every press counts twice, which happens where something else (Steam, for one) already turns the controller into key presses."
-msgstr "Controle de jogo: o direcional ou o analógico movem, o botão de baixo é OK e o da direita Voltar. Desative isto se cada toque contar duas vezes, o que acontece quando outra coisa (o Steam, por exemplo) já transforma o controle em teclas."
+msgid "Game controller: use it to move around Crumpet Market. If every press counts twice, another app such as Steam is handling it too, so switch this off here."
+msgstr "Controle de jogo: use-o para navegar pelo Crumpet Market. Se cada toque contar duas vezes, outro aplicativo, como o Steam, também está usando o controle: desative-o aqui."
 
 msgctxt "SettingsWords"
 msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown, except from GitHub, GitLab and Codeberg, where anyone can publish: from there, only what people picked is offered."
@@ -2465,6 +2469,10 @@ msgstr "Tipo de arquivo"
 msgctxt "GameKinds"
 msgid "Kinds of game"
 msgstr "Tipos de jogo"
+
+msgctxt "DropdownList"
+msgid "Language"
+msgstr "Idioma"
 
 msgctxt "SettingsCards"
 msgid "Language"
@@ -6497,6 +6505,10 @@ msgid "Watch the video of {} on YouTube"
 msgstr "Assistir ao vídeo de {} no YouTube"
 
 msgctxt "BrowserPicker"
+msgid "Web apps open in"
+msgstr "As apps web abrem em"
+
+msgctxt "DropdownList"
 msgid "Web apps open in"
 msgstr "As apps web abrem em"
 

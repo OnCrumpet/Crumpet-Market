@@ -1252,6 +1252,10 @@ msgctxt "DetailsBody"
 msgid "Couldn't load this app"
 msgstr "Impossible de charger cette application"
 
+msgctxt "DropdownList"
+msgid "Country for prices"
+msgstr "Pays pour les prix"
+
 msgctxt "SettingsCards"
 msgid "Country for prices"
 msgstr "Pays pour les prix"
@@ -1913,8 +1917,8 @@ msgid "Game controller"
 msgstr "Manette de jeu"
 
 msgctxt "SettingsCards"
-msgid "Game controller: its D-pad or stick moves about, its lower button is OK and its right one Back. Switch this off if every press counts twice, which happens where something else (Steam, for one) already turns the controller into key presses."
-msgstr "Manette de jeu : sa croix directionnelle ou son stick déplace, son bouton du bas est OK et celui de droite Retour. Désactivez ceci si chaque appui compte deux fois, ce qui arrive quand autre chose (Steam, par exemple) transforme déjà la manette en appuis de touches."
+msgid "Game controller: use it to move around Crumpet Market. If every press counts twice, another app such as Steam is handling it too, so switch this off here."
+msgstr "Manette de jeu : utilisez-la pour parcourir Crumpet Market. Si chaque appui compte deux fois, une autre application, comme Steam, s'en sert aussi : désactivez-la ici."
 
 msgctxt "SettingsWords"
 msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown, except from GitHub, GitLab and Codeberg, where anyone can publish: from there, only what people picked is offered."
@@ -2465,6 +2469,10 @@ msgstr "Type de fichier"
 msgctxt "GameKinds"
 msgid "Kinds of game"
 msgstr "Types de jeux"
+
+msgctxt "DropdownList"
+msgid "Language"
+msgstr "Langue"
 
 msgctxt "SettingsCards"
 msgid "Language"
@@ -6497,6 +6505,10 @@ msgid "Watch the video of {} on YouTube"
 msgstr "Regarder la vidéo de {} sur YouTube"
 
 msgctxt "BrowserPicker"
+msgid "Web apps open in"
+msgstr "Les applis web s’ouvrent dans"
+
+msgctxt "DropdownList"
 msgid "Web apps open in"
 msgstr "Les applis web s’ouvrent dans"
 

@@ -1260,6 +1260,10 @@ msgctxt "DetailsBody"
 msgid "Couldn't load this app"
 msgstr "تعذّر تحميل هذا التطبيق"
 
+msgctxt "DropdownList"
+msgid "Country for prices"
+msgstr "بلد الأسعار"
+
 msgctxt "SettingsCards"
 msgid "Country for prices"
 msgstr "بلد الأسعار"
@@ -1921,8 +1925,8 @@ msgid "Game controller"
 msgstr "يد التحكم"
 
 msgctxt "SettingsCards"
-msgid "Game controller: its D-pad or stick moves about, its lower button is OK and its right one Back. Switch this off if every press counts twice, which happens where something else (Steam, for one) already turns the controller into key presses."
-msgstr "يد التحكم: الأسهم أو العصا للتنقل، والزر السفلي للموافقة والأيمن للرجوع. أوقف هذا إذا احتُسبت كل ضغطة مرتين، ويحدث ذلك عندما يحوّل شيء آخر (مثل Steam) يد التحكم إلى ضغطات مفاتيح."
+msgid "Game controller: use it to move around Crumpet Market. If every press counts twice, another app such as Steam is handling it too, so switch this off here."
+msgstr "يد التحكم: استخدمها للتنقل في Crumpet Market. إذا احتُسبت كل ضغطة مرتين، فهناك تطبيق آخر مثل Steam يستخدمها أيضًا، فأوقف هذا هنا."
 
 msgctxt "SettingsWords"
 msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown, except from GitHub, GitLab and Codeberg, where anyone can publish: from there, only what people picked is offered."
@@ -2477,6 +2481,10 @@ msgstr "نوع الملف"
 msgctxt "GameKinds"
 msgid "Kinds of game"
 msgstr "أنواع الألعاب"
+
+msgctxt "DropdownList"
+msgid "Language"
+msgstr "اللغة"
 
 msgctxt "SettingsCards"
 msgid "Language"
@@ -6521,6 +6529,10 @@ msgid "Watch the video of {} on YouTube"
 msgstr "شاهد فيديو {} على YouTube"
 
 msgctxt "BrowserPicker"
+msgid "Web apps open in"
+msgstr "تُفتح تطبيقات الويب في"
+
+msgctxt "DropdownList"
 msgid "Web apps open in"
 msgstr "تُفتح تطبيقات الويب في"
 

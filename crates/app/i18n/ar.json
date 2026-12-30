@@ -1101,7 +1101,7 @@
  "GOG's website": "موقع GOG",
  "Game Development": "تطوير الألعاب",
  "Game controller": "يد التحكم",
- "Game controller: its D-pad or stick moves about, its lower button is OK and its right one Back. Switch this off if every press counts twice, which happens where something else (Steam, for one) already turns the controller into key presses.": "يد التحكم: الأسهم أو العصا للتنقل، والزر السفلي للموافقة والأيمن للرجوع. أوقف هذا إذا احتُسبت كل ضغطة مرتين، ويحدث ذلك عندما يحوّل شيء آخر (مثل Steam) يد التحكم إلى ضغطات مفاتيح.",
+ "Game controller: use it to move around Crumpet Market. If every press counts twice, another app such as Steam is handling it too, so switch this off here.": "يد التحكم: استخدمها للتنقل في Crumpet Market. إذا احتُسبت كل ضغطة مرتين، فهناك تطبيق آخر مثل Steam يستخدمها أيضًا، فأوقف هذا هنا.",
  "Game launchers": "مشغّلات الألعاب",
  "Game stores and launchers": "متاجر الألعاب ومشغّلاتها",
  "Game streaming client for Android phones, tablets and TVs.": "عميل بث ألعاب لهواتف Android وأجهزته اللوحية وتلفزيوناته.",

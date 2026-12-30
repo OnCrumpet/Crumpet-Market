@@ -1250,6 +1250,10 @@ msgctxt "DetailsBody"
 msgid "Couldn't load this app"
 msgstr "无法加载此应用"
 
+msgctxt "DropdownList"
+msgid "Country for prices"
+msgstr "价格所用的国家/地区"
+
 msgctxt "SettingsCards"
 msgid "Country for prices"
 msgstr "价格所用的国家/地区"
@@ -1911,8 +1915,8 @@ msgid "Game controller"
 msgstr "游戏手柄"
 
 msgctxt "SettingsCards"
-msgid "Game controller: its D-pad or stick moves about, its lower button is OK and its right one Back. Switch this off if every press counts twice, which happens where something else (Steam, for one) already turns the controller into key presses."
-msgstr "游戏手柄：方向键或摇杆用于移动，下方按键是确定，右侧按键是返回。如果每次按键都被算作两次，请关闭此项；当其他程序（例如 Steam）已经把手柄转换成按键时会出现这种情况。"
+msgid "Game controller: use it to move around Crumpet Market. If every press counts twice, another app such as Steam is handling it too, so switch this off here."
+msgstr "游戏手柄：用它在 Crumpet Market 中移动。如果每次按键都被算作两次，说明其他应用（例如 Steam）也在使用手柄，请在此处关闭。"
 
 msgctxt "SettingsWords"
 msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown, except from GitHub, GitLab and Codeberg, where anyone can publish: from there, only what people picked is offered."
@@ -2462,6 +2466,10 @@ msgstr "文件类型"
 msgctxt "GameKinds"
 msgid "Kinds of game"
 msgstr "游戏类型"
+
+msgctxt "DropdownList"
+msgid "Language"
+msgstr "语言"
 
 msgctxt "SettingsCards"
 msgid "Language"
@@ -6491,6 +6499,10 @@ msgid "Watch the video of {} on YouTube"
 msgstr "在 YouTube 上观看“{}”的视频"
 
 msgctxt "BrowserPicker"
+msgid "Web apps open in"
+msgstr "网页应用的打开方式"
+
+msgctxt "DropdownList"
 msgid "Web apps open in"
 msgstr "网页应用的打开方式"
 

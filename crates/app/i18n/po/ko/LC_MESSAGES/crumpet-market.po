@@ -1250,6 +1250,10 @@ msgctxt "DetailsBody"
 msgid "Couldn't load this app"
 msgstr "이 앱을 불러올 수 없습니다"
 
+msgctxt "DropdownList"
+msgid "Country for prices"
+msgstr "가격 기준 국가"
+
 msgctxt "SettingsCards"
 msgid "Country for prices"
 msgstr "가격 기준 국가"
@@ -1911,8 +1915,8 @@ msgid "Game controller"
 msgstr "게임 컨트롤러"
 
 msgctxt "SettingsCards"
-msgid "Game controller: its D-pad or stick moves about, its lower button is OK and its right one Back. Switch this off if every press counts twice, which happens where something else (Steam, for one) already turns the controller into key presses."
-msgstr "게임 컨트롤러: 방향 패드나 스틱으로 이동하고, 아래 버튼은 확인, 오른쪽 버튼은 뒤로입니다. 누를 때마다 두 번씩 입력되면 끄세요. 다른 것(예: Steam)이 이미 컨트롤러를 키 입력으로 바꾸고 있을 때 생깁니다."
+msgid "Game controller: use it to move around Crumpet Market. If every press counts twice, another app such as Steam is handling it too, so switch this off here."
+msgstr "게임 컨트롤러: Crumpet Market에서 이동할 때 사용합니다. 누를 때마다 두 번씩 입력되면 Steam 같은 다른 앱도 컨트롤러를 사용하고 있는 것이니 여기서 끄세요."
 
 msgctxt "SettingsWords"
 msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown, except from GitHub, GitLab and Codeberg, where anyone can publish: from there, only what people picked is offered."
@@ -2462,6 +2466,10 @@ msgstr "파일 종류"
 msgctxt "GameKinds"
 msgid "Kinds of game"
 msgstr "게임 종류"
+
+msgctxt "DropdownList"
+msgid "Language"
+msgstr "언어"
 
 msgctxt "SettingsCards"
 msgid "Language"
@@ -6491,6 +6499,10 @@ msgid "Watch the video of {} on YouTube"
 msgstr "YouTube에서 {} 영상 보기"
 
 msgctxt "BrowserPicker"
+msgid "Web apps open in"
+msgstr "웹 앱을 여는 브라우저"
+
+msgctxt "DropdownList"
 msgid "Web apps open in"
 msgstr "웹 앱을 여는 브라우저"
 
