@@ -76,7 +76,10 @@ fn music_has_a_tab_with_pages_that_lead_back() {
         settle();
         let page = s.albums().get_page();
         assert_eq!((page.name.as_str(), page.person), ("The Lantern Choir", true), "{shell:?}");
-        assert!(page.genres != "" && page.about != "" && page.photo_credit.contains("CC"), "{shell:?}: {page:?}");
+        assert!(
+            !page.genres.is_empty() && !page.about.is_empty() && page.photo_credit.contains("CC"),
+            "{shell:?}: {page:?}"
+        );
         let made: Vec<String> = s.albums().get_made().iter().map(|card| card.name.to_string()).collect();
         assert_eq!((made.first().unwrap().as_str(), made.last().unwrap().as_str()), ("Ferry Songs", "Paper Boats"));
         s.albums().invoke_open(s.albums().get_songs().row_data(0).unwrap().key);
@@ -127,7 +130,7 @@ fn a_place_to_listen_says_whether_it_opens_or_searches() {
     let sure = places.iter().take_while(|(_, action)| action == "Open the album").count();
     assert!(places[sure..].iter().all(|(_, action)| action != "Open the album"), "{places:?}");
     assert_eq!(s.albums().get_sure_ways(), sure as i32);
-    assert!(s.albums().get_ways().iter().take(sure).all(|way| way.unsure == "" && way.how == ""));
+    assert!(s.albums().get_ways().iter().take(sure).all(|way| way.unsure.is_empty() && way.how.is_empty()));
     let at = |name: &str| places.iter().position(|(place, _)| place == name).unwrap() as i32;
     s.albums().invoke_go(at("Spotify"));
     assert!(s.was_opened("open.spotify.com/album/"), "{:?}", s.opened.lock().unwrap());
