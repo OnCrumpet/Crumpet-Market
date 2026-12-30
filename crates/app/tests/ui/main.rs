@@ -24,6 +24,7 @@ use std::sync::{Arc, Mutex};
 
 mod accounts;
 mod carried;
+mod copies;
 mod details;
 mod device;
 mod dialogs;
@@ -43,6 +44,7 @@ mod remote;
 #[cfg(target_os = "linux")]
 mod reopening;
 mod reviews;
+mod sales;
 mod search;
 mod settings;
 mod spoken;

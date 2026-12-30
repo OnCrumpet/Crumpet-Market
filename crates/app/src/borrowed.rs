@@ -182,6 +182,7 @@ impl App {
                 store: tab.label.clone(),
                 price: tab.fact.clone(),
                 was: tab.was.clone(),
+                off: tab.off.clone(),
                 note: SharedString::new(),
                 link: SharedString::new(),
                 id: tab.id.clone(),
@@ -194,6 +195,7 @@ impl App {
                 store: card.source.clone(),
                 price: card.price.clone(),
                 was: card.was.clone(),
+                off: card.discount.clone(),
                 note: SharedString::new(),
                 link: SharedString::new(),
                 id: card.id.clone(),
@@ -209,6 +211,7 @@ impl App {
                     store: deal.store.clone().into(),
                     price: money(&deal.price).into(),
                     was: if deal.cut > 0 { money(&deal.regular).into() } else { SharedString::new() },
+                    off: if deal.cut > 0 { format!("−{}%", deal.cut).into() } else { SharedString::new() },
                     note: deal
                         .store_low
                         .as_ref()
@@ -362,7 +365,7 @@ impl App {
     }
 
     /// The country whose prices matter, as Settings has it.
-    fn country(&self) -> String {
+    pub(crate) fn country(&self) -> String {
         let chosen = self.state.lock().unwrap().settings.country.clone();
         crumpet_fetch::region::country(&chosen).unwrap_or_else(crate::settings::system_country)
     }

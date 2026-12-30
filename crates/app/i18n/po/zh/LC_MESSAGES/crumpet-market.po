@@ -314,6 +314,14 @@ msgctxt "TvShell"
 msgid "Address of qBittorrent's web interface"
 msgstr "qBittorrent 网页界面的地址"
 
+msgctxt "SettingsCards"
+msgid "Address of your own server"
+msgstr "你自己的服务器地址"
+
+msgctxt "TvShell"
+msgid "Address of your own server"
+msgstr "你自己的服务器地址"
+
 msgctxt "TvShell"
 msgid "Adult content on Home (off in Family mode)"
 msgstr "在首页显示成人内容（家庭模式下关闭）"
@@ -1390,6 +1398,10 @@ msgctxt "SettingsWords"
 msgid "Crumpet OS is tested as a whole. You can still make it your own: add programs from Arch Linux's own packages, or move everything to Arch's newest. Your tested updates keep coming and keep what you added. Most apps are better installed from their page in Crumpet Market, which leaves the system as it is."
 msgstr "Crumpet OS 是作为一个整体测试的。你仍然可以把它变成自己的样子：从 Arch Linux 自己的软件包中添加程序，或把所有内容换成 Arch 的最新版本。经过测试的更新会继续提供，并保留你添加的内容。大多数应用更适合从它们在 Crumpet Market 中的页面安装，这样不会改动系统。"
 
+msgctxt "SettingsCards"
+msgid "Crumpet's server"
+msgstr "Crumpet 的服务器"
+
 msgctxt "SettingsWords"
 msgid "Crumpet's testers, people and AI, try apps on real devices and virtual machines, and say how it went, also when it did not work. Nobody can pay for a test. On, an app that worked on a device like yours is placed a little higher in a search, and a version that did not work there lower. Off, the tests are not shown, not counted and not fetched."
 msgstr "Crumpet 的测试者（真人和 AI）在真实设备和虚拟机上试用应用，并说明结果，无法运行时也会说明。任何人都不能付费换取测试。开启后，在与你类似的设备上可以运行的应用会在搜索中排得稍靠前，在那里无法运行的版本则会靠后。关闭后，不显示、不计入也不下载这些测试。"
@@ -1822,6 +1834,14 @@ msgctxt "TvShell"
 msgid "Found by what they say they do. Not all of them may be alternatives."
 msgstr "根据它们的自述找到。不一定都能作为替代。"
 
+msgctxt "CopiesPanel"
+msgid "Found through {}. The shop's own page has the last word on the price."
+msgstr "通过 {} 找到。价格以商店自己的页面为准。"
+
+msgctxt "TvShell"
+msgid "Found through {}. The shop's own page has the last word on the price."
+msgstr "通过 {} 找到。价格以商店自己的页面为准。"
+
 msgctxt "SettingsWords"
 msgid "Four digits. With a PIN set, it is asked for to change anything in this card, to open adult content (in place of the question about being an adult), and to add a place apps, programs or torrents come from."
 msgstr "四位数字。设置 PIN 码后，更改此卡片中的任何内容、打开成人内容（代替询问是否成年）以及添加应用、程序或种子的来源时都会要求输入。"
@@ -1865,6 +1885,10 @@ msgstr "来自开发者"
 msgctxt "TvShell"
 msgid "From its makers"
 msgstr "来自开发者"
+
+msgctxt "SettingsWords"
+msgid "From shops that send to your country. You buy from the shop, not from Crumpet Market."
+msgstr "来自可寄送到你所在国家的商店。你是向商店购买，而不是向 Crumpet Market 购买。"
 
 msgctxt "CreditMark"
 msgid "From {0}: {1}. Open it there"
@@ -3052,6 +3076,10 @@ msgctxt "ReviewForm"
 msgid "Not recommended"
 msgstr "不推荐"
 
+msgctxt "TvShell"
+msgid "Not set"
+msgstr "未设置"
+
 msgctxt "ActivityBox"
 msgid "Not shared"
 msgstr "未分享"
@@ -3112,9 +3140,17 @@ msgctxt "SettingsCards"
 msgid "Nothing: it is switched off"
 msgstr "无：已关闭"
 
+msgctxt "SettingsWords"
+msgid "Nothing: it is switched off"
+msgstr "无：已关闭"
+
 msgctxt "TvShell"
 msgid "Nothing: it is switched off"
 msgstr "无：已关闭"
+
+msgctxt "SettingsWords"
+msgid "Nothing: no server is set"
+msgstr "无：未设置服务器"
 
 msgctxt "SettingsCards"
 msgid "Nothing: they are switched off"
@@ -3416,6 +3452,10 @@ msgctxt "SystemBody"
 msgid "Open the full log"
 msgstr "打开完整日志"
 
+msgctxt "TvShell"
+msgid "Open the shop's page"
+msgstr "打开商店页面"
+
 msgctxt "ActivityBox"
 msgid "Open {}"
 msgstr "打开{}"
@@ -3461,6 +3501,14 @@ msgid "OpenH264 Video Codec provided by Cisco Systems, Inc."
 msgstr "OpenH264 视频编解码器由 Cisco Systems, Inc. 提供"
 
 msgctxt "SettingsCards"
+msgid "Opening Physical copies on a game's page"
+msgstr "在游戏页面上打开“实体版”"
+
+msgctxt "TvShell"
+msgid "Opening Physical copies on a game's page"
+msgstr "在游戏页面上打开“实体版”"
+
+msgctxt "SettingsCards"
 msgid "Opening a Steam game on Linux"
 msgstr "在 Linux 上打开 Steam 游戏"
 
@@ -3475,6 +3523,10 @@ msgstr "打开首页"
 msgctxt "TvShell"
 msgid "Opening the home page"
 msgstr "打开首页"
+
+msgctxt "CopiesPanel"
+msgid "Opens a web page"
+msgstr "打开网页"
 
 msgctxt "TvMoreRow"
 msgid "Opens a web page"
@@ -3495,6 +3547,10 @@ msgstr "或者把它放在你在设备之间同步的文件夹中（例如用 Sy
 msgctxt "SettingsCards"
 msgid "Or paste a personal access token (one with no scopes is enough):"
 msgstr "或粘贴个人访问令牌（无需任何权限范围）："
+
+msgctxt "TvShell"
+msgid "Or scan this with your phone, to buy it there."
+msgstr "或者用手机扫描这个，在手机上购买。"
 
 msgctxt "SettingsCards"
 msgid "Or type a folder's full path and press Enter"
@@ -3675,6 +3731,18 @@ msgstr "手机应用"
 msgctxt "SourceChip"
 msgid "Phone app"
 msgstr "手机应用"
+
+msgctxt "CopiesPanel"
+msgid "Physical copies"
+msgstr "实体版"
+
+msgctxt "DetailsBody"
+msgid "Physical copies"
+msgstr "实体版"
+
+msgctxt "TvShell"
+msgid "Physical copies"
+msgstr "实体版"
 
 msgctxt "TvShell"
 msgid "Pick letters, then choose search"
@@ -3913,6 +3981,10 @@ msgid "QR code to scan with the Steam app"
 msgstr "供 Steam 应用扫描的二维码"
 
 msgctxt "PluginsBody"
+msgid "QR code to scan with your phone's camera"
+msgstr "用手机相机扫描的二维码"
+
+msgctxt "TvShell"
 msgid "QR code to scan with your phone's camera"
 msgstr "用手机相机扫描的二维码"
 
@@ -4395,6 +4467,10 @@ msgstr "将我的应用列表保存到文件"
 msgctxt "TvShell"
 msgid "Save my list of apps to a file"
 msgstr "将我的应用列表保存到文件"
+
+msgctxt "SettingsCards"
+msgid "Save the address of your own server"
+msgstr "保存你自己的服务器地址"
 
 msgctxt "DetailsBody"
 msgid "Save to a file"
@@ -5435,6 +5511,10 @@ msgid "Some games, apps and websites are meant for adults. They are kept apart: 
 msgstr "有些游戏、应用和网站面向成人。它们会被单独存放：搜索时自成一栏，每一项在你选中前都保持遮盖，打开前还会请你确认已成年。"
 
 msgctxt "SettingsWords"
+msgid "Some of what shops and services know is only given to a server that keeps a key of its own. Through it, a game's page shows physical copies for sale. When you open that part of the page, the server is told the game's name and your country, and passes them on to Shopify, where the shops are found. Nothing is asked before that. They are not shown in Family mode."
+msgstr "商店和服务的部分信息只提供给保管着自己密钥的服务器。通过它，游戏页面可以显示在售的实体版。打开页面的这一部分时，服务器会得知游戏名称和你所在的国家，并转交给 Shopify 来查找商店。在此之前不会查询任何内容。家庭模式下不显示。"
+
+msgctxt "SettingsWords"
 msgid "Someone's uploads on the Internet Archive. Crumpet Market doesn't host them."
 msgstr "他人上传到 Internet Archive 的内容。Crumpet Market 不托管这些内容。"
 
@@ -5798,6 +5878,10 @@ msgctxt "TvShell"
 msgid "The ratings service knows the reviews written here by this number: {}. To have them removed, give it the number; odrs.gnome.org/privacy says how."
 msgstr "评分服务通过这个编号识别在这里写的评价：{}。若要删除它们，请提供这个编号；odrs.gnome.org/privacy 说明了方法。"
 
+msgctxt "SettingsWords"
+msgid "The server that is set, and Shopify through it: the game's name and your country. The server also learns this device's network address, as do Shopify and the shops when their pictures are fetched."
+msgstr "所设置的服务器，以及通过它的 Shopify：游戏名称和你所在的国家/地区。服务器还会得知此设备的网络地址；获取图片时，Shopify 和商店也会得知。"
+
 msgctxt "SettingsCards"
 msgid "The service GNOME and KDE use"
 msgstr "GNOME 和 KDE 使用的服务"
@@ -6013,6 +6097,10 @@ msgstr "换个名称试试，或检查拼写。没有适用于 {} 的文件的�
 msgctxt "MobileShell"
 msgid "Try a different name. Apps that do not work on this device are left out."
 msgstr "换个名称试试。无法在此设备上使用的应用不会列出。"
+
+msgctxt "CopiesPanel"
+msgid "Try again"
+msgstr "重试"
 
 msgctxt "DetailsBody"
 msgid "Try again"
@@ -6303,6 +6391,14 @@ msgid "Updating…"
 msgstr "正在更新…"
 
 msgctxt "SettingsCards"
+msgid "Use Crumpet's server"
+msgstr "使用 Crumpet 的服务器"
+
+msgctxt "TvShell"
+msgid "Use Crumpet's server"
+msgstr "使用 Crumpet 的服务器"
+
+msgctxt "SettingsCards"
 msgid "Use GameMode"
 msgstr "使用 GameMode"
 
@@ -6362,11 +6458,7 @@ msgctxt "CardSaid"
 msgid "Usually {}"
 msgstr "原价 {}"
 
-msgctxt "PickPrice"
-msgid "Usually {}"
-msgstr "原价 {}"
-
-msgctxt "Price"
+msgctxt "UsualPrice"
 msgid "Usually {}"
 msgstr "原价 {}"
 
@@ -6802,6 +6894,10 @@ msgctxt "SettingsCards"
 msgid "You are signed in. GitHub allows 5,000 requests an hour."
 msgstr "你已登录。GitHub 每小时允许 5,000 次请求。"
 
+msgctxt "SettingsWords"
+msgid "You can run this server yourself: it is in Crumpet Fetch, in the folder called server. Its address goes here."
+msgstr "你可以自己运行这个服务器：它在 Crumpet Fetch 中名为 server 的文件夹里。把它的地址填在这里。"
+
 msgctxt "PluginsBody"
 msgid "You can switch it off or remove it. What you installed from it stays."
 msgstr "你可以将其关闭或移除。从它安装的内容会保留。"
@@ -7017,26 +7113,6 @@ msgstr "已验证"
 msgctxt "TvShell"
 msgid "verified"
 msgstr "已验证"
-
-msgctxt "Figures"
-msgid "was {}"
-msgstr "原价 {}"
-
-msgctxt "PricesPanel"
-msgid "was {}"
-msgstr "原价 {}"
-
-msgctxt "SourceTabs"
-msgid "was {}"
-msgstr "原价 {}"
-
-msgctxt "TvFacts"
-msgid "was {}"
-msgstr "原价 {}"
-
-msgctxt "TvShell"
-msgid "was {}"
-msgstr "原价 {}"
 
 msgctxt "WhatsNew"
 msgid "what is new"

@@ -67,6 +67,7 @@ mod achievements;
 mod borrowed;
 mod cards;
 pub mod carried;
+mod copies;
 mod details;
 mod device;
 mod drawing;
@@ -105,6 +106,7 @@ mod safety;
 mod same;
 #[cfg(target_os = "linux")]
 pub use pictures::{draw_svg_for_another, DRAW_SVG};
+mod server;
 mod settings;
 #[cfg(target_os = "linux")]
 pub mod sigbus;
@@ -722,9 +724,9 @@ pub struct App {
     /// Icon addresses the sources gave, by app id.
     icon_urls: Mutex<HashMap<String, String>>,
     /// What each app cost or which version it had when it was last on a card, by
-    /// its id: `(price or version, price before a sale)`. An app's page says it of
-    /// its other sources, whose pages are not open, in the switch between them.
-    source_facts: Mutex<HashMap<String, (String, String)>>,
+    /// its id. An app's page says it of its other sources, whose pages are not open, in
+    /// the switch between them.
+    source_facts: Mutex<HashMap<String, cards::SourceFact>>,
     /// Which of those are prices, by id, and which a page has asked its store for
     /// (once each: see `ask_source_prices`).
     priced: Mutex<std::collections::HashSet<String>>,
@@ -742,6 +744,10 @@ pub struct App {
     /// What other places were last found to say of an app, by its id: for the glance
     /// beside its button (see `borrowed::borrowed_glance`).
     borrowed: Mutex<(String, crumpet_fetch::meta::Meta)>,
+    /// What physical copies are offered of on the page (see `copies`).
+    copies_of: Mutex<Option<crumpet_fetch::listings::Wanted>>,
+    /// When the shops were asked for the copies that are shown.
+    copies_asked: Mutex<Option<crumpet_fetch::listings::Asked>>,
     catalog_factory: CatalogFactory,
     /// The machine itself, what it is, and what the last look for updates found.
     host: Arc<dyn crumpet_fetch_install::os::Host>,
@@ -944,9 +950,11 @@ impl App {
     /// Costs one look at the file's date where nothing changed.
     pub fn look_at_library(self: &Arc<Self>, ui: &AppWindow) {
         if self.state_unreadable.is_some() {
-            return;
+            return self.look_at_copies(&ui.global::<Store>());
         }
         self.look_at_family(ui);
+        self.show_server_settings(&ui.global::<Store>());
+        self.look_at_copies(&ui.global::<Store>());
         let path = &self.state_path.library;
         let mut before = self.library_stale.lock().unwrap().take();
         let stamp = std::fs::metadata(path).ok().and_then(|file| Some((file.modified().ok()?, file.len())));

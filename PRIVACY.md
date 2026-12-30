@@ -35,6 +35,8 @@ in files only you can read:
   torrents you brought, the licences you accepted, and, if you signed in to Steam, GOG,
   Epic or Amazon, the list of what you own there. Every Crumpet program on the device reads this
   one file, so the `crumpet-fetch` command sees the same library as the store.
+- **The address of a server of your own**, if you gave one, and whether a server may be asked
+  at all, in `server.json`, for every Crumpet program on the device.
 
 If you signed in to Epic, what Epic says of the games you own is also kept by Legendary, the
 program that speaks to Epic for you, in the folder `Epic` where the programs Crumpet Market
@@ -80,6 +82,12 @@ from other people's. The
   and IsThereAnyDeal only with a key of your own. They learn which app it was. Apps
   from lists you added yourself are never asked about, and one switch turns all of it
   off (Settings, Privacy);
+- when you open "Physical copies" on a game's page, which is there only once you give
+  Crumpet Market the address of a server (Settings, Privacy): that server learns
+  your network address, the game's name and your country, and passes the last two on to
+  Shopify, where the shops are found. The pictures come from Shopify and the shops, which learn your network address.
+  What was found is not kept on your device. A switch beside the address turns it off, and
+  it is never asked in Family mode;
 - for the home page, the stores and code hosts of a few of your games and apps, for
   their news, unless looking for updates at start-up is switched off, and the ratings
   services, for a review, unless ratings are;

@@ -1286,7 +1286,10 @@ impl App {
         self.refresh(ui);
         let said = match new.as_slice() {
             [] => return,
-            [one] => format!("{} is on sale: −{}%, now {}.", one.name, one.cut(), one.price),
+            [one] => {
+                let was = one.discount.as_ref().map(|cut| cut.was.as_str()).unwrap_or_default();
+                format!("{} is on sale: −{}%, now {} instead of {}.", one.name, one.cut(), one.price, was)
+            }
             many => crate::i18n::trn(
                 "{n} of your favourites is on sale.",
                 "{n} of your favourites are on sale.",

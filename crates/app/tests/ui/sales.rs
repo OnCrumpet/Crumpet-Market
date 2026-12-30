@@ -1,0 +1,333 @@
+//! What a price on sale is shown with, in every place that shows one: how much is off, the
+//! usual price (grey, struck through) and the price now, whole and inside its place.
+//!
+//! (Not looked at here: that the usual price has its line and that the price now is green.
+//! Those are for the eye, in pictures of the real app; `contrast.rs` checks they can be read.)
+
+use super::*;
+use crumpet_market::{Section, SourceTab, Weighed};
+use slint::{LogicalSize, ModelRc, VecModel};
+
+/// What must be read in a place: the price now, the usual one and how much is off.
+type Sale<'a> = (&'a str, &'a str, &'a str);
+
+const HOLLOW_PEAKS: Sale = ("$5.99", "$19.99", "−70%");
+const MADE_UP: Sale = ("$7.29", "$24.28", "−71%");
+/// The same in one of the longest ways a store writes a price.
+const LONG: Sale = ("CDN$ 39.98", "CDN$ 79.98", "−51%");
+
+fn list<T: Clone + 'static>(rows: Vec<T>) -> ModelRc<T> {
+    ModelRc::new(VecModel::from(rows))
+}
+
+fn settle() {
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(2));
+}
+
+/// The place (a component by its name, or the whole window for "") that has all three words
+/// of this sale; and that none of them is cut short or runs out of it.
+fn whole(s: &Session, inside: &str, (now, was, off): Sale, what: &str) {
+    settle();
+    let root = s.ui.root_element();
+    let places = match inside {
+        "" => vec![root.clone()],
+        name => root.query_descendants().match_inherits(name).find_all(),
+    };
+    assert!(!places.is_empty(), "{what}: no {inside} is drawn");
+    let usual = format!("Usually {was}");
+    let found = |place: &ElementHandle, words: &str| {
+        place.query_descendants().match_accessible_label(words).find_all().into_iter().next()
+    };
+    let place = places.iter().find(|place| found(place, now).is_some());
+    let place = place.unwrap_or_else(|| {
+        let words = |place: &ElementHandle| -> Vec<String> {
+            let all = place.query_descendants().match_predicate(|_| true).find_all();
+            all.iter().filter_map(|one| Some(one.accessible_label()?.to_string())).collect()
+        };
+        panic!("{what}: {now} is in no {inside}, only {:?}", places.iter().map(words).collect::<Vec<_>>())
+    });
+    let (at, size) = (place.absolute_position(), place.size());
+    assert!(at.x + size.width <= root.size().width + 0.5, "{what}: {inside} runs out of the window");
+    for words in [now, &usual, off] {
+        let word = found(place, words).unwrap_or_else(|| panic!("{what}: {words} is missing"));
+        let (w_at, w_size) = (word.absolute_position(), word.size());
+        assert!(
+            w_at.x >= at.x - 0.5 && w_at.x + w_size.width <= at.x + size.width + 0.5,
+            "{what}: {words} runs from {} to {}, its place from {} to {}",
+            w_at.x,
+            w_at.x + w_size.width,
+            at.x,
+            at.x + size.width
+        );
+        assert!(w_at.y >= at.y - 0.5 && w_at.y + w_size.height <= at.y + size.height + 0.5, "{what}: {words}");
+    }
+    // What is in the corner of its card does not run out of it either.
+    for pill in place.query_descendants().match_inherits("CornerPill").find_all() {
+        let (from, to) = (pill.absolute_position().x, pill.absolute_position().x + pill.size().width);
+        assert!(
+            from >= at.x - 0.5 && to <= at.x + size.width + 0.5,
+            "{what}: the corner runs from {from} to {to}, its place from {} to {}",
+            at.x,
+            at.x + size.width
+        );
+    }
+    // Cut short, the price now would be narrower for its letters than the usual one, which
+    // is in smaller ones ("$…" beside "$19.99").
+    let wide = |words: &str, letters: &str| found(place, words).unwrap().size().width / letters.chars().count() as f32;
+    assert!(wide(now, now) >= wide(&usual, was) * 0.95, "{what}: {now} is cut short");
+}
+
+fn on_sale() -> AppCard {
+    priced(MADE_UP)
+}
+
+fn priced((now, was, off): Sale) -> AppCard {
+    AppCard {
+        id: "made-up".into(),
+        name: "Salegame".into(),
+        source: "Steam".into(),
+        source_hue: 1,
+        summary: "A made-up game.".into(),
+        price: now.into(),
+        was: was.into(),
+        discount: off.into(),
+        ..Default::default()
+    }
+}
+
+/// A game's wide picture, in the shape Steam has it.
+fn wide_picture() -> slint::Image {
+    slint::Image::from_rgba8(slint::SharedPixelBuffer::new(616, 353))
+}
+
+/// The same, with something else than how much is off in the corner of its card.
+fn with_other_corners(sale: Sale) -> Vec<(&'static str, AppCard)> {
+    vec![
+        ("on sale", priced(sale)),
+        ("installed", AppCard { installed: true, ..priced(sale) }),
+        ("a word of caution", AppCard { alert: "Anti-cheat may not work".into(), ..priced(sale) }),
+    ]
+}
+
+/// Home, with one row of this look and these apps.
+fn home_with(s: &Session, look: i32, apps: Vec<AppCard>) {
+    // (The lists that the end of the page brings come first, not in place of this one.)
+    for _ in 0..12 {
+        let Some(last) = s.store().get_sections().iter().last() else { break };
+        s.store().invoke_row_seen(last.title);
+    }
+    let section = Section { title: "Test".into(), look, apps: list(apps), ..Default::default() };
+    s.store().set_sections(list(vec![section]));
+}
+
+/// The same on a TV. (Empty rows after it: near the end of them more are fetched.)
+fn tv_home_with(s: &Session, look: i32, apps: Vec<AppCard>) {
+    let row = Section { title: "Test".into(), look, apps: list(apps), ..Default::default() };
+    let after = (0..5).map(|i| Section { title: format!("After {i}").into(), ..Default::default() });
+    s.store().set_tv_rows(list(std::iter::once(row).chain(after).collect()));
+}
+
+#[test]
+fn a_sale_is_whole_on_every_card_of_a_computers_and_a_phones_home() {
+    for (shell, width, looks) in [
+        (Shell::Desktop, 700.0, [(0, "AppTile"), (1, "SaleTile"), (5, "SideRow"), (10, "ChartEntry")]),
+        (Shell::Desktop, 900.0, [(0, "AppTile"), (1, "SaleTile"), (5, "SideRow"), (10, "ChartEntry")]),
+        (Shell::Desktop, 1280.0, [(0, "AppTile"), (1, "SaleTile"), (5, "SideRow"), (10, "ChartEntry")]),
+        (Shell::Mobile, 360.0, [(0, "AppRow"), (1, "SaleTile"), (5, "SideRow"), (10, "ChartEntry")]),
+    ] {
+        let s = start(if shell == Shell::Mobile { "android-arm64" } else { "windows-x64" }, shell);
+        s.ui.window().set_size(LogicalSize::new(width, 3000.0));
+        for (look, place) in looks {
+            for sale in [MADE_UP, LONG] {
+                for (corner, card) in with_other_corners(sale) {
+                    // (With a wide picture, as most games come: how much is off is beside it.)
+                    let card = if look == 1 { AppCard { icon: wide_picture(), ..card } } else { card };
+                    home_with(&s, look, vec![card.clone(), card]);
+                    whole(&s, place, sale, &format!("{shell:?} {width}, {place}, {corner}"));
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn a_sale_is_whole_among_a_searchs_results() {
+    for (shell, width, place) in [
+        (Shell::Desktop, 700.0, "ResultRow"),
+        (Shell::Desktop, 900.0, "ResultRow"),
+        (Shell::Desktop, 1080.0, "ResultRow"),
+        (Shell::Desktop, 1280.0, "ResultRow"),
+        (Shell::Mobile, 360.0, "AppRow"),
+    ] {
+        let s = start("linux-x64-fedora", shell);
+        s.ui.window().set_size(LogicalSize::new(width, 1500.0));
+        s.app.search(&s.ui, "orchard");
+        let found = |card| AppCard { matched: "Salegame".into(), matched_what: "Name".into(), ..card };
+        for (corner, card) in with_other_corners(MADE_UP) {
+            s.store().set_results(list(vec![found(card)]));
+            whole(&s, place, MADE_UP, &format!("{shell:?} {width}, a result, {corner}"));
+        }
+        // Another of its sources has it for less, and that is a sale.
+        let card = AppCard {
+            price: "$29.99".into(),
+            was: SharedString::new(),
+            discount: SharedString::new(),
+            cheaper: "$7.29 on GOG".into(),
+            cheaper_was: MADE_UP.1.into(),
+            cheaper_off: MADE_UP.2.into(),
+            ..on_sale()
+        };
+        s.store().set_results(list(vec![found(card)]));
+        whole(&s, place, ("$7.29 on GOG", MADE_UP.1, MADE_UP.2), &format!("{shell:?} {width}, less elsewhere"));
+    }
+}
+
+#[test]
+fn a_sale_is_whole_on_every_row_of_a_tvs_home() {
+    for (width, height) in [(1920.0, 1080.0), (1280.0, 800.0)] {
+        let s = start("linux-tv", Shell::Tv);
+        s.ui.window().set_size(LogicalSize::new(width, height));
+        for (look, place) in [(0, "TvTile"), (1, "TvSaleBanner"), (3, "TvPicksBanner")] {
+            for (corner, card) in with_other_corners(LONG) {
+                // By itself, and as most games come: with a wide picture.
+                for card in [card.clone(), AppCard { icon: wide_picture(), ..card }] {
+                    tv_home_with(&s, look, vec![card]);
+                    whole(&s, place, LONG, &format!("{width}: {place}, {corner}"));
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn a_sale_is_whole_on_todays_picks() {
+    for (shell, width, place) in
+        [(Shell::Desktop, 900.0, "Picks"), (Shell::Desktop, 1280.0, "Picks"), (Shell::Mobile, 360.0, "Picks")]
+    {
+        let s = start("linux-x64-fedora", shell);
+        s.ui.window().set_size(LogicalSize::new(width, 1080.0));
+        s.store().set_picks(list(vec![on_sale()]));
+        s.store().set_pick_looks(list(vec![PickLook::default()]));
+        whole(&s, place, MADE_UP, &format!("{shell:?} {width}, a pick"));
+    }
+}
+
+/// The top of a TV's home page, for the game the remote is on. (The banner under it says
+/// the same prices: looked for in the header's own label.)
+#[test]
+fn the_top_of_a_tvs_home_says_the_whole_sale() {
+    for (width, height) in [(1920.0, 1080.0), (1280.0, 800.0)] {
+        let s = start("linux-x64-fedora", Shell::Tv);
+        s.ui.window().set_size(LogicalSize::new(width, height));
+        s.tv_down_to("Hollow Peaks");
+        whole(&s, "TvChip", HOLLOW_PEAKS, &format!("{width}: the header"));
+    }
+}
+
+/// The button that buys it, in each of its forms: all on one line, over two on a handheld,
+/// and on a narrow phone with the price under the button.
+#[test]
+fn the_button_that_buys_it_says_the_whole_sale() {
+    for (shell, width, height, place) in [
+        (Shell::Desktop, 1280.0, 1000.0, "MainBar"),
+        (Shell::Mobile, 412.0, 1000.0, "MainBar"),
+        (Shell::Mobile, 320.0, 1000.0, "DetailsBody"),
+        (Shell::Tv, 1920.0, 1080.0, "TvButton"),
+        (Shell::Tv, 1280.0, 800.0, "TvButton"),
+    ] {
+        // (Steam is there: without it the button is for getting Steam.)
+        STEAM_LIBRARY.with(|libraries| *libraries.borrow_mut() = Some(vec![std::env::temp_dir()]));
+        let s = start("linux-x64-arch", shell);
+        STEAM_LIBRARY.with(|libraries| *libraries.borrow_mut() = None);
+        s.ui.window().set_size(LogicalSize::new(width, height));
+        s.app.open(&s.ui, "steam:4100010");
+        whole(&s, place, HOLLOW_PEAKS, &format!("{shell:?} {width}, the button"));
+    }
+}
+
+/// The switch between an app's sources, and the list of them all.
+#[test]
+fn a_source_that_has_it_on_sale_says_the_whole_sale() {
+    let (now, was, off) = MADE_UP;
+    let sources = || {
+        let steam = SourceTab { id: "steam:1".into(), label: "Steam".into(), hue: 1, on: true, ..Default::default() };
+        let gog = SourceTab {
+            id: "gog:1".into(),
+            label: "GOG".into(),
+            hue: 2,
+            fact: now.into(),
+            was: was.into(),
+            off: off.into(),
+            why: "No copy protection".into(),
+            ..Default::default()
+        };
+        list(vec![steam, gog])
+    };
+    for (shell, width) in [(Shell::Desktop, 1280.0), (Shell::Mobile, 412.0), (Shell::Tv, 1920.0)] {
+        let s = start("linux-x64-arch", shell);
+        s.ui.window().set_size(LogicalSize::new(width, 1080.0));
+        s.app.open(&s.ui, "steam:4100010");
+        s.store().set_source_tabs(sources());
+        whole(&s, "", MADE_UP, &format!("{shell:?}, a source's tab"));
+        if shell == Shell::Tv {
+            continue;
+        }
+        // The list by itself: the tabs say no price now.
+        s.store().set_source_list(sources());
+        s.store().set_source_more(1);
+        let bare = sources();
+        let bare = bare.iter().map(|tab| SourceTab { was: "".into(), off: "".into(), fact: "".into(), ..tab });
+        s.store().set_source_tabs(list(bare.collect()));
+        settle();
+        let open = s.ui.root_element().query_descendants().match_inherits("SourceTabs").find_all();
+        assert!(!open.is_empty(), "{shell:?}: the tabs are drawn");
+        s.click("1 more");
+        whole(&s, "", MADE_UP, &format!("{shell:?}, the list of sources"));
+    }
+}
+
+/// Apps that do the same job, in their list and set side by side.
+#[test]
+fn a_similar_app_on_sale_says_the_whole_sale() {
+    let (now, was, off) = MADE_UP;
+    let one = |name: &str| Weighed { name: name.into(), price: "Free".into(), ..Default::default() };
+    let s = start("linux-x64-arch", Shell::Desktop).tall();
+    s.app.open(&s.ui, "steam:4100010");
+    s.store().set_similar_kind("Roguelite".into());
+    s.store().set_similar(list(vec![on_sale()]));
+    whole(&s, "SimilarPanel", MADE_UP, "its row");
+    // (The row gives way to a card without a price, so that only the table can say it.)
+    s.store().set_similar(list(vec![AppCard { price: "".into(), was: "".into(), discount: "".into(), ..on_sale() }]));
+    let dear = Weighed { price: now.into(), was: was.into(), off: off.into(), ..one("Salegame") };
+    s.store().set_weighed(list(vec![one("Hollow Peaks"), dear]));
+    settle();
+    s.click("Compare these apps side by side");
+    whole(&s, "WeighCell", MADE_UP, "the comparison");
+}
+
+/// What it costs at each store, and what is sold to add to it.
+#[test]
+fn its_prices_and_its_add_ons_say_the_whole_sale() {
+    let addon = AppCard { name: "Addon".into(), ..on_sale() };
+    for (shell, width) in [(Shell::Desktop, 1280.0), (Shell::Mobile, 412.0), (Shell::Tv, 1920.0), (Shell::Tv, 1280.0)] {
+        let s = start("linux-x64-arch", shell);
+        s.ui.window().set_size(LogicalSize::new(width, if shell == Shell::Tv { width * 0.5625 } else { 2000.0 }));
+        s.app.open(&s.ui, "steam:4100010");
+        let row = s.store().get_price_rows().row_data(0).expect("its price at Steam");
+        assert_eq!((row.price.as_str(), row.was.as_str(), row.off.as_str()), HOLLOW_PEAKS, "{shell:?}");
+        s.store().set_price_rows(list(vec![crumpet_market::PriceRow {
+            price: MADE_UP.0.into(),
+            was: MADE_UP.1.into(),
+            off: MADE_UP.2.into(),
+            ..row
+        }]));
+        settle();
+        s.activate(if shell == Shell::Tv { "About" } else { "Prices" });
+        whole(&s, "", MADE_UP, &format!("{shell:?} {width}, its prices"));
+        s.store().set_price_rows(ModelRc::default());
+        s.store().set_add_ons(list(vec![addon.clone()]));
+        settle();
+        s.activate("Add-ons");
+        whole(&s, "", MADE_UP, &format!("{shell:?} {width}, an add-on"));
+    }
+}

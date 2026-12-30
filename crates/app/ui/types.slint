@@ -7,9 +7,12 @@ export enum Shell { desktop, mobile, tv }
 
 // One of the chips under the name in a TV's home preview: its words, its colour
 // (0 plain, 1 good, 2 for a TV, 3 worth a note) and, for where it is from, the
-// source's colour as a dot (-1: none).
+// source's colour as a dot (-1: none). A price on sale has the usual one in `was` and
+// how much is off in `off` ("−50%").
 export struct PreviewChip {
     text: string,
+    was: string,
+    off: string,
     tone: int,
     hue: int,
 }
@@ -100,6 +103,9 @@ export struct AppCard {
     more-sources: int,
     // Where another of them that works here costs less: "$17.99 on GOG". "" else.
     cheaper: string,
+    // That one's usual price and how much is off, where it is on sale there.
+    cheaper-was: string,
+    cheaper-off: string,
     // Which source it comes from, as a place in `Theme.source-hues` (0 for none),
     // and the same for up to two of its other sources: their colours are the dots
     // beside the source's name.
@@ -267,11 +273,15 @@ export struct Weighed {
     name: string,
     rating: string,
     price: string,
+    // On sale: the usual price, and how much is off.
+    was: string,
+    off: string,
     licence: string,
     safety: string,
     source: string,
     used: string,
-    // The most telling of those in one line, for under its name in a list.
+    // The most telling of those in one line, for under its name in a list. (Not a price
+    // on sale, which is shown beside it as every other is.)
     line: string,
 }
 
@@ -585,8 +595,10 @@ export struct SourceTab {
     // What is worth knowing of it beside the others: its price, its version, or
     // that it is the person's already ("Yours", "Installed"). "" when not known.
     fact: string,
-    // A price before a sale, to strike through beside the one in `fact`.
+    // A price before a sale, to strike through beside the one in `fact`, and how much
+    // is off ("−50%").
     was: string,
+    off: string,
     on: bool,
     // The one thing that sets it apart, for the list of them all; and whether that
     // is why Crumpet Market shows it first (1) or a caution (2).
@@ -642,15 +654,37 @@ export struct BrowserChoice {
 }
 
 // One store's price of an app, on its Prices tab: the store, its price now and
-// before a sale, a note ("Lowest there: $9.99"), and where to buy it (IsThereAnyDeal's
+// before a sale, how much is off, a note ("Lowest there: $9.99"), and where to buy it (IsThereAnyDeal's
 // link, as it is) or the app's own tab at that store (`id`).
 export struct PriceRow {
     store: string,
     price: string,
     was: string,
+    off: string,
     note: string,
     link: string,
     id: string,
+}
+
+// A physical copy of a game for sale: at its shop, as its shop calls it.
+export struct CopyRow {
+    // What it is on ("PlayStation 5"), above the first of those that are.
+    heading: string,
+    format: string,
+    title: string,
+    seller: string,
+    price: string,
+    was: string,
+    off: string,
+    // "+ $5.99 shipping", where the shop says.
+    sent: string,
+    // "New" or "Used", where the shop says.
+    condition: string,
+    // The catalog it was found through.
+    through: string,
+    picture: image,
+    // The shop's page of it, opened exactly as it is.
+    link: string,
 }
 
 // An Android app repository in F-Droid's format, as Settings lists it.
@@ -1028,6 +1062,25 @@ export global Store {
     in property <string> price-seen;
     in property <Credit> price-credit;
     in property <bool> price-ask-key;
+    // Physical copies of a game for sale. `copies-there` offers them; nothing is asked
+    // before `look-for-copies`. `copies-state`: 0 not asked, 1 looking, 2 what there is,
+    // 3 it did not work, 4 nor will it another time; and that in words ("" where there are copies).
+    in property <bool> copies-there;
+    in property <int> copies-state;
+    in property <string> copies-said;
+    in property <[CopyRow]> copies;
+    callback look-for-copies();
+    // The code a phone reads to open a copy's page, for a TV: made for the one asked for.
+    in property <image> copy-code;
+    callback show-copy-code(int);
+    // Crumpet's server, in Settings: whether there is one to ask, whether it may be, and
+    // the address of the person's own.
+    in property <bool> server-possible;
+    in property <bool> server-on;
+    in property <string> server-address;
+    in property <string> server-said;
+    callback set-server(bool);
+    callback save-server(string);
     // The person's own SteamGridDB and IsThereAnyDeal keys are kept (Settings ›
     // Accounts); `save-game-key(0, …)` keeps SteamGridDB's, `(1, …)` IsThereAnyDeal's,
     // and an empty key forgets it.

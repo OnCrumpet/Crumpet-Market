@@ -316,6 +316,14 @@ msgctxt "TvShell"
 msgid "Address of qBittorrent's web interface"
 msgstr "Indirizzo dell'interfaccia web di qBittorrent"
 
+msgctxt "SettingsCards"
+msgid "Address of your own server"
+msgstr "Indirizzo del tuo server"
+
+msgctxt "TvShell"
+msgid "Address of your own server"
+msgstr "Indirizzo del tuo server"
+
 msgctxt "TvShell"
 msgid "Adult content on Home (off in Family mode)"
 msgstr "Contenuti per adulti nella Home (no in Modalità famiglia)"
@@ -1392,6 +1400,10 @@ msgctxt "SettingsWords"
 msgid "Crumpet OS is tested as a whole. You can still make it your own: add programs from Arch Linux's own packages, or move everything to Arch's newest. Your tested updates keep coming and keep what you added. Most apps are better installed from their page in Crumpet Market, which leaves the system as it is."
 msgstr "Crumpet OS viene testato nel suo insieme. Puoi comunque personalizzarlo: aggiungi programmi dai pacchetti di Arch Linux, oppure passa tutto alle versioni più recenti di Arch. Gli aggiornamenti testati continuano ad arrivare e mantengono ciò che hai aggiunto. La maggior parte delle app è meglio installarla dalla sua pagina in Crumpet Market, che lascia il sistema com'è."
 
+msgctxt "SettingsCards"
+msgid "Crumpet's server"
+msgstr "Il server di Crumpet"
+
 msgctxt "SettingsWords"
 msgid "Crumpet's testers, people and AI, try apps on real devices and virtual machines, and say how it went, also when it did not work. Nobody can pay for a test. On, an app that worked on a device like yours is placed a little higher in a search, and a version that did not work there lower. Off, the tests are not shown, not counted and not fetched."
 msgstr "I tester di Crumpet, persone e IA, provano le app su dispositivi reali e macchine virtuali e dicono com'è andata, anche quando non hanno funzionato. Nessuno può pagare per un test. Se attivo, un'app che ha funzionato su un dispositivo come il tuo appare un po' più in alto nelle ricerche, e una versione che lì non ha funzionato più in basso. Se disattivato, i test non vengono mostrati, contati né scaricati."
@@ -1824,6 +1836,14 @@ msgctxt "TvShell"
 msgid "Found by what they say they do. Not all of them may be alternatives."
 msgstr "Trovate in base a ciò che dicono di fare. Non tutte potrebbero essere alternative."
 
+msgctxt "CopiesPanel"
+msgid "Found through {}. The shop's own page has the last word on the price."
+msgstr "Trovato tramite {}. Per il prezzo vale quanto dice la pagina del negozio."
+
+msgctxt "TvShell"
+msgid "Found through {}. The shop's own page has the last word on the price."
+msgstr "Trovato tramite {}. Per il prezzo vale quanto dice la pagina del negozio."
+
 msgctxt "SettingsWords"
 msgid "Four digits. With a PIN set, it is asked for to change anything in this card, to open adult content (in place of the question about being an adult), and to add a place apps, programs or torrents come from."
 msgstr "Quattro cifre. Con un PIN impostato, viene chiesto per cambiare qualsiasi cosa in questa scheda, per aprire contenuti per adulti (al posto della domanda sull'età) e per aggiungere un luogo da cui arrivano app, programmi o torrent."
@@ -1867,6 +1887,10 @@ msgstr "Dai suoi autori"
 msgctxt "TvShell"
 msgid "From its makers"
 msgstr "Dai suoi autori"
+
+msgctxt "SettingsWords"
+msgid "From shops that send to your country. You buy from the shop, not from Crumpet Market."
+msgstr "Da negozi che spediscono nel tuo paese. Compri dal negozio, non da Crumpet Market."
 
 msgctxt "CreditMark"
 msgid "From {0}: {1}. Open it there"
@@ -3056,6 +3080,10 @@ msgctxt "ReviewForm"
 msgid "Not recommended"
 msgstr "Non consigliato"
 
+msgctxt "TvShell"
+msgid "Not set"
+msgstr "Non impostato"
+
 msgctxt "ActivityBox"
 msgid "Not shared"
 msgstr "Non condiviso"
@@ -3116,9 +3144,17 @@ msgctxt "SettingsCards"
 msgid "Nothing: it is switched off"
 msgstr "Niente: è disattivato"
 
+msgctxt "SettingsWords"
+msgid "Nothing: it is switched off"
+msgstr "Niente: è disattivato"
+
 msgctxt "TvShell"
 msgid "Nothing: it is switched off"
 msgstr "Niente: è disattivato"
+
+msgctxt "SettingsWords"
+msgid "Nothing: no server is set"
+msgstr "Niente: nessun server è impostato"
 
 msgctxt "SettingsCards"
 msgid "Nothing: they are switched off"
@@ -3420,6 +3456,10 @@ msgctxt "SystemBody"
 msgid "Open the full log"
 msgstr "Apri il registro completo"
 
+msgctxt "TvShell"
+msgid "Open the shop's page"
+msgstr "Apri la pagina del negozio"
+
 msgctxt "ActivityBox"
 msgid "Open {}"
 msgstr "Apri {}"
@@ -3465,6 +3505,14 @@ msgid "OpenH264 Video Codec provided by Cisco Systems, Inc."
 msgstr "Codec video OpenH264 fornito da Cisco Systems, Inc."
 
 msgctxt "SettingsCards"
+msgid "Opening Physical copies on a game's page"
+msgstr "Aprire «Copie fisiche» nella pagina di un gioco"
+
+msgctxt "TvShell"
+msgid "Opening Physical copies on a game's page"
+msgstr "Aprire «Copie fisiche» nella pagina di un gioco"
+
+msgctxt "SettingsCards"
 msgid "Opening a Steam game on Linux"
 msgstr "Aprire un gioco di Steam su Linux"
 
@@ -3479,6 +3527,10 @@ msgstr "Aprire la pagina iniziale"
 msgctxt "TvShell"
 msgid "Opening the home page"
 msgstr "Aprire la pagina iniziale"
+
+msgctxt "CopiesPanel"
+msgid "Opens a web page"
+msgstr "Apre una pagina web"
 
 msgctxt "TvMoreRow"
 msgid "Opens a web page"
@@ -3499,6 +3551,10 @@ msgstr "Oppure tienilo in una cartella che sincronizzi tra i tuoi dispositivi (c
 msgctxt "SettingsCards"
 msgid "Or paste a personal access token (one with no scopes is enough):"
 msgstr "Oppure incolla un token di accesso personale (ne basta uno senza ambiti):"
+
+msgctxt "TvShell"
+msgid "Or scan this with your phone, to buy it there."
+msgstr "Oppure inquadra questo codice con il telefono, per comprarlo lì."
 
 msgctxt "SettingsCards"
 msgid "Or type a folder's full path and press Enter"
@@ -3679,6 +3735,18 @@ msgstr "App per telefono"
 msgctxt "SourceChip"
 msgid "Phone app"
 msgstr "App per telefono"
+
+msgctxt "CopiesPanel"
+msgid "Physical copies"
+msgstr "Copie fisiche"
+
+msgctxt "DetailsBody"
+msgid "Physical copies"
+msgstr "Copie fisiche"
+
+msgctxt "TvShell"
+msgid "Physical copies"
+msgstr "Copie fisiche"
 
 msgctxt "TvShell"
 msgid "Pick letters, then choose search"
@@ -3917,6 +3985,10 @@ msgid "QR code to scan with the Steam app"
 msgstr "Codice QR da inquadrare con l'app Steam"
 
 msgctxt "PluginsBody"
+msgid "QR code to scan with your phone's camera"
+msgstr "Codice QR da scansionare con la fotocamera del telefono"
+
+msgctxt "TvShell"
 msgid "QR code to scan with your phone's camera"
 msgstr "Codice QR da scansionare con la fotocamera del telefono"
 
@@ -4399,6 +4471,10 @@ msgstr "Salva il mio elenco di app in un file"
 msgctxt "TvShell"
 msgid "Save my list of apps to a file"
 msgstr "Salva il mio elenco di app in un file"
+
+msgctxt "SettingsCards"
+msgid "Save the address of your own server"
+msgstr "Salva l’indirizzo del tuo server"
 
 msgctxt "DetailsBody"
 msgid "Save to a file"
@@ -5441,6 +5517,10 @@ msgid "Some games, apps and websites are meant for adults. They are kept apart: 
 msgstr "Alcuni giochi, app e siti web sono destinati agli adulti. Vengono tenuti separati: nelle ricerche hanno una sezione a parte, ciascuno oscurato finché non lo scegli, e prima di aprirne uno ti viene chiesto di confermare che sei maggiorenne."
 
 msgctxt "SettingsWords"
+msgid "Some of what shops and services know is only given to a server that keeps a key of its own. Through it, a game's page shows physical copies for sale. When you open that part of the page, the server is told the game's name and your country, and passes them on to Shopify, where the shops are found. Nothing is asked before that. They are not shown in Family mode."
+msgstr "Una parte di ciò che sanno negozi e servizi viene data solo a un server che custodisce una propria chiave. Tramite esso, la pagina di un gioco mostra copie fisiche in vendita. Quando apri quella parte della pagina, il server riceve il nome del gioco e il tuo paese, e li passa a Shopify, dove si trovano i negozi. Prima non viene chiesto nulla. Non sono mostrate in modalità famiglia."
+
+msgctxt "SettingsWords"
 msgid "Someone's uploads on the Internet Archive. Crumpet Market doesn't host them."
 msgstr "Caricamenti di altre persone sull'Internet Archive. Crumpet Market non li ospita."
 
@@ -5804,6 +5884,10 @@ msgctxt "TvShell"
 msgid "The ratings service knows the reviews written here by this number: {}. To have them removed, give it the number; odrs.gnome.org/privacy says how."
 msgstr "Il servizio di valutazioni riconosce le recensioni scritte qui da questo numero: {}. Per farle rimuovere, comunicagli il numero; odrs.gnome.org/privacy spiega come."
 
+msgctxt "SettingsWords"
+msgid "The server that is set, and Shopify through it: the game's name and your country. The server also learns this device's network address, as do Shopify and the shops when their pictures are fetched."
+msgstr "Il server impostato e, tramite esso, Shopify: il nome del gioco e il tuo paese. Il server viene a conoscere anche l'indirizzo di rete di questo dispositivo, e così Shopify e i negozi quando vengono scaricate le loro immagini."
+
 msgctxt "SettingsCards"
 msgid "The service GNOME and KDE use"
 msgstr "Il servizio usato da GNOME e KDE"
@@ -6019,6 +6103,10 @@ msgstr "Prova con un altro nome o controlla l'ortografia. I progetti senza un fi
 msgctxt "MobileShell"
 msgid "Try a different name. Apps that do not work on this device are left out."
 msgstr "Prova con un altro nome. Le app che non funzionano su questo dispositivo vengono escluse."
+
+msgctxt "CopiesPanel"
+msgid "Try again"
+msgstr "Riprova"
 
 msgctxt "DetailsBody"
 msgid "Try again"
@@ -6309,6 +6397,14 @@ msgid "Updating…"
 msgstr "Aggiornamento…"
 
 msgctxt "SettingsCards"
+msgid "Use Crumpet's server"
+msgstr "Usa il server di Crumpet"
+
+msgctxt "TvShell"
+msgid "Use Crumpet's server"
+msgstr "Usa il server di Crumpet"
+
+msgctxt "SettingsCards"
 msgid "Use GameMode"
 msgstr "Usa GameMode"
 
@@ -6368,11 +6464,7 @@ msgctxt "CardSaid"
 msgid "Usually {}"
 msgstr "Prezzo abituale: {}"
 
-msgctxt "PickPrice"
-msgid "Usually {}"
-msgstr "Prezzo abituale: {}"
-
-msgctxt "Price"
+msgctxt "UsualPrice"
 msgid "Usually {}"
 msgstr "Prezzo abituale: {}"
 
@@ -6808,6 +6900,10 @@ msgctxt "SettingsCards"
 msgid "You are signed in. GitHub allows 5,000 requests an hour."
 msgstr "Hai effettuato l'accesso. GitHub consente 5.000 richieste all'ora."
 
+msgctxt "SettingsWords"
+msgid "You can run this server yourself: it is in Crumpet Fetch, in the folder called server. Its address goes here."
+msgstr "Puoi gestire questo server da te: si trova in Crumpet Fetch, nella cartella chiamata server. Il suo indirizzo va qui."
+
 msgctxt "PluginsBody"
 msgid "You can switch it off or remove it. What you installed from it stays."
 msgstr "Puoi disattivarlo o rimuoverlo. Ciò che hai installato da lì resta."
@@ -7023,26 +7119,6 @@ msgstr "verificato"
 msgctxt "TvShell"
 msgid "verified"
 msgstr "verificato"
-
-msgctxt "Figures"
-msgid "was {}"
-msgstr "prima {}"
-
-msgctxt "PricesPanel"
-msgid "was {}"
-msgstr "prima {}"
-
-msgctxt "SourceTabs"
-msgid "was {}"
-msgstr "prima {}"
-
-msgctxt "TvFacts"
-msgid "was {}"
-msgstr "prima {}"
-
-msgctxt "TvShell"
-msgid "was {}"
-msgstr "prima {}"
 
 msgctxt "WhatsNew"
 msgid "what is new"

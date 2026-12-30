@@ -348,6 +348,8 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         torrent_view: Mutex::new((0, 0)),
         match_items: Mutex::new(Default::default()),
         borrowed: Mutex::new(Default::default()),
+        copies_of: Mutex::new(None),
+        copies_asked: Mutex::new(None),
         catalog_factory,
         host,
         system,
@@ -899,6 +901,11 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         app.refresh_settings(ui);
         app.refresh(ui);
     });
+    // Physical copies for sale, on a game's page.
+    on!(on_look_for_copies, |app, ui| { app.look_for_copies(ui) });
+    on!(on_show_copy_code, |app, ui, index| { app.show_copy_code(ui, index) });
+    on!(on_set_server, |app, ui, on| { app.switch_server(ui, on) });
+    on!(on_save_server, |app, ui, address| { app.save_server(ui, &address) });
     on!(on_set_ratings, |app, ui, enabled| {
         app.update_state(ui, |state| state.settings.hide_ratings = !enabled);
         if enabled {

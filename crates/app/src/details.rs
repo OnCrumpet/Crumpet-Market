@@ -404,6 +404,7 @@ impl App {
         store.set_add_ons_free(false);
         store.set_reviews_from(SharedString::new());
         store.set_add_on_to(AppCard::default());
+        self.forget_copies(&store);
         self.clear_same(ui);
         self.clear_recipes(ui);
         store.set_similar(ModelRc::default());
@@ -586,6 +587,10 @@ impl App {
                         app.load_art(about_id.clone(), generation, ui.window().size().width);
                         app.load_tags(about_id.clone(), generation);
                         app.load_borrowed(about_id.clone(), generation);
+                        let about = app.current.lock().unwrap().details.as_ref().map(|d| d.summary.clone());
+                        if let Some(about) = about.filter(|about| about.id == about_id) {
+                            app.offer_copies(&ui.global::<Store>(), &about);
+                        }
                         app.load_about(about_id, generation);
                         // Asked for from a list: carry on to the install.
                         let direct = {
@@ -1850,7 +1855,9 @@ impl App {
         let safety = safety.join(", ");
         // Under its name in the list: what people think of it, what it costs, and
         // what sets its source apart.
-        let line = [rating.as_str(), card.price.as_str(), licence.as_str(), safety.as_str()]
+        // (A price on sale is drawn beside it, with the usual one struck through.)
+        let price = if card.was.is_empty() { card.price.as_str() } else { "" };
+        let line = [rating.as_str(), price, licence.as_str(), safety.as_str()]
             .iter()
             .filter(|part| !part.is_empty())
             .cloned()
@@ -1866,6 +1873,8 @@ impl App {
                 true => l("Free"),
                 false => card.price.clone(),
             },
+            was: card.was.clone(),
+            off: card.discount.clone(),
             licence,
             safety: safety.into(),
             source: card.source.clone(),

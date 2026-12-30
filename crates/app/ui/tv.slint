@@ -4,9 +4,9 @@
 // surface and a 1080p or 4K desktop window.
 import { Sounds } from "@CrumpetKit";
 import { Theme } from "theme.slint";
-import { AppCard, NewsRow, PickLook, ReviewStore, Section, SourceTile, Store, PreviewChip } from "types.slint";
+import { AppCard, CopyRow, NewsRow, PickLook, ReviewStore, Section, SourceTile, Store, PreviewChip } from "types.slint";
 import { Whole, AppIcon, Busy, FadeIn, InstallCorner, Marquee, ProgressBar, SafetyRows, SecondRing, SummaryLines } from "widgets.slint";
-import { CardFace, CardLook, CardSaid, CheckSaid, CornerPill, StarsSaid, OriginMark, Price, SourceChip, TagChips, TorrentChip } from "lists.slint";
+import { CardFace, CardLook, CardSaid, CheckSaid, CornerPill, StarsSaid, OriginMark, Price, PriceTag, SourceChip, TagChips, TorrentChip } from "lists.slint";
 import { SettingsWords } from "settings-words.slint";
 import { TipsWords, TipPicture } from "tips.slint";
 import { VideoControls } from "overlays.slint";
@@ -104,7 +104,7 @@ component TvTile inherits Rectangle {
             // it, and the figures' line gives way: they are at the top of the page.
             property <bool> long-name: focused && Theme.reduce-motion && title.preferred-width + (app.source-hue > 0 ? 15 * u : 0px) > self.words-w;
             figures := Text { visible: false; text: said; font-size: 12 * u; accessible-role: none; }
-            cost := Text { visible: false; text: app.price; font-size: 12 * u; font-weight: 700; accessible-role: none; }
+            cost := Price { visible: false; app: root.app; cut: CardLook.corner(root.app) != 4; font-size: 12 * u; }
             title := Text { visible: false; text: app.name; font-size: 14 * u; font-weight: 700; accessible-role: none; }
             // The picture whole and as wide as the tile, and under it on the card its
             // name, then what people think of it and what it costs. (It stood in from
@@ -164,13 +164,7 @@ component TvTile inherits Rectangle {
                         overflow: elide;
                         vertical-alignment: center;
                     }
-                    if app.price != "" && !app.recent : Text {
-                        text: app.price;
-                        color: app.was != "" ? Theme.ok : Theme.text;
-                        font-size: 12 * u;
-                        font-weight: 700;
-                        vertical-alignment: center;
-                    }
+                    if app.price != "" && !app.recent : Price { app: root.app; cut: CardLook.corner(root.app) != 4; font-size: 12 * u * clamp((words-w - 9 * u) / max(1px, cost.preferred-width), 0.75, 1); }
                 }
             }
         }
@@ -198,7 +192,8 @@ component TvChip inherits Rectangle {
             alignment: center;
             Rectangle { width: 9 * u; height: 9 * u; border-radius: 4.5 * u; background: Theme.source-hues[chip.hue]; }
         }
-        Text {
+        if chip.was != "" : PriceTag { price: chip.text; was: chip.was; off: chip.off; font-size: 13 * u; }
+        if chip.was == "" : Text {
             text: chip.text;
             color: chip.tone == 1 ? #7be0ae : chip.tone == 2 ? #c9b0ff : chip.tone == 3 ? #ffc670 : Theme.text;
             font-size: 13 * u;
@@ -475,13 +470,6 @@ component TvPicksBanner inherits Rectangle {
                     vertical-alignment: center;
                 }
             }
-            if app.was != "" && app.discount != "" : Rectangle {
-                height: 22 * u;
-                width: off.preferred-width + 20 * u;
-                border-radius: self.height / 2;
-                background: #0d3b26;
-                off := Text { text: app.discount; color: #7be3b0; font-size: 12 * u; font-weight: 700; vertical-alignment: center; }
-            }
             if app.rating != "" || app.headline != "" : Text {
                 text: (app.rating != "" ? app.rating-said : app.headline) + (app.size != "" ? " · " + app.size : "");
                 color: white;
@@ -489,13 +477,7 @@ component TvPicksBanner inherits Rectangle {
                 font-weight: 600;
                 vertical-alignment: center;
             }
-            if app.price != "" : Text {
-                text: app.was != "" ? app.was + "  →  " + app.price : app.price;
-                color: app.was != "" ? #7be3b0 : white;
-                font-size: 13 * u;
-                font-weight: 700;
-                vertical-alignment: center;
-            }
+            if app.price != "" : Price { app: app; font-size: 13 * u; on-picture: true; }
         }
         // With the remote on it: what OK does.
         HorizontalLayout {
@@ -634,7 +616,7 @@ component TvSaleBanner inherits Rectangle {
                 spacing: 6 * u;
                 Text { text: app.name; color: Theme.text; font-size: 12 * u; font-weight: 700; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; min-width: 0px; }
                 // The usual price struck through, and the price now.
-                Price { app: app; font-size: 13 * u; }
+                Price { app: app; cut: false; font-size: 13 * u; }
             }
         }
         if tile.all : Text {
@@ -949,6 +931,10 @@ component TvButton inherits Rectangle {
     // A wide bar: its words at the left, and at the right what pressing it brings.
     in property <bool> bar;
     in property <string> note;
+    // What it costs, where that is a price on sale (the note is then what follows it).
+    in property <string> price;
+    in property <string> was;
+    in property <string> off;
     // On the band of an app's page, which is this button's own colour otherwise:
     // darker, so that it reads as a button and not as words lying on the band.
     in property <bool> dark;
@@ -956,6 +942,13 @@ component TvButton inherits Rectangle {
     in property <bool> still;
     // Which highlight it is one of (`TvTold`).
     in property <int> layer: TvTold.page;
+    // (Where a price on sale does not fit beside the words on one line, as on a handheld,
+    // it goes over two, and the words over two where that is not enough either.)
+    property <bool> sale-tall: root.was != "" && label.preferred-width + sale-probe.preferred-width + 40 * u > root.width;
+    property <length> sale-w: root.was == "" ? 0px : root.sale-tall ? tall-probe.preferred-width : sale-probe.preferred-width;
+    property <length> note-w: root.note != "" ? note-probe.preferred-width : 0px;
+    // (Of a price on sale and a size, the size goes first where both do not fit.)
+    property <bool> note-fits: label.preferred-width + root.note-w + (root.was != "" ? root.sale-w + 10 * u : 0px) + 40 * u <= root.width;
     callback clicked;
     accessible-role: button;
     accessible-label: root.text;
@@ -968,7 +961,7 @@ component TvButton inherits Rectangle {
     // (A bar's words may be long, "Installing it. Your system asks for your
     // password…": it is cut short before the note beside it is pushed under the
     // column of checks.)
-    min-width: root.bar ? min(label.preferred-width + 28 * u + (root.note != "" ? 60 * u : 0), 250 * u) : label.preferred-width + 28 * u;
+    min-width: root.bar ? min(label.preferred-width + 28 * u + (root.was != "" ? 90 * u : root.note != "" ? 60 * u : 0), 250 * u) : label.preferred-width + 28 * u;
     max-width: root.bar ? 10000 * u : self.min-width;
     horizontal-stretch: root.bar ? 1 : 0;
     Rectangle {
@@ -989,7 +982,7 @@ component TvButton inherits Rectangle {
         }
         label := Text {
             x: root.bar ? 16 * u : 0;
-            width: parent.width - self.x - (root.bar ? 12 * u : 0);
+            width: parent.width - self.x - (root.bar ? 12 * u : 0) - (root.bar && root.was != "" ? root.sale-w + 8 * u : 0);
             height: parent.height;
             text: root.text;
             color: primary ? Theme.tv-on-light : Theme.text;
@@ -1034,7 +1027,20 @@ component TvButton inherits Rectangle {
         // (What it brings is dropped before the button's own words are cut short:
         // in a language whose words run long, the label is what must be read.)
         note-probe := Text { visible: false; text: root.note; font-size: 12 * u; font-weight: 600; }
-        if root.bar && root.note != "" && label.preferred-width + note-probe.preferred-width + 40 * u <= root.width : Text {
+        sale-probe := PriceTag { visible: false; price: root.price; was: root.was; off: root.off; on-picture: true; font-size: 12 * u; }
+        tall-probe := PriceTag { visible: false; price: root.price; was: root.was; off: root.off; on-picture: true; stacked: true; font-size: 11 * u; }
+        if root.bar && root.was != "" : PriceTag {
+            x: parent.width - self.width - 14 * u - (root.note-fits && root.note != "" ? root.note-w + 10 * u : 0px);
+            width: root.sale-w;
+            height: parent.height;
+            price: root.price;
+            was: root.was;
+            off: root.off;
+            on-picture: true;
+            stacked: root.sale-tall;
+            font-size: root.sale-tall ? 11 * u : 12 * u;
+        }
+        if root.bar && root.note != "" && root.note-fits : Text {
             x: parent.width - self.preferred-width - 16 * u;
             height: parent.height;
             text: root.note;
@@ -1054,6 +1060,11 @@ component TvMoreRow inherits Rectangle {
     in property <bool> focused;
     in property <string> name;
     in property <string> note;
+    // A price on sale, after its name.
+    in property <string> price;
+    in property <string> was;
+    in property <string> off;
+    property <string> told: root.was != "" ? CardSaid.sale(root.price, root.was, root.off) + (root.note != "" ? ". " + root.note : "") : root.note;
     // It waits for a second OK: a line under it while it does.
     in property <bool> waiting;
     // One of several to choose between: chosen or not, by the mark before its name.
@@ -1072,7 +1083,7 @@ component TvMoreRow inherits Rectangle {
     border-color: focused ? Theme.focus : Theme.stroke;
     accessible-role: button;
     accessible-label: root.name;
-    accessible-description: root.outside ? (root.note != "" ? root.note + ". " : "") + @tr("Opens a web page") : root.note;
+    accessible-description: root.outside ? (root.told != "" ? root.told + ". " : "") + @tr("Opens a web page") : root.told;
     accessible-item-selectable: root.choice;
     accessible-item-selected: root.choice && root.chosen;
     accessible-item-index: root.focused ? root.layer : -1;
@@ -1085,7 +1096,8 @@ component TvMoreRow inherits Rectangle {
         padding-right: 14 * u;
         spacing: 12 * u;
         if root.choice : Text { text: root.chosen ? "●" : "○"; color: Theme.text; font-size: 13 * u; font-weight: 600; vertical-alignment: center; }
-        Text { text: root.name + (root.outside ? "  ↗" : ""); color: Theme.text; font-size: 13 * u; font-weight: 600; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
+        Text { text: root.name + (root.outside ? "  ↗" : ""); color: Theme.text; font-size: 13 * u; font-weight: 600; vertical-alignment: center; overflow: elide; horizontal-stretch: root.was != "" ? 0 : 1; }
+        if root.was != "" : PriceTag { price: root.price; was: root.was; off: root.off; at-start: true; font-size: 12 * u; horizontal-stretch: 1; }
         if root.note != "" : Text { text: root.note; color: Theme.text-dim; font-size: 12 * u; vertical-alignment: center; horizontal-alignment: right; overflow: elide; max-width: 380 * u; }
     }
     if root.waiting : Rectangle {
@@ -1236,6 +1248,10 @@ component TvFact inherits Rectangle {
     in property <length> u;
     // In a narrow column: the name takes less of it, and the value stands at the right.
     in property <bool> narrow;
+    // A price on sale, drawn as every other is in place of the value's words.
+    in property <string> price;
+    in property <string> was;
+    in property <string> off;
     // In a panel being read, the line a screen reader is told.
     in property <bool> focused;
     // One under the other, for a panel narrower than a page.
@@ -1249,7 +1265,7 @@ component TvFact inherits Rectangle {
     }
     // (Its words' whole height: with less, a list of these would think itself shorter
     // than it is, and stop short of its end.)
-    min-height: root.stacked ? under.preferred-height : max(16 * root.u, name-text.preferred-height, value-text.preferred-height);
+    min-height: root.stacked ? under.preferred-height : max((root.was != "" ? 18 : 16) * root.u, name-text.preferred-height, value-text.preferred-height);
     accessible-role: text;
     accessible-label: root.name + ": " + root.value;
     accessible-item-index: root.focused ? TvTold.over : -1;
@@ -1264,7 +1280,8 @@ component TvFact inherits Rectangle {
         spacing: 12 * root.u;
         // (Empty under the other arrangement, whose height is then its own words' alone.)
         name-text := Text { width: (root.narrow ? 96 : 130) * root.u; text: root.stacked ? "" : root.name; color: Theme.text-dim; font-size: 12 * root.u; wrap: word-wrap; }
-        value-text := Text { horizontal-stretch: 1; text: root.stacked ? "" : root.value; color: Theme.text; font-size: 12 * root.u; font-weight: root.narrow ? 600 : 400; horizontal-alignment: root.narrow ? right : left; wrap: word-wrap; }
+        value-text := Text { horizontal-stretch: root.was != "" && !root.narrow ? 0 : 1; text: root.stacked || root.was != "" ? "" : root.value; color: Theme.text; font-size: 12 * root.u; font-weight: root.narrow ? 600 : 400; horizontal-alignment: root.narrow ? right : left; wrap: word-wrap; }
+        if root.was != "" : PriceTag { price: root.price; was: root.was; off: root.off; at-start: !root.narrow; horizontal-stretch: root.narrow ? 0 : 1; font-size: 12 * root.u; }
     }
 }
 
@@ -1517,9 +1534,9 @@ component TvFacts inherits VerticalLayout {
     alignment: start;
     if Store.app.source != "" : TvFact { u: root.u; preferred-height: self.min-height; narrow: !root.wide; name: @tr("From"); value: Store.app.source; }
     if Store.app.author != "" && Store.app.author != Store.app.source : TvFact { u: root.u; preferred-height: self.min-height; narrow: !root.wide; name: @tr("Made by"); value: Store.app.verified ? @tr("{0} (confirmed by {1})", Store.app.author, Store.app.source) : Store.app.author; }
-    if Store.app.price != "" && Store.price-rows.length == 0 : TvFact { u: root.u; preferred-height: self.min-height; narrow: !root.wide; name: @tr("Price"); value: @tr("{0} on {1}", Store.app.price, Store.app.source) + (Store.app.was != "" ? "  ·  " + @tr("was {}", Store.app.was) : ""); }
+    if Store.app.price != "" && Store.price-rows.length == 0 : TvFact { u: root.u; preferred-height: self.min-height; narrow: !root.wide; name: @tr("Price"); value: @tr("{0} on {1}", CardSaid.price(Store.app), Store.app.source); price: Store.app.price; was: Store.app.was; off: Store.app.discount; }
     // (Its prices at each store, as its Prices tab has them elsewhere.)
-    for row in Store.price-rows : TvFact { u: root.u; preferred-height: self.min-height; narrow: !root.wide; name: row.store; value: row.price + (row.was != "" ? "  ·  " + @tr("was {}", row.was) : ""); }
+    for row in Store.price-rows : TvFact { u: root.u; preferred-height: self.min-height; narrow: !root.wide; name: row.store; value: CardSaid.sale(row.price, row.was, row.off); price: row.price; was: row.was; off: row.off; }
     if Store.price-lowest != "" : TvFact { u: root.u; preferred-height: self.min-height; narrow: !root.wide; name: @tr("Lowest"); value: Store.price-lowest + "  ·  " + Store.price-credit.source; }
     if Store.price-seen != "" : TvFact { u: root.u; preferred-height: self.min-height; narrow: !root.wide; name: @tr("You saw"); value: Store.price-seen; }
     if Store.app.downloads != "" : TvFact { u: root.u; preferred-height: self.min-height; narrow: !root.wide; name: @tr("Downloads"); value: Store.app.downloads + " " + Store.app.downloads-note; }
@@ -1619,7 +1636,7 @@ export component TvShell inherits Rectangle {
         : root.on-settings && root.set-nav && root.set-at >= 0 ? root.set-place(root.set-at)
         : TvTold.page;
     // Something lies open over an app's page: a list to choose from, or a text to read.
-    property <bool> over-page: root.reading || root.viewer || root.about-open || root.writing || root.more || root.src-open || root.log-up || root.post-open || root.story-open || Store.picker-open || root.cred-open;
+    property <bool> over-page: root.reading || root.viewer || root.about-open || root.writing || root.more || root.src-open || root.log-up || root.post-open || root.copy-open || root.story-open || Store.picker-open || root.cred-open;
     // Somebody types on the screen's keyboard, or reads a long text: the music leaves
     // only its ambience.
     property <bool> engrossed: root.osk || Store.password-ask || Store.gate != 0 || root.about-open || root.reading || root.log-up || root.post-open || root.story-open || Store.system-log-open;
@@ -1993,6 +2010,7 @@ export component TvShell inherits Rectangle {
         root.about-open = false;
         root.story-open = false;
         root.post-open = false;
+        root.copy-open = false;
         root.writing = false;
         root.more = false;
         root.src-open = false;
@@ -2251,7 +2269,12 @@ export component TvShell inherits Rectangle {
     // Whether trailers play here, with Cisco's OpenH264.
     property <int> c-h264: Store.plays-trailers ? 1 : 0;
     property <int> r-looks: root.r-ratings + 1;
-    property <int> r-h264: root.r-looks + 1;
+    // Crumpet's server: whether it may be asked, where there is one; and the address of
+    // the person's own.
+    property <int> c-server: Store.server-possible ? 1 : 0;
+    property <int> r-server: root.r-looks + 1;
+    property <int> r-server-at: root.r-server + root.c-server;
+    property <int> r-h264: root.r-server-at + 1;
     // Accounts: one row for each, which opens the screen that offers every way to sign in.
     // Every licence the person accepted, each opened to read.
     property <int> r-acc: root.r-h264 + root.c-h264;
@@ -2427,7 +2450,7 @@ export component TvShell inherits Rectangle {
     // What is typed on the keyboard for a setting: which one (`typing`: 1 to 3
     // qBittorrent's address, name and password, 4 and 5 the address and key of
     // Prowlarr or Jackett, 6 a store to add, 7 a plugin, 8 a synced folder,
-    // 10 a package of Arch's, 11 the downloads folder), and what was typed for
+    // 10 a package of Arch's, 11 the downloads folder, 12 Crumpet's server), and what was typed for
     // those that are sent together.
     property <int> typing: 0;
     property <string> qb-addr: Store.qbittorrent-address;
@@ -2469,6 +2492,8 @@ export component TvShell inherits Rectangle {
             Store.system-search(Store.tv-typed);
         } else if (root.typing == 11 && Store.tv-typed != "" && Store.tv-typed != Store.downloads-dir) {
             Store.set-downloads(Store.tv-typed);
+        } else if (root.typing == 12) {
+            Store.save-server(Store.tv-typed);
         }
         Store.tv-typed = "";
         root.typing = 0;
@@ -2750,7 +2775,7 @@ export component TvShell inherits Rectangle {
     property <int> read-at: 0;
     property <length> panel-down: 0px;
     changed sys-row => { root.panel-in = false; root.panel-down = 0px; root.read-at = 0; }
-    property <int> panel-lines: root.sys-row == root.r-told ? 13 + root.c-h264
+    property <int> panel-lines: root.sys-row == root.r-told ? 14 + root.c-h264
         : root.sys-row == root.r-measure && Store.storage-measured ? Store.storage-rooms.length + Store.storage-apps.length : 0;
     property <bool> has-panel: TvSeen.explain != "" || TvSeen.note != "" || root.panel-lines > 0;
     pure function read(at: int) -> bool {
@@ -2997,7 +3022,10 @@ export component TvShell inherits Rectangle {
     // the update is. (Of what it needs first, nothing: its size is not known
     // until its own page is asked.)
     property <string> main-size: Store.options.length > 0 ? Store.options[0].size : "";
-    property <string> main-note: root.busy || root.paused ? (root.has-log ? @tr("Log") + "  ›" : "") : root.waiting || root.need-base || root.main-helper || root.main-off || root.failed || Store.details-error != "" ? "" : root.open-instead ? Store.played : root.outside && Store.outside-change != "" ? Store.outside-change : root.is-update || root.outside ? root.main-size : Store.app.price != "" && root.main-size != "" && Store.installed-version == "" ? Store.app.price + "  ·  " + root.main-size : Store.installed-version == "" && Store.app.price != "" ? Store.app.price : root.main-size;
+    // On sale, the button has its price as every other place does, and the note is only
+    // what follows it.
+    property <bool> main-sale: Store.app.was != "" && Store.app.price != "" && Store.installed-version == "" && !(root.busy || root.paused || root.waiting || root.need-base || root.main-helper || root.main-off || root.failed || Store.details-error != "" || root.open-instead || root.is-update || root.outside);
+    property <string> main-note: root.main-sale ? root.main-size : root.busy || root.paused ? (root.has-log ? @tr("Log") + "  ›" : "") : root.waiting || root.need-base || root.main-helper || root.main-off || root.failed || Store.details-error != "" ? "" : root.open-instead ? Store.played : root.outside && Store.outside-change != "" ? Store.outside-change : root.is-update || root.outside ? root.main-size : Store.app.price != "" && root.main-size != "" && Store.installed-version == "" ? Store.app.price + "  ·  " + root.main-size : Store.installed-version == "" && Store.app.price != "" ? Store.app.price : root.main-size;
     // The remote is never left on a button that does nothing.
     // (The progress of a download can be pressed: it opens the log.)
     property <bool> main-idle: root.main-off || root.waiting || ((root.busy || root.paused) && !root.has-log);
@@ -3038,11 +3066,13 @@ export component TvShell inherits Rectangle {
     property <int> dtab: root.tab-for == Store.app.id && root.tab-there(root.tab-pick) ? root.tab-pick : 0;
     // (7 Add-ons and 8 News came later: what is sold to add to it, straight after
     // Overview, and what its makers have said, before About.)
-    property <[int]> tab-order: [0, 7, 5, 6, 1, 2, 3, 8, 4];
+    // (10, physical copies for sale: elsewhere than here, so near the end.)
+    property <[int]> tab-order: [0, 7, 5, 6, 1, 2, 3, 8, 10, 4];
     pure function tab-there(t: int) -> bool {
         return t == 0 || t == 4
             || (t == 7 && Store.add-ons.length > 0)
             || (t == 8 && Store.news.length > 0)
+            || (t == 10 && Store.copies-there && Store.add-on-to.id == "")
             || (t == 5 && root.removable && root.o-weigh > 0)
             // (Achievements are the person's own: where there are any, the game is theirs.)
             || (t == 6 && root.has-ach)
@@ -3051,17 +3081,17 @@ export component TvShell inherits Rectangle {
             || (t == 3 && (root.has-reviews || root.can-review || Store.review-stores.length > 0));
     }
     pure function tab-pos(t: int) -> int {
-        return t == 0 ? 0 : t == 7 ? 1 : t == 5 ? 2 : t == 6 ? 3 : t == 1 ? 4 : t == 2 ? 5 : t == 3 ? 6 : t == 8 ? 7 : 8;
+        return t == 0 ? 0 : t == 7 ? 1 : t == 5 ? 2 : t == 6 ? 3 : t == 1 ? 4 : t == 2 ? 5 : t == 3 ? 6 : t == 8 ? 7 : t == 10 ? 8 : 9;
     }
     // Its place among those that are there, for a screen reader.
     pure function tab-place(t: int) -> int {
-        return root.tab-before(0, t) + root.tab-before(7, t) + root.tab-before(5, t) + root.tab-before(6, t) + root.tab-before(1, t) + root.tab-before(2, t) + root.tab-before(3, t) + root.tab-before(8, t);
+        return root.tab-before(0, t) + root.tab-before(7, t) + root.tab-before(5, t) + root.tab-before(6, t) + root.tab-before(1, t) + root.tab-before(2, t) + root.tab-before(3, t) + root.tab-before(8, t) + root.tab-before(10, t);
     }
     pure function tab-before(other: int, t: int) -> int {
         return root.tab-there(other) && root.tab-pos(other) < root.tab-pos(t) ? 1 : 0;
     }
     pure function tab-name(t: int) -> string {
-        return t == 0 ? @tr("Overview") : t == 7 ? @tr("Add-ons") : t == 8 ? @tr("News") : t == 5 ? @tr("Manage") : t == 6 ? @tr("Achievements") : t == 1 ? (Store.is-website ? @tr("Other ways") : @tr("Files and versions")) : t == 2 ? @tr("Safety") : t == 3 ? @tr("Reviews") : @tr("About");
+        return t == 0 ? @tr("Overview") : t == 7 ? @tr("Add-ons") : t == 8 ? @tr("News") : t == 10 ? @tr("Physical copies") : t == 5 ? @tr("Manage") : t == 6 ? @tr("Achievements") : t == 1 ? (Store.is-website ? @tr("Other ways") : @tr("Files and versions")) : t == 2 ? @tr("Safety") : t == 3 ? @tr("Reviews") : @tr("About");
     }
     function tab-go(t: int) {
         root.tab-pick = t;
@@ -3078,17 +3108,18 @@ export component TvShell inherits Rectangle {
         if (root.tab-try(5, d)) { return; }
         if (root.tab-try(6, d)) { return; }
         if (root.tab-try(7, d)) { return; }
-        root.tab-try(8, d);
+        if (root.tab-try(8, d)) { return; }
+        root.tab-try(9, d);
     }
     // Is there another tab that way?
     pure function tab-more(d: int) -> bool {
-        return root.tab-is(1, d) || root.tab-is(2, d) || root.tab-is(3, d) || root.tab-is(4, d) || root.tab-is(5, d) || root.tab-is(6, d) || root.tab-is(7, d) || root.tab-is(8, d);
+        return root.tab-is(1, d) || root.tab-is(2, d) || root.tab-is(3, d) || root.tab-is(4, d) || root.tab-is(5, d) || root.tab-is(6, d) || root.tab-is(7, d) || root.tab-is(8, d) || root.tab-is(9, d);
     }
     pure function tab-is(n: int, d: int) -> bool {
-        return root.tab-pos(root.dtab) + n * d >= 0 && root.tab-pos(root.dtab) + n * d <= 8 && root.tab-there(root.tab-order[root.tab-pos(root.dtab) + n * d]);
+        return root.tab-pos(root.dtab) + n * d >= 0 && root.tab-pos(root.dtab) + n * d <= 9 && root.tab-there(root.tab-order[root.tab-pos(root.dtab) + n * d]);
     }
     function tab-try(n: int, d: int) -> bool {
-        if (root.tab-pos(root.dtab) + n * d >= 0 && root.tab-pos(root.dtab) + n * d <= 8 && root.tab-there(root.tab-order[root.tab-pos(root.dtab) + n * d])) {
+        if (root.tab-pos(root.dtab) + n * d >= 0 && root.tab-pos(root.dtab) + n * d <= 9 && root.tab-there(root.tab-order[root.tab-pos(root.dtab) + n * d])) {
             root.tab-go(root.tab-order[root.tab-pos(root.dtab) + n * d]);
             return true;
         }
@@ -3106,7 +3137,7 @@ export component TvShell inherits Rectangle {
     // 1 pictures, 2 the description, 3 reviews, 5 "Read the security review", 6
     // achievements, 8 a list of things to press (the rows `m-lo` up to `m-hi` of the
     // list below), 9 this release's files, 13 what is known of it, 14 and 15 its
-    // makers' words and Wikipedia's under About. -1 past the last.
+    // makers' words and Wikipedia's under About, 16 its physical copies. -1 past the last.
     // Every stop is something to press. What there is to read stands beside them, and
     // is read in full on a page of its own (`TvReader`): a stop that was only there to
     // be scrolled had to be found first, and lost its top under the tabs.
@@ -3115,7 +3146,7 @@ export component TvShell inherits Rectangle {
             : t == 1 ? (n == 0 ? 9 : n == 1 ? 8 : -1)
             : t == 2 ? (n == 0 ? 5 : n == 1 ? 13 : -1)
             : t == 4 ? (n == 0 ? 14 : n == 1 ? 15 : n == 2 ? 8 : -1)
-            : n != 0 ? -1 : t == 5 ? 8 : t == 6 ? 6 : t == 7 ? 11 : t == 8 ? 12 : 3;
+            : n != 0 ? -1 : t == 5 ? 8 : t == 6 ? 6 : t == 7 ? 11 : t == 8 ? 12 : t == 10 ? 16 : 3;
     }
     // (What its list of checks says already is not the review's to say again: a review
     // with nothing else in it is not offered.)
@@ -3549,13 +3580,39 @@ export component TvShell inherits Rectangle {
             } else if (root.sec == 12 && root.card < Store.news.length) {
                 root.post-scroll = 0;
                 root.post-open = true;
+            } else if (root.sec == 16 && root.card < Store.copies.length) {
+                root.copy-show(root.card);
+            } else if (root.sec == 16) {
+                // Only "Try again" is there to press.
+                root.sec-go(7);
+                Store.look-for-copies();
             }
         }
-        if (root.sec == 11 || root.sec == 12) {
+        if (root.sec == 11 || root.sec == 12 || root.sec == 16) {
             root.see(root.grid-y + floor(root.card / 2) * (root.card-tall + 8 * root.u), root.card-tall);
         }
     }
-    property <int> card-count: root.dtab == 7 ? Store.add-ons.length : Store.news.length;
+    property <int> card-count: root.dtab == 7 ? Store.add-ons.length : root.dtab == 10 ? Store.copies.length : Store.news.length;
+    // Physical copies: one of them opened, to go to its shop from here or with a phone.
+    property <bool> copy-open: false;
+    // (They are taken down after a few minutes, and when they are switched off: the one that
+    // is open goes with them.)
+    property <bool> no-copies: Store.copies.length == 0;
+    changed no-copies => { if (root.no-copies) { root.copy-open = false; } }
+    property <bool> copies-there: Store.copies-there;
+    changed copies-there => { if (!root.copies-there && root.sec == 16) { root.sec-go(7); } }
+    function copy-show(at: int) {
+        root.card = at;
+        Store.show-copy-code(at);
+        root.copy-open = true;
+    }
+    // The shops are asked once the person has stopped at the tab: the others beside it
+    // are come to past it.
+    Timer {
+        interval: 700ms;
+        running: Store.details-open && root.dtab == 10 && Store.copies-state == 0;
+        triggered => { Store.look-for-copies(); }
+    }
     function list-key(event: KeyEvent) {
         if (event.text == Key.DownArrow) {
             if (root.m < root.m-hi - 1) {
@@ -3823,7 +3880,7 @@ export component TvShell inherits Rectangle {
     // has only the second.)
     property <int> post-act: 0;
     changed post-open => { root.post-act = 0; }
-    property <length> card-tall: root.dtab == 7 ? 70 * u : max(88 * u, root.news-tall);
+    property <length> card-tall: root.dtab == 7 || root.dtab == 10 ? 70 * u : max(88 * u, root.news-tall);
     // What the tallest card of news needs: a script's lines may stand taller.
     property <length> news-tall: 0;
     property <bool> about-open: false;
@@ -3836,7 +3893,7 @@ export component TvShell inherits Rectangle {
     // In the opened description: 0 is the text, 1 and up its links.
     property <int> link: 0;
     pure function sec-exists(n: int) -> bool {
-        return (n == 1 && root.has-pics) || (n == 2 && root.has-about) || (n == 3 && (root.has-reviews || root.can-review || Store.review-stores.length > 0)) || (n == 5 && root.has-safety) || (n == 6 && root.has-ach && Store.achievements.length > 0) || (n == 8 && root.m-hi > root.m-lo) || (n == 9 && root.has-files) || (n == 10 && Store.similar.length > 0) || (n == 11 && Store.add-ons.length > 0) || (n == 12 && Store.news.length > 0) || (n == 13 && Store.glance-all.length > 0) || (n == 14 && (Store.about != "" || Store.app.summary != "")) || (n == 15 && Store.borrowed-about != "");
+        return (n == 1 && root.has-pics) || (n == 2 && root.has-about) || (n == 3 && (root.has-reviews || root.can-review || Store.review-stores.length > 0)) || (n == 5 && root.has-safety) || (n == 6 && root.has-ach && Store.achievements.length > 0) || (n == 8 && root.m-hi > root.m-lo) || (n == 9 && root.has-files) || (n == 10 && Store.similar.length > 0) || (n == 11 && Store.add-ons.length > 0) || (n == 12 && Store.news.length > 0) || (n == 13 && Store.glance-all.length > 0) || (n == 14 && (Store.about != "" || Store.app.summary != "")) || (n == 15 && Store.borrowed-about != "") || (n == 16 && (Store.copies.length > 0 || Store.copies-state == 3));
     }
     // Which stop of the open tab the remote is on: -1 on the tabs themselves.
     pure function sec-at() -> int {
@@ -3856,9 +3913,9 @@ export component TvShell inherits Rectangle {
         } else if (n == 13) {
             root.saf = down ? 0 : max(0, Store.glance-all.length - 1);
             root.see(root.saf-y + root.saf * 48 * root.u, 44 * root.u);
-        } else if (n == 11 || n == 12) {
-            // The cards of add-ons or of news, two to a row.
-            root.card = down ? 0 : max(0, (n == 11 ? Store.add-ons.length : Store.news.length) - 1);
+        } else if (n == 11 || n == 12 || n == 16) {
+            // The cards of add-ons, of news or of copies, two to a row.
+            root.card = down ? 0 : max(0, root.card-count - 1);
             root.see(root.grid-y + floor(root.card / 2) * (root.card-tall + 8 * root.u), root.card-tall);
         }
     }
@@ -4446,6 +4503,10 @@ export component TvShell inherits Rectangle {
                         Store.set-ratings(!Store.show-ratings);
                     } else if (root.sys-row == root.r-looks) {
                         Store.set-look-ups(!Store.look-ups);
+                    } else if (root.sys-row == root.r-server && root.c-server > 0) {
+                        Store.set-server(!Store.server-on);
+                    } else if (root.sys-row == root.r-server-at) {
+                        root.type-setting(12, Store.server-address);
                     } else if (root.sys-row == root.r-check) {
                         Store.set-check-on-start(!Store.check-updates-on-start);
                     } else if (root.sys-row == root.r-pre) {
@@ -4646,6 +4707,8 @@ export component TvShell inherits Rectangle {
                         root.about-open = false;
                     } else if (root.post-open) {
                         root.post-open = false;
+                    } else if (root.copy-open) {
+                        root.copy-open = false;
                     } else if (root.reading) {
                         root.reading = false;
                     } else if (root.writing) {
@@ -4924,9 +4987,14 @@ export component TvShell inherits Rectangle {
                     } else if (event.text == Key.UpArrow) {
                         root.post-scroll = max(0, root.post-scroll - 120 * root.u);
                     }
+                } else if (root.copy-open) {
+                    // One button: the shop's own page.
+                    if ((event.text == Key.Return || event.text == " ") && root.card < Store.copies.length) {
+                        Store.open-url(Store.copies[root.card].link);
+                    }
                 } else if (root.sec == 8) {
                     root.list-key(event);
-                } else if (root.sec == 11 || root.sec == 12) {
+                } else if (root.sec == 11 || root.sec == 12 || root.sec == 16) {
                     root.card-key(event);
                 } else if (root.sec == 6 && (event.text == Key.DownArrow || event.text == Key.UpArrow)) {
                     // The achievements, four to a row: Up and Down by rows.
@@ -5932,17 +6000,18 @@ export component TvShell inherits Rectangle {
                         if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(0); name: @tr("Searching, opening or resting on an app"); value: @tr("The stores switched on for this device, or that app's own"); }
                         if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(1); name: @tr("What others know of an app"); value: Store.look-ups ? SettingsWords.leaves-known : @tr("Nothing: it is switched off"); }
                         if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(2); name: @tr("Extra pictures and prices"); value: SettingsWords.leaves-keys; }
-                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(3); name: @tr("Lists that are the same for everyone"); value: SettingsWords.leaves-lists; }
-                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(4); name: @tr("Finding and downloading torrents"); value: SettingsWords.leaves-torrents; }
-                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(5); name: @tr("Setting up a Windows game on Linux"); value: SettingsWords.leaves-umu; }
-                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(6); name: @tr("Checking for updates"); value: @tr("The stores of the apps in your library, and GitHub for Crumpet Market itself"); }
-                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(7); name: @tr("Updating this system"); value: SettingsWords.leaves-system; }
-                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(8); name: @tr("Ratings and reviews"); value: Store.show-ratings ? @tr("The service GNOME and KDE use") : @tr("Nothing: they are switched off"); }
-                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(9); name: @tr("Opening a Steam game on Linux"); value: @tr("ProtonDB too, for how well it runs"); }
-                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(10); name: @tr("Opening the home page"); value: @tr("The stores switched on, for what is popular and for news and reviews of some apps"); }
-                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(11); name: @tr("Signing in"); value: @tr("Only the store signed in to"); }
-                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(12); name: @tr("Having the music on"); value: SettingsWords.leaves-music; }
-                        if root.sys-row == root.r-told && Store.plays-trailers : TvFact { u: root.u; stacked: true; focused: root.read(13); name: @tr("Playing a trailer the first time"); value: Store.openh264 ? @tr("Cisco, once, for its video decoder") : @tr("Nothing: trailers open in another player"); }
+                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(3); name: @tr("Opening Physical copies on a game's page"); value: SettingsWords.leaves-copies; }
+                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(4); name: @tr("Lists that are the same for everyone"); value: SettingsWords.leaves-lists; }
+                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(5); name: @tr("Finding and downloading torrents"); value: SettingsWords.leaves-torrents; }
+                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(6); name: @tr("Setting up a Windows game on Linux"); value: SettingsWords.leaves-umu; }
+                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(7); name: @tr("Checking for updates"); value: @tr("The stores of the apps in your library, and GitHub for Crumpet Market itself"); }
+                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(8); name: @tr("Updating this system"); value: SettingsWords.leaves-system; }
+                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(9); name: @tr("Ratings and reviews"); value: Store.show-ratings ? @tr("The service GNOME and KDE use") : @tr("Nothing: they are switched off"); }
+                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(10); name: @tr("Opening a Steam game on Linux"); value: @tr("ProtonDB too, for how well it runs"); }
+                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(11); name: @tr("Opening the home page"); value: @tr("The stores switched on, for what is popular and for news and reviews of some apps"); }
+                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(12); name: @tr("Signing in"); value: @tr("Only the store signed in to"); }
+                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(13); name: @tr("Having the music on"); value: SettingsWords.leaves-music; }
+                        if root.sys-row == root.r-told && Store.plays-trailers : TvFact { u: root.u; stacked: true; focused: root.read(14); name: @tr("Playing a trailer the first time"); value: Store.openh264 ? @tr("Cisco, once, for its video decoder") : @tr("Nothing: trailers open in another player"); }
                         for fact[i] in root.sys-row == root.r-measure ? Store.storage-rooms : [] : TvFact { u: root.u; stacked: true; focused: root.read(i); name: fact.name; value: fact.value; }
                         for fact[i] in root.sys-row == root.r-measure ? Store.storage-apps : [] : TvFact { u: root.u; stacked: true; focused: root.read(Store.storage-rooms.length + i); name: fact.name; value: fact.value; }
                     }
@@ -6429,6 +6498,24 @@ export component TvShell inherits Rectangle {
                         on: Store.look-ups;
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-looks;
                         clicked => { Store.set-look-ups(!Store.look-ups); }
+                    }
+                    if root.c-server > 0 : TvSetting {
+                        u: root.u;
+                        label: @tr("Use Crumpet's server");
+                        explain: SettingsWords.server;
+                        on: Store.server-on;
+                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-server;
+                        clicked => { Store.set-server(!Store.server-on); }
+                    }
+                    TvSetting {
+                        u: root.u;
+                        label: @tr("Address of your own server");
+                        explain: (Store.server-possible ? "" : SettingsWords.server + " ") + SettingsWords.server-own;
+                        note: Store.server-said;
+                        value: Store.server-address != "" ? Store.server-address : @tr("Not set");
+                        on: false;
+                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-server-at;
+                        clicked => { root.type-setting(12, Store.server-address); }
                     }
                     if root.c-h264 > 0 : TvSetting {
                         u: root.u;
@@ -7868,7 +7955,7 @@ export component TvShell inherits Rectangle {
                                     background: source.on ? Theme.surface-2 : Theme.surface;
                                     accessible-role: button;
                                     accessible-label: source.torrents > 0 ? source.label + ", " + source.fact : source.on ? @tr("From {}", source.label) : @tr("Show it from {}", source.label);
-                                    accessible-description: source.torrents > 0 ? "" : source.fact + (source.was != "" ? ", " + @tr("was {}", source.was) : "") + (source.why-mark == 1 ? ". " + @tr("Best here") : "");
+                                    accessible-description: source.torrents > 0 ? "" : CardSaid.sale(source.fact, source.was, source.off) + (source.why-mark == 1 ? ". " + @tr("Best here") : "");
                                     accessible-item-selectable: true;
                                     accessible-item-selected: source.on;
                                     accessible-item-index: self.focused ? TvTold.page : -1;
@@ -7896,15 +7983,8 @@ export component TvShell inherits Rectangle {
                                             Rectangle { width: 7 * u; height: 7 * u; border-radius: 3.5 * u; background: Theme.source-hues[source.hue]; }
                                         }
                                         Text { text: source.label; color: source.on ? Theme.text : Theme.text-dim; font-size: 12 * u; font-weight: 700; vertical-alignment: center; }
-                                        // A price before a sale, struck through, then what it is now.
-                                        if source.was != "" : Text {
-                                            text: source.was;
-                                            color: Theme.text-dim;
-                                            font-size: 12 * u;
-                                            vertical-alignment: center;
-                                            Rectangle { y: parent.height / 2; height: 1 * u; background: Theme.text-dim; }
-                                        }
-                                        if source.fact != "" : Text { text: source.fact; color: source.was != "" ? Theme.ok : Theme.text-dim; font-size: 12 * u; font-weight: source.was != "" ? 700 : 500; vertical-alignment: center; }
+                                        if source.was != "" : PriceTag { price: source.fact; was: source.was; off: source.off; font-size: 12 * u; }
+                                        if source.was == "" && source.fact != "" : Text { text: source.fact; color: Theme.text-dim; font-size: 12 * u; font-weight: 500; vertical-alignment: center; }
                                         // The one Crumpet Market would pick is marked on its own tab.
                                         if source.why-mark == 1 : VerticalLayout {
                                             alignment: center;
@@ -8038,7 +8118,10 @@ export component TvShell inherits Rectangle {
                                         bar: true;
                                         text: root.main-text;
                                         note: root.main-note;
-                                        accessible-description: (root.busy || root.paused) && root.has-log ? @tr("See the log") : root.main-note;
+                                        price: Store.app.price;
+                                        was: root.main-sale ? Store.app.was : "";
+                                        off: Store.app.discount;
+                                        accessible-description: (root.busy || root.paused) && root.has-log ? @tr("See the log") : root.main-sale ? CardSaid.price(Store.app) + (root.main-note != "" ? ". " + root.main-note : "") : root.main-note;
                                         progress: root.busy || (root.paused && Store.install-progress > 0) || (root.main-helper && Store.helper-going) ? Store.install-progress : -1;
                                         still: root.paused;
                                         primary: !root.main-off && !root.main-going;
@@ -8234,7 +8317,7 @@ export component TvShell inherits Rectangle {
                         clip: true;
                         property <length> over: max(0px, tab-line.preferred-width - self.width);
                         tab-line := HorizontalLayout {
-                            x: -parent.over * root.tab-pos(root.dtab) / 8;
+                            x: -parent.over * root.tab-pos(root.dtab) / 9;
                             width: self.preferred-width;
                             spacing: 0;
                             animate x { duration: Theme.quick; easing: ease-out; }
@@ -8244,7 +8327,7 @@ export component TvShell inherits Rectangle {
                                 // (Every file the tab lists, as on a desk: those for
                                 // other devices too, under "Show N files for other
                                 // devices". The TV said 2 where the desk said 6.)
-                                note: t == 1 && root.nfiles + Store.hidden.length > 1 && !Store.is-website ? "" + (root.nfiles + Store.hidden.length) : t == 7 ? "" + Store.add-ons.length : "";
+                                note: t == 1 && root.nfiles + Store.hidden.length > 1 && !Store.is-website ? "" + (root.nfiles + Store.hidden.length) : t == 7 ? "" + Store.add-ons.length : t == 10 && Store.copies.length > 0 ? "" + Store.copies.length : "";
                                 there: root.tab-there(t);
                                 current: root.dtab == t;
                                 place: root.tab-place(t);
@@ -9079,7 +9162,7 @@ export component TvShell inherits Rectangle {
                     border-width: self.focused ? 2.5 * u : Theme.high-contrast ? 1 * u : 0;
                     border-color: self.focused ? Theme.focus : Theme.edge;
                     accessible-role: button;
-                    accessible-label: card.name + (card.price != "" ? ". " + card.price : "");
+                    accessible-label: card.name + (card.price != "" ? ". " + CardSaid.price(card) : "");
                     accessible-description: (card.installed ? @tr("Installed") + ". " : "") + card.summary;
                     accessible-item-index: self.focused ? TvTold.page : -1;
                     accessible-action-default => { root.sec-go(11); root.card = i; Store.open(card.id); }
@@ -9107,12 +9190,76 @@ export component TvShell inherits Rectangle {
                                 overflow: elide;
                             }
                         }
-                        Text {
-                            text: card.installed ? @tr("Installed") : card.price != "" ? card.price : "";
-                            color: card.installed ? Theme.text-dim : card.price == @tr("Free") ? Theme.ok : Theme.text;
-                            font-size: card.installed ? 11 * u : 13 * u;
-                            font-weight: 700;
-                            vertical-alignment: center;
+                        if card.installed : Text { text: @tr("Installed"); color: Theme.text-dim; font-size: 11 * u; font-weight: 700; vertical-alignment: center; }
+                        if !card.installed && card.price != "" : Price { app: card; stacked: true; ink: card.price == @tr("Free") ? Theme.ok : Theme.text; font-size: 13 * u; }
+                    }
+                }
+            }
+            // ---- physical copies: what shops ask for it on a disc or a cartridge ----
+            if root.dtab == 10 : VerticalLayout {
+                spacing: 8 * u;
+                Text { text: SettingsWords.copies-note + (Store.copies.length > 0 ? " " + @tr("Found through {}. The shop's own page has the last word on the price.", Store.copies[0].through) : ""); color: Theme.text-dim; font-size: 11 * u; wrap: word-wrap; }
+                if Store.copies-said != "" : HorizontalLayout {
+                    spacing: 10 * u;
+                    if Store.copies-state == 1 : VerticalLayout { alignment: center; Busy { } }
+                    Text { horizontal-stretch: 1; text: Store.copies-said; color: Theme.text; font-size: 13 * u; wrap: word-wrap; vertical-alignment: center; accessible-live-region: polite; }
+                }
+                if Store.copies-state == 3 : HorizontalLayout {
+                    alignment: start;
+                    TvButton {
+                        u: root.u;
+                        text: @tr("Try again");
+                        layer: TvTold.page;
+                        focused: root.sec == 16 && root.zone != 1;
+                        clicked => { root.sec-go(7); Store.look-for-copies(); }
+                    }
+                }
+            }
+            if root.dtab == 10 : Rectangle {
+                height: ceil(Store.copies.length / 2) * (root.card-tall + 8 * u);
+                init => { root.grid-y = self.y; }
+                changed y => { root.grid-y = self.y; }
+                for copy[i] in Store.copies : copycard := Rectangle {
+                    property <bool> focused: root.sec == 16 && root.card == i;
+                    x: Math.mod(i, 2) * (parent.width + 8 * u) / 2;
+                    y: floor(i / 2) * (root.card-tall + 8 * u);
+                    width: (parent.width - 8 * u) / 2;
+                    height: root.card-tall;
+                    border-radius: 8 * u;
+                    background: self.focused ? Theme.surface-2 : Theme.surface;
+                    border-width: self.focused ? 2.5 * u : Theme.high-contrast ? 1 * u : 0;
+                    border-color: self.focused ? Theme.focus : Theme.edge;
+                    accessible-role: button;
+                    accessible-label: copy.title + ", " + CardSaid.sale(copy.price, copy.was, copy.off);
+                    accessible-description: copy.format + ", " + (copy.condition != "" ? copy.condition + ", " : "") + copy.seller + (copy.sent != "" ? ", " + copy.sent : "");
+                    accessible-item-index: self.focused ? TvTold.page : -1;
+                    accessible-action-default => { root.sec-go(16); root.copy-show(i); }
+                    TouchArea { clicked => { root.sec-go(16); root.copy-show(i); } }
+                    HorizontalLayout {
+                        padding: 7 * u;
+                        padding-right: 11 * u;
+                        spacing: 10 * u;
+                        // (On white, as shops photograph what they sell.)
+                        Rectangle {
+                            width: 50 * u;
+                            border-radius: 5 * u;
+                            clip: true;
+                            background: copy.picture.width > 0 ? white : Theme.bg;
+                            Image { width: parent.width; height: parent.height; source: copy.picture; accessible-role: none; image-fit: contain; }
+                        }
+                        VerticalLayout {
+                            alignment: center;
+                            spacing: 2 * u;
+                            horizontal-stretch: 1;
+                            Marquee { text: copy.title; color: Theme.text; font-size: 13 * u; font-weight: 700; active: copycard.focused; ground: copycard.background; }
+                            Text { text: copy.format + (copy.condition != "" ? "  ·  " + copy.condition : ""); color: Theme.text; font-size: 11 * u; overflow: elide; }
+                            Text { text: copy.seller; color: Theme.text-dim; font-size: 11 * u; overflow: elide; }
+                        }
+                        VerticalLayout {
+                            alignment: center;
+                            spacing: 2 * u;
+                            PriceTag { price: copy.price; was: copy.was; off: copy.off; stacked: true; font-size: 13 * u; }
+                            if copy.sent != "" : Text { text: copy.sent; color: Theme.text-dim; font-size: 10 * u; horizontal-alignment: right; }
                         }
                     }
                 }
@@ -9362,7 +9509,10 @@ export component TvShell inherits Rectangle {
                         width: parent.width;
                         focused: root.sec == 8 && root.m == root.o-add + i;
                         name: card.name;
-                        note: @tr("Add-ons") + (card.price != "" ? "   ·   " + card.price : "");
+                        note: @tr("Add-ons") + (card.price != "" && card.was == "" ? "   ·   " + card.price : "");
+                        price: card.price;
+                        was: card.was;
+                        off: card.discount;
                         clicked => { root.m = root.o-add + i; root.sec-go(8); root.more-ok(); }
                     }
                     for post[i] in Store.news : TvMoreRow {
@@ -9380,6 +9530,9 @@ export component TvShell inherits Rectangle {
                         width: parent.width;
                         focused: root.sec == 8 && root.m == root.o-sim + i;
                         name: card.name + "  ·  " + card.source;
+                        price: card.price;
+                        was: card.was;
+                        off: card.discount;
                         note: Store.weighed[i + 1].line != "" ? Store.weighed[i + 1].line : Store.similar-guessed ? @tr("Found by what they say they do. Not all of them may be alternatives.") : Store.similar-kind != "" ? Store.similar-kind : @tr("Similar apps");
                         clicked => { root.m = root.o-sim + i; root.sec-go(8); root.more-ok(); }
                     }
@@ -9671,6 +9824,78 @@ export component TvShell inherits Rectangle {
                     }
                 }
             }
+            // ---- a physical copy: the way to its shop on the left, what it is on the right ----
+            if root.copy-open && root.card < Store.copies.length : copy-view := HorizontalLayout {
+                property <CopyRow> copy: Store.copies[root.card];
+                x: margin;
+                y: 20 * u;
+                width: parent.width - 2 * margin;
+                height: parent.height - self.y - root.bottom;
+                spacing: 28 * u;
+                VerticalLayout {
+                    width: 250 * u;
+                    alignment: center;
+                    spacing: 12 * u;
+                    HorizontalLayout {
+                        alignment: start;
+                        TvButton {
+                            u: root.u;
+                            primary: true;
+                            text: @tr("Open the shop's page") + "  ↗";
+                            accessible-label: @tr("Open the shop's page");
+                            accessible-description: copy-view.copy.title + ", " + CardSaid.sale(copy-view.copy.price, copy-view.copy.was, copy-view.copy.off) + ", " + copy-view.copy.format + ", " + (copy-view.copy.condition != "" ? copy-view.copy.condition + ", " : "") + copy-view.copy.seller;
+                            layer: TvTold.over;
+                            focused: true;
+                            clicked => { Store.open-url(copy-view.copy.link); }
+                        }
+                    }
+                    // (An address can be too long for a code.)
+                    if Store.copy-code.width > 0 : Text { text: @tr("Or scan this with your phone, to buy it there."); color: Theme.text; font-size: 13 * u; wrap: word-wrap; }
+                    if Store.copy-code.width > 0 : HorizontalLayout {
+                        alignment: start;
+                        Rectangle {
+                            width: 150 * u;
+                            height: 150 * u;
+                            border-radius: 10 * u;
+                            background: Theme.tv-qr-paper;
+                            accessible-role: AccessibleRole.image;
+                            accessible-label: @tr("QR code to scan with your phone's camera");
+                            Image {
+                                width: 134 * u;
+                                height: 134 * u;
+                                source: Store.copy-code;
+                                image-rendering: pixelated;
+                            }
+                        }
+                    }
+                }
+                HorizontalLayout {
+                    horizontal-stretch: 1;
+                    spacing: 20 * u;
+                    if copy-view.copy.picture.width > 0 : VerticalLayout {
+                        alignment: center;
+                        Rectangle {
+                            width: 150 * u;
+                            height: 200 * u;
+                            border-radius: 8 * u;
+                            clip: true;
+                            background: white;
+                            Image { width: parent.width; height: parent.height; source: copy-view.copy.picture; accessible-role: none; image-fit: contain; }
+                        }
+                    }
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        alignment: center;
+                        spacing: 8 * u;
+                        Text { text: copy-view.copy.title; color: Theme.text; font-size: 20 * u; font-weight: 800; wrap: word-wrap; }
+                        PriceTag { price: copy-view.copy.price; was: copy-view.copy.was; off: copy-view.copy.off; at-start: true; font-size: 18 * u; }
+                        if copy-view.copy.sent != "" : Text { text: copy-view.copy.sent; color: Theme.text; font-size: 13 * u; }
+                        Text { text: copy-view.copy.format + (copy-view.copy.condition != "" ? "  ·  " + copy-view.copy.condition : ""); color: Theme.text; font-size: 14 * u; wrap: word-wrap; }
+                        Text { text: copy-view.copy.seller; color: Theme.text-dim; font-size: 14 * u; wrap: word-wrap; }
+                        Text { text: @tr("Found through {}. The shop's own page has the last word on the price.", copy-view.copy.through); color: Theme.text-dim; font-size: 11 * u; wrap: word-wrap; }
+                    }
+                }
+            }
             // ---- "More": the rest of what an app's page can do, as one list, and
             // what opens from it ----
             if root.more && !root.osk && !(root.tech-open && root.tech-kind != 2) : VerticalLayout {
@@ -9789,9 +10014,10 @@ export component TvShell inherits Rectangle {
                                 padding-left: 10 * u;
                                 padding-right: 10 * u;
                                 Rectangle { height: 34 * u; Text { width: parent.width; height: parent.height; text: one.name; color: Theme.text; font-size: 13 * u; font-weight: 700; vertical-alignment: center; overflow: elide; } }
-                                for cell in [one.rating, one.price, one.licence, one.safety, one.source, one.used] : Rectangle {
+                                for cell[c] in [one.rating, one.price, one.licence, one.safety, one.source, one.used] : Rectangle {
                                     height: 34 * u;
-                                    Text { width: parent.width; height: parent.height; text: cell == "" ? "–" : cell; color: Theme.text; font-size: 12 * u; vertical-alignment: center; overflow: elide; }
+                                    if c == 1 && one.was != "" : PriceTag { width: parent.width; height: parent.height; price: one.price; was: one.was; off: one.off; at-start: true; font-size: 12 * u; }
+                                    if c != 1 || one.was == "" : Text { width: parent.width; height: parent.height; text: cell == "" ? "–" : cell; color: Theme.text; font-size: 12 * u; vertical-alignment: center; overflow: elide; }
                                 }
                             }
                         }
@@ -10249,7 +10475,10 @@ export component TvShell inherits Rectangle {
                             choice: true;
                                 chosen: source.on;
                                 layer: TvTold.over;
-                                name: source.label + (source.fact != "" ? "   ·   " + (source.was != "" ? @tr("was {}", source.was) + ", " : "") + source.fact : "");
+                                name: source.label + (source.fact != "" && source.was == "" ? "   ·   " + source.fact : "");
+                                price: source.fact;
+                                was: source.was;
+                                off: source.off;
                             note: source.why;
                             clicked => {
                                 root.src-open = false;
@@ -10832,7 +11061,7 @@ export component TvShell inherits Rectangle {
             alignment: start;
             Text {
                 accessible-live-region: polite;
-                text: root.typing == 1 ? @tr("Address of qBittorrent's web interface") : root.typing == 2 ? @tr("Name to sign in to qBittorrent with") : root.typing == 3 ? @tr("Password to sign in to qBittorrent with") : root.typing == 4 ? @tr("Address of Prowlarr or Jackett") : root.typing == 5 ? @tr("API key of Prowlarr or Jackett") : root.typing == 6 ? @tr("A store's address") : root.typing == 8 ? @tr("A synced folder's full path (empty to stop)") : root.typing == 10 ? @tr("Search Arch Linux's packages") : root.typing == 11 ? @tr("Downloads folder path") : @tr("A plugin's file or address");
+                text: root.typing == 1 ? @tr("Address of qBittorrent's web interface") : root.typing == 2 ? @tr("Name to sign in to qBittorrent with") : root.typing == 3 ? @tr("Password to sign in to qBittorrent with") : root.typing == 4 ? @tr("Address of Prowlarr or Jackett") : root.typing == 5 ? @tr("API key of Prowlarr or Jackett") : root.typing == 6 ? @tr("A store's address") : root.typing == 8 ? @tr("A synced folder's full path (empty to stop)") : root.typing == 10 ? @tr("Search Arch Linux's packages") : root.typing == 11 ? @tr("Downloads folder path") : root.typing == 12 ? @tr("Address of your own server") : @tr("A plugin's file or address");
                 color: Theme.text-dim;
                 font-size: 13 * u;
                 font-weight: 700;

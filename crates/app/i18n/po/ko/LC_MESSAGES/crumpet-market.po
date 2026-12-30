@@ -314,6 +314,14 @@ msgctxt "TvShell"
 msgid "Address of qBittorrent's web interface"
 msgstr "qBittorrent 웹 화면의 주소"
 
+msgctxt "SettingsCards"
+msgid "Address of your own server"
+msgstr "내 서버의 주소"
+
+msgctxt "TvShell"
+msgid "Address of your own server"
+msgstr "내 서버의 주소"
+
 msgctxt "TvShell"
 msgid "Adult content on Home (off in Family mode)"
 msgstr "홈에 성인 콘텐츠 표시(가족 모드에서는 꺼짐)"
@@ -1390,6 +1398,10 @@ msgctxt "SettingsWords"
 msgid "Crumpet OS is tested as a whole. You can still make it your own: add programs from Arch Linux's own packages, or move everything to Arch's newest. Your tested updates keep coming and keep what you added. Most apps are better installed from their page in Crumpet Market, which leaves the system as it is."
 msgstr "Crumpet OS는 전체를 하나로 테스트합니다. 그래도 원하는 대로 바꿀 수 있습니다. Arch Linux 자체 패키지에서 프로그램을 추가하거나 모두 Arch 최신 버전으로 전환할 수 있습니다. 테스트된 업데이트는 계속 제공되며 추가한 항목도 유지됩니다. 대부분의 앱은 Crumpet Market의 앱 페이지에서 설치하는 편이 좋습니다. 그러면 시스템은 그대로 유지됩니다."
 
+msgctxt "SettingsCards"
+msgid "Crumpet's server"
+msgstr "Crumpet 서버"
+
 msgctxt "SettingsWords"
 msgid "Crumpet's testers, people and AI, try apps on real devices and virtual machines, and say how it went, also when it did not work. Nobody can pay for a test. On, an app that worked on a device like yours is placed a little higher in a search, and a version that did not work there lower. Off, the tests are not shown, not counted and not fetched."
 msgstr "Crumpet의 테스터(사람과 AI)가 실제 기기와 가상 머신에서 앱을 사용해 보고, 작동하지 않았을 때도 결과를 알려 줍니다. 누구도 돈을 내고 테스트를 받을 수 없습니다. 켜면 내 기기와 비슷한 기기에서 작동한 앱은 검색에서 조금 더 위에, 거기서 작동하지 않은 버전은 더 아래에 놓입니다. 끄면 테스트를 표시하지도, 반영하지도, 가져오지도 않습니다."
@@ -1822,6 +1834,14 @@ msgctxt "TvShell"
 msgid "Found by what they say they do. Not all of them may be alternatives."
 msgstr "앱이 스스로 밝힌 기능으로 찾았습니다. 모두가 대안은 아닐 수 있습니다."
 
+msgctxt "CopiesPanel"
+msgid "Found through {}. The shop's own page has the last word on the price."
+msgstr "{}에서 찾았습니다. 정확한 가격은 상점 페이지를 따릅니다."
+
+msgctxt "TvShell"
+msgid "Found through {}. The shop's own page has the last word on the price."
+msgstr "{}에서 찾았습니다. 정확한 가격은 상점 페이지를 따릅니다."
+
 msgctxt "SettingsWords"
 msgid "Four digits. With a PIN set, it is asked for to change anything in this card, to open adult content (in place of the question about being an adult), and to add a place apps, programs or torrents come from."
 msgstr "숫자 네 자리입니다. PIN을 설정하면 이 카드의 항목을 바꾸거나, 성인 콘텐츠를 열거나(성인인지 묻는 대신), 앱·프로그램·토렌트를 가져올 곳을 추가할 때 묻습니다."
@@ -1865,6 +1885,10 @@ msgstr "제작자 소식"
 msgctxt "TvShell"
 msgid "From its makers"
 msgstr "제작자 소식"
+
+msgctxt "SettingsWords"
+msgid "From shops that send to your country. You buy from the shop, not from Crumpet Market."
+msgstr "해당 국가로 배송하는 상점의 상품입니다. 구매는 Crumpet Market이 아니라 상점에서 합니다."
 
 msgctxt "CreditMark"
 msgid "From {0}: {1}. Open it there"
@@ -3052,6 +3076,10 @@ msgctxt "ReviewForm"
 msgid "Not recommended"
 msgstr "추천하지 않음"
 
+msgctxt "TvShell"
+msgid "Not set"
+msgstr "설정되지 않음"
+
 msgctxt "ActivityBox"
 msgid "Not shared"
 msgstr "공유하지 않음"
@@ -3112,9 +3140,17 @@ msgctxt "SettingsCards"
 msgid "Nothing: it is switched off"
 msgstr "없음: 꺼져 있습니다"
 
+msgctxt "SettingsWords"
+msgid "Nothing: it is switched off"
+msgstr "없음: 꺼져 있습니다"
+
 msgctxt "TvShell"
 msgid "Nothing: it is switched off"
 msgstr "없음: 꺼져 있습니다"
+
+msgctxt "SettingsWords"
+msgid "Nothing: no server is set"
+msgstr "없음: 서버가 설정되지 않았습니다"
 
 msgctxt "SettingsCards"
 msgid "Nothing: they are switched off"
@@ -3416,6 +3452,10 @@ msgctxt "SystemBody"
 msgid "Open the full log"
 msgstr "전체 로그 열기"
 
+msgctxt "TvShell"
+msgid "Open the shop's page"
+msgstr "상점 페이지 열기"
+
 msgctxt "ActivityBox"
 msgid "Open {}"
 msgstr "{} 열기"
@@ -3461,6 +3501,14 @@ msgid "OpenH264 Video Codec provided by Cisco Systems, Inc."
 msgstr "OpenH264 동영상 코덱은 Cisco Systems, Inc.가 제공합니다"
 
 msgctxt "SettingsCards"
+msgid "Opening Physical copies on a game's page"
+msgstr "게임 페이지에서 ‘실물 패키지’ 열기"
+
+msgctxt "TvShell"
+msgid "Opening Physical copies on a game's page"
+msgstr "게임 페이지에서 ‘실물 패키지’ 열기"
+
+msgctxt "SettingsCards"
 msgid "Opening a Steam game on Linux"
 msgstr "Linux에서 Steam 게임 열기"
 
@@ -3475,6 +3523,10 @@ msgstr "홈 열기"
 msgctxt "TvShell"
 msgid "Opening the home page"
 msgstr "홈 열기"
+
+msgctxt "CopiesPanel"
+msgid "Opens a web page"
+msgstr "웹 페이지를 엽니다"
 
 msgctxt "TvMoreRow"
 msgid "Opens a web page"
@@ -3495,6 +3547,10 @@ msgstr "또는 기기 간에 동기화하는 폴더(예: Syncthing, Nextcloud, D
 msgctxt "SettingsCards"
 msgid "Or paste a personal access token (one with no scopes is enough):"
 msgstr "또는 개인 액세스 토큰을 붙여 넣으세요(범위가 없는 토큰이면 충분합니다):"
+
+msgctxt "TvShell"
+msgid "Or scan this with your phone, to buy it there."
+msgstr "또는 휴대폰으로 스캔해서 그곳에서 구매하세요."
 
 msgctxt "SettingsCards"
 msgid "Or type a folder's full path and press Enter"
@@ -3675,6 +3731,18 @@ msgstr "휴대폰 앱"
 msgctxt "SourceChip"
 msgid "Phone app"
 msgstr "휴대폰 앱"
+
+msgctxt "CopiesPanel"
+msgid "Physical copies"
+msgstr "실물 패키지"
+
+msgctxt "DetailsBody"
+msgid "Physical copies"
+msgstr "실물 패키지"
+
+msgctxt "TvShell"
+msgid "Physical copies"
+msgstr "실물 패키지"
 
 msgctxt "TvShell"
 msgid "Pick letters, then choose search"
@@ -3913,6 +3981,10 @@ msgid "QR code to scan with the Steam app"
 msgstr "Steam 앱으로 스캔할 QR 코드"
 
 msgctxt "PluginsBody"
+msgid "QR code to scan with your phone's camera"
+msgstr "휴대폰 카메라로 스캔할 QR 코드"
+
+msgctxt "TvShell"
 msgid "QR code to scan with your phone's camera"
 msgstr "휴대폰 카메라로 스캔할 QR 코드"
 
@@ -4395,6 +4467,10 @@ msgstr "내 앱 목록을 파일로 저장"
 msgctxt "TvShell"
 msgid "Save my list of apps to a file"
 msgstr "내 앱 목록을 파일로 저장"
+
+msgctxt "SettingsCards"
+msgid "Save the address of your own server"
+msgstr "내 서버의 주소 저장"
 
 msgctxt "DetailsBody"
 msgid "Save to a file"
@@ -5435,6 +5511,10 @@ msgid "Some games, apps and websites are meant for adults. They are kept apart: 
 msgstr "일부 게임, 앱, 웹사이트는 성인용입니다. 이런 항목은 따로 관리됩니다. 검색에서는 별도 섹션에 표시되고, 선택하기 전까지 각각 가려져 있으며, 열기 전에 성인인지 확인합니다."
 
 msgctxt "SettingsWords"
+msgid "Some of what shops and services know is only given to a server that keeps a key of its own. Through it, a game's page shows physical copies for sale. When you open that part of the page, the server is told the game's name and your country, and passes them on to Shopify, where the shops are found. Nothing is asked before that. They are not shown in Family mode."
+msgstr "상점과 서비스가 가진 정보 중 일부는 자체 키를 보관하는 서버에만 제공됩니다. 그 서버를 통해 게임 페이지에 판매 중인 실물 패키지를 표시합니다. 페이지의 그 부분을 열면 서버가 게임 이름과 국가를 받아, 상점을 찾는 Shopify에 전달합니다. 그 전에는 아무것도 묻지 않습니다. 가족 모드에서는 표시되지 않습니다."
+
+msgctxt "SettingsWords"
 msgid "Someone's uploads on the Internet Archive. Crumpet Market doesn't host them."
 msgstr "누군가 Internet Archive에 올린 것입니다. Crumpet Market는 이를 호스팅하지 않습니다."
 
@@ -5798,6 +5878,10 @@ msgctxt "TvShell"
 msgid "The ratings service knows the reviews written here by this number: {}. To have them removed, give it the number; odrs.gnome.org/privacy says how."
 msgstr "평가 서비스는 이 번호로 여기서 쓴 리뷰를 구분합니다: {}. 삭제를 원하면 번호를 알려 주세요. 방법은 odrs.gnome.org/privacy에 있습니다."
 
+msgctxt "SettingsWords"
+msgid "The server that is set, and Shopify through it: the game's name and your country. The server also learns this device's network address, as do Shopify and the shops when their pictures are fetched."
+msgstr "설정된 서버와 이를 통한 Shopify: 게임 이름과 사용자의 국가. 서버는 이 기기의 네트워크 주소도 알게 되며, 사진을 가져올 때는 Shopify와 상점도 알게 됩니다."
+
 msgctxt "SettingsCards"
 msgid "The service GNOME and KDE use"
 msgstr "GNOME과 KDE가 쓰는 서비스"
@@ -6013,6 +6097,10 @@ msgstr "다른 이름으로 검색하거나 철자를 확인하세요. {}용 파
 msgctxt "MobileShell"
 msgid "Try a different name. Apps that do not work on this device are left out."
 msgstr "다른 이름으로 검색해 보세요. 이 기기에서 작동하지 않는 앱은 제외됩니다."
+
+msgctxt "CopiesPanel"
+msgid "Try again"
+msgstr "다시 시도"
 
 msgctxt "DetailsBody"
 msgid "Try again"
@@ -6303,6 +6391,14 @@ msgid "Updating…"
 msgstr "업데이트 중…"
 
 msgctxt "SettingsCards"
+msgid "Use Crumpet's server"
+msgstr "Crumpet 서버 사용"
+
+msgctxt "TvShell"
+msgid "Use Crumpet's server"
+msgstr "Crumpet 서버 사용"
+
+msgctxt "SettingsCards"
 msgid "Use GameMode"
 msgstr "GameMode 사용"
 
@@ -6362,11 +6458,7 @@ msgctxt "CardSaid"
 msgid "Usually {}"
 msgstr "정가 {}"
 
-msgctxt "PickPrice"
-msgid "Usually {}"
-msgstr "정가 {}"
-
-msgctxt "Price"
+msgctxt "UsualPrice"
 msgid "Usually {}"
 msgstr "정가 {}"
 
@@ -6802,6 +6894,10 @@ msgctxt "SettingsCards"
 msgid "You are signed in. GitHub allows 5,000 requests an hour."
 msgstr "로그인되어 있습니다. GitHub가 시간당 5,000회의 요청을 허용합니다."
 
+msgctxt "SettingsWords"
+msgid "You can run this server yourself: it is in Crumpet Fetch, in the folder called server. Its address goes here."
+msgstr "이 서버를 직접 운영할 수도 있습니다. Crumpet Fetch의 server라는 폴더에 있습니다. 그 주소를 여기에 입력합니다."
+
 msgctxt "PluginsBody"
 msgid "You can switch it off or remove it. What you installed from it stays."
 msgstr "끄거나 제거할 수 있습니다. 여기서 설치한 것은 그대로 남습니다."
@@ -7017,26 +7113,6 @@ msgstr "확인됨"
 msgctxt "TvShell"
 msgid "verified"
 msgstr "확인됨"
-
-msgctxt "Figures"
-msgid "was {}"
-msgstr "정가 {}"
-
-msgctxt "PricesPanel"
-msgid "was {}"
-msgstr "정가 {}"
-
-msgctxt "SourceTabs"
-msgid "was {}"
-msgstr "정가 {}"
-
-msgctxt "TvFacts"
-msgid "was {}"
-msgstr "정가 {}"
-
-msgctxt "TvShell"
-msgid "was {}"
-msgstr "정가 {}"
 
 msgctxt "WhatsNew"
 msgid "what is new"
