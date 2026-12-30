@@ -1350,10 +1350,13 @@ fn the_page_of_an_android_app_says_that_what_was_saved_in_it_goes_too() {
         for shell in [Shell::Desktop, Shell::Mobile] {
             let s = start_with("linux-x64-arch+android", shell, Some(&seed.replace("PLACE", place)));
             s.app.open(&s.ui, "github:tidewave/tidewave");
+            // (Tall enough for all of it: what is scrolled out of view is not found.)
+            s.ui.window()
+                .set_size(slint::LogicalSize::new(if shell == Shell::Mobile { 412.0 } else { 1280.0 }, 4000.0));
             s.click("Manage");
-            assert!(s.has("Uninstall Tidewave"), "{place}");
-            assert_eq!(s.has(says), takes, "{place}");
-            assert!(!s.has("More info"), "{place}");
+            assert!(s.has("Uninstall Tidewave"), "{shell:?}, {place}");
+            assert_eq!(s.has(says), takes, "{shell:?}, {place}");
+            assert!(!s.has("More info"), "{shell:?}, {place}");
         }
     }
 }
