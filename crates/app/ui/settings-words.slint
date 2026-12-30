@@ -13,6 +13,11 @@ export global SettingsWords {
     out property <string> app-menu: @tr("Crumpet Market adds itself to this device's list of apps the first time it runs, so it can be started like any other app. If you move its file, start it once from the new place.");
     out property <string> sources: @tr("Switch off any place you do not want apps from. It is then left out of searches and the home page; an app from it can still be opened by its link.");
     out property <string> source-sent: @tr("Switched on, it may be told what you search for or open and, where it sells things, your country. Like any website it sees this device's network address. Switched off, it is left out of searches and the home page; an app from it can still be opened by its link.");
+    // The two that are no place to get anything from: what is on the device already.
+    out property <string> own-games: @tr("These games are found on this device, and nobody is told which they are. Switched off, they are left out of your library; the games themselves stay where they are.");
+    pure public function is-own-games(id: string) -> bool {
+        return id == "retro" || id == "elsewhere";
+    }
     out property <string> community: @tr("Anyone can publish here, and Crumpet Market doesn't check these plugins. None of them can run a program of its own, but the apps they offer you can.");
     out property <string> community-unchecked: @tr("The list of reported plugins couldn't be read, so one that was reported may be among these.");
     out property <string> community-more: @tr("GitHub has more than these. The ones changed lately are listed.");

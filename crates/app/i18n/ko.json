@@ -3293,6 +3293,7 @@
  "These are the closest matches.": "가장 가까운 검색 결과입니다.",
  "These do the same job": "같은 일을 하는 앱",
  "These do the same job.": "같은 일을 하는 앱입니다.",
+ "These games are found on this device, and nobody is told which they are. Switched off, they are left out of your library; the games themselves stay where they are.": "이 게임들은 이 기기에서 찾은 것이며, 어떤 게임인지는 누구에게도 알리지 않습니다. 끄면 라이브러리에 표시되지 않지만, 게임 자체는 그대로 남습니다.",
  "These lost some of their files, and their version could not be found to put them back: {}. Install them again from where they came from, or, where pacman's settings hold them back, let them be updated.": "다음 패키지는 일부 파일이 없어졌고, 되돌려 놓을 같은 버전을 찾을 수 없었습니다: {}. 원래 받은 곳에서 다시 설치하거나, pacman 설정으로 보류한 것이라면 업데이트되도록 하세요.",
  "These were updated while they were open, and are still running their old versions: {}. Save your work there before you restart them.": "다음 앱은 열려 있는 동안 업데이트되어 아직 이전 버전으로 실행 중입니다: {}. 다시 시작하기 전에 작업을 저장하세요.",
  "They come from the service the GNOME and KDE app stores use (odrs.gnome.org). Star ratings arrive as one file a day for every app. Written reviews are asked for when you open the page of an app that has them, which tells that service which app it was. Nothing that identifies you is sent.": "GNOME과 KDE 앱 스토어가 사용하는 서비스(odrs.gnome.org)에서 가져옵니다. 별점은 모든 앱에 대해 하루에 한 번 파일 하나로 받습니다. 글로 된 리뷰는 리뷰가 있는 앱의 페이지를 열 때 요청하며, 이때 어떤 앱인지 해당 서비스에 전달됩니다. 사용자를 식별할 수 있는 정보는 보내지 않습니다.",

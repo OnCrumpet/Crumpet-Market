@@ -300,6 +300,9 @@ fn a_game_of_itchs_says_its_price_its_sale_and_whether_it_is_owned() {
         settle();
         let page = s.store().get_app();
         assert_eq!((page.price.as_str(), page.was.as_str(), page.discount.as_str()), ("$3.00", "$5.00", "\u{2212}40%"));
+        // (And said by the button, not only on the tab with the prices.)
+        let from = if shell == Shell::Tv { "From itch.io" } else { "Comes from itch.io" };
+        assert!(s.has(&format!("{from}. $3.00, Usually $5.00")), "{shell:?}");
         s.app.open(&s.ui, "itch:tarnlight/marrowmere");
         assert_eq!(s.store().get_app().was, "", "{shell:?}: nothing is struck through that is free");
     }
@@ -367,6 +370,15 @@ fn every_source_of_games_has_its_switch() {
             s.store().invoke_switch_plugin(id.into(), true);
             assert!(row().on, "{shell:?} {id}");
         }
+    }
+    // What the person has already is told to nobody, and is not said to be.
+    let s = with(None, "linux-x64-debian", Shell::Desktop);
+    for id in ["retro", "elsewhere"] {
+        s.open_plugin(id);
+        settle();
+        let words = s.ui.global::<crumpet_market::SettingsWords>();
+        assert!(s.has(&words.get_own_games()) && !s.has(&words.get_source_sent()), "{id}");
+        assert!(!s.has("How safe is it?"), "{id}: a card with nothing on it");
     }
     // A phone starts no other launcher's games.
     let phone = with(None, "android-arm64", Shell::Mobile);

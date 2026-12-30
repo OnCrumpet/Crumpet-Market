@@ -6025,6 +6025,10 @@ msgid "These do the same job"
 msgstr "Estas hacen lo mismo"
 
 msgctxt "SettingsWords"
+msgid "These games are found on this device, and nobody is told which they are. Switched off, they are left out of your library; the games themselves stay where they are."
+msgstr "Estos juegos se encuentran en este dispositivo, y a nadie se le dice cuáles son. Si lo desactivas, no aparecen en tu biblioteca; los juegos en sí se quedan donde están."
+
+msgctxt "SettingsWords"
 msgid "They come from the service the GNOME and KDE app stores use (odrs.gnome.org). Star ratings arrive as one file a day for every app. Written reviews are asked for when you open the page of an app that has them, which tells that service which app it was. Nothing that identifies you is sent."
 msgstr "Vienen del servicio que usan las tiendas de apps de GNOME y KDE (odrs.gnome.org). Las valoraciones con estrellas llegan en un archivo al día para todas las apps. Las reseñas escritas se piden cuando abres la página de una app que las tiene, lo que le indica a ese servicio qué app era. No se envía nada que te identifique."
 
@@ -6529,6 +6533,14 @@ msgid "Usually {}"
 msgstr "Precio habitual: {}"
 
 msgctxt "Price"
+msgid "Usually {}"
+msgstr "Precio habitual: {}"
+
+msgctxt "SourceTabs"
+msgid "Usually {}"
+msgstr "Precio habitual: {}"
+
+msgctxt "TvShell"
 msgid "Usually {}"
 msgstr "Precio habitual: {}"
 

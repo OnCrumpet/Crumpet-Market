@@ -6019,6 +6019,10 @@ msgid "These do the same job"
 msgstr "같은 일을 하는 앱"
 
 msgctxt "SettingsWords"
+msgid "These games are found on this device, and nobody is told which they are. Switched off, they are left out of your library; the games themselves stay where they are."
+msgstr "이 게임들은 이 기기에서 찾은 것이며, 어떤 게임인지는 누구에게도 알리지 않습니다. 끄면 라이브러리에 표시되지 않지만, 게임 자체는 그대로 남습니다."
+
+msgctxt "SettingsWords"
 msgid "They come from the service the GNOME and KDE app stores use (odrs.gnome.org). Star ratings arrive as one file a day for every app. Written reviews are asked for when you open the page of an app that has them, which tells that service which app it was. Nothing that identifies you is sent."
 msgstr "GNOME과 KDE 앱 스토어가 사용하는 서비스(odrs.gnome.org)에서 가져옵니다. 별점은 모든 앱에 대해 하루에 한 번 파일 하나로 받습니다. 글로 된 리뷰는 리뷰가 있는 앱의 페이지를 열 때 요청하며, 이때 어떤 앱인지 해당 서비스에 전달됩니다. 사용자를 식별할 수 있는 정보는 보내지 않습니다."
 
@@ -6523,6 +6527,14 @@ msgid "Usually {}"
 msgstr "정가 {}"
 
 msgctxt "Price"
+msgid "Usually {}"
+msgstr "정가 {}"
+
+msgctxt "SourceTabs"
+msgid "Usually {}"
+msgstr "정가 {}"
+
+msgctxt "TvShell"
 msgid "Usually {}"
 msgstr "정가 {}"
 

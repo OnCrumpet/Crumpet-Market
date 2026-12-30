@@ -3293,6 +3293,7 @@
  "These are the closest matches.": "这些是最接近的结果。",
  "These do the same job": "这些应用能做同样的事",
  "These do the same job.": "这些应用能做同样的事。",
+ "These games are found on this device, and nobody is told which they are. Switched off, they are left out of your library; the games themselves stay where they are.": "这些游戏是在此设备上找到的，不会告诉任何人是哪些游戏。关闭后，它们不会出现在你的应用库中；游戏本身仍留在原处。",
  "These lost some of their files, and their version could not be found to put them back: {}. Install them again from where they came from, or, where pacman's settings hold them back, let them be updated.": "以下软件包丢失了一些文件，并且找不到对应的版本来恢复：{}。请从原来的来源重新安装；如果是 pacman 的设置让它们暂缓更新，请允许它们更新。",
  "These were updated while they were open, and are still running their old versions: {}. Save your work there before you restart them.": "这些应用在打开时进行了更新，目前仍在运行旧版本：{}。重新启动前，请先保存其中的内容。",
  "They come from the service the GNOME and KDE app stores use (odrs.gnome.org). Star ratings arrive as one file a day for every app. Written reviews are asked for when you open the page of an app that has them, which tells that service which app it was. Nothing that identifies you is sent.": "它们来自 GNOME 和 KDE 应用商店使用的服务（odrs.gnome.org）。星级评分每天以一个文件的形式获取，涵盖所有应用。文字评价则在你打开有评价的应用页面时请求，这会让该服务知道是哪个应用。不会发送任何能识别你身份的信息。",

@@ -6245,7 +6245,7 @@ export component TvShell inherits Rectangle {
                         u: root.u;
                         label: source.label;
                         plugin: Store.source-plugins[i];
-                        explain: Store.android-possible && (source.id == "fdroid" || source.id == "repo") ? SettingsWords.android : SettingsWords.sources;
+                        explain: Store.android-possible && (source.id == "fdroid" || source.id == "repo") ? SettingsWords.android : SettingsWords.is-own-games(source.id) ? SettingsWords.own-games : SettingsWords.sources;
                         on: source.on;
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.src-first + i;
                         clicked => { Store.set-source(source.id, !source.on); }
@@ -8294,7 +8294,7 @@ export component TvShell inherits Rectangle {
                                     border-top-right-radius: 7 * u;
                                     background: Theme.surface-2;
                                     accessible-role: AccessibleRole.text;
-                                    accessible-label: @tr("From {}", Store.app.source) + (Store.app.version != "" ? "  ·  " + Store.app.version : "");
+                                    accessible-label: @tr("From {}", Store.app.source) + (Store.app.version != "" ? "  ·  " + Store.app.version : "") + (Store.app.was != "" ? ". " + Store.app.price + ", " + @tr("Usually {}", Store.app.was) : "");
                                     accessible-item-index: root.lone-torrent && root.on-switch ? TvTold.page : -1;
                                     Rectangle { y: 0; height: 2.5 * u; border-top-left-radius: 7 * u; border-top-right-radius: 7 * u; background: SourceHues.of(Store.app.source-hue); }
                                     from-words := HorizontalLayout {
@@ -8308,6 +8308,9 @@ export component TvShell inherits Rectangle {
                                         Text { text: Store.on-torrent ? @tr("Torrent") : @tr("From {}", Store.app.source); color: Theme.text; font-size: 12 * u; font-weight: 600; vertical-alignment: center; }
                                         // (A website has no version: "web" stood here.)
                                         if Store.app.version != "" && !Store.is-website : Text { text: Store.app.version; color: Theme.text-dim; font-size: 12 * u; vertical-alignment: center; }
+                                        // In a sale: the usual price struck through, today's, and how much less.
+                                        if Store.app.was != "" && !Store.on-torrent : Price { app: Store.app; font-size: 13 * u; }
+                                        if Store.app.was != "" && Store.app.discount != "" && !Store.on-torrent : Text { text: Store.app.discount; color: Theme.ok; font-size: 12 * u; font-weight: 700; vertical-alignment: center; }
                                     }
                                     if root.lone-torrent && root.on-switch : Rectangle { border-top-left-radius: 7 * u; border-top-right-radius: 7 * u; border-width: 2 * u; border-color: Theme.focus; }
                                 }

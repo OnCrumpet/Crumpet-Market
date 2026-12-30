@@ -899,10 +899,11 @@ pub(crate) fn rating_said(source: SourceKind, rating: Option<&crumpet_fetch::mod
 /// The version an app's source gives it, without what only stands in for one. Which version
 /// Google Play has is not known: "latest" stands for that. A torrent has none: the piece of its
 /// hash that stands in for one means nothing to anybody. (One whose name carries a real version
-/// shows that.)
+/// shows that.) Nor does a shop's page say more of a game than that it has it.
 pub(crate) fn version_known<'a>(id: &AppId, version: &'a str) -> &'a str {
     match id.source {
         SourceKind::GooglePlay => "",
+        SourceKind::Itch | SourceKind::FreeToGame | SourceKind::Gog | SourceKind::Epic if version == "latest" => "", // (not shown)
         SourceKind::Torrent if id.key.starts_with(version) => "",
         _ => version,
     }

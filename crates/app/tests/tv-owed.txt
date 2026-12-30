@@ -26,6 +26,7 @@ facts = the Information rows
 favourites = tv-library-rows
 owned = tv-library-rows (the shelf "Yours on GOG")
 owned-epic = tv-library-rows (the shelf "Yours on Epic")
+owned-itch = tv-library-rows (the shelf "Yours on itch.io")
 favourites-to-install = the same tile, there only while some are not installed
 game-kinds = a row of tiles above the Games page's rows
 home-news = the row of the apps, each card titled with its post
@@ -67,6 +68,7 @@ system-from = the system's page is a tab of its own, "This TV"
 
 gog-signin = gog-signin-phone: the screen with every way to sign in; "Sign in on this TV" there does what this does (`App::sign_in_here`)
 epic-signin = the same, from epic-signin-phone
+itch-signin = the same, from itch-signin-phone
 steam-signin = the same, from steam-signin-qr
 steam-key-state = a Steam Web API key is had in Crumpet Market's own sign-in window, which a TV does not use (it signs in by code or Crumpet Browser)
 steam-key-note = the same

@@ -5,3 +5,5 @@
   ones other launchers on this computer installed.
 - Once itch.io has registered Crumpet Market, you can sign in there, in your browser or on a TV
   with your phone, a link or the remote, to install its games and see the ones you own.
+- The page of a game that is on sale says what it usually costs and how much less that is
+  beside where it comes from, whichever store that is.

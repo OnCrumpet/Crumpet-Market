@@ -335,8 +335,9 @@ impl App {
                     id: kind.prefix().into(),
                     name: l(name_of(kind)),
                     about: l(kind.about()),
-                    letters: initials(kind.label()).into(),
-                    tint: tint_for(&format!("x:{}", kind.prefix())), // (not shown)
+                    // (Of itch.io's name, not of its address: "Ii" reads as nothing.)
+                    letters: initials(kind.label().trim_end_matches(".io")).into(), // (not shown)
+                    tint: tint_for(&format!("x:{}", kind.prefix())),                // (not shown)
                     hue,
                     status,
                     mark,

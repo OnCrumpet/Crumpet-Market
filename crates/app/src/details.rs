@@ -2157,6 +2157,9 @@ mod tests {
     fn what_stands_in_for_a_version_is_not_shown_as_one() {
         let version = |id: &str, said: &str| crate::cards::version_known(&AppId::parse(id).unwrap(), said).to_string();
         assert_eq!(version("play:org.example.tide", "latest"), "");
+        assert_eq!(version("itch:example/tide", "latest"), "");
+        assert_eq!(version("freetogame:91002", "latest"), "");
+        assert_eq!(version("itch:example/tide", "1.2"), "1.2");
         assert_eq!(version("github:example/tide", "v1.2"), "v1.2");
         let torrent = "torrent:0123456789abcdef0123456789abcdef01234567";
         assert_eq!(version(torrent, "01234567"), "");

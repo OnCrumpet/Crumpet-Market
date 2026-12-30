@@ -7,7 +7,7 @@ import { Brief, Credit, CreditedNote, Detail, FactRow, OptionRow, SameRow, Sourc
 import { AppIcon, Chip, ChipRow, ChoiceChip, Button, ConfirmButton, SecondRing, Busy, ProblemLine, ProgressBar, DoneMark, Toggle, EmptyState, LimitBanner, SafetyMark, SafetyRows, SafetyTally, SearchField, Press, TextField, Callout, SummaryLines, ToggleRow, ChipRow } from "widgets.slint";
 import { FamilyPanel } from "settings.slint";
 import { PluginPanel } from "plugin-settings.slint";
-import { CheckSaid, OriginMark, StarsSaid, TagChips, TorrentChip } from "lists.slint";
+import { CheckSaid, OriginMark, Price, StarsSaid, TagChips, TorrentChip } from "lists.slint";
 
 // Another source the same app can come from: the same five things about it, and
 // the way over to it.
@@ -1953,7 +1953,14 @@ component SourceTabs inherits HorizontalLayout {
                 Rectangle { width: 8px; height: 8px; border-radius: 4px; background: SourceHues.of(source.hue); }
             }
             Text { text: source.label; color: source.on ? Theme.text : Theme.text-dim; font-size: Theme.text-body; font-weight: 600; vertical-alignment: center; }
-            if source.was != "" : Text { text: source.was; color: Theme.text-dim; font-size: Theme.text-small; vertical-alignment: center; }
+            // The price before a sale, struck through, then what it is now.
+            if source.was != "" : Text {
+                text: source.was;
+                color: Theme.text-dim;
+                font-size: Theme.text-small;
+                vertical-alignment: center;
+                Rectangle { y: parent.height / 2; height: 1px; background: Theme.text-dim; }
+            }
             if source.fact != "" : Text { text: source.fact; color: source.was != "" ? Theme.ok : Theme.text-dim; font-size: Theme.text-body; font-weight: source.was != "" ? 700 : 400; vertical-alignment: center; }
             if source.why-mark == 1 : VerticalLayout {
                 alignment: center;
@@ -1994,7 +2001,7 @@ component SourceTabs inherits HorizontalLayout {
         border-top-right-radius: 9px;
         background: root.band;
         accessible-role: text;
-        accessible-label: Store.on-torrent ? @tr("Torrent") : @tr("Comes from {}", Store.app.source);
+        accessible-label: (Store.on-torrent ? @tr("Torrent") : @tr("Comes from {}", Store.app.source)) + (Store.app.was != "" ? ". " + Store.app.price + ", " + @tr("Usually {}", Store.app.was) : "");
         Rectangle { y: 0px; height: 3px; border-top-left-radius: 9px; border-top-right-radius: 9px; background: SourceHues.of(Store.app.source-hue); }
         from-words := HorizontalLayout {
             x: 12px;
@@ -2006,6 +2013,9 @@ component SourceTabs inherits HorizontalLayout {
             }
             Text { text: Store.on-torrent ? @tr("Torrent") : @tr("From {}", Store.app.source); color: Theme.text; font-size: Theme.text-body; font-weight: 600; vertical-alignment: center; accessible-role: none; }
             if Store.app.version != "" && !Store.is-website : Text { text: Store.app.version; color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; accessible-role: none; }
+            // In a sale: the usual price struck through, today's, and how much less that is.
+            if Store.app.was != "" && !Store.on-torrent : Price { app: Store.app; }
+            if Store.app.was != "" && Store.app.discount != "" && !Store.on-torrent : Text { text: Store.app.discount; color: Theme.ok; font-size: Theme.text-small; font-weight: 700; vertical-alignment: center; accessible-role: none; }
         }
     }
 }

@@ -546,7 +546,8 @@ export component PluginPanel inherits VerticalLayout {
             wrap: word-wrap;
         }
     }
-    if Store.plugin.kind < 4 : SettingsCard {
+    // (Nothing to say of what is on the device already.)
+    if Store.plugin.kind < 4 && Store.plugin-facts.length > 0 : SettingsCard {
         title: @tr("How safe is it?");
         HorizontalLayout {
             alignment: start;
@@ -556,7 +557,7 @@ export component PluginPanel inherits VerticalLayout {
     }
     if Store.plugin.kind != 3 : SettingsCard {
         title: @tr("What it is sent");
-        Words { text: Store.plugin.kind == 4 ? SettingsWords.sent-to(Store.plugin.id) : Store.plugin.id == "run:teacake" ? SettingsWords.teacake-sent : Store.plugin.id == "run:proton" ? SettingsWords.proton-sent : SettingsWords.source-sent; }
+        Words { text: Store.plugin.kind == 4 ? SettingsWords.sent-to(Store.plugin.id) : Store.plugin.id == "run:teacake" ? SettingsWords.teacake-sent : Store.plugin.id == "run:proton" ? SettingsWords.proton-sent : SettingsWords.is-own-games(Store.plugin.id) ? SettingsWords.own-games : SettingsWords.source-sent; }
     }
     if Store.plugin.kind > 0 && Store.plugin.kind < 4 : HorizontalLayout {
         alignment: start;

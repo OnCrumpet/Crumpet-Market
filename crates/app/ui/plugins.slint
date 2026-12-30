@@ -39,7 +39,7 @@ component PluginCard inherits Rectangle {
             min-width: 0px;
             alignment: center;
             spacing: 2px;
-            Text { text: plugin.name; color: Theme.text; font-size: Theme.text-label; font-weight: 700; overflow: elide; }
+            Text { text: plugin.name; color: Theme.text; font-size: Theme.text-label; font-weight: 700; wrap: word-wrap; overflow: elide; max-height: Theme.text-label * 2.7; }
             Text { text: plugin.about; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; overflow: elide; max-height: Theme.text-small * 2.7; }
             // Signing in is begun on the card itself; its page then says how it goes on.
             if plugin.account == 1 : HorizontalLayout {
