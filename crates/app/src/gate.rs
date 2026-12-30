@@ -14,6 +14,8 @@ use std::sync::{Arc, Mutex};
 pub(crate) enum Guarded {
     OpenAdult(String),
     Setting(Change),
+    /// Installing Crumpet Browser on a TV, for the sign-in page at this address.
+    BrowserForSignIn(String),
     Install(i32),
     /// Not a guard: the first install from a source where nobody checks what is
     /// published, and its short name. The question is whether to go on.
@@ -69,8 +71,8 @@ pub(crate) enum Guarded {
     /// Not a guard: installing option `.0` accepts these agreements for the person,
     /// and the question is whether they accept them.
     Accept(i32, Vec<crumpet_fetch::agreements::Agreement>),
-    /// The same, for what a page needs first: this app id, for that page.
-    AcceptForHelper(String, String, Vec<crumpet_fetch::agreements::Agreement>),
+    /// The same, for what something needs first (see `App::first_asked`).
+    AcceptForFirst(Vec<crumpet_fetch::agreements::Agreement>),
     /// Not a guard: the question is whether to go back to the system image before
     /// this one.
     RollBack,
@@ -80,9 +82,10 @@ pub(crate) enum Guarded {
     /// Not a guard: the system's makers posted news about a package in this update
     /// (the newest item's address), and the question is whether to read it first.
     News(crate::device::SystemPart, String),
-    /// What a page needs first (this app id, for the page of this one), once the PIN is
-    /// given (see `App::install_helper_for`).
-    Helper(String, String),
+    /// Installing what something needs first (see `App::first_asked`), once the PIN is given.
+    First,
+    /// Installing every favourite that is not here, once the PIN is given.
+    Favourites,
     /// Turning on a source of apps the system ships switched off, once the PIN is given.
     TurnOn(crumpet_fetch::told::Switched),
     /// Not a guard: what this torrent (by its hash) brought does not match what its
@@ -155,6 +158,12 @@ impl App {
     pub(crate) fn needs_pin_to_install(&self, what: &str) -> bool {
         let settings = self.state().settings;
         settings.pin_for_installs && !settings.pin_hash.is_empty() && !self.take_answer(&self.install_cleared, what)
+    }
+
+    /// Does installing ask for the PIN here, whatever was answered so far?
+    pub(crate) fn asks_pin_to_install(&self) -> bool {
+        let settings = self.state().settings;
+        settings.pin_for_installs && !settings.pin_hash.is_empty()
     }
 
     /// An answer the person gave for one thing, used up by that thing alone.
@@ -372,6 +381,7 @@ impl App {
             self.look_cancelled(&ui.global::<Store>());
         }
         *self.pending.lock().unwrap() = None;
+        self.first_refused(ui);
         self.forget_offer();
         self.forget_answers();
         *self.new_pin.lock().unwrap() = None;
@@ -487,15 +497,18 @@ impl App {
             return;
         }
         let accepting = match &*self.pending.lock().unwrap() {
-            Some(Guarded::AcceptForHelper(helper, page, owed)) => Some((helper.clone(), page.clone(), owed.clone())),
+            Some(Guarded::AcceptForFirst(owed)) => Some(owed.clone()),
             _ => None,
         };
-        if let Some((helper, page, owed)) = accepting {
+        if let Some(owed) = accepting {
             *self.pending.lock().unwrap() = None;
             self.close_gate(ui);
-            if yes {
-                self.accept(ui, owed);
-                self.install_helper_cleared(ui, helper, page);
+            match yes {
+                true => {
+                    self.accept(ui, owed);
+                    self.first_allowed(ui);
+                }
+                false => self.first_refused(ui),
             }
             return;
         }
@@ -783,9 +796,14 @@ impl App {
                 *self.install_cleared.lock().unwrap() = Some(format!("install:{here}"));
                 self.install(ui, index);
             }
-            Guarded::Helper(helper, page) => {
-                *self.install_cleared.lock().unwrap() = Some(format!("install:{helper}"));
-                self.install_helper_for(ui, helper, page);
+            Guarded::First => self.first_allowed(ui),
+            Guarded::BrowserForSignIn(url) => {
+                *self.install_cleared.lock().unwrap() = Some("install:browser".to_string());
+                self.open_on_tv(ui, url);
+            }
+            Guarded::Favourites => {
+                *self.install_cleared.lock().unwrap() = Some("install:favourites".to_string());
+                self.install_favourites(ui);
             }
             Guarded::TurnOn(what) => {
                 *self.install_cleared.lock().unwrap() = Some(TURNING_ON.to_string());
@@ -824,7 +842,7 @@ impl App {
             | Guarded::ShareFirst(..)
             | Guarded::DeleteDownload(..)
             | Guarded::Accept(..)
-            | Guarded::AcceptForHelper(..) => {}
+            | Guarded::AcceptForFirst(..) => {}
         }
     }
 }

@@ -131,6 +131,7 @@ fn every_language_says_everything_and_the_interface_follows_the_one_chosen() {
     // ---- texts with another text inside them ----
     // Nothing of these may stay in English: a word filled in is a word as well.
     i18n::set_language("de");
+    assert_eq!(i18n::tr("Direct"), "Direkt", "the source of apps from their makers' own websites");
     for (english, german) in [
         ("installed 3 days ago", "installiert vor 3 Tagen"),
         ("installed today", "installiert heute"),
@@ -280,6 +281,44 @@ fn every_language_says_everything_and_the_interface_follows_the_one_chosen() {
             for element in ElementHandle::find_by_accessible_label(&ui, &i18n::tr(wanted)) {
                 let right = element.absolute_position().x + element.size().width;
                 assert!(right <= 360.5, "{code}: {wanted} ends at {right}, of 360");
+            }
+        }
+    }
+    // On a TV and a handheld every entry of the top bar is on the screen, with larger text
+    // chosen on the TV's home screen too.
+    for (code, _) in i18n::languages() {
+        for (width, text_size) in [(1920.0, 1.0), (1280.0, 1.0), (1920.0, 1.3), (1280.0, 1.3)] {
+            let options = Options {
+                demo: true,
+                inline: true,
+                platform: Platform::preset("linux-tv"),
+                shell: Some(Shell::Tv),
+                dirs: Some(dirs.clone()),
+                opener: Some(Arc::new(|_| Ok(()))),
+                language: Some(code.to_string()),
+                text_size: Some(text_size),
+                ..Default::default()
+            };
+            let (ui, app) = build(&options).unwrap();
+            let height = if width > 1300.0 { 1080.0 } else { 800.0 };
+            ui.window().set_size(slint::LogicalSize::new(width, height));
+            ui.show().unwrap();
+            app.check_updates(&ui, true);
+            let tabs: Vec<(String, f32)> = ui
+                .root_element()
+                .query_descendants()
+                .match_accessible_role(AccessibleRole::Tab)
+                .find_all()
+                .iter()
+                .map(|tab| {
+                    (tab.accessible_label().unwrap_or_default().into(), tab.absolute_position().x + tab.size().width)
+                })
+                .collect();
+            assert_eq!(tabs.len(), 7, "{code}: {tabs:?}");
+            // (As far from the edge as everything else: some TVs do not show the outermost part.)
+            let edge = width - 48.0 * height / 540.0 * text_size + 0.5;
+            for (label, right) in tabs {
+                assert!(right <= edge, "{code}, text ×{text_size}: “{label}” ends at {right}, past {edge}");
             }
         }
     }

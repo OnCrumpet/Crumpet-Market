@@ -35,6 +35,8 @@ in files only you can read:
   torrents you brought, the licences you accepted, and, if you signed in to Steam, GOG
   or Epic, the list of what you own there. Every Crumpet program on the device reads this
   one file, so the `crumpet-fetch` command sees the same library as the store.
+- **What you switched on and off in Plugins**, in `switches.json`: other Crumpet apps on the
+  device go by it too, so a place you do not want asked is asked by none of them.
 
 If you signed in to Epic, what Epic says of the games you own is also kept by Legendary, the
 program that speaks to Epic for you, in the folder `Epic` where the programs Crumpet Market
@@ -71,14 +73,17 @@ Few people use it, so together with your network address that can tell your requ
 from other people's. The
 [README](README.md#your-privacy) lists every one, when, and what it learns; in short:
 
-- the stores and sources switched on in Settings, when you search, open, install or
+- the stores and sources switched on in Plugins, when you search, open, install or
   update an app;
 - the Internet Archive, with every search, unless switched off;
 - when you open an app's page, places that know more about it: Wikidata, Wikipedia,
   OSV.dev, OpenSSF Scorecard, Repology, endoflife.date and GitLab, and SteamGridDB
   and IsThereAnyDeal only with a key of your own. They learn which app it was. Apps
-  from lists you added yourself are never asked about, and one switch turns all of it
-  off (Settings, Privacy);
+  from lists you added yourself are never asked about, and each place has a switch of
+  its own (Plugins, Information about apps);
+- when you open Plugins, the website of each plugin that is switched on (GitHub, for a
+  few and for those people share there), for its icon, which is then kept; and when you open the page of one, Wikidata and Wikipedia,
+  for what it is, unless they are switched off;
 - for the home page, the stores and code hosts of a few of your games and apps, for
   their news, unless looking for updates at start-up is switched off, and the ratings
   services, for a review, unless ratings are;
@@ -92,8 +97,8 @@ from other people's. The
   archlinux.org, which learns the words you typed;
 - a Linux distribution's own list of torrents, when a search names it;
 - GitHub, on a TV, for the site profiles of Crumpet Browser, once a day;
-- GitHub, for the list of which apps Crumpet's testers tried, once a day, unless "Show
-  Crumpet's own tests" is switched off;
+- GitHub, for the list of which apps Crumpet's testers tried, once a day, unless
+  "Crumpet's own tests" is switched off in Plugins;
 - ProtonDB, the ratings service GNOME and KDE use, and Cisco (once, for the trailer
   decoder), as described there;
 - GitHub, for a language pack, the first time you ask for a review to be translated
@@ -130,6 +135,12 @@ from other people's. The
 - the umu database (Open Wine Components), when a Windows game from your GOG or Epic
   library is installed or updated on Linux: asked, with GOG's number or
   Epic's name for the game, whether it knows that game;
+- GitHub and Valve, when a Windows app is installed or started on Linux: that this device
+  fetched umu, Proton and the Steam Runtime, which run it, and each time whether there is a
+  newer Proton or Steam Runtime; not which app it is for. Where you chose Proton-CachyOS,
+  GitHub is asked for it then, and for a newer one at each check for updates;
+- Microsoft and its PowerShell Gallery, when you have Crumpet Market set up winget on a
+  Windows without it: that this device fetched it;
 - GitHub and Flathub, when the first Android app is installed on Linux, which is off
   until you switch it on: that this device fetched the engine such apps run in,
   and again when there is a newer one;

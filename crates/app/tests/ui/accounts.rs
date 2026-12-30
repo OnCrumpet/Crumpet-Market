@@ -49,6 +49,8 @@ fn a_steam_sign_in_in_the_browser_is_asked_again_about_once_a_day_unseen() {
     assert!(s.store().get_steam_signed_in() && s.saved().shared.steam.unwrap().owned.len() == 4);
     assert_eq!(s.store().get_steam_note(), "Sign in to Steam again to update your hours.");
     assert!(s.has(s.store().get_steam_note().as_str()));
+    let steam = s.store().get_account_plugins().iter().find(|row| row.id == "steam").unwrap();
+    assert_eq!((steam.account, steam.mark), (1, 2), "and so does its plugin, with the way in");
     // Signing in again is offered there, and takes the note away.
     std::fs::remove_file(s.dirs.config.join("steam-session").join("signed-out")).unwrap();
     s.click("Sign in to Steam in a browser");
@@ -329,15 +331,7 @@ fn signing_in_to_github_shows_a_code_and_keeps_the_token_it_is_given() {
 
     // On a TV it is under Accounts on the Settings tab, reached with the remote.
     let tv = start("linux-tv", Shell::Tv);
-    // Up past today's picks first.
-    tv.press(Key::UpArrow);
-    tv.press(Key::UpArrow);
-    tv.press(Key::UpArrow);
-    tv.press(Key::RightArrow);
-    tv.press(Key::RightArrow);
-    tv.press(Key::RightArrow);
-    tv.press(Key::RightArrow);
-    tv.press(Key::Return);
+    tv.tv_tab("Settings");
     tv.tv_down_to("Sign in to GitHub for more searches an hour");
     tv.press(Key::Return);
     assert!(tv.store().get_has_token(), "OK on the GitHub row signs in");
@@ -526,7 +520,7 @@ fn a_windows_program_shows_its_run_recipes_and_takes_the_persons_choice_and_word
     assert!(std::fs::read_to_string(folder.join("recipe")).unwrap().contains("PROTONPATH='GE-Proton'"));
     s.store().invoke_choose_recipe("".into());
     assert!(!folder.join("recipe").exists());
-    // One that starts another program holds in full only once it is installed again.
+    // One that starts another program holds in full only once it is installed again:
     let own = s.dirs.config.join("run-recipes");
     std::fs::create_dir_all(&own).unwrap();
     std::fs::write(
@@ -536,7 +530,8 @@ fn a_windows_program_shows_its_run_recipes_and_takes_the_persons_choice_and_word
     )
     .unwrap();
     s.store().invoke_choose_recipe("my-winspect".into());
-    assert_eq!(s.store().get_toast(), "Chosen. Install it again to put in what this recipe needs.");
+    // That is done at once, asking first about the licences it would accept.
+    assert_eq!(s.store().get_gate_title(), "Licences you accept", "{}", s.store().get_toast());
 }
 
 #[test]

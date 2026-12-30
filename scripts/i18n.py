@@ -32,7 +32,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APP = os.path.join(ROOT, "crates/app")
 # Messages the code puts together from parts, which no one literal holds.
 PUT_TOGETHER = [
-    "Makers' websites",
+    # The source of apps fetched from their makers' own websites.
+    "Direct",
     # The first row of Home and its chip, which Crumpet Fetch names in one word
     # (`essentials::rows`): it stood in English in every language.
     "Essentials",
@@ -88,6 +89,9 @@ PUT_TOGETHER = [
     "{} has no project called “{}”.", "{} has no package called “{}”.",
     # Kinds of what comes with a GOG game.
     "Music", "Manual", "Wallpapers", "Artwork", "Guide", "Video", "Avatars", "Add-ons",
+    # The kinds of a console's game that are one word (Crumpet Fetch's `retro::facts`).
+    "Role-playing", "Pinball", "Fighting", "Shooter", "Platform", "Racing", "Sports", "Quiz", "Casino", "Puzzle",
+    "Strategy", "Simulation", "Educational", "Adventure", "Action",
 ]
 # Counts the code makes without naming both forms where it does (`plural(n, "app")`,
 # and how long ago a date was, in the core). The rest are found by `counted(` and
@@ -107,16 +111,13 @@ COUNTED = [
 # was, where that is one word (Crumpet Fetch's `age_label`). Any other single word in a gap
 # is a name. A gap that takes something else must not be called this.
 FILLS = {"age": ["today", "yesterday"]}
-# Parts of Crumpet Fetch whose words Crumpet Market never shows, so that nobody translates
-# them for it: the person's own files of games for older consoles, which are Crumpet
-# Games' alone (Crumpet Market puts no `Retro` source in its catalogue), and the two texts
-# that name that source in the list of every source.
-NOT_SHOWN_OF_FETCH = ("retro.rs", os.path.join("retro", "retroarch.rs"), os.path.join("retro", "systems.rs"))
-NOT_SHOWN_TEXTS = {"Retro games", "Games for older consoles, from your own folders"}
+# Parts of Crumpet Fetch that hold names and not words, so that nobody translates them: those
+# of the consoles, and of the programs that play their games.
+NAMES_OF_FETCH = (os.path.join("retro", "emulators.rs"), os.path.join("retro", "systems.rs"))
 # What the gathering takes for words, and nobody is shown: how a line of pacman's own
 # output starts and what Flatpak and a French winget say, which Crumpet Fetch looks for, and what a
 # test in the middle of its `window.rs` writes in a file.
-NOT_FOR_PEOPLE = {":: unable to satisfy", "requires the runtime", "ID de l’Editeur", "Took {} back: {}"} | {"signed in", "someone else"}
+NOT_FOR_PEOPLE = {":: unable to satisfy", "requires the runtime", "ID de l’Editeur", "Took {} back: {}", "Steam App ", "PRIMARY KEY", "invalid key"} | {"signed in", "someone else"}
 # Parts of the app whose text nobody is shown: they talk to the system, not the person.
 NOT_SHOWN = {"main.rs", "askpass.rs", "instance.rs", "i18n.rs"}
 
@@ -135,10 +136,10 @@ def rust_paths():
     paths += sorted(os.path.join(app, name) for name in os.listdir(app) if name.endswith(".rs") and name not in NOT_SHOWN)
     # recipe.rs and themes.rs speak to whoever writes a recipe or a theme, at a terminal; categories/map.rs
     # holds other stores' names for kinds of app, and handheld.rs makers' names for
-    # their machines: compared and never shown.
-    passed_over = ("demo.rs", "i18n.rs", "tests.rs", "recipe.rs", "themes.rs", "handheld.rs", os.path.join("categories", "map.rs"))
+    # their machines: compared and never shown. The demo's words are invented.
+    passed_over = ("demo.rs", "i18n.rs", "tests.rs", "recipe.rs", "themes.rs", "handheld.rs", os.path.join("categories", "map.rs"), os.path.join("demo", "games.rs"))
     in_tests = os.sep + "tests" + os.sep
-    return [path for path in paths if in_tests not in path and not path.endswith(passed_over + NOT_SHOWN_OF_FETCH)]
+    return [path for path in paths if in_tests not in path and not path.endswith(passed_over + NAMES_OF_FETCH)]
 
 
 def rust_strings():
@@ -148,7 +149,7 @@ def rust_strings():
         rust_paths(),
         one_word=lambda path: os.path.dirname(path) == app or path.endswith(("lib.rs", "os.rs", "categories.rs")),
     )
-    return [text for text in found if text not in NOT_SHOWN_TEXTS | NOT_FOR_PEOPLE]
+    return [text for text in found if text not in NOT_FOR_PEOPLE]
 
 
 def rust_counted():

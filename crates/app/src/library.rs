@@ -485,6 +485,24 @@ impl App {
             return;
         }
         let address = in_a_browser(&id, &name);
+        // A website on a TV, and what opens it is gone: put back, and then opened.
+        if address.is_some() && self.opens_sites_in_browser() && install::find_tv_browser(&self.dirs).is_none() {
+            let first = self.first_for(crumpet_fetch::told::Helper::Browser);
+            let said = format!("Installing what {name} needs, then opening it…");
+            let page = id.clone();
+            let then = move |app: &Arc<App>, ui: &AppWindow| {
+                // (Still not there: said, and not tried for ever.)
+                match install::find_tv_browser(&app.dirs) {
+                    Some(_) => app.start_app(ui, id, path, name, requirement, lacks_fuse),
+                    None => app.toast(ui, &format!("Couldn't open {name}."), true),
+                }
+            };
+            self.ask_first(ui, first, page, crate::first::Then::Do(Box::new(then)));
+            if ui.global::<Store>().get_helper_going() {
+                self.toast(ui, &said, false);
+            }
+            return;
+        }
         let started = if let Some(url) = address.clone().filter(|_| !self.opens_sites_in_browser()) {
             // A window of its own where a browser here can give it one; else a page
             // in the usual browser.
@@ -498,10 +516,7 @@ impl App {
                     &browser.program,
                     &browser.args(&[format!("--url={url}")]), // (not shown)
                 ),
-                None => Err(crumpet_fetch::told::Told::new("Install Crumpet Browser to open this.")
-                    .detail("Crumpet Browser is no longer on this device.")
-                    .action(crumpet_fetch::told::Action::Install(crumpet_fetch::told::Helper::Browser))
-                    .into()),
+                None => Err(crumpet_fetch::Error::NotFound("Crumpet Browser is no longer on this device.".into())),
             }
         } else if let Some(app_id) = self.flatpak_app(&id) {
             (self.runner)(&path, &["run".to_string(), app_id])
@@ -537,6 +552,7 @@ impl App {
             let app_id = id.clone();
             let (me, timed_id) = (self.clone(), id.clone());
             let app_name = name;
+            let started_from = path.clone();
             self.job(
                 move |app| {
                     // As when installing: FUSE where it can be had, else unpack the app.
@@ -634,6 +650,16 @@ impl App {
                         app.note_played(ui, &app_id, 0);
                     }
                     Ok(None) => app.note_played(ui, &app_id, 0),
+                    // An AppImage that turns out to need FUSE after all: unpacked, which needs
+                    // nothing, and started again.
+                    Err(crumpet_fetch::Error::Told(told))
+                        if !lacks_fuse
+                            && told.action
+                                == crumpet_fetch::told::Action::Install(crumpet_fetch::told::Helper::Fuse)
+                            && crumpet_fetch_install::needs::as_appimage(&started_from).is_some() =>
+                    {
+                        app.start_app(ui, app_id, started_from, app_name, None, true);
+                    }
                     Err(e) => app.toast(ui, &format!("Couldn't open it. {e}"), true),
                 },
             );
@@ -823,6 +849,7 @@ impl App {
                     store.set_queued(false);
                 }
                 app.discard_paused(ui, &entry.id);
+                app.not_coming(ui, &entry.id);
                 let own = InstalledApp { left_behind: Vec::new(), ..entry.clone() };
                 if app.is_the_systems(&own) && !app.is_teacakes(&own) {
                     app.update_state(ui, |state| state.forget_left_behind(&entry.left_behind));
@@ -1967,6 +1994,9 @@ impl App {
     /// "What people say" on Home, once a review was found: the review for the panel,
     /// and a row of its app's card with the review's words (a TV shows the row).
     pub(crate) fn home_review_row(&self, ui: &AppWindow) -> Option<Section> {
+        if self.state().settings.hide_ratings {
+            return None;
+        }
         let (app, review) = self.home_review.lock().unwrap().clone()?;
         let card = self.card(&app);
         if card.adult {
@@ -2024,6 +2054,7 @@ impl App {
                     _ => crate::l("On").to_string(),
                 };
                 crate::SourceTile {
+                    id: kind.prefix().into(),
                     name: crate::l(kind.label()),
                     hue: crate::cards::source_hue(kind),
                     status: status.into(),
@@ -2731,7 +2762,8 @@ impl App {
 /// are compared by what is in them.)
 pub(crate) fn same_tile(was: &crate::SourceTile, is: &crate::SourceTile) -> bool {
     use slint::Model;
-    (&was.name, was.hue, &was.status, &was.about, was.on) == (&is.name, is.hue, &is.status, &is.about, is.on)
+    (&was.id, &was.name, was.hue, &was.status, &was.about, was.on)
+        == (&is.id, &is.name, is.hue, &is.status, &is.about, is.on)
         && was.icons.row_count() == is.icons.row_count()
         && was.icons.iter().zip(is.icons.iter()).all(|(was, is)| was == is)
 }

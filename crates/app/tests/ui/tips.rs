@@ -142,10 +142,7 @@ fn a_phone_reaches_it_from_settings_and_back_returns_there() {
 fn a_tv_does_it_all_with_the_arrows_ok_and_back() {
     let s = start_with("linux-tv", Shell::Tv, Some(GAMES));
     let store = s.store();
-    // Up from the picks to search, to the bar, and along it: Library, Categories, this.
-    for key in [Key::UpArrow, Key::UpArrow, Key::RightArrow, Key::RightArrow, Key::RightArrow, Key::Return] {
-        s.press(key);
-    }
+    s.tv_tab("Make Crumpet better");
     assert_eq!((store.get_page(), store.get_tips_new()), (5, 0));
     // The second OK of a double press on the bar presses nothing here.
     s.press(Key::Return);
@@ -314,6 +311,23 @@ fn homes_cross_puts_away_the_one_it_is_on() {
     s.click("Not now: Sign in to Steam");
     let away: Vec<String> = s.saved().settings.tips_away.iter().map(|put| put.tip.clone()).collect();
     assert_eq!(away, ["steam"]);
+}
+
+/// On a TV the suggestion leads into Plugins, with the remote on what people share.
+#[test]
+fn on_a_tv_the_suggestion_of_community_puts_the_remote_there() {
+    let seed = r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#;
+    let s = start_with("linux-tv", Shell::Tv, Some(seed));
+    // (Also when one source was being looked through.)
+    s.store().invoke_browse_source("github".into());
+    s.app.open_tips(&s.ui);
+    s.store().invoke_take_tip("community".into());
+    // (The rows are there first, then the remote comes to one of them.)
+    for _ in 0..2 {
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(400));
+    }
+    assert_eq!((s.store().get_page(), s.store().get_pinned_source().as_str()), (6, ""));
+    assert!(s.tv_on("Plugins other people share"), "{:?}", s.focused());
 }
 
 /// The most liked of what other people share is recommended by name, once it was read, and

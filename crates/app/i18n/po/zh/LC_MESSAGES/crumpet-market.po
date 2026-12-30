@@ -44,7 +44,7 @@ msgctxt "PluginsBody"
 msgid "A plugin is a public repository on GitHub with one small file in it. There is nothing to sign up for."
 msgstr "插件就是 GitHub 上的一个公开仓库，里面有一个小文件。无需注册任何账户。"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "A plugin's file or address"
 msgstr "插件的文件或地址"
 
@@ -61,12 +61,12 @@ msgid "A risk"
 msgstr "一项风险"
 
 msgctxt "RecipePanel"
-msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works is used without asking; any other is yours to choose."
-msgstr "运行配方是其他人发现这个 Windows 程序在这里运行所需要的设置。如果有足够多使用与你类似系统的人说某个配方有效，就会直接使用它；其他配方由你自己选择。"
+msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works, or that was made for a game launcher, is used without asking; any other is yours to choose."
+msgstr "运行配方是其他人发现这个 Windows 程序在这里运行所需要的设置。如果有足够多使用与你类似系统的人说某个配方有效，或者它是为游戏启动器准备的，就会直接使用它；其他配方由你自己选择。"
 
 msgctxt "TvShell"
-msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works is used without asking; any other is yours to choose."
-msgstr "运行配方是其他人发现这个 Windows 程序在这里运行所需要的设置。如果有足够多使用与你类似系统的人说某个配方有效，就会直接使用它；其他配方由你自己选择。"
+msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works, or that was made for a game launcher, is used without asking; any other is yours to choose."
+msgstr "运行配方是其他人发现这个 Windows 程序在这里运行所需要的设置。如果有足够多使用与你类似系统的人说某个配方有效，或者它是为游戏启动器准备的，就会直接使用它；其他配方由你自己选择。"
 
 msgctxt "ReviewForm"
 msgid "A short title"
@@ -100,11 +100,11 @@ msgctxt "TvShell"
 msgid "A torrent is shared by other people and checked by no store. Anyone can name one anything: choose by its name, its size and how many share it."
 msgstr "种子由其他人分享，没有任何商店检查过。任何人都可以随意给它起名：请根据名称、大小和分享人数来选择。"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "API key"
 msgstr "API 密钥"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "API key (saved)"
 msgstr "API 密钥（已保存）"
 
@@ -112,7 +112,7 @@ msgctxt "TvShell"
 msgid "API key (saved)"
 msgstr "API 密钥（已保存）"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "API key of Prowlarr or Jackett"
 msgstr "Prowlarr 或 Jackett 的 API 密钥"
 
@@ -156,7 +156,7 @@ msgctxt "TvShell"
 msgid "About {}"
 msgstr "关于 {}"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Accept and ask Steam"
 msgstr "接受并向 Steam 申请"
 
@@ -168,7 +168,7 @@ msgctxt "SafetyRows"
 msgid "Access"
 msgstr "访问权限"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Account"
 msgstr "账户"
 
@@ -208,6 +208,10 @@ msgctxt "DesktopShell"
 msgid "Activity: {}"
 msgstr "活动：{}"
 
+msgctxt "PluginPanel"
+msgid "Add"
+msgstr "添加"
+
 msgctxt "PluginsBody"
 msgid "Add"
 msgstr "添加"
@@ -232,7 +236,7 @@ msgctxt "TvShell"
 msgid "Add games on your Steam and GOG wishlists to Favourites"
 msgstr "将 Steam 和 GOG 愿望单中的游戏加入收藏"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Add this plugin"
 msgstr "添加此插件"
 
@@ -298,7 +302,7 @@ msgctxt "TvShell"
 msgid "Added"
 msgstr "已添加"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Address of Prowlarr or Jackett"
 msgstr "Prowlarr 或 Jackett 的地址"
 
@@ -306,7 +310,7 @@ msgctxt "TvShell"
 msgid "Address of Prowlarr or Jackett"
 msgstr "Prowlarr 或 Jackett 的地址"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Address of qBittorrent's web interface"
 msgstr "qBittorrent 网页界面的地址"
 
@@ -422,7 +426,7 @@ msgctxt "TvShell"
 msgid "And {} more in the folder."
 msgstr "文件夹中还有 {} 个。"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Android app repositories"
 msgstr "Android 应用软件库"
 
@@ -430,7 +434,7 @@ msgctxt "TvShell"
 msgid "Android app repositories"
 msgstr "Android 应用软件库"
 
-msgctxt "SettingsCards"
+msgctxt "AndroidCard"
 msgid "Android apps"
 msgstr "Android 应用"
 
@@ -474,7 +478,7 @@ msgctxt "SettingsCards"
 msgid "Appearance"
 msgstr "外观"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Approve the request in the Steam app on your phone. Crumpet Market waits a few minutes."
 msgstr "请在手机上的 Steam 应用中批准该请求。Crumpet Market 会等待几分钟。"
 
@@ -485,6 +489,10 @@ msgstr "应用来自你在“插件”中选择的来源，未经 Crumpet Market
 msgctxt "PluginsBody"
 msgid "Apps for this device"
 msgstr "适用于此设备的应用"
+
+msgctxt "TvShell"
+msgid "Apps made for other systems"
+msgstr "为其他系统制作的应用"
 
 msgctxt "LibraryBody"
 msgid "Apps you install from the store show up here, and the store can tell you when they have a new release."
@@ -502,7 +510,7 @@ msgctxt "TvQuestion"
 msgid "Are you using this on a TV?"
 msgstr "你是在电视上使用吗？"
 
-msgctxt "SettingsCards"
+msgctxt "GameKeys"
 msgid "Artwork for a game that has none of its own."
 msgstr "为没有自带图片的游戏提供图片。"
 
@@ -529,14 +537,6 @@ msgstr "安装或移除应用时要求输入 PIN"
 msgctxt "TvShell"
 msgid "Ask for the PIN to install or remove apps"
 msgstr "安装或移除应用时要求输入 PIN"
-
-msgctxt "SettingsCards"
-msgid "Ask other places about an app"
-msgstr "向其他网站查询应用信息"
-
-msgctxt "TvShell"
-msgid "Ask other places about an app"
-msgstr "向其他网站查询应用信息"
 
 msgctxt "SettingsCards"
 msgid "Ask where to save each download"
@@ -670,6 +670,10 @@ msgctxt "SourceBrowser"
 msgid "Browse one source"
 msgstr "浏览单个来源"
 
+msgctxt "TvShell"
+msgid "Browse one source"
+msgstr "浏览单个来源"
+
 msgctxt "DesktopShell"
 msgid "Browse {}"
 msgstr "浏览{}"
@@ -678,7 +682,19 @@ msgctxt "MobileShell"
 msgid "Browse {}"
 msgstr "浏览{}"
 
+msgctxt "PluginPanel"
+msgid "Browse {}"
+msgstr "浏览{}"
+
+msgctxt "PluginWays"
+msgid "Browse {}"
+msgstr "浏览{}"
+
 msgctxt "SourceBrowser"
+msgid "Browse {}"
+msgstr "浏览{}"
+
+msgctxt "TvShell"
 msgid "Browse {}"
 msgstr "浏览{}"
 
@@ -722,6 +738,10 @@ msgctxt "GateOverlay"
 msgid "Cancel"
 msgstr "取消"
 
+msgctxt "GitHubAccount"
+msgid "Cancel"
+msgstr "取消"
+
 msgctxt "GitHubLeave"
 msgid "Cancel"
 msgstr "取消"
@@ -734,11 +754,11 @@ msgctxt "OptionCard"
 msgid "Cancel"
 msgstr "取消"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Cancel"
 msgstr "取消"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Cancel"
 msgstr "取消"
 
@@ -754,15 +774,15 @@ msgctxt "DetailsBody"
 msgid "Cancel downloading {}"
 msgstr "取消下载 {}"
 
+msgctxt "GitHubAccount"
+msgid "Cancel signing in"
+msgstr "取消登录"
+
 msgctxt "GitHubLeave"
 msgid "Cancel signing in"
 msgstr "取消登录"
 
-msgctxt "PluginsBody"
-msgid "Cancel signing in"
-msgstr "取消登录"
-
-msgctxt "SettingsCards"
+msgctxt "PluginPanel"
 msgid "Cancel signing in"
 msgstr "取消登录"
 
@@ -925,6 +945,14 @@ msgstr "输入完后选择“完成”。按返回可收起键盘。"
 msgctxt "TvShell"
 msgid "Choose enter when it is typed. Back cancels."
 msgstr "输入完成后选择“确定”。按返回键取消。"
+
+msgctxt "SettingsCards"
+msgid "Choose in Plugins"
+msgstr "在“插件”中选择"
+
+msgctxt "TvShell"
+msgid "Choose in Plugins"
+msgstr "在“插件”中选择"
 
 msgctxt "SettingsCards"
 msgid "Choose the package {}"
@@ -1094,7 +1122,7 @@ msgctxt "TvShell"
 msgid "Confirm"
 msgstr "确认"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Confirm forgetting this Prowlarr or Jackett"
 msgstr "确认忘记此 Prowlarr 或 Jackett"
 
@@ -1102,11 +1130,11 @@ msgctxt "SettingsCards"
 msgid "Confirm removing the installers"
 msgstr "确认删除这些安装包"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Confirm removing the plugin {}"
 msgstr "确认移除插件 {}"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Confirm removing the repository {}"
 msgstr "确认移除软件库 {}"
 
@@ -1114,27 +1142,27 @@ msgctxt "LibraryItem"
 msgid "Confirm removing {}"
 msgstr "确认移除 {}"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Confirm removing {}"
 msgstr "确认移除 {}"
 
-msgctxt "SettingsCards"
+msgctxt "EpicAccount"
 msgid "Confirm signing out of Epic"
 msgstr "确认退出 Epic"
 
-msgctxt "SettingsCards"
+msgctxt "GogAccount"
 msgid "Confirm signing out of GOG"
 msgstr "确认退出 GOG"
 
-msgctxt "SettingsCards"
+msgctxt "GitHubAccount"
 msgid "Confirm signing out of GitHub"
 msgstr "确认退出 GitHub"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Confirm signing out of Steam"
 msgstr "确认退出 Steam 账户"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Confirm signing out of {}"
 msgstr "确认退出 {}"
 
@@ -1142,7 +1170,7 @@ msgctxt "DetailsBody"
 msgid "Confirm uninstalling {}"
 msgstr "确认卸载 {}"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Connect"
 msgstr "连接"
 
@@ -1150,7 +1178,7 @@ msgctxt "DetailsBody"
 msgid "Connect Steam"
 msgstr "连接 Steam"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Connect to Prowlarr or Jackett"
 msgstr "连接到 Prowlarr 或 Jackett"
 
@@ -1158,7 +1186,7 @@ msgctxt "TvShell"
 msgid "Connect to Prowlarr or Jackett"
 msgstr "连接到 Prowlarr 或 Jackett"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Connect to qBittorrent"
 msgstr "连接到 qBittorrent"
 
@@ -1218,7 +1246,7 @@ msgctxt "DetailRow"
 msgid "Copy {}"
 msgstr "复制{}"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Copyright and takedowns"
 msgstr "版权与下架"
 
@@ -1274,6 +1302,10 @@ msgctxt "SettingsWords"
 msgid "Crumpet Market downloads torrents itself, into your downloads folder, and says on a torrent's page how far it has got. It downloads while Crumpet Market is open, and goes on where it stopped the next time. Crumpet Market opens nothing in a torrent unless you choose to install from it."
 msgstr "Crumpet Market 会自行把种子下载到你的下载文件夹，并在种子页面上显示进度。它在 Crumpet Market 打开时下载，下次会从停下的地方继续。除非你选择从种子安装，否则 Crumpet Market 不会打开其中的任何内容。"
 
+msgctxt "SettingsWords"
+msgid "Crumpet Market fetches a list that is the same for everyone, from GitHub. Which app you are looking at is not told. Switched off, the list is not fetched, and nothing from it is shown."
+msgstr "Crumpet Market 会从 GitHub 获取一份对所有人都相同的列表，不会告知你正在查看哪个应用。关闭后，不会获取该列表，也不会显示其中的任何内容。"
+
 msgctxt "SettingsCards"
 msgid "Crumpet Market goes by what its sources say: Steam's adult-only marks, an app's own age rating, and its list of well-known adult sites. A site it has never heard of is not recognised, and most sources say nothing about age at all."
 msgstr "Crumpet Market 依据来源提供的信息判断：Steam 的仅限成人标记、应用自身的年龄分级，以及它收录的知名成人网站列表。它没听说过的网站无法识别，而且大多数来源根本不提供年龄信息。"
@@ -1318,7 +1350,7 @@ msgctxt "TipsWords"
 msgid "Crumpet Market is set up well for you."
 msgstr "Crumpet Market 已为你设置妥当。"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Crumpet Market keeps a Steam Web API key for your account, to keep your hours and library up to date and show your achievements."
 msgstr "Crumpet Market 为你的账户保存了一个 Steam Web API 密钥，用来保持你的游戏时长和游戏库为最新，并显示你的成就。"
 
@@ -1558,7 +1590,7 @@ msgctxt "SettingsCards"
 msgid "Downloads go to"
 msgstr "下载保存到"
 
-msgctxt "SettingsCards"
+msgctxt "GameKeys"
 msgid "Each is optional, free from its site, and kept on this device with your other sign-ins."
 msgstr "每个都可选，在其网站上免费获取，并与你的其他登录信息一起保存在本设备上。"
 
@@ -1570,7 +1602,7 @@ msgctxt "SystemLogPanel"
 msgid "Earlier logs"
 msgstr "以前的日志"
 
-msgctxt "SettingsCards"
+msgctxt "EpicAccount"
 msgid "Epic Games"
 msgstr "Epic Games"
 
@@ -1706,11 +1738,11 @@ msgctxt "DetailsBody"
 msgid "Files that won't work on this device"
 msgstr "无法在此设备上使用的文件"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Files you brought"
 msgstr "你自己带来的文件"
 
-msgctxt "SettingsCards"
+msgctxt "KeysKept"
 msgid "Find a keyring app"
 msgstr "查找密钥环应用"
 
@@ -1782,15 +1814,15 @@ msgctxt "SettingsWords"
 msgid "For those who want no cover at all: adult things are shown as they are, among everything else, and open without a question."
 msgstr "适合完全不想遮盖的人：成人内容会原样显示在其他内容之中，打开时也不再询问。"
 
-msgctxt "PluginsBody"
+msgctxt "GameKeys"
 msgid "Forget"
 msgstr "移除"
 
-msgctxt "SettingsCards"
+msgctxt "PluginPanel"
 msgid "Forget"
 msgstr "移除"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Forget this Prowlarr or Jackett"
 msgstr "移除这个 Prowlarr 或 Jackett"
 
@@ -1798,7 +1830,7 @@ msgctxt "TvShell"
 msgid "Forget this Prowlarr or Jackett"
 msgstr "移除这个 Prowlarr 或 Jackett"
 
-msgctxt "SettingsCards"
+msgctxt "GameKeys"
 msgid "Forget {}"
 msgstr "忘记{}"
 
@@ -1866,6 +1898,10 @@ msgctxt "DetailsBody"
 msgid "From {}"
 msgstr "来自 {}"
 
+msgctxt "PluginsBody"
+msgid "From {}"
+msgstr "来自 {}"
+
 msgctxt "SourceTabs"
 msgid "From {}"
 msgstr "来自 {}"
@@ -1874,7 +1910,7 @@ msgctxt "TvShell"
 msgid "From {}"
 msgstr "来自 {}"
 
-msgctxt "SettingsCards"
+msgctxt "ProtonCards"
 msgid "GE-Proton"
 msgstr "GE-Proton"
 
@@ -1882,7 +1918,7 @@ msgctxt "TvShell"
 msgid "GE-Proton"
 msgstr "GE-Proton"
 
-msgctxt "SettingsCards"
+msgctxt "GogAccount"
 msgid "GOG"
 msgstr "GOG"
 
@@ -1942,25 +1978,37 @@ msgctxt "DetailsBody"
 msgid "Get updates for {} again"
 msgstr "重新接收 {} 的更新"
 
-msgctxt "SettingsCards"
+msgctxt "GitHubAccount"
 msgid "GitHub access"
 msgstr "GitHub 访问"
+
+msgctxt "SettingsWords"
+msgid "GitHub and Valve. For the first Windows app: that this device fetched what runs it. Each time one starts: whether there is a newer Proton. Proton-CachyOS is asked about when you choose it and at each check for updates. Which app it is, is not told."
+msgstr "GitHub 和 Valve。安装第一个 Windows 应用时：这台设备获取了运行它所需的程序。每次启动这类应用时：是否有更新的 Proton。选择 Proton-CachyOS 时以及每次检查更新时会询问它的版本。不会告知是哪个应用。"
 
 msgctxt "SettingsWords"
 msgid "GitHub has more than these. The ones changed lately are listed."
 msgstr "GitHub 上还有更多。这里列出的是最近更改过的。"
 
-msgctxt "SettingsCards"
+msgctxt "GitHubAccount"
 msgid "GitHub token"
 msgstr "GitHub 令牌"
+
+msgctxt "SettingsWords"
+msgid "GitHub, for which apps Crumpet's testers tried"
+msgstr "GitHub：Crumpet 的测试者试用过哪些应用"
+
+msgctxt "SettingsWords"
+msgid "GitHub, for which games' anti-cheat stops them on Linux"
+msgstr "GitHub：哪些游戏因反作弊而无法在 Linux 上运行"
 
 msgctxt "SettingsWords"
 msgid "GitHub, once, the first time the music is on: that this device fetched it"
 msgstr "GitHub，仅一次，在首次开启音乐时：此设备获取了音乐"
 
 msgctxt "SettingsWords"
-msgid "GitHub: how to set apps up, which of them Crumpet's testers tried, which games' anti-cheat stops them on Linux, which websites suit a TV and, if you added a plugin from Community, which plugins were reported. Which app you are looking at is not told."
-msgstr "GitHub：如何设置应用、Crumpet 的测试者试用过其中哪些、哪些游戏因反作弊而无法在 Linux 上运行、哪些网站适合电视，以及（如果你添加了社区插件）哪些插件被举报。不会告知你正在查看哪个应用。"
+msgid "GitHub: how to set apps up, which websites suit a TV and, if you added a plugin from Community, which plugins were reported. Which app you are looking at is not told."
+msgstr "GitHub：如何设置应用、哪些网站适合电视，以及（如果你添加了社区插件）哪些插件被举报。不会告知你正在查看哪个应用。"
 
 msgctxt "SettingsCards"
 msgid "Go back"
@@ -2047,7 +2095,7 @@ msgctxt "TvShell"
 msgid "Home"
 msgstr "首页"
 
-msgctxt "SettingsCards"
+msgctxt "ProtonCards"
 msgid "How Windows apps run"
 msgstr "Windows 应用的运行方式"
 
@@ -2079,7 +2127,7 @@ msgctxt "VideoControls"
 msgid "How loud the video is"
 msgstr "视频音量"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "How safe is it?"
 msgstr "它安全吗？"
 
@@ -2115,15 +2163,27 @@ msgctxt "SettingsWords"
 msgid "If you run Prowlarr or Jackett, a search can also ask it, and with it every torrent site you set up there. Give its address and the API key from its own settings. Which sites are searched is decided there: Crumpet Market adds none. The key is kept in Crumpet Market's settings file on this device."
 msgstr "如果你在运行 Prowlarr 或 Jackett，搜索时也可以询问它，以及你在其中设置的所有种子站点。请填写它的地址和它自己设置中的 API 密钥。搜索哪些站点由它决定：Crumpet Market 不会添加任何站点。密钥保存在此设备上 Crumpet Market 的设置文件中。"
 
+msgctxt "PluginPanel"
+msgid "In Crumpet Market"
+msgstr "在 Crumpet Market 中"
+
 msgctxt "SettingsWords"
 msgid "In the small window you cannot sign in through Google, Apple or a console."
 msgstr "在小窗口中无法通过 Google、Apple 或游戏主机账户登录。"
+
+msgctxt "PluginsBody"
+msgid "In use"
+msgstr "使用中"
 
 msgctxt "SettingsCards"
 msgid "Include pre-releases"
 msgstr "包含预发布版"
 
 msgctxt "DetailsBody"
+msgid "Information"
+msgstr "信息"
+
+msgctxt "PluginsBody"
 msgid "Information"
 msgstr "信息"
 
@@ -2134,6 +2194,10 @@ msgstr "信息"
 msgctxt "TvShell"
 msgid "Information"
 msgstr "信息"
+
+msgctxt "TvShell"
+msgid "Information about apps"
+msgstr "应用信息"
 
 msgctxt "DetailsBody"
 msgid "Install"
@@ -2150,30 +2214,6 @@ msgstr "安装"
 msgctxt "TvShell"
 msgid "Install"
 msgstr "安装"
-
-msgctxt "PluginsBody"
-msgid "Install App Installer from the Microsoft Store, then open Crumpet Market again."
-msgstr "从 Microsoft Store 安装“应用安装程序”，然后重新打开 Crumpet Market。"
-
-msgctxt "TvShell"
-msgid "Install App Installer from the Microsoft Store, then open Crumpet Market again."
-msgstr "从 Microsoft Store 安装“应用安装程序”，然后重新打开 Crumpet Market。"
-
-msgctxt "SettingsCards"
-msgid "Install GameMode to use this."
-msgstr "安装 GameMode 后即可使用。"
-
-msgctxt "SettingsCards"
-msgid "Install MangoHud to use this."
-msgstr "安装 MangoHud 后即可使用。"
-
-msgctxt "PluginsBody"
-msgid "Install Python to use search plugins."
-msgstr "安装 Python 后即可使用搜索插件。"
-
-msgctxt "TvShell"
-msgid "Install Python to use search plugins."
-msgstr "安装 Python 后即可使用搜索插件。"
 
 msgctxt "TvShell"
 msgid "Install again"
@@ -2283,7 +2323,7 @@ msgctxt "TvShell"
 msgid "Is this the same app as another listing?"
 msgstr "这和另一个条目是同一个应用吗？"
 
-msgctxt "SettingsCards"
+msgctxt "GameKeys"
 msgid "IsThereAnyDeal key"
 msgstr "IsThereAnyDeal 密钥"
 
@@ -2399,7 +2439,7 @@ msgctxt "TvShell"
 msgid "Keep the handheld on until this finishes."
 msgstr "完成前请保持掌机开启。"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Keep them up to date"
 msgstr "保持更新"
 
@@ -2423,7 +2463,7 @@ msgctxt "TvShell"
 msgid "Keep this version"
 msgstr "保留此版本"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Keep your Steam hours and library up to date? Crumpet Market can keep a Steam Web API key for your account, made on Steam's own page. It reads what you own, how long you have played and which achievements you have. It cannot buy or sell anything or change your account, but whoever holds it can also see and decline your trade offers, so it is kept where your sign-ins are kept and nowhere else."
 msgstr "要保持你的 Steam 游戏时长和游戏库为最新吗？Crumpet Market 可以为你的账户保存一个在 Steam 自己的页面上创建的 Steam Web API 密钥。它会读取你拥有的游戏、你玩了多久以及你获得了哪些成就。它不能购买或出售任何东西，也不能更改你的账户，但持有它的人还可以查看并拒绝你的交易报价，因此它只保存在保存你登录信息的地方，别处都没有。"
 
@@ -2584,7 +2624,7 @@ msgctxt "ThemePictures"
 msgid "Light pages"
 msgstr "浅色页面"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "List every repository"
 msgstr "列出所有软件库"
 
@@ -2785,6 +2825,10 @@ msgid "More about an app"
 msgstr "应用的更多信息"
 
 msgctxt "TvShell"
+msgid "More about an app"
+msgstr "应用的更多信息"
+
+msgctxt "TvShell"
 msgid "More about {}"
 msgstr "关于 {} 的更多内容"
 
@@ -2808,7 +2852,7 @@ msgctxt "TvShell"
 msgid "More like this"
 msgstr "更多类似的"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "More repositories ({})"
 msgstr "更多软件库（{}）"
 
@@ -2868,7 +2912,7 @@ msgctxt "TvShell"
 msgid "Name to show next to your review"
 msgstr "显示在你评价旁边的名字"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Name to sign in to qBittorrent with"
 msgstr "登录 qBittorrent 的用户名"
 
@@ -2992,6 +3036,10 @@ msgctxt "TvShell"
 msgid "Not earned yet"
 msgstr "尚未获得"
 
+msgctxt "ProtonCards"
+msgid "Not for this device"
+msgstr "不适用于此设备"
+
 msgctxt "TvShell"
 msgid "Not for this device"
 msgstr "不适用于此设备"
@@ -3008,7 +3056,7 @@ msgctxt "ReviewForm"
 msgid "Not now"
 msgstr "以后再说"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Not now"
 msgstr "以后再说"
 
@@ -3048,7 +3096,7 @@ msgctxt "ActivityBox"
 msgid "Not shared"
 msgstr "未分享"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Not signed in"
 msgstr "未登录"
 
@@ -3100,15 +3148,15 @@ msgctxt "TvShell"
 msgid "Nothing of it is sent to anyone"
 msgstr "不会发送任何部分给任何人"
 
-msgctxt "SettingsCards"
-msgid "Nothing: it is switched off"
-msgstr "无：已关闭"
-
-msgctxt "TvShell"
+msgctxt "SettingsWords"
 msgid "Nothing: it is switched off"
 msgstr "无：已关闭"
 
 msgctxt "SettingsCards"
+msgid "Nothing: they are switched off"
+msgstr "无：已关闭"
+
+msgctxt "SettingsWords"
 msgid "Nothing: they are switched off"
 msgstr "无：已关闭"
 
@@ -3128,13 +3176,17 @@ msgctxt "ChartEntry"
 msgid "Number {0}: {1}"
 msgstr "第 {0} 名：{1}"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "OK"
 msgstr "确定"
 
 msgctxt "TvShell"
 msgid "OK changes it"
 msgstr "确定以更改"
+
+msgctxt "TvShell"
+msgid "OK on a source shows what it has. Under them you switch sources on and off. Left is the list of sections."
+msgstr "在来源上按确定键可查看其中的内容。下方可开启或关闭来源。左键是分区列表。"
 
 msgctxt "TvReader"
 msgid "OK or Back to close."
@@ -3172,7 +3224,7 @@ msgctxt "TvShell"
 msgid "OK: translate"
 msgstr "确定：翻译"
 
-msgctxt "SettingsCards"
+msgctxt "ProtonCards"
 msgid "Off"
 msgstr "关"
 
@@ -3196,17 +3248,9 @@ msgctxt "SettingsWords"
 msgid "Off, adult things are only ever found by searching. On, they may also appear on the home page, covered like everywhere else."
 msgstr "关闭时，成人内容只能通过搜索找到。开启时，它们也可能出现在首页，并像其他地方一样被遮盖。"
 
-msgctxt "SettingsCards"
-msgid "Offer Android apps"
-msgstr "提供 Android 应用"
-
 msgctxt "TvShell"
 msgid "Offer Android apps, set up to run here through Teacake"
 msgstr "提供 Android 应用，并设置为通过 Teacake 在此运行"
-
-msgctxt "SettingsCards"
-msgid "Offer Windows apps"
-msgstr "提供 Windows 应用"
 
 msgctxt "TvShell"
 msgid "Offer Windows apps, set up to run here through Proton"
@@ -3224,7 +3268,7 @@ msgctxt "FamilyRow"
 msgid "Official"
 msgstr "官方"
 
-msgctxt "SettingsCards"
+msgctxt "ProtonCards"
 msgid "On"
 msgstr "开"
 
@@ -3240,13 +3284,9 @@ msgctxt "PluginsBody"
 msgid "On GitHub since"
 msgstr "在 GitHub 上的时间"
 
-msgctxt "SettingsCards"
+msgctxt "GameKeys"
 msgid "On a game's Prices tab, every authorised store's price and the lowest it has been."
 msgstr "在游戏的“价格”标签页中，显示每家授权商店的价格和历史最低价。"
-
-msgctxt "SettingsWords"
-msgid "On an app's page, Crumpet Market asks Wikidata and Wikipedia what the app is, OSV.dev and OpenSSF Scorecard about its security, Repology and endoflife.date how current it is, and GitLab what F-Droid notes about it. For the badges on Steam games it asks ProtonDB. Each learns which app was asked about, and this device's network address. Apps from lists you added yourself are never asked about."
-msgstr "在应用页面上，Crumpet Market 会向 Wikidata 和 Wikipedia 查询这是什么应用，向 OSV.dev 和 OpenSSF Scorecard 查询其安全性，向 Repology 和 endoflife.date 查询其版本是否较新，并向 GitLab 查询 F-Droid 对它的说明。Steam 游戏上的标记则向 ProtonDB 查询。每一方都会知道查询的是哪个应用，以及本设备的网络地址。你自己添加的列表中的应用绝不会被查询。"
 
 msgctxt "SaleBanner"
 msgid "On sale now"
@@ -3256,11 +3296,11 @@ msgctxt "TvSaleBanner"
 msgid "On sale now"
 msgstr "正在促销"
 
-msgctxt "GitHubLeave"
+msgctxt "GitHubAccount"
 msgid "On this or any other device, open github.com/login/device and enter this code:"
 msgstr "在此设备或其他任何设备上打开 github.com/login/device 并输入此代码："
 
-msgctxt "SettingsCards"
+msgctxt "GitHubLeave"
 msgid "On this or any other device, open github.com/login/device and enter this code:"
 msgstr "在此设备或其他任何设备上打开 github.com/login/device 并输入此代码："
 
@@ -3276,6 +3316,10 @@ msgctxt "TvShell"
 msgid "On-screen keyboard"
 msgstr "屏幕键盘"
 
+msgctxt "SettingsWords"
+msgid "Once you give Crumpet Market your key for it: the game, that key and, for prices, your country. Switched off, it is not asked, and nothing from it is shown."
+msgstr "在你向 Crumpet Market 提供此服务的密钥之后：游戏、该密钥，以及查询价格时你所在的国家或地区。关闭后，不会向此服务查询，也不会显示其任何内容。"
+
 msgctxt "TvSignIn"
 msgid "One moment…"
 msgstr "请稍候…"
@@ -3287,6 +3331,10 @@ msgstr "未安装的浏览器会为你安装，安装好后你的网页应用就
 msgctxt "SettingsCards"
 msgid "One not installed is installed for you, and your web apps open in it once it is in."
 msgstr "未安装的浏览器会为你安装，安装好后你的网页应用就在其中打开。"
+
+msgctxt "SettingsWords"
+msgid "Only Steam"
+msgstr "仅 Steam"
 
 msgctxt "MobileShell"
 msgid "Only apps that work on this device are listed."
@@ -3336,7 +3384,7 @@ msgctxt "SettingsCards"
 msgid "Open folder"
 msgstr "打开文件夹"
 
-msgctxt "SettingsCards"
+msgctxt "ProtonCards"
 msgid "Open its folder"
 msgstr "打开其文件夹"
 
@@ -3352,6 +3400,10 @@ msgctxt "TvShell"
 msgid "Open its store page"
 msgstr "打开其商店页面"
 
+msgctxt "PluginWays"
+msgid "Open its website"
+msgstr "打开其网站"
+
 msgctxt "TvShell"
 msgid "Open link {}"
 msgstr "打开链接 {}"
@@ -3360,29 +3412,29 @@ msgctxt "SystemLogPanel"
 msgid "Open log file"
 msgstr "打开日志文件"
 
+msgctxt "PluginPanel"
+msgid "Open on GitHub"
+msgstr "在 GitHub 上打开"
+
 msgctxt "PluginsBody"
 msgid "Open on GitHub"
 msgstr "在 GitHub 上打开"
+
+msgctxt "GitHubAccount"
+msgid "Open that page"
+msgstr "打开该页面"
 
 msgctxt "GitHubLeave"
 msgid "Open that page"
 msgstr "打开该页面"
 
-msgctxt "PluginsBody"
-msgid "Open that page"
-msgstr "打开该页面"
-
-msgctxt "SettingsCards"
+msgctxt "PluginPanel"
 msgid "Open that page"
 msgstr "打开该页面"
 
 msgctxt "TvSignIn"
 msgid "Open the Steam app on your phone, scan this code and approve the sign-in there."
 msgstr "在手机上打开 Steam 应用，扫描此二维码并在应用中批准登录。"
-
-msgctxt "PluginsBody"
-msgid "Open the account"
-msgstr "打开账户"
 
 msgctxt "SystemBody"
 msgid "Open the file with everything the updater said"
@@ -3484,7 +3536,7 @@ msgctxt "SettingsWords"
 msgid "Or keep it in a folder you keep in sync between your devices (with Syncthing, Nextcloud or Dropbox, say): each device keeps its own list there and brings in the others'. Nothing goes anywhere else."
 msgstr "或者把它放在你在设备之间同步的文件夹中（例如用 Syncthing、Nextcloud 或 Dropbox）：每台设备都在那里保存自己的列表，并读取其他设备的列表。不会发送到其他任何地方。"
 
-msgctxt "SettingsCards"
+msgctxt "GitHubAccount"
 msgid "Or paste a personal access token (one with no scopes is enough):"
 msgstr "或粘贴个人访问令牌（无需任何权限范围）："
 
@@ -3560,11 +3612,11 @@ msgctxt "SettingsCards"
 msgid "PIN"
 msgstr "PIN"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Password"
 msgstr "密码"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Password (saved)"
 msgstr "密码（已保存）"
 
@@ -3572,7 +3624,7 @@ msgctxt "TvShell"
 msgid "Password (saved)"
 msgstr "密码（已保存）"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Password to sign in to qBittorrent with"
 msgstr "登录 qBittorrent 的密码"
 
@@ -3580,7 +3632,7 @@ msgctxt "TvShell"
 msgid "Password to sign in to qBittorrent with"
 msgstr "登录 qBittorrent 的密码"
 
-msgctxt "SettingsCards"
+msgctxt "GameKeys"
 msgid "Paste a key"
 msgstr "粘贴密钥"
 
@@ -3588,15 +3640,15 @@ msgctxt "SettingsWords"
 msgid "Paste a magnet link, or the address of a torrent file, where you search, and the torrent gets a page of its own. Crumpet Market lists no torrent sites of its own: a search finds the torrents makers publish for their own software, the Internet Archive's (until you switch it off here), and what you add here. In Family mode it finds none of these but the makers' own."
 msgstr "在搜索处粘贴磁力链接或种子文件地址，该种子就会有自己的页面。Crumpet Market 不自带任何种子网站：搜索只会找到开发者为自己软件发布的种子、Internet Archive 的种子（除非你在此处关闭），以及你在这里添加的内容。在家庭模式下只会找到开发者自己发布的种子。"
 
-msgctxt "SettingsCards"
+msgctxt "GameKeys"
 msgid "Paste a new key to replace it"
 msgstr "粘贴新密钥以替换"
 
-msgctxt "SettingsCards"
+msgctxt "GitHubAccount"
 msgid "Paste a new token to replace it"
 msgstr "粘贴新令牌以替换"
 
-msgctxt "SettingsCards"
+msgctxt "GitHubAccount"
 msgid "Paste a token"
 msgstr "粘贴令牌"
 
@@ -3648,7 +3700,7 @@ msgctxt "TvShell"
 msgid "Paused. Resume carries on from where it stopped."
 msgstr "已暂停。“继续”会从停止的地方接着下载。"
 
-msgctxt "SettingsCards"
+msgctxt "ProtonCards"
 msgid "Performance figures"
 msgstr "性能数据"
 
@@ -3720,6 +3772,14 @@ msgctxt "TvShell"
 msgid "Playing a trailer the first time"
 msgstr "首次播放预告片"
 
+msgctxt "DetailsBody"
+msgid "Plugin"
+msgstr "插件"
+
+msgctxt "TvShell"
+msgid "Plugin"
+msgstr "插件"
+
 msgctxt "DesktopShell"
 msgid "Plugins"
 msgstr "插件"
@@ -3729,10 +3789,6 @@ msgid "Plugins"
 msgstr "插件"
 
 msgctxt "PluginsBody"
-msgid "Plugins"
-msgstr "插件"
-
-msgctxt "SettingsBody"
 msgid "Plugins"
 msgstr "插件"
 
@@ -3796,7 +3852,7 @@ msgctxt "TvShell"
 msgid "Press Right to read on"
 msgstr "按右键继续阅读"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Press again to forget it"
 msgstr "再按一次以忘记"
 
@@ -3804,7 +3860,7 @@ msgctxt "LibraryItem"
 msgid "Press again to remove"
 msgstr "再按一次以移除"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Press again to remove"
 msgstr "再按一次以移除"
 
@@ -3812,11 +3868,23 @@ msgctxt "SettingsCards"
 msgid "Press again to remove them"
 msgstr "再按一次以删除它们"
 
-msgctxt "PluginsBody"
+msgctxt "EpicAccount"
 msgid "Press again to sign out"
 msgstr "再按一次以退出登录"
 
-msgctxt "SettingsCards"
+msgctxt "GitHubAccount"
+msgid "Press again to sign out"
+msgstr "再按一次以退出登录"
+
+msgctxt "GogAccount"
+msgid "Press again to sign out"
+msgstr "再按一次以退出登录"
+
+msgctxt "PluginPanel"
+msgid "Press again to sign out"
+msgstr "再按一次以退出登录"
+
+msgctxt "SteamAccount"
 msgid "Press again to sign out"
 msgstr "再按一次以退出登录"
 
@@ -3872,7 +3940,7 @@ msgctxt "DetailsBody"
 msgid "Project page"
 msgstr "项目主页"
 
-msgctxt "SettingsCards"
+msgctxt "ProtonCards"
 msgid "Proton version"
 msgstr "Proton 版本"
 
@@ -3880,15 +3948,11 @@ msgctxt "TvShell"
 msgid "Proton version for Windows apps"
 msgstr "Windows 应用使用的 Proton 版本"
 
-msgctxt "SettingsCards"
+msgctxt "SettingsWords"
 msgid "ProtonDB too, for how well it runs"
 msgstr "还有 ProtonDB，用于了解运行情况"
 
-msgctxt "TvShell"
-msgid "ProtonDB too, for how well it runs"
-msgstr "还有 ProtonDB，用于了解运行情况"
-
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Prowlarr or Jackett"
 msgstr "Prowlarr 或 Jackett"
 
@@ -3896,7 +3960,7 @@ msgctxt "SafetyRows"
 msgid "Publisher"
 msgstr "发布者"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "QR code to scan with the Steam app"
 msgstr "供 Steam 应用扫描的二维码"
 
@@ -3904,7 +3968,7 @@ msgctxt "TvSignIn"
 msgid "QR code to scan with the Steam app"
 msgstr "供 Steam 应用扫描的二维码"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "QR code to scan with your phone's camera"
 msgstr "用手机相机扫描的二维码"
 
@@ -3972,7 +4036,7 @@ msgctxt "TvShell"
 msgid "Read"
 msgstr "阅读"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Read Steam's terms"
 msgstr "阅读 Steam 的条款"
 
@@ -4072,7 +4136,7 @@ msgctxt "ReviewForm"
 msgid "Recommended"
 msgstr "推荐"
 
-msgctxt "SettingsCards"
+msgctxt "GogAccount"
 msgid "Record achievements in GOG games"
 msgstr "记录 GOG 游戏中的成就"
 
@@ -4124,7 +4188,7 @@ msgctxt "LibraryItem"
 msgid "Remove"
 msgstr "移除"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Remove"
 msgstr "移除"
 
@@ -4152,7 +4216,7 @@ msgctxt "SettingsCards"
 msgid "Remove the installers of apps that are installed"
 msgstr "删除已安装应用的安装包"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Remove the key"
 msgstr "移除密钥"
 
@@ -4164,7 +4228,7 @@ msgctxt "TvShell"
 msgid "Remove the language packs"
 msgstr "移除语言包"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Remove the plugin {}"
 msgstr "移除插件 {}"
 
@@ -4172,7 +4236,7 @@ msgctxt "TvShell"
 msgid "Remove the plugin {}"
 msgstr "移除插件 {}"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Remove the repository {}"
 msgstr "移除软件库 {}"
 
@@ -4196,7 +4260,7 @@ msgctxt "LibraryItem"
 msgid "Remove {}"
 msgstr "移除 {}"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Remove {}"
 msgstr "移除 {}"
 
@@ -4364,7 +4428,7 @@ msgctxt "TvShell"
 msgid "Safety"
 msgstr "安全"
 
-msgctxt "SettingsCards"
+msgctxt "ProtonCards"
 msgid "Same as the others"
 msgstr "与其他相同"
 
@@ -4372,7 +4436,11 @@ msgctxt "TvShell"
 msgid "Same as the others"
 msgstr "与其他相同"
 
-msgctxt "SettingsCards"
+msgctxt "GameKeys"
+msgid "Save"
+msgstr "保存"
+
+msgctxt "GitHubAccount"
 msgid "Save"
 msgstr "保存"
 
@@ -4396,15 +4464,15 @@ msgctxt "TvShell"
 msgid "Save to a file"
 msgstr "保存到文件"
 
-msgctxt "SettingsCards"
+msgctxt "GitHubAccount"
 msgid "Save token"
 msgstr "保存令牌"
 
-msgctxt "SettingsCards"
+msgctxt "GameKeys"
 msgid "Save {}"
 msgstr "保存{}"
 
-msgctxt "SettingsCards"
+msgctxt "GitHubAccount"
 msgid "Saved"
 msgstr "已保存"
 
@@ -4424,7 +4492,7 @@ msgctxt "TvShell"
 msgid "Scan a code with your phone, open a link on any device, or sign in on this handheld."
 msgstr "用手机扫描二维码、在任意设备上打开链接，或在这台掌机上登录。"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Scan this with the Steam app on your phone and approve the sign-in there."
 msgstr "用手机上的 Steam 应用扫描此码，并在应用中批准登录。"
 
@@ -4432,7 +4500,7 @@ msgctxt "TvSignIn"
 msgid "Scan this with the Steam app on your phone, or open {} and enter this code:"
 msgstr "用手机上的 Steam 应用扫描，或打开 {} 并输入此代码："
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Scan this with your phone, or open {} and enter this code:"
 msgstr "用手机扫描此码，或打开 {} 并输入此代码："
 
@@ -4440,7 +4508,7 @@ msgctxt "TvSignIn"
 msgid "Scan this with your phone, or open {} and enter this code:"
 msgstr "用手机扫描此码，或打开 {} 并输入此代码："
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Scanned. Approve it in the Steam app."
 msgstr "已扫描。请在 Steam 应用中批准。"
 
@@ -4520,11 +4588,19 @@ msgctxt "TvShell"
 msgid "Search for {}"
 msgstr "搜索“{}”"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Search plugins"
 msgstr "搜索插件"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
+msgid "Search plugins need Python. It is installed with the first one you add."
+msgstr "搜索插件需要 Python。添加第一个插件时会一并安装。"
+
+msgctxt "TvShell"
+msgid "Search plugins need Python. It is installed with the first one you add."
+msgstr "搜索插件需要 Python。添加第一个插件时会一并安装。"
+
+msgctxt "PluginPanel"
 msgid "Search the Internet Archive"
 msgstr "搜索 Internet Archive"
 
@@ -4611,6 +4687,10 @@ msgstr "前往查看"
 msgctxt "DetailsBody"
 msgid "See it where it was written"
 msgstr "在原处查看"
+
+msgctxt "TvShell"
+msgid "See its page"
+msgstr "查看其页面"
 
 msgctxt "DetailsBody"
 msgid "See review {} where it was written"
@@ -4808,7 +4888,7 @@ msgctxt "TvShell"
 msgid "Share"
 msgstr "分享"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Share the torrents you download"
 msgstr "分享你下载的种子"
 
@@ -4847,14 +4927,6 @@ msgstr "在应用菜单中显示 Crumpet Market"
 msgctxt "TvShell"
 msgid "Show Crumpet Market in the app menu"
 msgstr "在应用菜单中显示 Crumpet Market"
-
-msgctxt "SettingsCards"
-msgid "Show Crumpet's own tests"
-msgstr "显示 Crumpet 自己的测试"
-
-msgctxt "TvShell"
-msgid "Show Crumpet's own tests"
-msgstr "显示 Crumpet 自己的测试"
 
 msgctxt "SettingsCards"
 msgid "Show adult content uncovered"
@@ -4984,17 +5056,13 @@ msgctxt "TvShell"
 msgid "Show log"
 msgstr "显示日志"
 
-msgctxt "SettingsCards"
+msgctxt "ProtonCards"
 msgid "Show performance figures"
 msgstr "显示性能数据"
 
 msgctxt "TvShell"
 msgid "Show performance figures"
 msgstr "显示性能数据"
-
-msgctxt "SettingsCards"
-msgid "Show ratings and reviews"
-msgstr "显示评分和评价"
 
 msgctxt "DetailsBody"
 msgid "Show the downloaded files in their folder"
@@ -5053,7 +5121,7 @@ msgctxt "Toast"
 msgid "Show what happened"
 msgstr "查看发生了什么"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Show what has no rights stated"
 msgstr "显示未注明权利的内容"
 
@@ -5086,7 +5154,11 @@ msgctxt "DetailsBody"
 msgid "Sign in"
 msgstr "登录"
 
-msgctxt "PluginsBody"
+msgctxt "PluginCard"
+msgid "Sign in"
+msgstr "登录"
+
+msgctxt "PluginPanel"
 msgid "Sign in"
 msgstr "登录"
 
@@ -5094,19 +5166,19 @@ msgctxt "TvShell"
 msgid "Sign in"
 msgstr "登录"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Sign in in a browser"
 msgstr "在浏览器中登录"
 
-msgctxt "SettingsCards"
+msgctxt "EpicAccount"
 msgid "Sign in on Epic's page in the window that opened. Close it to stop."
 msgstr "在打开的窗口中的 Epic 页面上登录。关闭窗口即可停止。"
 
-msgctxt "SettingsCards"
+msgctxt "GogAccount"
 msgid "Sign in on GOG's page in the window that opened. Close it to stop."
 msgstr "在打开的窗口中的 GOG 页面上登录。关闭窗口即可停止。"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Sign in on Steam's page in Crumpet Browser, then choose to share your library."
 msgstr "在 Crumpet Browser 中打开的 Steam 页面上登录，然后选择共享你的 Steam 库。"
 
@@ -5114,7 +5186,7 @@ msgctxt "TvShell"
 msgid "Sign in on Steam's page in Crumpet Browser, then share your library"
 msgstr "在 Crumpet Browser 中的 Steam 页面登录，然后共享你的 Steam 库"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Sign in on Steam's page in the window that opened. Close it to stop."
 msgstr "在打开的窗口中的 Steam 页面上登录。关闭窗口即可停止。"
 
@@ -5126,7 +5198,7 @@ msgctxt "TvSignIn"
 msgid "Sign in on this handheld"
 msgstr "在这台掌机上登录"
 
-msgctxt "SettingsCards"
+msgctxt "EpicAccount"
 msgid "Sign in to Epic"
 msgstr "登录 Epic"
 
@@ -5134,7 +5206,7 @@ msgctxt "TvShell"
 msgid "Sign in to Epic"
 msgstr "登录 Epic"
 
-msgctxt "SettingsCards"
+msgctxt "GogAccount"
 msgid "Sign in to GOG"
 msgstr "登录 GOG"
 
@@ -5170,11 +5242,11 @@ msgctxt "TvShell"
 msgid "Sign in to Steam in Settings to see what you own."
 msgstr "在设置中登录 Steam，即可看到你拥有的内容。"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Sign in to Steam in a browser"
 msgstr "在浏览器中登录 Steam"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Sign in to Steam with a QR code"
 msgstr "用二维码登录 Steam"
 
@@ -5194,7 +5266,11 @@ msgctxt "SettingsWords"
 msgid "Sign in to see your Epic games here, install them and start them. Epic's own sign-in page opens, and your password goes to Epic alone. Epic has no official way for other apps to do this: Crumpet Market uses Legendary, an open program made for it, which is fetched when you first sign in. It can stop working when Epic changes something. Your sign-in is kept in the same place as your others; signing out removes it."
 msgstr "登录后即可在此查看、安装和启动你的 Epic 游戏。会打开 Epic 自己的登录页面，你的密码只会发送给 Epic。Epic 没有为其他应用提供官方方式：Crumpet Market 使用专为此制作的开放程序 Legendary，它会在你首次登录时下载。当 Epic 作出更改时，它可能会停止工作。你的登录信息与其他登录信息保存在同一处；退出登录会将其删除。"
 
-msgctxt "PluginsBody"
+msgctxt "PluginCard"
+msgid "Sign in to {}"
+msgstr "登录 {}"
+
+msgctxt "PluginPanel"
 msgid "Sign in to {}"
 msgstr "登录 {}"
 
@@ -5206,19 +5282,31 @@ msgctxt "TvSignIn"
 msgid "Sign in to {}"
 msgstr "登录 {}"
 
-msgctxt "SettingsCards"
+msgctxt "GitHubAccount"
 msgid "Sign in with GitHub"
 msgstr "使用 GitHub 登录"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Sign in with a QR code"
 msgstr "用二维码登录"
 
-msgctxt "PluginsBody"
+msgctxt "EpicAccount"
 msgid "Sign out"
 msgstr "退出登录"
 
-msgctxt "SettingsCards"
+msgctxt "GitHubAccount"
+msgid "Sign out"
+msgstr "退出登录"
+
+msgctxt "GogAccount"
+msgid "Sign out"
+msgstr "退出登录"
+
+msgctxt "PluginPanel"
+msgid "Sign out"
+msgstr "退出登录"
+
+msgctxt "SteamAccount"
 msgid "Sign out"
 msgstr "退出登录"
 
@@ -5226,11 +5314,11 @@ msgctxt "TvShell"
 msgid "Sign out"
 msgstr "退出登录"
 
-msgctxt "SettingsCards"
+msgctxt "EpicAccount"
 msgid "Sign out of Epic"
 msgstr "退出 Epic"
 
-msgctxt "SettingsCards"
+msgctxt "GogAccount"
 msgid "Sign out of GOG"
 msgstr "退出 GOG"
 
@@ -5238,11 +5326,11 @@ msgctxt "TvShell"
 msgid "Sign out of GOG"
 msgstr "退出 GOG"
 
-msgctxt "SettingsCards"
+msgctxt "GitHubAccount"
 msgid "Sign out of GitHub"
 msgstr "退出 GitHub"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Sign out of Steam"
 msgstr "退出 Steam 账户"
 
@@ -5250,19 +5338,19 @@ msgctxt "TvShell"
 msgid "Sign out of Steam"
 msgstr "退出 Steam 账户"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Sign out of {}"
 msgstr "退出 {}"
+
+msgctxt "GitHubAccount"
+msgid "Sign-in code {}"
+msgstr "登录代码 {}"
 
 msgctxt "GitHubLeave"
 msgid "Sign-in code {}"
 msgstr "登录代码 {}"
 
-msgctxt "PluginsBody"
-msgid "Sign-in code {}"
-msgstr "登录代码 {}"
-
-msgctxt "SettingsCards"
+msgctxt "PluginPanel"
 msgid "Sign-in code {}"
 msgstr "登录代码 {}"
 
@@ -5274,11 +5362,11 @@ msgctxt "TvSignIn"
 msgid "Sign-in code {}"
 msgstr "登录代码 {}"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Signed in"
 msgstr "已登录"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Signed in as {}"
 msgstr "已登录为 {}"
 
@@ -5302,7 +5390,7 @@ msgctxt "TvShell"
 msgid "Signed in to {}"
 msgstr "已登录 {}"
 
-msgctxt "SettingsCards"
+msgctxt "EpicAccount"
 msgid "Signed in. Crumpet Market knows {} in your Epic library and marks them Owned."
 msgstr "已登录。Crumpet Market 已知你的 Epic 库中有 {}，并将它们标记为“已拥有”。"
 
@@ -5310,7 +5398,7 @@ msgctxt "TvShell"
 msgid "Signed in. Crumpet Market knows {} in your Epic library and marks them Owned."
 msgstr "已登录。Crumpet Market 已知你的 Epic 库中有 {}，并将它们标记为“已拥有”。"
 
-msgctxt "SettingsCards"
+msgctxt "GogAccount"
 msgid "Signed in. Crumpet Market knows {} in your GOG library and marks them Owned."
 msgstr "已登录。Crumpet Market 已知你的 GOG 库中有 {}，并将它们标记为“已拥有”。"
 
@@ -5318,7 +5406,7 @@ msgctxt "TvShell"
 msgid "Signed in. Crumpet Market knows {} in your GOG library and marks them Owned."
 msgstr "已登录。Crumpet Market 已知你的 GOG 库中有 {}，并将它们标记为“已拥有”。"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Signed in. Crumpet Market knows {} in your Steam library, marks them Owned, and shows how long you have played them."
 msgstr "已登录。Crumpet Market 知道你 Steam 库中的 {}，将它们标为已拥有，并显示你玩了多久。"
 
@@ -5434,7 +5522,11 @@ msgctxt "SourceFilter"
 msgid "Sources"
 msgstr "来源"
 
-msgctxt "SettingsCards"
+msgctxt "TvShell"
+msgid "Sources"
+msgstr "来源"
+
+msgctxt "ProtonCards"
 msgid "Standard"
 msgstr "标准"
 
@@ -5443,8 +5535,8 @@ msgid "Standard"
 msgstr "标准"
 
 msgctxt "SettingsWords"
-msgid "Standard follows Valve's own Proton and is the steady choice. GE-Proton is a community build with newer fixes, which some games need. Either is fetched the first time it is used."
-msgstr "“标准”跟随 Valve 自己的 Proton，是稳妥的选择。GE-Proton 是社区构建，包含较新的修复，有些游戏需要它。两者都会在首次使用时下载。"
+msgid "Standard follows Valve's own Proton and is the steady choice. GE-Proton is a community build with newer fixes, which some games need. Proton-CachyOS is another, by the makers of CachyOS: it is fetched as soon as you choose it, and takes about 1.5 GB of room. The others are fetched the first time they are used."
+msgstr "“标准”跟随 Valve 自家的 Proton，是稳妥的选择。GE-Proton 是社区版本，包含部分游戏需要的较新修复。Proton-CachyOS 是另一个版本，由 CachyOS 的开发者制作：选择后立即下载，约占 1.5 GB 空间。另外两个在首次使用时下载。"
 
 msgctxt "TvShell"
 msgid "Stars"
@@ -5466,11 +5558,11 @@ msgctxt "TvShell"
 msgid "Starting Steam…"
 msgstr "正在启动 Steam…"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Steam"
 msgstr "Steam"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Steam asks you to accept its Web API terms before it makes a key. Crumpet Market then asks Steam for one, and you approve it in the Steam app on your phone."
 msgstr "Steam 要求你先接受其 Web API 条款才能创建密钥。然后 Crumpet Market 向 Steam 申请，你在手机上的 Steam 应用中批准。"
 
@@ -5482,15 +5574,11 @@ msgctxt "TvSignIn"
 msgid "Steam gives Crumpet Market a key to your account. Crumpet Market uses it once to read what you own, then throws it away."
 msgstr "Steam 会给 Crumpet Market 一把访问你账户的密钥。Crumpet Market 只用它读取一次你拥有的内容，随后丢弃。"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself, and stays signed in so that it can bring them up to date about once a day, unseen. Your Steam sign-in stays in that window: Crumpet Market never gets it."
 msgstr "Steam 自己的登录页面会在一个小窗口中打开。该窗口自己向 Steam 询问你拥有的游戏和时长，并保持登录，以便大约每天在后台更新一次。你的 Steam 登录留在那个窗口里：Crumpet Market 从不会拿到它。"
 
-msgctxt "SettingsWords"
-msgid "SteamGridDB and IsThereAnyDeal, only once you give Crumpet Market your key for them: the game, that key and, for prices, your country"
-msgstr "SteamGridDB 和 IsThereAnyDeal，仅在你向 Crumpet Market 提供其密钥之后：游戏、该密钥，以及查询价格时你所在的国家或地区"
-
-msgctxt "SettingsCards"
+msgctxt "GameKeys"
 msgid "SteamGridDB key"
 msgstr "SteamGridDB 密钥"
 
@@ -5518,7 +5606,15 @@ msgctxt "SettingsCards"
 msgid "Stop keeping your list in that folder"
 msgstr "停止将你的列表保存在该文件夹中"
 
-msgctxt "SettingsCards"
+msgctxt "EpicAccount"
+msgid "Stop waiting"
+msgstr "停止等待"
+
+msgctxt "GogAccount"
+msgid "Stop waiting"
+msgstr "停止等待"
+
+msgctxt "SteamAccount"
 msgid "Stop waiting"
 msgstr "停止等待"
 
@@ -5526,15 +5622,15 @@ msgctxt "TvShell"
 msgid "Stop waiting"
 msgstr "停止等待"
 
-msgctxt "SettingsCards"
+msgctxt "EpicAccount"
 msgid "Stop waiting for Epic"
 msgstr "停止等待 Epic"
 
-msgctxt "SettingsCards"
+msgctxt "GogAccount"
 msgid "Stop waiting for GOG"
 msgstr "停止等待 GOG"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Stop waiting for Steam"
 msgstr "停止等待 Steam"
 
@@ -5585,6 +5681,10 @@ msgstr "关闭你不想从中获取应用的来源。之后搜索和首页都不
 msgctxt "SourceTabs"
 msgid "Switch to {}"
 msgstr "切换到 {}"
+
+msgctxt "PluginsBody"
+msgid "Switched off"
+msgstr "已关闭"
 
 msgctxt "SettingsWords"
 msgid "Switched on, it may be told what you search for or open and, where it sells things, your country. Like any website it sees this device's network address. Switched off, it is left out of searches and the home page; an app from it can still be opened by its link."
@@ -5662,7 +5762,7 @@ msgctxt "TvShell"
 msgid "Technical details"
 msgstr "技术详情"
 
-msgctxt "SettingsCards"
+msgctxt "GogAccount"
 msgid "Tell GOG how long you play"
 msgstr "告诉 GOG 你玩了多久"
 
@@ -5698,7 +5798,7 @@ msgctxt "Welcome"
 msgid "The apps come from many different places, and Crumpet Market does not review them. Only install what you trust."
 msgstr "应用来自许多不同的地方，Crumpet Market 不审核它们。请只安装你信任的应用。"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "The code refreshes by itself."
 msgstr "二维码会自动刷新。"
 
@@ -5790,7 +5890,7 @@ msgctxt "TvShell"
 msgid "The stores switched on, for what is popular and for news and reviews of some apps"
 msgstr "已开启的商店，用于获取热门内容以及部分应用的新闻和评价"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "The torrent app on this device"
 msgstr "此设备上的种子应用"
 
@@ -5818,7 +5918,7 @@ msgctxt "TvSignIn"
 msgid "There, you are asked for the code above: note it first."
 msgstr "那里会要求输入上面的代码：请先记下来。"
 
-msgctxt "SettingsCards"
+msgctxt "ProtonCards"
 msgid "These apply to every Windows app, unless an app below says otherwise."
 msgstr "这些设置适用于所有 Windows 应用，除非下面的某个应用另有设定。"
 
@@ -5906,7 +6006,7 @@ msgctxt "TvShell"
 msgid "Torrent"
 msgstr "种子"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Torrent client"
 msgstr "种子客户端"
 
@@ -6021,6 +6121,14 @@ msgstr "关闭声音"
 msgctxt "VideoControls"
 msgid "Turn the sound on"
 msgstr "打开声音"
+
+msgctxt "ProtonCards"
+msgid "Turning this on installs it."
+msgstr "开启时会自动安装。"
+
+msgctxt "TvShell"
+msgid "Turning this on installs it."
+msgstr "开启时会自动安装。"
 
 msgctxt "DesktopShell"
 msgid "Type a name and press Enter, or paste a link to a project. Only apps that work on this device are listed."
@@ -6254,7 +6362,7 @@ msgctxt "LibraryItem"
 msgid "Updating…"
 msgstr "正在更新…"
 
-msgctxt "SettingsCards"
+msgctxt "ProtonCards"
 msgid "Use GameMode"
 msgstr "使用 GameMode"
 
@@ -6290,7 +6398,15 @@ msgctxt "PluginCard"
 msgid "Use {}"
 msgstr "使用 {}"
 
+msgctxt "PluginPanel"
+msgid "Use {}"
+msgstr "使用 {}"
+
 msgctxt "PluginsBody"
+msgid "Use {}"
+msgstr "使用 {}"
+
+msgctxt "TvShell"
 msgid "Use {}"
 msgstr "使用 {}"
 
@@ -6302,7 +6418,7 @@ msgctxt "TvShell"
 msgid "Used by"
 msgstr "使用情况"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "User name"
 msgstr "用户名"
 
@@ -6390,19 +6506,19 @@ msgctxt "TvShell"
 msgid "WORKS ON TVS"
 msgstr "电视可用"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Waiting for the Steam app…"
 msgstr "正在等待 Steam 应用…"
+
+msgctxt "GitHubAccount"
+msgid "Waiting for you to enter it. This page updates by itself."
+msgstr "正在等待你输入。此页面会自动更新。"
 
 msgctxt "GitHubLeave"
 msgid "Waiting for you to enter it. This page updates by itself."
 msgstr "正在等待你输入。此页面会自动更新。"
 
-msgctxt "PluginsBody"
-msgid "Waiting for you to enter it. This page updates by itself."
-msgstr "正在等待你输入。此页面会自动更新。"
-
-msgctxt "SettingsCards"
+msgctxt "PluginPanel"
 msgid "Waiting for you to enter it. This page updates by itself."
 msgstr "正在等待你输入。此页面会自动更新。"
 
@@ -6459,12 +6575,16 @@ msgid "Welcome to Crumpet Market"
 msgstr "欢迎使用 Crumpet Market"
 
 msgctxt "PluginsBody"
-msgid "What Crumpet Market is made of: where your apps come from, and how they are set up."
-msgstr "Crumpet Market 的组成：你的应用来自哪里，以及如何设置。"
+msgid "What Crumpet Market is made of: where your apps come from, what tells you about them, and what runs them."
+msgstr "Crumpet Market 的组成：你的应用来自哪里、由什么介绍它们，以及由什么运行它们。"
 
 msgctxt "SettingsWords"
 msgid "What Crumpet Market itself has put on this device. Apps installed by your system or by Flatpak are theirs to count; each such app's page says its size where its source gives one."
 msgstr "这是 Crumpet Market 自己放在此设备上的内容。由系统或 Flatpak 安装的应用由它们各自统计；来源提供大小时，每个此类应用的页面会注明。"
+
+msgctxt "SettingsWords"
+msgid "What an app's page tells beside its own store's words is asked of other places, such as Wikipedia, ProtonDB and the ratings service. Each is a plugin, and can be switched off by itself."
+msgstr "应用页面上除商店自身说明之外的内容，是向其他地方查询得来的，例如维基百科、ProtonDB 和评分服务。每一个都是插件，可以单独关闭。"
 
 msgctxt "ReviewForm"
 msgid "What do you think of it?"
@@ -6518,7 +6638,11 @@ msgctxt "TvShell"
 msgid "What it is"
 msgstr "这是什么"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
+msgid "What it is sent"
+msgstr "会向它发送什么"
+
+msgctxt "TvShell"
 msgid "What it is sent"
 msgstr "会向它发送什么"
 
@@ -6595,8 +6719,8 @@ msgid "When a GOG game you started from Crumpet Market ends, Crumpet Market tell
 msgstr "当你从 Crumpet Market 启动的 GOG 游戏结束时，Crumpet Market 会像 GOG Galaxy 一样告诉 GOG 你何时玩了它以及玩了多少分钟，让这段时间显示在你的 GOG 账户中。如果无法连接 GOG，Crumpet Market 会在下次可以时告诉它。不会发送关于该游戏的其他任何信息。"
 
 msgctxt "SettingsWords"
-msgid "When its page opens: Wikidata, Wikipedia, OSV, OpenSSF Scorecard, endoflife.date, Repology, ProtonDB, GitHub and F-Droid's records at GitLab. Each is told which app it is (some its version, or your language), and not who you are."
-msgstr "打开其页面时：Wikidata、维基百科、OSV、OpenSSF Scorecard、endoflife.date、Repology、ProtonDB、GitHub 以及 F-Droid 在 GitLab 上的记录。它们各自会得知是哪个应用（有些还会得知其版本或你的语言），但不会得知你是谁。"
+msgid "When its page opens: {}. Each is told which app it is (some its version, or your language), and not who you are."
+msgstr "打开其页面时：{}。它们各自会得知是哪个应用（有些还会得知其版本或你的语言），但不会得知你是谁。"
 
 msgctxt "TipsWords"
 msgid "When something would make it work better here, it is suggested on this page."
@@ -6610,6 +6734,10 @@ msgctxt "TvShell"
 msgid "When two listings are one app, Crumpet Market should show them as one. Find the other listing and Crumpet Market tells its makers for you."
 msgstr "如果两个条目是同一个应用，Crumpet Market 应该把它们显示为一个。找到另一个条目，Crumpet Market 会替你告诉它的制作者。"
 
+msgctxt "SettingsWords"
+msgid "When you open an app's page, it may be told which app it is, and some also its version or your language. Like any website it sees this device's network address. Switched off, it is not asked, and nothing from it is shown."
+msgstr "打开应用页面时，它可能会得知是哪个应用，有些还会得知其版本或你的语言。与任何网站一样，它能看到此设备的网络地址。关闭后，不会向它查询，也不会显示其任何内容。"
+
 msgctxt "TorrentsPanel"
 msgid "Where it came from"
 msgstr "来源"
@@ -6618,7 +6746,7 @@ msgctxt "TvShell"
 msgid "Where it came from"
 msgstr "来源"
 
-msgctxt "SettingsCards"
+msgctxt "KeysKept"
 msgid "Where sign-ins are kept"
 msgstr "登录信息保存在哪里"
 
@@ -6650,7 +6778,7 @@ msgctxt "TvShell"
 msgid "Which of these is it?"
 msgstr "是哪一个？"
 
-msgctxt "SettingsCards"
+msgctxt "ProtonCards"
 msgid "Windows apps"
 msgstr "Windows 应用"
 
@@ -6666,7 +6794,7 @@ msgctxt "SettingsWords"
 msgid "Windows apps you install show up here, each with its own choices."
 msgstr "你安装的 Windows 应用会显示在这里，每个都有自己的选项。"
 
-msgctxt "SettingsCards"
+msgctxt "ProtonCards"
 msgid "Windows settings"
 msgstr "Windows 设置"
 
@@ -6750,11 +6878,11 @@ msgctxt "TvShell"
 msgid "You added this to the system."
 msgstr "这是你添加到系统中的。"
 
-msgctxt "SettingsCards"
+msgctxt "GitHubAccount"
 msgid "You are signed in. GitHub allows 5,000 requests an hour."
 msgstr "你已登录。GitHub 每小时允许 5,000 次请求。"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "You can switch it off or remove it. What you installed from it stays."
 msgstr "你可以将其关闭或移除。从它安装的内容会保留。"
 
@@ -6802,7 +6930,7 @@ msgctxt "TvFacts"
 msgid "You saw"
 msgstr "你见过"
 
-msgctxt "SettingsCards"
+msgctxt "ProtonCards"
 msgid "Your Windows apps"
 msgstr "你的 Windows 应用"
 
@@ -6822,7 +6950,7 @@ msgctxt "SettingsCards"
 msgid "Your list of apps"
 msgstr "您的应用列表"
 
-msgctxt "SettingsCards"
+msgctxt "GameKeys"
 msgid "Your own keys for games"
 msgstr "你自己的游戏密钥"
 
@@ -6955,6 +7083,10 @@ msgid "space"
 msgstr "空格"
 
 msgctxt "DetailsBody"
+msgid "the description"
+msgstr "简介"
+
+msgctxt "PluginsBody"
 msgid "the description"
 msgstr "简介"
 
@@ -7136,9 +7268,21 @@ msgctxt "OptionCard"
 msgid "{} download"
 msgstr "{} 下载"
 
+msgctxt "DetailsBody"
+msgid "{} follows by itself."
+msgstr "随后会自动安装 {}。"
+
+msgctxt "TvShell"
+msgid "{} follows by itself."
+msgstr "随后会自动安装 {}。"
+
 msgctxt "SamePanel"
 msgid "{} from {}"
 msgstr "{}，来自 {}"
+
+msgctxt "TvShell"
+msgid "{} is an app too"
+msgstr "{} 也是一个应用"
 
 msgctxt "DetailsBody"
 msgid "{} keeps no ratings or download counts."
@@ -7183,6 +7327,10 @@ msgstr "{} 星（满分 5 星）"
 msgctxt "RecipePanel"
 msgid "{}, chosen"
 msgstr "{}，已选择"
+
+msgctxt "SettingsWords"
+msgid "{}, only once you give Crumpet Market your key: the game, that key and, for prices, your country"
+msgstr "{}，仅在你向 Crumpet Market 提供密钥之后：游戏、该密钥，以及查询价格时你所在的国家或地区"
 
 msgctxt "DesktopShell"
 msgid "{}. Everything shown works here."

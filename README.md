@@ -60,7 +60,9 @@ finds as one catalog:
   makers' websites, and themes, published on GitHub as plugins, which Crumpet Market
   finds and does not check.
 
-Each has its card, its switch and a page about how safe it is under **Plugins**.
+Each has its card, its switch and a page about how safe it is under **Plugins**. So
+does each place that only tells you about apps: Wikipedia, ProtonDB, the ratings service
+and the rest. You sign in to a store there too, on its card.
 
 For each app it works out what fits your system, your processor and the kind of
 device you are on, shows only what runs there, and gives it one **Install** button.
@@ -225,13 +227,13 @@ Each release lists a `SHA256SUMS` file to check a download against, and
   each is marked "Someone's upload, not checked", and what its uploader marked it
   with is said as the uploader's word ("Marked by the uploader as CC BY-SA 4.0"),
   never as a licence, since uploaders can get that wrong or misuse the service. What
-  an uploader stated no rights for is left out unless you switch it on in Settings,
-  and is then marked "Uploader stated no rights". Settings switches the Archive off
+  an uploader stated no rights for is left out unless you switch it on in Plugins,
+  and is then marked "Uploader stated no rights". Plugins switches the Archive off
   too.
-- If you run Prowlarr or Jackett, give Settings its address and API key and a search
+- If you run Prowlarr or Jackett, give Plugins its address and API key and a search
   also asks it, with every site you set up there.
 - Another client can take them instead: the torrent app on the device, or your own
-  qBittorrent. Give Settings the address, name and password of its web interface, and
+  qBittorrent. Give Plugins the address, name and password of its web interface, and
   torrents go straight to it, their pages show how far they have got, and a search
   also asks the plugins installed in it. [Crumpet Market's own client is not on Android yet.]
 - Downloads are checked against the checksum the source publishes, when there is one.
@@ -259,8 +261,10 @@ Each release lists a `SHA256SUMS` file to check a download against, and
   also stays signed in, until you sign out.
 - On Linux, Windows programs from winget's catalog can be installed too. They run
   through Proton, the compatibility layer Steam uses, which Crumpet Market sets up.
+  Its switch and its choices, such as GE-Proton or Proton-CachyOS, are on its page in
+  Plugins.
 - On a 64-bit Linux, Android apps can be installed too, once you switch them on
-  (Settings, What is shown): F-Droid's, those of repositories like it
+  (Plugins, Teacake): F-Droid's, those of repositories like it
   (IzzyOnDroid's is on from the start, the others are off), and those that makers publish with a checksum. They run through [Teacake](https://github.com/OnCrumpet/Teacake),
   which Crumpet Market sets up; on 64-bit ARM it must be there already.
   They are marked as made for Android, and a version made for Linux goes before them.
@@ -319,8 +323,8 @@ Each release lists a `SHA256SUMS` file to check a download against, and
 **Use it from the sofa**
 
 - The TV layout is driven with a remote: arrows, OK and Back. Home opens on a wide
-  search bar with the apps below it; Library, Settings and the device's own page are
-  tabs along the top. An app's page is a column to move down through: its
+  search bar with the apps below it; Library, Categories, Plugins, Make Crumpet better,
+  Settings and the device's own page are tabs along the top. An app's page is a column to move down through: its
   buttons, a row of pictures (OK shows one large), the description (OK opens it, with
   any links to follow), a row of reviews, and its details. Today that means a
   computer connected to a TV, or an Android TV.
@@ -352,7 +356,7 @@ Each source only appears on devices it applies to. A Windows user never sees the
 | **Game launchers** | Windows, macOS, Linux (through Proton) | About fifty games played through Battle.net, Ubisoft Connect, the EA app and Rockstar's launcher. Their makers publish no list, so this one is [kept by hand](https://github.com/OnCrumpet/Crumpet-Fetch-Run-Recipes/tree/main/launchers) and has the best known. Crumpet Market opens the launcher on the game; you sign in, buy and install there. It cannot tell which of them you own or have installed |
 | **Google Play** | Android | About 75 well-known apps found by name, and any app by its link. Google's terms let no other app show what is on its pages, so Crumpet Market gives an app's name and hands over to Google Play, which has its description, rating and price, and installs it |
 | **Codeberg** | Everywhere | Projects by link and from the home page. Codeberg is turning away searches at the moment |
-| **Makers' websites** | Everywhere | Apps that are on no store, fetched from where their maker publishes them by following a shared recipe ([how recipes work, and how to write one](https://github.com/OnCrumpet/Crumpet-Fetch/blob/main/docs/RECIPES.md)) |
+| **Direct** | Everywhere | Apps that are on no store, fetched from where their maker publishes them by following a shared recipe ([how recipes work, and how to write one](https://github.com/OnCrumpet/Crumpet-Fetch/blob/main/docs/RECIPES.md)) |
 | **Torrents** | Windows, macOS, Linux | The ones you bring (a magnet link or a `.torrent` file), the Internet Archive's software (on unless switched off), and what search plugins, Prowlarr, Jackett or qBittorrent you add find. Handed to your torrent client. A torrent whose title names an app, with one more fact that agrees (a size that could be it, its year, its maker, its system), is offered in that app's Torrents tab as one more source of it, never the first; a maker's own comes first there, and the tab says that anyone can name a torrent anything |
 | **Other stores** | Everywhere; Flatpak stores on Linux, F-Droid repositories where Android apps can be installed | Stores other people run, added by their address: Flatpak stores, stores in Crumpet's own signed format, F-Droid repositories, and plain lists of apps. Crumpet Market shows who runs a store and its key, and asks before it adds it. It does not check the store or its apps ([how to publish one](https://github.com/OnCrumpet/Crumpet-Fetch/blob/main/docs/STORES.md)) |
 | **Community plugins** | Everywhere | Sources of apps, recipes that say how to find apps on their makers' own websites, and themes (other colours), which people share as a small file in a public GitHub repository, listed under Plugins, Community. A plugin holds only data and cannot run a program; the apps it leads to can. Crumpet Market checks neither the plugin nor its apps and says so before one is added (of a theme it measures that the text can be read), and names each one it hides with the reason ([how to make one](https://github.com/OnCrumpet/Crumpet-Fetch/blob/main/docs/PLUGINS.md)) |
@@ -371,13 +375,13 @@ from other people's, since few people use it.
 | When you | Crumpet Market contacts | It learns |
 |---|---|---|
 | Search or open an app, or let a TV's remote rest on one | Every source switched on for your device (a search), or that app's source (opening it, or resting on it for a moment, which fills the space at the top of a TV's Home; a source you switched off is not asked, nor GitHub while nobody is signed in to it) | What you searched for, opened or rested on, and your network address, as with any website |
-| Search | The Internet Archive, unless switched off (Plugins › Torrents; on a TV, Settings › Plugins); and the search plugins, Prowlarr, Jackett or qBittorrent you added, which pass it on to the sites they search | What you searched for |
+| Search | The Internet Archive, unless switched off (Plugins › Torrents); and the search plugins, Prowlarr, Jackett or qBittorrent you added, which pass it on to the sites they search | What you searched for |
 | See prices | The stores that sell (Steam, GOG, Epic, Microsoft, Apple) | The country prices are asked for: the one chosen in Settings, or this device's |
 | Keep a Steam, GOG or Epic game among your favourites | Steam, GOG or Epic, a minute after Crumpet Market opens and then about every six hours while it is open | Which of its games are asked about (the store's own numbers for them, up to fifty in one request) and the country prices are asked for, so that Crumpet Market can tell you when one goes on sale. No sign-in is sent with it, and a game you already have is not asked about |
-| Open an app's page | Wikidata and Wikipedia (what it is, and where else it is found), OSV.dev and OpenSSF Scorecard (its security), Repology and endoflife.date (how current it is), GitLab (F-Droid's notes on it), as far as each has something to say of it; SteamGridDB and IsThereAnyDeal only with a key of your own | Which app: its store's id, the address of its code or website, its name and version, and your language. What they answered is kept on your device, from a day to a month. An app from a list you added yourself is never asked about. Can be switched off in Settings › Privacy |
-| Open a Steam game on Linux, or see its tile | ProtonDB, besides Steam | Which game (its Steam number), to say how well it runs on Linux. The tiles are covered by the same switch in Settings › Privacy |
+| Open an app's page | Wikidata and Wikipedia (what it is, and where else it is found), OSV.dev and OpenSSF Scorecard (its security), Repology and endoflife.date (how current it is), GitLab (F-Droid's notes on it), as far as each has something to say of it; SteamGridDB and IsThereAnyDeal only with a key of your own | Which app: its store's id, the address of its code or website, its name and version, and your language. What they answered is kept on your device, from a day to a month. An app from a list you added yourself is never asked about. Each has a switch of its own under Plugins |
+| Open a Steam game on Linux, or see its tile | ProtonDB, besides Steam | Which game (its Steam number), to say how well it runs on Linux. The tiles are covered by the same switch, ProtonDB's under Plugins |
 | Open Crumpet Market, or check for updates | The sources of the apps in your library, and GitHub for Crumpet Market's own releases | Which apps were checked for updates. Can be switched off for start-up |
-| Use Crumpet Market | GitHub (AreWeAntiCheatYet's list of games their anti-cheat keeps off Linux, the list of which apps Crumpet's testers tried, the shared lists of recipes, and the list of launchers' games), and Microsoft for winget's index where Windows apps are offered | That someone fetched those lists: the anti-cheat list and the testers' once a day, the others when the copy kept on your device is old. The testers' list is not fetched with "Show Crumpet's own tests" off (Settings, What is shown) |
+| Use Crumpet Market | GitHub (AreWeAntiCheatYet's list of games their anti-cheat keeps off Linux, the list of which apps Crumpet's testers tried, the shared lists of recipes, and the list of launchers' games), and Microsoft for winget's index where Windows apps are offered | That someone fetched those lists: the anti-cheat list and the testers' once a day, the others when the copy kept on your device is old. The anti-cheat list and the testers' are not fetched with their plugins off (Plugins, "Are We Anti-Cheat Yet?" and "Crumpet's own tests") |
 | Open Crumpet Market | The stores switched on that keep lists of their own (Flathub, Steam, F-Droid, the Microsoft Store), for what is popular, new or on sale | That someone fetched those lists. Nothing about you or your device |
 | See the home page | Steam, for news of up to five of your games, and the code hosts, for that of up to five projects you installed; the ratings service GNOME and KDE use, or the app's own store, for a review of up to ten of the apps shown | Which apps were asked about. The news follows the switch for looking for updates at start-up, and is not asked for in Family mode; the review follows the one for ratings |
 | See a Steam news post with a video in it | YouTube (i.ytimg.com) | Which video's still picture was fetched |
@@ -405,7 +409,9 @@ from other people's, since few people use it.
 | Have "Add wishlist games to Favourites" on (Settings, Accounts) while signed in to GOG or Steam | GOG; Steam | Your wishlist is asked for under your account: GOG's about a minute after Crumpet Market starts and then about every six hours while it is open, with the key GOG gave Crumpet Market; Steam's each time the list of what you own is read. Games new on it are added to your Favourites, on this device. GOG's is not asked in family mode, nor either with the switch off |
 | Sign in to GOG, Epic or Steam on a TV with your phone or a computer | GitHub Pages, where the small page your phone opens is kept (`site/signin` in this repository; not for Steam's own code to scan, which its app reads); the store, from your phone's own browser | GitHub learns that the page was opened, as any website does. **Not** which TV, nor the key: those come after the `#` of the address, which a browser sends to no server. What the store's sign-in ends with is sealed in your phone's browser with a key that was shown only in the code on your TV's screen, and handed to your TV on your home network. A code you type has room for a shorter key than one you scan: somebody on your home network who kept what went by could work it out with weeks to years of computing, long after the one-time code it protects was used. For Steam the code you type is the address where Steam's own app asks you to approve, and nothing of yours comes back that way. Whoever sees that code on the screen has the key too, so scan it where you would type a password |
 | Add a store by its address | That store, and Flathub where a Flatpak store's app needs something from it | As with any source: what you open there and your network address, and what you search for where the store has a search of its own, which the question before you add it says |
-| Open Community under Plugins, or add a plugin from it | GitHub; where a plugin's apps are, once you look at that plugin | That this device asked which plugins there are, and for each one's small file. Nothing is asked before you open Community. Once you have added a plugin from there, Crumpet Market also reads the public list of reported plugins on GitHub while it is open, so that it can tell you if yours is on it; which one you have is not sent |
+| Open Plugins | The website of each plugin that is switched on, your system's own for its package manager where the logo is not on your device, or GitHub for the AUR, winget, Epic Games, OpenSSF Scorecard and what people shared there | That someone fetched its front page and icon. The icon is then kept on your device; one from GitHub is asked for again after a week. A plugin that is switched off is not asked |
+| Open a plugin's page, or rest a TV's remote on one | Wikidata and Wikipedia, unless switched off | Which plugin, by its number at Wikidata, and your language, to say what it is and who runs it. The answer is kept on your device for up to a month |
+| Open Community under Plugins, or add a plugin from it | GitHub; where a plugin's apps are, once you look at that plugin | That this device asked which plugins there are, and for each one's small file and the picture of who shares it. Nothing is asked before you open Community. Once you have added a plugin from there, Crumpet Market also reads the public list of reported plugins on GitHub while it is open, so that it can tell you if yours is on it; which one you have is not sent |
 | Sign in to a store you added | That store | That this device signed in, what you ask it for under your account (what you bought, a file you install), and a review you send it. Optional. Its key to your account is kept where your sign-ins are kept, and is sent only to the addresses the store's signed file names |
 | Open the page of a game you own, signed in to GOG or with a Steam Web API key kept | GOG; Steam | Which game's achievements were asked for, under your account |
 | Have GOG games in your library or among your favourites | GOG's public listing, without your sign-in | The numbers of these games, to find their pictures and, of up to ten you played last, what players think of them |
@@ -414,10 +420,13 @@ from other people's, since few people use it.
 | Play a GOG game you started from Crumpet Market, on Linux, with "Record achievements in GOG games" on (Settings, Accounts) | GitHub, where Comet's makers publish it (when a GOG game is first installed or started); GOG | GitHub learns that this device fetched Comet, an open program that stands in for GOG Galaxy, and the stand-in for Galaxy's service that some Windows games look for first (put into each Windows game's own Windows once). GOG learns your account's name (Crumpet Market asks it once, to pass on to games) and gets what the game records while you play (achievements, statistics, leaderboard scores) under your account, as Galaxy would send it. While it runs, Comet also keeps a connection to GOG's notification service open, as Galaxy does, and each time it starts checks for GOG's own Galaxy files, which some games need, fetching them where they are missing or GOG has updated them (about 100 MB). Comet is given your GOG sign-in through a pipe, never on its command line or a disk, and ends once the last such game has, after sending GOG what the game recorded (it is given up to 20 seconds for that, and 3 when you sign out of GOG), or with Crumpet Market. It does not tell GOG how long you played: Crumpet Market does that (next row) |
 | Play a GOG game you started from Crumpet Market, on Linux, with "Tell GOG how long you play" on (Settings, Accounts) | GOG | When the game ends, GOG learns under your account that you played it, when you started and for how many whole minutes, as GOG Galaxy and Heroic tell it; under a minute is not sent. Until GOG has it, that is kept on this device in a file only you can read, and sent when a game next ends, Crumpet Market next opens or you next sign in to GOG; signing out of GOG or switching this off deletes what was waiting, unsent |
 | Install or update a Windows game from your GOG or Epic library on Linux | The umu database (Open Wine Components), which Proton's shared fixes for games are found by | GOG's number or Epic's name for that game, to ask whether the database knows it. Nothing of you or the device |
+| Install or start a Windows app on Linux | GitHub, where umu and Proton, which run it, are published; and Valve, for the Steam Runtime they run in | That this device fetched them the first time (about 700 MB) and, each time a Windows app starts, that it asked whether there is a newer Proton or Steam Runtime. Which app it is for is not told. Proton-CachyOS, where you choose it, is fetched from GitHub at once, and GitHub is asked for a newer one at each check for updates |
+| Have Crumpet Market set up winget, on a Windows without it | Microsoft, and its PowerShell Gallery, where the module that installs winget is published | That this device fetched them |
 | Install the first Android app on Linux (off until you switch it on) | GitHub, where Teacake's makers publish it and the engine the apps run in; and Flathub, for what that engine needs | That this device fetched them: up to about 650 MB. Which app it is for is not told. The same places are asked again when Teacake has a newer engine |
 | Report a problem with a recipe, or vote on one | GitHub, in public, on the recipes' repository | Your GitHub name, and what the window says it will send before it does: the kind of system, and the Proton used |
 
-Ratings and reviews can be switched off in Settings, which stops both requests.
+Ratings and reviews can be switched off under Plugins (Open Desktop Ratings), which stops both
+requests.
 [PRIVACY.md](PRIVACY.md) says the same in short, as a privacy policy.
 
 Some installs accept a licence for you: winget's, a Windows program's whose installer

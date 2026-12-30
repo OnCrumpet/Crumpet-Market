@@ -1041,6 +1041,7 @@ impl App {
         self.load_side_by_side();
         self.load_home_news();
         self.load_home_review(ui);
+        self.load_plugin_pictures(ui);
         self.load_room();
         self.load_top_this_week();
         let store = ui.global::<Store>();

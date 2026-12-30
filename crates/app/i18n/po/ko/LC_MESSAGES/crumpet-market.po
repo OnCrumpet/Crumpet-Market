@@ -44,7 +44,7 @@ msgctxt "PluginsBody"
 msgid "A plugin is a public repository on GitHub with one small file in it. There is nothing to sign up for."
 msgstr "플러그인은 작은 파일 하나가 들어 있는 GitHub의 공개 저장소입니다. 어디에도 가입할 필요가 없습니다."
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "A plugin's file or address"
 msgstr "플러그인 파일 또는 주소"
 
@@ -61,12 +61,12 @@ msgid "A risk"
 msgstr "위험"
 
 msgctxt "RecipePanel"
-msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works is used without asking; any other is yours to choose."
-msgstr "실행 레시피는 이 Windows 프로그램이 여기서 작동하려면 무엇이 필요한지 다른 사람들이 찾아낸 것입니다. 비슷한 시스템을 쓰는 사람들 중 충분히 많은 수가 작동한다고 한 레시피는 묻지 않고 사용하며, 나머지는 직접 고를 수 있습니다."
+msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works, or that was made for a game launcher, is used without asking; any other is yours to choose."
+msgstr "실행 레시피는 이 Windows 프로그램이 여기서 작동하려면 무엇이 필요한지 다른 사람들이 찾아낸 것입니다. 비슷한 시스템을 쓰는 사람들 중 충분히 많은 수가 작동한다고 했거나 게임 런처용으로 만들어진 레시피는 묻지 않고 사용하며, 나머지는 직접 고를 수 있습니다."
 
 msgctxt "TvShell"
-msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works is used without asking; any other is yours to choose."
-msgstr "실행 레시피는 이 Windows 프로그램이 여기서 작동하려면 무엇이 필요한지 다른 사람들이 찾아낸 것입니다. 비슷한 시스템을 쓰는 사람들 중 충분히 많은 수가 작동한다고 한 레시피는 묻지 않고 사용하며, 나머지는 직접 고를 수 있습니다."
+msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works, or that was made for a game launcher, is used without asking; any other is yours to choose."
+msgstr "실행 레시피는 이 Windows 프로그램이 여기서 작동하려면 무엇이 필요한지 다른 사람들이 찾아낸 것입니다. 비슷한 시스템을 쓰는 사람들 중 충분히 많은 수가 작동한다고 했거나 게임 런처용으로 만들어진 레시피는 묻지 않고 사용하며, 나머지는 직접 고를 수 있습니다."
 
 msgctxt "ReviewForm"
 msgid "A short title"
@@ -100,11 +100,11 @@ msgctxt "TvShell"
 msgid "A torrent is shared by other people and checked by no store. Anyone can name one anything: choose by its name, its size and how many share it."
 msgstr "토렌트는 다른 사람들이 공유하는 것으로, 어떤 스토어도 확인하지 않았습니다. 누구나 아무 이름이나 붙일 수 있으니 이름, 크기, 공유하는 사람 수를 보고 고르세요."
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "API key"
 msgstr "API 키"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "API key (saved)"
 msgstr "API 키(저장됨)"
 
@@ -112,7 +112,7 @@ msgctxt "TvShell"
 msgid "API key (saved)"
 msgstr "API 키(저장됨)"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "API key of Prowlarr or Jackett"
 msgstr "Prowlarr 또는 Jackett의 API 키"
 
@@ -156,7 +156,7 @@ msgctxt "TvShell"
 msgid "About {}"
 msgstr "{} 정보"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Accept and ask Steam"
 msgstr "동의하고 Steam에 요청"
 
@@ -168,7 +168,7 @@ msgctxt "SafetyRows"
 msgid "Access"
 msgstr "접근"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Account"
 msgstr "계정"
 
@@ -208,6 +208,10 @@ msgctxt "DesktopShell"
 msgid "Activity: {}"
 msgstr "활동: {}"
 
+msgctxt "PluginPanel"
+msgid "Add"
+msgstr "추가"
+
 msgctxt "PluginsBody"
 msgid "Add"
 msgstr "추가"
@@ -232,7 +236,7 @@ msgctxt "TvShell"
 msgid "Add games on your Steam and GOG wishlists to Favourites"
 msgstr "Steam 및 GOG 찜 목록의 게임을 즐겨찾기에 추가"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Add this plugin"
 msgstr "이 플러그인 추가"
 
@@ -298,7 +302,7 @@ msgctxt "TvShell"
 msgid "Added"
 msgstr "추가됨"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Address of Prowlarr or Jackett"
 msgstr "Prowlarr 또는 Jackett의 주소"
 
@@ -306,7 +310,7 @@ msgctxt "TvShell"
 msgid "Address of Prowlarr or Jackett"
 msgstr "Prowlarr 또는 Jackett의 주소"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Address of qBittorrent's web interface"
 msgstr "qBittorrent 웹 화면의 주소"
 
@@ -422,7 +426,7 @@ msgctxt "TvShell"
 msgid "And {} more in the folder."
 msgstr "폴더에 {}개 더 있습니다."
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Android app repositories"
 msgstr "Android 앱 저장소"
 
@@ -430,7 +434,7 @@ msgctxt "TvShell"
 msgid "Android app repositories"
 msgstr "Android 앱 저장소"
 
-msgctxt "SettingsCards"
+msgctxt "AndroidCard"
 msgid "Android apps"
 msgstr "Android 앱"
 
@@ -474,7 +478,7 @@ msgctxt "SettingsCards"
 msgid "Appearance"
 msgstr "모양"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Approve the request in the Steam app on your phone. Crumpet Market waits a few minutes."
 msgstr "휴대폰의 Steam 앱에서 요청을 승인하세요. Crumpet Market가 몇 분간 기다립니다."
 
@@ -485,6 +489,10 @@ msgstr "앱은 ‘플러그인’에서 선택한 출처에서 오며 Crumpet Ma
 msgctxt "PluginsBody"
 msgid "Apps for this device"
 msgstr "이 기기용 앱"
+
+msgctxt "TvShell"
+msgid "Apps made for other systems"
+msgstr "다른 시스템용 앱"
 
 msgctxt "LibraryBody"
 msgid "Apps you install from the store show up here, and the store can tell you when they have a new release."
@@ -502,7 +510,7 @@ msgctxt "TvQuestion"
 msgid "Are you using this on a TV?"
 msgstr "TV에서 사용 중인가요?"
 
-msgctxt "SettingsCards"
+msgctxt "GameKeys"
 msgid "Artwork for a game that has none of its own."
 msgstr "자체 그림이 없는 게임의 그림."
 
@@ -529,14 +537,6 @@ msgstr "앱을 설치하거나 제거할 때 PIN 요청"
 msgctxt "TvShell"
 msgid "Ask for the PIN to install or remove apps"
 msgstr "앱을 설치하거나 제거할 때 PIN 요청"
-
-msgctxt "SettingsCards"
-msgid "Ask other places about an app"
-msgstr "앱에 관해 다른 곳에 물어보기"
-
-msgctxt "TvShell"
-msgid "Ask other places about an app"
-msgstr "앱에 관해 다른 곳에 물어보기"
 
 msgctxt "SettingsCards"
 msgid "Ask where to save each download"
@@ -670,6 +670,10 @@ msgctxt "SourceBrowser"
 msgid "Browse one source"
 msgstr "출처 하나만 둘러보기"
 
+msgctxt "TvShell"
+msgid "Browse one source"
+msgstr "출처 하나만 둘러보기"
+
 msgctxt "DesktopShell"
 msgid "Browse {}"
 msgstr "{} 둘러보기"
@@ -678,7 +682,19 @@ msgctxt "MobileShell"
 msgid "Browse {}"
 msgstr "{} 둘러보기"
 
+msgctxt "PluginPanel"
+msgid "Browse {}"
+msgstr "{} 둘러보기"
+
+msgctxt "PluginWays"
+msgid "Browse {}"
+msgstr "{} 둘러보기"
+
 msgctxt "SourceBrowser"
+msgid "Browse {}"
+msgstr "{} 둘러보기"
+
+msgctxt "TvShell"
 msgid "Browse {}"
 msgstr "{} 둘러보기"
 
@@ -722,6 +738,10 @@ msgctxt "GateOverlay"
 msgid "Cancel"
 msgstr "취소"
 
+msgctxt "GitHubAccount"
+msgid "Cancel"
+msgstr "취소"
+
 msgctxt "GitHubLeave"
 msgid "Cancel"
 msgstr "취소"
@@ -734,11 +754,11 @@ msgctxt "OptionCard"
 msgid "Cancel"
 msgstr "취소"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Cancel"
 msgstr "취소"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Cancel"
 msgstr "취소"
 
@@ -754,15 +774,15 @@ msgctxt "DetailsBody"
 msgid "Cancel downloading {}"
 msgstr "{} 다운로드 취소"
 
+msgctxt "GitHubAccount"
+msgid "Cancel signing in"
+msgstr "로그인 취소"
+
 msgctxt "GitHubLeave"
 msgid "Cancel signing in"
 msgstr "로그인 취소"
 
-msgctxt "PluginsBody"
-msgid "Cancel signing in"
-msgstr "로그인 취소"
-
-msgctxt "SettingsCards"
+msgctxt "PluginPanel"
 msgid "Cancel signing in"
 msgstr "로그인 취소"
 
@@ -925,6 +945,14 @@ msgstr "다 입력했으면 '완료'를 선택하세요. 뒤로 버튼은 키보
 msgctxt "TvShell"
 msgid "Choose enter when it is typed. Back cancels."
 msgstr "다 입력했으면 '확인'을 선택하세요. 뒤로 버튼을 누르면 취소됩니다."
+
+msgctxt "SettingsCards"
+msgid "Choose in Plugins"
+msgstr "‘플러그인’에서 선택"
+
+msgctxt "TvShell"
+msgid "Choose in Plugins"
+msgstr "‘플러그인’에서 선택"
 
 msgctxt "SettingsCards"
 msgid "Choose the package {}"
@@ -1094,7 +1122,7 @@ msgctxt "TvShell"
 msgid "Confirm"
 msgstr "확인"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Confirm forgetting this Prowlarr or Jackett"
 msgstr "이 Prowlarr 또는 Jackett 잊기 확인"
 
@@ -1102,11 +1130,11 @@ msgctxt "SettingsCards"
 msgid "Confirm removing the installers"
 msgstr "설치 파일 삭제 확인"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Confirm removing the plugin {}"
 msgstr "플러그인 {} 제거 확인"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Confirm removing the repository {}"
 msgstr "저장소 {} 제거 확인"
 
@@ -1114,27 +1142,27 @@ msgctxt "LibraryItem"
 msgid "Confirm removing {}"
 msgstr "{} 제거 확인"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Confirm removing {}"
 msgstr "{} 제거 확인"
 
-msgctxt "SettingsCards"
+msgctxt "EpicAccount"
 msgid "Confirm signing out of Epic"
 msgstr "Epic 로그아웃 확인"
 
-msgctxt "SettingsCards"
+msgctxt "GogAccount"
 msgid "Confirm signing out of GOG"
 msgstr "GOG 로그아웃 확인"
 
-msgctxt "SettingsCards"
+msgctxt "GitHubAccount"
 msgid "Confirm signing out of GitHub"
 msgstr "GitHub 로그아웃 확인"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Confirm signing out of Steam"
 msgstr "Steam 로그아웃 확인"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Confirm signing out of {}"
 msgstr "{} 로그아웃 확인"
 
@@ -1142,7 +1170,7 @@ msgctxt "DetailsBody"
 msgid "Confirm uninstalling {}"
 msgstr "{} 설치 제거 확인"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Connect"
 msgstr "연결"
 
@@ -1150,7 +1178,7 @@ msgctxt "DetailsBody"
 msgid "Connect Steam"
 msgstr "Steam 연결"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Connect to Prowlarr or Jackett"
 msgstr "Prowlarr 또는 Jackett에 연결"
 
@@ -1158,7 +1186,7 @@ msgctxt "TvShell"
 msgid "Connect to Prowlarr or Jackett"
 msgstr "Prowlarr 또는 Jackett에 연결"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Connect to qBittorrent"
 msgstr "qBittorrent에 연결"
 
@@ -1218,7 +1246,7 @@ msgctxt "DetailRow"
 msgid "Copy {}"
 msgstr "{} 복사"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Copyright and takedowns"
 msgstr "저작권 및 삭제 요청"
 
@@ -1274,6 +1302,10 @@ msgctxt "SettingsWords"
 msgid "Crumpet Market downloads torrents itself, into your downloads folder, and says on a torrent's page how far it has got. It downloads while Crumpet Market is open, and goes on where it stopped the next time. Crumpet Market opens nothing in a torrent unless you choose to install from it."
 msgstr "Crumpet Market은 토렌트를 직접 다운로드 폴더에 내려받고, 얼마나 받았는지 토렌트 페이지에 표시합니다. Crumpet Market이 열려 있는 동안 내려받고, 다음에는 멈춘 곳부터 이어서 받습니다. 토렌트에서 설치하기로 선택하지 않는 한 Crumpet Market은 그 안의 어떤 것도 열지 않습니다."
 
+msgctxt "SettingsWords"
+msgid "Crumpet Market fetches a list that is the same for everyone, from GitHub. Which app you are looking at is not told. Switched off, the list is not fetched, and nothing from it is shown."
+msgstr "Crumpet Market은 모두에게 똑같은 목록을 GitHub에서 가져옵니다. 어떤 앱을 보고 있는지는 알리지 않습니다. 끄면 목록을 가져오지 않고 그 내용도 표시하지 않습니다."
+
 msgctxt "SettingsCards"
 msgid "Crumpet Market goes by what its sources say: Steam's adult-only marks, an app's own age rating, and its list of well-known adult sites. A site it has never heard of is not recognised, and most sources say nothing about age at all."
 msgstr "Crumpet Market는 소스가 알려 주는 정보를 따릅니다. Steam의 성인 전용 표시, 앱 자체의 연령 등급, 그리고 잘 알려진 성인 사이트 목록입니다. 처음 보는 사이트는 알아보지 못하며, 대부분의 소스는 연령 정보를 전혀 제공하지 않습니다."
@@ -1318,7 +1350,7 @@ msgctxt "TipsWords"
 msgid "Crumpet Market is set up well for you."
 msgstr "Crumpet Market이 잘 설정되어 있습니다."
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Crumpet Market keeps a Steam Web API key for your account, to keep your hours and library up to date and show your achievements."
 msgstr "Crumpet Market는 계정의 Steam 웹 API 키를 보관해 플레이 시간과 라이브러리를 최신으로 유지하고 도전 과제를 보여 줍니다."
 
@@ -1558,7 +1590,7 @@ msgctxt "SettingsCards"
 msgid "Downloads go to"
 msgstr "다운로드 위치"
 
-msgctxt "SettingsCards"
+msgctxt "GameKeys"
 msgid "Each is optional, free from its site, and kept on this device with your other sign-ins."
 msgstr "모두 선택 사항이며 각 사이트에서 무료로 받을 수 있고, 다른 로그인과 함께 이 기기에 보관됩니다."
 
@@ -1570,7 +1602,7 @@ msgctxt "SystemLogPanel"
 msgid "Earlier logs"
 msgstr "이전 로그"
 
-msgctxt "SettingsCards"
+msgctxt "EpicAccount"
 msgid "Epic Games"
 msgstr "Epic Games"
 
@@ -1706,11 +1738,11 @@ msgctxt "DetailsBody"
 msgid "Files that won't work on this device"
 msgstr "이 기기에서 작동하지 않는 파일"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Files you brought"
 msgstr "직접 가져온 파일"
 
-msgctxt "SettingsCards"
+msgctxt "KeysKept"
 msgid "Find a keyring app"
 msgstr "키링 앱 찾기"
 
@@ -1782,15 +1814,15 @@ msgctxt "SettingsWords"
 msgid "For those who want no cover at all: adult things are shown as they are, among everything else, and open without a question."
 msgstr "아무것도 가리고 싶지 않은 분을 위한 설정입니다. 성인용 항목이 다른 항목과 함께 그대로 표시되고, 묻지 않고 열립니다."
 
-msgctxt "PluginsBody"
+msgctxt "GameKeys"
 msgid "Forget"
 msgstr "지우기"
 
-msgctxt "SettingsCards"
+msgctxt "PluginPanel"
 msgid "Forget"
 msgstr "지우기"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Forget this Prowlarr or Jackett"
 msgstr "이 Prowlarr 또는 Jackett 지우기"
 
@@ -1798,7 +1830,7 @@ msgctxt "TvShell"
 msgid "Forget this Prowlarr or Jackett"
 msgstr "이 Prowlarr 또는 Jackett 지우기"
 
-msgctxt "SettingsCards"
+msgctxt "GameKeys"
 msgid "Forget {}"
 msgstr "{} 잊기"
 
@@ -1866,6 +1898,10 @@ msgctxt "DetailsBody"
 msgid "From {}"
 msgstr "{} 제공"
 
+msgctxt "PluginsBody"
+msgid "From {}"
+msgstr "{} 제공"
+
 msgctxt "SourceTabs"
 msgid "From {}"
 msgstr "{} 제공"
@@ -1874,7 +1910,7 @@ msgctxt "TvShell"
 msgid "From {}"
 msgstr "{} 제공"
 
-msgctxt "SettingsCards"
+msgctxt "ProtonCards"
 msgid "GE-Proton"
 msgstr "GE-Proton"
 
@@ -1882,7 +1918,7 @@ msgctxt "TvShell"
 msgid "GE-Proton"
 msgstr "GE-Proton"
 
-msgctxt "SettingsCards"
+msgctxt "GogAccount"
 msgid "GOG"
 msgstr "GOG"
 
@@ -1942,25 +1978,37 @@ msgctxt "DetailsBody"
 msgid "Get updates for {} again"
 msgstr "{} 업데이트 다시 받기"
 
-msgctxt "SettingsCards"
+msgctxt "GitHubAccount"
 msgid "GitHub access"
 msgstr "GitHub 액세스"
+
+msgctxt "SettingsWords"
+msgid "GitHub and Valve. For the first Windows app: that this device fetched what runs it. Each time one starts: whether there is a newer Proton. Proton-CachyOS is asked about when you choose it and at each check for updates. Which app it is, is not told."
+msgstr "GitHub와 Valve. 첫 Windows 앱일 때: 이 기기가 실행에 필요한 것을 받았다는 사실. Windows 앱이 시작될 때마다: 새 Proton이 있는지. Proton-CachyOS는 선택할 때와 업데이트를 확인할 때마다 문의합니다. 어떤 앱인지는 알리지 않습니다."
 
 msgctxt "SettingsWords"
 msgid "GitHub has more than these. The ones changed lately are listed."
 msgstr "GitHub에는 더 있습니다. 최근에 변경된 것만 표시합니다."
 
-msgctxt "SettingsCards"
+msgctxt "GitHubAccount"
 msgid "GitHub token"
 msgstr "GitHub 토큰"
+
+msgctxt "SettingsWords"
+msgid "GitHub, for which apps Crumpet's testers tried"
+msgstr "GitHub: Crumpet의 테스터가 사용해 본 앱"
+
+msgctxt "SettingsWords"
+msgid "GitHub, for which games' anti-cheat stops them on Linux"
+msgstr "GitHub: 안티치트 때문에 Linux에서 실행되지 않는 게임"
 
 msgctxt "SettingsWords"
 msgid "GitHub, once, the first time the music is on: that this device fetched it"
 msgstr "GitHub, 한 번, 음악을 처음 켤 때: 이 기기가 음악을 받았다는 사실"
 
 msgctxt "SettingsWords"
-msgid "GitHub: how to set apps up, which of them Crumpet's testers tried, which games' anti-cheat stops them on Linux, which websites suit a TV and, if you added a plugin from Community, which plugins were reported. Which app you are looking at is not told."
-msgstr "GitHub: 앱 설정 방법, 그중 Crumpet의 테스터가 사용해 본 앱, 안티치트 때문에 Linux에서 실행되지 않는 게임, TV에 알맞은 웹사이트, 그리고 커뮤니티 플러그인을 추가했다면 신고된 플러그인. 어떤 앱을 보고 있는지는 알리지 않습니다."
+msgid "GitHub: how to set apps up, which websites suit a TV and, if you added a plugin from Community, which plugins were reported. Which app you are looking at is not told."
+msgstr "GitHub: 앱 설정 방법, TV에 알맞은 웹사이트, 그리고 커뮤니티 플러그인을 추가했다면 신고된 플러그인. 어떤 앱을 보고 있는지는 알리지 않습니다."
 
 msgctxt "SettingsCards"
 msgid "Go back"
@@ -2047,7 +2095,7 @@ msgctxt "TvShell"
 msgid "Home"
 msgstr "홈"
 
-msgctxt "SettingsCards"
+msgctxt "ProtonCards"
 msgid "How Windows apps run"
 msgstr "Windows 앱 실행 방식"
 
@@ -2079,7 +2127,7 @@ msgctxt "VideoControls"
 msgid "How loud the video is"
 msgstr "동영상 음량"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "How safe is it?"
 msgstr "얼마나 안전한가요?"
 
@@ -2115,15 +2163,27 @@ msgctxt "SettingsWords"
 msgid "If you run Prowlarr or Jackett, a search can also ask it, and with it every torrent site you set up there. Give its address and the API key from its own settings. Which sites are searched is decided there: Crumpet Market adds none. The key is kept in Crumpet Market's settings file on this device."
 msgstr "Prowlarr 또는 Jackett을 사용 중이라면 검색할 때 거기에도 물을 수 있고, 거기에 설정한 모든 토렌트 사이트가 함께 검색됩니다. 주소와 그 프로그램 설정에 있는 API 키를 입력하세요. 어떤 사이트를 검색할지는 거기서 정해지며 Crumpet Market는 아무것도 추가하지 않습니다. 키는 이 기기의 Crumpet Market 설정 파일에 보관됩니다."
 
+msgctxt "PluginPanel"
+msgid "In Crumpet Market"
+msgstr "Crumpet Market에서"
+
 msgctxt "SettingsWords"
 msgid "In the small window you cannot sign in through Google, Apple or a console."
 msgstr "작은 창에서는 Google, Apple 또는 콘솔 계정으로 로그인할 수 없습니다."
+
+msgctxt "PluginsBody"
+msgid "In use"
+msgstr "사용 중"
 
 msgctxt "SettingsCards"
 msgid "Include pre-releases"
 msgstr "사전 릴리스 포함"
 
 msgctxt "DetailsBody"
+msgid "Information"
+msgstr "정보"
+
+msgctxt "PluginsBody"
 msgid "Information"
 msgstr "정보"
 
@@ -2134,6 +2194,10 @@ msgstr "정보"
 msgctxt "TvShell"
 msgid "Information"
 msgstr "정보"
+
+msgctxt "TvShell"
+msgid "Information about apps"
+msgstr "앱에 관한 정보"
 
 msgctxt "DetailsBody"
 msgid "Install"
@@ -2150,30 +2214,6 @@ msgstr "설치"
 msgctxt "TvShell"
 msgid "Install"
 msgstr "설치"
-
-msgctxt "PluginsBody"
-msgid "Install App Installer from the Microsoft Store, then open Crumpet Market again."
-msgstr "Microsoft Store에서 앱 설치 관리자를 설치한 다음 Crumpet Market을 다시 여세요."
-
-msgctxt "TvShell"
-msgid "Install App Installer from the Microsoft Store, then open Crumpet Market again."
-msgstr "Microsoft Store에서 앱 설치 관리자를 설치한 다음 Crumpet Market을 다시 여세요."
-
-msgctxt "SettingsCards"
-msgid "Install GameMode to use this."
-msgstr "사용하려면 GameMode를 설치하세요."
-
-msgctxt "SettingsCards"
-msgid "Install MangoHud to use this."
-msgstr "사용하려면 MangoHud를 설치하세요."
-
-msgctxt "PluginsBody"
-msgid "Install Python to use search plugins."
-msgstr "검색 플러그인을 쓰려면 Python을 설치하세요."
-
-msgctxt "TvShell"
-msgid "Install Python to use search plugins."
-msgstr "검색 플러그인을 쓰려면 Python을 설치하세요."
 
 msgctxt "TvShell"
 msgid "Install again"
@@ -2283,7 +2323,7 @@ msgctxt "TvShell"
 msgid "Is this the same app as another listing?"
 msgstr "다른 항목과 같은 앱인가요?"
 
-msgctxt "SettingsCards"
+msgctxt "GameKeys"
 msgid "IsThereAnyDeal key"
 msgstr "IsThereAnyDeal 키"
 
@@ -2399,7 +2439,7 @@ msgctxt "TvShell"
 msgid "Keep the handheld on until this finishes."
 msgstr "끝날 때까지 게임기를 켜 두세요."
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Keep them up to date"
 msgstr "최신으로 유지"
 
@@ -2423,7 +2463,7 @@ msgctxt "TvShell"
 msgid "Keep this version"
 msgstr "이 버전 유지"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Keep your Steam hours and library up to date? Crumpet Market can keep a Steam Web API key for your account, made on Steam's own page. It reads what you own, how long you have played and which achievements you have. It cannot buy or sell anything or change your account, but whoever holds it can also see and decline your trade offers, so it is kept where your sign-ins are kept and nowhere else."
 msgstr "Steam 플레이 시간과 라이브러리를 최신으로 유지할까요? Crumpet Market는 Steam 자체 페이지에서 만든 계정의 Steam 웹 API 키를 보관할 수 있습니다. 이 키로 보유한 항목, 플레이 시간, 달성한 도전 과제를 읽습니다. 무엇을 사거나 팔거나 계정을 바꿀 수는 없지만, 키를 가진 사람은 거래 제안을 보고 거절할 수도 있으므로 로그인 정보를 보관하는 곳에만 보관합니다."
 
@@ -2584,7 +2624,7 @@ msgctxt "ThemePictures"
 msgid "Light pages"
 msgstr "밝은 페이지"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "List every repository"
 msgstr "모든 저장소 보기"
 
@@ -2785,6 +2825,10 @@ msgid "More about an app"
 msgstr "앱에 관한 추가 정보"
 
 msgctxt "TvShell"
+msgid "More about an app"
+msgstr "앱에 관한 추가 정보"
+
+msgctxt "TvShell"
 msgid "More about {}"
 msgstr "{}에 대해 더 보기"
 
@@ -2808,7 +2852,7 @@ msgctxt "TvShell"
 msgid "More like this"
 msgstr "비슷한 것 더 보기"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "More repositories ({})"
 msgstr "저장소 더 보기({})"
 
@@ -2868,7 +2912,7 @@ msgctxt "TvShell"
 msgid "Name to show next to your review"
 msgstr "리뷰 옆에 표시할 이름"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Name to sign in to qBittorrent with"
 msgstr "qBittorrent에 로그인할 이름"
 
@@ -2992,6 +3036,10 @@ msgctxt "TvShell"
 msgid "Not earned yet"
 msgstr "아직 달성하지 않음"
 
+msgctxt "ProtonCards"
+msgid "Not for this device"
+msgstr "이 기기용 아님"
+
 msgctxt "TvShell"
 msgid "Not for this device"
 msgstr "이 기기용 아님"
@@ -3008,7 +3056,7 @@ msgctxt "ReviewForm"
 msgid "Not now"
 msgstr "나중에"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Not now"
 msgstr "나중에"
 
@@ -3048,7 +3096,7 @@ msgctxt "ActivityBox"
 msgid "Not shared"
 msgstr "공유하지 않음"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Not signed in"
 msgstr "로그인 안 됨"
 
@@ -3100,15 +3148,15 @@ msgctxt "TvShell"
 msgid "Nothing of it is sent to anyone"
 msgstr "어떤 부분도 누구에게도 보내지 않습니다"
 
-msgctxt "SettingsCards"
-msgid "Nothing: it is switched off"
-msgstr "없음: 꺼져 있습니다"
-
-msgctxt "TvShell"
+msgctxt "SettingsWords"
 msgid "Nothing: it is switched off"
 msgstr "없음: 꺼져 있습니다"
 
 msgctxt "SettingsCards"
+msgid "Nothing: they are switched off"
+msgstr "없음: 꺼져 있습니다"
+
+msgctxt "SettingsWords"
 msgid "Nothing: they are switched off"
 msgstr "없음: 꺼져 있습니다"
 
@@ -3128,13 +3176,17 @@ msgctxt "ChartEntry"
 msgid "Number {0}: {1}"
 msgstr "{0}위: {1}"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "OK"
 msgstr "확인"
 
 msgctxt "TvShell"
 msgid "OK changes it"
 msgstr "OK로 바꾸기"
+
+msgctxt "TvShell"
+msgid "OK on a source shows what it has. Under them you switch sources on and off. Left is the list of sections."
+msgstr "소스에서 확인을 누르면 그 안의 앱을 보여 줍니다. 그 아래에서 소스를 켜거나 끌 수 있습니다. 왼쪽은 섹션 목록입니다."
 
 msgctxt "TvReader"
 msgid "OK or Back to close."
@@ -3172,7 +3224,7 @@ msgctxt "TvShell"
 msgid "OK: translate"
 msgstr "확인: 번역"
 
-msgctxt "SettingsCards"
+msgctxt "ProtonCards"
 msgid "Off"
 msgstr "끔"
 
@@ -3196,17 +3248,9 @@ msgctxt "SettingsWords"
 msgid "Off, adult things are only ever found by searching. On, they may also appear on the home page, covered like everywhere else."
 msgstr "끄면 성인용 항목은 검색으로만 찾을 수 있습니다. 켜면 홈 화면에도 나타날 수 있으며, 다른 곳과 마찬가지로 가려져 있습니다."
 
-msgctxt "SettingsCards"
-msgid "Offer Android apps"
-msgstr "Android 앱 제공"
-
 msgctxt "TvShell"
 msgid "Offer Android apps, set up to run here through Teacake"
 msgstr "Teacake로 여기서 실행되도록 설정한 Android 앱 제공"
-
-msgctxt "SettingsCards"
-msgid "Offer Windows apps"
-msgstr "Windows 앱 제공"
 
 msgctxt "TvShell"
 msgid "Offer Windows apps, set up to run here through Proton"
@@ -3224,7 +3268,7 @@ msgctxt "FamilyRow"
 msgid "Official"
 msgstr "공식"
 
-msgctxt "SettingsCards"
+msgctxt "ProtonCards"
 msgid "On"
 msgstr "켬"
 
@@ -3240,13 +3284,9 @@ msgctxt "PluginsBody"
 msgid "On GitHub since"
 msgstr "GitHub에 올라온 때"
 
-msgctxt "SettingsCards"
+msgctxt "GameKeys"
 msgid "On a game's Prices tab, every authorised store's price and the lowest it has been."
 msgstr "게임의 가격 탭에 공식 판매처별 가격과 역대 최저가를 보여 줍니다."
-
-msgctxt "SettingsWords"
-msgid "On an app's page, Crumpet Market asks Wikidata and Wikipedia what the app is, OSV.dev and OpenSSF Scorecard about its security, Repology and endoflife.date how current it is, and GitLab what F-Droid notes about it. For the badges on Steam games it asks ProtonDB. Each learns which app was asked about, and this device's network address. Apps from lists you added yourself are never asked about."
-msgstr "앱 페이지에서 Crumpet Market은 Wikidata와 Wikipedia에 어떤 앱인지, OSV.dev와 OpenSSF Scorecard에 보안은 어떤지, Repology와 endoflife.date에 얼마나 최신인지, GitLab에 F-Droid가 무엇을 적어 두었는지 물어봅니다. Steam 게임의 배지는 ProtonDB에 물어봅니다. 각 서비스는 어떤 앱에 관한 요청인지와 이 기기의 네트워크 주소를 알게 됩니다. 직접 추가한 목록의 앱에 관해서는 절대 물어보지 않습니다."
 
 msgctxt "SaleBanner"
 msgid "On sale now"
@@ -3256,11 +3296,11 @@ msgctxt "TvSaleBanner"
 msgid "On sale now"
 msgstr "지금 할인 중"
 
-msgctxt "GitHubLeave"
+msgctxt "GitHubAccount"
 msgid "On this or any other device, open github.com/login/device and enter this code:"
 msgstr "이 기기나 다른 기기에서 github.com/login/device를 열고 이 코드를 입력하세요:"
 
-msgctxt "SettingsCards"
+msgctxt "GitHubLeave"
 msgid "On this or any other device, open github.com/login/device and enter this code:"
 msgstr "이 기기나 다른 기기에서 github.com/login/device를 열고 이 코드를 입력하세요:"
 
@@ -3276,6 +3316,10 @@ msgctxt "TvShell"
 msgid "On-screen keyboard"
 msgstr "화면 키보드"
 
+msgctxt "SettingsWords"
+msgid "Once you give Crumpet Market your key for it: the game, that key and, for prices, your country. Switched off, it is not asked, and nothing from it is shown."
+msgstr "Crumpet Market에 키를 입력하면: 게임, 그 키, 그리고 가격의 경우 국가가 전달됩니다. 끄면 물어보지 않고 그곳의 내용도 표시하지 않습니다."
+
 msgctxt "TvSignIn"
 msgid "One moment…"
 msgstr "잠시만요…"
@@ -3287,6 +3331,10 @@ msgstr "설치되지 않은 브라우저는 대신 설치해 드리며, 설치�
 msgctxt "SettingsCards"
 msgid "One not installed is installed for you, and your web apps open in it once it is in."
 msgstr "설치되지 않은 브라우저는 대신 설치해 드리며, 설치되면 웹 앱이 그 브라우저에서 열립니다."
+
+msgctxt "SettingsWords"
+msgid "Only Steam"
+msgstr "Steam만"
 
 msgctxt "MobileShell"
 msgid "Only apps that work on this device are listed."
@@ -3336,7 +3384,7 @@ msgctxt "SettingsCards"
 msgid "Open folder"
 msgstr "폴더 열기"
 
-msgctxt "SettingsCards"
+msgctxt "ProtonCards"
 msgid "Open its folder"
 msgstr "폴더 열기"
 
@@ -3352,6 +3400,10 @@ msgctxt "TvShell"
 msgid "Open its store page"
 msgstr "스토어 페이지 열기"
 
+msgctxt "PluginWays"
+msgid "Open its website"
+msgstr "웹사이트 열기"
+
 msgctxt "TvShell"
 msgid "Open link {}"
 msgstr "{} 링크 열기"
@@ -3360,29 +3412,29 @@ msgctxt "SystemLogPanel"
 msgid "Open log file"
 msgstr "로그 파일 열기"
 
+msgctxt "PluginPanel"
+msgid "Open on GitHub"
+msgstr "GitHub에서 열기"
+
 msgctxt "PluginsBody"
 msgid "Open on GitHub"
 msgstr "GitHub에서 열기"
+
+msgctxt "GitHubAccount"
+msgid "Open that page"
+msgstr "해당 페이지 열기"
 
 msgctxt "GitHubLeave"
 msgid "Open that page"
 msgstr "해당 페이지 열기"
 
-msgctxt "PluginsBody"
-msgid "Open that page"
-msgstr "해당 페이지 열기"
-
-msgctxt "SettingsCards"
+msgctxt "PluginPanel"
 msgid "Open that page"
 msgstr "해당 페이지 열기"
 
 msgctxt "TvSignIn"
 msgid "Open the Steam app on your phone, scan this code and approve the sign-in there."
 msgstr "휴대폰에서 Steam 앱을 열고 이 코드를 스캔한 다음 앱에서 로그인을 승인하세요."
-
-msgctxt "PluginsBody"
-msgid "Open the account"
-msgstr "계정 열기"
 
 msgctxt "SystemBody"
 msgid "Open the file with everything the updater said"
@@ -3484,7 +3536,7 @@ msgctxt "SettingsWords"
 msgid "Or keep it in a folder you keep in sync between your devices (with Syncthing, Nextcloud or Dropbox, say): each device keeps its own list there and brings in the others'. Nothing goes anywhere else."
 msgstr "또는 기기 간에 동기화하는 폴더(예: Syncthing, Nextcloud, Dropbox)에 보관하세요. 각 기기는 그곳에 자신의 목록을 두고 다른 기기의 목록을 가져옵니다. 다른 곳으로는 아무것도 가지 않습니다."
 
-msgctxt "SettingsCards"
+msgctxt "GitHubAccount"
 msgid "Or paste a personal access token (one with no scopes is enough):"
 msgstr "또는 개인 액세스 토큰을 붙여 넣으세요(범위가 없는 토큰이면 충분합니다):"
 
@@ -3560,11 +3612,11 @@ msgctxt "SettingsCards"
 msgid "PIN"
 msgstr "PIN"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Password"
 msgstr "비밀번호"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Password (saved)"
 msgstr "비밀번호(저장됨)"
 
@@ -3572,7 +3624,7 @@ msgctxt "TvShell"
 msgid "Password (saved)"
 msgstr "비밀번호(저장됨)"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Password to sign in to qBittorrent with"
 msgstr "qBittorrent에 로그인할 비밀번호"
 
@@ -3580,7 +3632,7 @@ msgctxt "TvShell"
 msgid "Password to sign in to qBittorrent with"
 msgstr "qBittorrent에 로그인할 비밀번호"
 
-msgctxt "SettingsCards"
+msgctxt "GameKeys"
 msgid "Paste a key"
 msgstr "키 붙여넣기"
 
@@ -3588,15 +3640,15 @@ msgctxt "SettingsWords"
 msgid "Paste a magnet link, or the address of a torrent file, where you search, and the torrent gets a page of its own. Crumpet Market lists no torrent sites of its own: a search finds the torrents makers publish for their own software, the Internet Archive's (until you switch it off here), and what you add here. In Family mode it finds none of these but the makers' own."
 msgstr "검색창에 마그넷 링크나 토렌트 파일 주소를 붙여 넣으면 그 토렌트의 페이지가 생깁니다. Crumpet Market에는 자체 토렌트 사이트가 없습니다. 검색으로 찾는 것은 제작자가 자기 소프트웨어용으로 공개한 토렌트, Internet Archive의 토렌트(여기서 끄기 전까지), 여기서 추가한 것뿐입니다. 가족 모드에서는 제작자의 것만 찾습니다."
 
-msgctxt "SettingsCards"
+msgctxt "GameKeys"
 msgid "Paste a new key to replace it"
 msgstr "바꿀 새 키 붙여넣기"
 
-msgctxt "SettingsCards"
+msgctxt "GitHubAccount"
 msgid "Paste a new token to replace it"
 msgstr "바꾸려면 새 토큰을 붙여 넣으세요"
 
-msgctxt "SettingsCards"
+msgctxt "GitHubAccount"
 msgid "Paste a token"
 msgstr "토큰 붙여 넣기"
 
@@ -3648,7 +3700,7 @@ msgctxt "TvShell"
 msgid "Paused. Resume carries on from where it stopped."
 msgstr "일시 중지됨. 다시 시작하면 멈춘 곳부터 이어서 받습니다."
 
-msgctxt "SettingsCards"
+msgctxt "ProtonCards"
 msgid "Performance figures"
 msgstr "성능 수치"
 
@@ -3720,6 +3772,14 @@ msgctxt "TvShell"
 msgid "Playing a trailer the first time"
 msgstr "예고편을 처음 재생할 때"
 
+msgctxt "DetailsBody"
+msgid "Plugin"
+msgstr "플러그인"
+
+msgctxt "TvShell"
+msgid "Plugin"
+msgstr "플러그인"
+
 msgctxt "DesktopShell"
 msgid "Plugins"
 msgstr "플러그인"
@@ -3729,10 +3789,6 @@ msgid "Plugins"
 msgstr "플러그인"
 
 msgctxt "PluginsBody"
-msgid "Plugins"
-msgstr "플러그인"
-
-msgctxt "SettingsBody"
 msgid "Plugins"
 msgstr "플러그인"
 
@@ -3796,7 +3852,7 @@ msgctxt "TvShell"
 msgid "Press Right to read on"
 msgstr "오른쪽을 눌러 계속 읽기"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Press again to forget it"
 msgstr "한 번 더 누르면 잊습니다"
 
@@ -3804,7 +3860,7 @@ msgctxt "LibraryItem"
 msgid "Press again to remove"
 msgstr "한 번 더 누르면 제거합니다"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Press again to remove"
 msgstr "한 번 더 누르면 제거합니다"
 
@@ -3812,11 +3868,23 @@ msgctxt "SettingsCards"
 msgid "Press again to remove them"
 msgstr "한 번 더 누르면 모두 삭제합니다"
 
-msgctxt "PluginsBody"
+msgctxt "EpicAccount"
 msgid "Press again to sign out"
 msgstr "한 번 더 누르면 로그아웃합니다"
 
-msgctxt "SettingsCards"
+msgctxt "GitHubAccount"
+msgid "Press again to sign out"
+msgstr "한 번 더 누르면 로그아웃합니다"
+
+msgctxt "GogAccount"
+msgid "Press again to sign out"
+msgstr "한 번 더 누르면 로그아웃합니다"
+
+msgctxt "PluginPanel"
+msgid "Press again to sign out"
+msgstr "한 번 더 누르면 로그아웃합니다"
+
+msgctxt "SteamAccount"
 msgid "Press again to sign out"
 msgstr "한 번 더 누르면 로그아웃합니다"
 
@@ -3872,7 +3940,7 @@ msgctxt "DetailsBody"
 msgid "Project page"
 msgstr "프로젝트 페이지"
 
-msgctxt "SettingsCards"
+msgctxt "ProtonCards"
 msgid "Proton version"
 msgstr "Proton 버전"
 
@@ -3880,15 +3948,11 @@ msgctxt "TvShell"
 msgid "Proton version for Windows apps"
 msgstr "Windows 앱용 Proton 버전"
 
-msgctxt "SettingsCards"
+msgctxt "SettingsWords"
 msgid "ProtonDB too, for how well it runs"
 msgstr "얼마나 잘 실행되는지 알기 위해 ProtonDB에도"
 
-msgctxt "TvShell"
-msgid "ProtonDB too, for how well it runs"
-msgstr "얼마나 잘 실행되는지 알기 위해 ProtonDB에도"
-
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Prowlarr or Jackett"
 msgstr "Prowlarr 또는 Jackett"
 
@@ -3896,7 +3960,7 @@ msgctxt "SafetyRows"
 msgid "Publisher"
 msgstr "게시자"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "QR code to scan with the Steam app"
 msgstr "Steam 앱으로 스캔할 QR 코드"
 
@@ -3904,7 +3968,7 @@ msgctxt "TvSignIn"
 msgid "QR code to scan with the Steam app"
 msgstr "Steam 앱으로 스캔할 QR 코드"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "QR code to scan with your phone's camera"
 msgstr "휴대폰 카메라로 스캔할 QR 코드"
 
@@ -3972,7 +4036,7 @@ msgctxt "TvShell"
 msgid "Read"
 msgstr "읽기"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Read Steam's terms"
 msgstr "Steam 약관 읽기"
 
@@ -4072,7 +4136,7 @@ msgctxt "ReviewForm"
 msgid "Recommended"
 msgstr "추천"
 
-msgctxt "SettingsCards"
+msgctxt "GogAccount"
 msgid "Record achievements in GOG games"
 msgstr "GOG 게임의 업적 기록"
 
@@ -4124,7 +4188,7 @@ msgctxt "LibraryItem"
 msgid "Remove"
 msgstr "제거"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Remove"
 msgstr "제거"
 
@@ -4152,7 +4216,7 @@ msgctxt "SettingsCards"
 msgid "Remove the installers of apps that are installed"
 msgstr "이미 설치된 앱의 설치 파일 삭제"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Remove the key"
 msgstr "키 제거"
 
@@ -4164,7 +4228,7 @@ msgctxt "TvShell"
 msgid "Remove the language packs"
 msgstr "언어 팩 제거"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Remove the plugin {}"
 msgstr "플러그인 {} 제거"
 
@@ -4172,7 +4236,7 @@ msgctxt "TvShell"
 msgid "Remove the plugin {}"
 msgstr "플러그인 {} 제거"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Remove the repository {}"
 msgstr "저장소 {} 제거"
 
@@ -4196,7 +4260,7 @@ msgctxt "LibraryItem"
 msgid "Remove {}"
 msgstr "{} 제거"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Remove {}"
 msgstr "{} 제거"
 
@@ -4364,7 +4428,7 @@ msgctxt "TvShell"
 msgid "Safety"
 msgstr "안전"
 
-msgctxt "SettingsCards"
+msgctxt "ProtonCards"
 msgid "Same as the others"
 msgstr "다른 앱과 동일"
 
@@ -4372,7 +4436,11 @@ msgctxt "TvShell"
 msgid "Same as the others"
 msgstr "다른 앱과 동일"
 
-msgctxt "SettingsCards"
+msgctxt "GameKeys"
+msgid "Save"
+msgstr "저장"
+
+msgctxt "GitHubAccount"
 msgid "Save"
 msgstr "저장"
 
@@ -4396,15 +4464,15 @@ msgctxt "TvShell"
 msgid "Save to a file"
 msgstr "파일로 저장"
 
-msgctxt "SettingsCards"
+msgctxt "GitHubAccount"
 msgid "Save token"
 msgstr "토큰 저장"
 
-msgctxt "SettingsCards"
+msgctxt "GameKeys"
 msgid "Save {}"
 msgstr "{} 저장"
 
-msgctxt "SettingsCards"
+msgctxt "GitHubAccount"
 msgid "Saved"
 msgstr "저장됨"
 
@@ -4424,7 +4492,7 @@ msgctxt "TvShell"
 msgid "Scan a code with your phone, open a link on any device, or sign in on this handheld."
 msgstr "휴대폰으로 코드를 스캔하거나, 아무 기기에서나 링크를 열거나, 이 휴대용 게임기에서 로그인하세요."
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Scan this with the Steam app on your phone and approve the sign-in there."
 msgstr "휴대폰의 Steam 앱으로 이 코드를 스캔하고 앱에서 로그인을 승인하세요."
 
@@ -4432,7 +4500,7 @@ msgctxt "TvSignIn"
 msgid "Scan this with the Steam app on your phone, or open {} and enter this code:"
 msgstr "휴대폰의 Steam 앱으로 스캔하거나, {}을(를) 열고 이 코드를 입력하세요:"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Scan this with your phone, or open {} and enter this code:"
 msgstr "휴대전화로 스캔하거나 {}을(를) 열고 이 코드를 입력하세요:"
 
@@ -4440,7 +4508,7 @@ msgctxt "TvSignIn"
 msgid "Scan this with your phone, or open {} and enter this code:"
 msgstr "휴대전화로 스캔하거나 {}을(를) 열고 이 코드를 입력하세요:"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Scanned. Approve it in the Steam app."
 msgstr "스캔했습니다. Steam 앱에서 승인하세요."
 
@@ -4520,11 +4588,19 @@ msgctxt "TvShell"
 msgid "Search for {}"
 msgstr "'{}' 검색"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Search plugins"
 msgstr "검색 플러그인"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
+msgid "Search plugins need Python. It is installed with the first one you add."
+msgstr "검색 플러그인에는 Python이 필요합니다. 처음 추가하는 플러그인과 함께 설치됩니다."
+
+msgctxt "TvShell"
+msgid "Search plugins need Python. It is installed with the first one you add."
+msgstr "검색 플러그인에는 Python이 필요합니다. 처음 추가하는 플러그인과 함께 설치됩니다."
+
+msgctxt "PluginPanel"
 msgid "Search the Internet Archive"
 msgstr "Internet Archive 검색"
 
@@ -4611,6 +4687,10 @@ msgstr "페이지 보기"
 msgctxt "DetailsBody"
 msgid "See it where it was written"
 msgstr "작성된 곳에서 보기"
+
+msgctxt "TvShell"
+msgid "See its page"
+msgstr "페이지 보기"
 
 msgctxt "DetailsBody"
 msgid "See review {} where it was written"
@@ -4808,7 +4888,7 @@ msgctxt "TvShell"
 msgid "Share"
 msgstr "공유"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Share the torrents you download"
 msgstr "내려받은 토렌트 공유"
 
@@ -4847,14 +4927,6 @@ msgstr "앱 메뉴에 Crumpet Market 표시"
 msgctxt "TvShell"
 msgid "Show Crumpet Market in the app menu"
 msgstr "앱 메뉴에 Crumpet Market 표시"
-
-msgctxt "SettingsCards"
-msgid "Show Crumpet's own tests"
-msgstr "Crumpet의 자체 테스트 표시"
-
-msgctxt "TvShell"
-msgid "Show Crumpet's own tests"
-msgstr "Crumpet의 자체 테스트 표시"
 
 msgctxt "SettingsCards"
 msgid "Show adult content uncovered"
@@ -4984,17 +5056,13 @@ msgctxt "TvShell"
 msgid "Show log"
 msgstr "로그 보기"
 
-msgctxt "SettingsCards"
+msgctxt "ProtonCards"
 msgid "Show performance figures"
 msgstr "성능 수치 표시"
 
 msgctxt "TvShell"
 msgid "Show performance figures"
 msgstr "성능 수치 표시"
-
-msgctxt "SettingsCards"
-msgid "Show ratings and reviews"
-msgstr "평점 및 리뷰 표시"
 
 msgctxt "DetailsBody"
 msgid "Show the downloaded files in their folder"
@@ -5053,7 +5121,7 @@ msgctxt "Toast"
 msgid "Show what happened"
 msgstr "무슨 일인지 보기"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Show what has no rights stated"
 msgstr "권리 표시가 없는 것 보기"
 
@@ -5086,7 +5154,11 @@ msgctxt "DetailsBody"
 msgid "Sign in"
 msgstr "로그인"
 
-msgctxt "PluginsBody"
+msgctxt "PluginCard"
+msgid "Sign in"
+msgstr "로그인"
+
+msgctxt "PluginPanel"
 msgid "Sign in"
 msgstr "로그인"
 
@@ -5094,19 +5166,19 @@ msgctxt "TvShell"
 msgid "Sign in"
 msgstr "로그인"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Sign in in a browser"
 msgstr "브라우저에서 로그인"
 
-msgctxt "SettingsCards"
+msgctxt "EpicAccount"
 msgid "Sign in on Epic's page in the window that opened. Close it to stop."
 msgstr "열린 창의 Epic 페이지에서 로그인하세요. 중지하려면 창을 닫으세요."
 
-msgctxt "SettingsCards"
+msgctxt "GogAccount"
 msgid "Sign in on GOG's page in the window that opened. Close it to stop."
 msgstr "열린 창의 GOG 페이지에서 로그인하세요. 중지하려면 창을 닫으세요."
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Sign in on Steam's page in Crumpet Browser, then choose to share your library."
 msgstr "Crumpet Browser에 열린 Steam 페이지에서 로그인한 다음 라이브러리 공유를 선택하세요."
 
@@ -5114,7 +5186,7 @@ msgctxt "TvShell"
 msgid "Sign in on Steam's page in Crumpet Browser, then share your library"
 msgstr "Crumpet Browser에 열린 Steam 페이지에서 로그인한 다음 라이브러리를 공유하세요"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Sign in on Steam's page in the window that opened. Close it to stop."
 msgstr "열린 창의 Steam 페이지에서 로그인하세요. 중지하려면 창을 닫으세요."
 
@@ -5126,7 +5198,7 @@ msgctxt "TvSignIn"
 msgid "Sign in on this handheld"
 msgstr "이 휴대용 게임기에서 로그인"
 
-msgctxt "SettingsCards"
+msgctxt "EpicAccount"
 msgid "Sign in to Epic"
 msgstr "Epic에 로그인"
 
@@ -5134,7 +5206,7 @@ msgctxt "TvShell"
 msgid "Sign in to Epic"
 msgstr "Epic에 로그인"
 
-msgctxt "SettingsCards"
+msgctxt "GogAccount"
 msgid "Sign in to GOG"
 msgstr "GOG에 로그인"
 
@@ -5170,11 +5242,11 @@ msgctxt "TvShell"
 msgid "Sign in to Steam in Settings to see what you own."
 msgstr "가지고 있는 게임을 보려면 설정에서 Steam에 로그인하세요."
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Sign in to Steam in a browser"
 msgstr "브라우저에서 Steam에 로그인"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Sign in to Steam with a QR code"
 msgstr "QR 코드로 Steam에 로그인"
 
@@ -5194,7 +5266,11 @@ msgctxt "SettingsWords"
 msgid "Sign in to see your Epic games here, install them and start them. Epic's own sign-in page opens, and your password goes to Epic alone. Epic has no official way for other apps to do this: Crumpet Market uses Legendary, an open program made for it, which is fetched when you first sign in. It can stop working when Epic changes something. Your sign-in is kept in the same place as your others; signing out removes it."
 msgstr "로그인하면 여기서 Epic 게임을 보고, 설치하고, 시작할 수 있습니다. Epic 자체 로그인 페이지가 열리며, 비밀번호는 Epic에만 전달됩니다. Epic은 다른 앱을 위한 공식 방법을 제공하지 않습니다. Crumpet Market는 이를 위해 만들어진 공개 프로그램 Legendary를 사용하며, 처음 로그인할 때 가져옵니다. Epic이 무언가를 바꾸면 작동하지 않을 수 있습니다. 로그인 정보는 다른 로그인 정보와 같은 곳에 보관되며, 로그아웃하면 삭제됩니다."
 
-msgctxt "PluginsBody"
+msgctxt "PluginCard"
+msgid "Sign in to {}"
+msgstr "{}에 로그인"
+
+msgctxt "PluginPanel"
 msgid "Sign in to {}"
 msgstr "{}에 로그인"
 
@@ -5206,19 +5282,31 @@ msgctxt "TvSignIn"
 msgid "Sign in to {}"
 msgstr "{}에 로그인"
 
-msgctxt "SettingsCards"
+msgctxt "GitHubAccount"
 msgid "Sign in with GitHub"
 msgstr "GitHub로 로그인"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Sign in with a QR code"
 msgstr "QR 코드로 로그인"
 
-msgctxt "PluginsBody"
+msgctxt "EpicAccount"
 msgid "Sign out"
 msgstr "로그아웃"
 
-msgctxt "SettingsCards"
+msgctxt "GitHubAccount"
+msgid "Sign out"
+msgstr "로그아웃"
+
+msgctxt "GogAccount"
+msgid "Sign out"
+msgstr "로그아웃"
+
+msgctxt "PluginPanel"
+msgid "Sign out"
+msgstr "로그아웃"
+
+msgctxt "SteamAccount"
 msgid "Sign out"
 msgstr "로그아웃"
 
@@ -5226,11 +5314,11 @@ msgctxt "TvShell"
 msgid "Sign out"
 msgstr "로그아웃"
 
-msgctxt "SettingsCards"
+msgctxt "EpicAccount"
 msgid "Sign out of Epic"
 msgstr "Epic에서 로그아웃"
 
-msgctxt "SettingsCards"
+msgctxt "GogAccount"
 msgid "Sign out of GOG"
 msgstr "GOG에서 로그아웃"
 
@@ -5238,11 +5326,11 @@ msgctxt "TvShell"
 msgid "Sign out of GOG"
 msgstr "GOG에서 로그아웃"
 
-msgctxt "SettingsCards"
+msgctxt "GitHubAccount"
 msgid "Sign out of GitHub"
 msgstr "GitHub에서 로그아웃"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Sign out of Steam"
 msgstr "Steam에서 로그아웃"
 
@@ -5250,19 +5338,19 @@ msgctxt "TvShell"
 msgid "Sign out of Steam"
 msgstr "Steam에서 로그아웃"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Sign out of {}"
 msgstr "{}에서 로그아웃"
+
+msgctxt "GitHubAccount"
+msgid "Sign-in code {}"
+msgstr "로그인 코드 {}"
 
 msgctxt "GitHubLeave"
 msgid "Sign-in code {}"
 msgstr "로그인 코드 {}"
 
-msgctxt "PluginsBody"
-msgid "Sign-in code {}"
-msgstr "로그인 코드 {}"
-
-msgctxt "SettingsCards"
+msgctxt "PluginPanel"
 msgid "Sign-in code {}"
 msgstr "로그인 코드 {}"
 
@@ -5274,11 +5362,11 @@ msgctxt "TvSignIn"
 msgid "Sign-in code {}"
 msgstr "로그인 코드 {}"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Signed in"
 msgstr "로그인됨"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Signed in as {}"
 msgstr "{}(으)로 로그인됨"
 
@@ -5302,7 +5390,7 @@ msgctxt "TvShell"
 msgid "Signed in to {}"
 msgstr "{}에 로그인됨"
 
-msgctxt "SettingsCards"
+msgctxt "EpicAccount"
 msgid "Signed in. Crumpet Market knows {} in your Epic library and marks them Owned."
 msgstr "로그인했습니다. Crumpet Market가 Epic 라이브러리의 {}을(를) 확인하고 ‘보유 중’으로 표시합니다."
 
@@ -5310,7 +5398,7 @@ msgctxt "TvShell"
 msgid "Signed in. Crumpet Market knows {} in your Epic library and marks them Owned."
 msgstr "로그인했습니다. Crumpet Market가 Epic 라이브러리의 {}을(를) 확인하고 ‘보유 중’으로 표시합니다."
 
-msgctxt "SettingsCards"
+msgctxt "GogAccount"
 msgid "Signed in. Crumpet Market knows {} in your GOG library and marks them Owned."
 msgstr "로그인했습니다. Crumpet Market가 GOG 라이브러리의 {}을(를) 확인하고 ‘보유 중’으로 표시합니다."
 
@@ -5318,7 +5406,7 @@ msgctxt "TvShell"
 msgid "Signed in. Crumpet Market knows {} in your GOG library and marks them Owned."
 msgstr "로그인했습니다. Crumpet Market가 GOG 라이브러리의 {}을(를) 확인하고 ‘보유 중’으로 표시합니다."
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Signed in. Crumpet Market knows {} in your Steam library, marks them Owned, and shows how long you have played them."
 msgstr "로그인했습니다. Crumpet Market는 Steam 라이브러리의 {}을(를) 알고 있으며, 보유 중으로 표시하고 플레이한 시간을 보여 줍니다."
 
@@ -5434,7 +5522,11 @@ msgctxt "SourceFilter"
 msgid "Sources"
 msgstr "소스"
 
-msgctxt "SettingsCards"
+msgctxt "TvShell"
+msgid "Sources"
+msgstr "소스"
+
+msgctxt "ProtonCards"
 msgid "Standard"
 msgstr "표준"
 
@@ -5443,8 +5535,8 @@ msgid "Standard"
 msgstr "표준"
 
 msgctxt "SettingsWords"
-msgid "Standard follows Valve's own Proton and is the steady choice. GE-Proton is a community build with newer fixes, which some games need. Either is fetched the first time it is used."
-msgstr "표준은 Valve의 Proton을 따르는 안정적인 선택입니다. GE-Proton은 더 새로운 수정 사항이 담긴 커뮤니티 빌드로, 일부 게임에 필요합니다. 둘 다 처음 사용할 때 가져옵니다."
+msgid "Standard follows Valve's own Proton and is the steady choice. GE-Proton is a community build with newer fixes, which some games need. Proton-CachyOS is another, by the makers of CachyOS: it is fetched as soon as you choose it, and takes about 1.5 GB of room. The others are fetched the first time they are used."
+msgstr "표준은 Valve의 Proton을 따르는 안정적인 선택입니다. GE-Proton은 최신 수정이 들어간 커뮤니티 빌드로, 일부 게임에 필요합니다. Proton-CachyOS는 CachyOS 제작자들이 만든 또 다른 빌드로, 선택하는 즉시 가져오며 약 1.5GB의 공간을 차지합니다. 나머지 둘은 처음 사용할 때 가져옵니다."
 
 msgctxt "TvShell"
 msgid "Stars"
@@ -5466,11 +5558,11 @@ msgctxt "TvShell"
 msgid "Starting Steam…"
 msgstr "Steam 시작 중…"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Steam"
 msgstr "Steam"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Steam asks you to accept its Web API terms before it makes a key. Crumpet Market then asks Steam for one, and you approve it in the Steam app on your phone."
 msgstr "Steam은 키를 만들기 전에 Web API 약관에 동의하도록 요청합니다. 그다음 Crumpet Market가 Steam에 요청하고, 휴대폰의 Steam 앱에서 승인합니다."
 
@@ -5482,15 +5574,11 @@ msgctxt "TvSignIn"
 msgid "Steam gives Crumpet Market a key to your account. Crumpet Market uses it once to read what you own, then throws it away."
 msgstr "Steam이 Crumpet Market에 계정 키를 줍니다. Crumpet Market는 보유 목록을 읽는 데 한 번만 쓰고 버립니다."
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself, and stays signed in so that it can bring them up to date about once a day, unseen. Your Steam sign-in stays in that window: Crumpet Market never gets it."
 msgstr "Steam의 자체 로그인 페이지가 작은 창에서 열립니다. 창이 직접 Steam에 보유 게임과 플레이 시간을 묻고, 로그인 상태를 유지해 하루에 한 번쯤 보이지 않게 업데이트합니다. Steam 로그인은 그 창 안에 머물며 Crumpet Market는 절대 받지 않습니다."
 
-msgctxt "SettingsWords"
-msgid "SteamGridDB and IsThereAnyDeal, only once you give Crumpet Market your key for them: the game, that key and, for prices, your country"
-msgstr "SteamGridDB와 IsThereAnyDeal, Crumpet Market에 해당 키를 입력한 경우에만: 게임, 그 키, 그리고 가격의 경우 국가"
-
-msgctxt "SettingsCards"
+msgctxt "GameKeys"
 msgid "SteamGridDB key"
 msgstr "SteamGridDB 키"
 
@@ -5518,7 +5606,15 @@ msgctxt "SettingsCards"
 msgid "Stop keeping your list in that folder"
 msgstr "그 폴더에 목록 보관 중지"
 
-msgctxt "SettingsCards"
+msgctxt "EpicAccount"
+msgid "Stop waiting"
+msgstr "기다리지 않기"
+
+msgctxt "GogAccount"
+msgid "Stop waiting"
+msgstr "기다리지 않기"
+
+msgctxt "SteamAccount"
 msgid "Stop waiting"
 msgstr "기다리지 않기"
 
@@ -5526,15 +5622,15 @@ msgctxt "TvShell"
 msgid "Stop waiting"
 msgstr "기다리지 않기"
 
-msgctxt "SettingsCards"
+msgctxt "EpicAccount"
 msgid "Stop waiting for Epic"
 msgstr "Epic 기다리지 않기"
 
-msgctxt "SettingsCards"
+msgctxt "GogAccount"
 msgid "Stop waiting for GOG"
 msgstr "GOG 기다리지 않기"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Stop waiting for Steam"
 msgstr "Steam 기다리지 않기"
 
@@ -5585,6 +5681,10 @@ msgstr "앱을 받고 싶지 않은 곳은 끄세요. 그러면 검색과 홈 �
 msgctxt "SourceTabs"
 msgid "Switch to {}"
 msgstr "{}(으)로 전환"
+
+msgctxt "PluginsBody"
+msgid "Switched off"
+msgstr "꺼짐"
 
 msgctxt "SettingsWords"
 msgid "Switched on, it may be told what you search for or open and, where it sells things, your country. Like any website it sees this device's network address. Switched off, it is left out of searches and the home page; an app from it can still be opened by its link."
@@ -5662,7 +5762,7 @@ msgctxt "TvShell"
 msgid "Technical details"
 msgstr "기술 세부 정보"
 
-msgctxt "SettingsCards"
+msgctxt "GogAccount"
 msgid "Tell GOG how long you play"
 msgstr "플레이 시간을 GOG에 알리기"
 
@@ -5698,7 +5798,7 @@ msgctxt "Welcome"
 msgid "The apps come from many different places, and Crumpet Market does not review them. Only install what you trust."
 msgstr "앱은 여러 곳에서 제공되며 Crumpet Market는 앱을 검토하지 않습니다. 믿을 수 있는 앱만 설치하세요."
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "The code refreshes by itself."
 msgstr "코드는 자동으로 새로 고쳐집니다."
 
@@ -5790,7 +5890,7 @@ msgctxt "TvShell"
 msgid "The stores switched on, for what is popular and for news and reviews of some apps"
 msgstr "켜 둔 스토어: 인기 항목과 일부 앱의 소식 및 리뷰를 위해"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "The torrent app on this device"
 msgstr "이 기기의 토렌트 앱"
 
@@ -5818,7 +5918,7 @@ msgctxt "TvSignIn"
 msgid "There, you are asked for the code above: note it first."
 msgstr "거기서 위의 코드를 묻습니다. 먼저 적어 두세요."
 
-msgctxt "SettingsCards"
+msgctxt "ProtonCards"
 msgid "These apply to every Windows app, unless an app below says otherwise."
 msgstr "아래 앱에서 다르게 지정하지 않는 한 모든 Windows 앱에 적용됩니다."
 
@@ -5906,7 +6006,7 @@ msgctxt "TvShell"
 msgid "Torrent"
 msgstr "토렌트"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Torrent client"
 msgstr "토렌트 클라이언트"
 
@@ -6021,6 +6121,14 @@ msgstr "소리 끄기"
 msgctxt "VideoControls"
 msgid "Turn the sound on"
 msgstr "소리 켜기"
+
+msgctxt "ProtonCards"
+msgid "Turning this on installs it."
+msgstr "켜면 설치됩니다."
+
+msgctxt "TvShell"
+msgid "Turning this on installs it."
+msgstr "켜면 설치됩니다."
 
 msgctxt "DesktopShell"
 msgid "Type a name and press Enter, or paste a link to a project. Only apps that work on this device are listed."
@@ -6254,7 +6362,7 @@ msgctxt "LibraryItem"
 msgid "Updating…"
 msgstr "업데이트 중…"
 
-msgctxt "SettingsCards"
+msgctxt "ProtonCards"
 msgid "Use GameMode"
 msgstr "GameMode 사용"
 
@@ -6290,7 +6398,15 @@ msgctxt "PluginCard"
 msgid "Use {}"
 msgstr "{} 사용"
 
+msgctxt "PluginPanel"
+msgid "Use {}"
+msgstr "{} 사용"
+
 msgctxt "PluginsBody"
+msgid "Use {}"
+msgstr "{} 사용"
+
+msgctxt "TvShell"
 msgid "Use {}"
 msgstr "{} 사용"
 
@@ -6302,7 +6418,7 @@ msgctxt "TvShell"
 msgid "Used by"
 msgstr "사용 현황"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "User name"
 msgstr "사용자 이름"
 
@@ -6390,19 +6506,19 @@ msgctxt "TvShell"
 msgid "WORKS ON TVS"
 msgstr "TV에서 사용 가능"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Waiting for the Steam app…"
 msgstr "Steam 앱을 기다리는 중…"
+
+msgctxt "GitHubAccount"
+msgid "Waiting for you to enter it. This page updates by itself."
+msgstr "코드 입력을 기다리는 중입니다. 이 페이지는 자동으로 업데이트됩니다."
 
 msgctxt "GitHubLeave"
 msgid "Waiting for you to enter it. This page updates by itself."
 msgstr "코드 입력을 기다리는 중입니다. 이 페이지는 자동으로 업데이트됩니다."
 
-msgctxt "PluginsBody"
-msgid "Waiting for you to enter it. This page updates by itself."
-msgstr "코드 입력을 기다리는 중입니다. 이 페이지는 자동으로 업데이트됩니다."
-
-msgctxt "SettingsCards"
+msgctxt "PluginPanel"
 msgid "Waiting for you to enter it. This page updates by itself."
 msgstr "코드 입력을 기다리는 중입니다. 이 페이지는 자동으로 업데이트됩니다."
 
@@ -6459,12 +6575,16 @@ msgid "Welcome to Crumpet Market"
 msgstr "Crumpet Market에 오신 것을 환영합니다"
 
 msgctxt "PluginsBody"
-msgid "What Crumpet Market is made of: where your apps come from, and how they are set up."
-msgstr "Crumpet Market을 이루는 것: 앱을 가져오는 곳과 그 설정입니다."
+msgid "What Crumpet Market is made of: where your apps come from, what tells you about them, and what runs them."
+msgstr "Crumpet Market을 이루는 것: 앱을 가져오는 곳, 앱에 관해 알려 주는 곳, 앱을 실행하는 것입니다."
 
 msgctxt "SettingsWords"
 msgid "What Crumpet Market itself has put on this device. Apps installed by your system or by Flatpak are theirs to count; each such app's page says its size where its source gives one."
 msgstr "Crumpet Market가 직접 이 기기에 둔 것들입니다. 시스템이나 Flatpak이 설치한 앱은 그쪽에서 집계하며, 출처가 크기를 알려 주면 각 앱의 페이지에 표시됩니다."
+
+msgctxt "SettingsWords"
+msgid "What an app's page tells beside its own store's words is asked of other places, such as Wikipedia, ProtonDB and the ratings service. Each is a plugin, and can be switched off by itself."
+msgstr "앱 페이지에서 스토어의 설명 외에 보이는 내용은 위키백과, ProtonDB, 평점 서비스 같은 다른 곳에 물어본 것입니다. 각각 플러그인이며 따로 끌 수 있습니다."
 
 msgctxt "ReviewForm"
 msgid "What do you think of it?"
@@ -6518,7 +6638,11 @@ msgctxt "TvShell"
 msgid "What it is"
 msgstr "무엇인지"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
+msgid "What it is sent"
+msgstr "전송되는 내용"
+
+msgctxt "TvShell"
 msgid "What it is sent"
 msgstr "전송되는 내용"
 
@@ -6595,8 +6719,8 @@ msgid "When a GOG game you started from Crumpet Market ends, Crumpet Market tell
 msgstr "Crumpet Market에서 시작한 GOG 게임이 끝나면, Crumpet Market는 GOG Galaxy처럼 언제 몇 분 동안 플레이했는지 GOG에 알려 그 시간이 GOG 계정에 표시되게 합니다. GOG에 연결할 수 없으면 다음에 연결될 때 알립니다. 게임에 대한 다른 정보는 보내지 않습니다."
 
 msgctxt "SettingsWords"
-msgid "When its page opens: Wikidata, Wikipedia, OSV, OpenSSF Scorecard, endoflife.date, Repology, ProtonDB, GitHub and F-Droid's records at GitLab. Each is told which app it is (some its version, or your language), and not who you are."
-msgstr "앱 페이지를 열 때: Wikidata, 위키백과, OSV, OpenSSF Scorecard, endoflife.date, Repology, ProtonDB, GitHub, 그리고 GitLab에 있는 F-Droid 기록. 각각 어떤 앱인지(일부는 앱 버전이나 사용 언어도) 알게 되지만 누구인지는 알지 못합니다."
+msgid "When its page opens: {}. Each is told which app it is (some its version, or your language), and not who you are."
+msgstr "앱 페이지를 열 때: {}. 각각 어떤 앱인지(일부는 앱 버전이나 사용 언어도) 알게 되지만 누구인지는 알지 못합니다."
 
 msgctxt "TipsWords"
 msgid "When something would make it work better here, it is suggested on this page."
@@ -6610,6 +6734,10 @@ msgctxt "TvShell"
 msgid "When two listings are one app, Crumpet Market should show them as one. Find the other listing and Crumpet Market tells its makers for you."
 msgstr "두 항목이 같은 앱이라면 Crumpet Market는 하나로 보여 줘야 합니다. 다른 항목을 찾으면 Crumpet Market가 대신 제작자에게 알립니다."
 
+msgctxt "SettingsWords"
+msgid "When you open an app's page, it may be told which app it is, and some also its version or your language. Like any website it sees this device's network address. Switched off, it is not asked, and nothing from it is shown."
+msgstr "앱 페이지를 열면 이 서비스가 어떤 앱인지(일부는 앱 버전이나 사용 언어도) 알게 될 수 있습니다. 다른 웹사이트처럼 이 기기의 네트워크 주소도 봅니다. 끄면 물어보지 않고 그곳의 내용도 표시하지 않습니다."
+
 msgctxt "TorrentsPanel"
 msgid "Where it came from"
 msgstr "출처"
@@ -6618,7 +6746,7 @@ msgctxt "TvShell"
 msgid "Where it came from"
 msgstr "출처"
 
-msgctxt "SettingsCards"
+msgctxt "KeysKept"
 msgid "Where sign-ins are kept"
 msgstr "로그인 정보가 보관되는 곳"
 
@@ -6650,7 +6778,7 @@ msgctxt "TvShell"
 msgid "Which of these is it?"
 msgstr "어느 것인가요?"
 
-msgctxt "SettingsCards"
+msgctxt "ProtonCards"
 msgid "Windows apps"
 msgstr "Windows 앱"
 
@@ -6666,7 +6794,7 @@ msgctxt "SettingsWords"
 msgid "Windows apps you install show up here, each with its own choices."
 msgstr "설치한 Windows 앱이 여기에 표시되며, 각각 고유한 설정을 가집니다."
 
-msgctxt "SettingsCards"
+msgctxt "ProtonCards"
 msgid "Windows settings"
 msgstr "Windows 설정"
 
@@ -6750,11 +6878,11 @@ msgctxt "TvShell"
 msgid "You added this to the system."
 msgstr "직접 시스템에 추가한 항목입니다."
 
-msgctxt "SettingsCards"
+msgctxt "GitHubAccount"
 msgid "You are signed in. GitHub allows 5,000 requests an hour."
 msgstr "로그인되어 있습니다. GitHub가 시간당 5,000회의 요청을 허용합니다."
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "You can switch it off or remove it. What you installed from it stays."
 msgstr "끄거나 제거할 수 있습니다. 여기서 설치한 것은 그대로 남습니다."
 
@@ -6802,7 +6930,7 @@ msgctxt "TvFacts"
 msgid "You saw"
 msgstr "내가 본 가격"
 
-msgctxt "SettingsCards"
+msgctxt "ProtonCards"
 msgid "Your Windows apps"
 msgstr "내 Windows 앱"
 
@@ -6822,7 +6950,7 @@ msgctxt "SettingsCards"
 msgid "Your list of apps"
 msgstr "내 앱 목록"
 
-msgctxt "SettingsCards"
+msgctxt "GameKeys"
 msgid "Your own keys for games"
 msgstr "게임용 내 키"
 
@@ -6955,6 +7083,10 @@ msgid "space"
 msgstr "스페이스"
 
 msgctxt "DetailsBody"
+msgid "the description"
+msgstr "설명"
+
+msgctxt "PluginsBody"
 msgid "the description"
 msgstr "설명"
 
@@ -7136,9 +7268,21 @@ msgctxt "OptionCard"
 msgid "{} download"
 msgstr "다운로드 {}"
 
+msgctxt "DetailsBody"
+msgid "{} follows by itself."
+msgstr "이어서 {}이(가) 자동으로 설치됩니다."
+
+msgctxt "TvShell"
+msgid "{} follows by itself."
+msgstr "이어서 {}이(가) 자동으로 설치됩니다."
+
 msgctxt "SamePanel"
 msgid "{} from {}"
 msgstr "{} ({} 제공)"
+
+msgctxt "TvShell"
+msgid "{} is an app too"
+msgstr "{}: 앱이기도 합니다"
 
 msgctxt "DetailsBody"
 msgid "{} keeps no ratings or download counts."
@@ -7183,6 +7327,10 @@ msgstr "별 5개 중 {}개"
 msgctxt "RecipePanel"
 msgid "{}, chosen"
 msgstr "{}, 선택됨"
+
+msgctxt "SettingsWords"
+msgid "{}, only once you give Crumpet Market your key: the game, that key and, for prices, your country"
+msgstr "{}, Crumpet Market에 키를 입력한 경우에만: 게임, 그 키, 그리고 가격의 경우 국가"
 
 msgctxt "DesktopShell"
 msgid "{}. Everything shown works here."

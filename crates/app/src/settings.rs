@@ -8,6 +8,7 @@ use crate::text::{l, plural};
 use crate::{i18n, sound, App, AppWindow, Shell, SourceChoice, Store, Theme, WindowsApp, ICON_PNG};
 use crumpet_fetch::model::{AppId, SourceGroup, SourceKind};
 use crumpet_fetch::platform::{FormFactor, Os};
+use crumpet_fetch::switches::Switches;
 use crumpet_fetch::{Catalog, Platform};
 use crumpet_fetch_install::install::{self, Dirs};
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
@@ -54,6 +55,8 @@ pub enum Change {
     SetUp(crumpet_fetch::told::Helper),
     /// The country whose prices, and whose age ratings, the stores are asked for.
     Country(String),
+    /// winget put in on this Windows, and with it the apps it has.
+    SetUpWinget,
     /// Windows programs offered on this Linux, set up to run through Proton.
     WindowsApps(bool),
 }
@@ -193,6 +196,8 @@ pub(crate) fn make_catalog(
     // (The made-up demo catalog has it off already: the list names real apps.)
     catalog.essentials = catalog.essentials && !settings.hide_essentials;
     catalog.own_tests = !settings.hide_own_tests;
+    catalog.anticheat = settings.asks(crate::information::ANTICHEAT);
+    catalog.ask_protondb(settings.asks(crate::information::PROTONDB));
     catalog.prefer = crumpet_fetch::compat::Prefer::named(&settings.prefer_kind);
     catalog.set_parental(crumpet_fetch::parental::Policy {
         family_mode: settings.family_mode,
@@ -218,14 +223,90 @@ pub(crate) const APP_LIST: &str = "crumpet-market-apps.json"; // (not shown)
 const BILBYS_APP_LIST: &str = "bilby-apps.json"; // (not shown)
 
 impl App {
-    /// winget comes with App Installer: its page in the Microsoft Store is opened, to
-    /// install or update it there.
-    pub(crate) fn open_app_installer(&self, ui: &AppWindow) {
-        let page = std::path::Path::new(crumpet_fetch::source::winget::APP_INSTALLER);
-        match (self.opener)(page) {
-            Ok(()) => self.toast(ui, "Install App Installer, then open Crumpet Market again.", false),
-            Err(e) => self.toast(ui, &format!("Couldn't open the Microsoft Store: {e}"), true),
+    /// Put winget in where Windows has none, or one too old, and search its apps from then
+    /// on. (A test's Windows has it as soon as it is asked for.)
+    pub(crate) fn set_up_winget(self: &Arc<Self>, ui: &AppWindow) {
+        if self.setting_up_winget.swap(true, Ordering::SeqCst) {
+            return;
         }
+        self.toast_for(ui, "Setting up winget…", false, 60);
+        self.job(
+            |app| match app.real_device {
+                true => crumpet_fetch::source::winget::set_up(),
+                false => Ok(()),
+            },
+            |app, ui, done| {
+                app.setting_up_winget.store(false, Ordering::SeqCst);
+                let waited = std::mem::take(&mut *app.after_winget.lock().unwrap());
+                if let Err(e) = done {
+                    let told = e.told("winget"); // (not shown)
+                    app.winget_not_set_up(ui, &told);
+                    return app.first_not_begun(ui, waited, &told);
+                }
+                app.winget_missing.store(false, Ordering::SeqCst);
+                app.rebuild_catalog();
+                app.collections.lock().unwrap().clear();
+                app.load_collections(ui);
+                app.refresh_settings(ui);
+                app.refresh(ui);
+                app.toast(ui, "winget is set up. Its apps are searched now.", false);
+                for (first, page, then) in waited {
+                    app.begin_first(ui, first, page, then);
+                }
+            },
+        );
+    }
+
+    /// Is winget missing or too old, on a real Windows? (A played one is taken to have it;
+    /// `winget_missing` stands in for that in tests.)
+    pub(crate) fn lacks_winget(&self) -> bool {
+        self.platform.read().unwrap().os == crumpet_fetch::platform::Os::Windows
+            && (self.winget_missing.load(Ordering::SeqCst)
+                || (self.real_device && !crumpet_fetch::source::winget::ready()))
+    }
+
+    /// It could not be put in: why, and the Microsoft Store's page of it, which is the one
+    /// other way there is.
+    fn winget_not_set_up(&self, ui: &AppWindow, told: &crumpet_fetch::told::Told) {
+        let tr = crate::i18n::tr;
+        let mut said = vec![tr(&told.summary), tr(&told.detail)];
+        let page = std::path::Path::new(crumpet_fetch::source::winget::APP_INSTALLER);
+        if (self.opener)(page).is_ok() {
+            said.push(tr("The Microsoft Store has it too: its page is open now."));
+        }
+        said.retain(|line| !line.is_empty());
+        self.toast_for(ui, &said.join(" "), true, 20);
+    }
+
+    /// Turn on something of a game's that is a program of its own (GameMode, MangoHud):
+    /// put in first where it is not here, and then turned on.
+    pub(crate) fn turn_on_with(
+        self: &Arc<Self>,
+        ui: &AppWindow,
+        helper: crumpet_fetch::told::Helper,
+        turn_on: impl FnOnce(&Arc<App>, &AppWindow) + Send + 'static,
+    ) {
+        if self.has_program_of(helper) {
+            return turn_on(self, ui);
+        }
+        let first = self.first_for(helper);
+        let name = first.name.clone();
+        if first.any.is_empty() {
+            return self.toast(ui, &format!("{name} isn't in this device's sources."), true);
+        }
+        self.ask_first(ui, first, String::new(), crate::first::Then::Do(Box::new(turn_on)));
+        if ui.global::<Store>().get_gate() == 0 && !self.has_program_of(helper) {
+            self.toast(ui, &format!("Setting up {name}…"), false);
+        }
+    }
+
+    /// Is the program of one of these on this device?
+    fn has_program_of(&self, helper: crumpet_fetch::told::Helper) -> bool {
+        let program = match helper {
+            crumpet_fetch::told::Helper::MangoHud => "mangohud",
+            _ => "gamemoderun",
+        };
+        self.dirs.programs.iter().any(|dir| dir.join(program).is_file())
     }
 
     pub(crate) fn refresh_settings(&self, ui: &AppWindow) {
@@ -235,7 +316,6 @@ impl App {
         store.set_include_prereleases(settings.include_prereleases);
         store.set_lowest_price(settings.best_lowest_price);
         store.set_show_ratings(!settings.hide_ratings);
-        store.set_look_ups(!settings.no_look_ups);
         store.set_reviewer_number(self.state().reviewer.into());
         self.show_accepted(ui);
         store.set_plays_trailers(cfg!(not(target_os = "android")));
@@ -270,7 +350,6 @@ impl App {
         store.set_gog_playtime_possible(cfg!(target_os = "linux"));
         store.set_gog_galaxy_possible(crumpet_fetch_install::galaxy::release().is_some());
         store.set_show_essentials(!settings.hide_essentials);
-        store.set_own_tests(!settings.hide_own_tests);
         store.set_show_everything(settings.show_everything);
         let possible = self.windows_possible();
         store.set_windows_possible(possible);
@@ -287,12 +366,21 @@ impl App {
         // How they run: in general, and what each installed one does differently.
         use crumpet_fetch_install::winrun::{self, Choices, Proton};
         let general = Choices::read(&winrun::general_choices(&self.dirs));
-        store.set_windows_proton(i32::from(general.proton == Proton::Ge));
+        store.set_windows_proton(match general.proton {
+            Proton::Unset | Proton::Standard => 0,
+            Proton::Ge => 1,
+            Proton::Cachyos => 2,
+        });
         store.set_windows_overlay(general.overlay == Some(true));
         store.set_windows_gamemode(general.gamemode == Some(true));
-        let on_path = |program: &str| self.dirs.programs.iter().any(|dir| dir.join(program).is_file());
-        store.set_has_mangohud(on_path("mangohud"));
-        store.set_has_gamemode(on_path("gamemoderun"));
+        {
+            use crumpet_fetch::told::Helper;
+            let (mangohud, gamemode) = (self.has_program_of(Helper::MangoHud), self.has_program_of(Helper::GameMode));
+            store.set_mangohud_here(mangohud);
+            store.set_gamemode_here(gamemode);
+            store.set_has_mangohud(mangohud || !self.first_for(Helper::MangoHud).any.is_empty());
+            store.set_has_gamemode(gamemode || !self.first_for(Helper::GameMode).any.is_empty());
+        }
         let installed: Vec<WindowsApp> = self
             .state()
             .library
@@ -307,6 +395,7 @@ impl App {
                         Proton::Unset => 0,
                         Proton::Standard => 1,
                         Proton::Ge => 2,
+                        Proton::Cachyos => 3,
                     },
                     overlay: match own.overlay {
                         None => 0,
@@ -330,11 +419,7 @@ impl App {
             let can = |helper| crumpet_fetch_install::needs::set_up_package(&platform, helper).is_some();
             store.set_can_set_up_flatpak(can(Helper::Flatpak));
             store.set_can_set_up_snapd(can(Helper::Snapd));
-            // winget missing or too old, on a real Windows (a played one is taken to
-            // have it; `winget_missing` stands in for that in tests).
-            let windows = platform.os == crumpet_fetch::platform::Os::Windows;
-            let missing = self.winget_missing || (self.real_device && !crumpet_fetch::source::winget::ready());
-            store.set_can_set_up_winget(windows && missing);
+            store.set_can_set_up_winget(self.lacks_winget());
             // Known of the device (`LinuxInfo::flathub_off`), or found in this store's
             // own Flatpak folders (a test's, a made-up device's).
             let linux = platform.linux.as_ref();
@@ -492,7 +577,7 @@ impl App {
         );
         store.set_countries(ModelRc::new(VecModel::from(countries)));
         // (The stores the person added have a switch each: see `App::show_plugins`.)
-        let mut kinds = self.sources_here();
+        let mut kinds = self.sources_with_a_switch();
         kinds.retain(|kind| kind.group() != SourceGroup::Added);
         store.set_sources(ModelRc::new(VecModel::from(
             kinds
@@ -500,7 +585,7 @@ impl App {
                 .map(|&kind| SourceChoice {
                     id: kind.prefix().into(),
                     label: l(kind.label()),
-                    on: !settings.disabled_sources.iter().any(|name| name == kind.prefix()),
+                    on: self.source_is_on(&settings, kind),
                     count: 0,
                 })
                 .collect::<Vec<_>>(),
@@ -546,23 +631,43 @@ impl App {
             return;
         }
         self.update_state(ui, |state| state.settings.show_android_apps = on);
+        self.offer_android_apps(on);
+        self.offers_changed(ui);
+    }
+
+    /// Go by the switch for Android apps, as it now is.
+    fn offer_android_apps(&self, on: bool) {
         self.android_offered.store(on, Ordering::SeqCst);
-        {
-            // The apps that are here, or on their way, still open, update and have pages.
-            // (What is being installed now is known by its id alone, which does not say.)
-            let coming = |w: &crate::Waiting| w.option.info.format == crumpet_fetch::asset::Format::Apk;
-            let installing = self.installing.lock().unwrap().is_some();
-            let waiting = self.download_queue.lock().unwrap().iter().any(coming);
-            let paused = self.paused.lock().unwrap().iter().any(coming);
-            let looked_after = on || installing || waiting || paused || self.state().has_android_apps(&self.dirs);
-            let mut platform = self.platform.write().unwrap();
-            match (self.real_device, platform.linux.as_mut()) {
-                (true, _) => platform.offer_android(looked_after),
-                (false, Some(linux)) => linux.android = looked_after,
-                (false, None) => {}
-            }
+        // The apps that are here, or on their way, still open, update and have pages.
+        // (What is being installed now is known by its id alone, which does not say.)
+        let coming = |w: &crate::Waiting| w.option.info.format == crumpet_fetch::asset::Format::Apk;
+        let installing = self.installing.lock().unwrap().is_some();
+        let waiting = self.download_queue.lock().unwrap().iter().any(coming);
+        let paused = self.paused.lock().unwrap().iter().any(coming);
+        let looked_after = on || installing || waiting || paused || self.state().has_android_apps(&self.dirs);
+        let mut platform = self.platform.write().unwrap();
+        match (self.real_device, platform.linux.as_mut()) {
+            (true, _) => platform.offer_android(looked_after),
+            (false, Some(linux)) => linux.android = looked_after,
+            (false, None) => {}
+        }
+    }
+
+    /// Another Crumpet app switched something: what follows from it here, as where it is
+    /// switched in this one.
+    pub(crate) fn switches_changed(self: &Arc<Self>, ui: &AppWindow, before: &Switches, now: &Switches) {
+        if before.android_apps != now.android_apps && self.android_possible {
+            self.offer_android_apps(now.android_apps);
+        }
+        if before.windows_apps != now.windows_apps && self.windows_possible() {
+            self.offer_windows_apps(now.windows_apps);
+            self.windows_apps_switched(ui);
+        }
+        for place in before.not_asked.symmetric_difference(&now.not_asked) {
+            self.place_switched(ui, place, now.asks(place));
         }
         self.offers_changed(ui);
+        self.plugin_details_changed(ui);
     }
 
     /// The sources of this device that can be chosen from: not those of Android apps on a Linux
@@ -573,6 +678,27 @@ impl App {
             kinds.retain(|kind| !ANDROIDS_OWN.contains(kind));
         }
         kinds
+    }
+
+    /// The sources that have a switch: those to choose from, and those of Android apps on a
+    /// Linux that could run them, also while they are switched off. (Always last, so that no
+    /// row moves as they are switched.)
+    pub(crate) fn sources_with_a_switch(&self) -> Vec<SourceKind> {
+        let mut kinds = self.sources_here();
+        if self.android_possible {
+            kinds.retain(|kind| !ANDROIDS_OWN.contains(kind));
+            kinds.extend(ANDROIDS_OWN);
+        }
+        kinds
+    }
+
+    /// Is this one of the sources of Android apps, on a Linux where those are switched off?
+    pub(crate) fn waits_for_android(&self, kind: SourceKind) -> bool {
+        self.android_possible && ANDROIDS_OWN.contains(&kind) && !self.android_offered.load(Ordering::SeqCst)
+    }
+
+    pub(crate) fn source_is_on(&self, settings: &Settings, kind: SourceKind) -> bool {
+        !settings.disabled_sources.iter().any(|name| name == kind.prefix()) && !self.waits_for_android(kind)
     }
 
     pub(crate) fn rebuild_catalog(&self) {
@@ -694,6 +820,7 @@ impl App {
         }
         self.update_state(ui, |state| state.settings.language = code.to_string());
         apply_language(if code.is_empty() { system_language(self.real_device) } else { code });
+        self.plugin_details_changed(ui);
         // What the stores are asked for changes with it, and so does everything the
         // code has already put on screen.
         self.rebuild_catalog();
@@ -1174,6 +1301,7 @@ impl App {
             // Another country's board may rate a game for younger children.
             Change::Country(_) => !(settings.family_mode && settings.family_age.is_some()),
             Change::SetUp(_)
+            | Change::SetUpWinget
             | Change::SetPin
             | Change::RemovePin
             | Change::AddPlugin(_)
@@ -1242,6 +1370,10 @@ impl App {
                 state.settings.disabled_sources.push(name.to_string());
             }
         });
+        // F-Droid is nothing without Android apps, so switching it on is asking for them.
+        if on && source_named(name).is_some_and(|kind| self.waits_for_android(kind)) {
+            return self.set_android_apps(ui, true);
+        }
         // What is listed depends on it: build the catalog again and redraw.
         self.rebuild_catalog();
         self.collections.lock().unwrap().clear();
@@ -1265,15 +1397,19 @@ impl App {
             return;
         }
         self.update_state(ui, |state| state.settings.hide_windows_apps = !on);
-        {
-            let mut platform = self.platform.write().unwrap();
-            match (self.real_device, platform.linux.as_mut()) {
-                (true, _) => platform.offer_windows(on),
-                (false, Some(linux)) => linux.windows = on,
-                (false, None) => {}
-            }
-        }
+        self.offer_windows_apps(on);
+        self.windows_apps_switched(ui);
         self.offers_changed(ui);
+    }
+
+    /// Go by the switch for Windows apps, as it now is.
+    fn offer_windows_apps(&self, on: bool) {
+        let mut platform = self.platform.write().unwrap();
+        match (self.real_device, platform.linux.as_mut()) {
+            (true, _) => platform.offer_windows(on),
+            (false, Some(linux)) => linux.windows = on,
+            (false, None) => {}
+        }
     }
 
     pub(crate) fn apply_setting(self: &Arc<Self>, ui: &AppWindow, change: Change) {
@@ -1292,6 +1428,7 @@ impl App {
             Change::AndroidApps(on) => return self.set_android_apps(ui, on),
             Change::ArchiveSearch(on, unstated) => return self.set_archive_search(ui, on, unstated),
             Change::SetUp(helper) => return self.set_up(ui, helper),
+            Change::SetUpWinget => return self.set_up_winget(ui),
             Change::Country(code) => return self.country_chosen(ui, &code),
             Change::WindowsApps(on) => return self.set_windows_apps(ui, on),
             Change::SetPin => {

@@ -3,11 +3,10 @@
 //! Fetch decides all three; here they are given words in the person's language and
 //! the button is made to do what it says.
 
-use crate::settings::Change;
 use crate::text::l;
 use crate::{App, AppWindow, Store};
 use crumpet_fetch::model::SourceKind;
-use crumpet_fetch::told::{Account, Action, Helper, Told};
+use crumpet_fetch::told::{Account, Action, Told};
 use crumpet_kit::ui::Problem;
 use slint::ComponentHandle;
 use std::sync::Arc;
@@ -19,19 +18,19 @@ fn label(action: &Action) -> &'static str {
         Action::UpdateSystem => "Update system",
         Action::Repair => "Repair",
         Action::Restart => "Restart now",
-        Action::Install(Helper::Steam) => "Install Steam",
-        Action::Install(Helper::Flatpak) => "Set up Flatpak",
-        Action::Install(Helper::Snapd) => "Set up snapd",
         Action::SignIn(Account::GitHub) => "Sign in to GitHub",
         Action::SignIn(Account::Gog) => "Sign in to GOG",
         Action::SignIn(Account::Epic) => "Sign in to Epic",
         Action::SignIn(Account::Steam) => "Sign in to Steam",
+        Action::SignIn(Account::Itch) => "Sign in to itch.io",
         Action::FreeRoom => "See what takes room",
         Action::OpenPage(_) => "Open its page",
         Action::OpenAddress(_) => "Open its page",
         Action::OpenFolder(_) => "Open its folder",
+        // (Something missing is put in by the install itself, and by "Try again": see `first`.)
+        Action::Install(_) | Action::InstallFirst(_) => "",
         // [Not given a button yet: what each needs is not built here.]
-        Action::None | Action::TryAgain | Action::Install(_) | Action::AllowInstalls | Action::Settings(_) => "",
+        Action::None | Action::TryAgain | Action::AllowInstalls | Action::Settings(_) => "",
         // (Asked as a question at once: see `installing::ask_about_found_source`.)
         Action::AllowSource(_) => "",
         // (The same: see `installing::ask_about_replacing`.)
@@ -101,10 +100,6 @@ impl App {
                 self.repair_system(ui)
             }
             Action::Restart => self.ask_restart_for_updates(ui),
-            Action::Install(Helper::Steam) => self.install_helper(ui),
-            Action::Install(helper @ (Helper::Flatpak | Helper::Snapd)) => {
-                self.request_setting(ui, Change::SetUp(helper))
-            }
             Action::TurnOn(crumpet_fetch::told::Switched::Flathub) => self.turn_on_flathub(ui),
             Action::TurnOn(crumpet_fetch::told::Switched::Multilib) => self.turn_on_multilib(ui),
             Action::SwitchOffSource(file) => self.switch_off_source(ui, &file),

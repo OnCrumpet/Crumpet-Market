@@ -29,6 +29,8 @@ mod device;
 mod dialogs;
 mod discover;
 mod family;
+#[cfg(target_os = "linux")]
+mod first;
 mod flatpak;
 mod fuse;
 mod keyboard;
@@ -36,6 +38,7 @@ mod layouts;
 mod library;
 mod music;
 mod outside;
+mod plugin_pages;
 mod plugins;
 mod questions;
 mod remote;
@@ -142,8 +145,10 @@ fn start_on(
     let state_file = dirs.config.join("market").join("demo-settings.json");
     if let Some(json) = seed {
         std::fs::create_dir_all(dirs.config.join("market")).unwrap();
-        // `{root}` in a seed stands for this session's own folder.
-        std::fs::write(&state_file, json.replace("{root}", &root.display().to_string())).unwrap();
+        // `{root}` in a seed stands for this session's own folder. (Windows writes one with
+        // backslashes, which JSON wants twice.)
+        let folder = root.display().to_string().replace('\\', "\\\\");
+        std::fs::write(&state_file, json.replace("{root}", &folder)).unwrap();
     }
     // The word before a first install from GitHub, the AUR and the like has been had,
     // so that tests about installing are about installing. A test of that word seeds
@@ -196,6 +201,10 @@ fn start_on(
                 Some(preset) => (preset, true),
                 None => (preset, false),
             };
+            let (preset, no_flatpak) = match preset.strip_suffix("+no-flatpak") {
+                Some(preset) => (preset, true),
+                None => (preset, false),
+            };
             // A Linux computer with snapd.
             let (preset, snap) = match preset.strip_suffix("+snapd") {
                 Some(preset) => (preset, true),
@@ -217,6 +226,9 @@ fn start_on(
             };
             if android {
                 platform.linux.as_mut().unwrap().android = true;
+            }
+            if no_flatpak {
+                platform.linux.as_mut().unwrap().flatpak = false;
             }
             if snap {
                 platform.linux.as_mut().unwrap().snap = true;
@@ -417,6 +429,18 @@ impl Session {
         found
     }
 
+    /// Read down the page, a screenful at a time, until something with this label is in
+    /// sight, and press it.
+    fn click_further_down(&self, label: &str) {
+        for _ in 0..12 {
+            if self.has(label) {
+                return self.click(label);
+            }
+            self.press(Key::PageDown);
+        }
+        panic!("{label:?} is nowhere on the page");
+    }
+
     fn has(&self, label: &str) -> bool {
         !self.labelled(label).is_empty()
     }
@@ -505,6 +529,21 @@ impl Session {
         panic!("{key:?} never reached a TV setting called {name:?}");
     }
 
+    /// From where the remote starts on a TV's Home: up past today's picks and the search
+    /// bar, and along the top bar to the entry with this name (a number may follow it). OK.
+    fn tv_tab(&self, name: &str) {
+        for _ in 0..3 {
+            self.press(Key::UpArrow);
+        }
+        for _ in 0..8 {
+            if self.focused().is_some_and(|on| on.starts_with(name)) {
+                return self.press(Key::Return);
+            }
+            self.press(Key::RightArrow);
+        }
+        panic!("no {name:?} in the top bar: on {:?}", self.focused());
+    }
+
     /// Is the remote on the TV setting with this name?
     fn tv_on(&self, name: &str) -> bool {
         self.focused().as_deref() == Some(name)
@@ -563,6 +602,7 @@ fn start_as_store_with(preset: &str, store_app: &str, seed: &str) -> Session {
 
 fn start_as_store_in(dirs: Dirs, preset: &str, store_app: &str, seed: &str) -> Session {
     init_backend();
+    crumpet_fetch::demo::DOWNLOAD_STEP_MS.store(0, Ordering::Relaxed);
     std::fs::create_dir_all(dirs.config.join("market")).unwrap();
     std::fs::write(dirs.config.join("market").join("demo-settings.json"), seed).unwrap();
     let options = Options {
@@ -623,17 +663,7 @@ fn assert_fits(s: &Session, what: &str) {
             if s.store().get_languages().iter().any(|choice| choice.label == label) {
                 continue;
             }
-            let sections = [
-                "General",
-                "Plugins  ›",
-                "What is shown",
-                "Privacy",
-                "Accounts",
-                "Windows apps",
-                "Family",
-                "Updates",
-                "Storage",
-            ];
+            let sections = ["General", "What is shown", "Privacy", "Accounts", "Family", "Updates", "Storage"];
             if s.store().get_page() >= 3 && (sections.contains(&label.as_str()) || label.starts_with("This device: ")) {
                 continue;
             }
