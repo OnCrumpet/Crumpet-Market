@@ -81,6 +81,9 @@ struct Session {
 /// run, filled the temporary folder of the machine the tests are written on.
 impl Drop for Session {
     fn drop(&mut self) {
+        // (A window that is shown keeps itself, and with it all of its store: some 20 MB for
+        // each of the hundreds of tests here, more than a 16 GB machine had by the end.)
+        let _ = self.ui.hide();
         let root = self.dirs.downloads.parent().map(std::path::Path::to_path_buf);
         let ours =
             |root: &PathBuf| root.file_name().is_some_and(|name| name.to_string_lossy().starts_with("bilby-ui-"));
