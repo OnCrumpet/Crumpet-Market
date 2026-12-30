@@ -650,18 +650,23 @@ impl App {
         }
     }
 
-    /// What is said on the open app's Manage tab of one installed from a package file:
-    /// beside Uninstall, that on apt it is purged and its settings on the system (a
-    /// software source its package set up) go with it; and, in place of the choice of
-    /// updating by itself, that its maker's source updates it with the system.
+    /// What is said on the open app's page beside Uninstall, and on a TV as Remove asks to
+    /// be pressed again: of an Android app on a Linux, that what was saved in it goes too, in
+    /// the Library's own words; of one installed from a package file, that on apt it is purged
+    /// and its settings on the system (a software source its package set up) go with it. And,
+    /// in place of the choice of updating by itself, that its maker's source updates it with
+    /// the system.
     pub(crate) fn show_uninstall_note(&self, store: &Store, entry: Option<&InstalledApp>) {
         let purged = entry.is_some_and(|entry| entry.package.starts_with("apt:")); // (not shown)
-        let (note, more) = match purged {
-            true => (
+        let (note, more) = if entry.is_some_and(|entry| self.is_teacakes(entry)) {
+            (l(crate::pages::removal("", entry, true)), SharedString::new())
+        } else if purged {
+            (
                 l("This also removes its system settings."),
                 l("Crumpet Market installed it from a package file, so apt removes it together with the settings it keeps on the system, such as a software source it set up. Your own files stay."),
-            ),
-            false => (SharedString::new(), SharedString::new()),
+            )
+        } else {
+            (SharedString::new(), SharedString::new())
         };
         store.set_uninstall_note(note);
         store.set_uninstall_note_more(more);

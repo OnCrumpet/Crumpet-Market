@@ -2481,6 +2481,35 @@ fn a_tv_says_what_removing_a_package_takes_while_it_asks() {
     assert!(s.has(&format!("{short} {long}")), "in the menu, under the question");
 }
 
+/// On a TV, Remove on an Android app says, as it asks to be pressed again, that what was saved
+/// in it goes too: in the menu, and to a screen reader, which is told only of the row.
+#[test]
+#[cfg(target_os = "linux")]
+fn a_tv_says_that_what_was_saved_in_an_android_app_goes_too() {
+    let seed = r#"{"settings":{"welcomed":true},"library":[
+      {"id":"github:tidewave/tidewave","name":"Tidewave","version":"v3.3.0","store_managed":true,
+       "path":"{root}/Applications/PLACE/run","installed_at":1700000000}]}"#;
+    let says = "This uninstalls it from this device, with everything you saved in it.";
+    for (place, takes) in [("Android/org.example.tidewave", true), ("Tidewave", false)] {
+        let s = start_with("linux-x64-arch+android", Shell::Tv, Some(&seed.replace("PLACE", place)));
+        s.app.open(&s.ui, "github:tidewave/tidewave");
+        while !s.tv_on("Manage") {
+            let before = s.focused();
+            s.press(Key::RightArrow);
+            assert_ne!(s.focused(), before, "Manage is beside the main button");
+        }
+        s.press(Key::Return);
+        s.tv_down_to("Remove");
+        assert!(!s.has(says), "said with the question, not before");
+        s.press(Key::Return);
+        let asks = "Press OK again to remove Tidewave from this TV";
+        assert!(s.tv_on(asks), "on {:?}", s.focused());
+        assert_eq!(s.has(says), takes, "{place}");
+        let told: Vec<_> = s.labelled(asks).iter().filter_map(|row| row.accessible_description()).collect();
+        assert_eq!(told.iter().any(|told| told == says), takes, "{place}: {told:?}");
+    }
+}
+
 /// On a TV, a Flatpak installed from its page is removed from the menu of Manage, beside
 /// the main button: OK asks, OK again has Flatpak uninstall it.
 #[test]

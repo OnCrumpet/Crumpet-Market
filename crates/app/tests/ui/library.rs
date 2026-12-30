@@ -1337,6 +1337,27 @@ fn remove_says_that_what_was_saved_in_an_android_app_goes_too() {
     }
 }
 
+/// Its own page says so too, beside Uninstall and before it is pressed. There is no more to
+/// tell, so no "More info"; and an app that takes nothing with it says nothing.
+#[test]
+#[cfg(target_os = "linux")]
+fn the_page_of_an_android_app_says_that_what_was_saved_in_it_goes_too() {
+    let seed = r#"{"settings":{"welcomed":true},"library":[
+      {"id":"github:tidewave/tidewave","name":"Tidewave","version":"v3.3.0","store_managed":true,
+       "path":"{root}/Applications/PLACE/run","installed_at":1700000000}]}"#;
+    let says = "This uninstalls it from this device, with everything you saved in it.";
+    for (place, takes) in [("Android/org.example.tidewave", true), ("Tidewave", false)] {
+        for shell in [Shell::Desktop, Shell::Mobile] {
+            let s = start_with("linux-x64-arch+android", shell, Some(&seed.replace("PLACE", place)));
+            s.app.open(&s.ui, "github:tidewave/tidewave");
+            s.click("Manage");
+            assert!(s.has("Uninstall Tidewave"), "{place}");
+            assert_eq!(s.has(says), takes, "{place}");
+            assert!(!s.has("More info"), "{place}");
+        }
+    }
+}
+
 /// Its page, open meanwhile, goes by what is here: once the Android app is removed, the version
 /// for Linux can be had again. With Android apps switched off, the app itself cannot.
 #[test]

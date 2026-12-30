@@ -3537,7 +3537,7 @@ export component DetailsBody inherits Rectangle {
                         spacing: 8px;
                         alignment: start;
                         Text { text: Store.uninstall-note; color: Theme.text; font-size: Theme.text-small; vertical-alignment: center; wrap: word-wrap; }
-                        Button {
+                        if Store.uninstall-note-more != "" : Button {
                             primary: false;
                             font-size: Theme.text-small;
                             text: note.more ? @tr("Less info") : @tr("More info");
@@ -3546,7 +3546,7 @@ export component DetailsBody inherits Rectangle {
                             clicked => { note.more = !note.more; }
                         }
                     }
-                    if note.more : Text {
+                    if note.more && Store.uninstall-note-more != "" : Text {
                         text: Store.uninstall-note-more;
                         color: Theme.text-dim;
                         font-size: Theme.text-small;
