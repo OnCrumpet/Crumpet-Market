@@ -440,19 +440,23 @@ fn one_windows_app_can_have_a_proton_of_its_own() {
         s.store().invoke_set_windows_app(ID.into(), 0, 0);
         assert!(its(&s) == Some(0) && !protons::is_chosen(&s.dirs), "{shell:?}");
 
-        s.store().set_page(3);
-        s.click("Windows apps");
+        // (Proton is a plugin: its choices, and each app's, are there.)
         match shell {
             Shell::Tv => {
+                s.tv_tab("Plugins");
+                s.press(Key::DownArrow);
+                s.tv_down_to("Winspect: Proton version for Windows apps");
                 for (say, now) in [("Standard", 1), ("GE-Proton", 2), ("Proton-CachyOS", 3)] {
-                    s.click("Winspect: Proton version for Windows apps");
+                    s.press(Key::Return);
                     assert_eq!(its(&s), Some(now));
                     assert!(s.has(say), "{say}");
                 }
-                s.click("Proton version for Windows apps");
+                s.tv_up_to("Proton version for Windows apps");
+                s.press(Key::Return);
                 assert_eq!(s.store().get_windows_proton(), 1);
             }
             _ => {
+                s.open_plugin("run:proton");
                 s.click("Winspect, Proton version: Proton-CachyOS");
                 assert_eq!(its(&s), Some(3));
             }
