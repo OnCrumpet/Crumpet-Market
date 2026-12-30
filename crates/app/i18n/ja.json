@@ -3321,6 +3321,8 @@
  "This removes it from your apps.": "アプリ一覧から外します。",
  "This review cannot be sent from here.": "このレビューはここからは送信できません。",
  "This server gives no listings.": "このサーバーは出品情報を提供していません。",
+ "This server gives no videos.": "このサーバーは動画を提供していません。",
+ "This server has no key that works, so it cannot ask YouTube.": "このサーバーには使えるキーがないため、YouTube に問い合わせることができません。",
  "This server has no key that works, so it cannot ask the shops.": "このサーバーには使えるキーがないため、ショップに問い合わせることができません。",
  "This sets it up first": "先にこれを設定します",
  "This shows things meant for adults as they are, with nothing covered. Are you 18 or over?": "成人向けのものを、何も隠さずそのまま表示します。18 歳以上ですか？",

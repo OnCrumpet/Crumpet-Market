@@ -1312,7 +1312,7 @@ component VideosPanel inherits VerticalLayout {
         Button { text: @tr("Try again"); primary: false; clicked => { Store.look-for-channel(); } }
     }
     if Store.channel-state == 2 : StreamCards { streams: Store.channel-videos; clicked(i) => { Store.open-url(Store.channel-videos[i].link); } }
-    if Store.channel-state == 2 || Store.channel-state == 3 : HorizontalLayout {
+    if Store.channel-state == 2 || Store.channel-state == 3 || Store.channel-state == 5 : HorizontalLayout {
         alignment: start;
         padding-top: 6px;
         Button { text: SettingsWords.stop-videos; clicked => { Store.stop-channel(); } }

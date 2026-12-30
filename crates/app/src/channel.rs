@@ -14,8 +14,10 @@
 use crate::i18n::tr;
 use crate::text::{l, said_date};
 use crate::{App, AppWindow, Store};
+use crumpet_fetch::error::Error;
 use crumpet_fetch::meta::wikidata::Channel;
 use crumpet_fetch::meta::Meta;
+use crumpet_fetch::told::Action;
 use crumpet_fetch::videos::{self, Video};
 use crumpet_kit::ui::{StreamLook, ToRead};
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
@@ -29,6 +31,8 @@ const FOUND: i32 = 2;
 const TROUBLE: i32 = 3;
 /// The person has not agreed to YouTube's terms.
 const TO_AGREE: i32 = 4;
+/// It did not work, nor will it another time.
+const NO_USE: i32 = 5;
 
 /// Crumpet Market's own, which YouTube wants to be read there too.
 const PRIVACY: &str = "https://github.com/OnCrumpet/Crumpet-Market/blob/main/PRIVACY.md"; // (not shown)
@@ -155,13 +159,17 @@ impl App {
                             |store| store.get_channel_videos(),
                         );
                     }
-                    Err(e) => {
-                        store.set_channel_said(tr(&e.told("").summary).into());
-                        store.set_channel_state(TROUBLE);
-                    }
+                    Err(e) => app.show_no_videos(&store, &e),
                 }
             },
         );
+    }
+
+    /// Why there are none. "Try again" is only there where it may help.
+    pub fn show_no_videos(&self, store: &Store, error: &Error) {
+        let told = error.told("");
+        self.clear_videos(store, if told.action == Action::TryAgain { TROUBLE } else { NO_USE });
+        store.set_channel_said(tr(&told.summary).into());
     }
 
     /// The person agreed to what YouTube wants agreed to: that is kept, and they are asked for.

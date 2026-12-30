@@ -3321,6 +3321,8 @@
  "This removes it from your apps.": "这会把它从你的应用中移除。",
  "This review cannot be sent from here.": "这条评价无法从这里发送。",
  "This server gives no listings.": "这个服务器不提供商品信息。",
+ "This server gives no videos.": "这个服务器不提供视频。",
+ "This server has no key that works, so it cannot ask YouTube.": "此服务器没有可用的密钥，因此无法查询 YouTube。",
  "This server has no key that works, so it cannot ask the shops.": "此服务器没有可用的密钥，因此无法查询商店。",
  "This sets it up first": "这会先设置它",
  "This shows things meant for adults as they are, with nothing covered. Are you 18 or over?": "这会原样显示面向成人的内容，不作任何遮盖。你已满 18 岁吗？",

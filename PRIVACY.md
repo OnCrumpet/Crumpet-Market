@@ -83,15 +83,15 @@ from other people's. The
   from lists you added yourself are never asked about, and one switch turns all of it
   off (Settings, Privacy);
 - when you open a game's page, once you give Crumpet Market the address of a server
-  (Settings, Privacy): that server learns the game's number and your language, and asks
-  Twitch and Kick who is streaming the game. They learn nothing of you from that. Only when you
+  (Settings, Privacy): that server learns the game's number, your language and your network
+  address, and asks Twitch and Kick who is streaming the game. They learn nothing of you from that. Only when you
   open "Live" on the page do the streams' pictures come from Twitch and Kick, which then learn
   your network address. None of it is kept on your device. The switch for the server and the
   one for what others know of an app both turn it off, and it is never asked in Family mode;
 - when you open "Videos" on an app's or a game's page, which is there only once you give
   Crumpet Market the address of a server: nothing before you agree, there and once, to
   [YouTube's terms of service](https://www.youtube.com/t/terms). Then that server learns
-  whose videos they are and asks YouTube for the newest, through what Google calls YouTube
+  whose videos they are and your network address, and asks YouTube for the newest, through what Google calls YouTube
   API Services. The videos' pictures come from YouTube, which learns your network address
   ([Google's privacy policy](https://www.google.com/policies/privacy)). Crumpet Market sends
   YouTube nothing else, and keeps the videos nowhere; what it keeps is that you agreed, and

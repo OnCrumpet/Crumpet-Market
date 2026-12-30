@@ -2,6 +2,7 @@
 //! the person opens them and agreed to YouTube's terms, and they can take that back.
 
 use super::*;
+use crumpet_fetch::error::Error;
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::Duration;
@@ -25,6 +26,7 @@ const NOT_ASKED: i32 = 0;
 const FOUND: i32 = 2;
 const TROUBLE: i32 = 3;
 const TO_AGREE: i32 = 4;
+const NO_USE: i32 = 5;
 
 fn on_page(shell: Shell, id: &str) -> Session {
     let s = start("linux-x64-arch", shell);
@@ -267,6 +269,29 @@ fn without_an_answer_it_can_be_tried_again_and_an_empty_channel_says_so() {
         let s = agreed_on_page(shell, NOT_NAMED);
         open_tab(&s, shell);
         assert!(state(&s) == FOUND && s.has("None of its makers' newest videos is about this game."), "{shell:?}");
+    }
+}
+
+/// "Try again" is there only where it may help; to stop is always there.
+#[test]
+fn a_server_without_a_key_is_not_asked_again() {
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = agreed_on_page(shell, HOLLOW_PEAKS);
+        open_tab(&s, shell);
+        s.app.show_no_videos(&s.store(), &Error::Status { code: 404, url: SERVER.into() });
+        settle();
+        assert_eq!(state(&s), NO_USE, "{shell:?}");
+        assert!(!s.store().get_channel_said().is_empty(), "{shell:?}");
+        assert!(!s.has("Try again") && s.has(STOP), "{shell:?}");
+        if shell == Shell::Tv {
+            s.press(Key::DownArrow);
+            assert_eq!(s.focused().as_deref(), Some(STOP));
+            s.press(Key::Return);
+        } else {
+            s.activate(STOP);
+        }
+        settle();
+        assert_eq!(state(&s), TO_AGREE, "{shell:?}");
     }
 }
 

@@ -3632,7 +3632,7 @@ export component TvShell inherits Rectangle {
     // before; to try again and to stop; or only to stop.
     property <int> va: 0;
     property <length> va-y: 0;
-    property <int> va-count: Store.channel-state == 4 ? 1 + Store.channel-to-read.length : Store.channel-state == 3 ? 2 : Store.channel-state == 2 ? 1 : 0;
+    property <int> va-count: Store.channel-state == 4 ? 1 + Store.channel-to-read.length : Store.channel-state == 3 ? 2 : Store.channel-state == 2 || Store.channel-state == 5 ? 1 : 0;
     pure function va-name(at: int) -> string {
         return Store.channel-state == 4 ? (at == 0 ? @tr("Agree and show videos") : Store.channel-to-read[at - 1].name) : Store.channel-state == 3 && at == 0 ? @tr("Try again") : SettingsWords.stop-videos;
     }
@@ -3949,7 +3949,7 @@ export component TvShell inherits Rectangle {
     // In the opened description: 0 is the text, 1 and up its links.
     property <int> link: 0;
     pure function sec-exists(n: int) -> bool {
-        return (n == 1 && root.has-pics) || (n == 2 && root.has-about) || (n == 3 && (root.has-reviews || root.can-review || Store.review-stores.length > 0)) || (n == 5 && root.has-safety) || (n == 6 && root.has-ach && Store.achievements.length > 0) || (n == 8 && root.m-hi > root.m-lo) || (n == 9 && root.has-files) || (n == 10 && Store.similar.length > 0) || (n == 11 && Store.add-ons.length > 0) || (n == 12 && Store.news.length > 0) || (n == 13 && Store.glance-all.length > 0) || (n == 14 && (Store.about != "" || Store.app.summary != "")) || (n == 15 && Store.borrowed-about != "") || (n == 16 && (Store.copies.length > 0 || Store.copies-state == 3)) || (n == 17 && Store.streams.length > 0) || (n == 18 && Store.channel-videos.length > 0) || (n == 19 && root.va-count > 0);
+        return (n == 1 && root.has-pics) || (n == 2 && root.has-about) || (n == 3 && (root.has-reviews || root.can-review || Store.review-stores.length > 0)) || (n == 5 && root.has-safety) || (n == 6 && root.has-ach && Store.achievements.length > 0) || (n == 8 && root.m-hi > root.m-lo) || (n == 9 && root.has-files) || (n == 10 && Store.similar.length > 0) || (n == 11 && Store.add-ons.length > 0) || (n == 12 && Store.news.length > 0) || (n == 13 && Store.glance-all.length > 0) || (n == 14 && (Store.about != "" || Store.app.summary != "")) || (n == 15 && Store.borrowed-about != "") || (n == 16 && (Store.copies.length > 0 || Store.copies-state == 3)) || (n == 17 && Store.streams.length > 0) || (n == 18 && Store.channel-state == 2 && Store.channel-videos.length > 0) || (n == 19 && root.va-count > 0);
     }
     // Which stop of the open tab the remote is on: -1 on the tabs themselves.
     pure function sec-at() -> int {
