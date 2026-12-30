@@ -11,27 +11,7 @@ import { SettingsWords } from "settings-words.slint";
 import { TipsWords, TipPicture } from "tips.slint";
 import { VideoControls } from "overlays.slint";
 import { SystemBoxes, SystemHero, SystemLook, SystemMark } from "system.slint";
-
-// Which highlight a screen reader is told of. The keyboard's focus stays on the whole
-// layout, which draws the remote's highlight itself, so whatever is highlighted bears a
-// number (`accessible-item-index`) and the layout says which number counts just now
-// (`accessible-delegate-focus`): what lies open over a page has another than what it
-// covers. (Tabs bear their place among the others, which a screen reader says; these
-// are too high to be taken for one.)
-global TvTold {
-    out property <int> page: 90;
-    // The download's card in the corner, which the bar's highlight goes on to.
-    out property <int> corner: 91;
-    // A list or a text opened over an app's page, or the panel beside Settings while it
-    // is read.
-    out property <int> over: 92;
-    // The on-screen keyboard.
-    out property <int> keys: 93;
-    // A sign-in's codes, which may come up over a list that is open.
-    out property <int> sign-in: 95;
-    // A question, the welcome or the update's log: over everything.
-    out property <int> top: 94;
-}
+import { TvBanners, TvRowBanner, TvTold } from "tv-banners.slint";
 
 // Sizes follow Android TV's guidance: content stays inside a 48dp side and 27dp
 // top/bottom margin, body text is 12dp or larger, and the focused item grows a little
@@ -548,145 +528,6 @@ component TvPicksBanner inherits Rectangle {
             stroke-width: 0px;
         }
         trailer := Text { x: 26 * u; text: @tr("Trailer"); color: white; font-size: 12 * u; font-weight: 600; vertical-alignment: center; }
-    }
-}
-
-// What a games store has on sale, as one stop for the remote between the rows: how
-// many and from where, and the first few with how much is off. OK shows them all.
-component TvSaleBanner inherits Rectangle {
-    in property <Section> section;
-    in property <bool> focused;
-    // Which of its games the remote is on (its row's column).
-    in property <int> at;
-    in property <length> u;
-    callback chosen(int);
-    border-radius: 14 * u;
-    background: root.focused ? Theme.surface-2.mix(Theme.ok, 0.86) : Theme.surface.mix(Theme.ok, 0.9);
-    animate background { duration: Theme.quick; }
-    clip: true;
-    property <length> head-w: 230 * u;
-    property <length> tile-w: 190 * u;
-    property <length> gap: 12 * u;
-    // As a row of cards moves: the one the remote is on stays in sight, however
-    // many fit beside the banner's words.
-    property <int> fit: max(1, floor((root.width - root.head-w) / (root.tile-w + root.gap)));
-    property <int> shift: root.focused ? max(0, root.at - root.fit + 1) : 0;
-    VerticalLayout {
-        x: 20 * u;
-        width: root.head-w - 30 * u;
-        alignment: center;
-        spacing: 4 * u;
-        Text { text: @tr("On sale now"); color: Theme.text; font-size: 19 * u; font-weight: 800; overflow: elide; }
-        Text { text: root.section.note; color: Theme.text-dim; font-size: 13 * u; wrap: word-wrap; max-height: 54 * u; overflow: elide; }
-    }
-    for app[i] in root.section.apps : tile := Rectangle {
-        property <bool> here: root.focused && i == root.at;
-        // ("See all": the whole list, not a game.)
-        property <bool> all: app.icon.width == 0 && app.price == "" && app.discount == "";
-        x: root.head-w + (i - root.shift) * (root.tile-w + root.gap);
-        y: 10 * u;
-        width: root.tile-w;
-        height: root.height - 20 * u;
-        visible: i >= root.shift && self.x < root.width;
-        border-radius: 10 * u;
-        clip: true;
-        background: self.all ? Theme.surface-2 : Theme.surface;
-        border-width: self.here ? 2 * u : 0;
-        border-color: Theme.focus;
-        accessible-role: button;
-        accessible-label: app.name;
-        accessible-description: self.all ? "" : @tr("On sale now") + ". " + CardSaid.of(app, false);
-        accessible-item-index: self.here ? TvTold.page : -1;
-        accessible-action-default => { root.chosen(i); }
-        TouchArea { clicked => { root.chosen(i); } }
-        if !tile.all && app.icon.width > 0 : Whole {
-            x: 6 * u;
-            y: 6 * u;
-            width: parent.width - 12 * u;
-            height: parent.height - 40 * u;
-            corner: 6 * u;
-            picture: Store.picture-at(app.id, app.icon, 2, Store.pictures-tick);
-        }
-        if !tile.all && app.discount != "" : Rectangle {
-            x: 9 * u;
-            y: 9 * u;
-            height: 20 * u;
-            width: pct.preferred-width + 14 * u;
-            border-radius: 6 * u;
-            // A ground of its own: the game's art shows through nothing.
-            background: #0d3b26;
-            pct := Text { text: app.discount; color: #7be3b0; font-size: 12 * u; font-weight: 800; vertical-alignment: center; }
-        }
-        if !tile.all : Rectangle {
-            y: parent.height - self.height;
-            height: 34 * u;
-            HorizontalLayout {
-                padding-left: 10 * u;
-                padding-right: 10 * u;
-                spacing: 6 * u;
-                Text { text: app.name; color: Theme.text; font-size: 12 * u; font-weight: 700; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; min-width: 0px; }
-                // The usual price struck through, and the price now.
-                Price { app: app; cut: false; font-size: 13 * u; }
-            }
-        }
-        if tile.all : Text {
-            width: parent.width;
-            height: parent.height;
-            text: app.name;
-            color: Theme.text;
-            font-size: 15 * u;
-            font-weight: 700;
-            horizontal-alignment: center;
-            vertical-alignment: center;
-        }
-    }
-}
-
-// A new major version of an app the person has, as one stop of its own: what it
-// brings and a picture of it. OK opens its page, where it is updated.
-component TvUpdateBanner inherits Rectangle {
-    in property <Section> section;
-    in property <bool> focused;
-    in property <length> u;
-    callback clicked;
-    property <AppCard> app: root.section.apps[0];
-    property <string> line: (Store.update-brief != "" ? Store.update-brief : root.app.summary) + "  " + root.section.note;
-    accessible-role: button;
-    accessible-label: root.section.title;
-    accessible-description: root.line;
-    accessible-item-index: root.focused ? TvTold.page : -1;
-    accessible-action-default => { root.clicked(); }
-    border-radius: 14 * u;
-    clip: true;
-    background: root.focused ? Theme.surface-2.mix(Theme.accent, 0.85) : Theme.surface.mix(Theme.accent, 0.9);
-    border-width: root.focused ? 2 * u : 0;
-    border-color: Theme.focus;
-    animate background, border-width { duration: Theme.quick; }
-    TouchArea {
-        clicked => { root.clicked(); }
-    }
-    HorizontalLayout {
-        padding-left: 20 * u;
-        padding-right: 14 * u;
-        padding-top: 12 * u;
-        padding-bottom: 12 * u;
-        spacing: 16 * u;
-        VerticalLayout {
-            alignment: center;
-            AppIcon { initials: root.app.initials; tint: root.app.tint; icon: root.app.icon; size: 56 * u; }
-        }
-        VerticalLayout {
-            alignment: center;
-            spacing: 4 * u;
-            horizontal-stretch: 1;
-            min-width: 0px;
-            Text { text: root.section.title; color: Theme.text; font-size: 19 * u; font-weight: 800; overflow: elide; }
-            Text { text: root.line; color: Theme.text-dim; font-size: 13 * u; wrap: word-wrap; max-height: 36 * u; overflow: elide; }
-        }
-        if Store.update-shot.width > 0 : Rectangle {
-            width: 150 * u;
-            Whole { picture: Store.update-shot; corner: 8 * u; }
-        }
     }
 }
 
@@ -1759,10 +1600,9 @@ export component TvShell inherits Rectangle {
     property <int> pick-at: 0;
     // The picks have the top of the page: the remote is on them.
     property <bool> picks-big: Store.page == 0 && root.picks-on-top && root.cur-row == 0 && !Store.details-open && !root.on-cats;
-    // On a banner about many apps (what is on sale), no one app is named large above it.
-    // (Over what is on sale, the game the remote is on is shown above, as any other.)
-    // (Nor over the first row under a search that found nothing: that is said there.)
-    property <bool> on-banner: root.nothing-found || root.not-offered || (rows.length > root.cur-row && rows[root.cur-row].look == 2);
+    // Something else has the place above the first row: no app is named large there.
+    // (Over a banner the app the remote is on is shown, as over any row.)
+    property <bool> on-banner: root.nothing-found || root.not-offered;
     property <bool> nothing-found: Store.page == 1 && !Store.details-open && Store.searched && !Store.searching && Store.results.length == 0 && Store.search-error == "" && root.cur-row == 0 && !root.not-offered;
     // The app that was typed is not to be had here: said over the first row, in the
     // place of the app the remote is on, until the remote goes further down.
@@ -7888,15 +7728,18 @@ export component TvShell inherits Rectangle {
                         visible: self.drawn;
                         opacity: r < root.view-row ? 0 : 1;
                         animate opacity { duration: Theme.quick; }
-                        if section.look == 1 : TvSaleBanner {
+                        // What a desktop shows as a panel of its own is a banner here.
+                        if TvBanners.is(section.look) : TvRowBanner {
                             x: margin;
                             y: 4 * u;
                             width: parent.width - 2 * margin;
-                            height: 142 * u;
+                            // (To a row title's gap above the next row.)
+                            height: row-h - 18 * u;
                             u: root.u;
                             section: section;
                             focused: parent.here;
                             at: root.cur-col;
+                            near: drawn;
                             chosen(i) => {
                                 root.cur-row = r;
                                 root.cur-col = i;
@@ -7905,24 +7748,8 @@ export component TvShell inherits Rectangle {
                                 Store.open(section.apps[i].id);
                             }
                         }
-                        if section.look == 2 : TvUpdateBanner {
-                            x: margin;
-                            y: 4 * u;
-                            width: parent.width - 2 * margin;
-                            height: 142 * u;
-                            u: root.u;
-                            section: section;
-                            focused: parent.here;
-                            clicked => {
-                                root.cur-row = r;
-                                root.cur-col = 0;
-                                root.zone = 0;
-                                scope.focus();
-                                Store.open(section.apps[0].id);
-                            }
-                        }
                         // The row's title, and beside it, quieter, how the row was made.
-                        if section.look != 3 && section.look != 1 && section.look != 2 && section.look != 12 && section.look != 13 : HorizontalLayout {
+                        if section.look != 3 && !TvBanners.is(section.look) && section.look != 12 && section.look != 13 : HorizontalLayout {
                             x: margin;
                             y: 0;
                             width: parent.width - 2 * margin;
@@ -8047,7 +7874,7 @@ export component TvShell inherits Rectangle {
                                 }
                             }
                         }
-                        if section.look != 3 && section.look != 1 && section.look != 2 && section.look != 12 && section.look != 13 : Rectangle {
+                        if section.look != 3 && !TvBanners.is(section.look) && section.look != 12 && section.look != 13 : Rectangle {
                             x: margin - shift * (card-w + tile-gap);
                             y: 28 * u;
                             height: tile-h;

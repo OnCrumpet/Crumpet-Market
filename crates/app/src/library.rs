@@ -1843,19 +1843,19 @@ impl App {
         );
     }
 
-    /// "News from apps you have" on Home: the posts for the panel, and a row of the
-    /// apps they are from, each card titled with its post (a TV shows the row).
+    /// "News from apps you have" on Home: the posts for the panel, and the apps they are
+    /// from, each card titled with its post (what a TV's remote goes along).
     pub(crate) fn home_news_row(&self, ui: &AppWindow) -> Option<Section> {
         let found = self.home_news.lock().unwrap().clone();
         let now = crate::state::now_unix();
         let posts: Vec<crate::HomeNews> = found
             .iter()
             .map(|(app, news, picture)| {
-                let age = crumpet_fetch::model::age_label(&news.date, now);
+                let ago = crate::l(crumpet_fetch::model::age_label(&news.date, now));
                 crate::HomeNews {
                     app: self.card(app),
                     title: news.title.clone().into(),
-                    meta: [crate::l(age).to_string(), news.by.clone()]
+                    meta: [ago.to_string(), news.by.clone()]
                         .into_iter()
                         .filter(|part| !part.is_empty())
                         .collect::<Vec<_>>()
@@ -1864,6 +1864,7 @@ impl App {
                     // The start of it: a card says what the post is about, and the
                     // whole of it is under the app's News tab, where the card leads.
                     text: opening_lines(&news.text).into(),
+                    ago,
                     pictured: picture.is_some(),
                     video: picture.is_some() && !news.video_url.is_empty(),
                     picture: picture.clone().map(slint::Image::from_rgba8).unwrap_or_default(),
@@ -1871,7 +1872,10 @@ impl App {
             })
             .filter(|post| !post.app.adult)
             .collect();
-        ui.global::<Store>().set_home_news(ModelRc::new(VecModel::from(posts.clone())));
+        let store = ui.global::<Store>();
+        if let Some(made) = crate::models::put(store.get_home_news(), posts.clone()) {
+            store.set_home_news(made);
+        }
         let cards: Vec<AppCard> = posts
             .into_iter()
             // (Of a post named "Version 3.4", the tile says that once.)
@@ -1890,8 +1894,9 @@ impl App {
     /// Home's rows), the first with a review worth putting forward. The services give their reviews
     /// most helpful first [as they say; not checked for each], and the first is taken
     /// that is of four or five stars and came whole, short enough to show whole: a
-    /// review is never cut here, where cutting could change what it says. Its app's
-    /// average stands beside it. Not where ratings are hidden.
+    /// review is never cut here, where cutting could change what it says. (On a TV with
+    /// its text drawn larger a longer one is its title alone, so one without a title has
+    /// to be shorter: see `room_for_a_review`.) Its app's average stands beside it. Not where ratings are hidden.
     pub(crate) fn load_home_review(self: &Arc<Self>, ui: &AppWindow) {
         const FROM_PICKS: usize = 3;
         const AT_ONCE: usize = 6;
@@ -1947,6 +1952,7 @@ impl App {
                             && !review.cut
                             && !review.text.trim().is_empty()
                             && review.text.chars().count() <= LONGEST
+                            && (!review.title.trim().is_empty() || room_for_a_review(&review.text))
                     })?;
                     let summary = catalog.source_summary(&id).ok()?;
                     Some((summary, review))
@@ -1965,7 +1971,7 @@ impl App {
     }
 
     /// "What people say" on Home, once a review was found: the review for the panel,
-    /// and a row of its app's card with the review's words (a TV shows the row).
+    /// and its app's card with the review's words.
     pub(crate) fn home_review_row(&self, ui: &AppWindow) -> Option<Section> {
         let (app, review) = self.home_review.lock().unwrap().clone()?;
         let card = self.card(&app);
@@ -2109,20 +2115,20 @@ impl App {
         self.job(
             move |app| {
                 let roots = &app.dirs.flatpak_roots;
-                let free = crate::room::free_space(&app.dirs.cache)
-                    .or_else(|| app.dirs.cache.parent().and_then(crate::room::free_space));
+                let disk = crate::room::disk_space(&app.dirs.cache)
+                    .or_else(|| app.dirs.cache.parent().and_then(crate::room::disk_space));
                 let games = crate::room::steam_game_sizes(&libraries);
-                let mut sizes: Vec<(String, String, u64)> = Vec::new();
+                let mut sizes: Vec<(String, String, u64, bool)> = Vec::new();
                 for (id, name, flatpak, path) in mine {
                     if sizes.iter().any(|(seen, ..)| seen.eq_ignore_ascii_case(&id)) {
                         continue;
                     }
                     let parsed = AppId::parse(&id);
-                    let bytes = match parsed.as_ref().map(|id| id.source) {
+                    let found = match parsed.as_ref().map(|id| id.source) {
                         Some(SourceKind::Steam) => games
                             .iter()
-                            .find(|(number, _)| parsed.as_ref().is_some_and(|id| id.key == *number))
-                            .map(|(_, bytes)| *bytes),
+                            .find(|(number, ..)| parsed.as_ref().is_some_and(|id| id.key == *number))
+                            .map(|(_, bytes, library)| (*bytes, library.clone())),
                         Some(SourceKind::Flathub | SourceKind::FlatpakStore) => {
                             let key = if flatpak.is_empty() {
                                 flatpak_of(&id).unwrap_or_default().to_string()
@@ -2138,14 +2144,14 @@ impl App {
                             .as_deref()
                             .map(Path::new)
                             .filter(|path| crumpet_fetch_install::teacake::folder_of(&app.dirs, path).is_none())
-                            .map(crate::room::size_on_disk),
+                            .map(|path| (crate::room::size_on_disk(path), path.to_path_buf())),
                     };
-                    if let Some(bytes) = bytes.filter(|bytes| *bytes > 0) {
-                        sizes.push((id, name, bytes));
+                    if let Some((bytes, place)) = found.filter(|(bytes, _)| *bytes > 0) {
+                        sizes.push((id, name, bytes, crate::room::on_disk(disk, &place)));
                     }
                 }
-                sizes.sort_by_key(|(.., bytes)| std::cmp::Reverse(*bytes));
-                (free, sizes)
+                sizes.sort_by_key(|(_, _, bytes, _)| std::cmp::Reverse(*bytes));
+                (disk, sizes)
             },
             |app, ui, measured| {
                 *app.room.lock().unwrap() = Some(measured);
@@ -2156,30 +2162,37 @@ impl App {
 
     /// "Room on this device" on Home: how much is free and what the person's apps
     /// take, then the largest of them, each a way to its page (where it is removed).
-    pub(crate) fn room_row(&self) -> Option<Section> {
+    /// And what share of all the room each of those is, for a TV's bar of it.
+    pub(crate) fn room_row(&self, ui: &AppWindow) -> Option<Section> {
         const SHOWN: usize = 5;
-        let (free, sizes) = self.room.lock().unwrap().clone()?;
+        let (disk, sizes) = self.room.lock().unwrap().clone()?;
         if sizes.is_empty() {
             return None;
         }
-        let total: u64 = sizes.iter().map(|(.., bytes)| bytes).sum();
+        let total: u64 = sizes.iter().map(|(_, _, bytes, _)| bytes).sum();
         let take = crate::l(format!("Your apps take {}", crumpet_fetch::model::human_size(total)));
-        let note = match free {
-            Some(free) => {
+        let note = match disk {
+            Some((free, _)) => {
                 format!("{}  ·  {take}", crate::l(format!("{} free", crumpet_fetch::model::human_size(free))))
             }
             None => take.to_string(),
         };
-        let cards: Vec<AppCard> = sizes
+        let (cards, taken): (Vec<AppCard>, Vec<(u64, bool)>) = sizes
             .into_iter()
             .take(SHOWN)
-            .filter_map(|(id, name, bytes)| {
+            .filter_map(|(id, name, bytes, here)| {
                 let mut app = crumpet_fetch::model::AppSummary::new(AppId::parse(&id)?, name);
                 app.installed_size = Some(bytes);
-                Some(self.card(&app))
+                Some((self.card(&app), (bytes, here)))
             })
-            .filter(|card| !card.adult)
-            .collect();
+            .filter(|(card, _)| !card.adult)
+            .unzip();
+        let (shares, left) = crate::room::shares(disk, total, &taken);
+        let store = ui.global::<Store>();
+        store.set_home_room_free(left);
+        if let Some(made) = crate::models::put(store.get_home_room_shares(), shares) {
+            store.set_home_room_shares(made);
+        }
         (!cards.is_empty()).then(|| Section {
             title: crate::l("Room on this device"),
             note: note.into(),
@@ -2769,9 +2782,28 @@ pub(crate) fn opening_lines(text: &str) -> String {
     format!("{cut}…")
 }
 
+/// Is a review without a title short enough to stand whole in a TV's banner, where the
+/// person has text drawn as large as it goes? About four lines of 55 letters, a letter of
+/// Chinese, Japanese or Korean as wide as two.
+fn room_for_a_review(text: &str) -> bool {
+    const LINES: usize = 4;
+    const LETTERS: usize = 55;
+    let wide = |letter: char| if ('\u{1100}'..'\u{1200}').contains(&letter) || letter >= '\u{2E80}' { 2 } else { 1 };
+    let lines = |line: &str| line.chars().map(wide).sum::<usize>().div_ceil(LETTERS).max(1);
+    text.trim().lines().map(lines).sum::<usize>() <= LINES
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_review_without_a_title_is_short_enough_for_a_tv() {
+        assert!(room_for_a_review("Works well enough. I moved everything over in an evening."));
+        assert!(!room_for_a_review(&"It does all of it. ".repeat(20)));
+        assert!(!room_for_a_review("One\nfew\nwords\na\nline"), "each on a line of its own");
+        assert!(room_for_a_review(&"動".repeat(100)) && !room_for_a_review(&"動".repeat(120)));
+    }
 
     #[test]
     fn a_shortcut_in_the_start_menu_is_started_by_the_system() {

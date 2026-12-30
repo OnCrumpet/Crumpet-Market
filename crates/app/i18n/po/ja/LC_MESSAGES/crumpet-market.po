@@ -1870,6 +1870,10 @@ msgctxt "SimilarPanel"
 msgid "From"
 msgstr "提供元"
 
+msgctxt "TvBesideBanner"
+msgid "From"
+msgstr "提供元"
+
 msgctxt "TvFacts"
 msgid "From"
 msgstr "提供元"
@@ -2256,6 +2260,10 @@ msgid "Installed"
 msgstr "インストール済み"
 
 msgctxt "DetailsBody"
+msgid "Installed"
+msgstr "インストール済み"
+
+msgctxt "TvBesideBanner"
 msgid "Installed"
 msgstr "インストール済み"
 
@@ -2921,6 +2929,10 @@ msgid "Never"
 msgstr "しない"
 
 msgctxt "CornerPill"
+msgid "New version"
+msgstr "新バージョン"
+
+msgctxt "TvBesideBanner"
 msgid "New version"
 msgstr "新バージョン"
 
@@ -3876,6 +3888,10 @@ msgctxt "SimilarPanel"
 msgid "Price"
 msgstr "価格"
 
+msgctxt "TvBesideBanner"
+msgid "Price"
+msgstr "価格"
+
 msgctxt "TvFacts"
 msgid "Price"
 msgstr "価格"
@@ -3977,6 +3993,10 @@ msgid "Rating"
 msgstr "評価"
 
 msgctxt "SimilarPanel"
+msgid "Rating"
+msgstr "評価"
+
+msgctxt "TvBesideBanner"
 msgid "Rating"
 msgstr "評価"
 
@@ -5423,6 +5443,10 @@ msgid "Similar apps"
 msgstr "似ているアプリ"
 
 msgctxt "SideBySide"
+msgid "Size"
+msgstr "サイズ"
+
+msgctxt "TvBesideBanner"
 msgid "Size"
 msgstr "サイズ"
 
@@ -7273,6 +7297,10 @@ msgid "{} stars out of 5"
 msgstr "5つ星中{}つ星"
 
 msgctxt "StarsSaid"
+msgid "{} stars out of 5"
+msgstr "5つ星中{}つ星"
+
+msgctxt "TvReviewBanner"
 msgid "{} stars out of 5"
 msgstr "5つ星中{}つ星"
 

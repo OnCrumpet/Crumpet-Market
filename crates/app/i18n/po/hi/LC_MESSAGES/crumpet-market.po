@@ -1872,6 +1872,10 @@ msgctxt "SimilarPanel"
 msgid "From"
 msgstr "स्रोत"
 
+msgctxt "TvBesideBanner"
+msgid "From"
+msgstr "स्रोत"
+
 msgctxt "TvFacts"
 msgid "From"
 msgstr "स्रोत"
@@ -2259,6 +2263,10 @@ msgid "Installed"
 msgstr "इंस्टॉल है"
 
 msgctxt "DetailsBody"
+msgid "Installed"
+msgstr "इंस्टॉल है"
+
+msgctxt "TvBesideBanner"
 msgid "Installed"
 msgstr "इंस्टॉल है"
 
@@ -2925,6 +2933,10 @@ msgid "Never"
 msgstr "कभी नहीं"
 
 msgctxt "CornerPill"
+msgid "New version"
+msgstr "नया संस्करण"
+
+msgctxt "TvBesideBanner"
 msgid "New version"
 msgstr "नया संस्करण"
 
@@ -3880,6 +3892,10 @@ msgctxt "SimilarPanel"
 msgid "Price"
 msgstr "कीमत"
 
+msgctxt "TvBesideBanner"
+msgid "Price"
+msgstr "कीमत"
+
 msgctxt "TvFacts"
 msgid "Price"
 msgstr "कीमत"
@@ -3981,6 +3997,10 @@ msgid "Rating"
 msgstr "रेटिंग"
 
 msgctxt "SimilarPanel"
+msgid "Rating"
+msgstr "रेटिंग"
+
+msgctxt "TvBesideBanner"
 msgid "Rating"
 msgstr "रेटिंग"
 
@@ -5429,6 +5449,10 @@ msgid "Similar apps"
 msgstr "मिलते-जुलते ऐप"
 
 msgctxt "SideBySide"
+msgid "Size"
+msgstr "आकार"
+
+msgctxt "TvBesideBanner"
 msgid "Size"
 msgstr "आकार"
 
@@ -7297,6 +7321,10 @@ msgid "{} stars out of 5"
 msgstr "5 में से {} सितारे"
 
 msgctxt "StarsSaid"
+msgid "{} stars out of 5"
+msgstr "5 में से {} सितारे"
+
+msgctxt "TvReviewBanner"
 msgid "{} stars out of 5"
 msgstr "5 में से {} सितारे"
 

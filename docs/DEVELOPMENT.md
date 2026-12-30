@@ -186,6 +186,7 @@ and says how to point Cargo at a copy beside this one to work on both).
 crates/app      crumpet-market, the window
   ui/types.slint                `Store`: everything the layouts show and can ask for
   ui/desktop.slint, mobile.slint, tv.slint    the three layouts
+  ui/tv-banners.slint           the banners among the rows of a TV's home page
   ui/lists.slint, details.slint, library.slint, settings.slint,
   ui/settings-page.slint, dropdown.slint, overlays.slint    what the desktop and phone
                                 layouts share

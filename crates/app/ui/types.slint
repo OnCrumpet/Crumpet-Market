@@ -170,22 +170,21 @@ export struct PickLook {
 export struct Section {
     title: string,
     apps: [AppCard],
-    // How the home page shows it: 0 a row of cards; 1 a banner of what is on sale, its
-    // first few as small tiles; 2 a banner of one app's new version, its first app;
+    // How the home page shows it (on a TV the banners are in `ui/tv-banners.slint`):
+    // 0 a row of cards; 1 a banner of what is on sale, its first few as small tiles; 2 a banner of one app's new version, its first app;
     // 3 the day's picks, one at a time, turning on their own (a TV's row of them).
     look: int,
     // A banner's line under its title; a row's, how it was made.
     note: string,
     // A row that is one source's own list: its heading has a dot of that source's colour.
     marked: bool,
-    // 5 (look): apps that do the same job as one the person has, as a small table
-    // (a TV's row of cards); the one they have first. 6: what the makers of apps the
-    // person has wrote lately (`Store.home-news`; on a TV, cards titled with them).
-    // 7: one review of one of the day's picks (`Store.home-review`; on a TV, its card
-    // with the review's words). 8: where the person's apps come from
+    // 5 (look): apps that do the same job as one the person has, as a small table; the
+    // one they have first. 6: what the makers of apps the person has wrote lately
+    // (`Store.home-news`, in the order of the row's apps).
+    // 7: one review of one of the day's picks (`Store.home-review`). 8: where the person's apps come from
     // (`Store.home-sources`; a TV has its row of sources to browse). 9: what is
-    // taking room on the device, largest first (a TV's row of the same cards). 10:
-    // what is popular now across the stores, numbered (a TV's row, in that order).
+    // taking room on the device, largest first (`Store.home-room-shares`). 10:
+    // what is popular now across the stores, numbered.
     // 11: a TV's row of the sources to browse by themselves (`Store.browse-tiles`).
     // 13 (look): a store said to stop asking for a while (`Store.limit-title`), with
     // "Sign in to GitHub" where `marked` (signing in would help).
@@ -351,7 +350,9 @@ export struct HomeReview {
 export struct HomeNews {
     app: AppCard,
     title: string,
+    // How long ago and who wrote it; and the first alone, where there is no room for both.
     meta: string,
+    ago: string,
     text: string,
     // Its picture, or its video's still (`video`), where it has one.
     picture: image,
@@ -1330,6 +1331,11 @@ export global Store {
     // Home's "What people say": one review of one of the day's picks, as written.
     // Its app's id is "" where there is none to show.
     in property <HomeReview> home-review;
+    // Home's "Room on this device": how much of all its room each app there takes, in
+    // the order of the row's apps, and how much is free, from 0 to 1 (-1 where the
+    // device does not say).
+    in property <[float]> home-room-shares;
+    in property <float> home-room-free: -1;
     // Home's "Where your apps come from": each source in use, in its colour.
     in property <[SourceTile]> home-sources;
     // The same of each tile in a TV's row "Browse one source", in the row's order

@@ -1870,6 +1870,10 @@ msgctxt "SimilarPanel"
 msgid "From"
 msgstr "来自"
 
+msgctxt "TvBesideBanner"
+msgid "From"
+msgstr "来自"
+
 msgctxt "TvFacts"
 msgid "From"
 msgstr "来自"
@@ -2256,6 +2260,10 @@ msgid "Installed"
 msgstr "已安装"
 
 msgctxt "DetailsBody"
+msgid "Installed"
+msgstr "已安装"
+
+msgctxt "TvBesideBanner"
 msgid "Installed"
 msgstr "已安装"
 
@@ -2921,6 +2929,10 @@ msgid "Never"
 msgstr "从不"
 
 msgctxt "CornerPill"
+msgid "New version"
+msgstr "新版本"
+
+msgctxt "TvBesideBanner"
 msgid "New version"
 msgstr "新版本"
 
@@ -3876,6 +3888,10 @@ msgctxt "SimilarPanel"
 msgid "Price"
 msgstr "价格"
 
+msgctxt "TvBesideBanner"
+msgid "Price"
+msgstr "价格"
+
 msgctxt "TvFacts"
 msgid "Price"
 msgstr "价格"
@@ -3977,6 +3993,10 @@ msgid "Rating"
 msgstr "评分"
 
 msgctxt "SimilarPanel"
+msgid "Rating"
+msgstr "评分"
+
+msgctxt "TvBesideBanner"
 msgid "Rating"
 msgstr "评分"
 
@@ -5423,6 +5443,10 @@ msgid "Similar apps"
 msgstr "类似应用"
 
 msgctxt "SideBySide"
+msgid "Size"
+msgstr "大小"
+
+msgctxt "TvBesideBanner"
 msgid "Size"
 msgstr "大小"
 
@@ -7273,6 +7297,10 @@ msgid "{} stars out of 5"
 msgstr "{} 星（满分 5 星）"
 
 msgctxt "StarsSaid"
+msgid "{} stars out of 5"
+msgstr "{} 星（满分 5 星）"
+
+msgctxt "TvReviewBanner"
 msgid "{} stars out of 5"
 msgstr "{} 星（满分 5 星）"
 

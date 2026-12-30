@@ -304,6 +304,86 @@ fn a_sale_is_whole_on_every_row_of_a_tvs_home() {
     }
 }
 
+/// Nothing on the first of these tiles' pictures lies on something else there: how much is
+/// off, what the corner says and where the app is from. (Says whether the last was there: a
+/// low picture goes without.)
+fn apart(s: &Session, inside: &str, off: &str, what: &str) -> bool {
+    let places = s.ui.root_element().query_descendants().match_inherits(inside).find_all();
+    let place = places.first().unwrap_or_else(|| panic!("{what}: no {inside}"));
+    let mut on_it: Vec<(String, ElementHandle)> = Vec::new();
+    for kind in ["CornerPill", "SourceChip"] {
+        let found = place.query_descendants().match_inherits(kind).find_all();
+        on_it.extend(found.into_iter().map(|one| (kind.to_string(), one)));
+    }
+    // (In the corner itself, where that has nothing else to say.)
+    let in_the_corner = on_it.iter().any(|(_, one)| one.accessible_label().is_some_and(|said| said == off));
+    if !in_the_corner {
+        let found = place.query_descendants().match_accessible_label(off).find_all();
+        on_it.extend(found.into_iter().map(|one| (off.to_string(), one)));
+    }
+    assert!(on_it.len() >= if in_the_corner { 1 } else { 2 }, "{what}: only {} on the picture", on_it.len());
+    for (i, (name, one)) in on_it.iter().enumerate() {
+        for (other_name, other) in &on_it[i + 1..] {
+            let (a, a_size, b, b_size) = (one.absolute_position(), one.size(), other.absolute_position(), other.size());
+            let across = (a.x + a_size.width).min(b.x + b_size.width) - a.x.max(b.x);
+            let down = (a.y + a_size.height).min(b.y + b_size.height) - a.y.max(b.y);
+            assert!(across <= 0.5 || down <= 0.5, "{what}: {name} and {other_name} share {across} by {down}");
+        }
+    }
+    on_it.iter().any(|(name, _)| name == "SourceChip")
+}
+
+/// The banners among those rows, as full as they come and at the sizes that leave each game
+/// the least room (the narrowest tile, the lowest picture), with the longest of what may
+/// stand beside a sale: another thing in the corner, a source with others that is for TVs,
+/// and a price of twelve letters.
+#[test]
+fn a_sale_is_whole_in_each_banner_of_a_tvs_home() {
+    const LONGEST: Sale = ("COL$ 199.900", "COL$ 249.900", "−20%");
+    let (full, small) = ((1920.0, 1080.0), (1280.0, 800.0));
+    for (text_size, (width, height)) in [(1.0, full), (1.15, full), (1.3, full), (1.0, small), (1.3, small)] {
+        let s = start("linux-tv", Shell::Tv);
+        s.ui.window().set_size(LogicalSize::new(width, height));
+        s.store().set_text_size(text_size);
+        let cards = |sale| {
+            let mut cards = with_other_corners(sale);
+            cards.push(("an update", AppCard { installed: true, has_update: true, ..priced(sale) }));
+            cards.into_iter().map(|(corner, card)| (corner, AppCard { fit: 1, more_sources: 1, ..card }))
+        };
+        for (look, count) in [(1, 5), (5, 4), (10, 6)] {
+            for sale in [LONG, LONGEST] {
+                for (corner, card) in cards(sale) {
+                    for card in [card.clone(), AppCard { icon: wide_picture(), ..card }] {
+                        let what = format!("{width} at {text_size}: look {look}, {corner}");
+                        tv_home_with(&s, look, vec![card; count]);
+                        whole(&s, "TvStop", sale, &what);
+                        if look != 5 {
+                            let from = apart(&s, "TvStop", sale.2, &what);
+                            assert!(from || width < 1900.0, "{what}: no source on the picture");
+                        }
+                    }
+                }
+            }
+        }
+        for (sale, (corner, app)) in
+            [LONG, LONGEST].into_iter().flat_map(|sale| cards(sale).map(move |card| (sale, card)))
+        {
+            let review = crumpet_market::HomeReview {
+                app: app.clone(),
+                stars: 5,
+                title: "It runs well".into(),
+                text: "Not one crash in a week.".into(),
+                by: "Marta".into(),
+            };
+            s.store().set_home_review(review);
+            tv_home_with(&s, 7, vec![app]);
+            let what = format!("{width} at {text_size}: a review, {corner}");
+            whole(&s, "TvReviewBanner", sale, &what);
+            apart(&s, "TvReviewBanner", sale.2, &what);
+        }
+    }
+}
+
 #[test]
 fn a_sale_is_whole_on_todays_picks() {
     for (shell, width, place) in
