@@ -13,6 +13,7 @@ use crate::{Albums, App, AppWindow, Store};
 use crumpet_fetch::music::about::{self, More};
 use crumpet_fetch::music::front::{self, AlbumPage, ArtistPage, Card, Opens, Row, Shown, Theirs};
 use crumpet_fetch::music::{self, Ask, Id, List, Pages, Track};
+use crumpet_fetch::parental::Policy;
 use crumpet_fetch_accounts::media_server;
 use slint::{ComponentHandle, Global, Model};
 use std::sync::{Arc, LazyLock};
@@ -154,8 +155,11 @@ impl Listening {
     }
 
     /// Everything that was laid out goes: Family mode, or something else that decides what may
-    /// be shown, is another. (Kept is the list: it is everybody's.)
-    fn start_over(&mut self) {
+    /// be shown, is another. (Kept is the list: it is everybody's.) What is searched for from
+    /// here on goes by the new one, though the rest of what they have is still being read.
+    fn start_over(&mut self, policy: Policy) {
+        Arc::make_mut(&mut self.theirs).policy = policy;
+        self.laid = false;
         // (A search that is under way has gone by what was.)
         self.question += 1;
         self.trail.clear();
@@ -203,6 +207,12 @@ impl Listening {
     }
 }
 
+/// Whether a server's music is read now: where that was a while ago or never, by a clock that
+/// may have been set back, and not where the server is switched off.
+fn is_read_again(before: Option<u64>, on: bool, now: u64) -> bool {
+    on && before.is_none_or(|read| read.abs_diff(now) >= OWN_STALE)
+}
+
 fn read_rows(rows: Vec<Row>, list: &List, theirs: &Theirs) -> Vec<(Row, Shown)> {
     rows.into_iter().map(|row| (row.clone(), row.read(list, theirs))).collect()
 }
@@ -233,14 +243,14 @@ impl App {
 
     /// The tab was opened: what is in it is read, unless that is not long ago.
     pub(crate) fn open_albums(self: &Arc<Self>, ui: &AppWindow) {
-        let goes_by = self.watch_goes_by();
+        let (goes_by, policy) = (self.watch_goes_by(), self.watch_policy());
         let now = crate::state::now_unix() as u64;
         let (other, begin) = {
             let mut listening = self.listening.lock().unwrap();
             let other = listening.goes_by != goes_by;
             listening.goes_by = goes_by;
             if other {
-                listening.start_over();
+                listening.start_over(policy);
             }
             // (Either way round: a clock that was ahead may have been set back.)
             let stale = listening.since.abs_diff(now) > if listening.unread { AGAIN } else { STALE };
@@ -384,8 +394,8 @@ impl App {
                 let mut changed = false;
                 for server in media_server::servers(&app.keeper) {
                     let before = kept.iter().find(|shelf| shelf.server == server.id && shelf.user == server.user);
-                    let fresh = before.is_some_and(|shelf| shelf.read.abs_diff(now) < OWN_STALE);
-                    if fresh || !choices.has(&server.software.plugin()) {
+                    let on = choices.has(&server.software.plugin());
+                    if !is_read_again(before.map(|shelf| shelf.read), on, now) {
                         continue;
                     }
                     let http = app.catalog().http();
@@ -801,6 +811,25 @@ mod tests {
         assert!(!listening.unread && listening.list.is_some());
         listening.list_came(failed());
         assert!(!listening.unread && listening.list.is_some() && listening.rows.len() == 1);
+    }
+
+    #[test]
+    fn a_server_is_read_again_after_a_while_unless_it_is_off() {
+        let now = 1_800_000_000;
+        assert!(is_read_again(None, true, now) && is_read_again(Some(now - OWN_STALE), true, now));
+        assert!(!is_read_again(Some(now), true, now) && !is_read_again(Some(now + 5), true, now));
+        assert!(is_read_again(Some(now + OWN_STALE), true, now), "the clock was ahead");
+        assert!(!is_read_again(None, false, now) && !is_read_again(Some(0), false, now));
+    }
+
+    /// A search right after Family mode was switched on goes by it already.
+    #[test]
+    fn starting_over_leaves_nothing_that_went_by_what_was() {
+        let mut listening = Listening { laid: true, question: 1, ..Listening::default() };
+        listening.trail = vec![Step::Found("paper".into())];
+        listening.start_over(Policy { family_mode: true, ..Policy::default() });
+        assert!(listening.theirs.policy.family_mode && !listening.laid);
+        assert!(!listening.answered(1, Vec::new()) && listening.on().is_none());
     }
 
     fn an_id() -> Id {

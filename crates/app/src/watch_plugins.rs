@@ -632,7 +632,7 @@ impl App {
                     }
                     Err(e) => app.toast(ui, &e.told("").summary, true),
                 }
-                crate::watch_pictures::forget_theirs();
+                crate::watch_pictures::forget_theirs(&server.id);
                 app.load_watch_accounts();
                 app.watch_theirs_changed();
                 app.watch_changed(ui);

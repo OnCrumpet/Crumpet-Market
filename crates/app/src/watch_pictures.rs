@@ -46,6 +46,8 @@ struct Pictures {
 
 thread_local! {
     static PICTURES: RefCell<Pictures> = RefCell::default();
+    /// How often the person signed out of each of their servers since Market was started.
+    static SIGNED_OUT: RefCell<HashMap<String, u32>> = RefCell::default();
 }
 
 impl Pictures {
@@ -97,9 +99,16 @@ pub(crate) fn ask_again() {
     PICTURES.with(|pictures| pictures.borrow_mut().ask_again());
 }
 
-/// Signed out of a server: none of its pictures is shown any more.
-pub(crate) fn forget_theirs() {
+/// Signed out of this server: none of its pictures is shown any more.
+pub(crate) fn forget_theirs(server: &str) {
+    SIGNED_OUT.with(|signed_out| *signed_out.borrow_mut().entry(server.to_string()).or_default() += 1);
     PICTURES.with(|pictures| pictures.borrow_mut().forget_theirs());
+}
+
+/// Another number each time the person has signed out of this server: what was asked of it
+/// before that is not shown when it comes.
+pub(crate) fn times_signed_out(server: &str) -> u32 {
+    SIGNED_OUT.with(|signed_out| signed_out.borrow().get(server).copied().unwrap_or_default())
 }
 
 /// A card's picture, if it is here.
@@ -244,8 +253,22 @@ impl App {
 
     /// Fetch a picture, or take the copy that is on the device, and decode it.
     pub(crate) fn picture_at(&self, address: &str, edge: u32) -> crumpet_fetch::Result<Option<Found>> {
+        self.picture_of(address, None, edge)
+    }
+
+    /// The same of what is on this server of theirs, and nothing if they signed out of it before
+    /// its turn came: it would be fetched, and kept, as if it were anybody's.
+    pub(crate) fn picture_of(
+        &self,
+        address: &str,
+        theirs: Option<&str>,
+        edge: u32,
+    ) -> crumpet_fetch::Result<Option<Found>> {
         let _turn = FETCHING.turn();
         let server = self.home_of(address);
+        if theirs.is_some() && server.as_deref() != theirs {
+            return Ok(None);
+        }
         // (Without encryption only from their own server: nobody else's is to be had so, and
         // this one may be signed out of by now.)
         if server.is_none() && !address.starts_with("https://") {
@@ -427,5 +450,15 @@ mod tests {
         pictures.forget_theirs();
         assert_eq!((pictures.by_key.contains_key("theirs"), pictures.by_key.contains_key("everyones")), (false, true));
         assert_eq!(pictures.order, ["everyones"]);
+    }
+
+    /// A cover that was asked of a server before they signed out of it is told by this.
+    #[test]
+    fn signing_out_is_counted_for_each_server() {
+        let before = times_signed_out("one");
+        forget_theirs("other");
+        assert_eq!(times_signed_out("one"), before);
+        forget_theirs("one");
+        assert_ne!(times_signed_out("one"), before);
     }
 }

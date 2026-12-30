@@ -3,7 +3,7 @@
 //! are (`watch_pictures.rs`). Every other album has a drawn cover (`albums_show::look`): the
 //! real ones belong to the record companies.
 
-use crate::watch_pictures::{first_time, keep, kept, not_asked, Found};
+use crate::watch_pictures::{first_time, keep, kept, not_asked, times_signed_out, Found};
 use crate::{AlbumCard, Albums, App, AppWindow};
 use crumpet_fetch::music::about;
 use slint::{ComponentHandle, Global, Image, Model, ModelRc, Rgba8Pixel, SharedPixelBuffer};
@@ -14,6 +14,8 @@ use std::sync::Arc;
 const AT_ONCE: usize = 50;
 /// How long to wait for more of them: a row that comes into view says so card by card.
 const GATHERING: std::time::Duration = std::time::Duration::from_millis(150);
+/// About how wide a card with a round picture is on a screen of one pixel to the point.
+const DRAWN: f32 = 150.0;
 /// How large the photo on an artist's page is, along its shorter side.
 const PHOTO: u32 = 440;
 
@@ -53,12 +55,14 @@ fn round(of: &SharedPixelBuffer<Rgba8Pixel>) -> SharedPixelBuffer<Rgba8Pixel> {
     let (left, top) = ((width - across) / 2, (height - across) / 5);
     let mut cut = SharedPixelBuffer::<Rgba8Pixel>::new(across, across);
     let (from, middle) = (of.as_slice(), across as f32 / 2.0);
+    // Its edge goes over a pixel or it would look like steps, and over more of them in one
+    // that is drawn smaller than it is: without a graphics card pixels are then left out.
+    let soft = (across as f32 / DRAWN).max(1.0);
     for (at, pixel) in cut.make_mut_slice().iter_mut().enumerate() {
         let (x, y) = (at as u32 % across, at as u32 / across);
         *pixel = from[((y + top) * width + x + left) as usize];
         let far = ((x as f32 + 0.5 - middle).powi(2) + (y as f32 + 0.5 - middle).powi(2)).sqrt();
-        // (Its edge goes over one pixel, or it would look like steps.)
-        pixel.a = (pixel.a as f32 * (middle - far + 0.5).clamp(0.0, 1.0)) as u8;
+        pixel.a = (pixel.a as f32 * ((middle - far) / soft + 0.5).clamp(0.0, 1.0)) as u8;
     }
     cut
 }
@@ -85,20 +89,30 @@ impl App {
 
     fn fetch_cover(self: &Arc<Self>, ui: &AppWindow, key: String, address: String, person: bool) {
         let edge = self.poster_edge(ui);
+        let home = self.home_of(&address).map(|server| (times_signed_out(&server), server));
         self.job(
             move |app| {
-                let picture = app.picture_at(&address, edge)?;
-                // (Signed out there meanwhile: it is theirs no longer.)
-                let picture = picture.filter(|found| !found.of_theirs || app.home_of(&address).is_some());
-                Ok(picture.map(|found| match person {
-                    true => Found { pixels: round(&found.pixels), ..found },
-                    false => found,
-                }))
+                let theirs = home.as_ref().map(|(_, server)| server.as_str());
+                let picture = app.picture_of(&address, theirs, edge).map(|picture| {
+                    picture.map(|found| match person {
+                        true => Found { pixels: round(&found.pixels), ..found },
+                        false => found,
+                    })
+                });
+                (home, picture)
             },
-            move |_, ui, found: crumpet_fetch::Result<_>| match found {
-                Ok(Some(found)) => cover_came(ui, &key, found),
-                Ok(None) => {}
-                Err(_) => not_asked(&picture_key(&key)),
+            move |app, ui, (home, found)| {
+                // Signed out there meanwhile: it is theirs no longer. (Signed in to again, it
+                // is asked for again.)
+                if let Some((_, server)) = home.filter(|(times, server)| times_signed_out(server) != *times) {
+                    not_asked(&picture_key(&key));
+                    return app.forget_pictures_of(&server);
+                }
+                match found {
+                    Ok(Some(found)) => cover_came(ui, &key, found),
+                    Ok(None) => {}
+                    Err(_) => not_asked(&picture_key(&key)),
+                }
             },
         );
     }

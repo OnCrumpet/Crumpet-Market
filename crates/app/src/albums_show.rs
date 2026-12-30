@@ -239,8 +239,9 @@ impl App {
 fn paint_rows(albums: &Albums, listening: &Listening) {
     // (Under a page that was opened from it as well: Back comes to it.)
     let found = matches!(listening.trail.first(), Some(Step::Found(_)));
-    // The first time the list is on its way, its rows stand there blank.
-    let first = listening.asking && listening.list.is_none();
+    // The first time the list is on its way, its rows stand there blank, and also while they
+    // are laid out anew.
+    let first = listening.asking && listening.list.is_none() || !listening.laid;
     let coming = if found { listening.found.is_none() } else { first };
     let none = Vec::new();
     let these = if found { listening.found.as_ref().unwrap_or(&none) } else { &listening.rows };
@@ -304,8 +305,10 @@ fn paint_page(albums: &Albums, opened: &Opened) {
             where_to(&of.own, &of.at);
             page.name = of.artist.name.as_str().into();
             let since = of.artist.since.map(|year| tr("Since {}").replace("{}", &year.to_string()));
-            let albums = trn("{n} album", "{n} albums", of.albums.len());
-            let albums = if of.albums.is_empty() { String::new() } else { albums };
+            let albums = match of.how_many_albums() {
+                0 => String::new(),
+                many => trn("{n} album", "{n} albums", many),
+            };
             page.facts = dotted([since.unwrap_or_default(), albums]).into();
             made = of.albums.iter().map(|of| card(of, false, true)).collect();
             // (Whose they are is said where it is somebody else as well.)

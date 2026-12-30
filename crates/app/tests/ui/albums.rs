@@ -82,6 +82,8 @@ fn music_has_a_tab_with_pages_that_lead_back() {
         settle();
         let page = s.albums().get_page();
         assert_eq!((page.name.as_str(), page.person), ("The Lantern Choir", true), "{shell:?}");
+        // (Of the four on the page one is shorter than an album.)
+        assert!(page.facts.contains("3 albums"), "{shell:?}: {}", page.facts);
         assert!(
             !page.genres.is_empty() && !page.about.is_empty() && page.photo_credit.contains("CC"),
             "{shell:?}: {page:?}"
@@ -233,8 +235,7 @@ fn the_persons_own_music_comes_first() {
     assert!(s.album_cards().iter().all(|card| card.round || card.picture.size().width == 0));
 }
 
-/// What is on a server of theirs is read each time they come by, where that was a while ago; one
-/// that is switched off is not, and has no row.
+/// One that is switched off has no row, and has it again once it is on.
 #[test]
 fn a_server_that_is_off_has_no_music_here() {
     let s = start_with("linux-x64-arch", Shell::Desktop, Some(HERE));
@@ -242,14 +243,13 @@ fn a_server_that_is_off_has_no_music_here() {
     settle();
     s.sign_in_to("server:jellyfin", made::SERVER, made::SERVER_NAME, made::SERVER_PASSWORD);
     s.store().invoke_switch_plugin("server:jellyfin".into(), false);
-    let shelves = s.dirs.config.clone();
     let read = |s: &Session| {
         s.store().set_page(0);
         s.albums().invoke_here();
         settle();
         s.album_rows()[0].clone()
     };
-    assert_eq!(read(&s), "New albums", "{shelves:?}");
+    assert_eq!(read(&s), "New albums");
     s.store().invoke_switch_plugin("server:jellyfin".into(), true);
     assert_ne!(read(&s), "New albums");
 }
