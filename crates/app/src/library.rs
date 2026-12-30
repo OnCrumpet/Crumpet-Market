@@ -27,9 +27,9 @@ fn flatpak_stores(state: &State) -> Vec<crumpet_fetch::source::flatpaks::Added> 
     state.settings.flatpak_stores.iter().map(crate::state::FlatpakStore::for_fetch).collect()
 }
 
-/// Said of an app that an Android version of it was here before (see `App::took_androids_place`).
-fn android_goes_too() -> SharedString {
-    l("The Android version it replaced goes too, with everything you saved in that one.")
+/// Said of an app that took the place of its own Android version (see `App::took_androids_place`).
+fn its_android_version_goes() -> SharedString {
+    l("The Android version it replaced is removed, with everything you saved in that one.")
 }
 
 /// An app that is being put on the device is not taken off at the same time.
@@ -659,7 +659,7 @@ impl App {
     pub(crate) fn removal_said(&self, entry: &InstalledApp) -> SharedString {
         let own = l(crate::pages::removal(&entry.id, Some(entry), self.is_android_app(entry)));
         match self.took_androids_place(entry) {
-            true => format!("{own} {}", android_goes_too()).into(),
+            true => format!("{own} {}", its_android_version_goes()).into(),
             false => own,
         }
     }
@@ -671,22 +671,28 @@ impl App {
     /// up). And, in place of the choice of updating by itself, that its maker's source updates
     /// it with the system.
     pub(crate) fn show_uninstall_note(&self, store: &Store, entry: Option<&InstalledApp>) {
-        let mut takes: Vec<SharedString> = Vec::new();
+        let mut own = SharedString::new();
         let mut more = SharedString::new();
+        let mut android = SharedString::new();
         if let Some(entry) = entry {
             let purged = entry.package.starts_with("apt:"); // (not shown)
             if self.is_android_app(entry) {
-                takes.push(l(crate::pages::removal(&entry.id, Some(entry), true)));
+                own = l(crate::pages::removal(&entry.id, Some(entry), true));
             } else if purged {
-                takes.push(l("This also removes its system settings."));
+                own = l("This also removes its system settings.");
                 more = l("Crumpet Market installed it from a package file, so apt removes it together with the settings it keeps on the system, such as a software source it set up. Your own files stay.");
             }
             if self.took_androids_place(entry) {
-                takes.push(android_goes_too());
+                android = its_android_version_goes();
             }
         }
-        let note = SharedString::from(takes.join(" "));
-        store.set_uninstall_note(note);
+        let joined = |said: &[&SharedString]| -> SharedString {
+            let said: Vec<&str> = said.iter().map(|said| said.as_str()).filter(|said| !said.is_empty()).collect();
+            said.join(" ").into()
+        };
+        store.set_uninstall_note(joined(&[&own, &android]));
+        // (The reason speaks of the app itself, so it follows what it is the reason for.)
+        store.set_uninstall_note_whole(joined(&[&own, &more, &android]));
         store.set_uninstall_note_more(more);
         // Its maker's own source brings its updates with the system's: nothing here to choose.
         let source = entry.map(|entry| entry.source.as_str()).filter(|source| !source.is_empty());

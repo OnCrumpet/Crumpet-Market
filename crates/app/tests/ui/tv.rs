@@ -2515,6 +2515,7 @@ fn a_tv_says_that_what_was_saved_in_an_android_app_goes_too() {
         s.tv_down_to("Remove");
         assert!(!s.has(says));
         s.press(Key::Return);
+        assert!(s.tv_on(asks), "on {:?}", s.focused());
         assert_eq!(s.has(says), takes, "{place}, under the tab");
         let told: Vec<_> = s.labelled(asks).iter().filter_map(|row| row.accessible_description()).collect();
         assert_eq!(told.iter().any(|told| told.ends_with(says)), takes, "{place}: {told:?}");

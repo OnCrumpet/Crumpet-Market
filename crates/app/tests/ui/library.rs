@@ -1367,7 +1367,7 @@ fn the_page_of_an_android_app_says_that_what_was_saved_in_it_goes_too() {
 #[test]
 #[cfg(target_os = "linux")]
 fn what_an_android_app_that_was_replaced_takes_with_it_is_said_of_the_one_that_replaced_it() {
-    let too = "The Android version it replaced goes too, with everything you saved in that one.";
+    let too = "The Android version it replaced is removed, with everything you saved in that one.";
     let kinds = [
         (
             r#""package":"apt:tidewave""#,
@@ -1391,6 +1391,10 @@ fn what_an_android_app_that_was_replaced_takes_with_it_is_said_of_the_one_that_r
         s.click("Manage");
         assert!(s.has(&format!("{page}{too}")), "{by}");
         assert_eq!(s.has("More info"), by.contains("apt:"), "{by}");
+        // On a TV the reason, which is of the package, comes before the Android version.
+        let whole = s.store().get_uninstall_note_whole();
+        assert!(whole.starts_with(page) && whole.ends_with(too), "{whole}");
+        assert_eq!(whole.contains("Your own files stay. The Android version"), by.contains("apt:"), "{whole}");
     }
 }
 
