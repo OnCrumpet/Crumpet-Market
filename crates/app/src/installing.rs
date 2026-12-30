@@ -261,7 +261,7 @@ impl App {
                     lacks_fuse: false,
                     seen: Some(seen),
                     replaces: None,
-                    update: false,
+                    agreed: Vec::new(),
                     details,
                 };
                 app.start_install(ui, waiting, true);
@@ -487,9 +487,19 @@ impl App {
             self.guard.lock().unwrap().as_ref().filter(|(id, _, _)| *id == here).map(|(_, seen, _)| seen.clone());
         let id = details.summary.id.to_string();
         let asked_to_update = self.aur_update.lock().unwrap().take_if(|update| *update == id).is_some();
-        let update = asked_to_update || self.built_here(&details.summary.id);
+        let agreed = match asked_to_update || self.built_here(&details.summary.id) {
+            true => Vec::new(),
+            false => {
+                let said = self.makes_way_said.lock().unwrap();
+                if said.id == id {
+                    said.names.clone()
+                } else {
+                    Vec::new()
+                }
+            }
+        };
         let waiting =
-            Waiting { details, option, version, index, name, folder, requirement, lacks_fuse, seen, replaces, update };
+            Waiting { details, option, version, index, name, folder, requirement, lacks_fuse, seen, replaces, agreed };
         // One at a time: behind another app's download, this one waits its turn.
         let busy = self.installing.lock().unwrap().as_ref().map(|(_, name)| name.clone());
         if let Some(busy) = busy {
@@ -583,7 +593,7 @@ impl App {
                                 lacks_fuse: false,
                                 seen,
                                 replaces: None,
-                                update: false,
+                                agreed: Vec::new(),
                             });
                         }
                         _ => left.push(name),
@@ -728,7 +738,7 @@ impl App {
             lacks_fuse,
             seen,
             replaces,
-            update,
+            agreed,
         } = waiting;
         // What the library's entry has already is what a Flatpak file may update.
         let mut accepted = self.accepted_keys();
@@ -952,12 +962,8 @@ impl App {
                         // made-up one in tests), through the same password prompt as the rest.
                         let mut outcome = if work_option.plan.action == Action::BuildFromAur {
                             let name = work_option.asset.name.split_whitespace().next().unwrap_or_default();
-                            // (Nothing makes way for a newer one of a package that is here.)
-                            let update = update || app.built_here(&log_id);
-                            let others = if update { Vec::new() } else { app.others_here(&log_id.to_string()) };
-                            let host = app.host.as_ref();
-                            let found = install::aur::in_the_way(host, http.as_ref(), name, &others);
-                            let replaces = if found.may_go { found.names } else { Vec::new() };
+                            let found = install::aur::in_the_way(app.host.as_ref(), http.as_ref(), name);
+                            let replaces = found.filter(|found| found.may_go).unwrap_or_default().names;
                             // Said in words as it goes: a build has no size to count down.
                             let weak = weak.clone();
                             let mut stepping = |done: u64, total: Option<u64>| {
@@ -991,7 +997,7 @@ impl App {
                                 http.as_ref(),
                                 &app.dirs,
                                 name,
-                                update,
+                                &agreed,
                                 &mut stepping,
                             )?
                         } else if let (Action::Torrent, Some(client)) = (&work_option.plan.action, app.own_torrents()) {

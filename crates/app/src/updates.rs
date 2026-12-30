@@ -500,7 +500,7 @@ impl App {
                     lacks_fuse: false,
                     seen: Some(seen),
                     replaces: None,
-                    update: true,
+                    agreed: Vec::new(),
                     details,
                 };
                 app.start_install(ui, waiting, true);

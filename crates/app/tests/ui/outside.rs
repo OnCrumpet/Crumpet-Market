@@ -486,7 +486,7 @@ fn a_package_that_is_held_stays_and_an_update_takes_no_place() {
     looked(&s);
     s.app.search(&s.ui, "lumen");
     s.app.switch_source(&s.ui, "aur:lumen-bin");
-    assert!(says(&s, "Remove lumen-git first") && !says(&s, "It replaces"));
+    assert!(says(&s, "It cannot be installed beside lumen-git") && !says(&s, "It replaces"));
     s.store().invoke_install(0);
     assert!(!host.changed.lock().unwrap().iter().any(|ran| ran.contains("--ask")));
 
@@ -516,9 +516,10 @@ fn an_update_that_waited_does_not_take_the_place_of_what_was_chosen_since() {
     *host.foreign.lock().unwrap() = "lumen-bin 9.9-1\n".into();
     s.app.scan_installed(&s.ui);
     s.app.hold_download(&s.ui, None);
-    let changed = host.changed.lock().unwrap().clone();
-    assert!(changed.iter().any(|ran| ran.contains("pacman -U") && ran.contains("lumen-git")), "{changed:?}");
-    assert!(!changed.iter().any(|ran| ran.contains("--ask")), "{changed:?}");
+    // It stops there, before a build that would end so, and says why.
+    assert!(host.changed.lock().unwrap().is_empty(), "{:?}", host.changed.lock().unwrap());
+    let said = s.store().get_install_message();
+    assert!(said.starts_with("lumen-git would replace lumen-bin, which you were not told before"), "{said}");
 }
 
 /// Two packages of one app are here: each has its own page, whichever is asked for.

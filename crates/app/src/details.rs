@@ -5,7 +5,9 @@ use crate::gate::Guarded;
 use crate::pictures::{decode_picture, decode_screenshot, picture_for, picture_sizes, PICTURES};
 use crate::state::{now_unix, Favourite};
 use crate::text::{initials, l, links_in, plain_about, plain_licence, plain_notes};
-use crate::{App, AppCard, AppWindow, Current, Detail, HiddenRow, NewsRow, PageLink, Store, VideoRow, Weighed};
+use crate::{
+    App, AppCard, AppWindow, Current, Detail, HiddenRow, MakesWay, NewsRow, PageLink, Store, VideoRow, Weighed,
+};
 use crumpet_fetch::advice;
 use crumpet_fetch::model::{age_label, AppDetails, AppId, AppSummary, SourceKind};
 use crumpet_fetch_install::install::{self, Action};
@@ -1170,31 +1172,32 @@ impl App {
         let id = store.get_app().id.to_string();
         {
             let mut said = self.makes_way_said.lock().unwrap();
-            if said.0 != id {
-                *said = (id.clone(), SharedString::new());
+            if said.id != id {
+                *said = MakesWay { id: id.clone(), ..MakesWay::default() };
                 store.set_makes_way(SharedString::new());
             }
         }
         let Some(name) = id.strip_prefix("aur:").map(str::to_string) else { return };
-        let others = self.others_here(&id);
         self.job(
             move |app| {
                 use crumpet_fetch_install::install::aur::in_the_way;
-                let found = in_the_way(app.host.as_ref(), app.catalog().http().as_ref(), &name, &others);
+                // (Where it is not known, nothing is said, and `carry_out` stops at what is found.)
+                let found = in_the_way(app.host.as_ref(), app.catalog().http().as_ref(), &name).unwrap_or_default();
                 let others = found.names.join(", ");
                 match found.may_go {
-                    _ if others.is_empty() => SharedString::new(),
-                    true => l(format!("It replaces {others}, another package of this app")),
-                    false => l(format!(
-                        "Remove {others} first: something else needs it, or it is held back, so this cannot replace it"
-                    )),
+                    _ if others.is_empty() => (SharedString::new(), Vec::new()),
+                    true => (l(format!("It replaces {others}, another package of this app")), found.names),
+                    false => {
+                        (l(format!("It cannot be installed beside {others}, and will not replace it")), Vec::new())
+                    }
                 }
             },
-            move |app, ui, line| {
+            move |app, ui, (line, names)| {
                 let store = ui.global::<Store>();
                 let options = store.get_options();
                 let Some(mut row) = options.row_data(0).filter(|_| store.get_app().id == id.as_str()) else { return };
-                let before = std::mem::replace(&mut app.makes_way_said.lock().unwrap().1, line.clone());
+                let said = MakesWay { id: id.clone(), line: line.clone(), names };
+                let before = std::mem::replace(&mut *app.makes_way_said.lock().unwrap(), said).line;
                 store.set_makes_way(line.clone());
                 let mut steps: Vec<SharedString> = row.steps.iter().filter(|step| *step != before).collect();
                 if !line.is_empty() {

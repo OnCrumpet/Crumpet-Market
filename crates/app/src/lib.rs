@@ -219,9 +219,19 @@ struct Waiting {
     seen: Option<crumpet_fetch::guard::Seen>,
     /// The Flatpak app (its id) the person said this file may take the place of.
     replaces: Option<String>,
-    /// An AUR package that was here when this was asked for: a newer one is wanted, and it
-    /// takes the place of no other, however long it waited or was paused.
-    update: bool,
+    /// The packages of this computer that its page said make way for this one, from the AUR:
+    /// nothing else does, however long this waited or was paused. None for an update.
+    agreed: Vec<String>,
+}
+
+/// What a page says of what makes way for its package (see `say_what_makes_way`).
+#[derive(Default)]
+struct MakesWay {
+    /// The page's app.
+    id: String,
+    line: SharedString,
+    /// The packages that line says are replaced.
+    names: Vec<String>,
 }
 
 /// The app currently on the details page.
@@ -327,11 +337,10 @@ pub struct App {
     /// An app whose install was asked for from a list, before its files were known.
     install_when_loaded: Mutex<Option<String>>,
     /// The package of the AUR whose update was asked for, from when its page is opened for it
-    /// until its install begins or waits in line (see `Waiting::update`).
+    /// until its install begins or waits in line (see `Waiting::agreed`).
     aur_update: Mutex<Option<String>>,
-    /// The page that says what makes way for its package, and what it says (see
-    /// `say_what_makes_way`).
-    makes_way_said: Mutex<(String, SharedString)>,
+    /// What a page says of what makes way for its package.
+    makes_way_said: Mutex<MakesWay>,
     toast_generation: Arc<AtomicU64>,
     /// What a search found with the likeliest first, and the words it was for, while it is
     /// shown in another order (see `App::show_search`).
