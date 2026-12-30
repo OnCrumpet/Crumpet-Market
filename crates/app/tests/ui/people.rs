@@ -190,6 +190,7 @@ fn the_code_for_answers_is_not_shown_where_something_else_is_to_be_sent() {
     s.store().invoke_search("kestrel".into());
     let first = s.store().get_results().row_data(0).unwrap();
     s.store().invoke_open(first.id.clone());
+    s.click("About");
     s.store().set_same_open(true);
     s.store().invoke_same_search("kestrel".into());
     let other = s.store().get_same_found().row_data(0).unwrap();
