@@ -379,6 +379,8 @@ impl App {
         put(&store.get_account_plugins());
         put(&store.get_my_themes());
         put(&store.get_app_plugins());
+        put(&store.get_watch_plugins());
+        put(&store.get_music_plugins());
         put(&store.get_source_plugins());
         let community = store.get_community();
         for n in 0..community.row_count() {

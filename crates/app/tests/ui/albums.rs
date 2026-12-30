@@ -63,7 +63,7 @@ fn music_has_a_tab_with_pages_that_lead_back() {
         assert_eq!((s.store().get_home_tab(), s.albums().get_view()), (4, 0), "{shell:?}");
         let rows = s.album_rows();
         assert_eq!(rows, ["New albums", "Popular now", "Artists", "Most listened to"], "{shell:?}");
-        for label in ["New albums", "Paper Boats", "The Lantern Choir"] {
+        for label in ["New albums", "Ferry Songs", "Night Bus Hymns"] {
             assert!(s.has(label), "{shell:?}: {label} is on the screen");
         }
         assert_eq!(s.albums().get_credits().row_count(), 4, "{shell:?}: who it comes from is said");
@@ -223,7 +223,7 @@ fn a_music_server_is_asked_for_by_its_address() {
     s.open_plugin("server:subsonic");
     settle();
     assert!(s.has("Sign in to Navidrome / Subsonic") && s.has("Continue"));
-    assert!(!s.has("Your password on that server") && !s.has("Password"), "not before it has answered");
+    assert!(!s.has("Your password there"), "not before it has answered");
     s.sign_in_to("server:subsonic", "192.168.1.10:4533", "", "");
     settle();
     let watch = s.ui.global::<Watch>();
@@ -237,9 +237,10 @@ fn a_music_server_is_asked_for_by_its_address() {
     watch.set_found_keys(true);
     settle();
     let said = "The password itself is neither kept nor sent. Crumpet Market makes a proof from it and keeps that.";
-    assert!(s.has(said) && s.has("Use an API key") && !s.has("Continue"));
+    assert!(s.has(said) && s.has("Your password there") && s.has("Use an API key") && !s.has("Continue"));
     s.click("Use an API key");
-    assert!(s.has("Your API key") && s.has("Use your name and password") && !s.has(said));
+    assert!(s.has("Your API key") && s.has("Use your name and password"));
+    assert!(!s.has(said) && !s.has("Your password there"));
 }
 
 /// The list can fail to come: the page says so, and does not look broken or empty.

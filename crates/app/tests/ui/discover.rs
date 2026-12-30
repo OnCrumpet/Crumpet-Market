@@ -85,7 +85,7 @@ fn a_row_shown_in_full_leads_back_to_all_of_them() {
         open(&s);
         s.click("Back");
         assert_eq!(s.store().get_category(), "", "{shell:?}");
-        assert!(s.has(&view_first_pick(&s)) && home_tabs(&s).0.len() == 3);
+        assert!(s.has(&view_first_pick(&s)) && home_tabs(&s).0.len() == 4);
         open(&s);
         s.press(Key::Escape);
         assert_eq!(s.store().get_category(), "", "{shell:?}: Escape");
@@ -158,7 +158,7 @@ fn the_tabs_show_only_the_apps_or_only_the_games() {
         s.press(Key::Escape);
         assert_eq!(home_tabs(&s).1, ["Games"], "{shell:?}: back from an app");
         // A tab that is there no more leaves the page with everything, not with nothing.
-        s.store().set_home_tab(4);
+        s.store().set_home_tab(9);
         s.app.refresh(&s.ui);
         assert_eq!(s.store().get_home_tab(), 0, "{shell:?}");
         back("a tab that has gone");
@@ -385,9 +385,7 @@ fn a_category_can_be_chosen_and_browsed_in_full() {
     let tiles = |s: &Session| tiles_of(s, &first.name);
     assert_eq!(tiles(&s), 0);
     // Up past the picks to the search bar, up to the tabs, across to Categories.
-    for key in [Key::UpArrow, Key::UpArrow, Key::UpArrow, Key::RightArrow, Key::RightArrow, Key::Return] {
-        s.press(key);
-    }
+    s.tv_tab("Categories");
     assert_eq!(tiles(&s), 1, "the page of categories is up");
     assert_eq!(s.store().get_page(), 0);
     // Three to a row: Down and Right to the one wanted, and OK opens it in full.
@@ -491,10 +489,7 @@ fn a_tv_says_what_the_category_pointed_at_holds() {
     // (The made-up catalogue names no apps everyone knows: only who lists the category.)
     assert_eq!(facts("category:Utilities"), ["", "Flathub"]);
     assert_eq!(facts("category:Nothing of the kind"), ["", ""]);
-    // Up past the picks and the search bar to the tabs, and across.
-    for key in [Key::UpArrow, Key::UpArrow, Key::UpArrow, Key::RightArrow, Key::RightArrow, Key::Return] {
-        s.press(key);
-    }
+    s.tv_tab("Categories");
     let kinds: Vec<_> = s.store().get_tv_categories().iter().take(2).collect();
     assert!(s.has(&kinds[0].summary) && !s.has(&kinds[1].summary) && s.has("Comes from"));
     s.press(Key::RightArrow);

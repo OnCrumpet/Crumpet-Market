@@ -395,7 +395,7 @@ fn the_tv_layout_has_a_way_back_that_a_remote_can_reach() {
     press(Key::UpArrow);
     press(Key::UpArrow);
     press(Key::UpArrow);
-    for _ in 0..7 {
+    for _ in 0..8 {
         press(Key::RightArrow);
     }
     press(Key::Return);
@@ -1474,11 +1474,8 @@ fn on_a_tv_back_from_a_search_goes_to_plugins_only_within_a_source_chosen_there(
 fn a_tv_browses_one_source_from_plugins_and_back_returns_to_its_tile() {
     let s = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
     let settle = || i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(400));
-    // Past today's picks and the search, to the bar: Library, Categories, Plugins.
-    for key in [Key::UpArrow, Key::UpArrow, Key::RightArrow, Key::RightArrow, Key::RightArrow, Key::Return] {
-        s.press(key);
-        settle();
-    }
+    s.tv_tab("Plugins");
+    settle();
     assert_eq!(s.store().get_page(), 6);
     let tiles: Vec<String> = s.store().get_browse_tiles().iter().map(|tile| tile.name.to_string()).collect();
     assert!(tiles.len() > 2, "{tiles:?}");
@@ -1609,8 +1606,10 @@ fn a_tv_has_the_settings_the_other_layouts_have() {
     let client = s.store().get_torrent_client();
     s.press(Key::Return);
     assert_ne!(s.store().get_torrent_client(), client);
-    while s.store().get_torrent_client() != 2 {
-        s.press(Key::Return);
+    for _ in 0..2 {
+        if s.store().get_torrent_client() != 2 {
+            s.press(Key::Return);
+        }
     }
     assert!(s.has("Connect to qBittorrent") && s.has("Address of qBittorrent's web interface"));
     let a_moment = || i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(100));
@@ -2534,7 +2533,7 @@ fn a_screen_reader_is_told_what_the_remotes_highlight_is_on() {
     s.press(Key::UpArrow);
     assert_eq!(on(), "Home");
     s.press(Key::RightArrow);
-    assert_eq!(on(), "Library");
+    assert_eq!(on(), "Movies & TV");
     // The tab the page belongs to is told apart from the one the highlight is on.
     let chosen = |name: &str| {
         s.labelled(name).iter().any(|tab| {
@@ -2542,7 +2541,7 @@ fn a_screen_reader_is_told_what_the_remotes_highlight_is_on() {
                 && tab.accessible_item_selected() == Some(true)
         })
     };
-    assert!(chosen("Home") && !chosen("Library"));
+    assert!(chosen("Home") && !chosen("Movies & TV"));
     // An app's page: its main button, then what is beside it.
     s.press(Key::DownArrow);
     s.press(Key::DownArrow);

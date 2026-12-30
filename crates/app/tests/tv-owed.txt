@@ -115,8 +115,6 @@ store-kept-by = a TV says who updates Crumpet Market under its row in Settings (
 
 # ---- Plugins: cards with a page each on a desk and a phone, rows of switches on a TV ----
 plugin-groups = the rows of Plugins: a switch for each source (Store.sources) and each added store
-plugin = (as plugin-groups)
-open-plugin = (as plugin-groups): what a source does to keep the person safe is beside the list while the remote is on its row, and its account is under Accounts
 plugin-facts = sources-safety, beside the list
 plugin-tally = (as plugin-facts)
 plugin-store = store-accounts and added-stores, a row for each thing that can be done

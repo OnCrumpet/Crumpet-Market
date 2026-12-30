@@ -4054,6 +4054,7 @@ export component TvShell inherits Rectangle {
         root.themes-before = root.themes-here;
         root.shared-before = root.shared-here;
         root.info-before = root.info-here;
+        root.watch-before = root.watch-rows;
         root.keep-to-page();
         scope.focus();
         root.settle();
@@ -5518,7 +5519,7 @@ export component TvShell inherits Rectangle {
                 current: root.on-system;
                 focused: root.zone == 1 && root.tab == 4 && !search.has-focus;
                 clicked => { root.point-tab(4); }
-                place: root.has-cats ? 7 : 6;
+                place: root.has-cats ? 8 : 7;
                 attention: Store.system-state == 3;
             }
         }

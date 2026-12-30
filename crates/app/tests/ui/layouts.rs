@@ -38,7 +38,12 @@ fn desktop_works_without_a_mouse() {
             break;
         }
     }
-    for _ in 0..12 {
+    for _ in 0..16 {
+        // (Movies & TV and Music are pages of their own, without apps.)
+        if s.focused().is_some_and(|on| on == "Movies & TV" || on == "Music") {
+            s.press(Key::Tab);
+            continue;
+        }
         s.press(Key::Return);
         if s.store().get_details_open() {
             opened = true;
