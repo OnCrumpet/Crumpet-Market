@@ -54,6 +54,7 @@ pub(crate) enum Suggestion {
     Steam,
     Gog,
     Epic,
+    Itch,
     Flatpak,
     Flathub,
     Kernel,
@@ -68,13 +69,14 @@ pub(crate) enum Suggestion {
 }
 
 /// What each is kept under in the settings, and pressed by.
-const NAMED: [(Suggestion, &str); 17] = [
+const NAMED: [(Suggestion, &str); 18] = [
     (Suggestion::GitHub, "github"),       // (not shown)
     (Suggestion::Updates, "updates"),     // (not shown)
     (Suggestion::TvLayout, "tv"),         // (not shown)
     (Suggestion::Steam, "steam"),         // (not shown)
     (Suggestion::Gog, "gog"),             // (not shown)
     (Suggestion::Epic, "epic"),           // (not shown)
+    (Suggestion::Itch, "itch"),           // (not shown)
     (Suggestion::Flatpak, "flatpak"),     // (not shown)
     (Suggestion::Flathub, "flathub"),     // (not shown)
     (Suggestion::Kernel, "kernel"),       // (not shown)
@@ -229,7 +231,7 @@ impl App {
         let plays = matches!(platform.os, Os::Windows | Os::MacOs | Os::Linux);
         // Each store's account: whether it can be signed in to here with nobody signed in, and
         // the program of its own whose being here says its games are played.
-        use Suggestion::{Epic, Gog, Steam};
+        use Suggestion::{Epic, Gog, Itch, Steam};
         let accounts = [
             (Steam, SourceKind::Steam, store.get_steam_available() && self.steam.read().unwrap().is_none(), "Steam"), // (not shown)
             (Gog, SourceKind::Gog, store.get_gog_available() && self.gog.read().unwrap().is_none(), "GOG GALAXY"), // (not shown)
@@ -239,6 +241,7 @@ impl App {
                 store.get_epic_available() && self.epic.read().unwrap().is_none(),
                 "Epic Games Launcher",
             ), // (not shown)
+            (Itch, SourceKind::Itch, store.get_itch_available() && self.itch_account().is_none(), "itch"), // (not shown)
         ];
         let unsigned = accounts.into_iter().filter(|(_, kind, open, _)| plays && *open && used(*kind));
         let (played, other): (Vec<_>, Vec<_>) = unsigned.partition(|(_, kind, _, program)| has(*kind, program));
@@ -420,6 +423,12 @@ impl App {
                 l("Sign in"),
                 ACCOUNT,
             ),
+            Suggestion::Itch => (
+                l("Sign in to itch.io"),
+                l("Your itch.io games show up here to install and start. Your password goes to itch.io alone."),
+                l("Sign in"),
+                ACCOUNT,
+            ),
             Suggestion::Flatpak => (
                 l("Add thousands of apps with Flatpak"),
                 l("This system can run Flatpak apps and has no Flatpak yet. With it come the apps of Flathub, each kept apart from the rest of the system."),
@@ -546,6 +555,7 @@ impl App {
             Some(Suggestion::Steam) => self.sign_in_from_a_tip(ui, SourceKind::Steam, store.get_steam_state()),
             Some(Suggestion::Gog) => self.sign_in_from_a_tip(ui, SourceKind::Gog, store.get_gog_state()),
             Some(Suggestion::Epic) => self.sign_in_from_a_tip(ui, SourceKind::Epic, store.get_epic_state()),
+            Some(Suggestion::Itch) => self.sign_in_from_a_tip(ui, SourceKind::Itch, store.get_itch_state()),
             // (Each as its own button in Settings does it, with whatever it asks first.)
             Some(Suggestion::Flatpak) => store.invoke_set_up("flatpak".into()), // (not shown)
             Some(Suggestion::Flathub) => store.invoke_set_up("flathub".into()), // (not shown)

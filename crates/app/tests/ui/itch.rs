@@ -158,8 +158,8 @@ fn without_a_name_at_itch_nothing_offers_to_sign_in() {
             if shell == Shell::Tv {
                 s.press(Key::DownArrow);
                 match offered {
-                    true => s.tv_down_to("Sign in to itch.io, to install its games here"),
-                    false => assert!(!s.has("Sign in to itch.io, to install its games here")),
+                    true => s.tv_down_to("itch.io"),
+                    false => assert!(!s.has("itch.io")),
                 }
             } else if shell == Shell::Desktop {
                 assert_eq!(s.has("Sign in to itch.io"), offered, "Settings, {shell:?}");
@@ -168,6 +168,28 @@ fn without_a_name_at_itch_nothing_offers_to_sign_in() {
             settle();
             assert_eq!(s.store().get_itch_unsigned(), offered, "{shell:?}");
             assert_eq!(s.has("Sign in to itch.io"), offered, "its page, {shell:?}");
+        }
+    }
+}
+
+/// Whoever plays games of itch.io's is told that they can sign in, where that can be done.
+#[test]
+fn signing_in_to_itch_is_suggested_to_whoever_plays_its_games() {
+    let seed = r#"{"settings":{"welcomed":true,"reduce_motion":true},
+        "favourites":[{"id":"itch:tarnlight/marrowmere","name":"Marrowmere"}]}"#;
+    for (person, offered) in [(None, false), (Some(Person::Yes), true)] {
+        PERSON.set(person);
+        let s = start_with("linux-x64-debian", Shell::Desktop, Some(seed));
+        let ids = || s.store().get_tips().iter().map(|tip| tip.id.to_string()).collect::<Vec<_>>();
+        // (Before what helps everybody.)
+        assert_eq!(ids().first().map(String::as_str) == Some("itch"), offered, "{:?}", ids());
+        assert_eq!(ids().contains(&"itch".to_string()), offered);
+        if offered {
+            s.store().set_page(5);
+            settle();
+            s.click("Sign in: Sign in to itch.io");
+            assert!(s.store().get_itch_signed_in(), "{}", s.store().get_toast());
+            assert!(!ids().contains(&"itch".to_string()));
         }
     }
 }
@@ -198,9 +220,11 @@ fn a_tv_signs_in_to_itch_from_a_phone_and_by_itself() {
 }
 
 /// A game that is owned is installed with the sign-in, which is lent for just that long.
+/// (The made-up itch.io has no file to give: that it is asked for one says that the sign-in
+/// was there, for without it the install says that one is missing, and asks nobody.)
 #[cfg(target_os = "linux")]
 #[test]
-fn a_game_of_itchs_is_installed_with_the_sign_in_and_stays_after_it() {
+fn a_game_of_itchs_is_installed_with_the_sign_in() {
     use crumpet_fetch_accounts::itch_account::lent;
     for (shell, preset) in LAYOUTS {
         let person = if shell == Shell::Tv { Person::OnTheTv } else { Person::Yes };
@@ -217,18 +241,28 @@ fn a_game_of_itchs_is_installed_with_the_sign_in_and_stays_after_it() {
         // The page that is open says so by itself.
         assert!(!s.store().get_itch_unsigned(), "{shell:?}: {}", s.store().get_toast());
         assert!(s.app.owns(&AppId::parse(OWNED).unwrap()));
-        s.app.install(&s.ui, 0);
-        let asked = s.store().get_gate_title().to_string();
-        assert!(
-            s.saved().shared.installed(OWNED).is_some(),
-            "{shell:?}: {asked} {}",
-            s.store().get_install_problem().summary
-        );
+        s.store().invoke_install(0);
+        // Nobody checks what is put there: said once, before the first.
+        assert_eq!(s.store().get_gate_title(), "Your first install from itch.io", "{shell:?}");
+        s.store().invoke_gate_answer(true);
+        let problem = s.store().get_install_problem().summary;
+        assert!(problem.contains("api.itch.io"), "{shell:?}: {problem}");
         assert_eq!(lent(), None, "the key was taken back");
-        assert_eq!(s.store().get_owned_itch().row_count(), 0, "it is here now");
-        s.store().invoke_itch_signout();
-        assert!(s.saved().shared.installed(OWNED).is_some(), "the game stays");
     }
+}
+
+/// One that is here is not among those that are not, and stays when its account goes.
+#[test]
+fn an_installed_game_of_itchs_stays_when_its_account_goes() {
+    PERSON.set(Some(Person::Yes));
+    let seed = r#"{"settings":{"welcomed":true},"library":[{"id":"itch:hollowreed/the-ninth-ferry",
+        "name":"The Ninth Ferry","version":"1.0","installed_at":1700000000}]}"#;
+    let s = start_with("linux-x64-debian", Shell::Desktop, Some(seed));
+    s.store().invoke_itch_signin();
+    assert!(s.store().get_itch_signed_in(), "{}", s.store().get_toast());
+    assert_eq!(s.store().get_owned_itch().row_count(), 0, "it is here already");
+    s.store().invoke_itch_signout();
+    assert!(!s.store().get_itch_signed_in() && s.saved().shared.installed(OWNED).is_some());
 }
 
 /// While another Crumpet app installs or updates the game nothing of it is removed, and its
@@ -272,17 +306,15 @@ fn a_game_of_itchs_says_its_price_its_sale_and_whether_it_is_owned() {
 }
 
 /// FreeToGame only leads to its games: its page says so on its one button.
+/// (They want a keyboard and a mouse: a TV is offered none.)
 #[test]
 fn a_game_on_freetogame_is_seen_there() {
-    for (shell, preset) in LAYOUTS {
-        let s = with(None, preset, shell);
+    for shell in [Shell::Desktop, Shell::Mobile] {
+        let s = with(None, "linux-x64-debian", shell);
         s.app.open(&s.ui, KITEBOUND);
         settle();
         assert!(s.has("See it on FreeToGame"), "{shell:?}");
-        match shell {
-            Shell::Tv => s.press(Key::Return),
-            _ => s.click("See it on FreeToGame"),
-        }
+        s.click("See it on FreeToGame");
         let opened = format!("{:?} {:?}", s.opened.lock().unwrap(), s.web_opened.lock().unwrap());
         assert!(opened.contains("https://www.freetogame.com/kitebound"), "{shell:?}: {opened}");
     }
@@ -313,12 +345,18 @@ fn every_source_of_games_has_its_switch() {
         let s = with(None, preset, shell);
         s.store().set_page(6);
         settle();
+        // (FreeToGame's want a keyboard and a mouse: a TV is offered none.)
+        let there = crate::plugin_pages::all(&s).iter().any(|row| row.id == "freetogame");
+        assert_eq!(there, shell != Shell::Tv, "{shell:?}");
         for (id, name) in [
             ("itch", "itch.io"),
             ("freetogame", "FreeToGame"),
             ("elsewhere", "Games from other launchers"),
             ("retro", "Your own console games"),
         ] {
+            if id == "freetogame" && !there {
+                continue;
+            }
             let row = || crate::plugin_pages::row(&s, id);
             assert_eq!((row().name.as_str(), row().on), (name, true), "{shell:?}");
             assert!(!row().about.is_empty(), "{id}");

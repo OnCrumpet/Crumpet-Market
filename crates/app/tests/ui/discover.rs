@@ -353,6 +353,20 @@ fn a_heavy_list_is_fetched_only_at_the_end_of_the_home_page() {
     };
     // What is last on the page, whatever it is: seeing it is reaching the end.
     let last = |s: &Session| -> String { s.store().get_sections().iter().last().unwrap().title.to_string() };
+    // And coming to it until every source has said that it has no more. (The made-up itch.io
+    // has few games in many lists, so that most bring nothing the page does not show already:
+    // after four such the page waits until its end is seen again.)
+    let to_the_end = |s: &Session| {
+        for _ in 0..30 {
+            if s.store().get_home_ended() {
+                return;
+            }
+            let on_tv = s.store().get_shell() == Shell::Tv;
+            let end = if on_tv { s.store().get_tv_rows().iter().last().unwrap().title } else { last(s).into() };
+            s.store().invoke_row_seen(end);
+        }
+        panic!("the page never ends: {:?}", s.app.later_followed());
+    };
     // (That nothing is asked at the start cannot be seen here: in a test's window every
     // row counts as in view before the page is laid out. In the real app, set as an
     // Android phone: no file fetched without scrolling, one on reaching the end.)
@@ -376,7 +390,7 @@ fn a_heavy_list_is_fetched_only_at_the_end_of_the_home_page() {
     {
         let shell = Shell::Mobile;
         let s = start("android-arm64", shell);
-        s.store().invoke_row_seen(last(&s).as_str().into());
+        to_the_end(&s);
         let now = titles(&s);
         assert_eq!(now.iter().filter(|t| *t == "New on F-Droid").count(), 1, "once");
         let row = s.store().get_sections().iter().find(|row| row.title == "New on F-Droid").unwrap();
@@ -410,7 +424,7 @@ fn a_heavy_list_is_fetched_only_at_the_end_of_the_home_page() {
         assert!(starts > 0);
         s.store().invoke_home_refresh();
         assert_eq!(s.store().get_home_top_tick(), top + 1);
-        s.store().invoke_row_seen(last(&s).as_str().into());
+        to_the_end(&s);
         assert_eq!(s.app.later_starts(), starts * 2, "{shell:?}: every source asked again from the start");
         assert!(s.store().get_home_ended(), "{shell:?}");
         assert_eq!(titles(&s), now, "{shell:?}: and the same page comes of it");
@@ -424,9 +438,7 @@ fn a_heavy_list_is_fetched_only_at_the_end_of_the_home_page() {
     let tv = start("android-arm64", Shell::Tv);
     assert!(!tv.store().get_tv_rows().iter().any(|row| row.look == 12));
     // (A TV's page is its own rows: the end is come to at the last of those.)
-    let last_row = tv.store().get_tv_rows().iter().last().unwrap().title;
-    tv.store().invoke_row_seen(last_row);
-    assert!(tv.store().get_home_ended());
+    to_the_end(&tv);
     let rows = tv.store().get_tv_rows();
     let end = rows.iter().last().unwrap();
     let buttons: Vec<String> = end.apps.iter().map(|card| card.name.to_string()).collect();
