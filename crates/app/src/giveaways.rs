@@ -48,7 +48,8 @@ impl App {
         );
     }
 
-    /// Ask again, and draw the banner anew (see [`next_look`]).
+    /// Ask again, so that the banner is drawn anew where it would say something else (see
+    /// [`next_look`]).
     fn giveaways_again(self: &Arc<Self>, ui: &AppWindow, turn: u64) {
         let now = now_unix();
         let given = self.giveaways.lock().unwrap();
