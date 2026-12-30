@@ -5,6 +5,7 @@
 
 use crate::text::l;
 use crate::{App, AppWindow, Store};
+use crumpet_fetch::model::SourceKind;
 use crumpet_fetch::told::{Account, Action, Told};
 use crumpet_kit::ui::Problem;
 use slint::ComponentHandle;
@@ -103,10 +104,10 @@ impl App {
             Action::TurnOn(crumpet_fetch::told::Switched::Multilib) => self.turn_on_multilib(ui),
             Action::SwitchOffSource(file) => self.switch_off_source(ui, &file),
             Action::SignIn(Account::GitHub) => self.github_signin_shown(ui),
-            Action::SignIn(Account::Gog) => self.gog_signin(ui),
-            Action::SignIn(Account::Epic) => self.epic_signin(ui),
-            Action::SignIn(Account::Amazon) => self.amazon_signin(ui),
-            Action::SignIn(Account::Steam) => self.steam_signin(ui),
+            Action::SignIn(Account::Gog) => self.sign_in_to(ui, SourceKind::Gog),
+            Action::SignIn(Account::Epic) => self.sign_in_to(ui, SourceKind::Epic),
+            Action::SignIn(Account::Amazon) => self.sign_in_to(ui, SourceKind::Amazon),
+            Action::SignIn(Account::Steam) => self.sign_in_to(ui, SourceKind::Steam),
             // Settings › Storage, which lists what takes room and can clear it.
             Action::FreeRoom => {
                 self.show_settings(ui, 8, 8);

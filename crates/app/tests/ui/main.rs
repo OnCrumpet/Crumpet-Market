@@ -163,6 +163,12 @@ fn start_on(
         std::fs::create_dir_all(dirs.config.join("market")).unwrap();
         std::fs::write(&state_file, state.to_string()).unwrap();
     }
+    // Android apps are off until somebody switches them on: on such a computer they have, where
+    // the seed does not say.
+    if state.is_object() && preset.ends_with("+android") && state.pointer("/settings/show_android_apps").is_none() {
+        state["settings"]["show_android_apps"] = true.into();
+        std::fs::write(&state_file, state.to_string()).unwrap();
+    }
     // A stand-in for the password prompt: it notes what it was asked to run and succeeds.
     #[cfg(unix)]
     {
@@ -204,7 +210,7 @@ fn start_on(
                 Some(preset) => (preset, true),
                 None => (preset, false),
             };
-            // A Linux computer on which Android games are offered (see `teacake`).
+            // A Linux computer on which Android apps are offered (see `teacake`).
             let (preset, android) = match preset.strip_suffix("+android") {
                 Some(preset) => (preset, true),
                 None => (preset, false),
@@ -387,6 +393,14 @@ fn start(preset: &str, shell: Shell) -> Session {
     start_with(preset, shell, Some(r#"{"settings":{"welcomed":true}}"#))
 }
 
+/// What a person who put every suggestion for Crumpet Market itself away for good has: Home
+/// without its row of them, for the tests of the rows around it.
+fn no_tips() -> String {
+    let ids = "github updates tv steam gog epic amazon flatpak flathub kernel keyring browser community multilib android sync family music";
+    let away: Vec<String> = ids.split(' ').map(|id| format!(r#"{{"tip":"{id}","since":1,"times":2}}"#)).collect();
+    format!(r#"{{"settings":{{"welcomed":true,"tips_away":[{}]}}}}"#, away.join(","))
+}
+
 impl Session {
     fn store(&self) -> Store<'_> {
         self.ui.global::<Store>()
@@ -449,18 +463,6 @@ impl Session {
         } else {
             element.invoke_accessible_default_action();
         }
-    }
-
-    /// On a TV app's page: press Down until something with this label has come into
-    /// view under the tabs (what is below the screen is not there to be found).
-    fn tv_down_until(&self, label: &str) {
-        for _ in 0..12 {
-            if self.has(label) {
-                return;
-            }
-            self.press(Key::DownArrow);
-        }
-        assert!(self.has(label), "{label:?} was not reached by going down the page");
     }
 
     /// Trigger the element's default accessible action, as a screen reader would.

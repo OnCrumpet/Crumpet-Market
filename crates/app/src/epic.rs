@@ -17,6 +17,7 @@ use crumpet_fetch::model::{AppId, AppSummary, SourceKind};
 use crumpet_fetch::Error;
 use crumpet_fetch_accounts::epic_account::{self, Kept};
 use crumpet_fetch_accounts::gog_account::HandedBack;
+use crumpet_fetch_accounts::phone::What;
 use crumpet_fetch_accounts::secrets::EPIC;
 use crumpet_fetch_accounts::window;
 use crumpet_fetch_install::legendary;
@@ -51,15 +52,41 @@ impl App {
     /// Sign in to Epic on Epic's own page: in the store's small window, or on a TV in
     /// Crumpet Browser, which a remote can drive.
     pub fn epic_signin(self: &Arc<Self>, ui: &AppWindow) {
+        self.epic_signin_by(ui, false)
+    }
+
+    /// The same on a TV, from another device (see [`App::gog_signin_phone`]).
+    pub fn epic_signin_phone(self: &Arc<Self>, ui: &AppWindow) {
+        self.epic_signin_by(ui, true)
+    }
+
+    fn epic_signin_by(self: &Arc<Self>, ui: &AppWindow, phone: bool) {
         let generation = self.epic_generation.fetch_add(1, Ordering::SeqCst) + 1;
         let store = ui.global::<Store>();
         let via_browser = store.get_shell() == Shell::Tv;
-        store.set_epic_state(1);
+        if phone {
+            self.phone_sheet(ui);
+        }
+        store.set_epic_state(if phone { 3 } else { 1 });
         self.forget_hand_back(HAND_BACK);
         let me = self.clone();
         let ask = move |app: &App| -> crumpet_fetch::Result<Option<(String, EpicAccount)>> {
             let mut going = || app.epic_goes_on(generation);
             let asked = match via_browser {
+                _ if phone => match app.phones_answer(What::Epic, &going)? {
+                    Some(code) => {
+                        // The codes have done their work; what follows takes a moment.
+                        app.on_ui(|ui| {
+                            let store = ui.global::<Store>();
+                            // (Unless Back was pressed just now.)
+                            if store.get_epic_state() == 3 {
+                                store.set_epic_state(1);
+                            }
+                        });
+                        ViaBrowser::Answered(HandedBack::Code(code))
+                    }
+                    None => return Ok(None),
+                },
                 true => app.ask_browser(HAND_BACK, &epic_account::browser_args, &going),
                 false => ViaBrowser::NotTried,
             };

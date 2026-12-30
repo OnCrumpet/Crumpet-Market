@@ -345,3 +345,28 @@ fn winget_goes_in_first_where_it_is_what_installs_the_launcher() {
     assert!(!store.get_can_set_up_winget(), "winget is here");
     assert_eq!(store.get_install_problem().summary, "Marlin Launcher could not be installed.", "and was asked for it");
 }
+
+/// "Sign in on this TV" needs Crumpet Browser. Where installing asks for the PIN, that is asked
+/// there and then, and the sign-in goes on: nobody is sent to another page to install it.
+#[test]
+fn signing_in_on_a_tv_asks_for_the_pin_and_puts_the_browser_in() {
+    let s = start("linux-tv", Shell::Tv);
+    s.store().invoke_set_pin();
+    s.store().invoke_gate_pin("2468".into());
+    s.store().invoke_gate_pin("2468".into());
+    s.store().invoke_set_pin_for_installs(true);
+    let browser = s.dirs.applications.join("Crumpet-Browser-x86_64.AppImage");
+    s.store().set_signin_code("ABCD-1234".into());
+    s.store().set_signin_state(2);
+    s.press(Key::Return);
+    assert_eq!(s.store().get_gate(), 2, "{}", s.store().get_toast());
+    assert!(s.has("Enter the PIN to install Crumpet Browser") && !s.has("Sign-in code ABCD-1234"));
+    // Not now: the codes are as they were.
+    s.press(Key::Escape);
+    assert!(s.store().get_gate() == 0 && s.store().get_signin_state() == 2 && !browser.exists());
+    s.press(Key::Return);
+    s.store().invoke_gate_pin("2468".into());
+    assert!(browser.is_file(), "{}", s.store().get_toast());
+    let (program, args) = s.web_opened.lock().unwrap().last().cloned().expect("Crumpet Browser was started");
+    assert_eq!((program, args.as_str()), (browser, "--url=https://github.com/login/device"));
+}
