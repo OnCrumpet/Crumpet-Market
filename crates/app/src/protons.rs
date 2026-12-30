@@ -12,7 +12,25 @@ use std::path::PathBuf;
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
+/// Each file these were chosen in says again what it said before, unless something else was
+/// chosen there since.
+fn put_back(chosen: Vec<(PathBuf, Proton)>) {
+    for (file, before) in chosen {
+        let mut choices = Choices::read(&file);
+        if choices.proton == Proton::Cachyos {
+            choices.proton = before;
+            let _ = choices.write(&file);
+        }
+    }
+}
+
 impl App {
+    /// Is there something Proton-CachyOS is wanted for? Not where the person wants no Windows
+    /// apps and has none, whatever was chosen for them once.
+    fn wants_cachyos(&self) -> bool {
+        protons::is_wanted(&self.dirs, !self.state().settings.hide_windows_apps)
+    }
+
     /// Run Windows apps on this Proton: all of them, or (given an id) one. One that is not
     /// here yet is fetched at once, and until it is, they run as they did.
     pub(crate) fn choose_proton(self: &Arc<Self>, ui: &AppWindow, id: Option<&str>, proton: Proton) {
@@ -23,11 +41,11 @@ impl App {
         let Some(file) = file else { return };
         let before = Choices::read(&file).proton;
         self.change_windows(ui, id, |choices| choices.proton = proton);
-        if proton == Proton::Cachyos && before != proton {
+        if proton == Proton::Cachyos && before != proton && self.wants_cachyos() {
             return self.bring_cachyos(Some((file, before)));
         }
         // (Nobody wants it any more: what is on its way is let go of.)
-        if !protons::is_chosen(&self.dirs) {
+        if !self.wants_cachyos() {
             self.cachyos_stop.store(true, Ordering::SeqCst);
             ui.global::<Store>().set_proton_step("".into());
         }
@@ -79,18 +97,12 @@ impl App {
                         app.toast(ui, &format!("{CACHYOS} is ready. Windows apps you chose it for run on it."), false)
                     }
                     // Stopped, and chosen again since.
-                    Err(Error::Cancelled) if protons::is_chosen(&app.dirs) => return app.bring_cachyos(None),
+                    Err(Error::Cancelled) if app.wants_cachyos() => return app.bring_cachyos(None),
                     Err(Error::Cancelled) => {}
                     // The one that is here goes on being used; the next check tries again.
                     Err(_) if quiet => {}
                     Err(e) => {
-                        for (file, before) in chosen {
-                            let mut choices = Choices::read(&file);
-                            if choices.proton == Proton::Cachyos {
-                                choices.proton = before;
-                                let _ = choices.write(&file);
-                            }
-                        }
+                        put_back(chosen);
                         let told = e.told(CACHYOS);
                         let tr = crate::i18n::tr;
                         let said = [tr(&format!("{CACHYOS} could not be installed.")), tr(&told.summary)];
@@ -126,13 +138,42 @@ impl App {
         if !self.real_device || self.cachyos_coming.load(Ordering::SeqCst) {
             return;
         }
-        match (protons::is_chosen(&self.dirs), protons::here(&self.dirs)) {
+        match (self.wants_cachyos(), protons::here(&self.dirs)) {
             (true, _) => self.bring_cachyos(None),
             (false, Some(_)) => {
-                let dirs = self.dirs.clone();
-                std::thread::spawn(move || protons::remove(&dirs));
+                let (dirs, offered) = (self.dirs.clone(), !self.state().settings.hide_windows_apps);
+                std::thread::spawn(move || protons::remove(&dirs, offered));
             }
             (false, None) => {}
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Where it could not be fetched, every choice of it is what it was before; one that was
+    /// changed to something else meanwhile is left alone.
+    #[test]
+    fn a_choice_that_could_not_be_had_is_put_back() {
+        let root = std::env::temp_dir().join(format!("crumpet-protons-{}", std::process::id()));
+        std::fs::create_dir_all(&root).unwrap();
+        let file = |name: &str, proton: Proton| {
+            let file = root.join(name);
+            Choices { proton, ..Choices::default() }.write(&file).unwrap();
+            file
+        };
+        let (all, one, changed) =
+            (file("all", Proton::Cachyos), file("one", Proton::Cachyos), file("changed", Proton::Standard));
+        put_back(vec![
+            (all.clone(), Proton::Ge),
+            (one.clone(), Proton::Unset),
+            (changed.clone(), Proton::Ge),
+            (root.join("never written"), Proton::Ge),
+        ]);
+        let says = |file: &PathBuf| Choices::read(file).proton;
+        assert_eq!((says(&all), says(&one), says(&changed)), (Proton::Ge, Proton::Unset, Proton::Standard));
+        let _ = std::fs::remove_dir_all(root);
     }
 }
