@@ -1853,28 +1853,18 @@ fn the_box_over_results_that_keep_their_places_says_nothing_of_the_first() {
     }
 }
 
-/// What Crumpet Fetch can find and Crumpet Market has no page for yet is in no list, found by
-/// no search, and no link opens it, typed or given at the start (see `not_yet`).
+/// What Crumpet Fetch can find and Crumpet Market has no page for yet: no link opens it, typed
+/// or given at the start (see `not_yet`).
 #[test]
-fn what_has_no_page_yet_is_not_offered() {
-    const NOT_YET: [&str; 10] =
-        ["addon", "ext", "server", "hf", "scoop", "appimage", "debget", "obtainium", "font", "sparkle"];
-    for preset in ["windows-x64", "linux-x64-debian", "linux-x64-arch", "macos-arm64", "linux-tv", "android-arm64"] {
-        let s = start(preset, Shell::Desktop);
-        let listed: Vec<String> = s.store().get_sources().iter().map(|source| source.id.to_string()).collect();
-        assert!(!listed.is_empty(), "{preset}");
-        for id in NOT_YET {
-            assert!(crumpet_fetch::model::AppId::parse(&format!("{id}:x")).is_some(), "{id} is a source's name");
-            assert!(!listed.iter().any(|source| source == id), "{preset}: {id} in {listed:?}");
-        }
-        // On a Mac it has been here all along.
-        assert_eq!(listed.iter().any(|source| source == "brew"), preset.starts_with("macos"), "{preset}");
-    }
+fn a_link_to_what_has_no_page_yet_is_searched_for() {
     let s = start("linux-x64-debian", Shell::Desktop);
-    s.app.search(&s.ui, "https://huggingface.co/meadow/tiny-model");
+    let model = "https://huggingface.co/meadow/tiny-model";
+    assert!(crumpet_fetch::model::AppId::from_user_input(model).is_some());
+    s.app.search(&s.ui, model);
     assert!(!s.store().get_details_open(), "{}", s.store().get_app().id);
-    s.app.open_target(&s.ui, "https://huggingface.co/meadow/tiny-model");
+    s.app.open_target(&s.ui, model);
     assert!(!s.store().get_details_open(), "{}", s.store().get_app().id);
+    assert_eq!((s.store().get_page(), s.store().get_query().as_str()), (1, model));
     s.app.open_target(&s.ui, "flathub:io.quillpad.Quillpad");
     assert!(s.store().get_details_open());
 }

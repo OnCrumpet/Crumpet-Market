@@ -2,7 +2,7 @@
 //! own: what is on the device is looked for in PATH, which is one for the whole program.
 #![cfg(all(target_os = "linux", target_arch = "x86_64"))]
 
-use crumpet_fetch::demo::{self, DemoHttp};
+use crumpet_fetch::demo;
 use crumpet_fetch::{Catalog, Platform};
 use crumpet_fetch_install::install::Dirs;
 use crumpet_market::{build, App, AppWindow, CatalogFactory, Options, Shell, Store};
@@ -56,7 +56,7 @@ fn start(name: &str, settings: &str) -> Session {
     let offered = offers_windows.clone();
     let factory: CatalogFactory = Arc::new(move |platform, _settings, _token, _dirs| {
         offered.fetch_or(platform.runs_windows(), Ordering::SeqCst);
-        Arc::new(Catalog::new(platform.clone(), Arc::new(DemoHttp), demo::index()))
+        Arc::new(Catalog::demo(platform.clone()))
     });
     let options = Options {
         demo: true,
@@ -78,16 +78,7 @@ impl Session {
     fn install(&self) -> String {
         self.app.open(&self.ui, GAME);
         let store = self.ui.global::<Store>();
-        eprintln!(
-            "options {} helper {:?} {:?} unavailable {:?} toast {:?}",
-            slint::Model::row_count(&store.get_options()),
-            store.get_helper_id(),
-            store.get_helper_label(),
-            store.get_unavailable(),
-            store.get_toast()
-        );
         store.invoke_install(0);
-        eprintln!("{:?} {:?} {:?}", store.get_install_problem(), store.get_toast(), store.get_install_state());
         std::fs::read_to_string(&self.asked).unwrap_or_default()
     }
 }
