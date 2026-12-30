@@ -760,13 +760,25 @@ impl App {
 
     pub(crate) fn mark_episode(self: &Arc<Self>, ui: &AppWindow, id: &str, heard: bool) {
         let Some((show, episode)) = self.episode_named(id) else { return };
-        if self.is_what_is_on(id) {
-            // (While it plays, "not heard" is what goes on to be written down anyway.)
-            let now = self.listening.now.lock().unwrap().as_ref().map(|now| now.is);
-            let stands = matches!(now, Some(Is::Ended | Is::Paused));
-            self.listening.marked.store(heard || stands, Ordering::SeqCst);
-        }
+        let now = self.is_what_is_on(id).then(|| self.listening.now.lock().unwrap().as_ref().map(|now| now.is));
         self.keep_listening(ui, |kept| kept.mark(&show, &episode, heard));
+        if let Some(now) = now {
+            // (While it plays, "not heard" is what goes on to be written down anyway.)
+            self.listening.marked.store(heard || now == Some(Is::Ended), Ordering::SeqCst);
+            if !heard && matches!(now, Some(Is::Paused | Is::Failed)) {
+                // It stands still, so its place is written down again now. Where that is so near
+                // the end that it counts as heard, what the person said goes before it.
+                self.write_place(ui);
+                let heard_there = {
+                    let kept = self.listening.kept.lock().unwrap();
+                    kept.begun(&show.feed, &episode.id).is_some_and(|begun| begun.heard)
+                };
+                if heard_there {
+                    self.listening.marked.store(true, Ordering::SeqCst);
+                    self.keep_listening(ui, |kept| kept.mark(&show, &episode, false));
+                }
+            }
+        }
         self.show_what_changed(ui);
     }
 

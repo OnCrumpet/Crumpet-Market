@@ -439,11 +439,11 @@ fn an_episode_marked_as_heard_while_it_plays_stays_so() {
     assert_eq!(place(&s), 736.0);
 }
 
-/// Heard to its end, or to its last minute and paused, and marked as not heard: stopping it
-/// does not take that back.
+/// Heard to its end, or stopped by the person or a fault in its last minute, and marked as
+/// not heard: stopping it does not take that back.
 #[test]
 fn an_episode_marked_as_not_heard_after_its_end_stays_so() {
-    for is in [Is::Ended, Is::Paused] {
+    for is in [Is::Ended, Is::Paused, Is::Failed] {
         let s = start("linux-x64-arch", Shell::Desktop);
         s.click("Music");
         let first = play_first(&s);
@@ -454,6 +454,48 @@ fn an_episode_marked_as_not_heard_after_its_end_stays_so() {
         air(&s).invoke_mark_episode(first, false);
         s.click("Stop");
         assert!(!heard(), "{is:?}");
+    }
+}
+
+/// Marked as heard by mistake in the middle of it, and that taken back: the place it was at is
+/// kept.
+#[test]
+fn a_heard_mark_taken_back_leaves_the_place() {
+    for is in [Is::Paused, Is::Failed] {
+        let s = start("linux-x64-arch", Shell::Desktop);
+        s.click("Music");
+        let first = play_first(&s);
+        hears(&s, playing(1, 740.0, Some(1800.0)));
+        hears(&s, Now { is, ..playing(1, 750.0, Some(1800.0)) });
+        air(&s).invoke_mark_episode(first.clone(), true);
+        air(&s).invoke_mark_episode(first, false);
+        assert_eq!(place(&s), 750.0, "{is:?}: at once, as the app may be closed next");
+        s.click("Stop");
+        assert_eq!(place(&s), 750.0, "{is:?}");
+        assert!(!air(&s).get_episodes().row_data(0).unwrap().heard, "{is:?}");
+    }
+}
+
+/// On a TV, what is told of a show stays above what plays, however long its words are.
+#[test]
+fn a_tv_tells_of_a_show_above_what_plays() {
+    let s = start("linux-tv", Shell::Tv);
+    open_on_a_tv(&s);
+    play_first(&s);
+    hears(&s, playing(1, 20.0, Some(1800.0)));
+    let long = |word: &str| format!("{word} ").repeat(60);
+    let mut seen = air(&s).get_tv_seen();
+    (seen.name, seen.line) = (long("Kettle").into(), long("Maker").into());
+    air(&s).set_tv_seen(seen);
+    air(&s).set_tv_about(long("About").into());
+    wait(900);
+    let on = s.labelled(&format!("Now playing: {}", air(&s).get_on().name));
+    let top = on.first().expect("what plays is told of").absolute_position().y;
+    for word in ["Kettle ", "Maker ", "About "] {
+        let told = s.labelled(&long(word.trim()));
+        let told = told.first().unwrap_or_else(|| panic!("{word}is shown"));
+        let end = told.absolute_position().y + told.size().height;
+        assert!(end <= top, "{word}ends at {end}, what plays begins at {top}");
     }
 }
 
