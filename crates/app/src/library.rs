@@ -69,12 +69,18 @@ impl App {
                     crumpet_fetch::source::flatpaks::id_of_installed(&app.dirs.flatpak_roots, &stores, id)
                         .map_or_else(|| format!("flathub:{id}"), |id| id.to_string())
                 };
-                let mut apps: Vec<(String, String)> =
-                    crumpet_fetch::source::flathub::installed_apps(&app.dirs.flatpak_roots)
-                        .into_iter()
-                        .filter(|(id, _)| !bundles.iter().any(|bundle| bundle == id))
-                        .map(|(id, name)| (id_of(&id), name))
-                        .collect();
+                let flatpaks = crumpet_fetch::source::flathub::installed_apps(&app.dirs.flatpak_roots);
+                let known = |id: &str| {
+                    let from = crumpet_fetch::source::flatpaks::origin(&app.dirs.flatpak_roots, id);
+                    crate::people::is_everybodys(from.as_deref())
+                };
+                let strange = flatpaks.iter().filter(|(id, _)| !known(id));
+                let strange = strange.map(|(id, _)| format!("flathub:{id}").to_ascii_lowercase()).collect();
+                let mut apps: Vec<(String, String)> = flatpaks
+                    .into_iter()
+                    .filter(|(id, _)| !bundles.iter().any(|bundle| bundle == id))
+                    .map(|(id, name)| (id_of(&id), name))
+                    .collect();
                 let libraries =
                     app.steam_libraries.clone().unwrap_or_else(|| crumpet_fetch::source::steam::default_libraries(os));
                 apps.extend(
@@ -190,7 +196,7 @@ impl App {
                         .collect()
                 };
                 let ids = apps.iter().map(|(id, _)| id.to_ascii_lowercase()).collect();
-                (Elsewhere { apps, ids, packages, entries }, aur, gone)
+                (Elsewhere { apps, ids, packages, entries, strange }, aur, gone)
             },
             |app, ui, (found, aur, gone)| {
                 *app.elsewhere.write().unwrap() = found;
@@ -1537,7 +1543,8 @@ impl App {
     /// once its source has been asked (see `load_yours`), each says what that says.
     pub(crate) fn yours_row(&self) -> Option<Section> {
         let listed = self.yours_listed.lock().unwrap().clone();
-        let on_tv = self.platform.read().unwrap().form_factor == crumpet_fetch::platform::FormFactor::Tv;
+        let platform = self.platform.read().unwrap().clone();
+        let on_tv = platform.form_factor == crumpet_fetch::platform::FormFactor::Tv;
         let cards: Vec<AppCard> = self
             .yours()
             .into_iter()
@@ -1562,7 +1569,7 @@ impl App {
             })
             // A TV recommends only what belongs on a TV, even of the person's own: by
             // what its source says of it, so a favourite waits for that.
-            .filter(|app| !on_tv || app.suits_tv())
+            .filter(|app| !on_tv || app.suits_here(&platform))
             // A game known so far only by its number waits for its name; one its
             // store says does not run here is not offered.
             .filter(|app| {
@@ -2211,11 +2218,12 @@ impl App {
     pub(crate) fn top_row(&self) -> Option<Section> {
         const SHOWN: usize = 6;
         let top = self.top_this_week.lock().unwrap().clone();
-        let on_tv = self.platform.read().unwrap().form_factor == crumpet_fetch::platform::FormFactor::Tv;
+        let platform = self.platform.read().unwrap().clone();
+        let on_tv = platform.form_factor == crumpet_fetch::platform::FormFactor::Tv;
         let mut orders: Vec<String> = Vec::new();
         let cards: Vec<AppCard> = top
             .into_iter()
-            .filter(|(app, _)| !crumpet_fetch::model::is_itself(&app.id) && (!on_tv || app.suits_tv()))
+            .filter(|(app, _)| !crumpet_fetch::model::is_itself(&app.id) && (!on_tv || app.suits_here(&platform)))
             .map(|(app, order)| {
                 if !orders.contains(&order) {
                     orders.push(order);

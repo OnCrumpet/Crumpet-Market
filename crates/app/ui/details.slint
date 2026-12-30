@@ -4,7 +4,7 @@
 import { Sounds } from "@CrumpetKit";
 import { Theme } from "theme.slint";
 import { Brief, Credit, CreditedNote, Detail, FactRow, OptionRow, SameRow, SourceSafety, SourceTab, Store, Weighed } from "types.slint";
-import { AppIcon, Chip, ChipRow, ChoiceChip, Button, ConfirmButton, SecondRing, Busy, ProblemLine, ProgressBar, DoneMark, Toggle, EmptyState, LimitBanner, SafetyMark, SafetyRows, SafetyTally, SearchField, Press, TextField, Callout, SummaryLines, ToggleRow, ChipRow } from "widgets.slint";
+import { AppIcon, Chip, ChipRow, ChoiceChip, Button, ConfirmButton, SecondRing, Busy, ProblemLine, ProgressBar, DoneMark, Toggle, EmptyState, LimitBanner, SafetyMark, SafetyRows, SafetyTally, SearchField, Press, TextField, Callout, SummaryLines, TabWord, ToggleRow, ChipRow } from "widgets.slint";
 import { FamilyPanel } from "settings.slint";
 import { CheckSaid, OriginMark, StarsSaid, TagChips, TorrentChip } from "lists.slint";
 
@@ -1458,14 +1458,15 @@ component GitHubLeave inherits VerticalLayout {
         font-size: Theme.text-small;
         wrap: word-wrap;
     }
-    if Store.signin-state == 0 : HorizontalLayout {
+    // (A code that is waited for may be of the sign-in for answers about apps: not this one.)
+    if Store.signin-state == 0 || Store.signin-answers : HorizontalLayout {
         spacing: 8px;
         alignment: start;
         Button { text: @tr("Allow at GitHub"); clicked => { root.allow(); } }
         Button { text: @tr("Not now"); primary: false; clicked => { root.not-now(); } }
     }
-    if Store.signin-state == 1 : Busy { }
-    if Store.signin-state == 2 : VerticalLayout {
+    if Store.signin-state == 1 && !Store.signin-answers : Busy { }
+    if Store.signin-state == 2 && !Store.signin-answers : VerticalLayout {
         spacing: 10px;
         Text {
             text: @tr("On this or any other device, open github.com/login/device and enter this code:");
@@ -2177,34 +2178,6 @@ component TorrentsPanel inherits VerticalLayout {
         if Store.torrent-found-on != "" : OriginLine { name: @tr("Where it came from"); value: Store.torrent-found-on; link: Store.torrent-found-page; }
         if Store.removal-link != "" : OriginLine { name: @tr("How to have it removed"); value: Store.removal-label; link: Store.removal-link; }
     }
-}
-
-// A word on the line of tabs under the band.
-component TabWord inherits Rectangle {
-    in property <string> text;
-    in property <string> count;
-    in property <bool> on;
-    callback clicked;
-    width: words.preferred-width + 4px;
-    height: 36px;
-    accessible-role: tab;
-    accessible-label: root.text;
-    accessible-description: root.count;
-    accessible-item-selectable: true;
-    accessible-item-selected: root.on;
-    accessible-action-default => { root.clicked(); }
-    press := Press {
-        ring-radius: 6px;
-        clicked => { root.clicked(); }
-    }
-    words := HorizontalLayout {
-        x: 2px;
-        width: self.preferred-width;
-        spacing: 5px;
-        Text { text: root.text; color: root.on || press.has-hover ? Theme.text : Theme.text-dim; font-size: Theme.text-label; font-weight: 600; vertical-alignment: center; accessible-role: none; }
-        if root.count != "" : Text { text: root.count; color: Theme.text-dim; font-size: Theme.text-small; vertical-alignment: center; accessible-role: none; }
-    }
-    if root.on : Rectangle { y: parent.height - 3px; height: 3px; border-radius: 1.5px; background: Theme.accent; }
 }
 
 export component DetailsBody inherits Rectangle {
@@ -3094,6 +3067,10 @@ export component DetailsBody inherits Rectangle {
             // for the person can be seen and overruled.
             if root.tab == (root.has-manage ? 5 : 0) && (Store.recipes.length > 0 && !Store.details-loading) : RecipePanel { compact: compact; }
             if root.tab == (root.has-manage ? 5 : 0) && (Store.vote-state != 0) : VotePanel { }
+            if root.tab == (root.has-manage ? 5 : 0) && Store.app-ask != "" : HorizontalLayout {
+                alignment: start;
+                Button { text: Store.app-ask; clicked => { Store.ask-about(Store.app.id); } }
+            }
             if root.tab == 1 && Store.versions.length > 1 : Flickable {
                 height: 32px;
                 HorizontalLayout {

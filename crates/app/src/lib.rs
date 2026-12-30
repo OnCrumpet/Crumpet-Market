@@ -105,6 +105,7 @@ mod safety;
 mod same;
 #[cfg(target_os = "linux")]
 pub use pictures::{draw_svg_for_another, DRAW_SVG};
+pub mod people;
 mod settings;
 #[cfg(target_os = "linux")]
 pub mod sigbus;
@@ -171,6 +172,9 @@ struct Elsewhere {
     /// The app-menu entry of each app the system's package manager installed, by its
     /// id in small letters: the file that says how to start it.
     entries: HashMap<String, PathBuf>,
+    /// The Flatpaks among them that came from no store everybody knows, by their ids in
+    /// small letters. They go by Flathub's ids, and are perhaps not on Flathub at all.
+    strange: HashSet<String>,
 }
 
 /// What the last look for updates found, per app. Ids are matched without regard to
@@ -271,6 +275,11 @@ pub struct App {
     controller_given: Option<bool>,
     /// The suggestion last pressed, and when.
     tip_pressed: Mutex<Option<(String, std::time::Instant)>>,
+    /// The other half of that page: which app is asked about, and how sending goes.
+    people: Mutex<people::Asking>,
+    /// Counts the looks for Home's row of apps people say work, so that only the last one's
+    /// is shown.
+    people_rows: AtomicU64,
     /// What the device was found to be, before any choice of layout was applied.
     detected: FormFactor,
     /// A theme given on the command line, which outranks the saved one.
@@ -1256,6 +1265,9 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
     app.load_browser_profiles(&ui);
     app.load_anticheat(&ui);
     app.load_own_tests();
+    app.load_people();
+    // Answers that were waiting when it was last closed.
+    app.send_people(&ui);
     app.warm_up_sources(&ui);
     // Quietly look for updates at start-up (unless turned off): it is the reason to open
     // the store again.
@@ -1296,7 +1308,10 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
             if tests_asked.get().elapsed() >= std::time::Duration::from_secs(25 * 60 * 60) {
                 tests_asked.set(std::time::Instant::now());
                 app.load_own_tests();
+                app.load_people();
             }
+            app.look_again_for_people_row();
+            app.send_people(&ui);
             app.refresh_epic_quietly();
             app.refresh_amazon_quietly();
             app.check_reported();

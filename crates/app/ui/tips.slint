@@ -1,10 +1,12 @@
-// "Make Crumpet better": a few things that would make Crumpet Market work better for the
-// person, worked out on the device (src/tips.rs). The page, for a desktop and a phone,
-// and the way to it on a phone. A TV has its own in tv.slint, in the same words.
+// "Make Crumpet better", in its two halves: "For you", a few things that would make Crumpet
+// Market work better for the person, worked out on the device (src/tips.rs), and "For
+// everyone", short questions about their apps whose answers others see (src/people.rs).
+// The page, for a desktop and a phone, and the way to it on a phone. A TV has its own in
+// tv.slint, in the same words.
 
 import { Theme } from "theme.slint";
-import { AppCard, Section, Store, Tip } from "types.slint";
-import { Button, Press } from "widgets.slint";
+import { AppCard, AskRow, Section, Store, Tip } from "types.slint";
+import { AppIcon, Busy, Button, Press, TabWord } from "widgets.slint";
 
 // Words both pages say.
 export global TipsWords {
@@ -14,6 +16,28 @@ export global TipsWords {
     out property <string> none-more: @tr("When something would make it work better here, it is suggested on this page.");
     out property <string> back: @tr("Show the {n} you put away" | "Show the {n} you put away" % Store.tips-away);
     out property <string> new-said: @tr("{n} new suggestion" | "{n} new suggestions" % Store.tips-new);
+    out property <string> for-you: @tr("For you");
+    out property <string> for-everyone: @tr("For everyone");
+    out property <string> ask-intro: @tr("Say which of your apps work with a remote or a game controller. Everyone's answers are counted together and shown on each app's page.");
+    out property <string> ask-public: @tr("Answers are public: they are posted on GitHub under your GitHub name, with the app, its version and the kind of device.");
+    out property <string> ask-only: @tr("This sign-in can only post answers. It can change nothing else in your account.");
+    out property <string> no-account: @tr("No GitHub account? One is free, for anyone 13 or older.");
+    out property <string> signup: @tr("Make a GitHub account");
+    out property <string> yes: @tr("Yes, all of it");
+    out property <string> partly: @tr("Partly");
+    out property <string> no: @tr("No");
+    out property <string> untried: @tr("Haven't tried");
+    out property <string> skip: @tr("Skip this app");
+    out property <string> before: @tr("Back to the app before");
+    out property <string> send: Store.ask-waiting > 0 ? @tr("Sign in to send {n} answer" | "Sign in to send {n} answers" % Store.ask-waiting) : @tr("Sign in with GitHub");
+    out property <string> all-asked: @tr("That was every app here. Thank you.");
+    out property <string> nothing-here: @tr("Nothing to ask yet. Once there are apps on this device, the questions about them are here.");
+}
+
+// What a question can be answered with, in the order they stand: `answer-ask` takes the
+// number of each, from 1.
+export global Answers {
+    out property <[string]> words: [TipsWords.yes, TipsWords.partly, TipsWords.no, TipsWords.untried];
 }
 
 // What a suggestion is about, at a glance: 0 an account, 1 plugins, 2 this device, 3 more
@@ -140,9 +164,206 @@ component TipCard inherits Rectangle {
     }
 }
 
+component Card inherits Rectangle {
+    border-radius: Theme.corner-large;
+    background: Theme.surface;
+    border-width: 1px;
+    border-color: Theme.stroke;
+}
+
+// The question about one app, its answers one under the other.
+component AskPanel inherits Card {
+    accessible-role: groupbox;
+    accessible-label: Store.ask.question;
+    VerticalLayout {
+        padding: 16px;
+        spacing: 12px;
+        HorizontalLayout {
+            spacing: 12px;
+            AppIcon { icon: Store.ask.icon; initials: Store.ask.initials; tint: Store.ask.tint; size: 44px; }
+            VerticalLayout {
+                horizontal-stretch: 1;
+                min-width: 0px;
+                alignment: center;
+                spacing: 2px;
+                Text { text: Store.ask.name; color: Theme.text; font-size: Theme.text-field; font-weight: 700; wrap: word-wrap; }
+                Text { text: Store.ask.line; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
+            }
+        }
+        if Store.ask.note != "" : Text { text: Store.ask.note; color: Theme.accent; font-size: Theme.text-small; font-weight: 700; wrap: word-wrap; }
+        Text { text: Store.ask.question; color: Theme.text; font-size: Theme.text-heading; font-weight: 700; wrap: word-wrap; accessible-live-region: polite; }
+        VerticalLayout {
+            spacing: 8px;
+            // All four alike: none is the one expected.
+            for word[i] in Answers.words : answer := Rectangle {
+                property <bool> chosen: Store.ask.chosen == i + 1;
+                height: 44px;
+                border-radius: Theme.corner;
+                background: press.has-hover ? Theme.surface-2 : Theme.bg;
+                border-width: self.chosen ? 2px : 1px;
+                border-color: self.chosen ? Theme.accent : Theme.edge;
+                accessible-role: button;
+                accessible-label: word;
+                accessible-checkable: true;
+                accessible-checked: self.chosen;
+                accessible-action-default => { Store.answer-ask(i + 1); }
+                press := Press {
+                    ring-radius: Theme.corner;
+                    clicked => { Store.answer-ask(i + 1); }
+                }
+                HorizontalLayout {
+                    padding-left: 14px;
+                    padding-right: 14px;
+                    spacing: 8px;
+                    Text { horizontal-stretch: 1; min-width: 0px; text: word; color: Theme.text; font-size: Theme.text-label; font-weight: 600; vertical-alignment: center; overflow: elide; accessible-role: none; }
+                    if answer.chosen : Text { text: "✓"; color: Theme.accent; font-size: Theme.text-label; font-weight: 700; vertical-alignment: center; accessible-role: none; }
+                }
+            }
+        }
+        FlexboxLayout {
+            spacing: 8px;
+            Button { text: TipsWords.skip; clicked => { Store.skip-ask(); } }
+            if Store.ask-back-there : Button { text: TipsWords.before; clicked => { Store.back-ask(); } }
+        }
+        if Store.ask.people != "" : Text { text: Store.ask.people; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
+    }
+}
+
+// Sending: how many answers wait, the sign-in that sends them, and what it may do.
+component SendPanel inherits Card {
+    accessible-role: groupbox;
+    accessible-label: TipsWords.for-everyone;
+    VerticalLayout {
+        padding: 16px;
+        spacing: 10px;
+        if Store.ask-signed != "" : Text { text: Store.ask-signed; color: Theme.text; font-size: Theme.text-label; font-weight: 700; wrap: word-wrap; }
+        if Store.ask-state != "" : Text { text: Store.ask-state; color: Store.ask-signed-in ? Theme.text-dim : Theme.text; font-size: Theme.text-body; wrap: word-wrap; accessible-live-region: polite; }
+        Text { text: TipsWords.ask-public; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
+        if !Store.ask-signed-in : Text { text: TipsWords.ask-only; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
+        if !Store.ask-signed-in && (Store.signin-state == 0 || !Store.signin-answers) : FlexboxLayout {
+            spacing: 8px;
+            Button { primary: true; text: TipsWords.send; clicked => { Store.sign-in-to-answer(); } }
+        }
+        if Store.signin-state == 1 && Store.signin-answers : Busy { }
+        if Store.signin-state == 2 && Store.signin-answers : VerticalLayout {
+            spacing: 10px;
+            Text {
+                text: @tr("On this or any other device, open github.com/login/device and enter this code:");
+                color: Theme.text;
+                font-size: Theme.text-body;
+                wrap: word-wrap;
+            }
+            Text {
+                text: Store.signin-code;
+                color: Theme.text;
+                font-size: 30px;
+                font-weight: 800;
+                letter-spacing: 3px;
+                accessible-role: text;
+                accessible-label: @tr("Sign-in code {}", Store.signin-code);
+            }
+            HorizontalLayout {
+                alignment: start;
+                Rectangle {
+                    width: 132px;
+                    height: 132px;
+                    border-radius: Theme.corner;
+                    background: Theme.tv-qr-paper;
+                    accessible-role: AccessibleRole.image;
+                    accessible-label: @tr("QR code to scan with your phone's camera");
+                    Image { width: 116px; height: 116px; source: Store.signin-picture; image-rendering: pixelated; }
+                }
+            }
+            Text { text: @tr("Waiting for you to enter it. This page updates by itself."); color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
+            FlexboxLayout {
+                spacing: 8px;
+                Button { primary: true; text: @tr("Open that page"); clicked => { Store.open-url("https://github.com/login/device"); } }
+                Button { text: @tr("Cancel"); accessible-label: @tr("Cancel signing in"); clicked => { Store.github-cancel(); } }
+            }
+        }
+        if !Store.ask-signed-in : Text { text: TipsWords.no-account; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
+        if !Store.ask-signed-in : FlexboxLayout {
+            Button { text: TipsWords.signup; clicked => { Store.open-url("https://github.com/signup"); } }
+        }
+        if Store.ask-signed-in : FlexboxLayout {
+            Button { text: @tr("Sign out"); clicked => { Store.sign-out-of-answers(); } }
+        }
+    }
+}
+
+// The apps the questions go through: any of them can be chosen.
+component AskList inherits Card {
+    VerticalLayout {
+        padding: 8px;
+        spacing: 2px;
+        HorizontalLayout {
+            padding: 8px;
+            Text { text: Store.ask-progress; color: Theme.text-dim; font-size: Theme.text-small; font-weight: 700; wrap: word-wrap; }
+        }
+        for app in Store.ask-rows : Rectangle {
+            height: 36px;
+            border-radius: Theme.corner;
+            background: app.current ? Theme.pressed : line-press.has-hover ? Theme.surface-2 : transparent;
+            accessible-role: button;
+            accessible-label: app.name;
+            accessible-description: app.said;
+            accessible-item-selectable: true;
+            accessible-item-selected: app.current;
+            accessible-action-default => { Store.ask-about(app.id); }
+            line-press := Press {
+                ring-radius: Theme.corner;
+                clicked => { Store.ask-about(app.id); }
+            }
+            HorizontalLayout {
+                padding-left: 8px;
+                padding-right: 8px;
+                spacing: 8px;
+                Text { width: 14px; text: app.done ? "✓" : ""; color: Theme.ok; font-size: Theme.text-body; font-weight: 700; vertical-alignment: center; accessible-role: none; }
+                Text { horizontal-stretch: 1; min-width: 0px; text: app.name; color: Theme.text; font-size: Theme.text-body; font-weight: app.current ? 700 : 400; vertical-alignment: center; overflow: elide; accessible-role: none; }
+                Text { text: app.said; color: Theme.text-dim; font-size: Theme.text-small; vertical-alignment: center; accessible-role: none; }
+            }
+        }
+    }
+}
+
+component AsksBody inherits VerticalLayout {
+    in property <bool> compact;
+    spacing: 14px;
+    alignment: start;
+    Text { text: TipsWords.ask-intro; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; }
+    HorizontalLayout {
+        spacing: 14px;
+        VerticalLayout {
+            horizontal-stretch: 1;
+            min-width: 0px;
+            alignment: start;
+            spacing: 14px;
+            if Store.ask.id != "" : AskPanel { }
+            if Store.ask.id == "" : Card {
+                VerticalLayout {
+                    padding: 16px;
+                    spacing: 12px;
+                    Text { text: Store.ask-rows.length == 0 ? TipsWords.nothing-here : TipsWords.all-asked; color: Theme.text; font-size: Theme.text-field; font-weight: 700; wrap: word-wrap; accessible-live-region: polite; }
+                    if Store.ask-back-there : FlexboxLayout {
+                        Button { text: TipsWords.before; clicked => { Store.back-ask(); } }
+                    }
+                }
+            }
+            SendPanel { }
+            if root.compact && Store.ask-rows.length > 0 : AskList { }
+        }
+        if !root.compact && Store.ask-rows.length > 0 : VerticalLayout {
+            width: 260px;
+            alignment: start;
+            AskList { }
+        }
+    }
+}
+
 export component TipsBody inherits Rectangle {
     in property <length> widest: 100000px;
     in property <bool> compact;
+    property <bool> asking: Store.ask-ready && Store.tips-tab == 1;
     Flickable {
         content-width: self.width;
         property <int> turn-tick: Store.turn-tick;
@@ -159,9 +380,17 @@ export component TipsBody inherits Rectangle {
             alignment: start;
             // (A phone has the page's name above it, beside the way back.)
             if !compact : Text { text: TipsWords.title; color: Theme.text; font-size: 26px; font-weight: 700; wrap: word-wrap; }
-            Text { text: TipsWords.intro; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; }
-            for tip in Store.tips : TipCard { tip: tip; compact: root.compact; }
-            if Store.tips.length == 0 : Rectangle {
+            if Store.ask-ready : HorizontalLayout {
+                alignment: start;
+                spacing: 18px;
+                accessible-role: tab-list;
+                TabWord { text: TipsWords.for-you; on: !root.asking; clicked => { Store.show-tips-tab(0); } }
+                TabWord { text: TipsWords.for-everyone; on: root.asking; clicked => { Store.show-tips-tab(1); } }
+            }
+            if root.asking : AsksBody { compact: root.compact; }
+            if !root.asking : Text { text: TipsWords.intro; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; }
+            for tip in root.asking ? [] : Store.tips : TipCard { tip: tip; compact: root.compact; }
+            if !root.asking && Store.tips.length == 0 : Rectangle {
                 border-radius: Theme.corner-large;
                 background: Theme.surface;
                 border-width: 1px;
@@ -174,7 +403,7 @@ export component TipsBody inherits Rectangle {
                     Text { text: TipsWords.none-more; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; }
                 }
             }
-            if Store.tips-away > 0 : HorizontalLayout {
+            if !root.asking && Store.tips-away > 0 : HorizontalLayout {
                 alignment: start;
                 Button { text: TipsWords.back; clicked => { Store.bring-tips-back(); } }
             }

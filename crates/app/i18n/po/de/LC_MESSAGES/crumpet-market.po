@@ -453,6 +453,18 @@ msgid "Announcement"
 msgstr "Ankündigung"
 
 msgctxt "SettingsCards"
+msgid "Answering questions about your apps"
+msgstr "Fragen zu deinen Apps beantworten"
+
+msgctxt "TvShell"
+msgid "Answering questions about your apps"
+msgstr "Fragen zu deinen Apps beantworten"
+
+msgctxt "TipsWords"
+msgid "Answers are public: they are posted on GitHub under your GitHub name, with the app, its version and the kind of device."
+msgstr "Antworten sind öffentlich: Sie erscheinen auf GitHub unter deinem GitHub-Namen, mit App, Version und Art des Geräts."
+
+msgctxt "SettingsCards"
 msgid "Any age"
 msgstr "Jedes Alter"
 
@@ -595,6 +607,10 @@ msgstr "Zurück blendet sie aus  ·  eine echte Tastatur tippt auch"
 msgctxt "TvShell"
 msgid "Back puts the keyboard away"
 msgstr "Zurück blendet die Tastatur aus"
+
+msgctxt "TipsWords"
+msgid "Back to the app before"
+msgstr "Zurück zur vorigen App"
 
 msgctxt "SettingsCards"
 msgid "Back to the tested system"
@@ -748,6 +764,10 @@ msgctxt "PluginsBody"
 msgid "Cancel"
 msgstr "Abbrechen"
 
+msgctxt "SendPanel"
+msgid "Cancel"
+msgstr "Abbrechen"
+
 msgctxt "SettingsCards"
 msgid "Cancel"
 msgstr "Abbrechen"
@@ -769,6 +789,10 @@ msgid "Cancel signing in"
 msgstr "Anmeldung abbrechen"
 
 msgctxt "PluginsBody"
+msgid "Cancel signing in"
+msgstr "Anmeldung abbrechen"
+
+msgctxt "SendPanel"
 msgid "Cancel signing in"
 msgstr "Anmeldung abbrechen"
 
@@ -1776,6 +1800,10 @@ msgctxt "TvShell"
 msgid "For ages: what is rated for older children is left out too"
 msgstr "Für das Alter: Was für ältere Kinder eingestuft ist, wird auch ausgelassen"
 
+msgctxt "TipsWords"
+msgid "For everyone"
+msgstr "Für alle"
+
 msgctxt "SettingsWords"
 msgid "For the first Android app, GitHub and Flathub: that this device fetched what runs it"
 msgstr "Für die erste Android-App GitHub und Flathub: dass dieses Gerät geladen hat, was sie ausführt"
@@ -1795,6 +1823,10 @@ msgstr "Für alle, die alles so neu haben möchten, wie Arch Linux es anbietet, 
 msgctxt "SettingsWords"
 msgid "For those who want no cover at all: adult things are shown as they are, among everything else, and open without a question."
 msgstr "Für alle, die gar keine Abdeckung möchten: Inhalte für Erwachsene werden unverdeckt zwischen allem anderen gezeigt und öffnen sich ohne Nachfrage."
+
+msgctxt "TipsWords"
+msgid "For you"
+msgstr "Für dich"
 
 msgctxt "PluginsBody"
 msgid "Forget"
@@ -1973,8 +2005,12 @@ msgid "GitHub, once, the first time the music is on: that this device fetched it
 msgstr "GitHub, einmal, wenn die Musik zum ersten Mal an ist: dass dieses Gerät sie geladen hat"
 
 msgctxt "SettingsWords"
-msgid "GitHub: how to set apps up, which of them Crumpet's testers tried, which games' anti-cheat stops them on Linux, which websites suit a TV and, if you added a plugin from Community, which plugins were reported. Which app you are looking at is not told."
-msgstr "GitHub: wie Apps eingerichtet werden, welche davon Crumpets Tester ausprobiert haben, welche Spiele unter Linux an ihrem Anti-Cheat scheitern, welche Websites sich für einen Fernseher eignen und, falls du ein Plugin aus der Community hinzugefügt hast, welche Plugins gemeldet wurden. Welche App du dir ansiehst, wird nicht mitgeteilt."
+msgid "GitHub, only once you sign in to send them: your answers under Make Crumpet better, For everyone. They are public, under your GitHub name."
+msgstr "GitHub, erst wenn du dich zum Senden anmeldest: deine Antworten unter Crumpet verbessern, Für alle. Sie sind öffentlich, unter deinem GitHub-Namen."
+
+msgctxt "SettingsWords"
+msgid "GitHub: how to set apps up, which of them Crumpet's testers tried, what people say works with a remote, which games' anti-cheat stops them on Linux, which websites suit a TV and, if you added a plugin from Community, which plugins were reported. Which app you are looking at is not told."
+msgstr "GitHub: wie Apps eingerichtet werden, welche davon Crumpets Tester ausprobiert haben, was laut Nutzern mit Fernbedienung geht, welche Spiele unter Linux an ihrem Anti-Cheat scheitern, welche Websites sich für einen Fernseher eignen und, falls du ein Plugin aus der Community hinzugefügt hast, welche Plugins gemeldet wurden. Welche App du dir ansiehst, wird nicht mitgeteilt."
 
 msgctxt "SettingsCards"
 msgid "Go back"
@@ -2003,6 +2039,10 @@ msgstr "Verstanden"
 msgctxt "SourceChip"
 msgid "Handheld"
 msgstr "Handheld"
+
+msgctxt "TipsWords"
+msgid "Haven't tried"
+msgstr "Nicht ausprobiert"
 
 msgctxt "SettingsCards"
 msgid "Having the music on"
@@ -2736,6 +2776,10 @@ msgctxt "TipsWords"
 msgid "Make Crumpet better"
 msgstr "Crumpet verbessern"
 
+msgctxt "TipsWords"
+msgid "Make a GitHub account"
+msgstr "GitHub-Konto erstellen"
+
 msgctxt "PluginsBody"
 msgid "Make your own"
 msgstr "Mach dein eigenes"
@@ -2936,6 +2980,14 @@ msgctxt "GateOverlay"
 msgid "No"
 msgstr "Nein"
 
+msgctxt "TipsWords"
+msgid "No"
+msgstr "Nein"
+
+msgctxt "TipsWords"
+msgid "No GitHub account? One is free, for anyone 13 or older."
+msgstr "Kein GitHub-Konto? Es ist kostenlos, ab 13 Jahren."
+
 msgctxt "DesktopShell"
 msgid "No apps for this device"
 msgstr "Keine Apps für dieses Gerät"
@@ -3112,6 +3164,10 @@ msgctxt "TvShell"
 msgid "Nothing of it is sent to anyone"
 msgstr "Nichts davon wird an irgendwen gesendet"
 
+msgctxt "TipsWords"
+msgid "Nothing to ask yet. Once there are apps on this device, the questions about them are here."
+msgstr "Noch nichts zu fragen. Sobald Apps auf diesem Gerät sind, stehen die Fragen dazu hier."
+
 msgctxt "SettingsCards"
 msgid "Nothing: it is switched off"
 msgstr "Nichts: es ist ausgeschaltet"
@@ -3272,6 +3328,10 @@ msgctxt "GitHubLeave"
 msgid "On this or any other device, open github.com/login/device and enter this code:"
 msgstr "Öffne auf diesem oder einem anderen Gerät github.com/login/device und gib diesen Code ein:"
 
+msgctxt "SendPanel"
+msgid "On this or any other device, open github.com/login/device and enter this code:"
+msgstr "Öffne auf diesem oder einem anderen Gerät github.com/login/device und gib diesen Code ein:"
+
 msgctxt "SettingsCards"
 msgid "On this or any other device, open github.com/login/device and enter this code:"
 msgstr "Öffne auf diesem oder einem anderen Gerät github.com/login/device und gib diesen Code ein:"
@@ -3381,6 +3441,10 @@ msgid "Open that page"
 msgstr "Diese Seite öffnen"
 
 msgctxt "PluginsBody"
+msgid "Open that page"
+msgstr "Diese Seite öffnen"
+
+msgctxt "SendPanel"
 msgid "Open that page"
 msgstr "Diese Seite öffnen"
 
@@ -3571,6 +3635,10 @@ msgstr "HANDY-APP"
 msgctxt "SettingsCards"
 msgid "PIN"
 msgstr "PIN"
+
+msgctxt "TipsWords"
+msgid "Partly"
+msgstr "Teilweise"
 
 msgctxt "PluginsBody"
 msgid "Password"
@@ -3917,6 +3985,14 @@ msgid "QR code to scan with the Steam app"
 msgstr "QR-Code zum Scannen mit der Steam-App"
 
 msgctxt "PluginsBody"
+msgid "QR code to scan with your phone's camera"
+msgstr "QR-Code zum Scannen mit der Kamera deines Handys"
+
+msgctxt "SendPanel"
+msgid "QR code to scan with your phone's camera"
+msgstr "QR-Code zum Scannen mit der Kamera deines Handys"
+
+msgctxt "TvShell"
 msgid "QR code to scan with your phone's camera"
 msgstr "QR-Code zum Scannen mit der Kamera deines Handys"
 
@@ -4423,6 +4499,10 @@ msgstr "Gespeichert"
 msgctxt "TvShell"
 msgid "Saves in GOG's cloud"
 msgstr "Spielstände in der GOG-Cloud"
+
+msgctxt "TipsWords"
+msgid "Say which of your apps work with a remote or a game controller. Everyone's answers are counted together and shown on each app's page."
+msgstr "Sag, welche deiner Apps mit Fernbedienung oder Controller funktionieren. Alle Antworten werden zusammengezählt und auf der Seite der App gezeigt."
 
 msgctxt "SettingsWords"
 msgid "Scan a code with the Steam app on your phone. Nothing to type. Steam gives Crumpet Market a key to your account, which Crumpet Market uses once to read what you own and how long you have played, then throws away. To update your hours, sign in again."
@@ -5082,6 +5162,14 @@ msgctxt "TvShell"
 msgid "Show what has no rights stated"
 msgstr "Zeigen, wofür keine Rechte angegeben sind"
 
+msgctxt "SettingsCards"
+msgid "Show what people say about apps"
+msgstr "Zeigen, was andere über Apps sagen"
+
+msgctxt "TvShell"
+msgid "Show what people say about apps"
+msgstr "Zeigen, was andere über Apps sagen"
+
 msgctxt "DetailsBody"
 msgid "Show {n} file for other devices"
 msgid_plural "Show {n} files for other devices"
@@ -5232,6 +5320,12 @@ msgctxt "SettingsWords"
 msgid "Sign in to see your Epic games here, install them and start them. Epic's own sign-in page opens, and your password goes to Epic alone. Epic has no official way for other apps to do this: Crumpet Market uses Legendary, an open program made for it, which is fetched when you first sign in. It can stop working when Epic changes something. Your sign-in is kept in the same place as your others; signing out removes it."
 msgstr "Melde dich an, um deine Epic-Spiele hier zu sehen, zu installieren und zu starten. Epics eigene Anmeldeseite öffnet sich, und dein Passwort geht nur an Epic. Epic bietet anderen Apps dafür keinen offiziellen Weg: Crumpet Market verwendet Legendary, ein offenes Programm dafür, das bei deiner ersten Anmeldung geladen wird. Es kann aufhören zu funktionieren, wenn Epic etwas ändert. Deine Anmeldung wird am selben Ort wie deine anderen aufbewahrt; beim Abmelden wird sie entfernt."
 
+msgctxt "TipsWords"
+msgid "Sign in to send {n} answer"
+msgid_plural "Sign in to send {n} answers"
+msgstr[0] "Anmelden und {n} Antwort senden"
+msgstr[1] "Anmelden und {n} Antworten senden"
+
 msgctxt "PluginsBody"
 msgid "Sign in to {}"
 msgstr "Bei {} anmelden"
@@ -5248,11 +5342,19 @@ msgctxt "SettingsCards"
 msgid "Sign in with GitHub"
 msgstr "Mit GitHub anmelden"
 
+msgctxt "TipsWords"
+msgid "Sign in with GitHub"
+msgstr "Mit GitHub anmelden"
+
 msgctxt "SettingsCards"
 msgid "Sign in with a QR code"
 msgstr "Mit QR-Code anmelden"
 
 msgctxt "PluginsBody"
+msgid "Sign out"
+msgstr "Abmelden"
+
+msgctxt "SendPanel"
 msgid "Sign out"
 msgstr "Abmelden"
 
@@ -5301,6 +5403,10 @@ msgid "Sign-in code {}"
 msgstr "Anmeldecode {}"
 
 msgctxt "PluginsBody"
+msgid "Sign-in code {}"
+msgstr "Anmeldecode {}"
+
+msgctxt "SendPanel"
 msgid "Sign-in code {}"
 msgstr "Anmeldecode {}"
 
@@ -5403,6 +5509,10 @@ msgstr "Größe nach der Installation"
 msgctxt "LibraryItem"
 msgid "Skip"
 msgstr "Überspringen"
+
+msgctxt "TipsWords"
+msgid "Skip this app"
+msgstr "Diese App überspringen"
 
 msgctxt "LibraryItem"
 msgid "Skip this update of {}"
@@ -5728,6 +5838,10 @@ msgctxt "ThemePicture"
 msgid "Text"
 msgstr "Text"
 
+msgctxt "TipsWords"
+msgid "That was every app here. Thank you."
+msgstr "Das waren alle Apps hier. Danke."
+
 msgctxt "TvShell"
 msgid "That was not the password. Try again."
 msgstr "Das war nicht das Passwort. Versuche es erneut."
@@ -5795,6 +5909,10 @@ msgstr "Der Name, der daneben steht"
 msgctxt "TvShell"
 msgid "The name to show next to it"
 msgstr "Der Name, der daneben steht"
+
+msgctxt "SettingsWords"
+msgid "The people who use an app say under Make Crumpet better, For everyone, whether it works with a remote or a game controller. On, what most of them say is shown on the app's page and helps choose what a TV recommends. Off, it is not shown and not counted, and is fetched only to send an answer of yours."
+msgstr "Wer eine App nutzt, sagt unter Crumpet verbessern, Für alle, ob sie mit Fernbedienung oder Controller funktioniert. An: Was die meisten sagen, steht auf der Seite der App und hilft bei den Empfehlungen am Fernseher. Aus: Es wird weder angezeigt noch mitgezählt und nur abgerufen, um eine Antwort von dir zu senden."
 
 msgctxt "SettingsCards"
 msgid "The ratings service knows the reviews written here by a number made on this device. To have them removed, give it this number; its privacy page says how."
@@ -5903,6 +6021,10 @@ msgstr "Dieses Gerät: {}"
 msgctxt "SettingsBody"
 msgid "This device: {}"
 msgstr "Dieses Gerät: {}"
+
+msgctxt "TipsWords"
+msgid "This sign-in can only post answers. It can change nothing else in your account."
+msgstr "Diese Anmeldung kann nur Antworten posten. Sonst kann sie in deinem Konto nichts ändern."
 
 msgctxt "SettingsWords"
 msgid "This system's own update servers, and on Arch and CachyOS their news pages"
@@ -6456,6 +6578,10 @@ msgctxt "PluginsBody"
 msgid "Waiting for you to enter it. This page updates by itself."
 msgstr "Warte auf deine Eingabe. Diese Seite aktualisiert sich von selbst."
 
+msgctxt "SendPanel"
+msgid "Waiting for you to enter it. This page updates by itself."
+msgstr "Warte auf deine Eingabe. Diese Seite aktualisiert sich von selbst."
+
 msgctxt "SettingsCards"
 msgid "Waiting for you to enter it. This page updates by itself."
 msgstr "Warte auf deine Eingabe. Diese Seite aktualisiert sich von selbst."
@@ -6799,6 +6925,10 @@ msgstr "Schreib, was du davon hältst"
 msgctxt "GateOverlay"
 msgid "Yes, I am 18 or over"
 msgstr "Ja, ich bin 18 oder älter"
+
+msgctxt "TipsWords"
+msgid "Yes, all of it"
+msgstr "Ja, vollständig"
 
 msgctxt "TvShell"
 msgid "You added this to the system."

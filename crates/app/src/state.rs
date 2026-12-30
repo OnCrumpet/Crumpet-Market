@@ -99,6 +99,9 @@ pub struct Settings {
     pub tips_away: Vec<crate::tips::PutAway>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub tips_seen: Vec<String>,
+    /// What the person said of their apps under "For everyone", sent or not (see `people`).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub people: Vec<crate::people::Answered>,
     /// Do not add the store itself to the app menu.
     pub hide_from_menu: bool,
     /// Change things at once instead of animating them.
@@ -146,6 +149,8 @@ pub struct Settings {
     pub hide_essentials: bool,
     /// Do not show what Crumpet's own testers found, count it in a search or fetch it.
     pub hide_own_tests: bool,
+    /// Do not show what the people who use an app say of it, count it or fetch it.
+    pub hide_people: bool,
     /// Also show apps that do not run on this device: marked as such, last in a
     /// search, and not installable here.
     pub show_everything: bool,

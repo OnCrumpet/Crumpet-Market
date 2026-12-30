@@ -231,7 +231,13 @@ impl App {
         for app in featured.iter().flat_map(|section| &section.apps) {
             seen.first(app);
         }
-        let on_tv = self.platform.read().unwrap().form_factor == FormFactor::Tv;
+        let platform = self.platform.read().unwrap().clone();
+        let on_tv = platform.form_factor == FormFactor::Tv;
+        // The category chosen to browse shows everything in it, not a home page's few.
+        let browsing = self.browsing.lock().unwrap().clone();
+        // What people say works on this TV or handheld has its row near the top, so it goes
+        // before the stores' lists: those are what it would lose its apps to.
+        let by_people = browsing.is_none().then(|| self.people_row(&mut seen)).flatten();
         let later = self.later.lock().unwrap().clone();
         for mut section in self.collections.lock().unwrap().iter().cloned().chain(later) {
             section.apps.retain(|app| !crumpet_fetch::model::is_itself(&app.id) && seen.first(app));
@@ -260,8 +266,11 @@ impl App {
                 }
             }
         }
-        // The category chosen to browse shows everything in it, not a home page's few.
-        let browsing = self.browsing.lock().unwrap().clone();
+        let by_people = by_people.map(|row| {
+            let title = row.title.clone();
+            featured.insert(featured.len().min(1), row);
+            title
+        });
         if let Some((title, apps)) = browsing.as_ref().filter(|(_, apps)| !apps.is_empty()) {
             if let Some(row) = featured.iter_mut().find(|row| row.title == *title) {
                 row.apps = apps.iter().filter(|app| !crumpet_fetch::model::is_itself(&app.id)).cloned().collect();
@@ -271,7 +280,7 @@ impl App {
         // there finds the rest.
         if on_tv {
             for row in &mut featured {
-                row.apps.retain(|app| app.suits_tv());
+                row.apps.retain(|app| app.suits_here(&platform));
             }
             // A row left with a single app is no row: across a room it looks like
             // something failed to load. (The starter list's rows keep to the same.)
@@ -300,6 +309,9 @@ impl App {
                 row.look = 1;
                 row.note = said.replace("{}", &from.join(", ")).into();
             }
+        }
+        for (row, _) in home.iter_mut().zip(&featured).filter(|(_, list)| Some(&list.title) == by_people.as_ref()) {
+            row.note = l("Counted from the answers of people who use them");
         }
         // Every other row says how it was made, under its title: Crumpet Market's own choice,
         // and whose lists joined it; or a source's own list, marked in its colour.
@@ -404,7 +416,7 @@ impl App {
                 .iter()
                 .map(|s| CoreSection {
                     title: s.title.clone(),
-                    apps: s.apps.iter().filter(|app| !on_tv || app.suits_tv()).cloned().collect(),
+                    apps: s.apps.iter().filter(|app| !on_tv || app.suits_here(&platform)).cloned().collect(),
                 })
                 .collect::<Vec<_>>()
                 .iter()
@@ -618,12 +630,15 @@ impl App {
         let mut cheapest_first: std::collections::HashSet<String> = std::collections::HashSet::new();
         let lowest_price = state.settings.best_lowest_price;
         // (On a TV, never to one a TV's list leaves out: the app vanished from it.)
-        let on_tv = self.platform.read().unwrap().form_factor == FormFactor::Tv;
-        let image = self.platform.read().unwrap().linux.as_ref().is_some_and(|linux| linux.image);
+        let platform = self.platform.read().unwrap().clone();
+        let on_tv = platform.form_factor == FormFactor::Tv;
+        let image = platform.linux.as_ref().is_some_and(|linux| linux.image);
         for group in groups.iter_mut().filter(|group| !group.others.is_empty()) {
             let all: Vec<crumpet_fetch::safety::Candidate> = group.members().map(&candidate).collect();
             let best = crumpet_fetch::safety::best_here_on(&all, lowest_price, image).filter(|(at, _)| *at > 0);
-            let best = best.filter(|(at, _)| !on_tv || group.others[at - 1].suits_tv() || !group.lead.suits_tv());
+            let best = best.filter(|(at, _)| {
+                !on_tv || group.others[at - 1].suits_here(&platform) || !group.lead.suits_here(&platform)
+            });
             if let Some((at, because)) = best {
                 group.lead_with(at - 1, because, windows);
                 if lowest_price {

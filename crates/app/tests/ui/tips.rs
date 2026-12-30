@@ -167,7 +167,8 @@ fn a_tv_does_it_all_with_the_arrows_ok_and_back() {
     s.press(Key::Return);
     assert_eq!(store.get_page(), 5, "nor does one on the way to have them back sign in");
     later();
-    // Up from the first is the bar, on this page's entry; Down is the page again.
+    // Up from the first are the page's two halves, and then the bar, on this page's entry.
+    s.press(Key::UpArrow);
     s.press(Key::UpArrow);
     s.press(Key::RightArrow);
     s.press(Key::Return);

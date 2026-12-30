@@ -520,7 +520,9 @@ impl App {
             Some(other)
                 if alert.is_empty()
                     && !platform.handheld
-                    && platform.form_factor == crumpet_fetch::platform::FormFactor::Tv =>
+                    && platform.form_factor == crumpet_fetch::platform::FormFactor::Tv
+                    // (Nor where the people who use it on a TV say that it can be.)
+                    && !app.suits_here(&platform) =>
             {
                 other
             }
@@ -627,6 +629,7 @@ impl App {
             discount: discount.into(),
             was: was.into(),
             controls: l(controls),
+            deck_playable: app.controls.deck_playable,
             headline: if not_here { l(crumpet_fetch::catalog::NOT_HERE) } else { l(headline) },
             rating_mark: if not_here { SharedString::new() } else { rating_mark(app.id.source, rating.as_ref()) },
             rating_said: if not_here { SharedString::new() } else { rating_said(app.id.source, rating.as_ref()) },
@@ -718,6 +721,7 @@ impl App {
             discount: SharedString::new(),
             was: SharedString::new(),
             controls: SharedString::new(),
+            deck_playable: false,
             headline: SharedString::new(),
             verified: false,
             alert: SharedString::new(),
@@ -786,6 +790,7 @@ impl App {
             discount: discount.into(),
             was: was.into(),
             controls: SharedString::new(),
+            deck_playable: false,
             headline: SharedString::new(),
             verified: false,
             alert: SharedString::new(),

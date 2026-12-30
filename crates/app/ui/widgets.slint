@@ -9,6 +9,7 @@ export {
 } from "@CrumpetKit";
 
 import { Theme } from "theme.slint";
+import { Press } from "@CrumpetKit";
 
 // The two below are to move to Crumpet Kit with its next version, for Crumpet Games to
 // use as well. Until then `AppIcon` here stands in place of the one Crumpet Kit has,
@@ -100,4 +101,32 @@ export component AppIcon inherits Rectangle {
             image-fit: contain;
         }
     }
+}
+
+// A word on a line of tabs: each opens its part of the page.
+export component TabWord inherits Rectangle {
+    in property <string> text;
+    in property <string> count;
+    in property <bool> on;
+    callback clicked;
+    width: words.preferred-width + 4px;
+    height: 36px;
+    accessible-role: tab;
+    accessible-label: root.text;
+    accessible-description: root.count;
+    accessible-item-selectable: true;
+    accessible-item-selected: root.on;
+    accessible-action-default => { root.clicked(); }
+    press := Press {
+        ring-radius: 6px;
+        clicked => { root.clicked(); }
+    }
+    words := HorizontalLayout {
+        x: 2px;
+        width: self.preferred-width;
+        spacing: 5px;
+        Text { text: root.text; color: root.on || press.has-hover ? Theme.text : Theme.text-dim; font-size: Theme.text-label; font-weight: 600; vertical-alignment: center; accessible-role: none; }
+        if root.count != "" : Text { text: root.count; color: Theme.text-dim; font-size: Theme.text-small; vertical-alignment: center; accessible-role: none; }
+    }
+    if root.on : Rectangle { y: parent.height - 3px; height: 3px; border-radius: 1.5px; background: Theme.accent; }
 }

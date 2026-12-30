@@ -451,6 +451,18 @@ msgid "Announcement"
 msgstr "공지"
 
 msgctxt "SettingsCards"
+msgid "Answering questions about your apps"
+msgstr "내 앱에 관한 질문에 답하기"
+
+msgctxt "TvShell"
+msgid "Answering questions about your apps"
+msgstr "내 앱에 관한 질문에 답하기"
+
+msgctxt "TipsWords"
+msgid "Answers are public: they are posted on GitHub under your GitHub name, with the app, its version and the kind of device."
+msgstr "답변은 공개됩니다. 앱, 버전, 기기 종류와 함께 내 GitHub 이름으로 GitHub에 게시됩니다."
+
+msgctxt "SettingsCards"
 msgid "Any age"
 msgstr "모든 연령"
 
@@ -593,6 +605,10 @@ msgstr "뒤로 누르면 닫습니다  ·  실제 키보드로도 입력됩니�
 msgctxt "TvShell"
 msgid "Back puts the keyboard away"
 msgstr "뒤로 누르면 키보드를 닫습니다"
+
+msgctxt "TipsWords"
+msgid "Back to the app before"
+msgstr "이전 앱으로 돌아가기"
 
 msgctxt "SettingsCards"
 msgid "Back to the tested system"
@@ -746,6 +762,10 @@ msgctxt "PluginsBody"
 msgid "Cancel"
 msgstr "취소"
 
+msgctxt "SendPanel"
+msgid "Cancel"
+msgstr "취소"
+
 msgctxt "SettingsCards"
 msgid "Cancel"
 msgstr "취소"
@@ -767,6 +787,10 @@ msgid "Cancel signing in"
 msgstr "로그인 취소"
 
 msgctxt "PluginsBody"
+msgid "Cancel signing in"
+msgstr "로그인 취소"
+
+msgctxt "SendPanel"
 msgid "Cancel signing in"
 msgstr "로그인 취소"
 
@@ -1774,6 +1798,10 @@ msgctxt "TvShell"
 msgid "For ages: what is rated for older children is left out too"
 msgstr "연령: 더 나이 많은 아이용으로 등급이 매겨진 것도 제외됩니다"
 
+msgctxt "TipsWords"
+msgid "For everyone"
+msgstr "모두를 위해"
+
 msgctxt "SettingsWords"
 msgid "For the first Android app, GitHub and Flathub: that this device fetched what runs it"
 msgstr "첫 Android 앱의 경우 GitHub와 Flathub: 이 기기가 앱을 실행하는 데 필요한 것을 받았다는 사실"
@@ -1793,6 +1821,10 @@ msgstr "여기서 테스트되기 전이라도 모든 것을 Arch Linux와 같�
 msgctxt "SettingsWords"
 msgid "For those who want no cover at all: adult things are shown as they are, among everything else, and open without a question."
 msgstr "아무것도 가리고 싶지 않은 분을 위한 설정입니다. 성인용 항목이 다른 항목과 함께 그대로 표시되고, 묻지 않고 열립니다."
+
+msgctxt "TipsWords"
+msgid "For you"
+msgstr "나를 위해"
 
 msgctxt "PluginsBody"
 msgid "Forget"
@@ -1971,8 +2003,12 @@ msgid "GitHub, once, the first time the music is on: that this device fetched it
 msgstr "GitHub, 한 번, 음악을 처음 켤 때: 이 기기가 음악을 받았다는 사실"
 
 msgctxt "SettingsWords"
-msgid "GitHub: how to set apps up, which of them Crumpet's testers tried, which games' anti-cheat stops them on Linux, which websites suit a TV and, if you added a plugin from Community, which plugins were reported. Which app you are looking at is not told."
-msgstr "GitHub: 앱 설정 방법, 그중 Crumpet의 테스터가 사용해 본 앱, 안티치트 때문에 Linux에서 실행되지 않는 게임, TV에 알맞은 웹사이트, 그리고 커뮤니티 플러그인을 추가했다면 신고된 플러그인. 어떤 앱을 보고 있는지는 알리지 않습니다."
+msgid "GitHub, only once you sign in to send them: your answers under Make Crumpet better, For everyone. They are public, under your GitHub name."
+msgstr "GitHub(보내려고 로그인한 뒤에만): ‘Crumpet 더 좋게 쓰기’의 ‘모두를 위해’에 남긴 답변. 내 GitHub 이름으로 공개됩니다."
+
+msgctxt "SettingsWords"
+msgid "GitHub: how to set apps up, which of them Crumpet's testers tried, what people say works with a remote, which games' anti-cheat stops them on Linux, which websites suit a TV and, if you added a plugin from Community, which plugins were reported. Which app you are looking at is not told."
+msgstr "GitHub: 앱 설정 방법, 그중 Crumpet의 테스터가 사용해 본 앱, 사람들이 리모컨으로 된다고 한 앱, 안티치트 때문에 Linux에서 실행되지 않는 게임, TV에 알맞은 웹사이트, 그리고 커뮤니티 플러그인을 추가했다면 신고된 플러그인. 어떤 앱을 보고 있는지는 알리지 않습니다."
 
 msgctxt "SettingsCards"
 msgid "Go back"
@@ -2001,6 +2037,10 @@ msgstr "확인"
 msgctxt "SourceChip"
 msgid "Handheld"
 msgstr "휴대용"
+
+msgctxt "TipsWords"
+msgid "Haven't tried"
+msgstr "써 보지 않음"
 
 msgctxt "SettingsCards"
 msgid "Having the music on"
@@ -2732,6 +2772,10 @@ msgctxt "TipsWords"
 msgid "Make Crumpet better"
 msgstr "Crumpet 더 좋게 쓰기"
 
+msgctxt "TipsWords"
+msgid "Make a GitHub account"
+msgstr "GitHub 계정 만들기"
+
 msgctxt "PluginsBody"
 msgid "Make your own"
 msgstr "직접 만들기"
@@ -2932,6 +2976,14 @@ msgctxt "GateOverlay"
 msgid "No"
 msgstr "아니요"
 
+msgctxt "TipsWords"
+msgid "No"
+msgstr "아니요"
+
+msgctxt "TipsWords"
+msgid "No GitHub account? One is free, for anyone 13 or older."
+msgstr "GitHub 계정이 없나요? 만 13세 이상이면 무료로 만들 수 있습니다."
+
 msgctxt "DesktopShell"
 msgid "No apps for this device"
 msgstr "이 기기용 앱이 없습니다"
@@ -3108,6 +3160,10 @@ msgctxt "TvShell"
 msgid "Nothing of it is sent to anyone"
 msgstr "어떤 부분도 누구에게도 보내지 않습니다"
 
+msgctxt "TipsWords"
+msgid "Nothing to ask yet. Once there are apps on this device, the questions about them are here."
+msgstr "아직 물어볼 것이 없습니다. 이 기기에 앱이 생기면 그에 관한 질문이 여기에 나옵니다."
+
 msgctxt "SettingsCards"
 msgid "Nothing: it is switched off"
 msgstr "없음: 꺼져 있습니다"
@@ -3268,6 +3324,10 @@ msgctxt "GitHubLeave"
 msgid "On this or any other device, open github.com/login/device and enter this code:"
 msgstr "이 기기나 다른 기기에서 github.com/login/device를 열고 이 코드를 입력하세요:"
 
+msgctxt "SendPanel"
+msgid "On this or any other device, open github.com/login/device and enter this code:"
+msgstr "이 기기나 다른 기기에서 github.com/login/device를 열고 이 코드를 입력하세요:"
+
 msgctxt "SettingsCards"
 msgid "On this or any other device, open github.com/login/device and enter this code:"
 msgstr "이 기기나 다른 기기에서 github.com/login/device를 열고 이 코드를 입력하세요:"
@@ -3377,6 +3437,10 @@ msgid "Open that page"
 msgstr "해당 페이지 열기"
 
 msgctxt "PluginsBody"
+msgid "Open that page"
+msgstr "해당 페이지 열기"
+
+msgctxt "SendPanel"
 msgid "Open that page"
 msgstr "해당 페이지 열기"
 
@@ -3567,6 +3631,10 @@ msgstr "휴대폰 앱"
 msgctxt "SettingsCards"
 msgid "PIN"
 msgstr "PIN"
+
+msgctxt "TipsWords"
+msgid "Partly"
+msgstr "일부만"
 
 msgctxt "PluginsBody"
 msgid "Password"
@@ -3913,6 +3981,14 @@ msgid "QR code to scan with the Steam app"
 msgstr "Steam 앱으로 스캔할 QR 코드"
 
 msgctxt "PluginsBody"
+msgid "QR code to scan with your phone's camera"
+msgstr "휴대폰 카메라로 스캔할 QR 코드"
+
+msgctxt "SendPanel"
+msgid "QR code to scan with your phone's camera"
+msgstr "휴대폰 카메라로 스캔할 QR 코드"
+
+msgctxt "TvShell"
 msgid "QR code to scan with your phone's camera"
 msgstr "휴대폰 카메라로 스캔할 QR 코드"
 
@@ -4419,6 +4495,10 @@ msgstr "저장됨"
 msgctxt "TvShell"
 msgid "Saves in GOG's cloud"
 msgstr "GOG 클라우드 저장 파일"
+
+msgctxt "TipsWords"
+msgid "Say which of your apps work with a remote or a game controller. Everyone's answers are counted together and shown on each app's page."
+msgstr "내 앱 중 리모컨이나 게임 컨트롤러로 쓸 수 있는 앱을 알려 주세요. 모두의 답변을 함께 집계해 각 앱의 페이지에 보여 줍니다."
 
 msgctxt "SettingsWords"
 msgid "Scan a code with the Steam app on your phone. Nothing to type. Steam gives Crumpet Market a key to your account, which Crumpet Market uses once to read what you own and how long you have played, then throws away. To update your hours, sign in again."
@@ -5077,6 +5157,14 @@ msgctxt "TvShell"
 msgid "Show what has no rights stated"
 msgstr "권리 표시가 없는 것 보기"
 
+msgctxt "SettingsCards"
+msgid "Show what people say about apps"
+msgstr "앱에 대한 사람들의 답변 표시"
+
+msgctxt "TvShell"
+msgid "Show what people say about apps"
+msgstr "앱에 대한 사람들의 답변 표시"
+
 msgctxt "DetailsBody"
 msgid "Show {n} file for other devices"
 msgid_plural "Show {n} files for other devices"
@@ -5226,6 +5314,11 @@ msgctxt "SettingsWords"
 msgid "Sign in to see your Epic games here, install them and start them. Epic's own sign-in page opens, and your password goes to Epic alone. Epic has no official way for other apps to do this: Crumpet Market uses Legendary, an open program made for it, which is fetched when you first sign in. It can stop working when Epic changes something. Your sign-in is kept in the same place as your others; signing out removes it."
 msgstr "로그인하면 여기서 Epic 게임을 보고, 설치하고, 시작할 수 있습니다. Epic 자체 로그인 페이지가 열리며, 비밀번호는 Epic에만 전달됩니다. Epic은 다른 앱을 위한 공식 방법을 제공하지 않습니다. Crumpet Market는 이를 위해 만들어진 공개 프로그램 Legendary를 사용하며, 처음 로그인할 때 가져옵니다. Epic이 무언가를 바꾸면 작동하지 않을 수 있습니다. 로그인 정보는 다른 로그인 정보와 같은 곳에 보관되며, 로그아웃하면 삭제됩니다."
 
+msgctxt "TipsWords"
+msgid "Sign in to send {n} answer"
+msgid_plural "Sign in to send {n} answers"
+msgstr[0] "로그인하고 답변 {n}개 보내기"
+
 msgctxt "PluginsBody"
 msgid "Sign in to {}"
 msgstr "{}에 로그인"
@@ -5242,11 +5335,19 @@ msgctxt "SettingsCards"
 msgid "Sign in with GitHub"
 msgstr "GitHub로 로그인"
 
+msgctxt "TipsWords"
+msgid "Sign in with GitHub"
+msgstr "GitHub로 로그인"
+
 msgctxt "SettingsCards"
 msgid "Sign in with a QR code"
 msgstr "QR 코드로 로그인"
 
 msgctxt "PluginsBody"
+msgid "Sign out"
+msgstr "로그아웃"
+
+msgctxt "SendPanel"
 msgid "Sign out"
 msgstr "로그아웃"
 
@@ -5295,6 +5396,10 @@ msgid "Sign-in code {}"
 msgstr "로그인 코드 {}"
 
 msgctxt "PluginsBody"
+msgid "Sign-in code {}"
+msgstr "로그인 코드 {}"
+
+msgctxt "SendPanel"
 msgid "Sign-in code {}"
 msgstr "로그인 코드 {}"
 
@@ -5397,6 +5502,10 @@ msgstr "설치 후 크기"
 msgctxt "LibraryItem"
 msgid "Skip"
 msgstr "건너뛰기"
+
+msgctxt "TipsWords"
+msgid "Skip this app"
+msgstr "이 앱 건너뛰기"
 
 msgctxt "LibraryItem"
 msgid "Skip this update of {}"
@@ -5722,6 +5831,10 @@ msgctxt "ThemePicture"
 msgid "Text"
 msgstr "텍스트"
 
+msgctxt "TipsWords"
+msgid "That was every app here. Thank you."
+msgstr "여기 있는 앱은 이것으로 모두입니다. 감사합니다."
+
 msgctxt "TvShell"
 msgid "That was not the password. Try again."
 msgstr "비밀번호가 맞지 않습니다. 다시 시도하세요."
@@ -5789,6 +5902,10 @@ msgstr "옆에 표시할 이름"
 msgctxt "TvShell"
 msgid "The name to show next to it"
 msgstr "옆에 표시할 이름"
+
+msgctxt "SettingsWords"
+msgid "The people who use an app say under Make Crumpet better, For everyone, whether it works with a remote or a game controller. On, what most of them say is shown on the app's page and helps choose what a TV recommends. Off, it is not shown and not counted, and is fetched only to send an answer of yours."
+msgstr "앱을 쓰는 사람들이 ‘Crumpet 더 좋게 쓰기’의 ‘모두를 위해’에서 리모컨이나 게임 컨트롤러로 쓸 수 있는지 알려 줍니다. 켜면 다수의 답변이 앱 페이지에 표시되고 TV에서 추천할 앱을 고르는 데 쓰입니다. 끄면 표시하지도 반영하지도 않으며, 내 답변을 보낼 때만 가져옵니다."
 
 msgctxt "SettingsCards"
 msgid "The ratings service knows the reviews written here by a number made on this device. To have them removed, give it this number; its privacy page says how."
@@ -5897,6 +6014,10 @@ msgstr "이 기기: {}"
 msgctxt "SettingsBody"
 msgid "This device: {}"
 msgstr "이 기기: {}"
+
+msgctxt "TipsWords"
+msgid "This sign-in can only post answers. It can change nothing else in your account."
+msgstr "이 로그인으로는 답변만 게시할 수 있습니다. 계정의 다른 것은 바꿀 수 없습니다."
 
 msgctxt "SettingsWords"
 msgid "This system's own update servers, and on Arch and CachyOS their news pages"
@@ -6450,6 +6571,10 @@ msgctxt "PluginsBody"
 msgid "Waiting for you to enter it. This page updates by itself."
 msgstr "코드 입력을 기다리는 중입니다. 이 페이지는 자동으로 업데이트됩니다."
 
+msgctxt "SendPanel"
+msgid "Waiting for you to enter it. This page updates by itself."
+msgstr "코드 입력을 기다리는 중입니다. 이 페이지는 자동으로 업데이트됩니다."
+
 msgctxt "SettingsCards"
 msgid "Waiting for you to enter it. This page updates by itself."
 msgstr "코드 입력을 기다리는 중입니다. 이 페이지는 자동으로 업데이트됩니다."
@@ -6793,6 +6918,10 @@ msgstr "생각을 적어 보세요"
 msgctxt "GateOverlay"
 msgid "Yes, I am 18 or over"
 msgstr "예, 만 18세 이상입니다"
+
+msgctxt "TipsWords"
+msgid "Yes, all of it"
+msgstr "예, 전부"
 
 msgctxt "TvShell"
 msgid "You added this to the system."

@@ -71,6 +71,8 @@ export struct AppCard {
     was: string,
     // "Works with a remote control and a gamepad.", where that is known; else "".
     controls: string,
+    // Valve found it playable on the Steam Deck.
+    deck-playable: bool,
     // The one figure a tile has room for: downloads where known, else `popularity`.
     headline: string,
     // The two figures its page sets beside its main button, each in its source's
@@ -764,6 +766,36 @@ export struct Tip {
     // What it is about, which its picture says: 0 an account, 1 plugins, 2 this device,
     // 3 more to install.
     kind: int,
+}
+
+// "For everyone": the app that is asked about, and the question (`people.rs`). No id where
+// there is nothing left to ask.
+export struct AskCard {
+    id: string,
+    name: string,
+    // Where it is from, and which version is here.
+    line: string,
+    // "Updated since people last answered", or "".
+    note: string,
+    question: string,
+    // What everyone who answered says, or how many did.
+    people: string,
+    // 0 a TV's remote, 1 a game controller.
+    control: int,
+    // What the person said before: 0 nothing, 1 yes, 2 partly, 3 no, 4 "Haven't tried".
+    chosen: int,
+    initials: string,
+    tint: color,
+    icon: image,
+}
+
+// One app in the list beside the question, and what the person said of it.
+export struct AskRow {
+    id: string,
+    name: string,
+    said: string,
+    done: bool,
+    current: bool,
 }
 
 export struct SourceChoice {
@@ -1608,6 +1640,8 @@ export global Store {
     in property <bool> steam-session-left;
     in property <bool> gog-session-left;
     in property <int> signin-state;
+    // It is the sign-in that only sends answers (see `ask`), not GitHub's own.
+    in property <bool> signin-answers;
     in property <string> signin-code;
     // The page to enter it at, to scan.
     in property <image> signin-picture;
@@ -1695,6 +1729,8 @@ export global Store {
     in property <bool> gog-playtime-possible;
     in property <bool> show-essentials;
     in property <bool> own-tests;
+    // What the people who use an app say of it is shown.
+    in property <bool> show-people;
     // Also show what does not run on this device (marked, and not installable).
     in property <bool> show-everything;
     // Windows programs can be set up to run on this device, and whether they are offered.
@@ -1839,6 +1875,25 @@ export global Store {
     in property <[Tip]> tips;
     in property <int> tips-new;
     in property <int> tips-away;
+    // The page's other half, "For everyone": whether there is one here, which of the two
+    // is open (0 "For you"), the question, the apps it goes through, how many of them are
+    // done, and whether there is one before this to go back to.
+    in property <bool> ask-ready;
+    in-out property <int> tips-tab;
+    in property <AskCard> ask;
+    in property <[AskRow]> ask-rows;
+    in property <string> ask-progress;
+    in property <bool> ask-back-there;
+    // The apps whose answers GitHub does not have yet, what becomes of them, and the
+    // sign-in that sends them.
+    in property <int> ask-waiting;
+    in property <string> ask-state;
+    in property <bool> ask-signed-in;
+    in property <string> ask-signed;
+    // The page to make a GitHub account at, to scan.
+    in property <image> ask-signup-picture;
+    // On an app's page: what the button that asks about it says, "" where nothing is asked.
+    in property <string> app-ask;
     // A controller is attached but nothing says this is a TV: ask, once.
     in property <bool> ask-tv;
 
@@ -2158,6 +2213,7 @@ export global Store {
     callback set-gog-playtime(bool);
     callback set-essentials(bool);
     callback set-own-tests(bool);
+    callback set-show-people(bool);
     callback set-show-everything(bool);
     callback set-auto-update(bool);
     callback set-close-to-tray(bool);
@@ -2206,6 +2262,15 @@ export global Store {
     // Where the suggestion with this id is among them; -1 where it is not.
     pure callback tip-place(string) -> int;
     callback bring-tips-back();
+    // The other half of the page. An answer is 1 yes, 2 partly, 3 no, 4 "Haven't tried".
+    callback show-tips-tab(int);
+    callback left-asks();
+    callback answer-ask(int);
+    callback skip-ask();
+    callback back-ask();
+    callback ask-about(string);
+    callback sign-in-to-answer();
+    callback sign-out-of-answers();
     callback system-check();
     // Updates are in place and wait for a restart: ask, then restart the device.
     callback system-restart-now();

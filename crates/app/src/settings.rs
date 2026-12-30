@@ -56,6 +56,8 @@ pub enum Change {
     Country(String),
     /// Windows programs offered on this Linux, set up to run through Proton.
     WindowsApps(bool),
+    /// Signing in to GitHub to post what the person says of their apps, for all to read.
+    PostAnswers,
 }
 
 /// How long after a change of country the next asks for no PIN.
@@ -271,6 +273,8 @@ impl App {
         store.set_gog_galaxy_possible(crumpet_fetch_install::galaxy::release().is_some());
         store.set_show_essentials(!settings.hide_essentials);
         store.set_own_tests(!settings.hide_own_tests);
+        store.set_show_people(!settings.hide_people);
+        store.set_ask_ready(self.people_ready());
         store.set_show_everything(settings.show_everything);
         let possible = self.windows_possible();
         store.set_windows_possible(possible);
@@ -673,6 +677,7 @@ impl App {
             let platform = self.platform.read().unwrap().clone();
             store.set_platform_title(l(platform.title()));
             store.set_device_name(l(platform.friendly()));
+            self.people_row_anew();
             self.refresh(ui);
         }
         self.refresh_settings(ui);
@@ -1187,6 +1192,7 @@ impl App {
             | Change::SharedPlugin(_)
             | Change::OpenStore(_)
             | Change::ConnectQbittorrent(..)
+            | Change::PostAnswers
             | Change::ConnectIndexers(..) => false,
         };
         if to_change_settings(has_pin, stricter) == Gate::Pin {
@@ -1252,6 +1258,7 @@ impl App {
         self.rebuild_catalog();
         self.collections.lock().unwrap().clear();
         self.load_collections(ui);
+        self.people_row_anew();
         self.refresh(ui);
         self.refresh_settings(ui);
     }
@@ -1300,6 +1307,7 @@ impl App {
             Change::SetUp(helper) => return self.set_up(ui, helper),
             Change::Country(code) => return self.country_chosen(ui, &code),
             Change::WindowsApps(on) => return self.set_windows_apps(ui, on),
+            Change::PostAnswers => return self.people_signin(ui),
             Change::SetPin => {
                 *self.pending.lock().unwrap() = None;
                 let store = ui.global::<Store>();
@@ -1367,6 +1375,7 @@ impl App {
         self.rebuild_catalog();
         self.collections.lock().unwrap().clear();
         self.load_collections(ui);
+        self.people_row_anew();
         self.refresh_settings(ui);
         self.refresh(ui);
         self.community_may_be_shown(ui);
