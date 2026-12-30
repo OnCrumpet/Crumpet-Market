@@ -166,6 +166,8 @@ export struct Section {
     // 11: a TV's row of the sources to browse by themselves (`Store.browse-tiles`).
     // 13 (look): a store said to stop asking for a while (`Store.limit-title`), with
     // "Sign in to GitHub" where `marked` (signing in would help).
+    // 14 (look): a few suggestions that would make Crumpet Market better, as small
+    // banners (`tips.rs`); each card's `fit` is what it is about (`Tip.kind`).
     // 4 (look): one of the day's picks again, further down the page: which of them.
     pick: int,
 }
@@ -255,6 +257,8 @@ export struct Detail {
     copy: bool,
     // A page it can be opened at ("" for none): the row has a button for it.
     url: string,
+    // The plain facts beside it on a TV say this one too.
+    said: bool,
 }
 
 // What an app that does the same job has to set against the one on the page,
@@ -547,6 +551,8 @@ export struct SourceSafety {
     id: string,
     label: string,
     facts: [SafetyFact],
+    // All of it in one, for a screen reader told of it at once.
+    said: string,
     // How many of what is said are protections, things worth knowing, and risks.
     tally: [int],
 }
@@ -755,6 +761,9 @@ export struct Tip {
     about: string,
     // The button that does it.
     action: string,
+    // What it is about, which its picture says: 0 an account, 1 plugins, 2 this device,
+    // 3 more to install.
+    kind: int,
 }
 
 export struct SourceChoice {
@@ -848,8 +857,11 @@ export global Store {
     // The page the device page was opened from, which its back arrow returns to.
     in-out property <int> system-from: 2;
     // On a TV: the section of Settings the person was sent to, until it is shown; its
-    // list is one, and goes to that section's row (9: to Steam's sign-in). -1 when they went there themselves.
+    // list is one, and goes to that section's row (9: to Steam's sign-in; 10: to what other
+    // people share; 11: to the synced folder). -1 when they went there themselves.
     in-out property <int> tv-settings-at: -1;
+    // Which of a TV's rows is the one of suggestions (`Section.look` 14), -1 for none.
+    in property <int> tv-tips-row: -1;
     in-out property <string> query;
     in property <bool> searching;
     in property <bool> searched;
@@ -1099,6 +1111,8 @@ export global Store {
     // The date is the newest version's (a project, a package), not when the app came
     // out (a shop's game): said as "Updated", not "Released".
     in property <bool> release-date-latest;
+    // That day is still to come: a game that is announced and not out.
+    in property <bool> release-date-ahead;
     in property <string> release-age;
     in property <string> license;
     in property <string> notes;
@@ -1291,6 +1305,10 @@ export global Store {
     // The open app's own page at the source it is downloaded from. Empty when the
     // source has none.
     in property <string> source-page;
+    // Its website, or one of its other pages, is that same page.
+    in property <bool> source-page-linked;
+    // Its own website is only that page: it is one row, by the source's name.
+    in property <bool> homepage-is-source-page;
     // Set when nothing in the app's releases fits this machine.
     in property <string> unavailable;
     in property <[OptionRow]> options;
@@ -1563,15 +1581,23 @@ export global Store {
     // GOG: 0 idle, 1 waiting for the sign-in window (or Crumpet Browser), 3 showing a
     // code for the person's phone to scan.
     in property <int> gog-state;
-    // That code, while it is shown.
-    in property <image> gog-qr;
+    // Signing in to GOG, Epic, Amazon or Steam on a TV from another device: what to scan
+    // (Steam has its own), the same as sixteen letters to type, and the page to open for
+    // them. `phone-unreachable`: no other device can reach this one.
+    in property <image> phone-picture;
+    in property <string> phone-code;
+    in property <string> phone-page;
+    in property <bool> phone-unreachable;
+    // Crumpet Browser is being fetched, to sign in on the TV with.
+    in property <bool> sign-in-fetching;
     in property <bool> gog-available;
-    // Epic: 0 idle, 1 waiting for the sign-in window (or Crumpet Browser) and for Epic.
+    // Epic: 0 idle, 1 waiting for the sign-in window (or Crumpet Browser) and for Epic, 3
+    // showing the codes for another device.
     in property <int> epic-state;
     in property <bool> epic-available;
     in property <bool> epic-signed-in;
     in property <string> epic-summary;
-    // Amazon: 0 idle, 1 waiting for the sign-in window (or Crumpet Browser) and for Amazon.
+    // Amazon: the same.
     in property <int> amazon-state;
     in property <bool> amazon-available;
     in property <bool> amazon-signed-in;
@@ -1583,6 +1609,8 @@ export global Store {
     in property <bool> gog-session-left;
     in property <int> signin-state;
     in property <string> signin-code;
+    // The page to enter it at, to scan.
+    in property <image> signin-picture;
     in property <string> downloads-dir;
     // The person chose that folder; false for the usual one.
     in property <bool> downloads-custom;
@@ -1673,7 +1701,7 @@ export global Store {
     in property <bool> windows-possible;
     in property <bool> windows-apps;
     callback set-windows-apps(bool);
-    // The same for Android games on a Linux, through Teacake.
+    // The same for Android apps on a Linux, through Teacake.
     in property <bool> android-possible;
     in property <bool> android-apps;
     callback set-android-apps(bool);
@@ -1775,6 +1803,8 @@ export global Store {
     in property <string> store-signin-code;
     in property <string> store-signin-page;
     in property <image> store-signin-picture;
+    // The address in that picture, which may have the code in it.
+    in property <string> store-signin-whole;
     // Android app repositories, and whether this device installs Android apps.
     in property <[RepositoryRow]> repositories;
     in property <bool> repositories-here;
@@ -2017,7 +2047,11 @@ export global Store {
     in-out property <string> preview-for;
     in-out property <string> preview-row;
     in-out property <[PreviewChip]> preview-chips;
+    // What it costs, and where it costs less, on the next line.
+    in-out property <[PreviewChip]> preview-prices;
     in-out property <[PreviewFigure]> preview-figures;
+    // More of them are on their way: the places for them are kept.
+    in-out property <bool> preview-asking;
     in-out property <string> preview-line;
     // Steam was not running and is starting: the address it was asked to open goes to
     // it once it is ready. Said on the main button meanwhile.
@@ -2036,13 +2070,18 @@ export global Store {
     callback steam-signout();
     callback gog-signin();
     callback epic-signin();
+    callback epic-signin-phone();
     callback epic-cancel();
     callback epic-signout();
     callback amazon-signin();
+    callback amazon-signin-phone();
     callback amazon-cancel();
     callback amazon-signout();
     // Sign in to GOG with the person's phone: a code on screen to scan.
     callback gog-signin-phone();
+    // On a TV, from the screen that shows a sign-in's codes: do it on the TV itself, or stop.
+    callback sign-in-here();
+    callback sign-in-stop();
     // The open GOG game's saves in GOG's cloud: look how they stand, or bring them into
     // step (0 where both changed asks; 1 keeps this device's, 2 the cloud's).
     callback cloud-saves-look();
@@ -2164,6 +2203,8 @@ export global Store {
     callback open-tips();
     callback take-tip(string);
     callback put-tip-away(string);
+    // Where the suggestion with this id is among them; -1 where it is not.
+    pure callback tip-place(string) -> int;
     callback bring-tips-back();
     callback system-check();
     // Updates are in place and wait for a restart: ask, then restart the device.

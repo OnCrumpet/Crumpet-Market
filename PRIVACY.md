@@ -130,8 +130,8 @@ from other people's. The
 - the umu database (Open Wine Components), when a Windows game from your GOG, Epic or Amazon
   library is installed or updated on Linux: asked, with GOG's or Amazon's number or
   Epic's name for the game, whether it knows that game;
-- GitHub and Flathub, when the first Android game is installed on Linux, which is off
-  until you switch it on: that this device fetched the engine such games run in,
+- GitHub and Flathub, when the first Android app is installed on Linux, which is off
+  until you switch it on: that this device fetched the engine such apps run in,
   and again when there is a newer one;
 - nobody, for three things that stay with you: a TV's page for typing on a phone is
   answered only on your own network, and never for a password; a list of your apps
