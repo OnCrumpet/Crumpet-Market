@@ -43,6 +43,10 @@ impl App {
 
     /// Ask again, and draw the banner anew (see [`next_look`]).
     fn giveaways_again(self: &Arc<Self>, ui: &AppWindow, turn: u64) {
+        // (Where a test winds the clock on, Home is put up anew when the test says so.)
+        if self.inline {
+            return;
+        }
         let now = now_unix();
         let given = self.giveaways.lock().unwrap();
         let wait = if given.is_empty() { SOONER } else { next_look(now, given.iter().filter_map(|one| one.until)) };

@@ -9,7 +9,7 @@ use crate::{App, AppCard, AppWindow, Elsewhere, Section, Store};
 use crumpet_fetch::model::{AppId, SourceKind};
 use crumpet_fetch::source::in_a_browser;
 use crumpet_fetch::Error;
-use crumpet_fetch_install::install;
+use crumpet_fetch_install::{install, winrun};
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::Ordering;
@@ -2539,8 +2539,24 @@ impl App {
     }
 
     /// Is it in a folder of its own that is removed whole: a program that came as an archive, a
-    /// Windows program with all of its Windows, a game from GOG, Epic or Amazon?
+    /// Windows program with all of its Windows, a game from GOG, Epic or Amazon? Or is such a
+    /// folder of an earlier version here still? It is kept for what was saved in it, and goes
+    /// when the app does (`install::remove_app`).
     fn has_its_own_folder(&self, entry: &InstalledApp) -> bool {
+        // (Both kinds of folder are named after the app in the same way.)
+        let windows = winrun::launcher_of(&winrun::folder_for_app(&self.dirs, &entry.id, None));
+        let unpacked = windows.strip_prefix(winrun::root(&self.dirs)).ok();
+        let folder = "Unpacked"; // (not shown)
+        let unpacked = unpacked.map(|rest| self.dirs.applications.join(folder).join(rest));
+        let left = entry.left_behind.iter().map(PathBuf::from);
+        let mut left = left.filter(|left| {
+            winrun::folder_of(&self.dirs, left).is_some() || install::unpacked::folder_of(&self.dirs, left).is_some()
+        });
+        if entry.store_managed
+            && (left.any(|left| left.is_file()) || windows.is_file() || unpacked.is_some_and(|run| run.is_file()))
+        {
+            return true;
+        }
         let placed = entry.path.as_ref().filter(|_| entry.store_managed && !self.is_the_systems(entry));
         let inside = placed.and_then(|path| Path::new(path).strip_prefix(&self.dirs.applications).ok());
         inside.is_some_and(|rest| rest.components().count() > 1)

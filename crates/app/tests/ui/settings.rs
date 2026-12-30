@@ -470,6 +470,11 @@ fn no_proton_is_fetched_where_windows_apps_are_switched_off() {
     s.store().invoke_set_windows_proton(2);
     assert_eq!((s.store().get_windows_proton(), s.store().get_toast().as_str()), (2, ""));
     assert!(crumpet_fetch_install::protons::is_chosen(&s.dirs));
+    // Wanted again and under way, and then not: what is on its way is let go of.
+    s.store().invoke_set_windows_apps(true);
+    s.store().set_proton_step("Downloading Proton-CachyOS".into());
+    s.store().invoke_set_windows_apps(false);
+    assert_eq!(s.store().get_proton_step(), "");
 }
 
 #[test]
