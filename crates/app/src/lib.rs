@@ -68,6 +68,7 @@ mod achievements;
 mod borrowed;
 mod cards;
 pub mod carried;
+mod compare;
 mod details;
 mod device;
 mod drawing;
@@ -324,6 +325,9 @@ pub struct App {
     /// Bumped per request so a slow, superseded answer is dropped instead of shown.
     search_generation: AtomicU64,
     details_generation: AtomicU64,
+    /// The opening of a page that was only a change to another source of the app whose
+    /// page was open (see `App::is_switch`).
+    switch_generation: AtomicU64,
     /// An app whose install was asked for from a list, before its files were known.
     install_when_loaded: Mutex<Option<String>>,
     toast_generation: Arc<AtomicU64>,
@@ -493,6 +497,9 @@ pub struct App {
     needed: Mutex<Option<AppId>>,
     /// Where the videos of the app on screen are, in the order its page shows them.
     videos: Mutex<Vec<String>>,
+    /// The page each source was switched to on, by the source that page was opened on
+    /// (`Store.page-key`): so that it is known for the same page when it is come back to.
+    page_keys: Mutex<HashMap<String, String>>,
     /// What the source of the app on screen says of that one app's safety.
     safety_own: Mutex<Vec<crumpet_fetch::safety::Fact>>,
     /// The app on screen is an AppImage and this system lacks the FUSE it would use.
@@ -732,6 +739,10 @@ pub struct App {
     /// (once each: see `ask_source_prices`).
     priced: Mutex<std::collections::HashSet<String>>,
     source_prices_asked: Mutex<std::collections::HashSet<String>>,
+    /// The comparison of the open app's sources has been opened, and what each of them
+    /// answered since (see compare.rs), by id.
+    comparing: AtomicBool,
+    compared: Mutex<HashMap<String, compare::Asked>>,
     /// The torrents joined to an app whose page was opened by itself, not from a
     /// search, by its id: asked once each (see `find_page_torrents`).
     page_torrents: Mutex<HashMap<String, Vec<AppSummary>>>,

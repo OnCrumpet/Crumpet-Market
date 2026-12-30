@@ -408,6 +408,10 @@ msgctxt "SettingsWords"
 msgid "Also show what its uploader stated no rights for. Each is marked \"Uploader stated no rights\": much of it is somebody's property, kept by the Archive as a library keeps things."
 msgstr "اعرض أيضًا ما لم يذكر رافعه أي حقوق له. كل عنصر يُعلَّم بعبارة «لم يذكر الرافع أي حقوق»: كثير منه ملك لآخرين، يحتفظ به Archive كما تحتفظ المكتبة بالأشياء."
 
+msgctxt "ComparePanel"
+msgid "Also sold at"
+msgstr "يُباع أيضاً في"
+
 msgctxt "DetailsBody"
 msgid "Always"
 msgstr "دائمًا"
@@ -584,6 +588,14 @@ msgctxt "TvShell"
 msgid "Asking GitHub what people have shared…"
 msgstr "جارٍ سؤال GitHub عمّا شاركه الناس…"
 
+msgctxt "ComparePanel"
+msgid "Asking it…"
+msgstr "جارٍ سؤاله…"
+
+msgctxt "TvCompareFact"
+msgid "Asking it…"
+msgstr "جارٍ سؤاله…"
+
 msgctxt "SettingsWords"
 msgid "Asks the system for its full speed while a Windows app runs."
 msgstr "يطلب من النظام سرعته الكاملة أثناء تشغيل تطبيق Windows."
@@ -656,11 +668,19 @@ msgctxt "OptionCard"
 msgid "Best for this device"
 msgstr "الأفضل لهذا الجهاز"
 
+msgctxt "ComparePanel"
+msgid "Best here"
+msgstr "الأفضل هنا"
+
 msgctxt "SettingsCards"
 msgid "Best here"
 msgstr "الأفضل هنا"
 
 msgctxt "SourceTabs"
+msgid "Best here"
+msgstr "الأفضل هنا"
+
+msgctxt "SourceWords"
 msgid "Best here"
 msgstr "الأفضل هنا"
 
@@ -1024,6 +1044,10 @@ msgctxt "BrowserPicker"
 msgid "Close"
 msgstr "إغلاق"
 
+msgctxt "ComparePanel"
+msgid "Close"
+msgstr "إغلاق"
+
 msgctxt "DetailsBody"
 msgid "Close"
 msgstr "إغلاق"
@@ -1048,7 +1072,7 @@ msgctxt "VideoOverlay"
 msgid "Close"
 msgstr "إغلاق"
 
-msgctxt "DetailsBody"
+msgctxt "ComparePanel"
 msgid "Close the list of sources"
 msgstr "إغلاق قائمة المصادر"
 
@@ -1092,7 +1116,11 @@ msgctxt "TvShell"
 msgid "Community"
 msgstr "المجتمع"
 
-msgctxt "SourceTabs"
+msgctxt "SourceEnd"
+msgid "Compare"
+msgstr "مقارنة"
+
+msgctxt "SourceFit"
 msgid "Compare"
 msgstr "مقارنة"
 
@@ -2270,6 +2298,10 @@ msgctxt "CardSaid"
 msgid "Installed"
 msgstr "مثبّت"
 
+msgctxt "ComparePanel"
+msgid "Installed"
+msgstr "مثبّت"
+
 msgctxt "CornerPill"
 msgid "Installed"
 msgstr "مثبّت"
@@ -2301,6 +2333,10 @@ msgstr "مثبت من {}"
 msgctxt "SettingsWords"
 msgid "Installers and other files Crumpet Market downloads are saved here. Apps that run as one file (AppImages) are then moved to the Applications folder in your home folder; packages, Flatpaks and store apps go where your system puts them."
 msgstr "تُحفظ هنا المثبّتات والملفات الأخرى التي ينزّلها Crumpet Market. التطبيقات التي تعمل كملف واحد (AppImage) تُنقل بعدها إلى مجلد Applications في مجلدك الرئيسي؛ أما الحزم وتطبيقات Flatpak وتطبيقات المتاجر فتذهب إلى حيث يضعها نظامك."
+
+msgctxt "ComparePanel"
+msgid "Installing from {}"
+msgstr "التثبيت من {}"
 
 msgctxt "SourceTabs"
 msgid "Installing from {}"
@@ -2405,6 +2441,14 @@ msgstr "مفتاحها"
 msgctxt "SettingsCards"
 msgid "Its privacy page"
 msgstr "صفحة الخصوصية الخاصة به"
+
+msgctxt "ComparePanel"
+msgid "Its source did not answer"
+msgstr "المصدر لم يُجب"
+
+msgctxt "TvShell"
+msgid "Its source did not answer"
+msgstr "المصدر لم يُجب"
 
 msgctxt "BorrowedSafety"
 msgid "Its weakest checks"
@@ -3308,10 +3352,6 @@ msgctxt "PluginsBody"
 msgid "On GitHub since"
 msgstr "على GitHub منذ"
 
-msgctxt "SettingsCards"
-msgid "On a game's Prices tab, every authorised store's price and the lowest it has been."
-msgstr "في تبويب الأسعار للعبة، سعر كل متجر معتمد وأدنى سعر بلغه."
-
 msgctxt "SettingsWords"
 msgid "On an app's page, Crumpet Market asks Wikidata and Wikipedia what the app is, OSV.dev and OpenSSF Scorecard about its security, Repology and endoflife.date how current it is, and GitLab what F-Droid notes about it. For the badges on Steam games it asks ProtonDB. Each learns which app was asked about, and this device's network address. Apps from lists you added yourself are never asked about."
 msgstr "في صفحة التطبيق، يسأل Crumpet Market كلًا من Wikidata وWikipedia عن ماهية التطبيق، وOSV.dev وOpenSSF Scorecard عن أمانه، وRepology وendoflife.date عن مدى حداثته، وGitLab عمّا يذكره F-Droid عنه. ولشارات ألعاب Steam يسأل ProtonDB. وتعرف كل جهة التطبيق الذي سُئلت عنه وعنوان هذا الجهاز على الشبكة. أما تطبيقات القوائم التي أضفتها بنفسك فلا يُسأل عنها أبدًا."
@@ -3335,6 +3375,10 @@ msgstr "على هذا الجهاز أو أي جهاز آخر، افتح github.c
 msgctxt "TvShell"
 msgid "On this or any other device, open github.com/login/device and enter this code:"
 msgstr "على هذا الجهاز أو أي جهاز آخر، افتح github.com/login/device وأدخل هذا الرمز:"
+
+msgctxt "ComparePanel"
+msgid "On this page"
+msgstr "في هذه الصفحة"
 
 msgctxt "TvShell"
 msgid "On your phone"
@@ -3920,11 +3964,7 @@ msgctxt "TvShell"
 msgid "Price"
 msgstr "السعر"
 
-msgctxt "DetailsBody"
-msgid "Prices"
-msgstr "الأسعار"
-
-msgctxt "PricesPanel"
+msgctxt "SourceEnd"
 msgid "Prices"
 msgstr "الأسعار"
 
@@ -5732,6 +5772,10 @@ msgctxt "SettingsWords"
 msgid "Switch off any place you do not want apps from. It is then left out of searches and the home page; an app from it can still be opened by its link."
 msgstr "أوقف أي مكان لا تريد تطبيقات منه. سيُستبعد عندها من البحث ومن الصفحة الرئيسية؛ ويبقى فتح تطبيق منه ممكنًا عبر رابطه."
 
+msgctxt "ComparePanel"
+msgid "Switch to {}"
+msgstr "التبديل إلى {}"
+
 msgctxt "SourceTabs"
 msgid "Switch to {}"
 msgstr "التبديل إلى {}"
@@ -5899,6 +5943,14 @@ msgstr "تتعرّف خدمة التقييمات على المراجعات ال�
 msgctxt "TvShell"
 msgid "The ratings service knows the reviews written here by this number: {}. To have them removed, give it the number; odrs.gnome.org/privacy says how."
 msgstr "تتعرّف خدمة التقييمات على المراجعات المكتوبة هنا بهذا الرقم: {}. لحذفها، أعطها الرقم؛ ويشرح odrs.gnome.org/privacy كيف."
+
+msgctxt "ComparePanel"
+msgid "The same at each:"
+msgstr "متطابق في الجميع:"
+
+msgctxt "TvShell"
+msgid "The same at each:"
+msgstr "متطابق في الجميع:"
 
 msgctxt "SettingsCards"
 msgid "The service GNOME and KDE use"
@@ -6440,6 +6492,10 @@ msgctxt "TvShell"
 msgid "Use the usual folder"
 msgstr "استخدام المجلد المعتاد"
 
+msgctxt "ComparePanel"
+msgid "Use this one"
+msgstr "استخدم هذا"
+
 msgctxt "OtherSource"
 msgid "Use this source"
 msgstr "استخدم هذا المصدر"
@@ -6668,10 +6724,6 @@ msgctxt "PluginsBody"
 msgid "What it can do"
 msgstr "ما تستطيع فعله"
 
-msgctxt "PricesPanel"
-msgid "What it costs at each store that sells it."
-msgstr "سعره في كل متجر يبيعه."
-
 msgctxt "TvShell"
 msgid "What it did, step by step"
 msgstr "ما فعله، خطوة بخطوة"
@@ -6792,13 +6844,17 @@ msgctxt "VideoControls"
 msgid "Where the video is"
 msgstr "الموضع في الفيديو"
 
-msgctxt "DetailsBody"
+msgctxt "ComparePanel"
 msgid "Where to get {}"
 msgstr "من أين تحصل على {}"
 
 msgctxt "TvShell"
 msgid "Where to get {}"
 msgstr "من أين تحصل على {}"
+
+msgctxt "SettingsCards"
+msgid "Where you compare a game's stores: every authorised store's price, and the lowest it has been."
+msgstr "حيث تقارن متاجر لعبة: السعر في كل متجر معتمد، وأقل سعر بلغته."
 
 msgctxt "FactsPanel"
 msgid "Which of these is it?"
@@ -6840,7 +6896,7 @@ msgctxt "SettingsCards"
 msgid "Wishlists"
 msgstr "قوائم الرغبات"
 
-msgctxt "PricesPanel"
+msgctxt "ComparePanel"
 msgid "With your own IsThereAnyDeal key, in Settings › Accounts, every authorised store's price and the lowest it has been are shown here too."
 msgstr "بمفتاحك الخاص من IsThereAnyDeal، في الإعدادات › الحسابات، يظهر هنا أيضًا سعر كل متجر معتمد وأدنى سعر بلغه."
 
@@ -7036,6 +7092,10 @@ msgctxt "SettingsWords"
 msgid "Your system's keyring is locked or did not answer. Sign-ins kept there are not in use until Crumpet Market is started again with it unlocked, and one made meanwhile is kept in a private file that only you can read."
 msgstr "حلقة مفاتيح نظامك مقفلة أو لم تستجب. بيانات تسجيل الدخول المحفوظة فيها لا تُستخدم حتى يُشغَّل Crumpet Market من جديد وهي غير مقفلة، وأي تسجيل دخول يتم في هذه الأثناء يُحفظ في ملف خاص لا يقرؤه أحد سواك."
 
+msgctxt "ComparePanel"
+msgid "Yours"
+msgstr "لك"
+
 msgctxt "LibraryBody"
 msgid "Yours on Amazon"
 msgstr "ألعابك على Amazon"
@@ -7083,6 +7143,14 @@ msgstr "الترخيص"
 msgctxt "TvShell"
 msgid "newest"
 msgstr "الأحدث"
+
+msgctxt "ComparePanel"
+msgid "not known"
+msgstr "غير معروف"
+
+msgctxt "TvCompareFact"
+msgid "not known"
+msgstr "غير معروف"
 
 msgctxt "DetailsBody"
 msgid "not on this device yet"
@@ -7388,7 +7456,11 @@ msgctxt "TvShell"
 msgid "{} keeps no ratings or download counts."
 msgstr "{} لا يحتفظ بتقييمات أو أعداد تنزيل."
 
-msgctxt "SourceTabs"
+msgctxt "SourceEnd"
+msgid "{} more"
+msgstr "{} أخرى"
+
+msgctxt "SourceFit"
 msgid "{} more"
 msgstr "{} أخرى"
 

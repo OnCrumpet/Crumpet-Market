@@ -2,7 +2,7 @@
 
 import { Sounds } from "@CrumpetKit";
 import { Theme } from "theme.slint";
-import { ActivityRow, AppCard, HomeNews, HomeReview, PickLook, Section, SourceTile, Store, TorrentChoice, PreviewFigure } from "types.slint";
+import { ActivityRow, AppCard, HomeNews, HomeReview, PickLook, Section, SourceTile, Store, TorrentChoice, PreviewFigure, SourceTab } from "types.slint";
 import { Whole, AppIcon, Chip, ChipRow, ChoiceChip, Button, Press, ProgressBar, Marquee } from "widgets.slint";
 
 // Above a search's results: the app that was typed is not to be had on this device, why,
@@ -385,6 +385,94 @@ export component PriceTag inherits HorizontalLayout {
                     UsualPrice { was: root.was; font-size: root.font-size * 0.82; ink: root.grey; }
                 }
             }
+        }
+    }
+}
+
+// What one of an app's sources says on its tab: its name, what it asks, its version, and
+// whether it is the best here.
+export component SourceWords inherits HorizontalLayout {
+    in property <SourceTab> source;
+    // A TV's sizes are in its own unit; a desk's and a phone's in pixels.
+    in property <length> u: 1px;
+    in property <bool> on-tv;
+    property <length> size: root.on-tv ? 12 * root.u : Theme.text-body;
+    spacing: root.on-tv ? 6 * root.u : 7px;
+    VerticalLayout {
+        alignment: center;
+        Rectangle { width: root.on-tv ? 7 * root.u : 8px; height: self.width; border-radius: self.width / 2; background: Theme.source-hues[root.source.hue]; }
+    }
+    Text { text: root.source.label; color: root.source.on ? Theme.text : Theme.text-dim; font-size: root.size; font-weight: root.on-tv ? 700 : 600; vertical-alignment: center; }
+    // (Beside "Installed" or "Yours", a sale is nothing to them.)
+    property <bool> sale: root.source.was != "" && root.source.state == 0;
+    if root.sale : PriceTag { price: root.source.fact; was: root.source.was; off: root.source.off; font-size: root.size; }
+    if !root.sale && root.source.fact != "" : Text { text: root.source.fact; color: root.source.on ? Theme.text : Theme.text-dim; font-size: root.size; font-weight: root.on-tv ? 500 : 400; vertical-alignment: center; }
+    if root.source.version != "" : Text { text: root.source.version; color: Theme.text-dim; font-size: root.on-tv ? 11 * root.u : Theme.text-small; vertical-alignment: center; }
+    if root.source.why-mark == 1 : VerticalLayout {
+        alignment: center;
+        Rectangle {
+            width: best-words.preferred-width + (root.on-tv ? 10 * root.u : 12px);
+            height: root.on-tv ? 15 * root.u : 18px;
+            border-radius: root.on-tv ? 3 * root.u : 5px;
+            border-width: 1 * root.u;
+            border-color: Theme.ok;
+            best-words := Text { text: @tr("Best here"); color: Theme.ok; font-size: root.on-tv ? 9.5 * root.u : Theme.text-tiny; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+        }
+    }
+}
+
+// How many of the app's sources have room as tabs, each with all it says: measured, not
+// guessed from their letters, so that none is left to "N more" while there is room for it.
+// (Not seen. Each tab is laid out here as it is on the page, and is as tall as its number
+// where it ends inside the room, so that the row is as tall as how many do.)
+export component SourceFit inherits Rectangle {
+    // How wide the row may be; what each tab has beside its words; and between two.
+    in property <length> room;
+    in property <length> around: 24px;
+    in property <length> gap: 4px;
+    in property <length> u: 1px;
+    in property <bool> on-tv;
+    property <int> n: Store.source-tabs.length;
+    property <int> at: max(0, min(Store.source-at, root.n - 1));
+    // The row ends with a button: "N more" where they do not all fit, else "Compare".
+    property <length> end: max(more.preferred-width, compare.preferred-width) + root.around + root.gap;
+    property <length> limit: root.room - root.end;
+    property <int> fits: round(row.preferred-height / 1px);
+    property <int> fits-beside: round(beside.preferred-height / 1px);
+    // The one the page is on is always among them: where it stands further on than there
+    // is room for, it takes the last place there is.
+    out property <int> shown: root.n < 2 ? root.n : root.at < root.fits ? root.fits : min(root.n, root.fits-beside + 1);
+    // Which source is in this place of the row; and in which place the page's own is.
+    public pure function source-in(place: int) -> int {
+        return root.at >= root.shown && place == root.shown - 1 ? root.at : place;
+    }
+    out property <int> place: min(root.at, max(0, root.shown - 1));
+    visible: false;
+    width: 0px;
+    height: 0px;
+    more := Text { text: @tr("{} more", root.n) + "  ›"; font-size: root.on-tv ? 12 * root.u : Theme.text-body; font-weight: root.on-tv ? 700 : 600; accessible-role: none; }
+    compare := Text { text: @tr("Compare") + "  ›"; font-size: root.on-tv ? 12 * root.u : Theme.text-body; font-weight: 600; accessible-role: none; }
+    here := SourceWords { source: Store.source-tabs[root.at]; u: root.u; on-tv: root.on-tv; }
+    row := HorizontalLayout {
+        width: self.preferred-width;
+        height: self.preferred-height;
+        alignment: start;
+        spacing: root.gap;
+        for source[i] in Store.source-tabs : Rectangle {
+            width: words.preferred-width + root.around;
+            height: self.x + self.width <= root.limit ? (i + 1) * 1px : 0px;
+            words := SourceWords { source: source; u: root.u; on-tv: root.on-tv; }
+        }
+    }
+    beside := HorizontalLayout {
+        width: self.preferred-width;
+        height: self.preferred-height;
+        alignment: start;
+        spacing: root.gap;
+        for source[i] in Store.source-tabs : Rectangle {
+            width: its-words.preferred-width + root.around;
+            height: self.x + self.width + root.gap + here.preferred-width + root.around <= root.limit ? (i + 1) * 1px : 0px;
+            its-words := SourceWords { source: source; u: root.u; on-tv: root.on-tv; }
         }
     }
 }
@@ -1958,6 +2046,11 @@ export global CardSaid {
     // A price as `PriceTag` shows it: "$9.99 (−50%), Usually $19.99".
     public pure function sale(price: string, was: string, off: string) -> string {
         was == "" ? price : price + (off != "" ? " (" + off + ")" : "") + ", " + @tr("Usually {}", was)
+    }
+    // What a source's tab says after its name. (Beside "Installed" or "Yours", what it is
+    // sold for now says nothing.)
+    public pure function source(tab: SourceTab) -> string {
+        tab.state == 0 ? CardSaid.sale(tab.fact, tab.was, tab.off) : tab.fact
     }
     // (What it was made for is said where the card says it: see SourceChip.)
     pure function made-for(app: AppCard) -> string {

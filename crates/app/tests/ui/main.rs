@@ -49,6 +49,7 @@ mod search;
 mod settings;
 mod sideways;
 mod spoken;
+mod switching;
 mod tested;
 mod tips;
 mod tv;
@@ -364,6 +365,7 @@ fn start_on(
             let asked = awake.clone();
             Arc::new(move |on| asked.lock().unwrap().push(on))
         }),
+        catalog_factory: CATALOG.with(|made| made.borrow().clone()),
         ..Default::default()
     };
     let (ui, app) = build(&options).unwrap();
@@ -383,6 +385,9 @@ thread_local! {
     /// Steam's libraries for the next store this test starts: its own stand-in folder,
     /// where it writes Steam's manifests. (Unset: wherever Steam keeps them here.)
     static STEAM_LIBRARY: std::cell::RefCell<Option<Vec<PathBuf>>> = const { std::cell::RefCell::new(None) };
+    /// What makes the catalog of the next store this test starts, where the made-up one is
+    /// not enough. (Unset: the made-up one.)
+    static CATALOG: std::cell::RefCell<Option<crumpet_market::CatalogFactory>> = const { std::cell::RefCell::new(None) };
 }
 
 /// A store that has been opened before (the first-run welcome is out of the way).

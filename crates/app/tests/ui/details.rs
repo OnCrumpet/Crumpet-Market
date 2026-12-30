@@ -1287,12 +1287,13 @@ fn protondb_says_how_a_windows_game_runs_through_proton_on_linux() {
     assert_eq!(card.proton, "", "made for Linux");
 }
 
-/// A paid game's Prices tab: each store that sells it at its price, never a torrent;
+/// What a paid game costs elsewhere, under Compare: each store that sells it at its price,
+/// never a torrent;
 /// with the person's own IsThereAnyDeal key, every authorised store's price and the
 /// lowest it has been, credited; without one, a word on what a key would add. The
 /// keys are kept with the other sign-ins, and forgotten when emptied.
 #[test]
-fn a_paid_games_prices_tab_compares_stores_only() {
+fn a_paid_games_prices_compare_stores_only() {
     use crumpet_fetch::meta::prices::{Deal, Low, Money, Prices};
     use crumpet_fetch::meta::{Credit, Matched, Meta};
     let usd = |hundredths| Money { hundredths, currency: "USD".to_string() };
@@ -1336,8 +1337,20 @@ fn a_paid_games_prices_tab_compares_stores_only() {
         assert_eq!(s.store().get_price_lowest(), "Lowest it has been: $5.99");
         assert_eq!(s.store().get_price_credit().source, "IsThereAnyDeal");
         assert!(!s.store().get_price_ask_key());
+        if shell != Shell::Tv {
+            // No tab of its own: beside the sources, one press from them.
+            assert!(s.store().get_price_elsewhere(), "{shell:?}");
+            assert!(!s.has("Also sold at"), "{shell:?}");
+            s.activate(if s.store().get_source_tabs().row_count() > 1 { "Compare" } else { "Prices" });
+            assert!(s.has("Also sold at") && s.has("Lowest it has been: $5.99"), "{shell:?}");
+            let shop = s.ui.root_element();
+            let shop = shop
+                .query_descendants()
+                .match_predicate(|one| one.accessible_label().is_some_and(|label| label.starts_with("Made-up Shop: ")));
+            assert!(shop.find_first().is_some(), "{shell:?}: the other shop is there to press");
+        }
     }
-    // A free app has no Prices tab.
+    // A free app has no prices to compare.
     let s = start("linux-x64-arch", Shell::Desktop);
     s.app.open(&s.ui, "github:lumen-labs/lumen");
     s.app.show_borrowed(&s.store(), "github:lumen-labs/lumen", &crumpet_fetch::meta::Meta::default(), None);
