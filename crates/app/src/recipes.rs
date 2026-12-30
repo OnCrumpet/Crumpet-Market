@@ -3,9 +3,9 @@
 //! (see `crumpet_fetch::runrecipe`).
 
 use crate::{l, App, AppWindow, RecipeRow, Store};
-use crumpet_fetch::model::InstallOption;
+use crumpet_fetch::model::{AppId, InstallOption};
 use crumpet_fetch::runrecipe::{self, Offer, RunRecipe};
-use crumpet_fetch_install::winrun;
+use crumpet_fetch_install::{first, winrun};
 use slint::{ComponentHandle, ModelRc, VecModel};
 use std::sync::Arc;
 
@@ -61,16 +61,9 @@ impl App {
 
     /// The pieces the recipe an install of this Windows program would follow puts in, whose
     /// licences it accepts. (Asks the published list: not for the window's own thread.)
-    pub(crate) fn pieces_put_in(&self, id: &str, name: &str, url: &str) -> Vec<String> {
-        let own = self.dirs.config.join("run-recipes");
-        let kept = self.dirs.cache.join("run-recipes-kept.json");
-        let offers = runrecipe::offers_kept(self.catalog().http().as_ref(), &own, Some(&kept), name, url);
-        // (One they chose before is followed again.)
-        let folder = winrun::folder_for_app(&self.dirs, id, self.state().installed(id));
-        let chosen = winrun::chosen_recipe(&self.dirs, &folder, url);
-        runrecipe::pick(&offers, chosen.as_deref(), &self.recipe_system())
-            .map(|offer| offer.recipe.winetricks.clone())
-            .unwrap_or_default()
+    pub(crate) fn pieces_put_in(&self, id: &AppId, name: &str, url: &str) -> Vec<String> {
+        let (http, here) = (self.catalog().http(), self.state().installed(&id.to_string()).cloned());
+        first::pieces_put_in(http.as_ref(), &self.dirs, &self.recipe_system(), (id, here.as_ref()), name, url)
     }
 
     /// Nothing of the last page's recipes is left.

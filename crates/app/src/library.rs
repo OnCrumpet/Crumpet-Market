@@ -2,6 +2,7 @@
 
 #[cfg(target_os = "linux")]
 use crate::activation::wayland_activation;
+use crate::carrying::Carrying;
 use crate::gate::Guarded;
 use crate::state::{InstalledApp, State};
 use crate::text::{l, plain, plural};
@@ -10,6 +11,7 @@ use crumpet_fetch::model::{AppId, SourceKind};
 use crumpet_fetch::source::in_a_browser;
 use crumpet_fetch::Error;
 use crumpet_fetch_install::install;
+use crumpet_fetch_install::{carry, take_away};
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::Ordering;
@@ -565,7 +567,8 @@ impl App {
                         }
                         unpack = true;
                     } else if let (true, Some(package)) = (lacks_fuse, &requirement) {
-                        unpack = app.install_requirement(package).is_err();
+                        unpack = carry::install_package(package, &Carrying::quietly(&me)).is_err();
+                        app.look_at_fuse();
                     }
                     if unpack {
                         program = install::unpack_appimage(&path)?;
@@ -752,31 +755,14 @@ impl App {
         self.refresh(ui);
         let (id, key, name) = (id.to_string(), key.to_string(), name.to_string());
         let asked = key.clone();
-        let store_of = id.strip_prefix("flatpak:").and_then(|key| key.split_once('/')); // (not shown)
-        let of_store = store_of.map(|(store, _)| store.to_string());
+        let page = id.clone();
         self.job(
             move |app| {
-                // (The person's own folder is the last of them.)
-                let roots = &app.dirs.flatpak_roots;
-                let roots =
-                    if from_file || of_store.is_some() { &roots[roots.len().saturating_sub(1)..] } else { &roots[..] };
-                let there = || crumpet_fetch::source::flathub::is_installed(roots, &asked);
-                let stores = flatpak_stores(&app.state());
                 // From a store the person added: that copy, and no other.
-                let taken = match of_store {
-                    Some(store) => install::uninstall_from_store(&app.dirs, &store, &asked).map(|_was_there| ()),
-                    None => install::uninstall_flatpak(&app.dirs, &asked, from_file, &stores),
-                };
-                match taken {
-                    // (Taken off some other way meanwhile: it is as gone as was asked.)
-                    Err(e) if there() => return Err(e),
-                    _ => {}
-                }
-                // The runtimes nothing else uses go after it (1.7 to 2.5 GB stayed after
-                // each uninstall), as the system's own app stores do.
-                let unused = ["uninstall", "--unused", "--noninteractive", "--assumeyes"].map(String::from);
-                let _ = (app.runner)(&app.dirs.flatpak, &unused);
-                Ok(())
+                let store = page.strip_prefix("flatpak:").and_then(|key| key.split_once('/')); // (not shown)
+                let what = (asked.as_str(), store.map(|(store, _)| store), from_file);
+                // (Out of the library below, with what its page says of it.)
+                take_away::flatpak(&page, what, &app.dirs, &flatpak_stores(&app.state()), &|_| Ok(()))
             },
             move |app, ui, result| {
                 app.leaving.lock().unwrap().remove(&key.to_lowercase());
@@ -1137,7 +1123,7 @@ impl App {
         let generation = self.gog_play.keys.sign_in();
         self.job(
             move |app| {
-                let access = app.gog_working_key(std::time::Duration::from_secs(45 * 60), false)?;
+                let access = app.gog_working_key(std::time::Duration::from_secs(45 * 60))?;
                 crumpet_fetch_accounts::gog_played::of(app.catalog().http().as_ref(), &access, &user, game)
             },
             move |app, ui, seconds: crumpet_fetch::Result<Option<u64>>| {
@@ -2406,7 +2392,7 @@ impl App {
         let generation = self.gog_play.keys.sign_in();
         self.job(
             |app| {
-                let access = app.gog_working_key(std::time::Duration::from_secs(45 * 60), false)?;
+                let access = app.gog_working_key(std::time::Duration::from_secs(45 * 60))?;
                 crumpet_fetch_accounts::gog_account::wishlist(app.catalog().http().as_ref(), &access)
             },
             move |app, _ui, wished: crumpet_fetch::Result<Vec<u64>>| {

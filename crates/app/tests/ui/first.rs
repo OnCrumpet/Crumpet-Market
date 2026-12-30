@@ -228,6 +228,27 @@ fn flatpak_that_steam_comes_through_asks_for_the_pin() {
     assert!(asked_of_the_system(&s).contains("flatpak"), "{}", s.store().get_install_problem().summary);
 }
 
+/// Flatpak installed from its own page brings Flathub with it all the same, so the PIN is
+/// asked for there as well, and it is asked for once.
+#[test]
+fn flatpak_from_its_own_page_asks_for_the_pin() {
+    let s = start("linux-x64-debian+no-flatpak", Shell::Desktop);
+    when_a_package_is_installed(&s, "");
+    s.store().invoke_set_pin();
+    s.store().invoke_gate_pin("2468".into());
+    s.store().invoke_gate_pin("2468".into());
+    s.app.open(&s.ui, "apt:flatpak");
+    s.store().invoke_install(0);
+    assert_eq!(s.store().get_gate(), 2, "{}", s.store().get_toast());
+    s.store().invoke_gate_answer(false);
+    assert_eq!((s.store().get_gate(), asked_of_the_system(&s).as_str()), (0, ""));
+    std::thread::sleep(std::time::Duration::from_millis(1600)); // (No second press of the same.)
+    s.store().invoke_install(0);
+    s.store().invoke_gate_pin("2468".into());
+    assert_eq!(s.store().get_gate(), 0, "once is enough");
+    assert!(asked_of_the_system(&s).contains("flatpak"), "{}", s.store().get_install_problem().summary);
+}
+
 /// Two pages wait for the same thing, behind another download. Cancelled on one, the other
 /// still gets it, once.
 #[test]

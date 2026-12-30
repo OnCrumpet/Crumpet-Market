@@ -7,6 +7,7 @@ use crate::pictures::code_image;
 use crate::{App, AppWindow, Shell, Store};
 use crumpet_fetch::model::{AppId, SourceKind};
 use crumpet_fetch::Error;
+use crumpet_fetch_accounts::gog_keys::Working;
 use crumpet_fetch_accounts::my_games;
 use crumpet_fetch_accounts::phone::{FromPhone, Sent, What};
 use crumpet_fetch_accounts::window::{SignInWindow, Titles};
@@ -650,39 +651,20 @@ impl App {
         self.catalog().set_gog_owned(owned);
     }
 
-    /// Before a game from the person's GOG library is installed: GOG's lasting key is
-    /// swapped for a working one, the new lasting key is kept in place of the old
-    /// (GOG gives a new one each time, and the old stops working), and the working
-    /// one is lent to the install. Whoever calls takes it back when the install is
-    /// over (`gog_account::take_back`).
-    pub(crate) fn lend_gog_key(&self) -> crumpet_fetch::Result<()> {
+    /// GOG's key for an install or a download with the person's sign-in. That may go on for
+    /// most of the hour a key is good for: it gets one that is new, or nearly. Whoever
+    /// lends it takes it back when that is over (`gog_account::take_back`).
+    pub(crate) fn gog_key_to_lend(&self) -> crumpet_fetch::Result<Working> {
         if self.gog.read().unwrap().is_none() {
             return Err(crumpet_fetch_install::said::sign_in_to_gog());
         }
-        // An install may go on for most of the hour a key is good for: it gets one
-        // that is new, or nearly.
-        let access = self.gog_working_key(std::time::Duration::from_secs(5 * 60), true)?;
-        crumpet_fetch_accounts::gog_account::lend(&access);
-        Ok(())
+        self.gog_play.working(self, std::time::Duration::from_secs(5 * 60))
     }
 
     /// GOG's working key for the account, good for an hour: the one had no longer
     /// ago than `no_older_than`, or else a new one (see `GogPlay::working`).
-    pub(crate) fn gog_working_key(
-        &self,
-        no_older_than: std::time::Duration,
-        for_an_install: bool,
-    ) -> crumpet_fetch::Result<String> {
-        let working = self.gog_play.working(self, no_older_than)?;
-        // Where the lasting key that came with it could not be kept, the person is in
-        // truth signed out: the install they asked for goes ahead with the working key
-        // in hand, and they are told, not left to find out.
-        if let Some(e) = working.not_kept.filter(|_| for_an_install) {
-            crumpet_fetch_install::install::journal::note(format!(
-                "Your GOG sign-in could not be kept ({e}). This install goes on; sign in to GOG again in Settings before the next."
-            ));
-        }
-        Ok(working.access)
+    pub(crate) fn gog_working_key(&self, no_older_than: std::time::Duration) -> crumpet_fetch::Result<String> {
+        Ok(self.gog_play.working(self, no_older_than)?.access)
     }
 
     /// Ask Crumpet Browser to sign the person in to a store (which one, `args` says) and

@@ -125,7 +125,7 @@ impl App {
             {
                 let key = key.clone();
                 move |app| {
-                    let access = app.gog_working_key(std::time::Duration::from_secs(45 * 60), false)?;
+                    let access = app.gog_working_key(std::time::Duration::from_secs(45 * 60))?;
                     // How far it has come, on the page, as it comes: a soundtrack can be
                     // gigabytes.
                     let mut shown = 0u64;

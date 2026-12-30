@@ -67,11 +67,7 @@ pub(crate) type After = first::After<Then>;
 
 /// Flatpak and snapd bring a source of apps with them, which wants a step more.
 fn brings_a_source(id: &str) -> Option<Helper> {
-    match AppId::parse(id)?.key.to_lowercase().as_str() {
-        "flatpak" => Some(Helper::Flatpak),
-        "snapd" => Some(Helper::Snapd),
-        _ => None,
-    }
+    needs::brings_a_source(&AppId::parse(id)?)
 }
 
 fn same(one: &str, other: &str) -> bool {
@@ -292,9 +288,7 @@ impl App {
     fn look_up(&self, first: &First) -> Result<(Waiting, Vec<Agreement>), Box<Told>> {
         let catalog = self.catalog();
         let accepted = self.state().shared.accepted;
-        let found = first::look_up(first, &catalog, &accepted, &|id, name, url| {
-            self.pieces_put_in(&id.to_string(), name, url)
-        })?;
+        let found = first::look_up(first, &catalog, &accepted, &|id, name, url| self.pieces_put_in(id, name, url))?;
         // An AppImage here needs FUSE as it would from its own page.
         let platform = self.platform.read().unwrap().clone();
         let need = (found.option.plan.action == Action::PlaceAppImage)

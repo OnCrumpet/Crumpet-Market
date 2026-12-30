@@ -263,14 +263,6 @@ impl App {
         );
     }
 
-    /// Before a game from the person's Epic library is installed: Fetch is lent the
-    /// keyring's one entry for it. Whoever calls takes it back (`epic_account::take_back`).
-    pub(crate) fn lend_epic(&self) -> crumpet_fetch::Result<()> {
-        let me = self.me.get().and_then(std::sync::Weak::upgrade).filter(|_| self.epic.read().unwrap().is_some());
-        epic_account::lend(me.ok_or_else(crumpet_fetch_install::said::sign_in_to_epic)?);
-        Ok(())
-    }
-
     /// What an Epic game is told when it starts, so that it starts signed in; nothing for
     /// any other app.
     pub fn epic_words(&self, id: &str, program: &std::path::Path) -> Vec<String> {
