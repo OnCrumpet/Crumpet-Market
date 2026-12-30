@@ -1294,6 +1294,7 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
         again.start(slint::TimerMode::Repeated, std::time::Duration::from_secs(15 * 60), move || {
             let Some(ui) = weak.upgrade() else { return };
             app.refresh_steam_quietly(&ui);
+            app.watch_goes_on(&ui);
             app.check_prices();
             app.check_gog_wishlist();
             // (Which asks nobody while the copy kept is new. Hourly, as there may have been no

@@ -769,6 +769,9 @@ fn on_a_tv_a_key_and_a_server_are_given_from_a_phone() {
             }
         }
     } else {
+        // (GitHub's Linux machines have such an address: there it is not to be left out unseen.)
+        let left_out = cfg!(target_os = "linux") && std::env::var_os("GITHUB_ACTIONS").is_some();
+        assert!(!left_out, "not tried from a phone: this machine is on no home network ({here:?})");
         eprintln!("not tried from a phone: this machine is on no home network");
     }
 }

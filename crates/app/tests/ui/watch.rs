@@ -469,6 +469,15 @@ fn a_kind_nobody_has_can_be_left_again() {
         assert_eq!((s.watch_rows(), s.watch().get_only()), (Vec::new(), 2), "{shell:?}");
         assert!(s.watch().get_empty_title() != "" && s.watch().get_empty_act() == "", "{shell:?}: it says so");
         if shell == Shell::Tv {
+            // What would show more is not drawn without covers: the remote cannot go to it.
+            for _ in 0..8 {
+                s.press(Key::DownArrow);
+                settle();
+                assert!(s.focused().is_some(), "the remote is on something that is there");
+            }
+            let on = s.focused().unwrap();
+            assert!(!s.watch().get_hints().iter().any(|hint| hint.action == on), "{on}");
+            assert!(on.starts_with("TV shows") || on.starts_with("All"), "{on}");
             // Down to the choices, and along to the first.
             for _ in 0..5 {
                 if s.focused().is_some_and(|on| on.starts_with("TV shows") || on.starts_with("All")) {
@@ -487,6 +496,64 @@ fn a_kind_nobody_has_can_be_left_again() {
         settle();
         assert_eq!((s.watch_rows(), s.watch().get_only()), (free, 0), "{shell:?}");
     }
+}
+
+/// A title the person has, as the first they open: the remote is on their own server, not
+/// on what would show more, which stands where the page before had it.
+#[test]
+fn a_remote_begins_on_the_persons_own_server() {
+    let s = start_with("linux-tv", Shell::Tv, Some(HERE));
+    settle();
+    s.sign_in_at_home();
+    s.store().set_page(0);
+    settle();
+    s.tv_tab("Movies & TV");
+    settle();
+    assert!(s.watch().get_hints().row_count() > 0, "without a key there is a hint");
+    s.press(Key::DownArrow);
+    settle();
+    for name in ["The Lantern Keeper", "Harbour Lights", "The Lantern Keeper"] {
+        s.open_title(name);
+        let ways = s.ways();
+        let on = s.focused().unwrap_or_default();
+        assert!(on.contains(&ways[0]), "{name}: on {on:?} of {ways:?}");
+        s.press(Key::Escape);
+        settle();
+    }
+}
+
+/// A search begins on its first cover, wherever the remote was in the last one; and where
+/// nothing was found, OK does nothing.
+#[test]
+fn a_remote_begins_each_search_anew() {
+    let s = start_with("linux-tv", Shell::Tv, Some(HERE));
+    settle();
+    s.tv_tab("Movies & TV");
+    settle();
+    s.press(Key::DownArrow);
+    settle();
+    let search = |words: &str| {
+        s.watch().invoke_search(words.into());
+        settle();
+        s.watch_cards().iter().map(|card| card.name.to_string()).collect::<Vec<_>>()
+    };
+    let found = search("the");
+    assert!(found.len() > 1, "{found:?}");
+    s.press(Key::RightArrow);
+    settle();
+    assert!(s.focused().unwrap().starts_with(&found[1]), "{:?} of {found:?}", s.focused());
+    s.press(Key::Escape);
+    settle();
+    let found = search("the");
+    assert!(s.focused().unwrap().starts_with(&found[0]), "{:?} of {found:?}", s.focused());
+
+    let keyboard = s.store().get_osk_target();
+    assert!(search("zzzz").is_empty());
+    s.press(Key::Return);
+    settle();
+    let (watch, store) = (s.watch(), s.store());
+    assert_eq!((watch.get_view(), store.get_page(), watch.get_signing().as_str()), (2, 0, ""));
+    assert_eq!(store.get_osk_target(), keyboard, "nor is a key asked for");
 }
 
 /// From a plugin's page straight to its list, without having been on the tab before.
