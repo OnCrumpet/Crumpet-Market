@@ -149,7 +149,6 @@ fn every_page_is_in_german() {
     let store = tv.global::<Store>();
     store.set_page(4);
     store.set_text_size(1.3);
-    store.set_system_detail("Die Liste der Updates wurde in der letzten Stunde geholt. ".repeat(5).into());
     let press = |key: slint::platform::Key| {
         let text: slint::SharedString = key.into();
         tv.window().dispatch_event(slint::platform::WindowEvent::KeyPressed { text: text.clone() });
@@ -160,7 +159,15 @@ fn every_page_is_in_german() {
         let shown = i_slint_backend_testing::ElementHandle::find_by_accessible_label(&tv, label).next();
         shown.is_some_and(|shown| shown.absolute_position().y + shown.size().height <= 720.0)
     };
-    assert!(whole("System aktualisieren") && !whole("Desktop-Ansicht"), "more than fits");
+    // (As many sentences over them as it takes: how wide words are is up to the letters the
+    // system has, and on a Mac everything still fitted under five.)
+    let sentence = "Die Liste der Updates wurde in der letzten Stunde geholt. ";
+    let more_than_fits = (1..=30).any(|times| {
+        store.set_system_detail(sentence.repeat(times).into());
+        !whole("Desktop-Ansicht")
+    });
+    assert!(more_than_fits, "more than fits");
+    assert!(whole("System aktualisieren"), "the lit button");
     for _ in 0..3 {
         press(slint::platform::Key::RightArrow);
     }

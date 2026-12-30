@@ -392,7 +392,7 @@ from other people's, since few people use it.
 | Keep your list in a synced folder | Nobody: Crumpet Market only writes a file into the folder you chose | Whoever can read that folder (a sync service, the other people it is shared with) can read which apps you have and your favourites |
 | See a web app's tile | That website, and wherever it keeps its icon | That someone fetched its front page and icon, once; the icon is then kept on your device |
 | Play a store's trailer for the first time | Cisco | That this device fetched Cisco's OpenH264, the video decoder Crumpet Market plays trailers with: Cisco's licence for it covers only a copy fetched from Cisco. Once; it is then kept on your device. Can be switched off in Settings › Privacy, and trailers then open in another player |
-| Have the music on, the first time | GitHub, where Crumpet Market keeps it (the repository `Crumpet-Music`) | That this device fetched it. Once, 8 MB; it is then kept on your device. On a TV the music is on from the start, so this happens soon after Crumpet Market is first opened there; on a computer or a phone, only if you switch it on |
+| Have the music on, the first time | GitHub, where Crumpet Market keeps it (the repository `Crumpet-BGM`) | That this device fetched it. Once, 8 MB; it is then kept on your device. On a TV the music is on from the start, so this happens soon after Crumpet Market is first opened there; on a computer or a phone, only if you switch it on |
 | Download a torrent | Everyone sharing that torrent, the trackers it names, and the network of torrent clients that finds them (the DHT) | **Your network address, and which torrent you are fetching: in public, to anyone who looks**, which is what copyright holders watch for. Crumpet Market tells the others it is "Crumpet Market" and its version. It never waits for others to connect, tells the local network nothing, and stops sharing when the download ends, unless you choose to keep sharing |
 | Have ratings switched on | The ratings service GNOME and KDE use | That *someone* downloaded the full list of ratings, once a day |
 | Open an app that has reviews | The same service | Which app's reviews were asked for. No user id is sent |
@@ -588,7 +588,7 @@ version, it must be under the same licence. It comes with no warranty.
 
 That licence covers Crumpet Market itself. The music it plays on a TV is not part of it:
 Crumpet Market downloads it from
-[Crumpet-Music](https://github.com/OnCrumpet/Crumpet-Music), where all rights are
+[Crumpet-BGM](https://github.com/OnCrumpet/Crumpet-BGM), where all rights are
 reserved, with permission for Crumpet's apps to play it. The apps it lists are not part
 of Crumpet Market and have whatever licences their publishers chose, including paid and
 closed-source ones.
