@@ -1,11 +1,14 @@
 //! AI models: their page says how one fits this device, and one press puts it in the app
-//! that runs it, that app included.
+//! that runs it, that app included. A model is put in place on Linux alone here: elsewhere
+//! Jan is looked for where the system has its programs, and not in the test's own folders.
 
 use super::*;
+#[cfg(target_os = "linux")]
 use std::os::unix::fs::PermissionsExt;
 
 const SMALL: &str = "hf:heronmark/Heron-1.2B-Instruct-GGUF";
 const LARGE: &str = "hf:heronmark/Heron-8B-Instruct-GGUF";
+#[cfg(target_os = "linux")]
 const OWN_TERMS: &str = "hf:heronmark/Heron-3B-Instruct-GGUF";
 const SHELLS: [Shell; 3] = [Shell::Desktop, Shell::Mobile, Shell::Tv];
 
@@ -14,6 +17,7 @@ fn known_of(s: &Session) -> Vec<(String, String)> {
 }
 
 /// What installs a package: it puts a Jan of the test's own in place.
+#[cfg(target_os = "linux")]
 fn a_package_brings_jan(s: &Session) {
     let jan = s.dirs.programs[0].join("Jan-Desktop");
     let folder = &s.dirs.programs[0];
@@ -22,11 +26,13 @@ fn a_package_brings_jan(s: &Session) {
     std::fs::set_permissions(&s.dirs.elevate, std::fs::Permissions::from_mode(0o755)).unwrap();
 }
 
+#[cfg(target_os = "linux")]
 fn models_of(s: &Session) -> std::path::PathBuf {
     s.dirs.menu.parent().unwrap().join("Jan/data/llamacpp/models/heronmark")
 }
 
 /// The models in the test's Jan.
+#[cfg(target_os = "linux")]
 fn in_jan(s: &Session) -> Vec<String> {
     let Ok(folders) = std::fs::read_dir(models_of(s)) else { return Vec::new() };
     folders
@@ -83,6 +89,7 @@ fn on_a_phone_the_model_is_got_in_pocketpal() {
 
 /// One press puts Jan in, and then the model in Jan; removed, it is gone from there.
 #[test]
+#[cfg(target_os = "linux")]
 fn one_press_installs_jan_and_then_the_model() {
     for shell in SHELLS {
         let s = start("linux-x64-debian+16-gb", shell);
@@ -119,6 +126,7 @@ fn one_press_installs_jan_and_then_the_model() {
 /// Jan may have been updated since Crumpet Market started: how old the one is that is here is
 /// read again as a model's page opens.
 #[test]
+#[cfg(target_os = "linux")]
 fn an_older_jan_is_told_from_the_one_it_was_updated_to() {
     let s = start("linux-x64-debian+16-gb", Shell::Desktop);
     std::fs::create_dir_all(&s.dirs.programs[0]).unwrap();
@@ -140,6 +148,7 @@ fn an_older_jan_is_told_from_the_one_it_was_updated_to() {
 
 /// One the person got in Jan themselves is known here too, opened from here, and theirs.
 #[test]
+#[cfg(target_os = "linux")]
 fn a_model_got_in_jan_is_opened_and_only_forgotten() {
     let s = start("linux-x64-debian+16-gb", Shell::Desktop);
     s.app.stand_in("Jan", "apt:pinecone");
@@ -194,6 +203,7 @@ fn a_model_that_does_not_fit_is_not_downloaded_anyway() {
 
 /// A model with terms of its maker's own asks once whether they are agreed to.
 #[test]
+#[cfg(target_os = "linux")]
 fn a_models_own_terms_are_asked_about_first() {
     for shell in SHELLS {
         let s = start("linux-x64-debian+16-gb", shell);
