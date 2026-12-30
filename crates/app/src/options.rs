@@ -90,6 +90,9 @@ pub struct Options {
     /// Told the address a code on screen stands for, when one is shown for the
     /// person's phone to scan. For tests, which play the phone.
     pub scanned: Option<Scanned>,
+    /// What itch.io calls this app, without which nobody can sign in there and nothing offers
+    /// it. For tests; else as Crumpet Fetch has it (`itch_account::client`).
+    pub itch_client: Option<String>,
     /// Where the sounds of moving about go, instead of the speakers. For tests.
     pub heard: Option<Heard>,
     /// Who is told what the music is told, instead of its player. For tests.

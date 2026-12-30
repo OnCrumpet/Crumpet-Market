@@ -2,11 +2,11 @@
 // how safe it is and what it is sent. The same on its own page and, where it is an app as
 // well, on that app's page.
 
-import { Theme } from "theme.slint";
+import { Theme, SourceHues } from "theme.slint";
 import { PluginRow, Store, ThemeSample } from "types.slint";
 import { ThemeColours } from "@CrumpetKit";
 import { SettingsWords } from "settings-words.slint";
-import { KeysKept, EpicAccount, GameKeys, GitHubAccount, GogAccount, SettingsCard, SteamAccount } from "settings.slint";
+import { KeysKept, EpicAccount, GameKeys, GitHubAccount, GogAccount, ItchAccount, SettingsCard, SteamAccount } from "settings.slint";
 import { AppIcon, Busy, Button, Callout, ChipRow, ChoiceChip, ConfirmButton, Press, SafetyRows, SafetyTally, TextField, Toggle, ToggleRow } from "widgets.slint";
 
 // What a plugin's letters stand on, on its card and on its page.
@@ -14,7 +14,7 @@ export global Letters {
     // (The dark theme's colours of sources are made to stand out on black: too light
     // behind white letters as they are. tests/contrast.rs.)
     pure public function ground(plugin: PluginRow) -> color {
-        return plugin.hue <= 0 ? plugin.tint : Theme.dark ? Theme.source-hues[plugin.hue].darker(40%) : Theme.source-hues[plugin.hue];
+        return plugin.hue <= 0 ? plugin.tint : Theme.dark ? SourceHues.of(plugin.hue).darker(40%) : SourceHues.of(plugin.hue);
     }
 }
 
@@ -22,7 +22,7 @@ export global Letters {
 // src/plugin_looks.rs).
 global Marks {
     pure public function of(drawing: int) -> image {
-        return drawing == 1 ? @image-url("icons/link.svg") : drawing == 2 ? @image-url("icons/download.svg") : drawing == 3 ? @image-url("icons/archive.svg") : drawing == 4 ? @image-url("icons/library.svg") : @image-url("icons/play.svg");
+        return drawing == 1 ? @image-url("icons/link.svg") : drawing == 2 ? @image-url("icons/download.svg") : drawing == 3 ? @image-url("icons/archive.svg") : drawing == 4 ? @image-url("icons/library.svg") : drawing == 6 ? @image-url("icons/controller.svg") : drawing == 7 ? @image-url("icons/launchers.svg") : @image-url("icons/play.svg");
     }
 }
 
@@ -232,6 +232,7 @@ export component PluginPanel inherits VerticalLayout {
     if Store.plugin.id == "steam" && Store.steam-available : SteamAccount { compact: root.compact; }
     if Store.plugin.id == "gog" && Store.gog-available : GogAccount { }
     if Store.plugin.id == "epic" && Store.epic-available : EpicAccount { }
+    if Store.plugin.id == "itch" && Store.itch-available : ItchAccount { }
     if Store.plugin.id == "github" : GitHubAccount { }
     if Store.plugin.id == "info:steamgriddb" : GameKeys { only: 0; }
     if Store.plugin.id == "info:isthereanydeal" : GameKeys { only: 1; }

@@ -154,6 +154,16 @@ fn as_plugin(kept: &AddedTheme) -> Plugin {
     }
 }
 
+/// What the switch of a source is called: as the source, but for the games that are the
+/// person's own already, which are no place to get anything from.
+pub(crate) fn name_of(kind: SourceKind) -> &'static str {
+    match kind {
+        SourceKind::Retro => "Your own console games",
+        SourceKind::Elsewhere => "Games from other launchers",
+        kind => kind.label(),
+    }
+}
+
 impl App {
     // ---- the person's themes ----
 
@@ -283,6 +293,7 @@ impl App {
             SourceKind::Steam if store.get_steam_available() => store.get_steam_signed_in(),
             SourceKind::Gog if store.get_gog_available() => store.get_gog_signed_in(),
             SourceKind::Epic if store.get_epic_available() => store.get_epic_signed_in(),
+            SourceKind::Itch if store.get_itch_available() => store.get_itch_signed_in(),
             SourceKind::GitHub => store.get_has_token(),
             SourceKind::Torrent => {
                 let n = store.get_torrent_plugins().row_count();
@@ -322,7 +333,7 @@ impl App {
                 kind.group(),
                 self.dressed(PluginRow {
                     id: kind.prefix().into(),
-                    name: l(kind.label()),
+                    name: l(name_of(kind)),
                     about: l(kind.about()),
                     letters: initials(kind.label()).into(),
                     tint: tint_for(&format!("x:{}", kind.prefix())), // (not shown)
@@ -572,6 +583,7 @@ impl App {
             SourceKind::Steam => store.get_steam_state() != 0,
             SourceKind::Gog => store.get_gog_state() != 0,
             SourceKind::Epic => store.get_epic_state() != 0,
+            SourceKind::Itch => store.get_itch_state() != 0,
             _ => return,
         };
         match kind {
@@ -580,6 +592,7 @@ impl App {
             SourceKind::Steam if under_way => self.steam_cancel(ui),
             SourceKind::Gog if under_way => self.gog_cancel(ui),
             SourceKind::Epic if under_way => self.epic_cancel(ui),
+            SourceKind::Itch if under_way => self.itch_cancel(ui),
             // (Not by way of Settings, where its codes are shown elsewhere.)
             SourceKind::GitHub => self.github_signin(ui),
             // There are two ways to, both on its page.
@@ -595,6 +608,7 @@ impl App {
             Some(SourceKind::Steam) => self.steam_signout(ui),
             Some(SourceKind::Gog) => self.gog_signout(ui),
             Some(SourceKind::Epic) => self.epic_signout(ui),
+            Some(SourceKind::Itch) => self.itch_signout(ui),
             _ => {}
         }
     }

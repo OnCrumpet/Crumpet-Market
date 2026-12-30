@@ -262,6 +262,23 @@ export component EpicAccount inherits SettingsCard {
     }
 }
 
+export component ItchAccount inherits SettingsCard {
+    title: "itch.io";
+    Text {
+        text: Store.itch-signed-in ? @tr("Signed in as {0}. Crumpet Market knows {1} in your itch.io library and marks them Owned.", Store.itch-name, Store.itch-summary) : Store.itch-state != 0 ? @tr("Sign in on itch.io's page in your browser. This page updates by itself.") : SettingsWords.itch;
+        color: Theme.text-dim;
+        font-size: Theme.text-body;
+        wrap: word-wrap;
+    }
+    HorizontalLayout {
+        alignment: start;
+        spacing: 8px;
+        if !Store.itch-signed-in && Store.itch-state == 0 : Button { primary: true; text: @tr("Sign in to itch.io"); clicked => { Store.itch-signin(); } }
+        if Store.itch-state != 0 : Button { text: @tr("Stop waiting"); primary: false; accessible-label: @tr("Stop waiting for itch.io"); clicked => { Store.itch-cancel(); } }
+        if Store.itch-signed-in && Store.itch-state == 0 : ConfirmButton { label: @tr("Sign out"); ask: @tr("Press again to sign out"); name: @tr("Sign out of itch.io"); ask-name: @tr("Confirm signing out of itch.io"); confirmed => { Store.itch-signout(); } }
+    }
+}
+
 export component GitHubAccount inherits SettingsCard {
     property <bool> token-saved: false;
     title: @tr("GitHub access");
@@ -846,6 +863,8 @@ export component SettingsCards inherits Rectangle {
             if Store.settings-section == 4 && Store.gog-available : GogAccount { }
 
             if Store.settings-section == 4 && Store.epic-available : EpicAccount { }
+
+            if Store.settings-section == 4 && Store.itch-available : ItchAccount { }
 
             if Store.settings-section == 4 && (Store.steam-signed-in || Store.gog-signed-in) : SettingsCard {
                 title: @tr("Wishlists");

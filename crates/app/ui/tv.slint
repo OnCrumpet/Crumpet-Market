@@ -3,7 +3,7 @@
 // Every size is a multiple of `u` so the layout looks the same on a 540dp Android TV
 // surface and a 1080p or 4K desktop window.
 import { Sounds } from "@CrumpetKit";
-import { Theme } from "theme.slint";
+import { Theme, SourceHues } from "theme.slint";
 import { AppCard, NewsRow, PickLook, PluginRow, ReviewStore, Section, SourceTile, Store, PreviewChip } from "types.slint";
 import { Whole, AppIcon, Busy, FadeIn, InstallCorner, Marquee, ProgressBar, SafetyRows, SecondRing, SummaryLines } from "widgets.slint";
 import { CardFace, CardLook, CardSaid, CheckSaid, CornerPill, StarsSaid, OriginMark, Price, SourceChip, TagChips, TorrentChip } from "lists.slint";
@@ -148,7 +148,7 @@ component TvTile inherits Rectangle {
                     // Where it comes from: its colour. (Its name is at the top of the page.)
                     if app.source-hue > 0 : VerticalLayout {
                         alignment: center;
-                        Rectangle { width: 9 * u; height: 9 * u; border-radius: 4.5 * u; background: Theme.source-hues[app.source-hue]; }
+                        Rectangle { width: 9 * u; height: 9 * u; border-radius: 4.5 * u; background: SourceHues.of(app.source-hue); }
                     }
                     Marquee { horizontal-stretch: 1; min-width: 0px; text: app.name; color: Theme.text; font-size: 14 * u; font-weight: 700; active: root.focused; ground: focused ? Theme.surface-2 : CardLook.background(app); }
                 }
@@ -197,7 +197,7 @@ component TvChip inherits Rectangle {
         spacing: 7 * u;
         if chip.hue >= 0 : VerticalLayout {
             alignment: center;
-            Rectangle { width: 9 * u; height: 9 * u; border-radius: 4.5 * u; background: Theme.source-hues[chip.hue]; }
+            Rectangle { width: 9 * u; height: 9 * u; border-radius: 4.5 * u; background: SourceHues.of(chip.hue); }
         }
         Text {
             text: chip.text;
@@ -259,7 +259,7 @@ component TvSourceTile inherits Rectangle {
     in property <bool> focused;
     in property <length> u;
     callback clicked;
-    property <color> hue: Theme.source-hues[tile.hue];
+    property <color> hue: SourceHues.of(tile.hue);
     accessible-role: button;
     accessible-label: root.tile.name;
     accessible-description: tile.about + (tile.status != "" ? ". " + tile.status : "");
@@ -464,7 +464,7 @@ component TvPicksBanner inherits Rectangle {
                     width: 10 * u;
                     height: 10 * u;
                     border-radius: self.width / 2;
-                    background: Theme.source-hues[app.source-hue];
+                    background: SourceHues.of(app.source-hue);
                 }
                 src := Text {
                     x: 24 * u;
@@ -1150,6 +1150,9 @@ component TvSignIn inherits Rectangle {
     in property <bool> by-steam;
     // What the phone sends comes over the home network, sealed.
     in property <bool> sealed;
+    // `page` is this device's own, on the home network: it leads to the store, and takes the
+    // code the store shows. There is no code of ours to type.
+    in property <bool> linked;
     // No phone can reach this device.
     in property <bool> unreachable;
     property <length> side: (root.tight ? 220 : 280) * u;
@@ -1192,6 +1195,9 @@ component TvSignIn inherits Rectangle {
                 wrap: char-wrap;
                 accessible-label: @tr("Sign-in code {}", root.code);
             }
+            if root.linked && !root.unreachable && root.page != "" : Text { text: @tr("Scan this with your phone, or open this address on any device on your home network:"); color: Theme.text; font-size: 15 * u; wrap: word-wrap; }
+            if root.linked && !root.unreachable && root.page != "" : Text { text: root.page; color: Theme.text; font-size: (root.tight ? 18 : 23) * u; font-weight: 800; wrap: char-wrap; }
+            if root.linked && !root.unreachable && root.page != "" : Text { text: @tr("Sign in to {0} there, copy the code {0} shows, and paste it on that page.", root.store); color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
             if root.unreachable : Text { text: Store.handheld ? @tr("A phone cannot reach this handheld: no home network was found. Sign in on this handheld instead.") : @tr("A phone cannot reach this TV: no home network was found. Sign in on this TV instead."); color: Theme.warn; font-size: 14 * u; wrap: word-wrap; }
             if !root.unreachable || root.by-steam : Text {
                 text: !root.ready || Store.sign-in-fetching || (root.picture.width == 0 && root.code == "") ? @tr("One moment…")
@@ -1220,7 +1226,7 @@ component TvSignIn inherits Rectangle {
                 }
             }
             // (There the code has to be typed, and this screen is under the browser's.)
-            if !root.sealed && !root.by-steam && root.ready : Text { text: @tr("There, you are asked for the code above: note it first."); color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
+            if !root.sealed && !root.by-steam && !root.linked && root.ready : Text { text: @tr("There, you are asked for the code above: note it first."); color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
             Text { text: @tr("Press Back to stop."); color: Theme.text-dim; font-size: 12 * u; }
         }
     }
@@ -2337,7 +2343,7 @@ export component TvShell inherits Rectangle {
     }
     // Is a sign-in to this source under way?
     pure function signing-in(id: string) -> bool {
-        return id == "github" ? Store.signin-state != 0 : id == "steam" ? Store.steam-state != 0 : id == "gog" ? Store.gog-state != 0 : id == "epic" ? Store.epic-state != 0 : false;
+        return id == "github" ? Store.signin-state != 0 : id == "steam" ? Store.steam-state != 0 : id == "gog" ? Store.gog-state != 0 : id == "epic" ? Store.epic-state != 0 : id == "itch" ? Store.itch-state != 0 : false;
     }
     // The same for the places asked about an app: F-Droid's is there with F-Droid.
     property <int> info-here: Store.information.length;
@@ -2430,7 +2436,10 @@ export component TvShell inherits Rectangle {
     // Epic: one row, to sign in or out.
     property <int> c-epic: Store.epic-available ? 1 : 0;
     property <int> r-epic: root.r-time + root.c-time;
-    property <int> r-keys: root.r-epic + root.c-epic;
+    // itch.io: the same.
+    property <int> c-itch: Store.itch-available ? 1 : 0;
+    property <int> r-itch: root.r-epic + root.c-epic;
+    property <int> r-keys: root.r-itch + root.c-itch;
     // Family and adult content: six rows.
     property <int> r-fam: root.r-keys + root.c-keys;
     // Updates: checking when Crumpet Market opens, updating by itself, finding apps already
@@ -2842,6 +2851,16 @@ export component TvShell inherits Rectangle {
                 }
             } else {
                 Store.epic-signin-phone();
+            }
+        } else if (root.sys-row == root.r-itch && root.c-itch > 0) {
+            if (Store.itch-state != 0) {
+                Store.itch-cancel();
+            } else if (Store.itch-signed-in) {
+                if (root.confirmed(root.r-itch)) {
+                    Store.itch-signout();
+                }
+            } else {
+                Store.itch-signin-phone();
             }
         } else if (root.sys-row == root.r-gog && root.c-gog > 0) {
             if (Store.gog-state != 0) {
@@ -3356,7 +3375,8 @@ export component TvShell inherits Rectangle {
     property <int> c-skip: root.is-update && Store.in-library ? 1 : 0;
     // Signing in to Steam, where a paid game's page cannot say whether it is owned.
     // (For a Steam game's reviews it is beside the reviews: see `rv-connect`.)
-    property <int> c-steam: Store.steam-owned-unknown ? 1 : 0;
+    // (Or an itch.io game, whose files nobody gets who is not signed in there.)
+    property <int> c-steam: Store.steam-owned-unknown || Store.itch-unsigned ? 1 : 0;
     property <bool> rv-connect: Store.is-steam && !Store.steam-signed-in;
     property <int> c-tfiles: Store.torrent-files.length > 0 ? 1 : 0;
     property <int> c-tplace: Store.torrent-place != "" ? 1 : 0;
@@ -3552,7 +3572,11 @@ export component TvShell inherits Rectangle {
             root.just-moved = true;
             Store.skip-update(Store.app.id);
         } else if (root.m == root.o-steam && root.c-steam > 0) {
-            Store.connect-steam();
+            if (Store.itch-unsigned) {
+                Store.itch-signin-phone();
+            } else {
+                Store.connect-steam();
+            }
         } else if (root.m >= root.o-hid && root.m < root.o-ext) {
             Store.download-hidden(root.m - root.o-hid);
         } else if (root.m == root.o-plug && root.c-plug > 0) {
@@ -4130,7 +4154,8 @@ export component TvShell inherits Rectangle {
         : Store.store-signin-state == 2 ? 2
         : Store.steam-state == 3 ? 3
         : Store.gog-state == 3 ? 4
-        : Store.epic-state == 3 ? 5 : 0;
+        : Store.epic-state == 3 ? 5
+        : Store.itch-state == 3 ? 6 : 0;
     // Remove asks twice: the first OK only arms it, until the remote moves on.
     property <bool> remove-armed: false;
     changed last-act => { root.act = min(root.act, root.last-act); }
@@ -6363,7 +6388,7 @@ export component TvShell inherits Rectangle {
                         u: root.u;
                         plugin: source;
                         label: source.account == 2 ? @tr("Signed in to {}", source.name) : @tr("Sign in to {}", source.name);
-                        explain: source.id == "github" ? SettingsWords.github : source.id == "steam" ? SettingsWords.steam-phone : source.id == "gog" ? SettingsWords.gog : SettingsWords.epic;
+                        explain: source.id == "github" ? SettingsWords.github : source.id == "steam" ? SettingsWords.steam-phone : source.id == "gog" ? SettingsWords.gog : source.id == "itch" ? SettingsWords.itch : SettingsWords.epic;
                         note: (source.mark == 2 ? source.status + "\n" : "") + (source.account == 2 ? "" : root.ways) + root.keys-note;
                         wrong: Store.keys-trouble;
                         waiting: root.armed == root.r-accounts + i;
@@ -6920,6 +6945,17 @@ export component TvShell inherits Rectangle {
                         wrong: Store.keys-trouble;
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-epic;
                         clicked => { root.sys-row = root.r-epic; root.extra-ok(); }
+                    }
+                    if root.c-itch > 0 : TvSetting {
+                        u: root.u;
+                        label: Store.itch-signed-in ? @tr("Signed in as {0}. Crumpet Market knows {1} in your itch.io library and marks them Owned.", Store.itch-name, Store.itch-summary) : "itch.io";
+                        explain: SettingsWords.itch;
+                        waiting: root.armed == root.r-itch;
+                        value: Store.itch-state != 0 ? @tr("Stop waiting") : Store.itch-signed-in ? (root.armed == root.r-itch ? @tr("Press OK again") : @tr("Sign out")) : @tr("Sign in to itch.io");
+                        note: (Store.itch-signed-in ? "" : root.ways) + root.keys-note;
+                        wrong: Store.keys-trouble;
+                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-itch;
+                        clicked => { root.sys-row = root.r-itch; root.extra-ok(); }
                     }
                     // Where sign-ins are kept, when that is a file because no keyring
                     // answered: the keyrings to install are a press away.
@@ -7774,7 +7810,7 @@ export component TvShell inherits Rectangle {
                                     width: 8 * u;
                                     height: 8 * u;
                                     border-radius: 4 * u;
-                                    background: Theme.source-hues[section.apps[0].source-hue];
+                                    background: SourceHues.of(section.apps[0].source-hue);
                                 }
                             }
                             Text {
@@ -8164,14 +8200,14 @@ export component TvShell inherits Rectangle {
                                             root.seg-press();
                                         }
                                     }
-                                    if source.on : Rectangle { y: 0; height: 2.5 * u; border-top-left-radius: 7 * u; border-top-right-radius: 7 * u; background: Theme.source-hues[source.hue]; }
+                                    if source.on : Rectangle { y: 0; height: 2.5 * u; border-top-left-radius: 7 * u; border-top-right-radius: 7 * u; background: SourceHues.of(source.hue); }
                                     seg-words := HorizontalLayout {
                                         x: 11 * u;
                                         width: self.preferred-width;
                                         spacing: 6 * u;
                                         VerticalLayout {
                                             alignment: center;
-                                            Rectangle { width: 7 * u; height: 7 * u; border-radius: 3.5 * u; background: Theme.source-hues[source.hue]; }
+                                            Rectangle { width: 7 * u; height: 7 * u; border-radius: 3.5 * u; background: SourceHues.of(source.hue); }
                                         }
                                         Text { text: source.label; color: source.on ? Theme.text : Theme.text-dim; font-size: 12 * u; font-weight: 700; vertical-alignment: center; }
                                         // A price before a sale, struck through, then what it is now.
@@ -8260,14 +8296,14 @@ export component TvShell inherits Rectangle {
                                     accessible-role: AccessibleRole.text;
                                     accessible-label: @tr("From {}", Store.app.source) + (Store.app.version != "" ? "  ·  " + Store.app.version : "");
                                     accessible-item-index: root.lone-torrent && root.on-switch ? TvTold.page : -1;
-                                    Rectangle { y: 0; height: 2.5 * u; border-top-left-radius: 7 * u; border-top-right-radius: 7 * u; background: Theme.source-hues[Store.app.source-hue]; }
+                                    Rectangle { y: 0; height: 2.5 * u; border-top-left-radius: 7 * u; border-top-right-radius: 7 * u; background: SourceHues.of(Store.app.source-hue); }
                                     from-words := HorizontalLayout {
                                         x: 11 * u;
                                         width: self.preferred-width;
                                         spacing: 6 * u;
                                         VerticalLayout {
                                             alignment: center;
-                                            Rectangle { width: 7 * u; height: 7 * u; border-radius: 3.5 * u; background: Theme.source-hues[Store.app.source-hue]; }
+                                            Rectangle { width: 7 * u; height: 7 * u; border-radius: 3.5 * u; background: SourceHues.of(Store.app.source-hue); }
                                         }
                                         Text { text: Store.on-torrent ? @tr("Torrent") : @tr("From {}", Store.app.source); color: Theme.text; font-size: 12 * u; font-weight: 600; vertical-alignment: center; }
                                         // (A website has no version: "web" stood here.)
@@ -8982,7 +9018,7 @@ export component TvShell inherits Rectangle {
                             spacing: 7 * u;
                             VerticalLayout {
                                 alignment: center;
-                                Rectangle { width: 7 * u; height: 7 * u; border-radius: 3.5 * u; background: Theme.source-hues[st.hue]; }
+                                Rectangle { width: 7 * u; height: 7 * u; border-radius: 3.5 * u; background: SourceHues.of(st.hue); }
                             }
                             if st.figure != "" : Text { text: st.figure; color: st.percent ? Theme.ok : Theme.warn; font-size: 12.5 * u; font-weight: 700; vertical-alignment: center; }
                             Text { text: st.name; color: Theme.text; font-size: 12.5 * u; font-weight: 700; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
@@ -9686,8 +9722,8 @@ export component TvShell inherits Rectangle {
                         y: root.more-y(root.o-steam);
                         width: parent.width;
                         focused: root.sec == 8 && root.m == root.o-steam;
-                        name: @tr("Sign in to Steam");
-                        note: @tr("Sign in to Steam in Settings to see what you own.");
+                        name: Store.itch-unsigned ? @tr("Sign in to itch.io") : @tr("Sign in to Steam");
+                        note: Store.itch-unsigned ? @tr("Sign in to itch.io to install its games here.") : @tr("Sign in to Steam in Settings to see what you own.");
                         clicked => { root.m = root.o-steam; root.sec-go(8); root.more-ok(); }
                     }
                     for row[i] in Store.hidden : TvMoreRow {
@@ -11461,13 +11497,14 @@ export component TvShell inherits Rectangle {
         height: parent.height;
         u: root.u;
         tight: root.tight;
-        store: root.signing == 1 ? "GitHub" : root.signing == 2 ? Store.store-signin-name : root.signing == 3 ? "Steam" : root.signing == 4 ? "GOG" : "Epic";
+        store: root.signing == 1 ? "GitHub" : root.signing == 2 ? Store.store-signin-name : root.signing == 3 ? "Steam" : root.signing == 4 ? "GOG" : root.signing == 5 ? "Epic" : "itch.io";
         ready: root.signing != 1 || Store.signin-state == 2;
         picture: root.signing == 1 ? Store.signin-picture : root.signing == 2 ? Store.store-signin-picture : root.signing == 3 ? Store.steam-qr : Store.phone-picture;
-        code: root.signing == 1 ? Store.signin-code : root.signing == 2 ? Store.store-signin-code : Store.phone-code;
+        code: root.signing == 1 ? Store.signin-code : root.signing == 2 ? Store.store-signin-code : root.signing == 6 ? "" : Store.phone-code;
         page: root.signing == 1 ? "github.com/login/device" : root.signing == 2 ? Store.store-signin-page : Store.phone-page;
         by-steam: root.signing == 3;
-        sealed: root.signing > 3;
+        sealed: root.signing == 4 || root.signing == 5;
+        linked: root.signing == 6;
         unreachable: root.signing > 2 && Store.phone-unreachable;
     }
     // ---- a question in front of everything: "are you 18 or over?", or the PIN ----

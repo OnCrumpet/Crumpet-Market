@@ -1162,6 +1162,10 @@ msgctxt "SteamAccount"
 msgid "Confirm signing out of Steam"
 msgstr "Steam からのサインアウトを確認"
 
+msgctxt "ItchAccount"
+msgid "Confirm signing out of itch.io"
+msgstr "itch.io からのサインアウトを確認"
+
 msgctxt "PluginPanel"
 msgid "Confirm signing out of {}"
 msgstr "{} からのサインアウトを確認"
@@ -3880,6 +3884,10 @@ msgctxt "GogAccount"
 msgid "Press again to sign out"
 msgstr "もう一度押すとサインアウトします"
 
+msgctxt "ItchAccount"
+msgid "Press again to sign out"
+msgstr "もう一度押すとサインアウトします"
+
 msgctxt "PluginPanel"
 msgid "Press again to sign out"
 msgstr "もう一度押すとサインアウトします"
@@ -4500,6 +4508,10 @@ msgctxt "TvSignIn"
 msgid "Scan this with the Steam app on your phone, or open {} and enter this code:"
 msgstr "スマートフォンの Steam アプリでこれを読み取るか、{} を開いてこのコードを入力してください:"
 
+msgctxt "TvSignIn"
+msgid "Scan this with your phone, or open this address on any device on your home network:"
+msgstr "スマートフォンで読み取るか、ホームネットワーク内のデバイスでこのアドレスを開いてください："
+
 msgctxt "PluginPanel"
 msgid "Scan this with your phone, or open {} and enter this code:"
 msgstr "スマートフォンで読み取るか、{} を開いて次のコードを入力してください："
@@ -4952,6 +4964,10 @@ msgctxt "LibraryBody"
 msgid "Show all of your GOG games"
 msgstr "GOG のゲームをすべて表示"
 
+msgctxt "LibraryBody"
+msgid "Show all of your itch.io games"
+msgstr "itch.io のゲームをすべて表示"
+
 msgctxt "Clamped"
 msgid "Show all of {}"
 msgstr "{} をすべて表示"
@@ -5011,6 +5027,10 @@ msgstr "Epic のゲームの表示を減らす"
 msgctxt "LibraryBody"
 msgid "Show fewer of your GOG games"
 msgstr "GOG のゲームの表示を減らす"
+
+msgctxt "LibraryBody"
+msgid "Show fewer of your itch.io games"
+msgstr "itch.io のゲームの表示を減らす"
 
 msgctxt "ActivityBox"
 msgid "Show in folder"
@@ -5190,6 +5210,14 @@ msgctxt "SteamAccount"
 msgid "Sign in on Steam's page in the window that opened. Close it to stop."
 msgstr "開いたウィンドウで Steam のページにサインインしてください。中止するにはウィンドウを閉じます。"
 
+msgctxt "DetailsBody"
+msgid "Sign in on itch.io's page in your browser. This page updates by itself."
+msgstr "ブラウザーの itch.io のページでサインインしてください。このページは自動的に更新されます。"
+
+msgctxt "ItchAccount"
+msgid "Sign in on itch.io's page in your browser. This page updates by itself."
+msgstr "ブラウザーの itch.io のページでサインインしてください。このページは自動的に更新されます。"
+
 msgctxt "TvSignIn"
 msgid "Sign in on this TV"
 msgstr "このテレビでサインイン"
@@ -5255,6 +5283,30 @@ msgid "Sign in to Steam, to see what you own"
 msgstr "Steam にサインインして所有しているものを表示"
 
 msgctxt "SettingsWords"
+msgid "Sign in to install games from itch.io here and see the ones you own. itch.io's own sign-in page opens, and your password goes to itch.io alone. Your sign-in is kept in the same place as your others; signing out removes it."
+msgstr "サインインすると、itch.io のゲームをここでインストールし、所有しているゲームを確認できます。itch.io のサインインページが開き、パスワードは itch.io だけに送られます。サインイン情報はほかのものと同じ場所に保存され、サインアウトすると削除されます。"
+
+msgctxt "DetailsBody"
+msgid "Sign in to itch.io"
+msgstr "itch.io にサインイン"
+
+msgctxt "ItchAccount"
+msgid "Sign in to itch.io"
+msgstr "itch.io にサインイン"
+
+msgctxt "TvShell"
+msgid "Sign in to itch.io"
+msgstr "itch.io にサインイン"
+
+msgctxt "DetailsBody"
+msgid "Sign in to itch.io to install its games here."
+msgstr "itch.io のゲームをここでインストールするには、itch.io にサインインしてください。"
+
+msgctxt "TvShell"
+msgid "Sign in to itch.io to install its games here."
+msgstr "itch.io のゲームをここでインストールするには、itch.io にサインインしてください。"
+
+msgctxt "SettingsWords"
 msgid "Sign in to see which GOG games you already own. Crumpet Market keeps the key GOG gives it, in the same place as your other sign-ins, so that it can fetch your games; signing out removes it."
 msgstr "サインインすると、すでに持っている GOG のゲームがわかります。Crumpet Market は GOG から受け取ったキーを、ほかのサインイン情報と同じ場所に保存し、あなたのゲームを取得できるようにします。サインアウトすると削除されます。"
 
@@ -5265,6 +5317,10 @@ msgstr "サインインすると、所有している Steam ゲームとそれ�
 msgctxt "SettingsWords"
 msgid "Sign in to see your Epic games here, install them and start them. Epic's own sign-in page opens, and your password goes to Epic alone. Epic has no official way for other apps to do this: Crumpet Market uses Legendary, an open program made for it, which is fetched when you first sign in. It can stop working when Epic changes something. Your sign-in is kept in the same place as your others; signing out removes it."
 msgstr "サインインすると、Epic のゲームをここで表示、インストール、起動できます。Epic のサインインページが開き、パスワードは Epic にだけ送られます。Epic はほかのアプリ向けの公式な方法を用意していません。Crumpet Market は、そのために作られたオープンなプログラム Legendary を使い、最初のサインイン時に取得します。Epic が何かを変更すると、動かなくなることがあります。サインイン情報はほかのものと同じ場所に保存され、サインアウトすると削除されます。"
+
+msgctxt "TvSignIn"
+msgid "Sign in to {0} there, copy the code {0} shows, and paste it on that page."
+msgstr "そこで {0} にサインインし、{0} に表示されたコードをコピーして、そのページに貼り付けてください。"
 
 msgctxt "PluginCard"
 msgid "Sign in to {}"
@@ -5299,6 +5355,10 @@ msgid "Sign out"
 msgstr "サインアウト"
 
 msgctxt "GogAccount"
+msgid "Sign out"
+msgstr "サインアウト"
+
+msgctxt "ItchAccount"
 msgid "Sign out"
 msgstr "サインアウト"
 
@@ -5338,6 +5398,10 @@ msgctxt "TvShell"
 msgid "Sign out of Steam"
 msgstr "Steam からサインアウト"
 
+msgctxt "ItchAccount"
+msgid "Sign out of itch.io"
+msgstr "itch.io からサインアウト"
+
 msgctxt "PluginPanel"
 msgid "Sign out of {}"
 msgstr "{} からサインアウト"
@@ -5365,6 +5429,14 @@ msgstr "サインインコード {}"
 msgctxt "PluginPanel"
 msgid "Signed in"
 msgstr "サインイン済み"
+
+msgctxt "ItchAccount"
+msgid "Signed in as {0}. Crumpet Market knows {1} in your itch.io library and marks them Owned."
+msgstr "{0} としてサインインしています。Crumpet Market は itch.io ライブラリの {1} を認識し、「所有済み」と表示します。"
+
+msgctxt "TvShell"
+msgid "Signed in as {0}. Crumpet Market knows {1} in your itch.io library and marks them Owned."
+msgstr "{0} としてサインインしています。Crumpet Market は itch.io ライブラリの {1} を認識し、「所有済み」と表示します。"
 
 msgctxt "PluginPanel"
 msgid "Signed in as {}"
@@ -5606,11 +5678,19 @@ msgctxt "SettingsCards"
 msgid "Stop keeping your list in that folder"
 msgstr "そのフォルダーへのリストの保存をやめる"
 
+msgctxt "DetailsBody"
+msgid "Stop waiting"
+msgstr "待つのをやめる"
+
 msgctxt "EpicAccount"
 msgid "Stop waiting"
 msgstr "待つのをやめる"
 
 msgctxt "GogAccount"
+msgid "Stop waiting"
+msgstr "待つのをやめる"
+
+msgctxt "ItchAccount"
 msgid "Stop waiting"
 msgstr "待つのをやめる"
 
@@ -5633,6 +5713,14 @@ msgstr "GOG を待つのをやめる"
 msgctxt "SteamAccount"
 msgid "Stop waiting for Steam"
 msgstr "Steam を待つのをやめる"
+
+msgctxt "DetailsBody"
+msgid "Stop waiting for itch.io"
+msgstr "itch.io を待つのをやめる"
+
+msgctxt "ItchAccount"
+msgid "Stop waiting for itch.io"
+msgstr "itch.io を待つのをやめる"
 
 msgctxt "ReviewForm"
 msgid "Stop writing the review"
@@ -7005,6 +7093,10 @@ msgstr "Epic にあるあなたのゲーム"
 msgctxt "LibraryBody"
 msgid "Yours on GOG"
 msgstr "GOG にあるあなたのゲーム"
+
+msgctxt "LibraryBody"
+msgid "Yours on itch.io"
+msgstr "itch.io にあるあなたのゲーム"
 
 msgctxt "ExtrasPanel"
 msgid "Yours with the game on GOG. Each is saved to your downloads folder."

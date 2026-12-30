@@ -1,2 +1,13 @@
 // The colours, sizes and speeds of all three interfaces: Crumpet Kit's.
-export { Theme } from "@CrumpetKit";
+import { Theme } from "@CrumpetKit";
+export { Theme }
+
+// The colour a source's cards are marked with, by its place (`source_hue` in src/cards.rs):
+// Kit's, and after those the ones of itch.io (a brick red) and FreeToGame (a tan), which Kit
+// has none for yet.
+export global SourceHues {
+    out property <[color]> more: Theme.dark ? [#ff8a75, #d6b48c] : [#a83a2a, #74552e];
+    pure public function of(place: int) -> color {
+        return place < Theme.source-hues.length ? Theme.source-hues[place] : root.more[place - Theme.source-hues.length];
+    }
+}

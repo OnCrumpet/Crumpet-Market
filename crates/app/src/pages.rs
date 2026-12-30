@@ -1013,6 +1013,14 @@ impl App {
         if let Some(made) = crate::models::put(store.get_owned_epic(), yours) {
             store.set_owned_epic(made);
         }
+        // And on itch.io.
+        let yours = self.itch_owned_cards(&state);
+        if !yours.is_empty() {
+            tv_library.push(section("Yours on itch.io", yours.clone()));
+        }
+        if let Some(made) = crate::models::put(store.get_owned_itch(), yours) {
+            store.set_owned_itch(made);
+        }
         if let Some(made) = crate::models::put_sections(store.get_tv_library_rows(), tv_library) {
             store.set_tv_library_rows(made);
         }
@@ -1693,7 +1701,7 @@ impl App {
         let games = state
             .library
             .iter()
-            .any(|app| ["steam:", "gog:", "epic:", "amazon:"].iter().any(|shop| app.id.starts_with(shop)));
+            .any(|app| ["steam:", "gog:", "epic:", "amazon:", "itch:"].iter().any(|shop| app.id.starts_with(shop)));
         if games && !kinds.iter().any(|kind| kind == "games") {
             kinds.insert(0, "games".to_string());
         }

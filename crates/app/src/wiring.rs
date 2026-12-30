@@ -460,6 +460,9 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         epic: std::sync::RwLock::new(None),
         epic_asked: Mutex::new(None),
         epic_generation: Default::default(),
+        itch: crate::itch::Itch::named(
+            options.itch_client.clone().or_else(crumpet_fetch_accounts::itch_account::client),
+        ),
         fav_prices: Mutex::new(HashMap::new()),
         prices_asked: Mutex::new(None),
         asking_prices: std::sync::atomic::AtomicBool::new(false),
@@ -576,6 +579,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     app.share_gog_library();
     app.ask_store_accounts();
     app.share_epic_library();
+    app.itch_at_start();
     app.share_theirs(&app.state());
     app.check_reported();
     app.name_gog_games();
@@ -965,6 +969,10 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     on!(on_epic_signin_phone, |app, ui| { app.epic_signin_phone(ui) });
     on!(on_epic_cancel, |app, ui| { app.epic_cancel(ui) });
     on!(on_epic_signout, |app, ui| { app.epic_signout(ui) });
+    on!(on_itch_signin, |app, ui| { app.itch_signin(ui) });
+    on!(on_itch_signin_phone, |app, ui| { app.itch_signin_phone(ui) });
+    on!(on_itch_cancel, |app, ui| { app.itch_cancel(ui) });
+    on!(on_itch_signout, |app, ui| { app.itch_signout(ui) });
     on!(on_gog_signin, |app, ui| { app.gog_signin(ui) });
     on!(on_gog_signin_phone, |app, ui| { app.gog_signin_phone(ui) });
     on!(on_sign_in_here, |app, ui| { app.sign_in_here(ui) });

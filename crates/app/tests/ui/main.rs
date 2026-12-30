@@ -33,6 +33,7 @@ mod family;
 mod first;
 mod flatpak;
 mod fuse;
+mod itch;
 mod keyboard;
 mod layouts;
 mod library;
@@ -246,6 +247,7 @@ fn start_on(
         })),
         // No real browser is started: what would have been opened is noted.
         browser: Some(Arc::new(move |url: &str| {
+            itch::answer(url);
             // As the real one does, it refuses anything that is not a plain https link.
             if !url.starts_with("https://") || url.chars().any(|c| c.is_whitespace() || c.is_control()) {
                 return Err(crumpet_fetch::Error::Unsupported(format!(
@@ -262,6 +264,7 @@ fn start_on(
         notifier: Some(Arc::new(move |_title: &str, body: &str| said.lock().unwrap().push(body.to_string()))),
         runner: Some(Arc::new(move |program: &std::path::Path, args: &[String]| {
             web_record.lock().unwrap().push((program.to_path_buf(), args.join(" ")));
+            args.iter().for_each(|arg| itch::answer(arg));
             // A Crumpet Browser asked to hand something back: it says at once that it knows
             // what was asked for, and the person agrees. A Steam library, or a
             // sign-in to GOG or Epic (the store's one-time code).
@@ -348,6 +351,8 @@ fn start_on(
             }))
         })),
         host,
+        itch_client: itch::client(),
+        scanned: itch::scanned(),
         steam_libraries: STEAM_LIBRARY.with(|libraries| {
             let given = libraries.borrow().clone();
             // A test's own Steam is here, whatever the computer it runs on has.
@@ -377,6 +382,7 @@ fn start_on(
     };
     ui.window().set_size(slint::LogicalSize::new(w, h));
     ui.show().unwrap();
+    itch::shown(&ui);
     Session { ui, app, dirs, state_file, opened, web_opened, notified, awake, told }
 }
 

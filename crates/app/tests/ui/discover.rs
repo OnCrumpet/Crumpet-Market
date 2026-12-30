@@ -362,8 +362,9 @@ fn a_heavy_list_is_fetched_only_at_the_end_of_the_home_page() {
     s.store().invoke_row_seen(last(&s).as_str().into());
     s.store().invoke_row_seen(last(&s).as_str().into());
     assert!(s.app.later_lists_asked());
-    // A computer's are Epic's other lists (the week's gifts alone are asked for at once).
-    let later = ["Discounted on Epic", "New on Epic"].map(str::to_string);
+    // A computer's are Epic's other lists (the week's gifts alone are asked for at once), and
+    // FreeToGame's in turn with them.
+    let later = ["Discounted on Epic", "Free games to play in the browser", "New on Epic"].map(str::to_string);
     let grown = [rows, later.to_vec()].concat();
     assert_eq!(titles(&s), grown, "after everything that was there, and once");
 
@@ -628,9 +629,17 @@ fn home_has_a_chart_of_what_is_popular_now() {
         assert_eq!(row.note, "Trending on Flathub, taken in turn");
         // In the store's own order.
         let ids: Vec<String> = row.apps.iter().map(|card| card.id.to_string()).collect();
-        assert_eq!(ids, ["flathub:org.sundial.Sundial", "flathub:io.quillpad.Quillpad", "flathub:org.reelstudio.Reel"]);
+        assert_eq!(
+            ids,
+            [
+                "flathub:org.example.Glassbox",
+                "flathub:org.sundial.Sundial",
+                "flathub:io.quillpad.Quillpad",
+                "flathub:org.reelstudio.Reel"
+            ]
+        );
         if shell == Shell::Desktop {
-            s.activate("Number 2: Quillpad");
+            s.activate("Number 3: Quillpad");
             assert_eq!(s.store().get_app().id, "flathub:io.quillpad.Quillpad");
         }
     }

@@ -107,6 +107,7 @@ impl App {
             Action::SignIn(Account::Gog) => self.sign_in_to(ui, SourceKind::Gog),
             Action::SignIn(Account::Epic) => self.sign_in_to(ui, SourceKind::Epic),
             Action::SignIn(Account::Steam) => self.sign_in_to(ui, SourceKind::Steam),
+            Action::SignIn(Account::Itch) => self.sign_in_to(ui, SourceKind::Itch),
             // Settings › Storage, which lists what takes room and can clear it.
             Action::FreeRoom => {
                 self.show_settings(ui, 8, 8);

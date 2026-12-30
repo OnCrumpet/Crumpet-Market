@@ -46,6 +46,8 @@ enum From {
     Own,
     /// No one place: a drawing (`Marks` in ui/plugin-settings.slint).
     Mark(i32),
+    /// Its letters stay: whether its logo may be shown was not asked of it.
+    Letters,
 }
 
 struct Look {
@@ -92,7 +94,10 @@ const LOOKS: &[Look] = &[
     look("recipe", From::Mark(2), "", ""),                                          // (not shown)
     look("torrent", From::Mark(3), "", "Q133862"),                                  // (not shown)
     look("repo", From::Mark(4), "", ""),                                            // (not shown)
-    look("retro", From::Mark(5), "", ""),                                           // (not shown)
+    look("retro", From::Mark(6), "", ""),                                           // (not shown)
+    look("elsewhere", From::Mark(7), "", ""),                                       // (not shown)
+    look("itch", From::Letters, "https://itch.io/", ""),                            // (not shown)
+    look("freetogame", From::Letters, "https://www.freetogame.com/", ""),           // (not shown)
     look("launcher", From::Mark(5), "", ""),                                        // (not shown)
     look("epic", From::At("https://github.com/EpicGames.png"), "https://store.epicgames.com/", "Q59510068"), // (not shown)
     look(
@@ -280,7 +285,7 @@ impl App {
             From::Site(host) => Some(Picture::Site(host.to_string())),
             From::At(url) => Some(Picture::At(url.to_string())),
             From::System => Some(Picture::System),
-            From::Own | From::Mark(_) => None,
+            From::Own | From::Mark(_) | From::Letters => None,
         }
     }
 

@@ -100,7 +100,7 @@ export struct AppCard {
     more-sources: int,
     // Where another of them that works here costs less: "$17.99 on GOG". "" else.
     cheaper: string,
-    // Which source it comes from, as a place in `Theme.source-hues` (0 for none),
+    // Which source it comes from, as a place in `SourceHues` (0 for none),
     // and the same for up to two of its other sources: their colours are the dots
     // beside the source's name.
     source-hue: int,
@@ -296,7 +296,7 @@ export struct ActivityRow {
 // Something an app's makers wrote for the people who use it: its title, when and
 // by whom ("2026-11-20  ·  ConcernedApe"), how it begins, and where the rest is.
 // One of the sources Crumpet Market uses, for Home's "Where your apps come from": its name
-// and colour (a place in `Theme.source-hues`) and what it is doing for the person
+// and colour (a place in `SourceHues`) and what it is doing for the person
 // ("212 owned", "5 of yours", "Not signed in").
 // (`about` is what the source is, in a line; `icons`, a few of the things from it
 // that are already on the page; `on`, that it is the one being browsed.)
@@ -437,7 +437,7 @@ export struct ReviewStore {
     // The app's id at that store.
     id: string,
     name: string,
-    // Which of the sources' colours (`Theme.source-hues`).
+    // Which of the sources' colours (`SourceHues`).
     hue: int,
     figure: string,
     note: string,
@@ -582,7 +582,7 @@ export struct SourceTab {
     // The app's id at that source.
     id: string,
     label: string,
-    // Which of the sources' colours (`Theme.source-hues`).
+    // Which of the sources' colours (`SourceHues`).
     hue: int,
     // What is worth knowing of it beside the others: its price, its version, or
     // that it is the person's already ("Yours", "Installed"). "" when not known.
@@ -685,7 +685,7 @@ export struct PluginRow {
     on: bool,
     letters: string,
     tint: color,
-    // Its place in `Theme.source-hues`; 0 where it has only its tint.
+    // Its place in `SourceHues`; 0 where it has only its tint.
     hue: int,
     // 0 one Crumpet Market has of its own, 1 an added store, 2 an added repository, 3 a theme,
     // 4 a place asked for information about apps, 5 what runs apps made for another system.
@@ -1495,6 +1495,8 @@ export global Store {
     in property <[AppCard]> owned;
     // The same, of Epic.
     in property <[AppCard]> owned-epic;
+    // And of itch.io.
+    in property <[AppCard]> owned-itch;
 
     // --- this device ------------------------------------------------------------
     // "Ubuntu 24.04.1 LTS" and "Linux 6.8.0 · x86_64".
@@ -1635,6 +1637,16 @@ export global Store {
     in property <bool> epic-available;
     in property <bool> epic-signed-in;
     in property <string> epic-summary;
+    // itch.io: 0 idle, 1 waiting for the page in the person's own browser and for itch.io, 3
+    // showing a TV's ways to sign in. Not available where nobody can sign in yet: nothing
+    // offers it then. The name the account goes by, once signed in.
+    in property <int> itch-state;
+    in property <bool> itch-available;
+    in property <bool> itch-signed-in;
+    in property <string> itch-name;
+    in property <string> itch-summary;
+    // The game on the page is itch.io's, which gives its files only to who is signed in.
+    in property <bool> itch-unsigned;
     in property <bool> gog-signed-in;
     in property <string> gog-summary;
     // Nobody is signed in here, and the window reviews are posted from still is.
@@ -2134,6 +2146,10 @@ export global Store {
     callback epic-signin-phone();
     callback epic-cancel();
     callback epic-signout();
+    callback itch-signin();
+    callback itch-signin-phone();
+    callback itch-cancel();
+    callback itch-signout();
     // Sign in to GOG with the person's phone: a code on screen to scan.
     callback gog-signin-phone();
     // On a TV, from the screen that shows a sign-in's codes: do it on the TV itself, or stop.

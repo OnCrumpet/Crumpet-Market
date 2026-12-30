@@ -4,7 +4,7 @@ use crate::settings::Change;
 use crate::text::{counted, l, plural};
 use crate::{i18n, App, AppWindow, Shell, Store};
 use crumpet_fetch::catalog::SearchOutcome;
-use crumpet_fetch::model::{AppId, AppSummary};
+use crumpet_fetch::model::{AppId, AppSummary, SourceKind};
 use slint::{ComponentHandle, Model, ModelRc, SharedString};
 use std::collections::HashMap;
 use std::hash::Hash;
@@ -118,7 +118,14 @@ impl App {
                 }
                 store.set_searching(false);
                 store.set_searched(!apps.is_empty());
+                let how_far = app.how_far_a_search_goes(kind);
                 store.set_search_note(l(match apps.len() {
+                    // (Two sentences, each in the person's language by itself.)
+                    n if !how_far.is_empty() => {
+                        let forward = format!("What {} puts forward: {}.", kind.label(), plural(n, "app"));
+                        let said = if n > 0 { i18n::tr(&forward) + " " } else { String::new() };
+                        said + &how_far
+                    }
                     0 => format!(
                         "{} has no list of its own to browse. Search, and only what it has is shown.",
                         kind.label()
@@ -564,7 +571,36 @@ impl App {
         if self.plugins_asked.load(Ordering::SeqCst) > 0 {
             note.push("Still looking for torrents…".to_string());
         }
-        note.iter().map(|sentence| i18n::tr(sentence)).collect::<Vec<_>>().join(" ").into()
+        // Where itch.io is what is looked in, or games are what was found: what is missing.
+        let looked_in = *self.pinned.lock().unwrap() == Some(SourceKind::Itch);
+        let games = || self.results.lock().unwrap().1.iter().any(|app| app.id.source.has_only_games());
+        let itch = self.catalog().active_sources().contains(&SourceKind::Itch);
+        let unsearched =
+            if itch && (looked_in || games()) { self.how_far_a_search_goes(SourceKind::Itch) } else { String::new() };
+        let mut said: Vec<String> = note.iter().map(|sentence| i18n::tr(sentence)).collect();
+        said.extend(Some(unsearched).filter(|said| !said.is_empty()));
+        said.join(" ").into()
+    }
+
+    /// Where a search of this source is not of everything it has (at itch.io it is of what the
+    /// person owns there): that, in the language in use, and else nothing.
+    fn how_far_a_search_goes(&self, kind: SourceKind) -> String {
+        use crumpet_fetch::source::Searches;
+        let name = kind.label();
+        let found = format!("A search finds only what you own at {name}.");
+        let said = match self.catalog().searches(kind) {
+            Searches::Everything => return String::new(),
+            Searches::Owned => vec![found],
+            Searches::NothingSignedOut => {
+                let mut said =
+                    vec![format!("{name} lets no other app search its games, so they can only be browsed here.")];
+                if self.itch.client.is_some() {
+                    said.push(format!("Sign in to {name}, and a search finds what you own there."));
+                }
+                said
+            }
+        };
+        said.iter().map(|sentence| i18n::tr(sentence)).collect::<Vec<_>>().join(" ")
     }
 
     /// Are the results of the search on screen in another order than the likeliest first,

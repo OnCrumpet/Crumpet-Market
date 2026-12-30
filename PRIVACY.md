@@ -127,6 +127,14 @@ from other people's. The
   games you install, and, when you start one, a one-time code for it. Legendary, the
   program that does this, comes from GitHub, and asks a server of its makers
   (`api.legendary.gl`), at most once a day, for the numbers Epic's launcher goes by;
+- itch.io, for its lists of games, the prices, tags and pictures of those in a list you
+  have come to, and the page of one you open; and, only if you sign in to it, what you own
+  there, a few times a day, and the files of a game when you open its page, install it or
+  look for updates. It learns which games these are. The key it gives is kept where your
+  other sign-ins are, and itch.io is asked to forget it when you sign out;
+- FreeToGame (`www.freetogame.com`), for its list of games that cost nothing to play, which
+  is fetched whole, and for the description and pictures of one whose page you open: it
+  learns which game that was;
 - Amazon, only if you signed in to it with version 0.12 or older: it is asked to take this
   device off your account's list of devices, and the key to your account is then deleted
   here. That is tried when Crumpet Market opens, for a week at most; after that the key is

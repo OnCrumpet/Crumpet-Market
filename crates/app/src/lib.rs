@@ -97,6 +97,7 @@ mod epic;
 mod gate;
 mod gog_play;
 mod installing;
+mod itch;
 mod keyboard;
 mod library;
 #[cfg(target_os = "linux")]
@@ -543,6 +544,8 @@ pub struct App {
     epic: std::sync::RwLock<Option<crumpet_fetch::account::EpicAccount>>,
     epic_asked: Mutex<Option<std::time::Instant>>,
     epic_generation: std::sync::atomic::AtomicU64,
+    /// The itch.io account signed in to, and what it owns.
+    itch: itch::Itch,
     /// Playing GOG games, and the keys to the person's GOG account.
     gog_play: crumpet_fetch_install::gog_play::GogPlay,
     /// What each favourite sold on Steam or GOG cost at the last look, by its id.
@@ -1348,6 +1351,7 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
             app.check_prices();
             app.check_gog_wishlist();
             app.refresh_epic_quietly();
+            app.refresh_itch_quietly();
         });
     }
     // Left open (as on a TV) or in the tray: look again as often as the person chose
@@ -1369,6 +1373,7 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
                 app.load_own_tests();
             }
             app.refresh_epic_quietly();
+            app.refresh_itch_quietly();
             app.check_reported();
             let hours = app.state().check_every_hours();
             if hours > 0 && last.get().elapsed() >= std::time::Duration::from_secs(u64::from(hours) * 60 * 60) {

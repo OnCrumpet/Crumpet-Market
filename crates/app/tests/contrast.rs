@@ -6,7 +6,7 @@
 //! changing either is what this checks. Measured as the Web Content Accessibility
 //! Guidelines do: 4.5 to 1 for words, 3 to 1 for what is not words or is large.
 
-use crumpet_market::{AppWindow, Theme};
+use crumpet_market::{AppWindow, SourceHues, Theme};
 use slint::{ComponentHandle, Model};
 
 type Rgb = [f64; 3];
@@ -94,7 +94,8 @@ impl Shade {
     }
     /// Every source's colour, without the first, which is none.
     fn hues(&self) -> Vec<Rgb> {
-        self.theme().get_source_hues().iter().skip(1).map(plain).collect()
+        let more = self.ui.global::<SourceHues>().get_more();
+        self.theme().get_source_hues().iter().skip(1).chain(more.iter()).map(plain).collect()
     }
 }
 
@@ -214,9 +215,9 @@ fn initials_in_place_of_a_picture_read_on_every_made_up_colour() {
 #[test]
 fn a_sources_initials_read_on_its_own_colour() {
     let stop = number(WIDGETS, "tint.darker(", "tint.darker(", ")");
-    let dark = number(PLUGINS, "Theme.dark ? Theme.source-hues[plugin.hue]", ".darker(", ")");
+    let dark = number(PLUGINS, "Theme.dark ? SourceHues.of(plugin.hue)", ".darker(", ")");
     // (Said in one place, for a card and for the page it opens.)
-    assert_eq!(PLUGINS.matches("Theme.source-hues[").count(), 2);
+    assert_eq!(PLUGINS.matches("SourceHues.of(").count(), 2);
     assert_eq!(PLUGINS.matches("tint: Letters.ground(").count(), 1);
     for shade in Shade::both() {
         for hue in shade.hues() {

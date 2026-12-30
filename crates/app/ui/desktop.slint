@@ -1,7 +1,7 @@
 // Desktop: sidebar navigation, a search field that is always visible, and a card grid
 // that reflows with the window. Built for a pointer and a keyboard:
 // Ctrl+K or Ctrl+F jumps to search, Escape goes back, Tab walks through everything.
-import { Theme } from "theme.slint";
+import { Theme, SourceHues } from "theme.slint";
 import { AppCard, Section, Store } from "types.slint";
 import { AppIcon, Button, Busy, Chip, ChipRow, ChoiceChip, EmptyState, ProgressBar, SearchField, Appear, FadeIn, Press, LimitBanner, InstallCorner } from "widgets.slint";
 import { CardLook, ActivityStrip, OnePick, AppTile, NotOffered, ResultRow, GameKinds, KindFilter, ResultOrder, SourceBrowser, SourceFilter, Picks, SaleBanner, NewVersionBanner, SideBySide, NewsPanel, ReviewPanel, SourcesPanel, RoomPanel, TopChart, UpdatesBanner, Welcome } from "lists.slint";
@@ -546,7 +546,7 @@ export component DesktopShell inherits Rectangle {
                                                     width: 10px;
                                                     height: 10px;
                                                     border-radius: 5px;
-                                                    background: Theme.source-hues[section.apps[0].source-hue];
+                                                    background: SourceHues.of(section.apps[0].source-hue);
                                                 }
                                             }
                                             VerticalLayout {

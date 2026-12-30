@@ -347,6 +347,7 @@ impl App {
         self.videos.lock().unwrap().clear();
         store.set_is_steam(id.starts_with("steam:"));
         store.set_steam_owned_unknown(false);
+        store.set_itch_unsigned(false);
         // Taken off in Steam itself since it was last looked for: no longer marked
         // installed beside its other sources ("Steam · Installed" stood beside
         // "Install with Steam").
@@ -877,8 +878,10 @@ impl App {
         let source_page = crumpet_fetch::model::source_page(&details.summary.id, &distro).or_else(|| {
             // A store whose pages go by a name: the page its own entry gives.
             let page = details.summary.homepage.clone();
-            (matches!(details.summary.id.source, SourceKind::Gog | SourceKind::Epic | SourceKind::XboxCloud)
-                && install::store_link_ok(&page))
+            (matches!(
+                details.summary.id.source,
+                SourceKind::Gog | SourceKind::Epic | SourceKind::XboxCloud | SourceKind::FreeToGame
+            ) && install::store_link_ok(&page))
             .then_some(page)
         });
         let source_page = source_page.unwrap_or_default();
@@ -926,6 +929,13 @@ impl App {
             && self.steam.read().unwrap().is_none()
             && details.summary.installed_version.is_none();
         store.set_steam_owned_unknown(unknown);
+        // itch.io gives a game's files to nobody who is not signed in there, a free one's either.
+        store.set_itch_unsigned(
+            details.summary.id.source == SourceKind::Itch
+                && self.itch.client.is_some()
+                && self.itch_account().is_none()
+                && details.summary.installed_version.is_none(),
+        );
         // What the system's package manager has, when the store's own library has nothing.
         if store.get_installed_version().is_empty() {
             store.set_installed_version(details.summary.installed_version.clone().unwrap_or_default().into());
@@ -1399,6 +1409,7 @@ impl App {
                 | SourceKind::Amazon
                 | SourceKind::Launchers
                 | SourceKind::XboxCloud
+                | SourceKind::FreeToGame
         );
         store.set_release_age(if a_shop { SharedString::new() } else { l(age) });
         // Elsewhere the date is the newest version's, not when the app came out: said

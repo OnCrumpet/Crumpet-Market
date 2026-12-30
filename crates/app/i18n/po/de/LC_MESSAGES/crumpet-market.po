@@ -1164,6 +1164,10 @@ msgctxt "SteamAccount"
 msgid "Confirm signing out of Steam"
 msgstr "Abmelden von Steam bestätigen"
 
+msgctxt "ItchAccount"
+msgid "Confirm signing out of itch.io"
+msgstr "Abmelden von itch.io bestätigen"
+
 msgctxt "PluginPanel"
 msgid "Confirm signing out of {}"
 msgstr "Abmelden von {} bestätigen"
@@ -3884,6 +3888,10 @@ msgctxt "GogAccount"
 msgid "Press again to sign out"
 msgstr "Noch einmal drücken zum Abmelden"
 
+msgctxt "ItchAccount"
+msgid "Press again to sign out"
+msgstr "Noch einmal drücken zum Abmelden"
+
 msgctxt "PluginPanel"
 msgid "Press again to sign out"
 msgstr "Noch einmal drücken zum Abmelden"
@@ -4504,6 +4512,10 @@ msgctxt "TvSignIn"
 msgid "Scan this with the Steam app on your phone, or open {} and enter this code:"
 msgstr "Scanne dies mit der Steam-App auf deinem Handy, oder öffne {} und gib diesen Code ein:"
 
+msgctxt "TvSignIn"
+msgid "Scan this with your phone, or open this address on any device on your home network:"
+msgstr "Scanne das mit deinem Handy, oder öffne diese Adresse auf einem Gerät in deinem Heimnetz:"
+
 msgctxt "PluginPanel"
 msgid "Scan this with your phone, or open {} and enter this code:"
 msgstr "Scanne das mit deinem Handy, oder öffne {} und gib diesen Code ein:"
@@ -4956,6 +4968,10 @@ msgctxt "LibraryBody"
 msgid "Show all of your GOG games"
 msgstr "Alle deine GOG-Spiele anzeigen"
 
+msgctxt "LibraryBody"
+msgid "Show all of your itch.io games"
+msgstr "Alle deine itch.io-Spiele anzeigen"
+
 msgctxt "Clamped"
 msgid "Show all of {}"
 msgstr "Alles anzeigen: {}"
@@ -5015,6 +5031,10 @@ msgstr "Weniger deiner Epic-Spiele anzeigen"
 msgctxt "LibraryBody"
 msgid "Show fewer of your GOG games"
 msgstr "Weniger deiner GOG-Spiele anzeigen"
+
+msgctxt "LibraryBody"
+msgid "Show fewer of your itch.io games"
+msgstr "Weniger deiner itch.io-Spiele anzeigen"
 
 msgctxt "ActivityBox"
 msgid "Show in folder"
@@ -5196,6 +5216,14 @@ msgctxt "SteamAccount"
 msgid "Sign in on Steam's page in the window that opened. Close it to stop."
 msgstr "Melde dich im geöffneten Fenster auf der Steam-Seite an. Schließe es, um abzubrechen."
 
+msgctxt "DetailsBody"
+msgid "Sign in on itch.io's page in your browser. This page updates by itself."
+msgstr "Melde dich auf der Seite von itch.io in deinem Browser an. Diese Seite aktualisiert sich von selbst."
+
+msgctxt "ItchAccount"
+msgid "Sign in on itch.io's page in your browser. This page updates by itself."
+msgstr "Melde dich auf der Seite von itch.io in deinem Browser an. Diese Seite aktualisiert sich von selbst."
+
 msgctxt "TvSignIn"
 msgid "Sign in on this TV"
 msgstr "Auf diesem Fernseher anmelden"
@@ -5261,6 +5289,30 @@ msgid "Sign in to Steam, to see what you own"
 msgstr "Bei Steam anmelden, um zu sehen, was du besitzt"
 
 msgctxt "SettingsWords"
+msgid "Sign in to install games from itch.io here and see the ones you own. itch.io's own sign-in page opens, and your password goes to itch.io alone. Your sign-in is kept in the same place as your others; signing out removes it."
+msgstr "Melde dich an, um Spiele von itch.io hier zu installieren und zu sehen, welche dir gehören. Die Anmeldeseite von itch.io öffnet sich, und dein Passwort geht nur an itch.io. Deine Anmeldung liegt am selben Ort wie deine anderen; beim Abmelden wird sie entfernt."
+
+msgctxt "DetailsBody"
+msgid "Sign in to itch.io"
+msgstr "Bei itch.io anmelden"
+
+msgctxt "ItchAccount"
+msgid "Sign in to itch.io"
+msgstr "Bei itch.io anmelden"
+
+msgctxt "TvShell"
+msgid "Sign in to itch.io"
+msgstr "Bei itch.io anmelden"
+
+msgctxt "DetailsBody"
+msgid "Sign in to itch.io to install its games here."
+msgstr "Melde dich bei itch.io an, um die Spiele von dort hier zu installieren."
+
+msgctxt "TvShell"
+msgid "Sign in to itch.io to install its games here."
+msgstr "Melde dich bei itch.io an, um die Spiele von dort hier zu installieren."
+
+msgctxt "SettingsWords"
 msgid "Sign in to see which GOG games you already own. Crumpet Market keeps the key GOG gives it, in the same place as your other sign-ins, so that it can fetch your games; signing out removes it."
 msgstr "Melde dich an, um zu sehen, welche GOG-Spiele du schon besitzt. Crumpet Market bewahrt den Schlüssel, den GOG ihm gibt, am selben Ort wie deine anderen Anmeldungen auf, um deine Spiele abrufen zu können; beim Abmelden wird er entfernt."
 
@@ -5271,6 +5323,10 @@ msgstr "Melde dich an, um zu sehen, welche Steam-Spiele du schon besitzt und wie
 msgctxt "SettingsWords"
 msgid "Sign in to see your Epic games here, install them and start them. Epic's own sign-in page opens, and your password goes to Epic alone. Epic has no official way for other apps to do this: Crumpet Market uses Legendary, an open program made for it, which is fetched when you first sign in. It can stop working when Epic changes something. Your sign-in is kept in the same place as your others; signing out removes it."
 msgstr "Melde dich an, um deine Epic-Spiele hier zu sehen, zu installieren und zu starten. Epics eigene Anmeldeseite öffnet sich, und dein Passwort geht nur an Epic. Epic bietet anderen Apps dafür keinen offiziellen Weg: Crumpet Market verwendet Legendary, ein offenes Programm dafür, das bei deiner ersten Anmeldung geladen wird. Es kann aufhören zu funktionieren, wenn Epic etwas ändert. Deine Anmeldung wird am selben Ort wie deine anderen aufbewahrt; beim Abmelden wird sie entfernt."
+
+msgctxt "TvSignIn"
+msgid "Sign in to {0} there, copy the code {0} shows, and paste it on that page."
+msgstr "Melde dich dort bei {0} an, kopiere den Code, den {0} anzeigt, und füge ihn auf der Seite ein."
 
 msgctxt "PluginCard"
 msgid "Sign in to {}"
@@ -5305,6 +5361,10 @@ msgid "Sign out"
 msgstr "Abmelden"
 
 msgctxt "GogAccount"
+msgid "Sign out"
+msgstr "Abmelden"
+
+msgctxt "ItchAccount"
 msgid "Sign out"
 msgstr "Abmelden"
 
@@ -5344,6 +5404,10 @@ msgctxt "TvShell"
 msgid "Sign out of Steam"
 msgstr "Von Steam abmelden"
 
+msgctxt "ItchAccount"
+msgid "Sign out of itch.io"
+msgstr "Von itch.io abmelden"
+
 msgctxt "PluginPanel"
 msgid "Sign out of {}"
 msgstr "Von {} abmelden"
@@ -5371,6 +5435,14 @@ msgstr "Anmeldecode {}"
 msgctxt "PluginPanel"
 msgid "Signed in"
 msgstr "Angemeldet"
+
+msgctxt "ItchAccount"
+msgid "Signed in as {0}. Crumpet Market knows {1} in your itch.io library and marks them Owned."
+msgstr "Angemeldet als {0}. Crumpet Market kennt {1} in deiner itch.io-Bibliothek und markiert sie als „In Besitz“."
+
+msgctxt "TvShell"
+msgid "Signed in as {0}. Crumpet Market knows {1} in your itch.io library and marks them Owned."
+msgstr "Angemeldet als {0}. Crumpet Market kennt {1} in deiner itch.io-Bibliothek und markiert sie als „In Besitz“."
 
 msgctxt "PluginPanel"
 msgid "Signed in as {}"
@@ -5612,11 +5684,19 @@ msgctxt "SettingsCards"
 msgid "Stop keeping your list in that folder"
 msgstr "Deine Liste nicht mehr in diesem Ordner halten"
 
+msgctxt "DetailsBody"
+msgid "Stop waiting"
+msgstr "Nicht mehr warten"
+
 msgctxt "EpicAccount"
 msgid "Stop waiting"
 msgstr "Nicht mehr warten"
 
 msgctxt "GogAccount"
+msgid "Stop waiting"
+msgstr "Nicht mehr warten"
+
+msgctxt "ItchAccount"
 msgid "Stop waiting"
 msgstr "Nicht mehr warten"
 
@@ -5639,6 +5719,14 @@ msgstr "Nicht mehr auf GOG warten"
 msgctxt "SteamAccount"
 msgid "Stop waiting for Steam"
 msgstr "Nicht mehr auf Steam warten"
+
+msgctxt "DetailsBody"
+msgid "Stop waiting for itch.io"
+msgstr "Nicht mehr auf itch.io warten"
+
+msgctxt "ItchAccount"
+msgid "Stop waiting for itch.io"
+msgstr "Nicht mehr auf itch.io warten"
 
 msgctxt "ReviewForm"
 msgid "Stop writing the review"
@@ -7011,6 +7099,10 @@ msgstr "Deine auf Epic"
 msgctxt "LibraryBody"
 msgid "Yours on GOG"
 msgstr "Deine auf GOG"
+
+msgctxt "LibraryBody"
+msgid "Yours on itch.io"
+msgstr "Deine auf itch.io"
 
 msgctxt "ExtrasPanel"
 msgid "Yours with the game on GOG. Each is saved to your downloads folder."

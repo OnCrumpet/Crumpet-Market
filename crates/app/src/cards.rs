@@ -24,7 +24,7 @@ pub(crate) fn covered(card: AppCard) -> AppCard {
     }
 }
 
-/// A source's place in `Theme.source-hues`, the colour its cards are marked with.
+/// A source's place in `SourceHues` (ui/theme.slint), the colour its cards are marked with.
 /// The theme lists the colours in this order, after an empty place 0 for "no source".
 pub(crate) fn source_hue(kind: SourceKind) -> i32 {
     match kind {
@@ -66,8 +66,7 @@ pub(crate) fn source_hue(kind: SourceKind) -> i32 {
         SourceKind::Launchers => 19,
         // (The Microsoft Store's: it is the same shop's.)
         SourceKind::XboxCloud => 17,
-        // (Nor Homebrew's Macs and what a computer's other launchers installed: a Mac has both,
-        // in one colour, and no list has them side by side.)
+        // (After Kit's: see `SourceHues` in ui/theme.slint.)
         SourceKind::Itch => 24,
         SourceKind::FreeToGame => 25,
         // The person's own console games, and what other launchers installed: no store's.

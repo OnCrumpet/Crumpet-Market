@@ -1,7 +1,7 @@
 // An app as lists show it (a tile, a row), and the banners that sit above lists.
 
 import { Sounds } from "@CrumpetKit";
-import { Theme } from "theme.slint";
+import { Theme, SourceHues } from "theme.slint";
 import { ActivityRow, AppCard, HomeNews, HomeReview, PickLook, Section, SourceTile, Store, TorrentChoice } from "types.slint";
 import { Whole, AppIcon, Chip, ChipRow, ChoiceChip, Button, Press, ProgressBar, Marquee } from "widgets.slint";
 
@@ -137,7 +137,7 @@ export component SourceChip inherits Rectangle {
     // A source's own colour, lighter on the label's dark ground: in the light theme it
     // is a deep one, for white paper.
     pure function hue(i: int) -> color {
-        return root.on-picture && !Theme.dark ? Theme.source-hues[i].mix(white, 0.5) : Theme.source-hues[i];
+        return root.on-picture && !Theme.dark ? SourceHues.of(i).mix(white, 0.5) : SourceHues.of(i);
     }
     property <length> dot: root.font-size * 0.85;
     property <length> step: root.dot * 0.7;
@@ -153,7 +153,7 @@ export component SourceChip inherits Rectangle {
     clip: root.fit-word != "";
     height: root.font-size * 1.85;
     border-radius: self.height / 2;
-    background: root.on-picture ? #0b0d12b8 : Theme.source-hues[app.source-hue].with-alpha(0.2);
+    background: root.on-picture ? #0b0d12b8 : SourceHues.of(app.source-hue).with-alpha(0.2);
     // As long as its words, and it may be cut short; never the card's other
     // things pushed out.
     min-width: 0px;
@@ -205,7 +205,7 @@ export component SourceChip inherits Rectangle {
             background: root.on-picture ? #0b0d12 : transparent;
             // (No stronger than its word can be read on.)
             Rectangle {
-                background: Theme.source-hues[app.source-hue].with-alpha(root.on-picture ? 0.5 : Theme.themed ? 0.12 : 0.24);
+                background: SourceHues.of(app.source-hue).with-alpha(root.on-picture ? 0.5 : Theme.themed ? 0.12 : 0.24);
             }
             accessible-label: app.fit == 1 ? @tr("Made for TVs") : app.fit == 2 ? @tr("Works on TVs") : app.fit == 3 ? @tr("Desktop app") : app.fit == 6 ? @tr("Works on phones") : app.fit == 7 ? @tr("Works on handhelds") : @tr("Phone app");
             HorizontalLayout {
@@ -1222,7 +1222,7 @@ export component SourcesPanel inherits Rectangle {
         width: root.tile-w;
         height: root.tile-h;
         border-radius: Theme.corner-large;
-        background: Theme.source-hues[tile.hue].with-alpha(0.14);
+        background: SourceHues.of(tile.hue).with-alpha(0.14);
         accessible-role: text;
         accessible-label: tile.name + ": " + tile.about + ". " + tile.status;
         HorizontalLayout {
@@ -1231,7 +1231,7 @@ export component SourcesPanel inherits Rectangle {
             spacing: 10px;
             VerticalLayout {
                 alignment: center;
-                Rectangle { width: 10px; height: 10px; border-radius: 5px; background: Theme.source-hues[tile.hue]; }
+                Rectangle { width: 10px; height: 10px; border-radius: 5px; background: SourceHues.of(tile.hue); }
             }
             VerticalLayout {
                 alignment: center;

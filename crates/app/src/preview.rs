@@ -171,6 +171,10 @@ fn game(source: Option<SourceKind>) -> bool {
                 | SourceKind::Amazon
                 | SourceKind::Launchers
                 | SourceKind::XboxCloud
+                | SourceKind::Itch
+                | SourceKind::Elsewhere
+                | SourceKind::FreeToGame
+                | SourceKind::Retro
         )
     )
 }

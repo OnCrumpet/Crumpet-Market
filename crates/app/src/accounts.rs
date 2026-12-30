@@ -257,6 +257,7 @@ impl App {
             SourceKind::Steam => self.steam.read().unwrap().as_ref().is_some_and(|account| account.owns_key(&id.key)),
             SourceKind::Gog => self.gog.read().unwrap().as_ref().is_some_and(|account| account.owns_key(&id.key)),
             SourceKind::Epic => self.epic.read().unwrap().as_ref().is_some_and(|account| account.owns_key(&id.key)),
+            SourceKind::Itch => self.itch_account().is_some_and(|account| account.owns_key(&id.key)),
             _ => false,
         }
     }
@@ -521,8 +522,8 @@ impl App {
     }
 
     /// "Sign in on this TV", from the screen with the codes: the same store's sign-in in
-    /// Crumpet Browser, which a remote can drive. GitHub's and an added store's codes stay
-    /// good there; the others' are let go of.
+    /// Crumpet Browser, which a remote can drive. GitHub's, an added store's and itch.io's codes
+    /// stay good there; the others' are let go of.
     pub fn sign_in_here(self: &Arc<Self>, ui: &AppWindow) {
         // The press that brought the screen up, held a little long, is not an answer to it.
         let just_now = |since: std::time::Instant| since.elapsed().as_millis() < 700;
@@ -540,6 +541,8 @@ impl App {
             self.gog_signin(ui);
         } else if store.get_epic_state() == 3 {
             self.epic_signin(ui);
+        } else if store.get_itch_state() == 3 {
+            self.itch_signin(ui);
         }
     }
 
@@ -558,6 +561,8 @@ impl App {
             self.gog_cancel(ui);
         } else if store.get_epic_state() == 3 {
             self.epic_cancel(ui);
+        } else if store.get_itch_state() == 3 {
+            self.itch_cancel(ui);
         }
     }
 
@@ -581,7 +586,7 @@ impl App {
         }
         let waiting = |ui: &AppWindow| {
             let store = ui.global::<Store>();
-            store.get_signin_state() == 2 || store.get_store_signin_state() == 2
+            store.get_signin_state() == 2 || store.get_store_signin_state() == 2 || store.get_itch_state() == 3
         };
         // Back ends the sign-in, and with it this download and what would open after it.
         let turn = self.browser_turn.fetch_add(1, Ordering::SeqCst) + 1;
@@ -633,6 +638,8 @@ impl App {
             (SourceKind::Gog, false) => self.gog_signin(ui),
             (SourceKind::Epic, true) => self.epic_signin_phone(ui),
             (SourceKind::Epic, false) => self.epic_signin(ui),
+            (SourceKind::Itch, true) => self.itch_signin_phone(ui),
+            (SourceKind::Itch, false) => self.itch_signin(ui),
             _ => {}
         }
     }

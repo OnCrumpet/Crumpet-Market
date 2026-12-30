@@ -28,7 +28,7 @@ fn flatpak_stores(state: &State) -> Vec<crumpet_fetch::source::flatpaks::Added> 
 }
 
 /// An app that is being put on the device is not taken off at the same time.
-fn wait_to_remove(name: &str) -> String {
+pub(crate) fn wait_to_remove(name: &str) -> String {
     format!("{name} is being installed or updated. Remove it when that has finished.")
 }
 
@@ -1280,7 +1280,7 @@ impl App {
         let wanted: Vec<crate::state::Favourite> = state
             .favourites
             .iter()
-            .filter(|favourite| ["steam:", "gog:", "epic:"].iter().any(|shop| favourite.id.starts_with(shop)))
+            .filter(|favourite| ["steam:", "gog:", "epic:", "itch:"].iter().any(|shop| favourite.id.starts_with(shop)))
             .filter(|favourite| state.installed(&favourite.id).is_none())
             .filter(|favourite| AppId::parse(&favourite.id).is_none_or(|id| !self.owns(&id)))
             .cloned()
@@ -1390,6 +1390,10 @@ impl App {
                     | SourceKind::Amazon
                     | SourceKind::Launchers
                     | SourceKind::XboxCloud
+                    | SourceKind::Itch
+                    | SourceKind::Elsewhere
+                    | SourceKind::FreeToGame
+                    | SourceKind::Retro
             )
         };
         let mut found: Vec<(u64, AppCard)> = Vec::new();
@@ -1492,7 +1496,7 @@ impl App {
     }
 
     /// What is the person's and could be on this device but is not, the likeliest
-    /// next install of all: games their GOG and Epic accounts own first, then their
+    /// next install of all: games their GOG, Epic and itch.io accounts own first, then their
     /// favourites from sources this device can use. As little as is kept of each: see
     /// `yours_listed` for the rest. Nothing in family mode: favourites carry no word
     /// of whether they are for adults, and whoever is using the device then did not
@@ -1516,7 +1520,8 @@ impl App {
             app.icon_url = Some(title.picture.clone()).filter(|picture| !picture.is_empty());
             found.push(app);
         }
-        found.extend(self.epic_owned().into_iter().filter(|app| state.installed(&app.id.to_string()).is_none()));
+        let more = self.epic_owned().into_iter().chain(self.itch_owned());
+        found.extend(more.filter(|app| state.installed(&app.id.to_string()).is_none()));
         let here = self.catalog().active_sources();
         // Games the Steam account owns, played last first: Steam gives only their
         // numbers, so each has no name until its store page is asked (`load_yours`),
@@ -2035,6 +2040,7 @@ impl App {
         let steam = self.steam.read().unwrap().as_ref().map(|account| account.owned.len());
         let gog = self.gog.read().unwrap().as_ref().map(|account| account.owned.len());
         let epic = self.epic.read().unwrap().as_ref().map(|account| account.owned.len());
+        let itch = self.itch_account().map(|account| account.owned.len());
         kinds
             .iter()
             .map(|&kind| {
@@ -2050,6 +2056,10 @@ impl App {
                         crate::i18n::trn("{n} owned", "{n} owned", epic.unwrap_or_default())
                     }
                     (SourceKind::Epic, ..) if store.get_epic_available() => crate::l("Not signed in").to_string(),
+                    (SourceKind::Itch, ..) if itch.is_some() => {
+                        crate::i18n::trn("{n} owned", "{n} owned", itch.unwrap_or_default())
+                    }
+                    (SourceKind::Itch, ..) if store.get_itch_available() => crate::l("Not signed in").to_string(),
                     _ if yours > 0 => crate::i18n::trn("{n} of yours", "{n} of yours", yours),
                     _ => crate::l("On").to_string(),
                 };
@@ -2466,6 +2476,10 @@ impl App {
         if let Some(entry) = teacakes {
             return self.uninstall_by_teacake(ui, entry);
         }
+        // A game of itch.io's stays until it is gone, and is not taken off while it is on its way.
+        if let Some(entry) = self.state().installed(id).filter(|_| id.starts_with("itch:")).cloned() {
+            return self.uninstall_from_itch(ui, entry);
+        }
         // Installed from a package file: its package manager takes it off first.
         let from_file = self.state().installed(id).map(|entry| (entry.package.clone(), entry.name.clone()));
         if let Some((package, name)) = from_file.filter(|(package, _)| !package.is_empty()) {
@@ -2504,7 +2518,7 @@ impl App {
     }
 
     /// Is an install or an update of this app under way, or being looked up?
-    fn is_on_its_way(&self, ui: &AppWindow, id: &str) -> bool {
+    pub(crate) fn is_on_its_way(&self, ui: &AppWindow, id: &str) -> bool {
         self.installing_is(id) || ui.global::<Store>().get_updating_id().as_str().eq_ignore_ascii_case(id)
     }
 
@@ -2524,7 +2538,7 @@ impl App {
 
     /// The library's side of it: the entry, what is known of its updates, its files
     /// where the store placed them. `by_flatpak` is that Flatpak has taken it off.
-    fn forget_entry(self: &Arc<Self>, ui: &AppWindow, id: &str, by_flatpak: bool) {
+    pub(crate) fn forget_entry(self: &Arc<Self>, ui: &AppWindow, id: &str, by_flatpak: bool) {
         let mut removed = None;
         // What was put into it (extra content for a game) leaves the library with it.
         let mut with_it: Vec<String> = Vec::new();

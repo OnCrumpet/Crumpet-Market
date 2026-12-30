@@ -2,7 +2,7 @@
 // button that installs it, its files and versions, ratings, and writing a review.
 
 import { Sounds } from "@CrumpetKit";
-import { Theme } from "theme.slint";
+import { Theme, SourceHues } from "theme.slint";
 import { Brief, Credit, CreditedNote, Detail, FactRow, OptionRow, SameRow, SourceSafety, SourceTab, Store, Weighed } from "types.slint";
 import { AppIcon, Chip, ChipRow, ChoiceChip, Button, ConfirmButton, SecondRing, Busy, ProblemLine, ProgressBar, DoneMark, Toggle, EmptyState, LimitBanner, SafetyMark, SafetyRows, SafetyTally, SearchField, Press, TextField, Callout, SummaryLines, ToggleRow, ChipRow } from "widgets.slint";
 import { FamilyPanel } from "settings.slint";
@@ -1935,7 +1935,7 @@ component SourceTabs inherits HorizontalLayout {
         accessible-item-selectable: true;
         accessible-item-selected: source.on;
         accessible-action-default => { Store.switch-source(source.id); }
-        if source.on : Rectangle { y: 0px; height: 3px; border-top-left-radius: 9px; border-top-right-radius: 9px; background: Theme.source-hues[source.hue]; }
+        if source.on : Rectangle { y: 0px; height: 3px; border-top-left-radius: 9px; border-top-right-radius: 9px; background: SourceHues.of(source.hue); }
         tab-press := Press {
             ring-radius: 9px;
             clicked => {
@@ -1950,7 +1950,7 @@ component SourceTabs inherits HorizontalLayout {
             spacing: 7px;
             VerticalLayout {
                 alignment: center;
-                Rectangle { width: 8px; height: 8px; border-radius: 4px; background: Theme.source-hues[source.hue]; }
+                Rectangle { width: 8px; height: 8px; border-radius: 4px; background: SourceHues.of(source.hue); }
             }
             Text { text: source.label; color: source.on ? Theme.text : Theme.text-dim; font-size: Theme.text-body; font-weight: 600; vertical-alignment: center; }
             if source.was != "" : Text { text: source.was; color: Theme.text-dim; font-size: Theme.text-small; vertical-alignment: center; }
@@ -1995,14 +1995,14 @@ component SourceTabs inherits HorizontalLayout {
         background: root.band;
         accessible-role: text;
         accessible-label: Store.on-torrent ? @tr("Torrent") : @tr("Comes from {}", Store.app.source);
-        Rectangle { y: 0px; height: 3px; border-top-left-radius: 9px; border-top-right-radius: 9px; background: Theme.source-hues[Store.app.source-hue]; }
+        Rectangle { y: 0px; height: 3px; border-top-left-radius: 9px; border-top-right-radius: 9px; background: SourceHues.of(Store.app.source-hue); }
         from-words := HorizontalLayout {
             x: 12px;
             width: self.preferred-width;
             spacing: 7px;
             VerticalLayout {
                 alignment: center;
-                Rectangle { width: 8px; height: 8px; border-radius: 4px; background: Theme.source-hues[Store.app.source-hue]; }
+                Rectangle { width: 8px; height: 8px; border-radius: 4px; background: SourceHues.of(Store.app.source-hue); }
             }
             Text { text: Store.on-torrent ? @tr("Torrent") : @tr("From {}", Store.app.source); color: Theme.text; font-size: Theme.text-body; font-weight: 600; vertical-alignment: center; accessible-role: none; }
             if Store.app.version != "" && !Store.is-website : Text { text: Store.app.version; color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; accessible-role: none; }
@@ -2884,7 +2884,7 @@ export component DetailsBody inherits Rectangle {
                             spacing: 12px;
                             VerticalLayout {
                                 alignment: center;
-                                Rectangle { width: 8px; height: 8px; border-radius: 4px; background: Theme.source-hues[source.hue]; }
+                                Rectangle { width: 8px; height: 8px; border-radius: 4px; background: SourceHues.of(source.hue); }
                             }
                             Text { width: compact ? 96px : 170px; text: source.label; color: Theme.text; font-size: Theme.text-label; font-weight: 600; vertical-alignment: center; overflow: elide; accessible-role: none; }
                             Text { width: compact ? 70px : 110px; text: source.fact; color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; overflow: elide; accessible-role: none; }
@@ -3059,6 +3059,16 @@ export component DetailsBody inherits Rectangle {
                 spacing: 12px;
                 Text { horizontal-stretch: 1; text: @tr("Sign in to Steam in Settings to see what you own."); color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; vertical-alignment: center; }
                 VerticalLayout { alignment: center; Button { text: @tr("Sign in"); primary: false; accessible-label: @tr("Sign in to Steam"); clicked => { Store.connect-steam(); } } }
+            }
+            // itch.io gives a game's files only to somebody who is signed in, a free one's too.
+            if root.tab == 0 && Store.itch-unsigned : HorizontalLayout {
+                spacing: 12px;
+                Text { horizontal-stretch: 1; text: Store.itch-state != 0 ? @tr("Sign in on itch.io's page in your browser. This page updates by itself.") : @tr("Sign in to itch.io to install its games here."); color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; vertical-alignment: center; }
+                VerticalLayout {
+                    alignment: center;
+                    if Store.itch-state == 0 : Button { text: @tr("Sign in"); primary: false; accessible-label: @tr("Sign in to itch.io"); clicked => { Store.itch-signin(); } }
+                    if Store.itch-state != 0 : Button { text: @tr("Stop waiting"); primary: false; accessible-label: @tr("Stop waiting for itch.io"); clicked => { Store.itch-cancel(); } }
+                }
             }
             if root.tab == 0 && Store.warning != "" : Callout { text: Store.warning; }
             // (Where the main button is the thing needed, it has said so.)

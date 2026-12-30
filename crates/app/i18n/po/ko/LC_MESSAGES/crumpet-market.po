@@ -1162,6 +1162,10 @@ msgctxt "SteamAccount"
 msgid "Confirm signing out of Steam"
 msgstr "Steam 로그아웃 확인"
 
+msgctxt "ItchAccount"
+msgid "Confirm signing out of itch.io"
+msgstr "itch.io 로그아웃 확인"
+
 msgctxt "PluginPanel"
 msgid "Confirm signing out of {}"
 msgstr "{} 로그아웃 확인"
@@ -3880,6 +3884,10 @@ msgctxt "GogAccount"
 msgid "Press again to sign out"
 msgstr "한 번 더 누르면 로그아웃합니다"
 
+msgctxt "ItchAccount"
+msgid "Press again to sign out"
+msgstr "한 번 더 누르면 로그아웃합니다"
+
 msgctxt "PluginPanel"
 msgid "Press again to sign out"
 msgstr "한 번 더 누르면 로그아웃합니다"
@@ -4500,6 +4508,10 @@ msgctxt "TvSignIn"
 msgid "Scan this with the Steam app on your phone, or open {} and enter this code:"
 msgstr "휴대폰의 Steam 앱으로 스캔하거나, {}을(를) 열고 이 코드를 입력하세요:"
 
+msgctxt "TvSignIn"
+msgid "Scan this with your phone, or open this address on any device on your home network:"
+msgstr "휴대전화로 스캔하거나 홈 네트워크에 있는 아무 기기에서 이 주소를 여세요:"
+
 msgctxt "PluginPanel"
 msgid "Scan this with your phone, or open {} and enter this code:"
 msgstr "휴대전화로 스캔하거나 {}을(를) 열고 이 코드를 입력하세요:"
@@ -4952,6 +4964,10 @@ msgctxt "LibraryBody"
 msgid "Show all of your GOG games"
 msgstr "내 GOG 게임 모두 보기"
 
+msgctxt "LibraryBody"
+msgid "Show all of your itch.io games"
+msgstr "내 itch.io 게임 모두 보기"
+
 msgctxt "Clamped"
 msgid "Show all of {}"
 msgstr "{} 모두 보기"
@@ -5011,6 +5027,10 @@ msgstr "내 Epic 게임 적게 보기"
 msgctxt "LibraryBody"
 msgid "Show fewer of your GOG games"
 msgstr "내 GOG 게임 적게 보기"
+
+msgctxt "LibraryBody"
+msgid "Show fewer of your itch.io games"
+msgstr "내 itch.io 게임 적게 보기"
 
 msgctxt "ActivityBox"
 msgid "Show in folder"
@@ -5190,6 +5210,14 @@ msgctxt "SteamAccount"
 msgid "Sign in on Steam's page in the window that opened. Close it to stop."
 msgstr "열린 창의 Steam 페이지에서 로그인하세요. 중지하려면 창을 닫으세요."
 
+msgctxt "DetailsBody"
+msgid "Sign in on itch.io's page in your browser. This page updates by itself."
+msgstr "브라우저의 itch.io 페이지에서 로그인하세요. 이 페이지는 자동으로 업데이트됩니다."
+
+msgctxt "ItchAccount"
+msgid "Sign in on itch.io's page in your browser. This page updates by itself."
+msgstr "브라우저의 itch.io 페이지에서 로그인하세요. 이 페이지는 자동으로 업데이트됩니다."
+
 msgctxt "TvSignIn"
 msgid "Sign in on this TV"
 msgstr "이 TV에서 로그인"
@@ -5255,6 +5283,30 @@ msgid "Sign in to Steam, to see what you own"
 msgstr "Steam에 로그인하여 보유한 항목 보기"
 
 msgctxt "SettingsWords"
+msgid "Sign in to install games from itch.io here and see the ones you own. itch.io's own sign-in page opens, and your password goes to itch.io alone. Your sign-in is kept in the same place as your others; signing out removes it."
+msgstr "로그인하면 itch.io 게임을 여기서 설치하고 보유한 게임을 볼 수 있습니다. itch.io의 로그인 페이지가 열리며, 비밀번호는 itch.io에만 전달됩니다. 로그인 정보는 다른 로그인과 같은 곳에 보관되고, 로그아웃하면 삭제됩니다."
+
+msgctxt "DetailsBody"
+msgid "Sign in to itch.io"
+msgstr "itch.io에 로그인"
+
+msgctxt "ItchAccount"
+msgid "Sign in to itch.io"
+msgstr "itch.io에 로그인"
+
+msgctxt "TvShell"
+msgid "Sign in to itch.io"
+msgstr "itch.io에 로그인"
+
+msgctxt "DetailsBody"
+msgid "Sign in to itch.io to install its games here."
+msgstr "itch.io 게임을 여기서 설치하려면 itch.io에 로그인하세요."
+
+msgctxt "TvShell"
+msgid "Sign in to itch.io to install its games here."
+msgstr "itch.io 게임을 여기서 설치하려면 itch.io에 로그인하세요."
+
+msgctxt "SettingsWords"
 msgid "Sign in to see which GOG games you already own. Crumpet Market keeps the key GOG gives it, in the same place as your other sign-ins, so that it can fetch your games; signing out removes it."
 msgstr "로그인하면 이미 보유한 GOG 게임을 확인할 수 있습니다. Crumpet Market는 GOG가 준 키를 다른 로그인 정보와 같은 곳에 보관해 게임을 가져올 수 있게 하며, 로그아웃하면 삭제됩니다."
 
@@ -5265,6 +5317,10 @@ msgstr "로그인하면 이미 보유한 Steam 게임과 각각 플레이한 시
 msgctxt "SettingsWords"
 msgid "Sign in to see your Epic games here, install them and start them. Epic's own sign-in page opens, and your password goes to Epic alone. Epic has no official way for other apps to do this: Crumpet Market uses Legendary, an open program made for it, which is fetched when you first sign in. It can stop working when Epic changes something. Your sign-in is kept in the same place as your others; signing out removes it."
 msgstr "로그인하면 여기서 Epic 게임을 보고, 설치하고, 시작할 수 있습니다. Epic 자체 로그인 페이지가 열리며, 비밀번호는 Epic에만 전달됩니다. Epic은 다른 앱을 위한 공식 방법을 제공하지 않습니다. Crumpet Market는 이를 위해 만들어진 공개 프로그램 Legendary를 사용하며, 처음 로그인할 때 가져옵니다. Epic이 무언가를 바꾸면 작동하지 않을 수 있습니다. 로그인 정보는 다른 로그인 정보와 같은 곳에 보관되며, 로그아웃하면 삭제됩니다."
+
+msgctxt "TvSignIn"
+msgid "Sign in to {0} there, copy the code {0} shows, and paste it on that page."
+msgstr "거기서 {0}에 로그인하고, {0}에 표시된 코드를 복사해 그 페이지에 붙여 넣으세요."
 
 msgctxt "PluginCard"
 msgid "Sign in to {}"
@@ -5299,6 +5355,10 @@ msgid "Sign out"
 msgstr "로그아웃"
 
 msgctxt "GogAccount"
+msgid "Sign out"
+msgstr "로그아웃"
+
+msgctxt "ItchAccount"
 msgid "Sign out"
 msgstr "로그아웃"
 
@@ -5338,6 +5398,10 @@ msgctxt "TvShell"
 msgid "Sign out of Steam"
 msgstr "Steam에서 로그아웃"
 
+msgctxt "ItchAccount"
+msgid "Sign out of itch.io"
+msgstr "itch.io에서 로그아웃"
+
 msgctxt "PluginPanel"
 msgid "Sign out of {}"
 msgstr "{}에서 로그아웃"
@@ -5365,6 +5429,14 @@ msgstr "로그인 코드 {}"
 msgctxt "PluginPanel"
 msgid "Signed in"
 msgstr "로그인됨"
+
+msgctxt "ItchAccount"
+msgid "Signed in as {0}. Crumpet Market knows {1} in your itch.io library and marks them Owned."
+msgstr "{0}(으)로 로그인했습니다. Crumpet Market가 itch.io 라이브러리의 {1}을(를) 확인하고 ‘보유 중’으로 표시합니다."
+
+msgctxt "TvShell"
+msgid "Signed in as {0}. Crumpet Market knows {1} in your itch.io library and marks them Owned."
+msgstr "{0}(으)로 로그인했습니다. Crumpet Market가 itch.io 라이브러리의 {1}을(를) 확인하고 ‘보유 중’으로 표시합니다."
 
 msgctxt "PluginPanel"
 msgid "Signed in as {}"
@@ -5606,11 +5678,19 @@ msgctxt "SettingsCards"
 msgid "Stop keeping your list in that folder"
 msgstr "그 폴더에 목록 보관 중지"
 
+msgctxt "DetailsBody"
+msgid "Stop waiting"
+msgstr "기다리지 않기"
+
 msgctxt "EpicAccount"
 msgid "Stop waiting"
 msgstr "기다리지 않기"
 
 msgctxt "GogAccount"
+msgid "Stop waiting"
+msgstr "기다리지 않기"
+
+msgctxt "ItchAccount"
 msgid "Stop waiting"
 msgstr "기다리지 않기"
 
@@ -5633,6 +5713,14 @@ msgstr "GOG 기다리지 않기"
 msgctxt "SteamAccount"
 msgid "Stop waiting for Steam"
 msgstr "Steam 기다리지 않기"
+
+msgctxt "DetailsBody"
+msgid "Stop waiting for itch.io"
+msgstr "itch.io 기다리지 않기"
+
+msgctxt "ItchAccount"
+msgid "Stop waiting for itch.io"
+msgstr "itch.io 기다리지 않기"
 
 msgctxt "ReviewForm"
 msgid "Stop writing the review"
@@ -7005,6 +7093,10 @@ msgstr "Epic의 내 게임"
 msgctxt "LibraryBody"
 msgid "Yours on GOG"
 msgstr "GOG의 내 게임"
+
+msgctxt "LibraryBody"
+msgid "Yours on itch.io"
+msgstr "itch.io의 내 게임"
 
 msgctxt "ExtrasPanel"
 msgid "Yours with the game on GOG. Each is saved to your downloads folder."

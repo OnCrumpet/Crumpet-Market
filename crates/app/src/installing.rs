@@ -938,6 +938,11 @@ impl App {
                             // (A newer Windows program goes where the one here is.)
                             let own = log_id.to_string();
                             let here = app.state().installed(&own).cloned();
+                            // Nor does itch.io give its files to anybody who is not signed in.
+                            let from_itch = log_id.source == SourceKind::Itch;
+                            if from_itch {
+                                app.lend_itch();
+                            }
                             let done = install::stage::telling(say_step, || {
                                 install::execute_for(
                                     Some(install::ForApp { id: &own, here: here.as_ref() }),
@@ -956,6 +961,9 @@ impl App {
                             }
                             if from_epic {
                                 crumpet_fetch_accounts::epic_account::take_back();
+                            }
+                            if from_itch {
+                                crumpet_fetch_accounts::itch_account::take_back();
                             }
                             done?
                         };

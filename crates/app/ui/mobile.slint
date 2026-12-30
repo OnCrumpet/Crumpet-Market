@@ -1,6 +1,6 @@
 // Mobile: one column, thumb-reachable bottom navigation, full-screen details with the
 // install button on the best option. Built for touch.
-import { Theme } from "theme.slint";
+import { Theme, SourceHues } from "theme.slint";
 import { Store } from "types.slint";
 import { Busy, ChipRow, ChoiceChip, EmptyState, SearchField, Appear, FadeIn, Press, InstallCorner, LimitBanner } from "widgets.slint";
 import { ActivityStrip, OnePick, AppRow, NotOffered, RowPanel, GameKinds, KindFilter, ResultOrder, SourceBrowser, SourceFilter, Picks, SaleBanner, NewVersionBanner, SideBySide, NewsPanel, ReviewPanel, SourcesPanel, RoomPanel, TopChart, UpdatesBanner, Welcome } from "lists.slint";
@@ -362,7 +362,7 @@ export component MobileShell inherits Rectangle {
                                                     width: 8px;
                                                     height: 8px;
                                                     border-radius: 4px;
-                                                    background: Theme.source-hues[section.apps[0].source-hue];
+                                                    background: SourceHues.of(section.apps[0].source-hue);
                                                 }
                                             }
                                             VerticalLayout {

@@ -485,6 +485,13 @@ impl App {
         store.set_epic_summary(
             epic.map(|a| i18n::trn("{n} game", "{n} games", a.owned.len())).unwrap_or_default().into(),
         );
+        let itch = self.itch_account();
+        store.set_itch_available(self.itch.client.is_some());
+        store.set_itch_signed_in(itch.is_some());
+        store.set_itch_name(itch.as_ref().map(|account| account.name.as_str()).unwrap_or_default().into());
+        store.set_itch_summary(
+            itch.map(|a| i18n::trn("{n} game", "{n} games", a.owned.len())).unwrap_or_default().into(),
+        );
         store.set_gog_available(matches!(os, Os::Windows | Os::MacOs | Os::Linux));
         store.set_gog_signed_in(gog.is_some());
         store
@@ -584,7 +591,7 @@ impl App {
                 .iter()
                 .map(|&kind| SourceChoice {
                     id: kind.prefix().into(),
-                    label: l(kind.label()),
+                    label: l(crate::plugins::name_of(kind)),
                     on: self.source_is_on(&settings, kind),
                     count: 0,
                 })
@@ -680,11 +687,15 @@ impl App {
         kinds
     }
 
-    /// The sources that have a switch: those to choose from, and those of Android apps on a
-    /// Linux that could run them, also while they are switched off. (Always last, so that no
-    /// row moves as they are switched.)
+    /// The sources that have a switch: those to choose from, the person's own console games and
+    /// what other launchers installed, and those of Android apps on a Linux that could run
+    /// them, also while they are switched off. (Always last, so that no row moves as they are
+    /// switched.)
     pub(crate) fn sources_with_a_switch(&self) -> Vec<SourceKind> {
-        let mut kinds = self.sources_here();
+        let mut kinds = self.catalog().sources_to_switch();
+        // (Those of Android apps go by `sources_here`.)
+        let here = self.sources_here();
+        kinds.retain(|kind| here.contains(kind) || !ANDROIDS_OWN.contains(kind));
         if self.android_possible {
             kinds.retain(|kind| !ANDROIDS_OWN.contains(kind));
             kinds.extend(ANDROIDS_OWN);
@@ -724,6 +735,7 @@ impl App {
         self.share_gog_library();
         self.share_stores_owned();
         self.share_epic_library();
+        self.share_itch_library();
         self.share_theirs(&self.state());
     }
 

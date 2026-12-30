@@ -13,10 +13,13 @@ fn rows(s: &Session, group: &str) -> Vec<PluginRow> {
     found.unwrap_or_else(|| panic!("no group {group:?}")).rows.iter().collect()
 }
 
-fn row(s: &Session, id: &str) -> PluginRow {
+pub(super) fn all(s: &Session) -> Vec<PluginRow> {
     let groups = s.store().get_plugin_groups();
-    let all = groups.iter().flat_map(|group| group.rows.iter().collect::<Vec<_>>());
-    all.into_iter().find(|row| row.id == id).unwrap_or_else(|| panic!("no plugin {id:?}"))
+    groups.iter().flat_map(|group| group.rows.iter().collect::<Vec<_>>()).collect()
+}
+
+pub(super) fn row(s: &Session, id: &str) -> PluginRow {
+    all(s).into_iter().find(|row| row.id == id).unwrap_or_else(|| panic!("no plugin {id:?}"))
 }
 
 #[test]
