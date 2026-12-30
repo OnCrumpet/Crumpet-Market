@@ -2259,10 +2259,6 @@ msgctxt "DetailsBody"
 msgid "Installed"
 msgstr "インストール済み"
 
-msgctxt "SimilarPanel"
-msgid "Installed"
-msgstr "インストール済み"
-
 msgctxt "TvShell"
 msgid "Installed"
 msgstr "インストール済み"
@@ -3456,6 +3452,10 @@ msgctxt "AddOnsPanel"
 msgid "Open {}"
 msgstr "{}を開く"
 
+msgctxt "ArtCard"
+msgid "Open {}"
+msgstr "{}を開く"
+
 msgctxt "CreditsPanel"
 msgid "Open {}"
 msgstr "{}を開く"
@@ -3473,10 +3473,6 @@ msgid "Open {}"
 msgstr "{}を開く"
 
 msgctxt "NotOffered"
-msgid "Open {}"
-msgstr "{}を開く"
-
-msgctxt "SimilarPanel"
 msgid "Open {}"
 msgstr "{}を開く"
 
@@ -4491,6 +4487,14 @@ msgstr "読み取りました。Steam アプリで承認してください。"
 msgctxt "TvSignIn"
 msgid "Scanned. Approve it in the Steam app."
 msgstr "読み取りました。Steam アプリで承認してください。"
+
+msgctxt "Strip"
+msgid "Scroll left"
+msgstr "左へスクロール"
+
+msgctxt "Strip"
+msgid "Scroll right"
+msgstr "右へスクロール"
 
 msgctxt "DesktopShell"
 msgid "Search"

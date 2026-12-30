@@ -888,8 +888,8 @@ export global Store {
     pure callback newer(string, string, string) -> bool;
     // An app's picture at the size something larger than a tile draws it: the app's
     // id, the picture its tile has (returned until the larger one is decoded, and
-    // for an app that has none), 1 for the size at the top of a page or 2 for the
-    // largest, and `pictures-tick`, which changes when larger pictures have arrived,
+    // for an app that has none), 1 for the size at the top of a page, 2 for the
+    // largest, 3 for a tile that is a game's wide art or 4 for the same on a large card, and `pictures-tick`, which changes when larger pictures have arrived,
     // so that whatever asked asks again.
     pure callback picture-at(string, image, int, int) -> image;
     in property <int> pictures-tick;
@@ -1057,6 +1057,9 @@ export global Store {
     // what the app says of itself, and for each the same few facts, with this
     // app's own first.
     in property <[AppCard]> similar;
+    // A picture of each at work, in the same order; empty for one with none, or with wide
+    // art of its own. Each is fetched once it is in view (`similar-seen`).
+    in property <[image]> similar-pictures;
     in property <string> similar-kind;
     in property <bool> similar-guessed;
     in property <[Weighed]> weighed;
@@ -2026,6 +2029,8 @@ export global Store {
     callback switch-source(string);
     // Fetch everything in the category of this name ("" for none in particular).
     callback browse-category(string);
+    // This one of the similar apps has come into view: a picture of it may be fetched.
+    callback similar-seen(int);
     // A row of apps (by its title) has come into view: its websites' icons may be fetched.
     callback row-seen(string);
     // The home page has gone on to its end: every source has said it has no more.

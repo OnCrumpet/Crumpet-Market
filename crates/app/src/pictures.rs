@@ -54,6 +54,8 @@ pub(crate) struct Sizes {
     /// The shorter side of a game's wide art as a tile draws it, where a layout has
     /// tiles that are the art (a TV's); elsewhere the same as `small`.
     pub wide: u32,
+    /// The shorter side of the same art at the top of a large card (`ArtCard`).
+    pub card: u32,
 }
 
 thread_local! {
@@ -67,6 +69,9 @@ thread_local! {
     /// TV stuttered. So what is asked for is noted here, the tile's own picture
     /// stands in, and the lot is decoded off the interface's thread (`decode_wanted`).
     static WANTED: RefCell<Vec<(String, PathBuf, u32)>> = const { RefCell::new(Vec::new()) };
+    /// Those of them being decoded. (They are asked for again with every repaint until they
+    /// are there, and one picture was decoded eight times over.)
+    static DECODING: RefCell<HashSet<(String, u32)>> = RefCell::default();
     /// What starts that decoding, once whatever asked has finished asking; and
     /// whether it has been told to already.
     static DECODER: RefCell<Option<Box<dyn Fn()>>> = const { RefCell::new(None) };
@@ -346,19 +351,25 @@ pub(crate) fn tinted(card: AppCard) -> AppCard {
 pub(crate) fn picture_sizes(ui: &AppWindow) -> Sizes {
     let window = ui.window();
     let scale = window.scale_factor().max(1.0);
-    let (small, top, pick, wide) = match ui.global::<Store>().get_shell() {
+    let (small, top, pick, wide, card) = match ui.global::<Store>().get_shell() {
         // The TV layout is drawn in 540ths of the screen's height. A tile there is
         // about 120 of them high, and a game's art fills it.
         Shell::Tv => {
             let unit = window.size().height as f32 / 540.0;
-            (32.0 * unit, 60.0 * unit, 150.0 * unit, 120.0 * unit)
+            (32.0 * unit, 60.0 * unit, 150.0 * unit, 120.0 * unit, 126.0 * unit)
         }
-        Shell::Mobile => (48.0 * scale, 64.0 * scale, 96.0 * scale, 48.0 * scale),
+        Shell::Mobile => (48.0 * scale, 64.0 * scale, 96.0 * scale, 48.0 * scale, 172.0 * scale),
         // A desk's tile is about 180 high, and a game's art fills it (`AppTile`).
-        _ => (44.0 * scale, 88.0 * scale, 132.0 * scale, 180.0 * scale),
+        _ => (44.0 * scale, 88.0 * scale, 132.0 * scale, 180.0 * scale, 200.0 * scale),
     };
     let edge = |size: f32, most: u32| (size.round() as u32).clamp(24, most);
-    Sizes { small: edge(small, 256), top: edge(top, 512), pick: edge(pick, 1024), wide: edge(wide, 512) }
+    Sizes {
+        small: edge(small, 256),
+        top: edge(top, 512),
+        pick: edge(pick, 1024),
+        wide: edge(wide, 512),
+        card: edge(card, 512),
+    }
 }
 
 /// The largest picture decoded at all, across. A larger one is shrunk first: sources
@@ -629,6 +640,8 @@ pub(crate) enum Drawn {
     Pick,
     /// A game's wide art filling a tile.
     Wide,
+    /// The same at the top of a large card.
+    Card,
 }
 
 thread_local! {
@@ -684,6 +697,7 @@ fn at_size(key: String, picture: Picture, drawn: Drawn) -> slint::Image {
         Drawn::Top => picture.sizes.top,
         Drawn::Pick => picture.sizes.pick,
         Drawn::Wide => picture.sizes.wide,
+        Drawn::Card => picture.sizes.card,
     };
     // No larger than it was decoded at the first time: that one.
     if edge <= picture.edge {
@@ -706,6 +720,9 @@ fn at_size(key: String, picture: Picture, drawn: Drawn) -> slint::Image {
         let image = decode_pixels(&picture.path, edge).map(slint::Image::from_rgba8).unwrap_or(picture.small);
         keep_large(at, image.clone());
         return image;
+    }
+    if DECODING.with(|decoding| decoding.borrow().contains(&at)) {
+        return picture.small;
     }
     // Decoded elsewhere, and painted when it is: the tile's stands in until then.
     WANTED.with(|wanted| {
@@ -741,6 +758,7 @@ pub(crate) fn picture_drawn(id: &str, given: slint::Image, size: i32) -> slint::
     let found = picture_at(
         id,
         match size {
+            4 => Drawn::Card,
             3 => Drawn::Wide,
             2 => Drawn::Pick,
             _ => Drawn::Top,
@@ -756,6 +774,8 @@ pub(crate) fn picture_drawn(id: &str, given: slint::Image, size: i32) -> slint::
 /// Forget the larger pictures decoded earlier, when their key gets a new picture.
 pub(crate) fn forget_large(key: &str) {
     LARGE.with(|kept| kept.borrow_mut().retain(|(kept, _), _| kept != key));
+    // (Nor is what is being decoded now the new one.)
+    DECODING.with(|decoding| decoding.borrow_mut().retain(|(kept, _)| kept != key));
 }
 
 /// A website's picture. Its own, as the site offers it; but many sites offer only a
@@ -835,6 +855,63 @@ pub(crate) const PROJECT_LOGO: &str = "project:";
 /// that site's own.
 pub(crate) const MAKER_SITE: &str = "maker:"; // (not shown)
 
+/// Whether a source draws its things as wide art, and not as an icon.
+fn has_wide_art(source: SourceKind) -> bool {
+    matches!(
+        source,
+        SourceKind::Steam
+            | SourceKind::Gog
+            | SourceKind::Epic
+            | SourceKind::Amazon
+            | SourceKind::Launchers
+            | SourceKind::XboxCloud
+    )
+}
+
+/// A picture of an app at work, for the large card of one that has only an icon: the
+/// first there is of its source's screenshots, or a GitHub project's own social preview,
+/// else its README's. No larger than a card draws it (`edge`). Runs off the
+/// interface's thread.
+fn card_picture(app: &App, id: &AppId, edge: u32) -> Option<slint::SharedPixelBuffer<slint::Rgba8Pixel>> {
+    let catalog = app.catalog();
+    let http = catalog.http();
+    let dir = app.dirs.cache.join("screenshots");
+    let github = id.source == SourceKind::GitHub;
+    let preview = github.then(|| {
+        let icons = app.dirs.cache.join("icons");
+        crumpet_fetch::icons::fetch_wide_picture(http.as_ref(), &icons, &crumpet_fetch::icons::app_key(id), id)
+    });
+    // (Asked for only where the one before it has nothing: each is a question to the source.)
+    let shot = preview.flatten().and_then(|path| decode_screenshot(&path)).or_else(|| {
+        let mut urls = catalog.pictures(id);
+        if urls.is_empty() && github {
+            urls = crumpet_fetch::screenshots::from_readme(&catalog.about(id).ok().flatten()?, id);
+        }
+        // (The first few: where none of those is a picture, no more are fetched to see.)
+        urls.iter()
+            .take(3)
+            .filter_map(|url| crumpet_fetch::screenshots::fetch(http.as_ref(), &dir, url).ok().flatten())
+            .find_map(|path| decode_screenshot(&path))
+    })?;
+    let whole = image::RgbaImage::from_raw(shot.width(), shot.height(), shot.as_bytes().to_vec())?;
+    let (width, height) = card_shape(shot.width(), shot.height(), edge);
+    if (width, height) == whole.dimensions() {
+        return Some(shot);
+    }
+    let small = image::imageops::resize(&whole, width, height, image::imageops::FilterType::Lanczos3);
+    Some(slint::SharedPixelBuffer::<slint::Rgba8Pixel>::clone_from_slice(small.as_raw(), width, height))
+}
+
+/// How large a screenshot is kept for a large card whose art is `edge` high: enough to
+/// fill it, or, of one that stands upright, to be shown whole in it. Never enlarged.
+fn card_shape(width: u32, height: u32, edge: u32) -> (u32, u32) {
+    let (w, h, edge) = (width as f32, height as f32, edge as f32);
+    // (The two shapes of `CardArt` and `ArtCard`.)
+    let upright = w < h * 1.2;
+    let scale = if upright { edge / h } else { (edge / h).max(edge * 1.745 / w) }.min(1.0);
+    (((w * scale).round() as u32).max(1), ((h * scale).round() as u32).max(1))
+}
+
 /// What a pick is shown with: a game store's wide picture, else up to two of the
 /// source's screenshots (or a GitHub README's), else nothing, which leaves its icon.
 /// Runs off the interface's thread. `desk`: for a computer's window, where a wide banner has
@@ -848,15 +925,7 @@ fn pick_pictures(
 ) -> (i32, Vec<slint::SharedPixelBuffer<slint::Rgba8Pixel>>, bool) {
     let catalog = app.catalog();
     let http = catalog.http();
-    let wide = matches!(
-        id.source,
-        SourceKind::Steam
-            | SourceKind::Gog
-            | SourceKind::Epic
-            | SourceKind::Amazon
-            | SourceKind::Launchers
-            | SourceKind::XboxCloud
-    );
+    let wide = has_wide_art(id.source);
     let mut urls = catalog.pictures(id);
     if urls.is_empty() && id.source == SourceKind::GitHub {
         let readme = catalog.about(id).ok().flatten().unwrap_or_default();
@@ -913,6 +982,42 @@ fn look_kind(ui: &AppWindow) -> &'static str {
 }
 
 impl App {
+    /// The large card of this similar app has come into view: a picture is fetched for it,
+    /// where it has no wide art of its own. Only now, as it stands at the foot of the page
+    /// and maybe far along its row, and once for a page; until it arrives, and where there
+    /// is none, its icon is shown.
+    pub(crate) fn load_similar_picture(self: &Arc<Self>, ui: &AppWindow, row: usize) {
+        thread_local!(static ASKED: RefCell<HashSet<usize>> = RefCell::default());
+        let store = ui.global::<Store>();
+        let cards = store.get_similar();
+        let Some(card) = cards.row_data(row) else { return };
+        // (Other apps than before: their pictures were let go, see `load_similar`.)
+        if store.get_similar_pictures().row_count() != cards.row_count() {
+            let none = vec![slint::Image::default(); cards.row_count()];
+            store.set_similar_pictures(ModelRc::new(VecModel::from(none)));
+            ASKED.with(|asked| asked.borrow_mut().clear());
+        }
+        // (Something for adults keeps its cover.)
+        let Some(id) = AppId::parse(&card.id).filter(|id| !card.adult && !has_wide_art(id.source)) else { return };
+        if !ASKED.with(|asked| asked.borrow_mut().insert(row)) {
+            return;
+        }
+        let generation = self.details_generation.load(Ordering::SeqCst);
+        let edge = picture_sizes(ui).card;
+        self.job(
+            move |app| card_picture(app, &id, edge),
+            move |app, ui, shot| {
+                let Some(shot) = shot else { return };
+                // (Of the page still open, and of the same app in the same place.)
+                let store = ui.global::<Store>();
+                let here = store.get_similar().row_data(row).is_some_and(|now| now.id == card.id);
+                if here && app.details_generation.load(Ordering::SeqCst) == generation {
+                    store.get_similar_pictures().set_row_data(row, slint::Image::from_rgba8(shot));
+                }
+            },
+        );
+    }
+
     /// Fetch the pictures of the day's picks not yet asked for, and show each pick with
     /// what it has. Until they arrive, and where there are none, a pick shows its icon.
     pub(crate) fn load_pick_looks(self: &Arc<Self>, ui: &AppWindow) {
@@ -1637,6 +1742,8 @@ impl App {
         if wanted.is_empty() {
             return;
         }
+        DECODING
+            .with(|decoding| decoding.borrow_mut().extend(wanted.iter().map(|(key, _, edge)| (key.clone(), *edge))));
         self.job(
             move |_| {
                 wanted
@@ -1649,6 +1756,7 @@ impl App {
             },
             |app, ui, decoded| {
                 for (key, edge, pixels) in decoded {
+                    DECODING.with(|decoding| decoding.borrow_mut().remove(&(key.clone(), edge)));
                     // A file gone from the cache since: the tile's own stays.
                     let image = pixels
                         .map(slint::Image::from_rgba8)
@@ -1876,9 +1984,9 @@ fn last_played<'a>(library: &'a [InstalledApp], source: &str, most: usize) -> Ve
 
 #[cfg(test)]
 mod tests {
-    use super::icon_colour;
     #[cfg(target_os = "linux")]
     use super::svg_as_png;
+    use super::{card_shape, icon_colour};
     use slint::Rgba8Pixel;
 
     /// A pixel's red, green, blue and how opaque it is.
@@ -1886,6 +1994,17 @@ mod tests {
 
     fn icon(parts: &[(Rgba, usize)]) -> Vec<Rgba8Pixel> {
         parts.iter().flat_map(|&((r, g, b, a), n)| std::iter::repeat_n(Rgba8Pixel { r, g, b, a }, n)).collect()
+    }
+
+    #[test]
+    fn a_large_cards_picture_fills_it_and_is_no_larger() {
+        // A desktop's screenshot covers art of 349 by 200, whatever its own shape.
+        assert_eq!(card_shape(1920, 1080, 200), (356, 200));
+        assert_eq!(card_shape(1600, 1200, 200), (349, 262));
+        // A phone's stands upright in it, whole.
+        assert_eq!(card_shape(1080, 1920, 200), (113, 200));
+        // A small one is not enlarged.
+        assert_eq!(card_shape(320, 180, 200), (320, 180));
     }
 
     #[test]
@@ -2006,7 +2125,7 @@ mod tests {
             path
         };
         // A 1080p TV: an icon is 64 across, a tile's art 240 high.
-        let tv = Sizes { small: 64, top: 120, pick: 300, wide: 240 };
+        let tv = Sizes { small: 64, top: 120, pick: 300, wide: 240, card: 252 };
         let capsule = save("capsule.png", 616, 353);
         assert_eq!(first_edge(&capsule, tv), (240, true));
         let pixels = decode_pixels(&capsule, first_edge(&capsule, tv).0).unwrap();
@@ -2018,10 +2137,10 @@ mod tests {
         // An icon is an icon, and a layout with no such tiles treats art as one.
         let logo = save("logo.png", 256, 256);
         assert_eq!(first_edge(&logo, tv).0, 64);
-        let phone = Sizes { small: 48, top: 64, pick: 96, wide: 48 };
+        let phone = Sizes { small: 48, top: 64, pick: 96, wide: 48, card: 172 };
         assert_eq!(first_edge(&capsule, phone).0, 48);
         // A desk's tile is a game's art too, about 180 high: decoded at that, whole.
-        let desk = Sizes { small: 44, top: 88, pick: 132, wide: 180 };
+        let desk = Sizes { small: 44, top: 88, pick: 132, wide: 180, card: 200 };
         assert_eq!(first_edge(&capsule, desk), (180, true));
         assert_eq!(first_edge(&logo, desk).0, 44, "an app's icon stays an icon's size");
         let _ = std::fs::remove_dir_all(&dir);

@@ -78,8 +78,12 @@ fn tab_reaches_everything_that_can_be_pressed() {
                     let size = element.size();
                     // (One that cannot be pressed yet is passed over, as it should be.)
                     let shown = size.width > 0.0 && size.height > 0.0 && element.computed_opacity() > 0.0;
-                    if shown && element.accessible_enabled() != Some(false) {
-                        wanted.insert(element.accessible_label().unwrap_or_default().to_string());
+                    let label = element.accessible_label().unwrap_or_default().to_string();
+                    // (Nor do the arrows of a sideways row: Tab and the arrow keys come to each
+                    // thing in the row itself, and bring it into view. tests/ui/sideways.rs.)
+                    let arrow = ["Scroll left", "Scroll right"].contains(&label.as_str());
+                    if shown && !arrow && element.accessible_enabled() != Some(false) {
+                        wanted.insert(label);
                     }
                 }
             }
