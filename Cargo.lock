@@ -1561,8 +1561,8 @@ checksum = "a31eee39dddec8330830986fcd7625edb5a24ec90ea038215273bbc3adb08ac6"
 
 [[package]]
 name = "crumpet-fetch"
-version = "0.12.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=98dc9181491fe8c1148f5a16b0e515357f2161bd#98dc9181491fe8c1148f5a16b0e515357f2161bd"
+version = "0.13.0"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=a06aeee3454ddbc5278bcbe408482f8c9e96628b#a06aeee3454ddbc5278bcbe408482f8c9e96628b"
 dependencies = [
  "aws-lc-rs",
  "flate2",
@@ -1581,8 +1581,8 @@ dependencies = [
 
 [[package]]
 name = "crumpet-fetch-accounts"
-version = "0.12.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=98dc9181491fe8c1148f5a16b0e515357f2161bd#98dc9181491fe8c1148f5a16b0e515357f2161bd"
+version = "0.13.0"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=a06aeee3454ddbc5278bcbe408482f8c9e96628b#a06aeee3454ddbc5278bcbe408482f8c9e96628b"
 dependencies = [
  "aes-gcm",
  "crumpet-fetch",
@@ -1598,8 +1598,8 @@ dependencies = [
 
 [[package]]
 name = "crumpet-fetch-install"
-version = "0.12.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=98dc9181491fe8c1148f5a16b0e515357f2161bd#98dc9181491fe8c1148f5a16b0e515357f2161bd"
+version = "0.13.0"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=a06aeee3454ddbc5278bcbe408482f8c9e96628b#a06aeee3454ddbc5278bcbe408482f8c9e96628b"
 dependencies = [
  "bzip2-rs",
  "crumpet-fetch",
@@ -1621,8 +1621,8 @@ dependencies = [
 
 [[package]]
 name = "crumpet-fetch-signin"
-version = "0.12.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=98dc9181491fe8c1148f5a16b0e515357f2161bd#98dc9181491fe8c1148f5a16b0e515357f2161bd"
+version = "0.13.0"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=a06aeee3454ddbc5278bcbe408482f8c9e96628b#a06aeee3454ddbc5278bcbe408482f8c9e96628b"
 dependencies = [
  "getrandom 0.3.4",
  "serde_json",
@@ -4618,7 +4618,7 @@ dependencies = [
 [[package]]
 name = "librqbit-tracker-comms"
 version = "9.1.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=98dc9181491fe8c1148f5a16b0e515357f2161bd#98dc9181491fe8c1148f5a16b0e515357f2161bd"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=a06aeee3454ddbc5278bcbe408482f8c9e96628b#a06aeee3454ddbc5278bcbe408482f8c9e96628b"
 dependencies = [
  "anyhow",
  "async-stream",
