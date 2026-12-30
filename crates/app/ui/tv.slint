@@ -3184,6 +3184,12 @@ export component TvShell inherits Rectangle {
     // Where the list of things to press starts, under whatever is above it.
     property <length> list-y: 0;
     property <length> list-row: root.list-y + root.more-y(root.m) - root.more-y(root.m-lo);
+    // What is above it can arrive late and move it down: the page goes along with the row
+    // that the remote is on.
+    function list-moved(y: length) {
+        root.list-y = y;
+        if (root.sec == 8 && root.zone != 1) { root.see(root.list-row, 44 * root.u); }
+    }
     // Which file of the release the remote was last on: "What will happen?" is
     // about that one.
     property <int> file-sel: 0;
@@ -9277,7 +9283,7 @@ export component TvShell inherits Rectangle {
                 clip: true;
                 // Where it is under the tabs, for keeping the row the remote is on in view.
                 init => { root.list-y = self.y; }
-                changed y => { root.list-y = self.y; }
+                changed y => { root.list-moved(self.y); }
                 Rectangle {
                     y: -root.more-y(root.m-lo);
                     height: root.more-y(root.m-count);
@@ -9537,7 +9543,7 @@ export component TvShell inherits Rectangle {
                         alignment: start;
                         spacing: 4 * u;
                         init => { root.list-y = self.y; }
-                        changed y => { root.list-y = self.y; }
+                        changed y => { root.list-moved(self.y); }
                         if root.c-tech > 0 : TvMoreRow {
                             u: root.u;
                             focused: root.sec == 8 && root.zone != 1 && root.m == root.o-tech;
