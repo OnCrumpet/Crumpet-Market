@@ -121,6 +121,7 @@ fn one_press_installs_jan_and_then_the_model() {
 #[test]
 fn an_older_jan_is_told_from_the_one_it_was_updated_to() {
     let s = start("linux-x64-debian+16-gb", Shell::Desktop);
+    std::fs::create_dir_all(&s.dirs.programs[0]).unwrap();
     let jan = s.dirs.programs[0].join("Jan-Desktop");
     std::fs::write(&jan, "").unwrap();
     // (The demo's models were made on 14 June 2026.)
@@ -131,7 +132,8 @@ fn an_older_jan_is_told_from_the_one_it_was_updated_to() {
     };
     made(1_780_000_000); // 28 May
     assert_eq!(s.store().get_options().row_count(), 0);
-    assert!(s.store().get_unavailable().contains("newer than Jan"), "{}", s.store().get_unavailable());
+    let hidden: Vec<_> = s.store().get_hidden().iter().map(|row| row.reason.to_string()).collect();
+    assert!(!hidden.is_empty() && hidden.iter().all(|reason| reason.contains("newer than Jan")), "{hidden:?}");
     made(1_790_000_000); // 21 September
     assert!(s.store().get_options().row_count() > 0, "{}", s.store().get_unavailable());
 }
@@ -178,13 +180,13 @@ fn home_says_how_much_room_a_model_takes() {
 fn a_model_that_does_not_fit_is_not_downloaded_anyway() {
     let s = start("linux-x64-debian+4-gb", Shell::Desktop);
     s.app.open(&s.ui, LARGE);
-    let hidden: Vec<HiddenRow> = s.store().get_hidden().iter().collect();
+    let hidden: Vec<_> = s.store().get_hidden().iter().collect();
     assert!(!hidden.is_empty() && hidden.iter().all(|row| !row.fetchable));
     s.store().invoke_download_hidden(0);
     assert_eq!(s.store().get_install_state(), 0);
     // An app's file for another device still is.
     s.app.open(&s.ui, "github:tidewave/tidewave");
-    let hidden: Vec<HiddenRow> = s.store().get_hidden().iter().collect();
+    let hidden: Vec<_> = s.store().get_hidden().iter().collect();
     assert!(!hidden.is_empty() && hidden.iter().all(|row| row.fetchable));
 }
 
