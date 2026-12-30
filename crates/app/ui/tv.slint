@@ -3056,14 +3056,18 @@ export component TvShell inherits Rectangle {
     // safe), 4 let go of a paused download, 5 the app's own button (the main one is
     // what it needs first), 6 its page at its source (there is nothing to install).
     // 7 carry on with what was paused, 8 take it out of the line, 9 read the log,
+    // 12 sign in to the game's store: the person may have it already, and its page at its
+    // source is where the main button leads,
     // 10 Manage, what can be done to something the person has: always the last.
     // (Not while the page is being looked up: the buttons are not drawn then.)
     property <int> s-own: root.removable && !root.main-going && !Store.details-loading ? 10 : 0;
     // 11 the other ways to use the service, before that one: in the same place whether or
     // not the person has the app. (While something is coming down, the buttons are its.)
     property <int> s-ways: root.has-ways && !root.main-going && !Store.details-loading ? 11 : 0;
+    property <bool> asks-sign-in: Store.page-sign-in != 0 && Store.details-error == "" && !Store.details-loading && !root.need-base;
+    property <string> sign-in-name: Store.page-sign-in == 3 ? "Steam" : Store.page-sign-in == 4 ? "GOG" : "Epic";
     // The first that is neither of those two, and the button after it.
-    property <int> s-one: root.busy ? (root.locked ? 0 : Store.install-step == "" ? 2 : 3) : root.paused ? 7 : root.waiting ? 8 : root.main-helper || root.need-base ? (root.main-action != "" ? 5 : 0) : root.failed && Store.install-log != "" ? 9 : (root.is-update || root.outside) && Store.can-open ? 1 : (root.main-off || (Store.handoff-only && !root.main-helper && !root.need-base)) && Store.source-page != "" ? 6 : 0;
+    property <int> s-one: root.busy ? (root.locked ? 0 : Store.install-step == "" ? 2 : 3) : root.paused ? 7 : root.waiting ? 8 : root.main-helper || root.need-base ? (root.main-action != "" ? 5 : 0) : root.failed && Store.install-log != "" ? 9 : (root.is-update || root.outside) && Store.can-open ? 1 : root.asks-sign-in && !root.main-off ? 12 : (root.main-off || (Store.handoff-only && !root.main-helper && !root.need-base)) && Store.source-page != "" ? 6 : 0;
     property <int> s-two: root.busy && !root.locked && Store.install-step == "" ? 3 : root.paused ? 4 : 0;
     property <int> s1: root.s-one != 0 ? root.s-one : root.s-ways != 0 ? root.s-ways : root.s-own;
     property <int> s2: root.s-two != 0 ? root.s-two : root.s1 == 0 || root.s1 == 10 ? 0 : root.s1 != 11 && root.s-ways != 0 ? root.s-ways : root.s-own;
@@ -3108,7 +3112,7 @@ export component TvShell inherits Rectangle {
     }
     // Where the remote stood on one kind of button and now would stand on another.
     function act-moved(was: int, now: int) {
-        if (was != now && (was == 1 || was == 10 || was == 11 || now == 10 || now == 11)) {
+        if (was != now && (was == 1 || was == 10 || was == 11 || was == 12 || now == 10 || now == 11)) {
             if ((was == 10 || was == 11) && root.place-of(was) != 0) {
                 root.act = root.place-of(was);
             } else {
@@ -3183,7 +3187,7 @@ export component TvShell inherits Rectangle {
     property <int> first-act: root.main-idle && root.n-second > 0 ? 1 : 0;
     property <int> eff-act: max(root.act, root.first-act);
     pure function second-text(kind: int) -> string {
-        return kind == 1 ? @tr("Open") : kind == 2 ? @tr("Pause") : kind == 3 || kind == 4 ? @tr("Cancel") : kind == 5 ? (root.need-base ? (Store.app.price == "" || Store.app.price == @tr("Free") ? @tr("Get anyway") : @tr("Buy anyway")) : root.main-action == @tr("Open its store page") ? @tr("Store page") : root.main-action) : kind == 6 ? @tr("Store page") : kind == 7 ? @tr("Resume") : kind == 8 ? @tr("Take it out") : kind == 9 ? @tr("See the log") : kind == 11 ? @tr("More ways") : kind == 10 ? @tr("Manage") : "";
+        return kind == 1 ? @tr("Open") : kind == 2 ? @tr("Pause") : kind == 3 || kind == 4 ? @tr("Cancel") : kind == 5 ? (root.need-base ? (Store.app.price == "" || Store.app.price == @tr("Free") ? @tr("Get anyway") : @tr("Buy anyway")) : root.main-action == @tr("Open its store page") ? @tr("Store page") : root.main-action) : kind == 6 ? @tr("Store page") : kind == 7 ? @tr("Resume") : kind == 8 ? @tr("Take it out") : kind == 9 ? @tr("See the log") : kind == 11 ? @tr("More ways") : kind == 12 ? (Store.page-sign-in-state != 0 ? @tr("Stop waiting") : @tr("Own it on {}? Sign in", root.sign-in-name)) : kind == 10 ? @tr("Manage") : "";
     }
     function second-press(kind: int) {
         root.remove-armed = false;
@@ -3216,6 +3220,8 @@ export component TvShell inherits Rectangle {
         } else if (kind == 9) {
             root.log-btn = 0;
             root.log-up = true;
+        } else if (kind == 12) {
+            Store.page-sign-in-press();
         } else if (kind == 11) {
             // (On the first that is not this app: its own row is there to compare with.)
             root.way-to(1);
@@ -3410,9 +3416,10 @@ export component TvShell inherits Rectangle {
     property <int> c-pick: Store.matched-by != "" || Store.match-choices.length > 0 ? 1 : 0;
     property <int> c-cred: Store.credits.length > 0 ? 1 : 0;
     property <int> c-skip: root.is-update && Store.in-library ? 1 : 0;
-    // Signing in to Steam, where a paid game's page cannot say whether it is owned.
+    // Signing in to the store (Steam, GOG, Epic), where the page cannot say whether the
+    // game is owned: a row only while the buttons beside the main one are taken by others.
     // (For a Steam game's reviews it is beside the reviews: see `rv-connect`.)
-    property <int> c-steam: Store.steam-owned-unknown ? 1 : 0;
+    property <int> c-steam: root.asks-sign-in && root.s-one != 12 ? 1 : 0;
     property <bool> rv-connect: Store.is-steam && !Store.steam-signed-in;
     property <int> c-tfiles: Store.torrent-files.length > 0 ? 1 : 0;
     property <int> c-tplace: Store.torrent-place != "" ? 1 : 0;
@@ -3584,7 +3591,7 @@ export component TvShell inherits Rectangle {
         if (i == root.o-cloud + 1 && root.c-cloud > 1) { return @tr("Keep this device's saves"); }
         if (i == root.o-cloud + 2 && root.c-cloud > 2) { return @tr("Keep the cloud's saves"); }
         if (i == root.o-skip && root.c-skip > 0) { return @tr("Skip this update of {}", Store.app.name); }
-        if (i == root.o-steam && root.c-steam > 0) { return @tr("Sign in to Steam"); }
+        if (i == root.o-steam && root.c-steam > 0) { return Store.page-sign-in-state != 0 ? @tr("Stop waiting") : @tr("Sign in to {}", root.sign-in-name); }
         if (i == root.o-tor && root.c-tfiles > 0) { return @tr("What it brought"); }
         if (i == root.o-tor + root.c-tfiles && root.c-tplace > 0) { return @tr("Show the downloaded files in their folder"); }
         if (i == root.o-tor + root.c-tfiles + root.c-tplace && root.c-toffer > 0) { return @tr("Install from what it brought"); }
@@ -3599,7 +3606,7 @@ export component TvShell inherits Rectangle {
         if (i == root.o-pause && root.c-pause > 0) { return root.busy ? "" : @tr("Paused. Resume carries on from where it stopped."); }
         if (i == root.o-hold + 1 && root.c-hold > 1) { return Store.package-updates != "" ? "" : Store.app-auto-update == 1 ? @tr("Always") : Store.app-auto-update == 2 ? @tr("Never") : Store.auto-update ? @tr("As in Settings (on)") : @tr("As in Settings (off)"); }
         if (i == root.o-cloud && root.c-cloud > 0) { return Store.cloud-saves; }
-        if (i == root.o-steam && root.c-steam > 0) { return @tr("Sign in to Steam in Settings to see what you own."); }
+        if (i == root.o-steam && root.c-steam > 0) { return Store.page-sign-in-state != 0 ? "" : @tr("Already own it on {}? Sign in to see if you can install it here.", root.sign-in-name); }
         if (i == root.o-tor + root.c-tfiles && root.c-tplace > 0) { return Store.torrent-place; }
         if (i == root.o-tor + root.c-tfiles + root.c-tplace + root.c-toffer && root.c-tdelete > 0) { return Store.torrent-check-said; }
         return "";
@@ -3653,7 +3660,7 @@ export component TvShell inherits Rectangle {
             root.just-moved = true;
             Store.skip-update(Store.app.id);
         } else if (root.m == root.o-steam && root.c-steam > 0) {
-            Store.connect-steam();
+            Store.page-sign-in-press();
         } else if (root.m >= root.o-hid && root.m < root.o-ext) {
             Store.download-hidden(root.m - root.o-hid);
         } else if (root.m >= root.o-ext && root.m < root.m-count) {
@@ -8389,13 +8396,14 @@ export component TvShell inherits Rectangle {
                                             root.second-press(self.kind);
                                         }
                                     }
-                                    if root.band-says != "" || !root.band-full : Rectangle { width: 1 * u; horizontal-stretch: 0; background: Theme.stroke.brighter(0.5); }
+                                    if root.band-says != "" : Rectangle { width: 1 * u; horizontal-stretch: 0; background: Theme.stroke.brighter(0.5); }
                                     // How well liked it is, in its source's own terms: two
                                     // figures side by side. While something is coming down,
                                     // stopped, waiting or has gone wrong, a word on that.
                                     // Where three buttons leave less room than they need (in a
                                     // language with long words), those that do not fit whole are
-                                    // left out: they ran under the column.
+                                    // left out: they ran under the column. (The line before them
+                                    // goes with the first: it stood there alone, before nothing.)
                                     if root.band-says == "" && !root.band-full : fig-room := Rectangle {
                                         horizontal-stretch: 0;
                                         min-width: 0;
@@ -8407,18 +8415,27 @@ export component TvShell inherits Rectangle {
                                             x: 0;
                                             width: self.preferred-width;
                                             spacing: 8 * u;
-                                            if Store.app.fig1 != "" : TvStat { u: root.u; opacity: fig-room.whole || self.width <= fig-room.width + 1px ? 1 : 0; value: Store.app.fig1; caption: Store.app.fig1-note; }
+                                            if Store.app.fig1 != "" : HorizontalLayout {
+                                                spacing: 8 * u;
+                                                opacity: fig-room.whole || self.width <= fig-room.width + 1px ? 1 : 0;
+                                                Rectangle { width: 1 * u; background: Theme.stroke.brighter(0.5); }
+                                                TvStat { u: root.u; value: Store.app.fig1; caption: Store.app.fig1-note; }
+                                            }
                                             if Store.app.fig2 != "" : TvStat { u: root.u; opacity: fig-room.whole ? 1 : 0; value: Store.app.fig2; caption: Store.app.fig2-note; }
                                             // A source that keeps no such figures says so: never
                                             // another source's in their place.
-                                            if !Store.details-loading && Store.app.fig1 == "" && Store.app.source != "" : Text {
-                                                width: 190 * u;
+                                            if !Store.details-loading && Store.app.fig1 == "" && Store.app.source != "" : HorizontalLayout {
+                                                spacing: 8 * u;
                                                 opacity: fig-room.whole ? 1 : 0;
-                                                text: @tr("{} keeps no ratings or download counts.", Store.app.source);
-                                                color: Theme.text-dim;
-                                                font-size: 11 * u;
-                                                wrap: word-wrap;
-                                                vertical-alignment: center;
+                                                Rectangle { width: 1 * u; background: Theme.stroke.brighter(0.5); }
+                                                Text {
+                                                    width: 190 * u;
+                                                    text: @tr("{} keeps no ratings or download counts.", Store.app.source);
+                                                    color: Theme.text-dim;
+                                                    font-size: 11 * u;
+                                                    wrap: word-wrap;
+                                                    vertical-alignment: center;
+                                                }
                                             }
                                         }
                                     }

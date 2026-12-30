@@ -378,6 +378,14 @@ msgctxt "TvShell"
 msgid "Allow at GitHub"
 msgstr "Разрешить на GitHub"
 
+msgctxt "SignInNotice"
+msgid "Already own it on {}? Sign in to see if you can install it here."
+msgstr "Уже есть в {}? Войдите, чтобы узнать, можно ли установить здесь."
+
+msgctxt "TvShell"
+msgid "Already own it on {}? Sign in to see if you can install it here."
+msgstr "Уже есть в {}? Войдите, чтобы узнать, можно ли установить здесь."
+
 msgctxt "SettingsCards"
 msgid "Also show apps that do not run on this device"
 msgstr "Показывать и приложения, которые не работают на этом устройстве"
@@ -3568,6 +3576,10 @@ msgctxt "TvShell"
 msgid "Overview"
 msgstr "Обзор"
 
+msgctxt "TvShell"
+msgid "Own it on {}? Sign in"
+msgstr "Уже есть в {}? Войти"
+
 msgctxt "DetailsBody"
 msgid "PHONE APP"
 msgstr "ДЛЯ ТЕЛЕФОНА"
@@ -5114,11 +5126,11 @@ msgctxt "TvShell"
 msgid "Shown: torrent {}"
 msgstr "Показан торрент {}"
 
-msgctxt "DetailsBody"
+msgctxt "PluginsBody"
 msgid "Sign in"
 msgstr "Войти"
 
-msgctxt "PluginsBody"
+msgctxt "SignInNotice"
 msgid "Sign in"
 msgstr "Войти"
 
@@ -5138,7 +5150,15 @@ msgctxt "SettingsCards"
 msgid "Sign in on Epic's page in the window that opened. Close it to stop."
 msgstr "Войдите на странице Epic в открывшемся окне. Закройте его, чтобы остановить."
 
+msgctxt "SignInNotice"
+msgid "Sign in on Epic's page in the window that opened. Close it to stop."
+msgstr "Войдите на странице Epic в открывшемся окне. Закройте его, чтобы остановить."
+
 msgctxt "SettingsCards"
+msgid "Sign in on GOG's page in the window that opened. Close it to stop."
+msgstr "Войдите на странице GOG в открывшемся окне. Закройте его, чтобы остановить."
+
+msgctxt "SignInNotice"
 msgid "Sign in on GOG's page in the window that opened. Close it to stop."
 msgstr "Войдите на странице GOG в открывшемся окне. Закройте его, чтобы остановить."
 
@@ -5198,22 +5218,6 @@ msgctxt "TvShell"
 msgid "Sign in to GitHub for more searches an hour"
 msgstr "Войдите в GitHub, чтобы искать больше раз в час"
 
-msgctxt "DetailsBody"
-msgid "Sign in to Steam"
-msgstr "Войти в Steam"
-
-msgctxt "TvShell"
-msgid "Sign in to Steam"
-msgstr "Войти в Steam"
-
-msgctxt "DetailsBody"
-msgid "Sign in to Steam in Settings to see what you own."
-msgstr "Войдите в Steam в настройках, чтобы увидеть, что у вас есть."
-
-msgctxt "TvShell"
-msgid "Sign in to Steam in Settings to see what you own."
-msgstr "Войдите в Steam в настройках, чтобы увидеть, что у вас есть."
-
 msgctxt "SettingsCards"
 msgid "Sign in to Steam in a browser"
 msgstr "Войти в Steam через браузер"
@@ -5243,6 +5247,10 @@ msgid "Sign in to see your Epic games here, install them and start them. Epic's 
 msgstr "Войдите, чтобы видеть здесь свои игры Epic, устанавливать и запускать их. Откроется страница входа самой Epic, и ваш пароль получит только Epic. Официального способа делать это из других приложений у Epic нет: Crumpet Market использует Legendary — открытую программу, созданную для этого; она загружается при первом входе. Она может перестать работать, когда Epic что-то изменит. Данные входа хранятся там же, где и остальные; при выходе они удаляются."
 
 msgctxt "PluginsBody"
+msgid "Sign in to {}"
+msgstr "Вход в {}"
+
+msgctxt "SignInNotice"
 msgid "Sign in to {}"
 msgstr "Вход в {}"
 
@@ -5582,6 +5590,10 @@ msgctxt "SettingsCards"
 msgid "Stop waiting"
 msgstr "Не ждать"
 
+msgctxt "SignInNotice"
+msgid "Stop waiting"
+msgstr "Не ждать"
+
 msgctxt "TvShell"
 msgid "Stop waiting"
 msgstr "Не ждать"
@@ -5594,7 +5606,15 @@ msgctxt "SettingsCards"
 msgid "Stop waiting for Epic"
 msgstr "Не ждать Epic"
 
+msgctxt "SignInNotice"
+msgid "Stop waiting for Epic"
+msgstr "Не ждать Epic"
+
 msgctxt "SettingsCards"
+msgid "Stop waiting for GOG"
+msgstr "Не ждать GOG"
+
+msgctxt "SignInNotice"
 msgid "Stop waiting for GOG"
 msgstr "Не ждать GOG"
 

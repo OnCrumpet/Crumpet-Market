@@ -376,6 +376,14 @@ msgctxt "TvShell"
 msgid "Allow at GitHub"
 msgstr "Permitir en GitHub"
 
+msgctxt "SignInNotice"
+msgid "Already own it on {}? Sign in to see if you can install it here."
+msgstr "¿Ya lo tienes en {}? Inicia sesión para ver si puedes instalarlo aquí."
+
+msgctxt "TvShell"
+msgid "Already own it on {}? Sign in to see if you can install it here."
+msgstr "¿Ya lo tienes en {}? Inicia sesión para ver si puedes instalarlo aquí."
+
 msgctxt "SettingsCards"
 msgid "Also show apps that do not run on this device"
 msgstr "Mostrar también apps que no funcionan en este dispositivo"
@@ -3564,6 +3572,10 @@ msgctxt "TvShell"
 msgid "Overview"
 msgstr "Resumen"
 
+msgctxt "TvShell"
+msgid "Own it on {}? Sign in"
+msgstr "¿Lo tienes en {}? Inicia sesión"
+
 msgctxt "DetailsBody"
 msgid "PHONE APP"
 msgstr "APP DE MÓVIL"
@@ -5108,11 +5120,11 @@ msgctxt "TvShell"
 msgid "Shown: torrent {}"
 msgstr "Mostrado: torrent {}"
 
-msgctxt "DetailsBody"
+msgctxt "PluginsBody"
 msgid "Sign in"
 msgstr "Iniciar sesión"
 
-msgctxt "PluginsBody"
+msgctxt "SignInNotice"
 msgid "Sign in"
 msgstr "Iniciar sesión"
 
@@ -5132,7 +5144,15 @@ msgctxt "SettingsCards"
 msgid "Sign in on Epic's page in the window that opened. Close it to stop."
 msgstr "Inicia sesión en la página de Epic en la ventana que se abrió. Ciérrala para detener."
 
+msgctxt "SignInNotice"
+msgid "Sign in on Epic's page in the window that opened. Close it to stop."
+msgstr "Inicia sesión en la página de Epic en la ventana que se abrió. Ciérrala para detener."
+
 msgctxt "SettingsCards"
+msgid "Sign in on GOG's page in the window that opened. Close it to stop."
+msgstr "Inicia sesión en la página de GOG en la ventana que se abrió. Ciérrala para detener."
+
+msgctxt "SignInNotice"
 msgid "Sign in on GOG's page in the window that opened. Close it to stop."
 msgstr "Inicia sesión en la página de GOG en la ventana que se abrió. Ciérrala para detener."
 
@@ -5192,22 +5212,6 @@ msgctxt "TvShell"
 msgid "Sign in to GitHub for more searches an hour"
 msgstr "Inicia sesión en GitHub para tener más búsquedas por hora"
 
-msgctxt "DetailsBody"
-msgid "Sign in to Steam"
-msgstr "Iniciar sesión en Steam"
-
-msgctxt "TvShell"
-msgid "Sign in to Steam"
-msgstr "Iniciar sesión en Steam"
-
-msgctxt "DetailsBody"
-msgid "Sign in to Steam in Settings to see what you own."
-msgstr "Inicia sesión en Steam en Ajustes para ver lo que tienes."
-
-msgctxt "TvShell"
-msgid "Sign in to Steam in Settings to see what you own."
-msgstr "Inicia sesión en Steam en Ajustes para ver lo que tienes."
-
 msgctxt "SettingsCards"
 msgid "Sign in to Steam in a browser"
 msgstr "Iniciar sesión en Steam en un navegador"
@@ -5237,6 +5241,10 @@ msgid "Sign in to see your Epic games here, install them and start them. Epic's 
 msgstr "Inicia sesión para ver aquí tus juegos de Epic, instalarlos e iniciarlos. Se abre la propia página de inicio de sesión de Epic, y tu contraseña va solo a Epic. Epic no tiene una forma oficial de que otras aplicaciones hagan esto: Crumpet Market usa Legendary, un programa abierto hecho para ello, que se descarga la primera vez que inicias sesión. Puede dejar de funcionar cuando Epic cambie algo. Tu inicio de sesión se guarda en el mismo lugar que los demás; al cerrar sesión se elimina."
 
 msgctxt "PluginsBody"
+msgid "Sign in to {}"
+msgstr "Iniciar sesión en {}"
+
+msgctxt "SignInNotice"
 msgid "Sign in to {}"
 msgstr "Iniciar sesión en {}"
 
@@ -5576,6 +5584,10 @@ msgctxt "SettingsCards"
 msgid "Stop waiting"
 msgstr "Dejar de esperar"
 
+msgctxt "SignInNotice"
+msgid "Stop waiting"
+msgstr "Dejar de esperar"
+
 msgctxt "TvShell"
 msgid "Stop waiting"
 msgstr "Dejar de esperar"
@@ -5588,7 +5600,15 @@ msgctxt "SettingsCards"
 msgid "Stop waiting for Epic"
 msgstr "Dejar de esperar a Epic"
 
+msgctxt "SignInNotice"
+msgid "Stop waiting for Epic"
+msgstr "Dejar de esperar a Epic"
+
 msgctxt "SettingsCards"
+msgid "Stop waiting for GOG"
+msgstr "Dejar de esperar a GOG"
+
+msgctxt "SignInNotice"
 msgid "Stop waiting for GOG"
 msgstr "Dejar de esperar a GOG"
 
