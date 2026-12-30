@@ -661,14 +661,15 @@ fn a_tvs_list_of_ways_knows_a_volunteers_package_and_asks_no_website_too_early()
     s.app.open(&s.ui, "flathub:com.epicgames.launcher");
     let own = s.store().get_tv_ways().row_data(0).expect("ways to use Epic Games");
     assert!(own.here && !own.official, "{} is a volunteer's package", own.card.id);
-    s.app.open(&s.ui, "flathub:rocks.shy.VacuumTube");
+    // (Not YouTube's: its website is on Home, and so is its picture.)
+    s.app.open(&s.ui, "flathub:dev.geopjr.Tuba");
     assert!(s.has("More ways"));
     s.app.load_pictures(&s.ui);
-    assert!(!s.app.asked_for_picture("web:youtube.com"));
+    assert!(!s.app.asked_for_picture("web:mastodon.social"));
     s.press(Key::RightArrow);
     s.press(Key::Return);
-    assert!(s.has("Ways to use YouTube"), "on {:?}", s.focused());
-    assert!(s.app.asked_for_picture("web:youtube.com"));
+    assert!(s.has("Ways to use Mastodon"), "on {:?}", s.focused());
+    assert!(s.app.asked_for_picture("web:mastodon.social"));
 }
 
 /// With a mouse or a finger, the second click of a double one is for nothing that came under
