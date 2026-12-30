@@ -2824,6 +2824,10 @@ msgctxt "PluginsBody"
 msgid "More repositories ({})"
 msgstr "更多软件库（{}）"
 
+msgctxt "TvShell"
+msgid "More ways"
+msgstr "其他方式"
+
 msgctxt "ResultOrder"
 msgid "Most popular"
 msgstr "最受欢迎"
@@ -3232,6 +3236,10 @@ msgctxt "FamilyRow"
 msgid "Official"
 msgstr "官方"
 
+msgctxt "TvShell"
+msgid "Official"
+msgstr "官方"
+
 msgctxt "SettingsCards"
 msgid "On"
 msgstr "开"
@@ -3527,10 +3535,6 @@ msgstr "其他网站上有不止一个同名的东西。页面上关于它的内
 msgctxt "TvShell"
 msgid "Other stores"
 msgstr "其他商店"
-
-msgctxt "TvShell"
-msgid "Other ways"
-msgstr "其他方式"
 
 msgctxt "FamilyPanel"
 msgid "Other ways to use {}"
@@ -6103,6 +6107,10 @@ msgid "Unofficial"
 msgstr "非官方"
 
 msgctxt "TvShell"
+msgid "Unofficial"
+msgstr "非官方"
+
+msgctxt "TvShell"
 msgid "Up and Down move through the list. OK changes the highlighted setting. Left is the list of sections."
 msgstr "上下键在列表中移动。确定键更改高亮的设置。左键是分区列表。"
 
@@ -6490,6 +6498,10 @@ msgctxt "DetailsBody"
 msgid "Watch the video of {} on YouTube"
 msgstr "在 YouTube 上观看“{}”的视频"
 
+msgctxt "TvShell"
+msgid "Ways to use {}"
+msgstr "使用 {} 的方式"
+
 msgctxt "BrowserPicker"
 msgid "Web apps open in"
 msgstr "网页应用的打开方式"
@@ -6797,6 +6809,10 @@ msgstr "是，我已满 18 岁"
 msgctxt "TvShell"
 msgid "You added this to the system."
 msgstr "这是你添加到系统中的。"
+
+msgctxt "TvShell"
+msgid "You are here"
+msgstr "当前页面"
 
 msgctxt "SettingsCards"
 msgid "You are signed in. GitHub allows 5,000 requests an hour."

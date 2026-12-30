@@ -519,8 +519,6 @@ export struct VersionChoice {
     on: bool,
 }
 
-// A row of the TV's list of other choices on an app's page: another way to use the
-// service, or the same app from another source.
 // A key of the TV's on-screen keyboard. `col` and `span` count in half keys.
 export struct OskKey {
     label: string,
@@ -537,13 +535,13 @@ export struct OskKey {
     erase: bool,
 }
 
-export struct TvChoice {
-    id: string,
-    name: string,
-    // A few words under the name on what this choice is.
-    note: string,
-    // Set on the first row of each group: what the group is.
-    heading: string,
+// One of the ways to use a service, in the list behind a TV's "More ways": the app, with
+// its picture, and whether the service's owner made it.
+export struct TvWay {
+    card: AppCard,
+    official: bool,
+    // The app whose page it is.
+    here: bool,
 }
 
 // The same five things about a source, under its name.
@@ -1090,9 +1088,13 @@ export global Store {
     in property <string> app-family-name;
     // An app that is needed first (Steam, for a Steam game), which this store can
     // install: its id and what to call it. "" when nothing is missing.
-    // For the TV's Versions list: the other versions and sources as rows to choose,
-    // each labelled with what choosing it does.
-    in property <[TvChoice]> tv-choices;
+    // For a TV, every way to use the service on this device, the page's own app first.
+    // Empty where there is no other.
+    in property <[TvWay]> tv-ways;
+    // The app whose list of them was opened, for their pictures to be fetched then and not
+    // before; and the list has just been opened.
+    in-out property <string> ways-seen;
+    callback look-at-ways();
     in property <string> helper-id;
     in property <string> helper-label;
     // What it is called while it installs: "Steam", "Flatpak".

@@ -280,6 +280,7 @@ pub(crate) fn find_card(store: &Store, id: &str) -> Option<AppCard> {
         .or_else(|| store.get_favourites().iter().find(|c| c.id == id))
         .or_else(|| store.get_owned().iter().find(|c| c.id == id))
         .or_else(|| store.get_similar().iter().find(|c| c.id == id))
+        .or_else(|| store.get_tv_ways().iter().map(|way| way.card).find(|c| c.id == id))
 }
 
 /// The id of the Library's card for the device itself, which opens its page.

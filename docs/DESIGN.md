@@ -250,7 +250,8 @@ device. The relationship is curated in one file: a family per service, its membe
 order of preference, each with the systems and devices it runs on and a label that
 tells it apart ("Plex website", "Plex for desktop", "Plex HTPC"). Searching for the
 service lists its members first, each as itself; a member's page lists the others
-under "Other ways to use" the service. That list is kept apart from "other places to
+under "Other ways to use" the service, or, on a TV, behind the button "More ways", with
+itself first. That list is kept apart from "other places to
 get" the same app, so the two choices are never confused. Every entry was checked to
 exist at its source.
 

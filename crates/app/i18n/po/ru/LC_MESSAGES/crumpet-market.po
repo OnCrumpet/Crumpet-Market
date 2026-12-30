@@ -2832,6 +2832,10 @@ msgctxt "PluginsBody"
 msgid "More repositories ({})"
 msgstr "Другие репозитории ({})"
 
+msgctxt "TvShell"
+msgid "More ways"
+msgstr "Другие способы"
+
 msgctxt "ResultOrder"
 msgid "Most popular"
 msgstr "Самые популярные"
@@ -3240,6 +3244,10 @@ msgctxt "FamilyRow"
 msgid "Official"
 msgstr "Официальное"
 
+msgctxt "TvShell"
+msgid "Official"
+msgstr "Официальное"
+
 msgctxt "SettingsCards"
 msgid "On"
 msgstr "Вкл."
@@ -3535,10 +3543,6 @@ msgstr "Другие сайты знают под этим названием б
 msgctxt "TvShell"
 msgid "Other stores"
 msgstr "Другие магазины"
-
-msgctxt "TvShell"
-msgid "Other ways"
-msgstr "Другие способы"
 
 msgctxt "FamilyPanel"
 msgid "Other ways to use {}"
@@ -6115,6 +6119,10 @@ msgid "Unofficial"
 msgstr "Неофициальное"
 
 msgctxt "TvShell"
+msgid "Unofficial"
+msgstr "Неофициальное"
+
+msgctxt "TvShell"
 msgid "Up and Down move through the list. OK changes the highlighted setting. Left is the list of sections."
 msgstr "Вверх и Вниз перемещают по списку. OK меняет выделенную настройку. Влево — список разделов."
 
@@ -6502,6 +6510,10 @@ msgctxt "DetailsBody"
 msgid "Watch the video of {} on YouTube"
 msgstr "Смотреть видео «{}» на YouTube"
 
+msgctxt "TvShell"
+msgid "Ways to use {}"
+msgstr "Способы использовать {}"
+
 msgctxt "BrowserPicker"
 msgid "Web apps open in"
 msgstr "Веб-приложения открываются в"
@@ -6809,6 +6821,10 @@ msgstr "Да, мне уже есть 18"
 msgctxt "TvShell"
 msgid "You added this to the system."
 msgstr "Вы добавили это в систему."
+
+msgctxt "TvShell"
+msgid "You are here"
+msgstr "Вы здесь"
 
 msgctxt "SettingsCards"
 msgid "You are signed in. GitHub allows 5,000 requests an hour."

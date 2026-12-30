@@ -1321,7 +1321,6 @@ fn remove_says_what_it_does_to_each_kind_of_app() {
 }
 
 /// An Android app on a Linux takes what was saved in it with it, whichever source it is from.
-/// (On Windows a folder's name cannot stand in the seed as it is.)
 #[test]
 #[cfg(target_os = "linux")]
 fn remove_says_that_what_was_saved_in_an_android_app_goes_too() {
