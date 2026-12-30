@@ -4384,6 +4384,7 @@
  "{} answered with error {}.": "{} ने त्रुटि {} के साथ जवाब दिया।",
  "{} asked Crumpet Market to wait": "{} ने Crumpet Market से रुकने को कहा",
  "{} available": "{} उपलब्ध",
+ "{} brings a new source of apps, which the PIN guards.": "{} ऐप्स का एक नया स्रोत जोड़ता है, जिसकी सुरक्षा PIN करता है।",
  "{} build": "{} बिल्ड",
  "{} build; supported as a secondary ABI": "{} बिल्ड; दूसरे ABI के रूप में समर्थित",
  "{} builds it from source code.": "{} इसे सोर्स कोड से बनाता है।",

@@ -119,6 +119,13 @@ fn a_launcher_no_source_has_is_said_to_be_missing() {
     assert_eq!(s.store().get_install_problem().summary, "Marlin Launcher could not be installed.");
 }
 
+/// Which of the open page's files is the one that Steam installs.
+fn with_steam(s: &Session) -> i32 {
+    let verbs: Vec<String> = s.store().get_options().iter().map(|option| option.verb.to_string()).collect();
+    let at = verbs.iter().position(|verb| verb == "Install with Steam");
+    at.unwrap_or_else(|| panic!("{verbs:?}")) as i32
+}
+
 /// A Steam game on a device without Steam.
 #[test]
 fn one_press_installs_steam_for_a_steam_game() {
@@ -126,10 +133,12 @@ fn one_press_installs_steam_for_a_steam_game() {
         let s = start("linux-x64-debian", shell);
         s.app.stand_in("Steam", "apt:pinecone");
         s.app.open(&s.ui, "steam:4100020");
-        let verb = s.store().get_options().row_data(0).unwrap().verb;
         assert!(!s.has("Install Steam"), "{shell:?}: its own button does both");
+        // It costs money: its page comes first, on the web, and that needs no Steam.
         s.store().invoke_install(0);
-        assert!(asked_of_the_system(&s).contains("pinecone"), "{shell:?}: {verb}");
+        assert_eq!(asked_of_the_system(&s), "", "{shell:?}");
+        s.store().invoke_install(with_steam(&s));
+        assert!(asked_of_the_system(&s).contains("pinecone"), "{shell:?}");
         assert_eq!(s.store().get_app().id, "steam:4100020", "{shell:?}: the page stays");
     }
 }
@@ -171,6 +180,52 @@ fn one_press_sets_up_flatpak_and_then_installs_the_app() {
         assert_eq!(s.store().get_app().id, "flathub:io.quillpad.Quillpad", "{shell:?}");
         assert_eq!(s.store().get_unavailable(), "", "{shell:?}");
     }
+}
+
+/// Steam comes through Flatpak on an Ubuntu, which may not have that either: one press puts
+/// in both, one after the other, and the game's page stays.
+#[test]
+fn steam_goes_in_after_the_flatpak_it_comes_through() {
+    let s = start("linux-x64-debian+no-flatpak", Shell::Desktop);
+    s.app.stand_in("Steam", "flathub:io.quillpad.Quillpad");
+    std::fs::create_dir_all(&s.dirs.cache).unwrap();
+    let calls = s.dirs.cache.join("flatpak-calls.txt");
+    std::fs::write(&s.dirs.flatpak, format!("#!/bin/sh\necho \"$@\" >> '{}'\n", calls.display())).unwrap();
+    std::fs::set_permissions(&s.dirs.flatpak, std::fs::Permissions::from_mode(0o755)).unwrap();
+    when_a_package_is_installed(&s, "");
+    s.app.open(&s.ui, "steam:4100020");
+    s.store().invoke_install(with_steam(&s));
+    assert!(asked_of_the_system(&s).contains("flatpak"), "{}", s.store().get_install_problem().summary);
+    let said = std::fs::read_to_string(&calls).unwrap_or_default();
+    assert!(said.contains("remote-add") && said.contains("Quillpad"), "{said:?}");
+    assert_eq!(s.store().get_app().id, "steam:4100020");
+}
+
+/// Flatpak brings Flathub with it, a new source of apps: a PIN guards that here too, asked
+/// once, and with a no nothing is put in or left waiting.
+#[test]
+fn flatpak_that_steam_comes_through_asks_for_the_pin() {
+    let s = start("linux-x64-debian+no-flatpak", Shell::Desktop);
+    s.app.stand_in("Steam", "flathub:io.quillpad.Quillpad");
+    std::fs::create_dir_all(&s.dirs.cache).unwrap();
+    std::fs::write(&s.dirs.flatpak, "#!/bin/sh\n").unwrap();
+    std::fs::set_permissions(&s.dirs.flatpak, std::fs::Permissions::from_mode(0o755)).unwrap();
+    when_a_package_is_installed(&s, "");
+    s.store().invoke_set_pin();
+    s.store().invoke_gate_pin("2468".into());
+    s.store().invoke_gate_pin("2468".into());
+    s.app.open(&s.ui, "steam:4100020");
+    s.store().invoke_install(with_steam(&s));
+    assert_eq!(s.store().get_gate(), 2, "{}", s.store().get_install_problem().summary);
+    assert_eq!(asked_of_the_system(&s), "");
+    s.store().invoke_gate_answer(false);
+    assert_eq!((s.store().get_gate(), s.store().get_install_state()), (0, 0));
+    assert!(!s.store().get_helper_going() && asked_of_the_system(&s).is_empty());
+    std::thread::sleep(std::time::Duration::from_millis(1600)); // (No second press of the same.)
+    s.store().invoke_install(with_steam(&s));
+    s.store().invoke_gate_pin("2468".into());
+    assert_eq!(s.store().get_gate(), 0, "once is enough");
+    assert!(asked_of_the_system(&s).contains("flatpak"), "{}", s.store().get_install_problem().summary);
 }
 
 /// Two pages wait for the same thing, behind another download. Cancelled on one, the other

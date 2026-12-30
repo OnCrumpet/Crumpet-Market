@@ -4680,6 +4680,7 @@
  "{} answered with error {}.": "ردّ {} بالخطأ {}.",
  "{} asked Crumpet Market to wait": "طلب {} من Crumpet Market الانتظار",
  "{} available": "يتوفر {}",
+ "{} brings a new source of apps, which the PIN guards.": "يضيف {} مصدرًا جديدًا للتطبيقات، ورمز PIN يحمي ذلك.",
  "{} build": "بنية {}",
  "{} build; supported as a secondary ABI": "بناء {}؛ مدعوم كواجهة ABI ثانوية",
  "{} builds it from source code.": "يبنيه {} من الشيفرة المصدرية.",
