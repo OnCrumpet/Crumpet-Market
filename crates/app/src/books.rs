@@ -696,7 +696,7 @@ impl App {
             let Some((asked, pages)) = &mut kept.whole else { return };
             *pages += 1;
             // (All of the person's own is here already.)
-            (turn, Some(asked.row.clone()).filter(|_| !asked.is_own()), *pages)
+            (turn, (!asked.is_own()).then(|| asked.row.clone()), *pages)
         };
         let Some(row) = row else { return self.show_books(ui) };
         let ask = self.book_ask();
