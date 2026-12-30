@@ -4099,7 +4099,7 @@
  "Your saves changed here and in GOG's cloud since they were last in step. Choose which to keep.": "前回同期してから、この端末と GOG クラウドの両方でセーブデータが変わりました。どちらを残すか選んでください。",
  "Your saves in GOG's cloud could not be looked at: {}": "GOG クラウドのセーブデータを確認できませんでした：{}",
  "Your settings file was damaged, so Crumpet Market started afresh. The old one is kept as {}.": "設定ファイルが壊れていたため、Crumpet Market は最初からやり直しました。古いファイルは {} として残してあります。",
- "Your sign-in, and a question for the list of artists and albums there. Your own server is not told what you look for or open.": "サインイン情報と、そこにあるアーティストとアルバムの一覧の問い合わせです。何を探したり開いたりしたかは、自分のサーバーにも伝えません。",
+ "Your sign-in, and a question for the list of artists and albums there. Your own server is not told what you look for or open. At an address that begins with http, all of this crosses your network unencrypted.": "サインイン情報と、そこにあるアーティストとアルバムの一覧の問い合わせです。何を探したり開いたりしたかは、自分のサーバーにも伝えません。http で始まるアドレスでは、これらはすべて暗号化されずにネットワークを通ります。",
  "Your sign-in. The list of what you have is read to this device and looked through here, and the pictures come from your server as you look at them. At an address that begins with http, all of this crosses your network unencrypted. For Plex, its website is asked where your servers are.": "サインイン情報です。持っている作品のリストはこのデバイスに読み込み、ここで検索します。画像は見るときにサーバーから読み込みます。http で始まるアドレスでは、これらはすべて暗号化されずにネットワークを通ります。Plex の場合は、サーバーの場所を Plex のサイトに問い合わせます。",
  "Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Market's own files.": "サインイン情報はシステムのキーリングに暗号化して保存され、Crumpet Market 自身のファイルには保存されません。",
  "Your sign-ins to media servers were saved by a newer version.": "メディアサーバーへのサインインは、より新しいバージョンで保存されています。",

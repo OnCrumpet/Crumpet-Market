@@ -2984,7 +2984,7 @@ msgctxt "TvShell"
 msgid "More about {}"
 msgstr "Подробнее о {}"
 
-msgctxt "AlbumsPage"
+msgctxt "Makers"
 msgid "More by {}"
 msgstr "Ещё от {}"
 
@@ -7539,8 +7539,8 @@ msgid "Your reviewer number"
 msgstr "Ваш номер автора отзывов"
 
 msgctxt "SettingsWords"
-msgid "Your sign-in, and a question for the list of artists and albums there. Your own server is not told what you look for or open."
-msgstr "Ваш вход и запрос списка исполнителей и альбомов на нём. Ваш сервер не узнаёт, что вы ищете или открываете."
+msgid "Your sign-in, and a question for the list of artists and albums there. Your own server is not told what you look for or open. At an address that begins with http, all of this crosses your network unencrypted."
+msgstr "Ваш вход и запрос списка исполнителей и альбомов на нём. Ваш сервер не узнаёт, что вы ищете или открываете. По адресу, который начинается с http, всё это идёт по вашей сети без шифрования."
 
 msgctxt "SettingsWords"
 msgid "Your sign-in. The list of what you have is read to this device and looked through here, and the pictures come from your server as you look at them. At an address that begins with http, all of this crosses your network unencrypted. For Plex, its website is asked where your servers are."

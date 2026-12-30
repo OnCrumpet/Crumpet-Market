@@ -88,6 +88,8 @@ impl App {
         self.job(
             move |app| {
                 let picture = app.picture_at(&address, edge)?;
+                // (Signed out there meanwhile: it is theirs no longer.)
+                let picture = picture.filter(|found| !found.of_theirs || app.home_of(&address).is_some());
                 Ok(picture.map(|found| match person {
                     true => Found { pixels: round(&found.pixels), ..found },
                     false => found,

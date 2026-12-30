@@ -4099,7 +4099,7 @@
  "Your saves changed here and in GOG's cloud since they were last in step. Choose which to keep.": "自上次同步以来，此设备和 GOG 云端的存档都有变化。请选择保留哪一方。",
  "Your saves in GOG's cloud could not be looked at: {}": "无法查看 GOG 云端中的存档：{}",
  "Your settings file was damaged, so Crumpet Market started afresh. The old one is kept as {}.": "你的设置文件已损坏，因此 Crumpet Market 重新开始。旧文件保存为 {}。",
- "Your sign-in, and a question for the list of artists and albums there. Your own server is not told what you look for or open.": "你的登录信息，以及对那里艺人和专辑列表的请求。你自己的服务器不会得知你搜索或打开了什么。",
+ "Your sign-in, and a question for the list of artists and albums there. Your own server is not told what you look for or open. At an address that begins with http, all of this crosses your network unencrypted.": "你的登录信息，以及对那里艺人和专辑列表的请求。你自己的服务器不会得知你搜索或打开了什么。如果地址以 http 开头，这些内容会在你的网络中不加密地传输。",
  "Your sign-in. The list of what you have is read to this device and looked through here, and the pictures come from your server as you look at them. At an address that begins with http, all of this crosses your network unencrypted. For Plex, its website is asked where your servers are.": "你的登录信息。你拥有的作品列表会读取到本设备并在这里查找，图片会在你查看时从服务器读取。如果地址以 http 开头，这些内容会在你的网络中不加密地传输。使用 Plex 时，会向其网站查询你的服务器在哪里。",
  "Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Market's own files.": "您的登录信息加密保存在系统的密钥环中，而不在 Crumpet Market 自己的文件里。",
  "Your sign-ins to media servers were saved by a newer version.": "你的媒体服务器登录信息由更新的版本保存。",

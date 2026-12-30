@@ -505,11 +505,8 @@ impl App {
         if let Some(place) = id.strip_prefix(INFORMATION) {
             return self.ask_place(ui, place, on);
         }
-        if crate::watch_plugins::is_one(id) {
+        if crate::watch_plugins::is_one(id) || crate::albums_plugins::is_one(id) {
             return self.request_setting(ui, Change::Watch(id.to_string(), on));
-        }
-        if crate::albums_plugins::is_one(id) {
-            return self.switch_music_plugin(ui, id, on);
         }
         let change = if let Some(added) = id.strip_prefix(STORE) {
             Change::Store(added.to_string(), on)

@@ -14,7 +14,7 @@ use crumpet_fetch::music::about::{self, More};
 use crumpet_fetch::music::front::{self, AlbumPage, ArtistPage, Card, Opens, Row, Shown, Theirs};
 use crumpet_fetch::music::{self, Ask, Id, List, Pages, Track};
 use crumpet_fetch_accounts::media_server;
-use slint::{ComponentHandle, Global};
+use slint::{ComponentHandle, Global, Model};
 use std::sync::{Arc, LazyLock};
 
 /// The tab's number (`Store.home-tab`).
@@ -95,7 +95,8 @@ pub(crate) struct Listening {
     pub(crate) laid: bool,
     /// They are signed in to a server of their own.
     pub(crate) has_server: bool,
-    pub(crate) theirs: Theirs,
+    /// (Behind an `Arc`: it goes along with every question, and may be a large library.)
+    pub(crate) theirs: Arc<Theirs>,
     /// The front page.
     pub(crate) rows: Vec<(Row, Shown)>,
     /// What the search found; `None` while it is looked for.
@@ -142,6 +143,54 @@ impl Listening {
         newest
     }
 
+    /// The list has come, or has not: then one from before goes on being used.
+    fn list_came(&mut self, read: crumpet_fetch::Result<(Arc<List>, Vec<(Row, Shown)>)>) {
+        self.asking = false;
+        if let Ok((list, rows)) = read {
+            self.list = Some(list);
+            self.rows = rows;
+        }
+        self.unread = self.list.is_none();
+    }
+
+    /// Everything that was laid out goes: Family mode, or something else that decides what may
+    /// be shown, is another. (Kept is the list: it is everybody's.)
+    fn start_over(&mut self) {
+        // (A search that is under way has gone by what was.)
+        self.question += 1;
+        self.trail.clear();
+        self.opened.clear();
+        self.rows.clear();
+        self.found = None;
+        self.whole = None;
+    }
+
+    /// The person signed out of this server: nothing asks it for a cover any more, not even
+    /// before the pages are gone through again.
+    fn without(&mut self, server: &str) {
+        let theirs = Arc::make_mut(&mut self.theirs);
+        let (left, gone): (Vec<_>, Vec<_>) =
+            std::mem::take(&mut theirs.shelves).into_iter().partition(|shelf| shelf.server != server);
+        theirs.shelves = left;
+        let gone = Theirs { shelves: gone, ..Theirs::default() };
+        let strip = |picture: &mut Option<String>| {
+            if picture.as_deref().is_some_and(|address| gone.at_home(address).is_some()) {
+                *picture = None;
+            }
+        };
+        let rows = self.rows.iter_mut().chain(self.found.iter_mut().flatten());
+        rows.flat_map(|(_, shown)| &mut shown.cards).for_each(|card| strip(&mut card.picture));
+        self.whole.iter_mut().flat_map(|whole| &mut whole.cards).for_each(|card| strip(&mut card.picture));
+        for opened in &mut self.opened {
+            opened.card.iter_mut().for_each(|card| strip(&mut card.picture));
+            match &mut opened.page {
+                Some(Page::Artist(page)) => page.albums.iter_mut().for_each(|card| strip(&mut card.picture)),
+                Some(Page::Album(page)) => strip(&mut page.picture),
+                None => {}
+            }
+        }
+    }
+
     /// A card by its key, wherever it stands.
     pub(crate) fn card(&self, key: &str) -> Option<&Card> {
         let rows = self.rows.iter().chain(self.found.iter().flatten()).flat_map(|(_, shown)| &shown.cards);
@@ -182,7 +231,7 @@ impl App {
         store.get_page() == 0 && store.get_home_tab() == TAB
     }
 
-    /// The tab was opened: what is in it is read, unless it was a while ago.
+    /// The tab was opened: what is in it is read, unless that is not long ago.
     pub(crate) fn open_albums(self: &Arc<Self>, ui: &AppWindow) {
         let goes_by = self.watch_goes_by();
         let now = crate::state::now_unix() as u64;
@@ -190,7 +239,11 @@ impl App {
             let mut listening = self.listening.lock().unwrap();
             let other = listening.goes_by != goes_by;
             listening.goes_by = goes_by;
-            let stale = listening.since + if listening.unread { AGAIN } else { STALE } < now;
+            if other {
+                listening.start_over();
+            }
+            // (Either way round: a clock that was ahead may have been set back.)
+            let stale = listening.since.abs_diff(now) > if listening.unread { AGAIN } else { STALE };
             (other, stale && !listening.asking)
         };
         if begin {
@@ -200,6 +253,13 @@ impl App {
             return self.read_albums(ui, false);
         }
         self.paint_albums(ui);
+        self.read_own_music();
+    }
+
+    /// Back at its front page, from wherever in it the person was.
+    pub(crate) fn albums_to_front(self: &Arc<Self>, ui: &AppWindow) {
+        self.leave_albums();
+        self.open_albums(ui);
     }
 
     /// Lay the tab out from what the person has now, and with `afresh` from the list as it is
@@ -229,7 +289,7 @@ impl App {
                     let still = listening.turn == turn;
                     if still {
                         listening.laid = true;
-                        listening.theirs = theirs;
+                        listening.theirs = Arc::new(theirs);
                         listening.has_server = has_server;
                         listening.rows = rows;
                     }
@@ -237,7 +297,7 @@ impl App {
                 };
                 if still {
                     app.paint_albums(ui);
-                    app.read_step(ui);
+                    app.read_steps(ui);
                 }
                 // (Whatever was changed meanwhile: whoever asked for it is the one to fetch it.)
                 if afresh {
@@ -271,19 +331,10 @@ impl App {
                         drop(listening);
                         return app.read_albums(ui, false);
                     }
-                    listening.asking = false;
-                    match read {
-                        Ok((list, rows)) => {
-                            listening.list = Some(list);
-                            listening.rows = rows;
-                            listening.unread = false;
-                        }
-                        // (One from before goes on being used.)
-                        Err(_) => listening.unread = listening.list.is_none(),
-                    }
+                    listening.list_came(read);
                 }
                 app.paint_albums(ui);
-                app.read_step(ui);
+                app.read_steps(ui);
             },
         );
     }
@@ -308,13 +359,19 @@ impl App {
         self.read_albums(ui, false);
     }
 
+    /// The person signed out of one of their own servers.
+    pub(crate) fn albums_signed_out(self: &Arc<Self>, ui: &AppWindow, server: &str) {
+        self.listening.lock().unwrap().without(server);
+        self.albums_changed(ui);
+    }
+
     /// The music on the servers is read again where that was a while ago, quietly: one that is
-    /// off is no news.
+    /// off is no news. One that is switched off is left alone.
     fn read_own_music(self: &Arc<Self>) {
         let now = crate::state::now_unix() as u64;
         {
             let mut listening = self.listening.lock().unwrap();
-            if !listening.has_server || listening.own_asked + OWN_STALE > now {
+            if !listening.has_server || listening.own_asked.abs_diff(now) < OWN_STALE {
                 return;
             }
             listening.own_asked = now;
@@ -323,10 +380,12 @@ impl App {
             move |app| {
                 let files = app.watch_files();
                 let kept = media_server::music_shelves(&app.keeper, &files.shelves);
+                let choices = front::Choices::open(&files.choices).unwrap_or_default();
                 let mut changed = false;
                 for server in media_server::servers(&app.keeper) {
                     let before = kept.iter().find(|shelf| shelf.server == server.id && shelf.user == server.user);
-                    if before.is_some_and(|shelf| shelf.read + OWN_STALE > now) {
+                    let fresh = before.is_some_and(|shelf| shelf.read.abs_diff(now) < OWN_STALE);
+                    if fresh || !choices.has(&server.software.plugin()) {
                         continue;
                     }
                     let http = app.catalog().http();
@@ -345,15 +404,22 @@ impl App {
         );
     }
 
-    /// What the page the person is on shows is gone through again: the list has come, or what
-    /// they have is another.
-    fn read_step(self: &Arc<Self>, ui: &AppWindow) {
-        let on = self.listening.lock().unwrap().on().cloned();
-        match on {
-            None => {}
-            Some(Step::Found(words)) => self.look_for_music(words),
-            Some(Step::Whole(_)) => self.read_whole(ui, 0),
-            Some(step) => self.read_music_page(step),
+    /// What the page the person is on shows is gone through again, and all that Back leads to:
+    /// the list has come, or what they have is another.
+    fn read_steps(self: &Arc<Self>, ui: &AppWindow) {
+        let mut steps = self.listening.lock().unwrap().trail.clone();
+        steps.reverse();
+        let mut done: Vec<Step> = Vec::new();
+        for step in steps {
+            if done.contains(&step) {
+                continue;
+            }
+            done.push(step.clone());
+            match step {
+                Step::Found(words) => self.look_for_music(words),
+                Step::Whole(_) => self.read_whole(ui, 0),
+                step => self.read_music_page(step),
+            }
         }
     }
 
@@ -539,7 +605,7 @@ impl App {
     fn read_music_page(self: &Arc<Self>, step: Step) {
         let (list, theirs) = {
             let listening = self.listening.lock().unwrap();
-            // (It is on its way: see `read_step`.)
+            // (It is on its way: see `read_steps`.)
             if listening.asking && listening.list.is_none() {
                 return;
             }
@@ -561,6 +627,10 @@ impl App {
                     let Some(opened) = listening.page_of(&of) else { return };
                     opened.asking = false;
                     opened.page = page;
+                    if opened.page.is_none() {
+                        // (There is no such page any more: nor what was said on it.)
+                        (opened.more, opened.songs, opened.card) = (More::default(), Songs::Asked, None);
+                    }
                     match &opened.page {
                         Some(Page::Artist(page)) => Some(page.artist.pages.clone()),
                         Some(Page::Album(page)) => Some(page.album.pages.clone()),
@@ -593,7 +663,7 @@ impl App {
             move |app, ui, more| {
                 // (Without it the page has everything the list knows.)
                 let Ok(more) = more else { return };
-                if let Some(opened) = app.listening.lock().unwrap().page_of(&of) {
+                if let Some(opened) = app.listening.lock().unwrap().page_of(&of).filter(|on| on.page.is_some()) {
                     opened.more = more;
                 }
                 app.paint_albums(ui);
@@ -610,7 +680,7 @@ impl App {
                 front::songs(app.catalog().http().as_ref(), &theirs, &app.albums_ask(), id)
             },
             move |app, ui, songs| {
-                if let Some(opened) = app.listening.lock().unwrap().page_of(&of) {
+                if let Some(opened) = app.listening.lock().unwrap().page_of(&of).filter(|on| on.page.is_some()) {
                     opened.songs = songs.map_or(Songs::Failed, Songs::Here);
                 }
                 app.paint_albums(ui);
@@ -674,6 +744,15 @@ pub(crate) fn connect(ui: &AppWindow, app: &Arc<App>) {
         };
     }
     on!(on_here, |app, ui| { app.open_albums(ui) });
+    on!(on_to_front, |app, ui| { app.albums_to_front(ui) });
+    albums.on_row_at({
+        let weak = ui.as_weak();
+        move |key| {
+            let Some(ui) = weak.upgrade() else { return -1 };
+            let at = Albums::get(&ui).get_rows().iter().position(|row| row.key == key);
+            at.map_or(-1, |at| at as i32)
+        }
+    });
     on!(on_again, |app, ui| { app.albums_again(ui) });
     on!(on_card_seen, |app, ui, key| { app.album_card_seen(ui, &key) });
     on!(on_open, |app, ui, key| { app.open_music(ui, &key) });
@@ -708,6 +787,20 @@ mod tests {
         assert!(listening.answered(2, found("newer")));
         assert!(!listening.answered(1, found("older")));
         assert_eq!(listening.found.unwrap()[0].0, Row::AlbumsFound("newer".into()));
+    }
+
+    /// One that did not come is said only where there is none from before.
+    #[test]
+    fn a_list_that_fails_does_not_replace_one_that_is_here() {
+        let failed = || Err(crumpet_fetch::Error::Network("no answer".into()));
+        let mut listening = Listening { asking: true, ..Listening::default() };
+        listening.list_came(failed());
+        assert!(listening.unread && !listening.asking && listening.list.is_none());
+        let rows = vec![(Row::Own, Shown::default())];
+        listening.list_came(Ok((NO_LIST.clone(), rows)));
+        assert!(!listening.unread && listening.list.is_some());
+        listening.list_came(failed());
+        assert!(!listening.unread && listening.list.is_some() && listening.rows.len() == 1);
     }
 
     fn an_id() -> Id {

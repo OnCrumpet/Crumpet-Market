@@ -249,7 +249,8 @@ fn paint_rows(albums: &Albums, listening: &Listening) {
         let all = front::rows(&listening.theirs);
         rows = all.iter().filter_map(|of| row(of, &Shown::default(), true)).collect();
     }
-    albums.set_nothing(found && !coming && rows.is_empty());
+    // (Where there was no list to look through, that is what is said.)
+    albums.set_nothing(found && !coming && rows.is_empty() && !listening.unread);
     // (The cards of a row that is there already are changed in place: the keyboard may be on
     // one of them.)
     let rows = rows.into_iter().enumerate().map(|(at, mut row)| {
@@ -265,6 +266,7 @@ fn paint_rows(albums: &Albums, listening: &Listening) {
     });
     let rows: Vec<AlbumRow> = rows.collect();
     put(albums.get_rows(), rows, |before, now| before.key == now.key, |rows| albums.set_rows(rows));
+    albums.set_rows_tick(albums.get_rows_tick().wrapping_add(1));
     albums.set_coming(coming);
     albums.set_unread(listening.unread);
     albums.set_searched(match listening.trail.first() {

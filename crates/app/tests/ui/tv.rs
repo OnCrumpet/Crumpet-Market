@@ -796,7 +796,7 @@ fn on_a_tv_a_key_and_a_server_are_typed_one_word_at_a_time() {
     let asks_for = |what: i32| {
         super::remote::settle();
         assert_eq!((watch.get_type_what(), store.get_osk_target()), (what, 5), "the keyboard is up for {what}");
-        assert_eq!(store.get_osk_secret(), what == 0 || what == 3, "{what}");
+        assert_eq!(store.get_osk_secret(), [0, 3, 4].contains(&what), "{what}");
     };
     let types = |words: &str| {
         store.set_tv_typed(words.into());
@@ -837,6 +837,27 @@ fn on_a_tv_a_key_and_a_server_are_typed_one_word_at_a_time() {
         assert_eq!(mark("server:jellyfin"), signed_in, "{}", watch.get_said());
         assert_eq!(watch.get_said().is_empty(), signed_in == 1);
         assert!(!store.get_tv_typed().contains(password), "and it is not left on the screen");
+    }
+
+    // A music server says what it takes: this one a name and a password, or, with nothing
+    // typed for a name, a key made there.
+    use crumpet_fetch::demo::music as heard;
+    let by_name = [(5, made::SERVER_NAME), (3, made::SERVER_PASSWORD)];
+    for (steps, signed_in) in [([(5, ""), (4, "not it")], 0), ([(5, ""), (4, heard::SERVER_KEY)], 1), (by_name, 1)] {
+        waits_for_a_phone("server:subsonic");
+        for (what, words) in [(1, "192.168.1.21:4533")].into_iter().chain(steps) {
+            asks_for(what);
+            types(words);
+        }
+        assert_eq!(mark("server:subsonic"), signed_in, "{steps:?}: {}", watch.get_said());
+        assert_eq!(watch.get_said().is_empty(), signed_in == 1);
+        assert!(!store.get_tv_typed().contains(steps[1].1), "and it is not left on the screen");
+        if signed_in == 1 {
+            store.set_page(6);
+            store.invoke_open_plugin("server:subsonic".into());
+            watch.invoke_sign_out_server(watch.get_servers().row_data(0).unwrap().id);
+            assert_eq!(mark("server:subsonic"), 0);
+        }
     }
 }
 

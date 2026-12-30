@@ -115,8 +115,15 @@ export global Albums {
     // There is no such page: Family mode leaves it out, or the list no longer has it.
     in property <bool> page-gone;
 
+    // Counted up as the rows are written: the TV then finds the row its remote was on again
+    // (`row-at`, -1 where it is gone).
+    in property <int> rows-tick;
+    pure callback row-at(string) -> int;
+
     // The tab came to the screen.
     callback here();
+    // To its front page, from wherever in it.
+    callback to-front();
     // Ask for the list again, or for an album's songs.
     callback again();
     callback songs-again();

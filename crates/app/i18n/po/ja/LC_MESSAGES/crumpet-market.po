@@ -2976,7 +2976,7 @@ msgctxt "TvShell"
 msgid "More about {}"
 msgstr "{} の詳細"
 
-msgctxt "AlbumsPage"
+msgctxt "Makers"
 msgid "More by {}"
 msgstr "{} のほかの作品"
 
@@ -7527,8 +7527,8 @@ msgid "Your reviewer number"
 msgstr "あなたのレビュー投稿者番号"
 
 msgctxt "SettingsWords"
-msgid "Your sign-in, and a question for the list of artists and albums there. Your own server is not told what you look for or open."
-msgstr "サインイン情報と、そこにあるアーティストとアルバムの一覧の問い合わせです。何を探したり開いたりしたかは、自分のサーバーにも伝えません。"
+msgid "Your sign-in, and a question for the list of artists and albums there. Your own server is not told what you look for or open. At an address that begins with http, all of this crosses your network unencrypted."
+msgstr "サインイン情報と、そこにあるアーティストとアルバムの一覧の問い合わせです。何を探したり開いたりしたかは、自分のサーバーにも伝えません。http で始まるアドレスでは、これらはすべて暗号化されずにネットワークを通ります。"
 
 msgctxt "SettingsWords"
 msgid "Your sign-in. The list of what you have is read to this device and looked through here, and the pictures come from your server as you look at them. At an address that begins with http, all of this crosses your network unencrypted. For Plex, its website is asked where your servers are."

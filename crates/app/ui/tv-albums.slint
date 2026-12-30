@@ -68,7 +68,44 @@ export component TvAlbums inherits Rectangle {
     pure function cols(r: int) -> int {
         r >= Albums.rows.length ? (root.on-hints(r) ? Albums.hints.length : 1) : (root.on-songs(r) ? Albums.rows[r].songs.length : Albums.rows[r].cards.length) + (Albums.rows[r].more ? 1 : 0)
     }
+    // Which row the remote is on, by its key: rows come and go above it, such as the person's
+    // own as their server is read. And where in it: a shorter row may be there for a moment.
+    property <string> front-key;
+    property <string> found-key;
+    property <int> front-held;
+    property <int> found-held;
+    pure function key-of(r: int) -> string {
+        r >= Albums.rows.length ? "last" : Albums.rows[r].key // (not shown)
+    }
     function go(r: int, c: int) {
+        root.place(r, c);
+        root.note-row();
+    }
+    function note-row() {
+        if (root.front) {
+            root.front-key = root.key-of(root.at-row);
+            root.front-held = root.front-col;
+        } else {
+            root.found-key = root.key-of(root.at-row);
+            root.found-held = root.found-col;
+        }
+    }
+    property <int> rows-tick: Albums.rows-tick;
+    changed rows-tick => { root.find(root.front ? root.front-key : root.found-key, root.front ? root.front-held : root.found-held); }
+    function find(key: string, col: int) {
+        if (Albums.view == 0 || Albums.view == 2) {
+            // (On the first of the first row there is no place to keep: what comes in above
+            // it is where the page begins now.)
+            if (key != "" && key != "last" && Albums.row-at(key) >= 0 && (root.at-row > 0 || root.at-col > 0)) { // (not shown)
+                root.place(Albums.row-at(key), col);
+                root.keep();
+            } else {
+                root.keep();
+                root.note-row();
+            }
+        }
+    }
+    function place(r: int, c: int) {
         if (root.front) {
             root.front-row = r;
             root.front-col = c;
@@ -85,7 +122,7 @@ export component TvAlbums inherits Rectangle {
     changed cols-here => { root.keep(); }
     function keep() {
         if (Albums.view == 0 || Albums.view == 2) {
-            root.go(clamp(root.at-row, 0, max(0, root.n-rows - 1)), clamp(root.at-col, 0, max(0, root.cols(clamp(root.at-row, 0, max(0, root.n-rows - 1))) - 1)));
+            root.place(clamp(root.at-row, 0, max(0, root.n-rows - 1)), clamp(root.at-col, 0, max(0, root.cols(clamp(root.at-row, 0, max(0, root.n-rows - 1))) - 1)));
         }
     }
     function press-row(r: int, c: int) {
@@ -156,8 +193,7 @@ export component TvAlbums inherits Rectangle {
         if (Albums.view == 1) {
             root.whole-at = 0;
         } else if (Albums.view == 2) {
-            root.found-row = 0;
-            root.found-col = 0;
+            root.go(0, 0);
         } else if (Albums.view == 3) {
             root.moved = false;
             root.at = root.first;
@@ -169,6 +205,12 @@ export component TvAlbums inherits Rectangle {
     }
     property <int> view: Albums.view;
     changed view => { root.reading = false; }
+    // (Another page, Back's too, is read from its beginning.)
+    property <string> page-key: Albums.page.key;
+    changed page-key => {
+        root.reading = false;
+        root.read-to = 0px;
+    }
 
     // The remote comes to the page from above.
     public function enter() {

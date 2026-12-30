@@ -435,12 +435,14 @@ fn switching_a_service_on_asks_for_the_pin() {
     enter("2580");
     assert!(s.store().get_has_pin());
     s.click("Plugins");
-    s.store().invoke_switch_plugin("watch:netflix".into(), false);
-    assert!(s.store().get_gate() == 0 && !s.plugin("watch:netflix").on, "stricter needs none");
-    s.store().invoke_switch_plugin("watch:netflix".into(), true);
-    assert!(s.store().get_gate() == 2 && !s.plugin("watch:netflix").on);
-    enter("2580");
-    assert!(s.store().get_gate() == 0 && s.plugin("watch:netflix").on);
+    for id in ["watch:netflix", "music:spotify"] {
+        s.store().invoke_switch_plugin(id.into(), false);
+        assert!(s.store().get_gate() == 0 && !s.plugin(id).on, "{id}: stricter needs none");
+        s.store().invoke_switch_plugin(id.into(), true);
+        assert!(s.store().get_gate() == 2 && !s.plugin(id).on, "{id}");
+        enter("2580");
+        assert!(s.store().get_gate() == 0 && s.plugin(id).on, "{id}");
+    }
 }
 
 /// With nothing of a kind on what is switched on, the choices stay: they are the way out.

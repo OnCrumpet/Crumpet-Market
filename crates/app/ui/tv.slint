@@ -1898,7 +1898,12 @@ export component TvShell inherits Rectangle {
             watch-page.enter();
         } else if (root.tab == 10) {
             Store.leave-search();
-            Store.show-home-tab(4);
+            // (As with movies: chosen again it does not lead away from here.)
+            if (Store.home-tab == 4) {
+                Albums.to-front();
+            } else {
+                Store.show-home-tab(4);
+            }
             root.zone = 0;
             albums-page.enter();
         } else if (root.tab == 1) {

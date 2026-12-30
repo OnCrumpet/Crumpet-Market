@@ -2976,7 +2976,7 @@ msgctxt "TvShell"
 msgid "More about {}"
 msgstr "{}에 대해 더 보기"
 
-msgctxt "AlbumsPage"
+msgctxt "Makers"
 msgid "More by {}"
 msgstr "{}의 다른 작품"
 
@@ -7527,8 +7527,8 @@ msgid "Your reviewer number"
 msgstr "내 리뷰 작성자 번호"
 
 msgctxt "SettingsWords"
-msgid "Your sign-in, and a question for the list of artists and albums there. Your own server is not told what you look for or open."
-msgstr "로그인 정보와, 그곳의 아티스트와 앨범 목록 요청입니다. 무엇을 찾거나 여는지는 내 서버에도 알리지 않습니다."
+msgid "Your sign-in, and a question for the list of artists and albums there. Your own server is not told what you look for or open. At an address that begins with http, all of this crosses your network unencrypted."
+msgstr "로그인 정보와, 그곳의 아티스트와 앨범 목록 요청입니다. 무엇을 찾거나 여는지는 내 서버에도 알리지 않습니다. http로 시작하는 주소에서는 이 모든 것이 암호화되지 않은 채 네트워크를 지나갑니다."
 
 msgctxt "SettingsWords"
 msgid "Your sign-in. The list of what you have is read to this device and looked through here, and the pictures come from your server as you look at them. At an address that begins with http, all of this crosses your network unencrypted. For Plex, its website is asked where your servers are."

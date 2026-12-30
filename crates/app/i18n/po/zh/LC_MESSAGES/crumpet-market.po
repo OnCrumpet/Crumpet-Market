@@ -2976,7 +2976,7 @@ msgctxt "TvShell"
 msgid "More about {}"
 msgstr "关于 {} 的更多内容"
 
-msgctxt "AlbumsPage"
+msgctxt "Makers"
 msgid "More by {}"
 msgstr "{} 的更多作品"
 
@@ -7527,8 +7527,8 @@ msgid "Your reviewer number"
 msgstr "你的评价者编号"
 
 msgctxt "SettingsWords"
-msgid "Your sign-in, and a question for the list of artists and albums there. Your own server is not told what you look for or open."
-msgstr "你的登录信息，以及对那里艺人和专辑列表的请求。你自己的服务器不会得知你搜索或打开了什么。"
+msgid "Your sign-in, and a question for the list of artists and albums there. Your own server is not told what you look for or open. At an address that begins with http, all of this crosses your network unencrypted."
+msgstr "你的登录信息，以及对那里艺人和专辑列表的请求。你自己的服务器不会得知你搜索或打开了什么。如果地址以 http 开头，这些内容会在你的网络中不加密地传输。"
 
 msgctxt "SettingsWords"
 msgid "Your sign-in. The list of what you have is read to this device and looked through here, and the pictures come from your server as you look at them. At an address that begins with http, all of this crosses your network unencrypted. For Plex, its website is asked where your servers are."

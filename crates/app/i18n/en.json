@@ -1211,7 +1211,7 @@
   "Your review",
   "Your review of {}",
   "Your reviewer number",
-  "Your sign-in, and a question for the list of artists and albums there. Your own server is not told what you look for or open.",
+  "Your sign-in, and a question for the list of artists and albums there. Your own server is not told what you look for or open. At an address that begins with http, all of this crosses your network unencrypted.",
   "Your sign-in. The list of what you have is read to this device and looked through here, and the pictures come from your server as you look at them. At an address that begins with http, all of this crosses your network unencrypted. For Plex, its website is asked where your servers are.",
   "Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Market's own files.",
   "Your system asks for less motion, so it stays on.",

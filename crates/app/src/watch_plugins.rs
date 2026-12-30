@@ -636,7 +636,7 @@ impl App {
                 app.load_watch_accounts();
                 app.watch_theirs_changed();
                 app.watch_changed(ui);
-                app.albums_changed(ui);
+                app.albums_signed_out(ui, &server.id);
             },
         );
     }

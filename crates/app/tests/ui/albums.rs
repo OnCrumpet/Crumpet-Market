@@ -1,11 +1,10 @@
 //! Music: Home's tab for it, an artist's and an album's page, the services as plugins, and what
 //! the person has on their own servers. (The demo's artists and albums do not exist; its
-//! Jellyfin is at `demo::watch::SERVER`. It has no music server of the Subsonic kind: how one is
-//! signed in to is tested in Crumpet Fetch.)
+//! Jellyfin is at `demo::watch::SERVER`, and a music server at `demo::music::SERVER`.)
 
 use super::remote::settle;
 use super::*;
-use crumpet_fetch::demo::watch as made;
+use crumpet_fetch::demo::{music as heard, watch as made};
 use crumpet_market::{AlbumCard, Albums, Watch};
 
 const HERE: &str = r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#;
@@ -43,6 +42,13 @@ impl Session {
     fn was_opened(&self, part: &str) -> bool {
         self.opened.lock().unwrap().iter().any(|to| to.to_string_lossy().contains(part))
             || self.web_opened.lock().unwrap().iter().any(|(_, with)| with.contains(part))
+    }
+
+    fn sign_out_of(&self, kind: &str) {
+        self.open_plugin(kind);
+        let watch = self.ui.global::<Watch>();
+        watch.invoke_sign_out_server(watch.get_servers().row_data(0).expect("signed in").id);
+        assert_eq!(watch.get_servers().row_count(), 0);
     }
 
     fn sign_in_to(&self, kind: &str, address: &str, name: &str, password: &str) {
@@ -203,23 +209,116 @@ fn the_persons_own_music_comes_first() {
     s.albums().invoke_go(0);
     assert!(s.was_opened("192.168.1.20:8096"), "{:?}", s.opened.lock().unwrap());
 
-    s.open_plugin("server:jellyfin");
-    let id = s.ui.global::<Watch>().get_servers().row_data(0).unwrap().id;
-    s.ui.global::<Watch>().invoke_sign_out_server(id);
-    s.click("Discover");
-    s.store().invoke_show_home_tab(4);
+    // (Its page is left open meanwhile, on top of its artist's.)
+    s.albums().invoke_open_maker(s.albums().get_makers().row_data(0).unwrap().id);
     settle();
-    assert!(!s.albums().get_ways().iter().any(|way| way.best) || s.albums().get_view() == 0);
+    let on = s.albums().get_page().name;
+    s.sign_out_of("server:jellyfin");
+    let covers = s.dirs.cache.join("watch-pictures");
+    let folders = std::fs::read_dir(covers).unwrap().flatten().filter(|entry| entry.path().is_dir()).count();
+    assert_eq!(folders, 0, "none of its covers is left on the device, nor fetched again");
+    s.store().set_page(0);
+    settle();
+    assert_eq!((s.albums().get_view(), s.albums().get_page().name), (3, on));
+    let ways = |s: &Session| s.albums().get_ways().iter().map(|way| way.best).collect::<Vec<_>>();
+    let has_none = |cards: slint::ModelRc<AlbumCard>| cards.iter().all(|card| card.picture.size().width == 0);
+    assert!(!ways(&s).contains(&true) && has_none(s.albums().get_made()));
+    // And what Back leads to has nothing of it either.
+    s.albums().invoke_back();
+    let page = s.albums().get_page();
+    assert!(!page.person && page.picture.size().width == 0 && !ways(&s).contains(&true), "{:?}", ways(&s));
+    s.albums().invoke_back();
+    settle();
+    assert_eq!((s.albums().get_view(), s.album_rows()[0].as_str()), (0, "New albums"));
+    assert!(s.album_cards().iter().all(|card| card.round || card.picture.size().width == 0));
+}
+
+/// What is on a server of theirs is read each time they come by, where that was a while ago; one
+/// that is switched off is not, and has no row.
+#[test]
+fn a_server_that_is_off_has_no_music_here() {
+    let s = start_with("linux-x64-arch", Shell::Desktop, Some(HERE));
     s.click("Music");
-    if s.store().get_home_tab() != 4 {
-        s.click("Music");
-    }
     settle();
-    assert_eq!(s.album_rows()[0], "New albums");
+    s.sign_in_to("server:jellyfin", made::SERVER, made::SERVER_NAME, made::SERVER_PASSWORD);
+    s.store().invoke_switch_plugin("server:jellyfin".into(), false);
+    let shelves = s.dirs.config.clone();
+    let read = |s: &Session| {
+        s.store().set_page(0);
+        s.albums().invoke_here();
+        settle();
+        s.album_rows()[0].clone()
+    };
+    assert_eq!(read(&s), "New albums", "{shelves:?}");
+    s.store().invoke_switch_plugin("server:jellyfin".into(), true);
+    assert_ne!(read(&s), "New albums");
+}
+
+/// Family mode can be switched on in another Crumpet app: whatever was open here is closed, and
+/// Back leads to nothing from before.
+#[test]
+fn family_mode_from_another_app_closes_a_page_of_music() {
+    let s = start_with("linux-x64-arch", Shell::Desktop, Some(HERE));
+    s.click("Music");
+    settle();
+    s.albums().invoke_search("paper".into());
+    settle();
+    s.open_music("Paper Boats");
+    super::plugins::another_app_sets_family_mode(&s, true);
+    settle();
+    assert!(s.store().get_family_mode());
+    assert!(!s.has("Where to listen") && !s.has("1. Low Tide"));
+    assert_eq!((s.albums().get_view(), s.album_rows()[0].as_str()), (0, "New albums"));
+    s.albums().invoke_back();
+    assert_eq!(s.albums().get_view(), 0);
+}
+
+/// The TV's bar leads to the tab each time, and never out of it to Home.
+#[test]
+fn a_tvs_bar_leads_to_music_each_time() {
+    let s = start_with("linux-tv", Shell::Tv, Some(HERE));
+    settle();
+    for time in ["first", "second", "third"] {
+        s.tv_tab("Music");
+        settle();
+        assert_eq!((s.store().get_home_tab(), s.albums().get_view()), (4, 0), "the {time} time");
+    }
+    s.tv_tab("Library");
+    settle();
+    // (Back along the bar, from a page of another tab.)
+    for _ in 0..3 {
+        s.press(Key::UpArrow);
+    }
+    while s.focused().is_none_or(|on| on != "Music") {
+        s.press(Key::LeftArrow);
+        assert_ne!(s.focused().as_deref(), Some("Home"), "past Music");
+    }
+    s.press(Key::Return);
+    settle();
+    assert_eq!((s.store().get_page(), s.store().get_home_tab()), (0, 4));
+}
+
+/// On a TV the remote stays on its album when a row of the person's own comes in above it.
+#[test]
+fn a_remote_stays_on_its_album_when_a_server_comes() {
+    let s = start_with("linux-tv", Shell::Tv, Some(HERE));
+    settle();
+    s.tv_tab("Music");
+    settle();
+    s.press(Key::DownArrow);
+    s.press(Key::RightArrow);
+    settle();
+    let on = s.focused();
+    let watch = s.ui.global::<Watch>();
+    let (at, name, password) = (made::SERVER, made::SERVER_NAME, made::SERVER_PASSWORD);
+    watch.invoke_sign_in_server("server:jellyfin".into(), at.into(), name.into(), password.into());
+    settle();
+    assert_ne!(s.album_rows()[0], "New albums");
+    assert_eq!(s.focused(), on);
 }
 
 /// Navidrome and its like: its address first, then a name and password, or a key where it has
-/// keys. (No such server is in the demo: what is there says no, plainly, and nothing is kept.)
+/// keys. Neither the password nor where it was is left behind, and a wrong one is told of.
 #[test]
 fn a_music_server_is_asked_for_by_its_address() {
     let s = start_with("linux-x64-arch", Shell::Desktop, Some(HERE));
@@ -233,17 +332,38 @@ fn a_music_server_is_asked_for_by_its_address() {
     let said = watch.get_said();
     assert!(said.starts_with("No music server answered there.") && said.contains("192.168.1.10:4533"), "{said}");
     assert_eq!((watch.get_servers().row_count(), watch.get_found().as_str(), watch.get_busy()), (0, "", false));
-    // It has answered: what it takes is asked for, and what becomes of the password is said.
-    watch.set_said("".into());
-    watch.set_found("Navidrome 0.58".into());
-    watch.set_found_at("http://192.168.1.10:4533".into());
-    watch.set_found_keys(true);
+    // This one answers: what it takes is asked for, and what becomes of the password is said.
+    s.sign_in_to("server:subsonic", "192.168.1.21:4533", "", "");
     settle();
+    assert_eq!(
+        (watch.get_said().as_str(), watch.get_found().as_str(), watch.get_found_keys()),
+        ("", "Navidrome", true)
+    );
+    assert_eq!(watch.get_found_at(), heard::SERVER);
     let said = "The password itself is neither kept nor sent. Crumpet Market makes a proof from it and keeps that.";
     assert!(s.has(said) && s.has("Your password there") && s.has("Use an API key") && !s.has("Continue"));
     s.click("Use an API key");
     assert!(s.has("Your API key") && s.has("Use your name and password"));
     assert!(!s.has(said) && !s.has("Your password there"));
+
+    for (name, word, wrong) in [(made::SERVER_NAME, made::SERVER_PASSWORD, "nope"), ("", heard::SERVER_KEY, "nokey")] {
+        s.sign_in_to("server:subsonic", heard::SERVER, name, wrong);
+        settle();
+        assert!(watch.get_said().contains("doesn't know this") && watch.get_servers().row_count() == 0);
+        s.sign_in_to("server:subsonic", heard::SERVER, name, word);
+        settle();
+        assert_eq!((watch.get_said().as_str(), watch.get_servers().row_count()), ("", 1), "{name}");
+        let password = format!("\"{}\"", made::SERVER_PASSWORD);
+        assert!(!s.written().contains(&password), "the password is kept nowhere");
+        s.click("Discover");
+        s.store().invoke_show_home_tab(4);
+        settle();
+        let own = s.albums().get_rows().row_data(0).unwrap();
+        assert!(own.title != "New albums" && own.cards.row_count() > 3, "{:?}", s.album_rows());
+        s.sign_out_of("server:subsonic");
+        assert!(!s.written().contains("192.168.1.21"), "nor where it was");
+        s.store().invoke_show_home_tab(0);
+    }
 }
 
 /// The list can fail to come: the page says so, and does not look broken or empty.
@@ -252,16 +372,20 @@ fn a_list_that_did_not_come_is_said_and_can_be_asked_for_again() {
     for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
         let s = start_with(if shell == Shell::Tv { "linux-tv" } else { "linux-x64-arch" }, shell, Some(HERE));
         settle();
+        heard::GONE.set(true);
         if shell == Shell::Tv {
             s.tv_tab("Music")
         } else {
             s.click("Music")
         }
         settle();
-        assert!(!s.has("The list of music could not be read"), "{shell:?}");
-        s.albums().set_rows(Default::default());
-        s.albums().set_unread(true);
+        // (Nor is a search said to have found nothing, where nothing was looked through.)
+        s.albums().invoke_search("paper".into());
         settle();
+        assert!(s.albums().get_unread() && !s.albums().get_nothing(), "{shell:?}");
+        s.albums().invoke_back();
+        settle();
+        heard::GONE.set(false);
         if shell == Shell::Tv {
             assert_eq!(s.focused().as_deref(), Some("Try again"));
             s.press(Key::Return);
