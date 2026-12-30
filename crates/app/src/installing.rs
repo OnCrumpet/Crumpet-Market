@@ -176,20 +176,21 @@ impl App {
         // A new source of apps comes with these two, which the PIN guards wherever it is
         // asked for.
         use crumpet_fetch::told::Helper;
+        let page = store.get_app().id.to_string();
         match id.key.to_lowercase().as_str() {
-            "flatpak" => self.request_setting(ui, crate::settings::Change::SetUp(Helper::Flatpak)),
-            "snapd" => self.request_setting(ui, crate::settings::Change::SetUp(Helper::Snapd)),
+            "flatpak" => self.request_setting(ui, crate::settings::Change::SetUp(Helper::Flatpak, page)),
+            "snapd" => self.request_setting(ui, crate::settings::Change::SetUp(Helper::Snapd, page)),
             _ => {
                 let first = First { name: store.get_helper_name().to_string(), any: vec![id], ..First::default() };
-                self.ask_first(ui, first, store.get_app().id.to_string(), Then::Page);
+                self.ask_first(ui, first, page, Then::Page);
             }
         }
     }
 
     /// Set up Flatpak or snapd from this system's own repositories, so that the apps of
     /// Flathub or the Snap Store are searched and installed here: from Settings for
-    /// itself, from the page of an app that needs it with that app after it.
-    pub fn set_up(self: &Arc<Self>, ui: &AppWindow, helper: crumpet_fetch::told::Helper) {
+    /// itself (`page` is empty), from the page of an app that needs it with that app after it.
+    pub fn set_up(self: &Arc<Self>, ui: &AppWindow, helper: crumpet_fetch::told::Helper, page: String) {
         let first = self.first_for(helper);
         let name = first.name.clone();
         let Some(package) = first.any.first() else {
@@ -198,11 +199,7 @@ impl App {
         if self.catalog().source_summary(package).is_err() {
             return self.toast(ui, &format!("{name} isn't in this system's software sources."), true);
         }
-        let store = ui.global::<Store>();
-        let (page, then) = match store.get_details_open() {
-            true => (store.get_app().id.to_string(), Then::Page),
-            false => (String::new(), Then::Nothing),
-        };
+        let then = if page.is_empty() { Then::Nothing } else { Then::Page };
         self.toast(ui, &format!("Setting up {name}…"), false);
         self.put_in_first(ui, first, page, then);
     }
@@ -301,11 +298,7 @@ impl App {
         let changed = self.guard.lock().unwrap().as_ref().filter(|(id, _, _)| *id == here).map(|(_, _, c)| c.clone());
         if let Some(changes) = changed.filter(|changes| !changes.is_empty()) {
             if !self.answered(&self.change_accepted, &here) {
-                let said: Vec<String> = changes.iter().map(|change| crate::i18n::tr(change)).collect();
-                let text = format!("{} {}", said.join(" "), crate::i18n::tr("Go on only if you trust the change."));
-                self.ask(ui, 1, "This has changed since you installed it", &text, Guarded::Changed(index));
-                store.set_gate_no(l("Not now"));
-                store.set_gate_yes(l("Install anyway"));
+                self.ask_about_changes(ui, &changes, Guarded::Changed(index));
                 return;
             }
         }
@@ -495,6 +488,8 @@ impl App {
     #[doc(hidden)]
     pub fn hold_download(self: &Arc<Self>, ui: &AppWindow, going: Option<(String, String)>) {
         let finished = going.is_none();
+        let for_another = going.as_ref().is_some_and(|(id, _)| self.afters.lock().unwrap().wants(id));
+        self.installing_only_first.store(for_another, Ordering::SeqCst);
         *self.installing.lock().unwrap() = going;
         if finished {
             self.start_queued(ui);

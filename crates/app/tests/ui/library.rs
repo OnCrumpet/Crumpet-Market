@@ -1326,6 +1326,8 @@ fn an_android_app_removed_with_its_update_paused_leaves_nothing_to_resume() {
 fn remove_says_what_it_does_to_each_kind_of_app() {
     let seed = r#"{"settings":{"welcomed":true},"library":[
       {"id":"github:a/placed","name":"Placed","version":"1","file":"a.AppImage","store_managed":true},
+      {"id":"github:a/unpacked","name":"Unpacked","version":"1","file":"a.tar.gz","store_managed":true,
+       "path":"{root}/Applications/Unpacked/a-unpacked/run"},
       {"id":"recipe:larkspur","name":"Larkspur","version":"1","package":"apt:larkspur"},
       {"id":"github:a/bundle","name":"Bundle","version":"1","flatpak":"org.example.Bundle"},
       {"id":"flathub:org.example.Paint","name":"Paint","version":"1"},
@@ -1335,6 +1337,7 @@ fn remove_says_what_it_does_to_each_kind_of_app() {
     let rows = s.store().get_everything();
     let said = |id: &str| rows.iter().find(|row| row.card.id == id).expect(id).removal.to_string();
     assert_eq!(said("github:a/placed"), "This deletes the app's file from your Applications folder.");
+    assert_eq!(said("github:a/unpacked"), "This deletes the app's folder, with anything it saved in there.");
     assert_eq!(
         said("recipe:larkspur"),
         "This uninstalls it, with the settings it keeps on the system. Your own files stay."

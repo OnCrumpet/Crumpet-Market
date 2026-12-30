@@ -143,7 +143,13 @@ impl App {
                 *app.recipe_pieces.lock().unwrap() = Some((this.clone(), pieces));
                 app.show_agreements(ui);
                 if install {
-                    app.when_answered(ui, |app, ui| app.install(ui, 0));
+                    let page = this.clone();
+                    app.when_answered(ui, move |app, ui| {
+                        // (Another's may be open by the time a question is answered.)
+                        if app.current.lock().unwrap().id == page {
+                            app.install(ui, 0);
+                        }
+                    });
                 }
                 // What it is set up with: for one that is installed, what was really
                 // followed; else what an install would follow.

@@ -24,7 +24,6 @@ struct Session {
 
 /// A game whose launcher only winget's list has, on a device where Python is still to come.
 fn start(name: &str, settings: &str) -> Session {
-    i_slint_backend_testing::init_no_event_loop();
     demo::DOWNLOAD_STEP_MS.store(0, Ordering::Relaxed);
     let root = std::env::temp_dir().join(format!("crumpet-python-{}-{name}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);
@@ -86,6 +85,7 @@ impl Session {
 /// (One test after the other: PATH is the program's.)
 #[test]
 fn python_goes_in_first_and_then_windows_programs_are_looked_for() {
+    i_slint_backend_testing::init_no_event_loop();
     let s = start("wanted", r#"{"settings":{"welcomed":true}}"#);
     let asked = s.install();
     assert_eq!(asked.matches("pinecone").count(), 1, "{asked}");
@@ -100,4 +100,14 @@ fn python_goes_in_first_and_then_windows_programs_are_looked_for() {
     let problem = s.ui.global::<Store>().get_install_problem();
     assert_eq!(problem.summary, "Marlin Launcher could not be installed.");
     assert_eq!(problem.detail, "Windows apps are switched off in Settings.");
+
+    // Nor are they offered once Python has come for something else, unless they are wanted.
+    for (name, hidden) in [("for-another", true), ("for-another-and-wanted", false)] {
+        let seed = format!(r#"{{"settings":{{"welcomed":true,"hide_windows_apps":{hidden}}}}}"#);
+        let s = start(name, &seed);
+        s.app.stand_in("GameMode", "apt:pinecone");
+        s.ui.global::<Store>().invoke_set_windows_gamemode(true);
+        assert!(std::fs::read_to_string(&s.asked).unwrap_or_default().contains("pinecone"), "{name}");
+        assert_eq!(s.offers_windows.load(Ordering::SeqCst), !hidden, "{name}");
+    }
 }

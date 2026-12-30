@@ -65,6 +65,16 @@ impl Then {
 
 pub(crate) type After = first::After<Then>;
 
+/// What was found to install for something needed first, and what the person has to say yes
+/// to before it is.
+struct Ready {
+    waiting: Waiting,
+    /// The licences not accepted yet.
+    owed: Vec<Agreement>,
+    /// What is different from when it was last installed, a sentence each.
+    changed: Vec<String>,
+}
+
 /// Flatpak and snapd bring a source of apps with them, which wants a step more.
 fn brings_a_source(id: &str) -> Option<Helper> {
     match AppId::parse(id)?.key.to_lowercase().as_str() {
@@ -175,10 +185,9 @@ impl App {
         }
         self.show_first(&ui.global::<Store>());
         self.when_answered(ui, move |app, ui| {
-            let title = format!("Enter the PIN to install {}", first.name);
-            let why = format!("{} brings a new source of apps, which the PIN guards.", first.name);
+            let name = first.name.clone();
             *app.first_asked.lock().unwrap() = Some((first, page, then));
-            app.ask(ui, 2, &title, &why, Guarded::First);
+            app.ask_for_a_source(ui, &name, Guarded::First);
         });
     }
 
@@ -188,20 +197,17 @@ impl App {
         self.put_in_first(ui, first, page, then);
     }
 
+    /// The PIN was given for winget, which that needs.
+    pub(crate) fn winget_allowed(self: &Arc<Self>, ui: &AppWindow) {
+        let Some((first, page, then)) = self.first_asked.lock().unwrap().take() else { return };
+        self.wait_for_winget(ui, first, page, then);
+    }
+
     /// Or with a no: whatever waited for it is let go of.
     pub(crate) fn first_refused(self: &Arc<Self>, ui: &AppWindow) {
-        let mut refused: Vec<_> = self.first_asked.lock().unwrap().take().into_iter().collect();
-        // (Once winget is being set up, a no to some other question is not about it.)
-        if !self.setting_up_winget.load(Ordering::SeqCst) {
-            refused.append(&mut self.after_winget.lock().unwrap());
-        }
-        if refused.is_empty() {
-            return;
-        }
-        for (_, _, then) in refused {
-            if let Some(app) = then.app() {
-                self.afters.lock().unwrap().let_go(&app);
-            }
+        let Some((_, _, then)) = self.first_asked.lock().unwrap().take() else { return };
+        if let Some(app) = then.app() {
+            self.afters.lock().unwrap().let_go(&app);
         }
         self.show_first(&ui.global::<Store>());
         self.next_in_line(ui);
@@ -212,10 +218,60 @@ impl App {
         // It is winget's to put in, and this Windows has none: that goes in before it.
         let from_winget = |id: &AppId| id.source == crumpet_fetch::model::SourceKind::Winget;
         if !first.any.is_empty() && first.any.iter().all(from_winget) && self.lacks_winget() {
-            self.after_winget.lock().unwrap().push((first, page, then));
-            return self.request_setting(ui, crate::settings::Change::SetUpWinget);
+            return self.put_in_winget_first(ui, first, page, then);
         }
         self.begin_first(ui, first, page, then);
+    }
+
+    /// winget goes in, and then `first`. It is a source of apps, so the PIN is asked for
+    /// where there is one, unless winget is on its way in already.
+    fn put_in_winget_first(self: &Arc<Self>, ui: &AppWindow, first: First, page: String, then: Then) {
+        let guarded = !self.state().settings.pin_hash.is_empty();
+        if !guarded || self.setting_up_winget.load(Ordering::SeqCst) {
+            return self.wait_for_winget(ui, first, page, then);
+        }
+        self.when_answered(ui, move |app, ui| {
+            // (It went in, or was let in, while another question was up.)
+            if !app.lacks_winget() || app.setting_up_winget.load(Ordering::SeqCst) {
+                return app.put_in_first(ui, first, page, then);
+            }
+            *app.first_asked.lock().unwrap() = Some((first, page, then));
+            app.ask_for_a_source(ui, "winget", Guarded::WingetFirst); // (not shown)
+        });
+    }
+
+    /// `first` waits for winget, which is set up now. The page says so, and Cancel there
+    /// lets go of it.
+    pub(crate) fn wait_for_winget(self: &Arc<Self>, ui: &AppWindow, first: First, page: String, then: Then) {
+        {
+            let mut afters = self.afters.lock().unwrap();
+            if afters.asked("winget", &page).is_none() {
+                let key = afters.wait("winget", &page, then.app(), Then::First(first, Box::new(then))); // (not shown)
+                self.after_winget.lock().unwrap().push(key);
+            }
+        }
+        self.show_first(&ui.global::<Store>());
+        self.set_up_winget(ui);
+    }
+
+    /// What still waits for winget, now that it is in or cannot be had.
+    pub(crate) fn waited_for_winget(&self) -> Vec<(First, String, Then)> {
+        let keys = std::mem::take(&mut *self.after_winget.lock().unwrap());
+        let mut afters = self.afters.lock().unwrap();
+        let waited = keys.into_iter().filter_map(|key| afters.take(key));
+        waited
+            .filter_map(|after| match after.then {
+                Then::First(first, then) => Some((first, after.page, *then)),
+                _ => None,
+            })
+            .collect()
+    }
+
+    /// The PIN, for something that brings a new source of apps with it.
+    pub(crate) fn ask_for_a_source(&self, ui: &AppWindow, name: &str, waiting: Guarded) {
+        let title = format!("Enter the PIN to install {name}");
+        let why = format!("{name} brings a new source of apps, which the PIN guards.");
+        self.ask(ui, 2, &title, &why, waiting);
     }
 
     /// The same, where what installs it is here.
@@ -249,7 +305,7 @@ impl App {
                 if !app.afters.lock().unwrap().waits(key) {
                     return app.next_in_line(ui);
                 }
-                let (waiting, owed) = match found {
+                let Ready { waiting, owed, changed } = match found {
                     Ok(found) => found,
                     Err(mut told) => {
                         // Python, for a Windows program, where the person wants none here: it
@@ -289,6 +345,16 @@ impl App {
                     return;
                 }
                 let id = waiting.details.summary.id.to_string();
+                // It changed hands since it was last installed: never without a word.
+                if !changed.is_empty() && !app.take_answer(&app.change_accepted, &id) {
+                    let Some(after) = app.afters.lock().unwrap().take(key) else { return };
+                    app.show_first(&ui.global::<Store>());
+                    app.when_answered(ui, move |app, ui| {
+                        *app.first_asked.lock().unwrap() = Some((first, after.page, after.then));
+                        app.ask_about_changes(ui, &changed, Guarded::ChangedFirst(id));
+                    });
+                    return;
+                }
                 app.afters.lock().unwrap().found(key, &id, &waiting.name);
                 app.start_install(ui, waiting, true);
                 app.show_first(&ui.global::<Store>());
@@ -296,9 +362,8 @@ impl App {
         );
     }
 
-    /// Find what to install for `first`, ready to be installed, with the licences the person
-    /// has not accepted yet.
-    fn look_up(&self, first: &First) -> Result<(Waiting, Vec<Agreement>), Box<Told>> {
+    /// Find what to install for `first`, ready to be installed.
+    fn look_up(&self, first: &First) -> Result<Ready, Box<Told>> {
         let catalog = self.catalog();
         let accepted = self.state().shared.accepted;
         let found = first::look_up(first, &catalog, &accepted, &|id, name, url| {
@@ -312,6 +377,10 @@ impl App {
                 needs::for_appimage(&platform, *self.fuse.read().unwrap(), None, &offered)
             })
             .flatten();
+        let id = &found.details.summary.id;
+        let seen = catalog.seen_now(&found.details.summary);
+        let before = self.state().installed(&id.to_string()).and_then(|installed| installed.seen.clone());
+        let changed = before.map(|before| crumpet_fetch::guard::changes(id.source, &before, &seen)).unwrap_or_default();
         let waiting = Waiting {
             option: found.option,
             version: found.version,
@@ -320,7 +389,7 @@ impl App {
             folder: None,
             lacks_fuse: need.is_some(),
             requirement: need.and_then(|need| need.package).filter(|_| self.layering.is_none()),
-            seen: Some(catalog.seen_now(&found.details.summary)),
+            seen: Some(seen),
             replaces: None,
             got: Vec::new(),
             unattended: false,
@@ -328,7 +397,7 @@ impl App {
             updates: false,
             details: found.details,
         };
-        Ok((waiting, found.owed))
+        Ok(Ready { waiting, owed: found.owed, changed })
     }
 
     /// An install has ended: what waited for it goes on when its turn comes
@@ -464,7 +533,8 @@ impl App {
         if let Some((id, page)) = id.zip(page.as_ref()) {
             said.log = std::fs::copy(self.install_log_path(id), self.install_log_path(page)).is_ok();
         }
-        if store.get_details_open() && same(store.get_app().id.as_str(), &last.page) {
+        let open = store.get_details_open() && !crate::installing::left_already(&store);
+        if open && same(store.get_app().id.as_str(), &last.page) {
             store.set_install_index(last.then.install().map_or(0, |waiting| waiting.index));
             store.set_install_state(3);
             store.set_install_message(l(said.summary.as_str()));
@@ -497,7 +567,8 @@ impl App {
     /// there is nothing to ask.
     fn install_page(self: &Arc<Self>, ui: &AppWindow, page: &str) {
         let store = ui.global::<Store>();
-        if store.get_details_open() && same(store.get_app().id.as_str(), page) {
+        let open = store.get_details_open() && !crate::installing::left_already(&store);
+        if open && same(store.get_app().id.as_str(), page) {
             // (The PIN was given for this already.)
             *self.install_cleared.lock().unwrap() = Some(format!("install:{page}"));
             *self.install_when_loaded.lock().unwrap() = Some(page.to_string());
@@ -511,11 +582,13 @@ impl App {
             move |app, ui, found| {
                 let asks = crumpet_fetch::safety::before_first_install(id.source, "").is_some();
                 match found {
-                    Ok((mut waiting, owed)) if owed.is_empty() && !asks => {
+                    Ok(Ready { mut waiting, owed, changed }) if owed.is_empty() && changed.is_empty() && !asks => {
                         waiting.only_first = false;
                         app.start_install(ui, waiting, true)
                     }
-                    Ok((waiting, _)) => app.toast_about(ui, &format!("{} can be installed now.", waiting.name), &page),
+                    Ok(Ready { waiting, .. }) => {
+                        app.toast_about(ui, &format!("{} can be installed now.", waiting.name), &page)
+                    }
                     Err(told) => app.toast_about(ui, &told.summary, &page),
                 }
             },

@@ -51,7 +51,7 @@ pub enum Change {
     /// The Internet Archive's torrents searched, and those with no rights stated.
     ArchiveSearch(bool, bool),
     /// Flatpak or snapd installed, and with it the apps of Flathub or the Snap Store.
-    SetUp(crumpet_fetch::told::Helper),
+    SetUp(crumpet_fetch::told::Helper, String),
     /// The country whose prices, and whose age ratings, the stores are asked for.
     Country(String),
     /// winget put in on this Windows, and with it the apps it has.
@@ -235,7 +235,7 @@ impl App {
             },
             |app, ui, done| {
                 app.setting_up_winget.store(false, Ordering::SeqCst);
-                let waited = std::mem::take(&mut *app.after_winget.lock().unwrap());
+                let waited = app.waited_for_winget();
                 if let Err(e) = done {
                     let told = e.told("winget"); // (not shown)
                     app.winget_not_set_up(ui, &told);
@@ -657,8 +657,8 @@ impl App {
     /// where they are switched off, though those already here are still looked after.
     pub(crate) fn sources_here(&self) -> Vec<SourceKind> {
         let mut kinds = self.catalog().available_sources();
-        let not_yet = crate::not_yet::sources(self.platform.read().unwrap().os);
-        kinds.retain(|kind| !not_yet.contains(kind));
+        let os = self.platform.read().unwrap().os;
+        kinds.retain(|kind| !crate::not_yet::is(*kind, os));
         if self.platform.read().unwrap().runs_android() && !self.android_offered.load(Ordering::SeqCst) {
             kinds.retain(|kind| !ANDROIDS_OWN.contains(kind));
         }
@@ -1266,7 +1266,7 @@ impl App {
             }
             // Another country's board may rate a game for younger children.
             Change::Country(_) => !(settings.family_mode && settings.family_age.is_some()),
-            Change::SetUp(_)
+            Change::SetUp(..)
             | Change::SetUpWinget
             | Change::SetPin
             | Change::RemovePin
@@ -1278,6 +1278,15 @@ impl App {
             | Change::ConnectIndexers(..) => false,
         };
         if to_change_settings(has_pin, stricter) == Gate::Pin {
+            // (What goes in is named: it may have been asked for on an app's page.)
+            let goes_in = match &change {
+                Change::SetUp(helper, _) => Some(self.first_for(*helper).name),
+                Change::SetUpWinget => Some("winget".to_string()), // (not shown)
+                _ => None,
+            };
+            if let Some(name) = goes_in {
+                return self.ask_for_a_source(ui, &name, Guarded::Setting(change));
+            }
             self.ask(ui, 2, "Enter the PIN", "The PIN guards these settings.", Guarded::Setting(change));
             return;
         }
@@ -1402,7 +1411,7 @@ impl App {
             Change::Source(name, on) => return self.set_source(ui, &name, on),
             Change::AndroidApps(on) => return self.set_android_apps(ui, on),
             Change::ArchiveSearch(on, unstated) => return self.set_archive_search(ui, on, unstated),
-            Change::SetUp(helper) => return self.set_up(ui, helper),
+            Change::SetUp(helper, page) => return self.set_up(ui, helper, page),
             Change::SetUpWinget => return self.set_up_winget(ui),
             Change::Country(code) => return self.country_chosen(ui, &code),
             Change::WindowsApps(on) => return self.set_windows_apps(ui, on),

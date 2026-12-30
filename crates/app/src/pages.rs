@@ -12,6 +12,7 @@ use crumpet_fetch::model::{age_label, date_from_unix, AppId, AppSummary, SourceK
 use crumpet_fetch::platform::FormFactor;
 use crumpet_fetch::related::Member;
 use crumpet_fetch::source::in_a_browser;
+use crumpet_fetch_install::install::unpacked;
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::collections::{HashMap, HashSet};
 use std::sync::atomic::Ordering;
@@ -32,7 +33,8 @@ const PICKED_FROM_EACH_ROW: usize = 4;
 const PICKS: usize = 5;
 /// The rows a TV's picks come from (Crumpet Market's own, by their titles): what was made
 /// for a TV (on a gaming handheld, under that name), and things to watch and play. Its first row already keeps to those.
-const TV_PICKS_FROM: [&str; 5] = ["Made for TV", "Works on handhelds", "Essentials", "Music and video", "Games"]; // (not shown)
+const TV_PICKS_FROM: [&str; 5] =
+    ["Made for TV", "Works on handhelds", crumpet_fetch::essentials::MOST_POPULAR, "Music and video", "Games"]; // (not shown)
 
 /// Apps named in a line: "Quill", "Quill and Handoff", "Quill, Handoff and Tunebox",
 /// and past three, how many more.
@@ -111,6 +113,11 @@ pub(crate) fn removal(id: &str, kept: Option<&crate::state::InstalledApp>, teaca
     }
 }
 
+/// Is it a program that came as an archive, unpacked into a folder of its own?
+fn is_unpacked(app: &crate::state::InstalledApp) -> bool {
+    app.path.as_ref().is_some_and(|path| unpacked::is_launcher(std::path::Path::new(path)))
+}
+
 /// The same, told whether this is Android, where Android takes apps off.
 fn removal_on(android: bool, id: &str, kept: Option<&crate::state::InstalledApp>) -> &'static str {
     let source = AppId::parse(id).map(|id| id.source);
@@ -126,6 +133,8 @@ fn removal_on(android: bool, id: &str, kept: Option<&crate::state::InstalledApp>
         "This uninstalls it from this device."
     } else if purged {
         "This uninstalls it, with the settings it keeps on the system. Your own files stay."
+    } else if kept.is_some_and(|app| app.store_managed && is_unpacked(app)) {
+        "This deletes the app's folder, with anything it saved in there."
     } else if kept.is_some_and(|app| app.store_managed) {
         "This deletes the app's file from your Applications folder."
     } else if in_a_browser(id, "").is_some() {
