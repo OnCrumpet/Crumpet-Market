@@ -99,8 +99,9 @@ thread_local! {
 }
 
 /// What there is to say of an app whose own figures leave a box empty, the most telling
-/// first: who makes it, when it came out, its size, its version, its licence, and in how
-/// many places it is to be had. Only what is known.
+/// first: who makes it, when it came out, whether it is played with a controller, its size,
+/// for what age it is, its version, its licence, what else a game brings, and in how many
+/// places it is to be had. Only what is known.
 fn fillers(card: &AppCard, page: Option<&(AppSummary, String)>) -> Vec<PreviewFigure> {
     let mut more = Vec::new();
     let mut add = |value: SharedString, label: &str| {
@@ -110,23 +111,102 @@ fn fillers(card: &AppCard, page: Option<&(AppSummary, String)>) -> Vec<PreviewFi
     };
     let app = page.map(|(app, _)| app);
     // (Its source's own name in the maker's place says nothing: its chip says that.)
-    let author = match (card.author.is_empty(), app) {
+    let author: SharedString = match (card.author.is_empty(), app) {
         (true, Some(app)) if app.author != app.id.source.label() => app.author.as_str().into(),
-        // (Nor a website's address, which is its chip; and the system's own card says there what it is.)
+        // (Nor a website's address where that is its chip; and the system's own card says there what it is.)
         _ if card.author == card.source || card.id == crate::cards::SYSTEM_CARD => Default::default(),
         _ => card.author.clone(),
     };
-    add(author, "made by");
-    add(page.map(|(_, day)| day.as_str().into()).unwrap_or_default(), "released");
+    // A website is listed with its address in the maker's place: "youtube.com" made nothing.
+    let id = AppId::parse(&card.id).or(app.map(|app| app.id.clone()));
+    match id.is_some_and(|id| id.source == SourceKind::Web && id.key == author.as_str()) {
+        true if author == card.source => {}
+        true => add(author, "website"),
+        false => add(author, "made by"),
+    }
+    let day = page.map(|(_, day)| day.get(..10).unwrap_or(day)).unwrap_or_default();
+    let ahead = crumpet_fetch::model::date_from_unix(crate::state::now_unix() as i64).as_str() < day;
+    // (Steam names the day of a game that is still to come: it is not released.)
+    add(came_out(day), if ahead { "comes out" } else { "released" });
+    // (Only a game's: of an app, "Works on TVs" beside its source says what there is to say.)
+    let plays = app.filter(|app| game(Some(app.id.source))).map(|app| app.controls).unwrap_or_default();
+    match (plays.gamepad, plays.partly) {
+        (true, _) => add(l("Controller"), "fully supported"),
+        (_, true) => add(l("Controller"), "partly supported"),
+        _ => {}
+    }
     let size = app.and_then(|app| app.installed_size.or(app.space)).map(crumpet_fetch::model::human_size);
     add(size.map_or(card.size.clone(), SharedString::from), "installed size");
+    add(app.and_then(|app| app.min_age).map(|age| format!("{age}+")).unwrap_or_default().into(), "age rating");
     let version = app.and_then(|app| app.version.clone()).unwrap_or_default();
     add(if version.is_empty() { card.version.clone() } else { version.into() }, "newest version");
-    add(app.and_then(|app| app.license.clone()).unwrap_or_default().into(), "licence");
+    let licence = app.and_then(|app| app.license.as_deref()).map(crate::text::plain_licence);
+    add(licence.map(l).unwrap_or_default(), "licence");
+    if let Some(app) = app.filter(|app| app.cloud_saves) {
+        let kept = crate::i18n::tr("kept by {}").replacen("{}", app.id.source.label(), 1);
+        more.push(figure(l("Cloud saves"), kept));
+    }
     if card.more_sources > 0 {
-        add(format!("{}", card.more_sources + 1).into(), "places to get it");
+        more.push(figure(format!("{}", card.more_sources + 1), l("places to get it")));
     }
     more
+}
+
+/// The day a game came out: lately as people say it ("3 days ago"), else the day itself.
+fn came_out(day: &str) -> SharedString {
+    let day = day.get(..10).unwrap_or(day);
+    match crumpet_fetch::model::days_since(day, crate::state::now_unix()) {
+        Some(0..60) => crate::text::said_date(day).into(),
+        _ => day.into(),
+    }
+}
+
+/// Is it from a store of games?
+fn game(source: Option<SourceKind>) -> bool {
+    matches!(
+        source,
+        Some(
+            SourceKind::Steam
+                | SourceKind::Gog
+                | SourceKind::Epic
+                | SourceKind::Amazon
+                | SourceKind::Launchers
+                | SourceKind::XboxCloud
+        )
+    )
+}
+
+/// A card with what its source's page says and it does not: a favourite's or an installed
+/// app's own holds little more than its name.
+fn fuller(card: &AppCard, page: &AppCard) -> AppCard {
+    let mut card = card.clone();
+    if card.rating.is_empty() {
+        card.rating = page.rating.clone();
+        card.rating_mark = page.rating_mark.clone();
+        card.rating_count = page.rating_count.clone();
+    }
+    if card.fig1.is_empty() {
+        card.fig1 = page.fig1.clone();
+        card.fig1_note = page.fig1_note.clone();
+        card.fig2 = page.fig2.clone();
+        card.fig2_note = page.fig2_note.clone();
+    }
+    if card.popularity.is_empty() {
+        card.popularity = page.popularity.clone();
+    }
+    if card.downloads.is_empty() {
+        card.downloads = page.downloads.clone();
+    }
+    // (A price with its own cut and usual price, or none of them.)
+    if card.price.is_empty() {
+        card.price = page.price.clone();
+        card.discount = page.discount.clone();
+        card.was = page.was.clone();
+    }
+    if card.fit == 0 {
+        card.fit = page.fit;
+    }
+    card
 }
 
 impl App {
@@ -207,19 +287,16 @@ impl App {
         let tags: Vec<SharedString> = asked.tags.iter().take(4).map(SharedString::from).collect();
         store.set_preview_tags(ModelRc::new(VecModel::from(tags)));
         self.ask_for_preview(&store, &id, card, row, place);
+        // (What is for adults, and covered, says no more than its card does.)
+        let uncovered = {
+            let state = self.state.lock().unwrap();
+            state.settings.adult_uncovered && !state.settings.family_mode
+        };
+        let page = asked.page.as_ref().filter(|(app, _)| uncovered || !(card.adult || app.adult));
+        let card = &page.map_or_else(|| card.clone(), |(app, _)| fuller(card, &self.card_open(app)));
         let parsed = AppId::parse(&id);
         let source = parsed.as_ref().map(|id| id.source);
-        let game = matches!(
-            source,
-            Some(
-                SourceKind::Steam
-                    | SourceKind::Gog
-                    | SourceKind::Epic
-                    | SourceKind::Amazon
-                    | SourceKind::Launchers
-                    | SourceKind::XboxCloud
-            )
-        );
+        let game = game(source);
         let mine = self.state.lock().unwrap().installed(&id).cloned();
 
         // The chips: where from, how it suits a TV, whether it is here.
@@ -352,6 +429,11 @@ impl App {
                 // "12k installs a month": the number large, its words under it.
                 figures.push(split_figure(&card.popularity, ""));
             }
+            // (Flathub's installs a month beside its stars. Steam's second is how many said
+            // so, which stands under the first.)
+            if !card.rating.is_empty() && !card.fig2.is_empty() && !github && source != Some(SourceKind::Steam) {
+                figures.push(figure(card.fig2.clone(), card.fig2_note.clone()));
+            }
             if !card.downloads.is_empty() {
                 figures.push(split_figure(&card.downloads, &l("downloads")));
             }
@@ -378,7 +460,7 @@ impl App {
         }
         // Every box says something: what is left empty by those is filled with what else
         // is known.
-        figures.extend(fillers(card, asked.page.as_ref()));
+        figures.extend(fillers(card, page));
         // (Of a website there is little to know: at least what it will open in.)
         if source == Some(SourceKind::Web) && self.opens_sites_in_browser() {
             figures.push(figure("Crumpet Browser", l("opens in")));
@@ -395,7 +477,104 @@ impl App {
 
 #[cfg(test)]
 mod tests {
-    use super::split_figure;
+    use super::*;
+
+    fn said(figures: &[PreviewFigure]) -> Vec<(&str, &str)> {
+        figures.iter().map(|figure| (figure.value.as_str(), figure.label.as_str())).collect()
+    }
+
+    /// What a store's page says of a game fills its boxes: how it is played, for what age it
+    /// is, and that its saves are kept, not only who made it.
+    #[test]
+    fn a_games_page_fills_its_boxes() {
+        let mut app = AppSummary::new(AppId::new(SourceKind::Steam, "440"), "Hat Game");
+        app.author = "Hatters".into();
+        app.space = Some(8 << 30);
+        app.min_age = Some(12);
+        app.cloud_saves = true;
+        app.controls.partly = true;
+        app.price = Some("$9.99".into());
+        let page = (app, "2015-10-27".to_string());
+        let known = [
+            ("Hatters", "made by"),
+            ("2015-10-27", "released"),
+            ("Controller", "partly supported"),
+            ("8.0 GB", "installed size"),
+            ("12+", "age rating"),
+            ("Cloud saves", "kept by Steam"),
+        ];
+        assert_eq!(said(&fillers(&AppCard::default(), Some(&page))), known, "and not what it costs");
+        // An app is not a game: that a gamepad works with it is said beside its source.
+        let mut app = AppSummary::new(AppId::new(SourceKind::Flathub, "org.example.Player"), "Player");
+        app.controls.gamepad = true;
+        app.license = Some("LicenseRef-proprietary=https://example.org/terms".into());
+        assert_eq!(said(&fillers(&AppCard::default(), Some(&(app, String::new())))), [("Proprietary", "licence")]);
+        assert!(fillers(&AppCard::default(), None).is_empty());
+    }
+
+    /// A website's address stands where an app's maker does, and is not called its maker.
+    #[test]
+    fn a_websites_address_is_not_its_maker() {
+        let mut card = AppCard {
+            id: "web:youtube.com".into(),
+            author: "youtube.com".into(),
+            source: "Web apps".into(),
+            ..Default::default()
+        };
+        assert_eq!(said(&fillers(&card, None)), [("youtube.com", "website")]);
+        // Known only from its page, it is no other.
+        let page = (crumpet_fetch::source::web::summary_of("youtube.com"), String::new());
+        card.author = Default::default();
+        assert_eq!(said(&fillers(&card, Some(&page))), [("youtube.com", "website")]);
+        // Its chip says it already.
+        card.source = "youtube.com".into();
+        assert!(fillers(&card, Some(&page)).is_empty());
+    }
+
+    /// A favourite's card has a name and little more: the rest is its page's. What the card
+    /// does say stays, and a price comes with its own cut.
+    #[test]
+    fn a_thin_card_is_filled_from_its_page_and_a_full_one_is_left() {
+        let page = AppCard {
+            rating: "4.6".into(),
+            rating_mark: "92%".into(),
+            rating_count: "3k reviews".into(),
+            fig1: "92%".into(),
+            price: "$5.00".into(),
+            was: "$10.00".into(),
+            discount: "−50%".into(),
+            ..Default::default()
+        };
+        let thin = AppCard { name: "Hat Game".into(), ..Default::default() };
+        let filled = fuller(&thin, &page);
+        assert_eq!((filled.name.as_str(), filled.rating_mark.as_str()), ("Hat Game", "92%"));
+        assert_eq!((filled.price.as_str(), filled.was.as_str()), ("$5.00", "$10.00"));
+        let full = AppCard { rating: "4.0".into(), rating_mark: "80%".into(), price: "Owned".into(), ..thin };
+        let left = fuller(&full, &page);
+        assert_eq!((left.rating_mark.as_str(), left.rating_count.as_str()), ("80%", ""));
+        assert_eq!((left.price.as_str(), left.was.as_str(), left.discount.as_str()), ("Owned", "", ""));
+    }
+
+    /// Steam has the day a game is planned for: nobody can have it yet.
+    #[test]
+    fn a_game_still_to_come_is_not_released() {
+        let day = |ahead: i64| {
+            let day = crumpet_fetch::model::date_from_unix(crate::state::now_unix() as i64 + ahead * 86_400);
+            let page = (AppSummary::new(AppId::new(SourceKind::Steam, "440"), "Hat Game"), day);
+            said(&fillers(&AppCard::default(), Some(&page))).last().map(|(_, label)| label.to_string())
+        };
+        assert_eq!(day(90).as_deref(), Some("comes out"));
+        assert_eq!(day(0).as_deref(), Some("released"));
+        assert_eq!(day(-400).as_deref(), Some("released"));
+    }
+
+    #[test]
+    fn a_day_is_said_as_people_say_it_while_it_is_near() {
+        let day = |ago: u64| crumpet_fetch::model::date_from_unix((crate::state::now_unix() - ago * 86_400) as i64);
+        assert_eq!(came_out(&format!("{}T10:00:00Z", day(3))), "3 days ago");
+        assert_eq!(came_out(&day(400)), day(400).as_str());
+        assert_eq!(came_out(""), "");
+    }
 
     #[test]
     fn the_number_is_the_large_figure_wherever_a_language_puts_it() {
