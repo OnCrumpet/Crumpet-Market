@@ -2348,12 +2348,12 @@ export component DetailsBody inherits Rectangle {
     property <string> main-size: root.has-option ? root.best.size : "";
     // It costs money, and is on sale: the button has its price as every other place does,
     // and the note is only what follows it.
+    property <bool> main-sale: Store.app.was != "" && Store.app.price != "" && Store.installed-version == "" && !(root.going || root.paused || root.waiting || root.need-base || root.main-helper || root.main-off || root.failed || Store.details-error != "" || Store.details-loading || root.open-instead || root.is-update || root.outside);
     // The room for that button in the bar that stays while reading down (beside the app's
     // picture and some of its name), and whether a price on sale goes in it: in a small window
     // the button stands there without, as on a phone, rather than with half a price.
     property <length> bar-room: root.width - 2 * root.pad - 160px;
     property <bool> bar-sale: root.main-sale && !root.compact && root.bar-room >= 360px;
-    property <bool> main-sale: Store.app.was != "" && Store.app.price != "" && Store.installed-version == "" && !(root.going || root.paused || root.waiting || root.need-base || root.main-helper || root.main-off || root.failed || Store.details-error != "" || Store.details-loading || root.open-instead || root.is-update || root.outside);
     property <string> main-note: root.main-sale ? root.main-size : root.going || root.paused ? (root.has-log ? @tr("Log") + "  ›" : "") : root.waiting || root.need-base || root.main-helper || root.main-off || root.failed || Store.details-error != "" || Store.details-loading ? "" : root.open-instead ? Store.played : root.outside && Store.outside-change != "" ? Store.outside-change : root.is-update || root.outside ? root.main-size : Store.app.price != "" && root.main-size != "" && Store.installed-version == "" ? Store.app.price + "  ·  " + root.main-size : Store.installed-version == "" && Store.app.price != "" ? Store.app.price : root.main-size;
     // What a screen reader (and a test) calls the main button: its words and what
     // they act on, as before.
