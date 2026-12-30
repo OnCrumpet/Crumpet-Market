@@ -3380,3 +3380,41 @@ fn the_boxes_at_the_top_of_home_never_say_what_it_costs() {
     }
     assert!(sold > 0, "nothing here is sold: this tries nothing");
 }
+
+fn kilobytes() -> i64 {
+    let status = std::fs::read_to_string("/proc/self/status").unwrap();
+    let line = status.lines().find(|line| line.starts_with("VmRSS")).unwrap();
+    line.split_whitespace().nth(1).unwrap().parse().unwrap()
+}
+
+#[test]
+fn leak_probe() {
+    for shell in [Shell::Desktop, Shell::Tv, Shell::Mobile] {
+        for round in 0..4 {
+            let before = kilobytes();
+            let after = std::thread::spawn(move || {
+                let (ui, app, peak) = {
+                    let s = start("linux-x64-arch", shell);
+                    s.store().set_page(2);
+                    settle();
+                    (s.ui.as_weak(), Arc::downgrade(&s.app), kilobytes())
+                };
+                eprintln!(
+                    "LEAK ui kept {} app kept {} strong {}",
+                    ui.upgrade().is_some(),
+                    app.upgrade().is_some(),
+                    app.strong_count()
+                );
+                peak
+            })
+            .join()
+            .unwrap();
+            let end = kilobytes();
+            unsafe extern "C" {
+                fn malloc_trim(pad: usize) -> i32;
+            }
+            unsafe { malloc_trim(0) };
+            eprintln!("LEAK {shell:?} {round}: before {before} peak {after} after {end} trimmed {}", kilobytes());
+        }
+    }
+}
