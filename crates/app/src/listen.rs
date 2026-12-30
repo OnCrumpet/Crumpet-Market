@@ -13,10 +13,10 @@ use crumpet_fetch::listen::feed::{self, Episode, Feed};
 use crumpet_fetch::listen::kept::Kept;
 use crumpet_fetch::listen::podcasts::{self, List, Show};
 use crumpet_fetch::listen::radio::{self, Station};
-use crumpet_fetch::listen::{over_https, Ask, PODCASTS, RADIO};
+use crumpet_fetch::listen::{Ask, PODCASTS, RADIO};
 use crumpet_fetch::model::{age_label, date_from_unix};
 use crumpet_fetch::Error;
-use crumpet_fetch_listen::{Do, From, Is, Item, Now, Player};
+use crumpet_fetch_listen::{Do, Found, From, Is, Item, Now, Player};
 use crumpet_kit::ui::SoundOn;
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::cell::RefCell;
@@ -94,7 +94,7 @@ pub(crate) struct Listening {
     written: Mutex<Option<Instant>>,
     /// Where the person went to in it, until it is heard there.
     sought: Mutex<Option<f64>>,
-    /// They said themselves that it was heard: how far it is does not change that.
+    /// They said themselves whether it was heard: how far it is does not change that.
     marked: AtomicBool,
     /// That this device is full was said, and is not said again every few seconds.
     full: AtomicBool,
@@ -167,11 +167,27 @@ fn id_of(show: &Show, episode: &Episode) -> String {
     format!("{}\u{1f}{}", show.feed, episode.id)
 }
 
-/// What another player is handed: the sound itself where it was found, not a list or a page
-/// that only leads to it. What is not known to have it over https is only named as it is
-/// written once the person agreed to that.
-fn to_hand_over(found: Option<String>, address: &str, agreed: bool) -> String {
-    found.unwrap_or_else(|| if agreed { address.to_string() } else { over_https(address) })
+/// What to do about another player.
+#[derive(Debug, PartialEq)]
+enum Handing {
+    /// It gets this.
+    Over(String),
+    /// Where the sound is, is not known yet, and is found out first.
+    Later,
+    /// It could come over a connection that is not encrypted: the person is asked.
+    Asked,
+}
+
+/// Another player is handed the sound itself where it was found, not a list or a page that
+/// only leads to it: it asks nobody, and follows whatever is in there. So what was not looked
+/// into here (or what has such an address in it) is handed on once the person `agreed`.
+fn handing(found: Option<Found>, is: Is, address: &str, agreed: bool) -> Handing {
+    match found {
+        Some(found) if agreed || !found.plain_within => Handing::Over(found.address),
+        None if agreed => Handing::Over(address.to_string()),
+        None if matches!(is, Is::Coming | Is::Paused) => Handing::Later,
+        _ => Handing::Asked,
+    }
 }
 
 /// The kinds to narrow a list by, "All" first.
@@ -737,7 +753,9 @@ impl App {
     pub(crate) fn mark_episode(self: &Arc<Self>, ui: &AppWindow, id: &str, heard: bool) {
         let Some((show, episode)) = self.episode_named(id) else { return };
         if self.is_what_is_on(id) {
-            self.listening.marked.store(heard, Ordering::SeqCst);
+            // (While it plays, "not heard" is what goes on to be written down anyway.)
+            let ended = self.listening.now.lock().unwrap().as_ref().is_some_and(|now| now.is == Is::Ended);
+            self.listening.marked.store(heard || ended, Ordering::SeqCst);
         }
         self.keep_listening(ui, |kept| kept.mark(&show, &episode, heard));
         self.show_what_changed(ui);
@@ -836,12 +854,13 @@ impl App {
             self.hush_music(ui);
         }
         // (Another player was to have it, and it is known now where it is, or that it cannot
-        // be found out here.)
-        let elsewhere = now.is != Is::Coming && self.listening.elsewhere.swap(false, Ordering::SeqCst);
+        // be found out here. Whoever pauses it meanwhile does not want it to begin there.)
+        let known = matches!(now.is, Is::Playing | Is::Ended | Is::Failed);
+        let elsewhere = now.is != Is::Coming && self.listening.elsewhere.swap(false, Ordering::SeqCst) && known;
         if let (Is::Failed, Some(why)) = (now.is, &now.why) {
             if let Error::PlainHttp { host, .. } = &**why {
                 // (Not at the address it was led to, which can be another each time.)
-                self.ask_plain_sound(ui, on.address(), host, elsewhere);
+                self.ask_plain_sound(ui, on.address(), Some(host), elsewhere);
             }
         }
         if now.is == Is::Playing {
@@ -876,7 +895,7 @@ impl App {
         let now = self.listening.now.lock().unwrap().clone();
         let (Some(On::Episode(show, episode)), Some(now)) = (on, now) else { return };
         let ended = now.is == Is::Ended;
-        if now.is == Is::Nothing || self.listening.marked.load(Ordering::SeqCst) && !ended {
+        if now.is == Is::Nothing || self.listening.marked.load(Ordering::SeqCst) {
             return;
         }
         // Where the person went to counts before it is heard there. One that was neither
@@ -1142,18 +1161,24 @@ impl App {
             Some(now) => (now.is, now.why.clone()),
             None => return,
         };
-        // The other player asks nobody: what may not be heard here is asked about first, and
-        // what is heard here without a question comes over https.
-        if let (false, Some(Error::PlainHttp { host, .. })) = (agreed, why.as_deref()) {
-            return self.ask_plain_sound(ui, on.address(), host, true);
-        }
         let found = self.listening.from.lock().unwrap().as_ref().and_then(From::found);
-        if is == Is::Coming && found.is_none() {
-            // Whether it is one to ask about, and where it is, is being found out just now.
-            self.listening.elsewhere.store(true, Ordering::SeqCst);
-            return self.toast(ui, &format!("Opening {name}…"), false);
-        }
-        let address = to_hand_over(found, on.address(), agreed);
+        let address = match handing(found, is, on.address(), agreed) {
+            Handing::Over(address) => address,
+            Handing::Later => {
+                self.listening.elsewhere.store(true, Ordering::SeqCst);
+                if is == Is::Paused {
+                    self.tell_player(ui, Do::GoOn);
+                }
+                return self.toast(ui, &format!("Opening {name}…"), false);
+            }
+            Handing::Asked => {
+                let host = match why.as_deref() {
+                    Some(Error::PlainHttp { host, .. }) => Some(host.as_str()),
+                    _ => None,
+                };
+                return self.ask_plain_sound(ui, on.address(), host, true);
+            }
+        };
         match self.open_elsewhere(&name, &address) {
             Ok(()) => self.stop_sound(ui),
             Err(e) => self.toast(ui, &e.to_string(), true),
@@ -1182,17 +1207,27 @@ impl App {
 
     // ---- stations that are not encrypted ----
 
-    fn ask_plain_sound(self: &Arc<Self>, ui: &AppWindow, address: &str, host: &str, elsewhere: bool) {
+    /// `host` sends it without encryption; `None` where nobody knows whether it is so.
+    fn ask_plain_sound(self: &Arc<Self>, ui: &AppWindow, address: &str, host: Option<&str>, elsewhere: bool) {
         let store = ui.global::<Store>();
         // (Another question is on screen: pressed again, it is asked then.)
         if store.get_gate() != 0 {
             return;
         }
         let then = Guarded::PlainHttp(address.to_string(), AfterPlainHttp::Listen { elsewhere });
-        self.ask(ui, 1, "This one is not encrypted", "", then);
-        store.set_gate_text(l(format!(
-            "{host} sends its sound over plain http, without encryption. Others on the same Wi-Fi or your internet provider can see what you listen to, and could change what you hear."
-        )));
+        let title = if host.is_some() { "This one is not encrypted" } else { "This one may not be encrypted" };
+        self.ask(ui, 1, title, "", then);
+        store.set_gate_text(l(match host {
+            Some(host) => format!(
+                "{host} sends its sound over plain http, without encryption. Others on the same Wi-Fi or your internet provider can see what you listen to, and could change what you hear."
+            ),
+            None => {
+                let host = address.split("://").nth(1).unwrap_or(address).split(['/', '?', '#']).next().unwrap_or_default();
+                format!(
+                    "Where the sound of {host} comes from could not be checked. Another player may fetch it over plain http, without encryption: others on the same Wi-Fi or your internet provider could then see what you listen to, and could change what you hear."
+                )
+            }
+        }));
         store.set_gate_no(l("Cancel"));
         store.set_gate_yes(l("Listen anyway"));
     }
@@ -1489,11 +1524,22 @@ mod tests {
 
     #[test]
     fn another_player_is_handed_the_sound_and_not_a_way_there() {
-        let (http, https) = ("http://one.example/listen.pls", "https://one.example/listen.pls");
-        let found = || Some("https://cdn.example/7.mp3".to_string());
-        assert_eq!(to_hand_over(found(), http, false), "https://cdn.example/7.mp3");
-        assert_eq!(to_hand_over(None, http, false), https);
-        assert_eq!(to_hand_over(None, http, true), http);
+        let list = "https://one.example/listen.pls";
+        let sound = |plain_within| Some(Found { address: "https://cdn.example/7.mp3".into(), plain_within });
+        let over = |address: &str| Handing::Over(address.into());
+        assert_eq!(handing(sound(false), Is::Playing, list, false), over("https://cdn.example/7.mp3"));
+        assert_eq!(handing(sound(true), Is::Playing, list, false), Handing::Asked);
+        assert_eq!(handing(sound(true), Is::Playing, list, true), over("https://cdn.example/7.mp3"));
+        // Not looked into: what is in the list is anybody's guess.
+        for (is, then) in [
+            (Is::Coming, Handing::Later),
+            (Is::Paused, Handing::Later),
+            (Is::Failed, Handing::Asked),
+            (Is::Ended, Handing::Asked),
+        ] {
+            assert_eq!(handing(None, is, list, false), then, "{is:?}");
+            assert_eq!(handing(None, is, list, true), over(list), "{is:?}");
+        }
     }
 
     #[test]

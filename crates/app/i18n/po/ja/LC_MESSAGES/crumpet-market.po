@@ -4130,7 +4130,7 @@ msgstr "ラジオ"
 
 msgctxt "SettingsWords"
 msgid "Radio Browser is told your country, what you search for in Music, the kind of station you pick and which station you started. The station you listen to and the sites that keep the pictures see this device's network address, as any website does."
-msgstr "Radio Browser には、国、「音楽」で検索した内容、選んだ放送局の種類、再生した放送局が伝わります。聴いている放送局と、画像を置いているサイトには、どのウェブサイトとも同じく、このデバイスのネットワークアドレスが見えます。"
+msgstr "Radio Browser には、国、「ミュージック」で検索した内容、選んだ放送局の種類、再生した放送局が伝わります。聴いている放送局と、画像を置いているサイトには、どのウェブサイトとも同じく、このデバイスのネットワークアドレスが見えます。"
 
 msgctxt "SettingsWords"
 msgid "Radio Browser: your country, what you search for, the kind of station you pick and which station you started. Podcasts: GitHub, that this device fetched the list. The stations and shows themselves, once their pictures are shown or you open or play them"
@@ -6032,7 +6032,7 @@ msgstr "一覧を取得できませんでした"
 
 msgctxt "SettingsWords"
 msgid "The list of podcasts is fetched once a week and searched on this device. (What you type on the front of Music is looked for among radio stations too, for as long as Radio is on.) A show's own servers see this device's network address when its picture is shown and when you open the show or listen to it."
-msgstr "ポッドキャストの一覧は週に一度取得し、検索はこのデバイス上で行います。（「ラジオ」がオンの間は、「音楽」の最初のページに入力した内容がラジオ局からも検索されます。）番組の画像を表示したとき、番組を開いたり聴いたりしたときに、その番組のサーバーにこのデバイスのネットワークアドレスが見えます。"
+msgstr "ポッドキャストの一覧は週に一度取得し、検索はこのデバイス上で行います。（「ラジオ」がオンの間は、「ミュージック」の最初のページに入力した内容がラジオ局からも検索されます。）番組の画像を表示したとき、番組を開いたり聴いたりしたときに、その番組のサーバーにこのデバイスのネットワークアドレスが見えます。"
 
 msgctxt "SettingsWords"
 msgid "The list of reported plugins couldn't be read, so one that was reported may be among these."

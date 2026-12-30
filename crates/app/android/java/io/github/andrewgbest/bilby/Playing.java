@@ -118,6 +118,8 @@ public class Playing extends Service {
             // whole app. It looks at `wanted` once it has.
             return;
         }
+        // (It goes away in its own time: what is put on meanwhile starts one anew.)
+        here = null;
         try {
             activity.stopService(new Intent(activity, Playing.class));
         } catch (RuntimeException e) {
@@ -174,7 +176,12 @@ public class Playing extends Service {
             startForeground(Notices.PLAYING, notice);
         }
         coming = false;
+        if (wanted) {
+            // (Android may give the one that was going away the next thing to do.)
+            here = this;
+        }
         if (!wanted) {
+            here = null;
             stopSelf();
         } else if (action == null) {
             tell(sounds);
@@ -186,7 +193,12 @@ public class Playing extends Service {
     @Override
     public void onTaskRemoved(Intent root) {
         pressed = END;
-        stopSelf();
+        wanted = false;
+        // (One that has not shown itself yet looks at `wanted` once it has.)
+        if (!coming) {
+            here = null;
+            stopSelf();
+        }
         super.onTaskRemoved(root);
     }
 
@@ -285,8 +297,9 @@ public class Playing extends Service {
 
     @Override
     public synchronized void onDestroy() {
-        here = null;
-        coming = false;
+        if (here == this) {
+            here = null;
+        }
         letGoOfSound();
         if (listening) {
             listening = false;

@@ -64,6 +64,18 @@ fn play_first(s: &Session) -> slint::SharedString {
     first
 }
 
+/// The real player's part: it finds where the sound of what was put on last is.
+fn finds(s: &Session) -> String {
+    let sound = s.sound.lock().unwrap();
+    let put_on = sound.iter().rev().find_map(|what| match what {
+        Do::Play(item) => Some(item),
+        _ => None,
+    });
+    let from = &put_on.expect("something was put on").from;
+    assert!(Reading::open(from, true).is_ok());
+    from.found().unwrap().address
+}
+
 /// The address another player was handed.
 fn handed(s: &Session) -> Option<String> {
     let file = s.opened.lock().unwrap().pop()?;
@@ -232,10 +244,19 @@ fn another_player_is_not_handed_what_was_not_agreed_to() {
     // Heard here without a question, it came over https.
     let s = start("linux-x64-arch", Shell::Desktop);
     s.click("Music");
-    s.click("Sunday Vinyl");
+    s.click("Kettle FM");
+    finds(&s);
     hears(&s, playing(1, 1.0, None));
     s.click("Open in another player");
     assert!(handed(&s).is_some_and(|address| address.starts_with("https://")));
+    // It could not be fetched here, so nobody knows what is behind its address.
+    s.click("Harbour Classics");
+    hears(&s, Now { is: Is::Failed, of: 2, ..Now::default() });
+    s.click("Open in another player");
+    assert_eq!(handed(&s), None, "it is asked first");
+    assert!(s.store().get_gate_text().contains("could not be checked"), "{}", s.store().get_gate_text());
+    s.click("Listen anyway");
+    assert!(handed(&s).is_some());
 }
 
 /// The tile among the kinds of app, beside the search, is a way there too.
@@ -349,12 +370,17 @@ fn another_player_is_handed_what_is_still_on_its_way_once_it_is_found() {
     s.click("Open in another player");
     assert_eq!(handed(&s), None, "it is not known yet");
     assert!(s.store().get_toast().contains("Kettle FM"), "and it is said that it is being opened");
-    // (What the real player does with it: it finds the sound.)
-    let Some(Do::Play(item)) = s.sound.lock().unwrap().first().cloned() else { panic!("nothing was put on") };
-    assert!(Reading::open(&item.from, true).is_ok());
+    // Paused instead, it begins nowhere.
+    s.click("Pause");
+    hears(&s, Now { is: Is::Paused, ..playing(1, 0.0, None) });
+    assert_eq!(handed(&s), None, "it was paused");
+    // Asked for then, it is looked for first as well.
+    s.click("Open in another player");
+    assert_eq!(handed(&s), None, "it is not known yet");
+    let found = finds(&s);
     hears(&s, playing(1, 0.0, None));
-    assert_eq!(handed(&s), item.from.found());
-    assert_eq!(asked(&s), ["play live", "stop"], "it is not played here as well");
+    assert_eq!(handed(&s), Some(found));
+    assert_eq!(asked(&s), ["play live", "pause", "go on", "stop"], "it is not played here as well");
 }
 
 fn paused(of: u64, at: f64) -> Now {
@@ -409,6 +435,21 @@ fn an_episode_marked_as_heard_while_it_plays_stays_so() {
     hears(&s, playing(1, 735.0, Some(1800.0)));
     hears(&s, paused(1, 736.0));
     assert_eq!(place(&s), 736.0);
+}
+
+/// Heard to its end and marked as not heard: stopping it does not take that back.
+#[test]
+fn an_episode_marked_as_not_heard_after_its_end_stays_so() {
+    let s = start("linux-x64-arch", Shell::Desktop);
+    s.click("Music");
+    let first = play_first(&s);
+    hears(&s, playing(1, 1790.0, Some(1800.0)));
+    hears(&s, Now { is: Is::Ended, ..playing(1, 1800.0, Some(1800.0)) });
+    let heard = || air(&s).get_episodes().row_data(0).unwrap().heard;
+    assert!(heard());
+    air(&s).invoke_mark_episode(first, false);
+    s.click("Stop");
+    assert!(!heard());
 }
 
 /// Stations that are left out (for adults, or not to be played) do not count: the next page is
