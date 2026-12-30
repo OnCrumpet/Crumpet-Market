@@ -3981,7 +3981,7 @@ export component DetailsBody inherits Rectangle {
                 Text { text: @tr("Information"); color: Theme.text; font-size: Theme.text-heading; font-weight: 700; }
                 Rectangle { height: 6px; }
                 if Store.app.author != "" && Store.app.author != Store.app.source : InfoRow { name: @tr("Made by"); value: Store.app.verified ? @tr("{0} (confirmed by {1})", Store.app.author, Store.app.source) : Store.app.author; }
-                if Store.release-date != "" : InfoRow { name: Store.release-date-latest ? @tr("Updated") : @tr("Released"); value: Store.release-date; }
+                if Store.release-date != "" : InfoRow { name: Store.release-date-ahead ? @tr("Comes out") : Store.release-date-latest ? @tr("Updated") : @tr("Released"); value: Store.release-date; }
                 if root.has-option && !root.blocked : InfoRow { name: @tr("Works on"); value: Store.platform-title; }
                 if Store.app.installed-size != "" : InfoRow { name: @tr("Size once installed"); value: Store.app.installed-size; }
                 // What other places say of it, in the same list, each with where it is from.
