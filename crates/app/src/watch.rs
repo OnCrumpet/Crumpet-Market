@@ -93,6 +93,12 @@ impl Answers {
         self.0.values_mut().filter(|row| row.of_theirs || !only_theirs).for_each(|row| row.stale = true);
     }
 
+    /// What was true of another day only is to be asked for again.
+    fn another_day(&mut self, unix: u64) {
+        let gone = |row: &&mut Asked| row.day.is_some_and(|day| day != unix / DAY);
+        self.0.values_mut().filter(gone).for_each(|row| row.stale = true);
+    }
+
     /// `None` for a row nobody has looked at.
     pub(crate) fn reading(&self, key: &str) -> Option<Reading<'_>> {
         let row = self.0.get(key)?;
@@ -579,11 +585,20 @@ impl App {
     /// screen does not come into view once more by itself.)
     fn read_stale_rows(self: &Arc<Self>) {
         let rows: Vec<Row> = {
-            let watching = self.watching.lock().unwrap();
+            let mut watching = self.watching.lock().unwrap();
+            watching.read.another_day(crate::state::now_unix() as u64);
             let stale = |row: &&Row| watching.read.0.get(&read_key(row)).is_some_and(|asked| asked.stale);
             watching.rows.iter().chain(&watching.found).filter(stale).cloned().collect()
         };
         rows.into_iter().for_each(|row| self.read_row(row));
+    }
+
+    /// Looked at every quarter of an hour: on a TV the tab may be left open past midnight.
+    pub(crate) fn watch_goes_on(self: &Arc<Self>, ui: &AppWindow) {
+        // (Not while the window is closed to the tray: nobody is looking.)
+        if self.on_watch(ui) && ui.window().is_visible() {
+            self.read_stale_rows();
+        }
     }
 
     fn read_row(self: &Arc<Self>, row: Row) {
@@ -1190,6 +1205,21 @@ mod tests {
             answers.came("today", number, (number == 1).then(|| shown(1)));
         }
         assert_eq!(answers.reading("today"), Some(Reading::Failed));
+    }
+
+    /// And they are asked for again once the day is over, by itself; nothing else is.
+    #[test]
+    fn what_was_new_yesterday_is_asked_for_again_today() {
+        let (mut answers, rows) = (Answers::default(), [on(), Row::Today]);
+        for (number, row) in rows.iter().enumerate() {
+            answers.ask(row, number as u64, DAY - 60);
+            answers.came(&read_key(row), number as u64, Some(shown(1)));
+        }
+        let wanted = |answers: &Answers| rows.iter().map(|row| answers.wants(&read_key(row))).collect::<Vec<_>>();
+        answers.another_day(DAY - 1);
+        assert_eq!(wanted(&answers), [false, false]);
+        answers.another_day(DAY + 60);
+        assert_eq!(wanted(&answers), [false, true]);
     }
 
     /// What the person marks, switches or signs in to outdates what goes by it, also what is

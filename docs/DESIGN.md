@@ -210,7 +210,7 @@ and appears only on the systems it applies to:
 | OpenStore | | | Ubuntu Touch | | Crumpet Market fetches the package, checks its SHA-512 and hands it to the phone's own installing service |
 | winget | ✓ | | | | Crumpet Market runs `winget install` |
 | Homebrew casks | | ✓ | | | Crumpet Market fetches the publisher's own download and checks it against the cask's SHA-256; Homebrew itself is not needed |
-| F-Droid | | | with Teacake, once switched on: games only | ✓ | Crumpet Market fetches the APK; on Linux Teacake installs it |
+| F-Droid, and repositories in its format | | | with Teacake, once switched on | ✓ | Crumpet Market fetches the APK; on Linux Teacake installs it |
 | Steam | ✓ | ✓ | ✓ | | Crumpet Market hands over to the Steam app |
 | Mac App Store | | ✓ | | | Crumpet Market hands over to the App Store app |
 | Microsoft Store | ✓ | | | | Crumpet Market hands over to the Store app |
@@ -273,10 +273,11 @@ data never sinks a result.
 **What is most used** (`charts.rs`). The home page puts forward what people use, and
 nobody's hand decides it. Each device works it out for itself from numbers anybody may
 look up: Flathub's installs in the last month (asked once a day), Homebrew's in the last
-thirty and ninety days (once a week), Google Play's round figures for the apps the lists
-name (a file made at a release, `data/play-installs.txt`: a page of over a megabyte for
-each app is not for every device to fetch), and whether a website is among the thousand
-most visited. A service also counts by the apps others make for it: YouTube has none of
+thirty and ninety days (once a week), and, from a file made at a release
+(`data/well-known.txt`), how much a website is visited by the Chrome UX Report and in how
+many languages Wikipedia tells of the app or the site. Those last two are what a service
+with no app at a counted store is told by, and all there is on a first start with no
+network. Google Play's numbers are left out: its terms do not allow using them. A service also counts by the apps others make for it: YouTube has none of
 its own on Flathub, and tens of thousands a month install one to watch it there. The
 numbers do not compare, so each is set against its own store's tenth highest, on a scale
 where ten times as many is one step up; an app's best store counts most and two others

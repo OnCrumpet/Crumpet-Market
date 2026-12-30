@@ -229,8 +229,8 @@ msgid "Add a store"
 msgstr "Aggiungi un negozio"
 
 msgctxt "SettingsWords"
-msgid "Add a store somebody else runs by its address. It can be a Flatpak store, a store in Crumpet's own format, a list of apps, or on Android an F-Droid repository. You see who runs it before you add it. Its apps are then searched and installed like any others."
-msgstr "Aggiungi tramite il suo indirizzo un negozio gestito da qualcun altro. Può essere un negozio Flatpak, un negozio nel formato di Crumpet, un elenco di app o, su Android, un repository F-Droid. Vedi chi lo gestisce prima di aggiungerlo. Le sue app vengono poi cercate e installate come le altre."
+msgid "Add a store somebody else runs by its address. It can be a Flatpak store, a store in Crumpet's own format, a list of apps or, where Android apps can be installed, an F-Droid repository. You see who runs it before you add it. Its apps are then searched and installed like any others."
+msgstr "Aggiungi tramite il suo indirizzo un negozio gestito da qualcun altro. Può essere un negozio Flatpak, un negozio nel formato di Crumpet, un elenco di app o, dove si possono installare app Android, un repository F-Droid. Vedi chi lo gestisce prima di aggiungerlo. Le sue app vengono poi cercate e installate come le altre."
 
 msgctxt "PluginsBody"
 msgid "Add by address"
@@ -464,13 +464,13 @@ msgctxt "TvShell"
 msgid "Android app repositories"
 msgstr "Repository di app Android"
 
+msgctxt "SettingsCards"
+msgid "Android apps"
+msgstr "App Android"
+
 msgctxt "SettingsWords"
 msgid "Android apps can also come from repositories in F-Droid's format, each run by somebody else: a project for its own apps, or a person who gathers many. Switch one on and its apps are searched and shown under its own name. Each says who built its apps. To add another, paste the link from its own page under Add by address."
 msgstr "Le app Android possono venire anche da repository nel formato di F-Droid, ciascuno gestito da qualcun altro: un progetto per le proprie app, o una persona che ne raccoglie molte. Attivane uno e le sue app vengono cercate e mostrate con il suo nome. Ciascuno dice chi ha compilato le sue app. Per aggiungerne un altro, incolla il link della sua pagina in Aggiungi per indirizzo."
-
-msgctxt "SettingsCards"
-msgid "Android games"
-msgstr "Giochi Android"
 
 msgctxt "TvShell"
 msgid "Announcement"
@@ -1112,6 +1112,14 @@ msgctxt "SourceTabs"
 msgid "Comes from {}"
 msgstr "Proviene da {}"
 
+msgctxt "DetailsBody"
+msgid "Comes out"
+msgstr "Data di uscita"
+
+msgctxt "TvFacts"
+msgid "Comes out"
+msgstr "Data di uscita"
+
 msgctxt "ExtrasPanel"
 msgid "Comes with it"
 msgstr "Incluso"
@@ -1421,8 +1429,8 @@ msgid "Crumpet Market sets Windows programs up to run here through Proton, each 
 msgstr "Crumpet Market configura i programmi Windows per funzionare qui tramite Proton, ciascuno in una cartella propria. La maggior parte funziona, non tutti. Il primo richiede circa 700 MB di download."
 
 msgctxt "SettingsWords"
-msgid "Crumpet Market sets up free games from F-Droid to run here through Teacake, kept apart from your files. They are made for touch screens, so some are hard to play with a mouse, a controller or a remote. The first one needs up to about 650 MB of downloads and 2 GB of room."
-msgstr "Crumpet Market configura giochi liberi di F-Droid per funzionare qui tramite Teacake, separati dai tuoi file. Sono fatti per gli schermi tattili, quindi alcuni sono difficili da giocare con mouse, controller o telecomando. Il primo richiede fino a circa 650 MB di download e 2 GB di spazio."
+msgid "Crumpet Market sets up Android apps to run here through Teacake, kept apart from your files. They come from F-Droid, from other repositories like it, and from makers who publish them themselves. They are made for touch screens, so some are hard to use with a mouse, a controller or a remote. The first one needs up to about 650 MB of downloads and 2 GB of room."
+msgstr "Crumpet Market configura app Android per funzionare qui tramite Teacake, separate dai tuoi file. Vengono da F-Droid, da altri repository simili e da sviluppatori che le pubblicano da sé. Sono fatte per gli schermi tattili, quindi alcune sono difficili da usare con mouse, controller o telecomando. La prima richiede fino a circa 650 MB di download e 2 GB di spazio."
 
 msgctxt "SettingsWords"
 msgid "Crumpet Market speaks to qBittorrent through its web interface, which you switch on in qBittorrent's own settings and give a name and a password. Torrents are handed to it, their progress is shown on their pages, and a search also asks the plugins installed in it. The password is kept in Crumpet Market's settings file on this device."
@@ -1437,8 +1445,8 @@ msgid "Crumpet Market was installed with Scoop, which also updates it: scoop upd
 msgstr "Crumpet Market è stato installato con Scoop, che lo aggiorna anche: scoop update crumpet-market"
 
 msgctxt "SettingsWords"
-msgid "Crumpet Market works out on this device which apps and websites are used most, from the numbers that Flathub, Homebrew and Google Play publish. On, the home page starts with them in the version for this device, and the apps people look for by name are placed a little higher in a search. Off, you get only the sources' own lists."
-msgstr "Crumpet Market calcola su questo dispositivo quali app e siti web sono più usati, dai numeri che Flathub, Homebrew e Google Play pubblicano. Se attivo, la home inizia con questi, nella versione per questo dispositivo, e le app che si cercano per nome compaiono un po’ più in alto nelle ricerche. Se disattivato, vedi solo le liste delle fonti stesse."
+msgid "Crumpet Market works out on this device which apps and websites are used most, from public numbers: the installs Flathub and Homebrew count, how much websites are visited, and in how many languages Wikipedia tells of an app. On, the home page starts with them in the version for this device, and the apps people look for by name are placed a little higher in a search. Off, you get only the sources' own lists."
+msgstr "Crumpet Market calcola su questo dispositivo quali app e siti web sono più usati, da numeri pubblici: le installazioni contate da Flathub e Homebrew, quanto sono visitati i siti web e in quante lingue Wikipedia parla di un’app. Se attivo, la home inizia con questi, nella versione per questo dispositivo, e le app che si cercano per nome compaiono un po’ più in alto nelle ricerche. Se disattivato, vedi solo le liste delle fonti stesse."
 
 msgctxt "SettingsCards"
 msgid "Crumpet Market {0} is available. You have {1}."
@@ -1612,7 +1620,7 @@ msgctxt "SettingsWords"
 msgid "Download hands the torrent to whichever program this device opens magnet links with. Crumpet Market cannot say how far that program has got."
 msgstr "Scarica consegna il torrent al programma con cui questo dispositivo apre i link magnet. Crumpet Market non può dire a che punto è quel programma."
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Download size"
 msgstr "Dimensione del download"
 
@@ -1636,7 +1644,7 @@ msgctxt "TvShell"
 msgid "Downloading…  {}%"
 msgstr "Download in corso…  {}%"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Downloads"
 msgstr "Download"
 
@@ -1707,10 +1715,6 @@ msgstr "Tutti i modi per installare su {}"
 msgctxt "WatchWords"
 msgid "Everyone who has it"
 msgstr "Tutti quelli che ce l’hanno"
-
-msgctxt "TvShell"
-msgid "Everything about {}"
-msgstr "Tutto su {}"
 
 msgctxt "LibraryBody"
 msgid "Everything is up to date"
@@ -1869,8 +1873,8 @@ msgid "For example"
 msgstr "Per esempio"
 
 msgctxt "SettingsWords"
-msgid "For the first Android game, GitHub and Flathub: that this device fetched what runs it"
-msgstr "Per il primo gioco Android, GitHub e Flathub: che questo dispositivo ha scaricato ciò che lo esegue"
+msgid "For the first Android app, GitHub and Flathub: that this device fetched what runs it"
+msgstr "Per la prima app Android, GitHub e Flathub: che questo dispositivo ha scaricato ciò che la esegue"
 
 msgctxt "TorrentsPanel"
 msgid "For this device ({})"
@@ -1957,6 +1961,10 @@ msgid "From"
 msgstr "Da"
 
 msgctxt "SimilarPanel"
+msgid "From"
+msgstr "Da"
+
+msgctxt "TvFacts"
 msgid "From"
 msgstr "Da"
 
@@ -2210,7 +2218,7 @@ msgctxt "BorrowedSafety"
 msgid "How its project keeps house"
 msgstr "Come è curato il progetto"
 
-msgctxt "TvShell"
+msgctxt "TvSecurity"
 msgid "How its project keeps house"
 msgstr "Come è curato il progetto"
 
@@ -2622,7 +2630,7 @@ msgctxt "TvShell"
 msgid "Kind of app to offer first when there is a choice"
 msgstr "Tipo di app da proporre per primo quando c'è una scelta"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Kind of file"
 msgstr "Tipo di file"
 
@@ -2654,7 +2662,7 @@ msgctxt "TvShell"
 msgid "Last checked {}"
 msgstr "Ultimo controllo: {}"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Last update"
 msgstr "Ultimo aggiornamento"
 
@@ -2724,11 +2732,15 @@ msgctxt "SimilarPanel"
 msgid "Licence"
 msgstr "Licenza"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Licence"
 msgstr "Licenza"
 
 msgctxt "TvShell"
+msgid "Licence"
+msgstr "Licenza"
+
+msgctxt "TvFacts"
 msgid "Licence you accept"
 msgstr "Licenza che accetti"
 
@@ -2864,7 +2876,7 @@ msgctxt "SettingsWords"
 msgid "Low"
 msgstr "Basso"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Lowest"
 msgstr "Minimo"
 
@@ -2884,7 +2896,7 @@ msgctxt "DetailsBody"
 msgid "Made by"
 msgstr "Creata da"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Made by"
 msgstr "Creata da"
 
@@ -3384,6 +3396,10 @@ msgctxt "TvShell"
 msgid "OK on a source shows what it has. Under them you switch sources on and off. Left is the list of sections."
 msgstr "OK su una fonte mostra che cosa offre. Sotto puoi attivare e disattivare le fonti. Sinistra è l’elenco delle sezioni."
 
+msgctxt "TvReader"
+msgid "OK or Back to close."
+msgstr "OK o Indietro per chiudere."
+
 msgctxt "TvShell"
 msgid "OK or Back to close."
 msgstr "OK o Indietro per chiudere."
@@ -3441,12 +3457,12 @@ msgid "Off, adult things are only ever found by searching. On, they may also app
 msgstr "Se disattivato, i contenuti per adulti si trovano solo cercandoli. Se attivo, possono comparire anche nella pagina iniziale, oscurati come ovunque."
 
 msgctxt "SettingsCards"
-msgid "Offer Android games"
-msgstr "Proponi giochi Android"
+msgid "Offer Android apps"
+msgstr "Proponi app Android"
 
 msgctxt "TvShell"
-msgid "Offer Android games, set up to run here through Teacake"
-msgstr "Proponi giochi Android, configurati per funzionare qui tramite Teacake"
+msgid "Offer Android apps, set up to run here through Teacake"
+msgstr "Proponi app Android, configurate per funzionare qui tramite Teacake"
 
 msgctxt "SettingsCards"
 msgid "Offer Windows apps"
@@ -3976,7 +3992,7 @@ msgctxt "VideoControls"
 msgid "Play"
 msgstr "Riproduci"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Play time"
 msgstr "Tempo di gioco"
 
@@ -4044,7 +4060,7 @@ msgctxt "WatchWords"
 msgid "Popular"
 msgstr "Popolari"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Popularity"
 msgstr "Popolarità"
 
@@ -4152,6 +4168,10 @@ msgctxt "SimilarPanel"
 msgid "Price"
 msgstr "Prezzo"
 
+msgctxt "TvFacts"
+msgid "Price"
+msgstr "Prezzo"
+
 msgctxt "TvShell"
 msgid "Price"
 msgstr "Prezzo"
@@ -4177,10 +4197,6 @@ msgid "Problem"
 msgstr "Problema"
 
 msgctxt "DetailsBody"
-msgid "Project page"
-msgstr "Pagina del progetto"
-
-msgctxt "TvShell"
 msgid "Project page"
 msgstr "Pagina del progetto"
 
@@ -4308,6 +4324,10 @@ msgctxt "TvShell"
 msgid "Read more"
 msgstr "Leggi tutto"
 
+msgctxt "TvWords"
+msgid "Read more"
+msgstr "Leggi tutto"
+
 msgctxt "SummaryLines"
 msgid "Read more of what it is"
 msgstr "Leggi di più su cos’è"
@@ -4327,6 +4347,10 @@ msgstr "Leggi il resto"
 msgctxt "DetailsBody"
 msgid "Read the rest of {}"
 msgstr "Leggi il resto di {}"
+
+msgctxt "TvShell"
+msgid "Read the security review"
+msgstr "Leggi la verifica di sicurezza"
 
 msgctxt "CreditsPanel"
 msgid "Read {}"
@@ -4420,7 +4444,7 @@ msgctxt "DetailsBody"
 msgid "Released"
 msgstr "Pubblicazione"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Released"
 msgstr "Pubblicazione"
 
@@ -4943,6 +4967,10 @@ msgstr "Sicurezza"
 msgctxt "VerdictLine"
 msgid "Security details"
 msgstr "Dettagli di sicurezza"
+
+msgctxt "TvShell"
+msgid "Security review"
+msgstr "Verifica di sicurezza"
 
 msgctxt "SaleBanner"
 msgid "See all"
@@ -6629,12 +6657,16 @@ msgid "Up and Down to choose. OK shows the page from there, Back closes."
 msgstr "Su e Giù per scegliere. OK mostra la pagina da lì, Indietro chiude."
 
 msgctxt "TvShell"
+msgid "Up and Down to read. Left and Right for its links. Back closes."
+msgstr "Su e Giù per leggere. Sinistra e Destra per i link. Indietro chiude."
+
+msgctxt "TvReader"
 msgid "Up and Down to read. OK or Back to close."
 msgstr "Su e giù per leggere. OK o Indietro per chiudere."
 
 msgctxt "TvShell"
-msgid "Up and Down to read. OK tells that one in full. Back closes."
-msgstr "Su e Giù per leggere. OK lo mostra per intero. Indietro chiude."
+msgid "Up and Down to read. OK or Back to close."
+msgstr "Su e giù per leggere. OK o Indietro per chiudere."
 
 msgctxt "SettingsCards"
 msgid "Up to {}"
@@ -6752,7 +6784,7 @@ msgctxt "DetailsBody"
 msgid "Updated"
 msgstr "Aggiornato"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Updated"
 msgstr "Aggiornato"
 
@@ -6892,7 +6924,7 @@ msgctxt "DetailsBody"
 msgid "Version"
 msgstr "Versione"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Version"
 msgstr "Versione"
 
@@ -7149,10 +7181,6 @@ msgid "What will happen?"
 msgstr "Cosa succederà?"
 
 msgctxt "TvShell"
-msgid "What will happen?"
-msgstr "Cosa succederà?"
-
-msgctxt "TvShell"
 msgid "What you have typed"
 msgstr "Quello che hai scritto"
 
@@ -7308,7 +7336,7 @@ msgctxt "DetailsBody"
 msgid "Works on"
 msgstr "Funziona su"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Works on"
 msgstr "Funziona su"
 
@@ -7412,7 +7440,7 @@ msgctxt "Welcome"
 msgid "You only see apps that can be installed on this device."
 msgstr "Vedi solo le app che si possono installare su questo dispositivo."
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "You saw"
 msgstr "Visto da te"
 
@@ -7672,6 +7700,10 @@ msgctxt "SourceTabs"
 msgid "was {}"
 msgstr "prima {}"
 
+msgctxt "TvFacts"
+msgid "was {}"
+msgstr "prima {}"
+
 msgctxt "TvShell"
 msgid "was {}"
 msgstr "prima {}"
@@ -7688,7 +7720,7 @@ msgctxt "DetailsBody"
 msgid "{0} (confirmed by {1})"
 msgstr "{0} (confermato da {1})"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "{0} (confirmed by {1})"
 msgstr "{0} (confermato da {1})"
 
@@ -7712,7 +7744,7 @@ msgctxt "TvShell"
 msgid "{0} of {1} digits"
 msgstr "{0} cifre su {1}"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "{0} on {1}"
 msgstr "{0} su {1}"
 
@@ -7880,7 +7912,7 @@ msgctxt "SafetyPanel"
 msgid "{} security details"
 msgstr "Dettagli sulla sicurezza di {}"
 
-msgctxt "TvShell"
+msgctxt "TvSecurity"
 msgid "{} security details"
 msgstr "Dettagli sulla sicurezza di {}"
 

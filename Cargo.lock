@@ -1568,7 +1568,7 @@ checksum = "a31eee39dddec8330830986fcd7625edb5a24ec90ea038215273bbc3adb08ac6"
 [[package]]
 name = "crumpet-fetch"
 version = "0.13.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=88492ed28af292cbf55506b220a5dc8c550dd6b7#88492ed28af292cbf55506b220a5dc8c550dd6b7"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=6b4d4c6accd3279d78da970a9df3916324f2b756#6b4d4c6accd3279d78da970a9df3916324f2b756"
 dependencies = [
  "aws-lc-rs",
  "flate2",
@@ -1589,7 +1589,7 @@ dependencies = [
 [[package]]
 name = "crumpet-fetch-accounts"
 version = "0.13.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=88492ed28af292cbf55506b220a5dc8c550dd6b7#88492ed28af292cbf55506b220a5dc8c550dd6b7"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=6b4d4c6accd3279d78da970a9df3916324f2b756#6b4d4c6accd3279d78da970a9df3916324f2b756"
 dependencies = [
  "aes-gcm",
  "crumpet-fetch",
@@ -1607,7 +1607,7 @@ dependencies = [
 [[package]]
 name = "crumpet-fetch-install"
 version = "0.13.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=88492ed28af292cbf55506b220a5dc8c550dd6b7#88492ed28af292cbf55506b220a5dc8c550dd6b7"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=6b4d4c6accd3279d78da970a9df3916324f2b756#6b4d4c6accd3279d78da970a9df3916324f2b756"
 dependencies = [
  "bzip2-rs",
  "crumpet-fetch",
@@ -1630,7 +1630,7 @@ dependencies = [
 [[package]]
 name = "crumpet-fetch-signin"
 version = "0.13.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=88492ed28af292cbf55506b220a5dc8c550dd6b7#88492ed28af292cbf55506b220a5dc8c550dd6b7"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=6b4d4c6accd3279d78da970a9df3916324f2b756#6b4d4c6accd3279d78da970a9df3916324f2b756"
 dependencies = [
  "getrandom 0.3.4",
  "serde_json",
@@ -1642,7 +1642,7 @@ dependencies = [
 [[package]]
 name = "crumpet-kit"
 version = "0.5.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Kit?rev=e41b7e82d392dafa397b8e73a71767d38bccd689#e41b7e82d392dafa397b8e73a71767d38bccd689"
+source = "git+https://github.com/OnCrumpet/Crumpet-Kit?rev=3c8a2db7c27a5b6d3c3764817bda72e1bdba0859#3c8a2db7c27a5b6d3c3764817bda72e1bdba0859"
 dependencies = [
  "gilrs",
  "jni 0.22.5",
@@ -4696,7 +4696,7 @@ dependencies = [
 [[package]]
 name = "librqbit-tracker-comms"
 version = "9.1.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=88492ed28af292cbf55506b220a5dc8c550dd6b7#88492ed28af292cbf55506b220a5dc8c550dd6b7"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=6b4d4c6accd3279d78da970a9df3916324f2b756#6b4d4c6accd3279d78da970a9df3916324f2b756"
 dependencies = [
  "anyhow",
  "async-stream",
@@ -10232,9 +10232,9 @@ dependencies = [
 
 [[package]]
 name = "zbus"
-version = "5.19.1"
+version = "5.19.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2da099b19fd41254aef284ef9072100ec53f8f456bad64bd819155c333253b0b"
+checksum = "ab2f4ff70bd33dde7eeb4f4cc8d227d919fdbb45227c26ea72e4e343fb9ffd7b"
 dependencies = [
  "async-broadcast",
  "async-executor",
@@ -10302,9 +10302,9 @@ dependencies = [
 
 [[package]]
 name = "zbus_macros"
-version = "5.19.1"
+version = "5.19.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6dc816465340e04d4ee24d162b2884cc783a034fa2ab235a7542a6cc6250abdb"
+checksum = "c7c03dd632319a517712c52b4839b3ea69b4fe702dc4d695886db808dc5307bd"
 dependencies = [
  "proc-macro-crate",
  "proc-macro2",
@@ -10497,9 +10497,9 @@ dependencies = [
 
 [[package]]
 name = "zvariant"
-version = "5.15.1"
+version = "5.15.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "80bf6d6cd6a4b601acb64cfb8284cdc643fcfa75ef26ae3c46ec8aa4e8a1fbb7"
+checksum = "e00fd8728c81d48b67a05acc60dae50faeefd3e22affd54593d1012f6d766346"
 dependencies = [
  "endi",
  "enumflags2",
@@ -10525,9 +10525,9 @@ dependencies = [
 
 [[package]]
 name = "zvariant_utils"
-version = "4.2.0"
+version = "4.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bad0294361a320b694a328460dc73add56c306150f5cb6bfafc44446120008a3"
+checksum = "4ffb822eb6f6c1e6270fb5b36ed350e44ac6ae864ac333f9e055d72007b507da"
 dependencies = [
  "proc-macro2",
  "quote",

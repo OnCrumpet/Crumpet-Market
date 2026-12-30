@@ -124,7 +124,9 @@ from other people's. The
 - GitHub Pages, when you sign in to a store or to your own media server on a TV with your
   phone, or give it your key for movies and TV: your phone
   opens a small page kept there for Crumpet Market. The page is sent nothing of yours; what
-  it hands your TV is sealed, so that only your TV can open it;
+  it hands your TV is sealed: for a store with a key shown only in the code on your TV's
+  screen, and for your own server or your key, when you scan the code, so that only your TV can
+  open it (letters you type instead work as for a store);
 - GOG's cloud, for a GOG game Crumpet Market runs through Proton that has cloud saves, when
   you have signed in to GOG: the game's saves are sent there after it ends and
   brought from there before it starts, as GOG's own app does. Nothing is deleted
@@ -150,8 +152,8 @@ from other people's. The
 - the umu database (Open Wine Components), when a Windows game from your GOG, Epic or Amazon
   library is installed or updated on Linux: asked, with GOG's or Amazon's number or
   Epic's name for the game, whether it knows that game;
-- GitHub and Flathub, when the first Android game is installed on Linux, which is off
-  until you switch it on: that this device fetched the engine such games run in,
+- GitHub and Flathub, when the first Android app is installed on Linux, which is off
+  until you switch it on: that this device fetched the engine such apps run in,
   and again when there is a newer one;
 - nobody, for three things that stay with you: a TV's page for typing on a phone is
   answered only on your own network, and never for a password; a list of your apps

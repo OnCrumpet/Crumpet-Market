@@ -132,9 +132,11 @@ export component TvWatch inherits Rectangle {
     pure function key-of(r: int) -> string {
         r < 1 ? "" : r > Watch.rows.length ? "last" : Watch.rows[r - 1].key // (not shown)
     }
-    property <int> last-row: Watch.rows.length + (root.front && Watch.hints.length > 0 ? 1 : 0);
+    // (What would show more is drawn only under covers of the front page.)
+    property <int> n-hints: root.front && Watch.rows.length > 0 ? Watch.hints.length : 0;
+    property <int> last-row: Watch.rows.length + (root.n-hints > 0 ? 1 : 0);
     pure function cols(r: int) -> int {
-        r == 0 ? 3 + Watch.places.length : r > Watch.rows.length ? Watch.hints.length : Watch.rows[r - 1].state == 2 ? 1 : Watch.rows[r - 1].cards.length + (Watch.rows[r - 1].more ? 1 : 0)
+        r == 0 ? 3 + Watch.places.length : r > Watch.rows.length ? root.n-hints : Watch.rows[r - 1].state == 2 ? 1 : Watch.rows[r - 1].cards.length + (Watch.rows[r - 1].more ? 1 : 0)
     }
     function go(r: int, c: int) {
         root.place(r, c);
@@ -199,7 +201,9 @@ export component TvWatch inherits Rectangle {
                 Watch.browse(Watch.places[c - 3].id);
             }
         } else if (r > Watch.rows.length) {
-            Watch.hint(Watch.hints[c].id);
+            if (c < root.n-hints) {
+                Watch.hint(Watch.hints[c].id);
+            }
         } else if (Watch.rows[r - 1].state == 2) {
             Watch.row-seen(Watch.rows[r - 1].key);
         } else if (c >= Watch.rows[r - 1].cards.length) {
@@ -321,9 +325,17 @@ export component TvWatch inherits Rectangle {
                 root.list-col = 0;
             }
         } else if (Watch.view == 2) {
+            // (Nor is it to go back to where it was in the last search.)
+            root.found-key = "";
+            root.found-held = 0;
             root.found-row = 1;
             root.found-col = 0;
         } else if (Watch.view == 3) {
+            // (`on-the-left` is heard of after this: it is not to take the place for one on
+            // the page before.)
+            root.had-ways = root.n-ways;
+            root.had-everyone = root.n-everyone;
+            root.had-hints = Watch.hints.length;
             root.at = Watch.ways.length > 0 ? 1 : 0;
             root.alike-col = 0;
             root.reading = false;
@@ -610,7 +622,7 @@ export component TvWatch inherits Rectangle {
                 width: root.room;
                 spacing: 10 * u;
                 alignment: start;
-                if root.front && Watch.hints.length > 0 && Watch.rows.length > 0 : HorizontalLayout {
+                if root.n-hints > 0 : HorizontalLayout {
                     spacing: 16 * u;
                     for hint[i] in Watch.hints : TvHint {
                         u: root.u;

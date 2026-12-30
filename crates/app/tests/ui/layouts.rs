@@ -29,24 +29,18 @@ fn desktop_works_without_a_mouse() {
     s.press(Key::Return);
     assert_eq!(s.store().get_page(), 3, "and Settings is the last");
 
-    // Keep tabbing from the sidebar into the page until an app opens with Enter.
+    // Keep tabbing from the sidebar into the page, to the first of the day's picks, which
+    // opens with Enter. (Told by its name: how many stops come before it depends on the
+    // tabs, and one too many is a tag of the pick, which searches.)
     let s = start("linux-x64-debian", Shell::Desktop);
-    let mut opened = false;
-    // (Past the sidebar, the search and the four tabs of Discover.)
-    for _ in 0..14 {
+    let pick = view_first_pick(&s);
+    let reached = (0..24).any(|_| {
         s.press(Key::Tab);
-        if s.labelled(&view_first_pick(&s)).is_empty() {
-            break;
-        }
-    }
-    for _ in 0..12 {
-        s.press(Key::Return);
-        if s.store().get_details_open() {
-            opened = true;
-            break;
-        }
-        s.press(Key::Tab);
-    }
+        s.focused().as_deref() == Some(pick.as_str())
+    });
+    assert!(reached, "Tab reaches the first pick");
+    s.press(Key::Return);
+    let opened = s.store().get_details_open();
     assert!(opened, "an app can be opened with Tab and Enter alone");
     s.press(Key::Escape);
     assert!(!s.store().get_details_open());
