@@ -197,6 +197,24 @@ pub(crate) fn about_lead(about: &str) -> String {
     lead
 }
 
+/// The start of a description in one paragraph, for a banner: what it says beyond the line
+/// about the app that stands there already.
+pub(crate) fn about_brief(markdown: &str, summary: &str) -> String {
+    const MOST: usize = 700;
+    let about = without_summary(&plain_about(markdown), summary);
+    let lead = about_lead(&about);
+    let said = if lead.is_empty() { &about } else { &lead };
+    let said = said.split_whitespace().collect::<Vec<_>>().join(" ");
+    match said.char_indices().nth(MOST) {
+        // (Between two words, where it is written with spaces at all.)
+        Some((at, _)) => {
+            let end = said[..at].rfind(' ').filter(|end| *end > at / 2).unwrap_or(at);
+            format!("{}…", said[..end].trim_end_matches([' ', ',', '.', ';', ':']))
+        }
+        None => said,
+    }
+}
+
 /// Is this line only links, with nothing between them but separators: two or more
 /// (`[Homepage][homepage] • [Discord](https://…)`), or one that leads elsewhere in
 /// the README or to another of its files (`- [About](#about)`, `[中文](README_ZH.md)`)?
@@ -531,6 +549,12 @@ pub(crate) fn plain_licence(licence: &str) -> String {
     }
 }
 
+/// Is this day (`YYYY-MM-DD…`) still to come? Steam names the one a game is planned for.
+pub(crate) fn is_ahead(day: &str) -> bool {
+    let today = crumpet_fetch::model::date_from_unix(crate::state::now_unix() as i64);
+    today.as_str() < day.get(..10).unwrap_or(day)
+}
+
 /// A date as people say it: "today", "yesterday", "5 days ago", "3 weeks ago",
 /// "5 months ago", "2 years ago". What is not a date (`2026-12-10`, with or without
 /// a time after it), or lies ahead, is given back as it came.
@@ -725,5 +749,16 @@ mod tests {
         // Not a date: as it came.
         assert_eq!(said_date("last spring"), "last spring");
         assert_eq!(said_date(""), "");
+    }
+
+    #[test]
+    fn a_banners_description_ends_between_two_words() {
+        let long = "Draws maps of places nobody has been to. ".repeat(40);
+        let brief = about_brief(&long, "A map maker.");
+        assert!(brief.ends_with('…') && brief.chars().count() <= 701, "{brief}");
+        let last = brief.trim_end_matches('…').rsplit(' ').next().unwrap();
+        assert!(long.split([' ', '.']).any(|word| word == last), "{last} is cut");
+        assert_eq!(about_brief("Draws maps.\n\nOf islands.", "A map maker."), "Draws maps. Of islands.");
+        assert_eq!(about_brief("", "A map maker."), "");
     }
 }

@@ -168,6 +168,14 @@ export struct PickLook {
     icon: image,
     // What kind of thing it is, in a few words ("Roguelite", "Hack and Slash").
     tags: [string],
+    // On a desk, for a wide window: all of its pictures (the first two among them), what
+    // else is known of it, and the start of its description.
+    shots: [image],
+    figures: [PreviewFigure],
+    about: string,
+    // For one that no description is known of (a website): what holds for all that its source
+    // has, as its page says it.
+    told: [SafetyFact],
 }
 
 export struct Section {
@@ -283,6 +291,8 @@ export struct Detail {
     copy: bool,
     // A page it can be opened at ("" for none): the row has a button for it.
     url: string,
+    // The plain facts beside it on a TV say this one too.
+    said: bool,
 }
 
 // What an app that does the same job has to set against the one on the page,
@@ -1145,6 +1155,8 @@ export global Store {
     // The date is the newest version's (a project, a package), not when the app came
     // out (a shop's game): said as "Updated", not "Released".
     in property <bool> release-date-latest;
+    // That day is still to come: a game that is announced and not out.
+    in property <bool> release-date-ahead;
     in property <string> release-age;
     in property <string> license;
     in property <string> notes;
@@ -1341,6 +1353,10 @@ export global Store {
     // The open app's own page at the source it is downloaded from. Empty when the
     // source has none.
     in property <string> source-page;
+    // Its website, or one of its other pages, is that same page.
+    in property <bool> source-page-linked;
+    // Its own website is only that page: it is one row, by the source's name.
+    in property <bool> homepage-is-source-page;
     // Set when nothing in the app's releases fits this machine.
     in property <string> unavailable;
     in property <[OptionRow]> options;
@@ -1733,7 +1749,7 @@ export global Store {
     in property <bool> windows-possible;
     in property <bool> windows-apps;
     callback set-windows-apps(bool);
-    // The same for Android games on a Linux, through Teacake.
+    // The same for Android apps on a Linux, through Teacake.
     in property <bool> android-possible;
     in property <bool> android-apps;
     callback set-android-apps(bool);
@@ -1952,6 +1968,8 @@ export global Store {
     callback password-submit();
     callback password-cancel();
     callback open(string);
+    // The window has changed between the phone's layout and the computer's, or a very wide one's.
+    callback layout-changed();
     // Open an app's page at one of its tabs (8: News), as Home's news does: the
     // post the person pressed is under that tab, not under Overview.
     callback open-at(string, int);
