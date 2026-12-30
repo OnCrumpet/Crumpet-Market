@@ -1,7 +1,7 @@
 //! Filling the pages from the catalog and the saved state: home, the library and the
 //! lists that load after the window is up.
 
-use crate::cards::{at_the_top, spread_shares, tint_for, CATEGORY_CARD, SYSTEM_CARD};
+use crate::cards::{at_the_top, spread_shares, tint_for, CATEGORY_CARD};
 use crate::pictures::picture_for;
 use crate::state::now_unix;
 use crate::text::{counted, initials, kind_of, l, ratings_text};
@@ -842,27 +842,7 @@ impl App {
         // either has an update, whoever installed what.
         let mut device = Vec::new();
         if store.get_system_supported() || !store.get_system_name().is_empty() {
-            device.push(AppCard {
-                id: SYSTEM_CARD.into(),
-                name: if store.get_system_name().is_empty() {
-                    store.get_device_name()
-                } else {
-                    store.get_system_name()
-                },
-                author: "This device's own software".into(),
-                summary: store.get_system_headline(),
-                has_update: store.get_system_state() == 3,
-                installed: true,
-                tint: tint_for(SYSTEM_CARD),
-                // No picture of its own: its initials, like any app without one.
-                initials: initials(&if store.get_system_name().is_empty() {
-                    store.get_device_name()
-                } else {
-                    store.get_system_name()
-                })
-                .into(),
-                ..Default::default()
-            });
+            device.push(self.system_card(ui));
         }
         if !device.is_empty() {
             tv_library.push(section(&store.get_device_name(), device));
