@@ -147,7 +147,6 @@ shared-key = whether it is signed is in the question
 shared-page = (as plugin-page)
 shared-theme = the whole screen wears the theme as soon as it is added, and goes back with one press
 plugin-theme = (as shared-theme)
-plugin-site = (as plugin-page)
 Watch.go-credit = who it comes from is read there, and opened from a desk or a phone
 Albums.go-credit = (as Watch.go-credit)
 Albums.in-whole = keeps the page of a whole row where it was scrolled to; a TV remembers the cover the remote was on
