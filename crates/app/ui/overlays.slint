@@ -976,8 +976,9 @@ export component ListPicker inherits WindowKeys {
                 list := VerticalLayout {
                     padding-left: 18px;
                     padding-right: 18px;
-                    padding-top: 2px;
-                    padding-bottom: 2px;
+                    // (Room for the ring round a row, which the list's edge would cut.)
+                    padding-top: 4px;
+                    padding-bottom: 4px;
                     spacing: 4px;
                     alignment: start;
                     for row[i] in Store.list-rows : Rectangle {
