@@ -567,6 +567,51 @@ fn a_banner_of_giveaways_that_goes_or_comes_leaves_the_remote_where_it_was() {
     assert!(tv.store().get_details_open(), "and then what is lit opens");
 }
 
+/// The last game of the banner ends with the remote on it: a press meant for it opens nothing
+/// else.
+#[test]
+fn the_last_of_the_giveaways_gone_hands_its_press_to_no_other() {
+    let soon = |ms| i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(ms));
+    let tv = start_with("linux-x64-fedora", Shell::Tv, Some(&no_tips()));
+    tv.tv_down_to("Ferry Nights");
+    tv.press(Key::RightArrow);
+    tv.press(Key::RightArrow);
+    assert!(tv.tv_on("Paper Lanterns"));
+    soon(2_000);
+    tv.store().invoke_set_source("epic".into(), false);
+    soon(50);
+    assert!(tv.tv_on("Ferry Nights"), "{:?}", tv.focused());
+    tv.press(Key::Return);
+    assert!(!tv.store().get_details_open(), "nobody chose it");
+    soon(1_000);
+    tv.press(Key::Return);
+    assert_eq!(tv.store().get_app().name, "Ferry Nights", "and then what is lit opens");
+}
+
+/// Home gets longer above its last rows as more of it arrives. The remote on the last one goes
+/// on to what is new: not down past it, to where still more would be asked for by itself.
+#[test]
+fn a_tvs_home_that_gets_longer_does_not_carry_the_remote_down_with_its_last_row() {
+    let tv = start_with("linux-x64-fedora", Shell::Tv, Some(&no_tips()));
+    let rows = tv.store().get_tv_rows();
+    let last = rows.iter().last().unwrap().apps.row_data(0).unwrap().name;
+    tv.tv_down_to(&last);
+    let rows = tv.store().get_tv_rows();
+    let at = rows.row_count() - 1;
+    assert_eq!(rows.row_data(at).unwrap().apps.row_data(0).unwrap().name, last, "on the last row");
+    let new = crumpet_market::AppCard { id: "github:new/new".into(), name: "New here".into(), ..Default::default() };
+    let helping = crumpet_market::Section {
+        title: "More of it".into(),
+        apps: slint::ModelRc::new(slint::VecModel::from(vec![new])),
+        ..Default::default()
+    };
+    let list =
+        rows.as_any().downcast_ref::<slint::VecModel<crumpet_market::Section>>().expect("a list that can be added to");
+    list.insert(at, helping);
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
+    assert!(tv.tv_on("New here"), "{:?}", tv.focused());
+}
+
 /// Nothing is offered to who has it already, and with nothing to offer there is no banner.
 #[test]
 fn the_banner_of_giveaways_offers_only_what_the_person_has_not() {

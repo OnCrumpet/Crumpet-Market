@@ -733,6 +733,11 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         rows.and_then(|rows| rows.iter().position(|row| row.title == title)).map_or(-1, |at| at as i32)
     });
     let weak = ui.as_weak();
+    ui.global::<Store>().on_tv_gifts_place(move || {
+        let rows = weak.upgrade().map(|ui| ui.global::<Store>().get_tv_rows());
+        rows.and_then(|rows| rows.iter().position(|row| row.look == crate::giveaways::LOOK)).map_or(-1, |at| at as i32)
+    });
+    let weak = ui.as_weak();
     ui.global::<Store>().on_tv_app_place(move |row, id| {
         let row = weak.upgrade().and_then(|ui| ui.global::<Store>().get_tv_rows().row_data(row.max(0) as usize));
         row.and_then(|row| row.apps.iter().position(|app| app.id == id)).map_or(-1, |at| at as i32)

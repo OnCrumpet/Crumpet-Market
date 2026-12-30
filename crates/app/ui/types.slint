@@ -2223,6 +2223,8 @@ export global Store {
     pure callback tip-place(string) -> int;
     // Where the row of this title stands on a TV's Home, or -1.
     pure callback tv-row-place(string) -> int;
+    // Where its banner of what is given away stands, or -1.
+    pure callback tv-gifts-place() -> int;
     // Where the app with this id stands in that row of it, or -1.
     pure callback tv-app-place(int, string) -> int;
     callback bring-tips-back();
