@@ -37,16 +37,14 @@ fn row(s: &Session, at: usize) -> (f32, f32) {
     (row.absolute_position().x, row.absolute_position().x + row.size().width)
 }
 
-/// Where a thing with this label is, from its left edge to its right.
-fn across(s: &Session, label: &str) -> (f32, f32) {
-    let found = s.labelled(label);
-    let one = found.first().unwrap_or_else(|| panic!("nothing is labelled {label:?}"));
-    (one.absolute_position().x, one.absolute_position().x + one.size().width)
-}
-
+/// Whether the thing with this label is in the row from edge to edge. (One that is out of
+/// the window altogether is not found at all.)
 fn whole(s: &Session, at: usize, label: &str) -> bool {
-    let ((left, right), (from, to)) = (row(s, at), across(s, label));
-    from >= left - 1.0 && to <= right + 1.0
+    let (left, right) = row(s, at);
+    s.labelled(label).first().is_some_and(|one| {
+        let from = one.absolute_position().x;
+        from >= left - 1.0 && from + one.size().width <= right + 1.0
+    })
 }
 
 #[test]
@@ -110,7 +108,6 @@ fn presses_too_quick_or_too_many_do_what_was_meant() {
         (s, LogicalPosition::new(at.x + size.width / 2.0, at.y + size.height / 2.0))
     };
     let (slow, arrow) = filled();
-    let start = across(&slow, "Picture 1 of 12").0;
     for _ in 0..2 {
         press_at(&slow, arrow);
         settle();
@@ -119,10 +116,20 @@ fn presses_too_quick_or_too_many_do_what_was_meant() {
     press_at(&quick, arrow);
     press_at(&quick, arrow);
     settle();
-    let gone = |s: &Session| start - across(s, "Picture 1 of 12").0;
+    // Where the first is, wherever it has gone: told from one that is in view, as they are all
+    // of one size.
+    let first = |s: &Session| {
+        let seen = (0..12).find_map(|i| {
+            let one = s.labelled(&format!("Picture {} of 12", i + 1)).into_iter().next()?;
+            Some(one.absolute_position().x - i as f32 * (one.size().width + 12.0))
+        });
+        seen.expect("one of them is in view")
+    };
     assert!(
-        gone(&slow) > 1000.0 && (gone(&slow) - gone(&quick)).abs() < 1.0,
-        "two quick presses go as far as two slow ones"
+        first(&slow) < -700.0 && (first(&slow) - first(&quick)).abs() < 1.0,
+        "{} and {}",
+        first(&slow),
+        first(&quick)
     );
     // On to the end and past it, with the mouse where it is: no picture opens.
     for _ in 0..12 {
@@ -173,6 +180,10 @@ fn the_arrow_keys_go_along_a_row_and_keep_what_they_are_on_in_view() {
         let name = format!("Picture {} of 7", i + 1);
         assert_eq!(s.focused().as_deref(), Some(name.as_str()));
         assert!(whole(&s, 0, &name), "{name} is in view");
+        // With a part of the next one beside it: Slint by itself stops at the edge.
+        let one = &s.labelled(&name)[0];
+        let to = one.absolute_position().x + one.size().width;
+        assert!(i == 6 || to + 40.0 <= row(&s, 0).1, "something shows after {name}");
     }
     // And back; and Tab keeps what it comes to in view as well.
     for i in (0..6).rev() {
@@ -188,7 +199,7 @@ fn the_arrow_keys_go_along_a_row_and_keep_what_they_are_on_in_view() {
     assert!(whole(&s, 0, "Picture 4 of 7"));
 }
 
-/// Six made-up apps: with a long name, with none of the facts, on sale, with a warning.
+/// Six made-up apps: with a word of caution, with a long name, on sale, with none of the facts.
 fn alike() -> Vec<AppCard> {
     let one = |name: &str| AppCard {
         id: format!("flathub:org.example.{name}").into(),
@@ -199,10 +210,10 @@ fn alike() -> Vec<AppCard> {
     };
     vec![
         AppCard { summary: "Draws.".into(), rating: "4.2".into(), rating_mark: "★ 4.2".into(), rating_said: "★ 4.2 · 1.2k ratings".into(), ..one("Alpha") },
-        one("Beta"),
+        AppCard { alert: "No longer maintained".into(), installed: true, ..one("Epsilon") },
         AppCard { name: "An app whose name runs on for a good while longer than its card".into(), ..one("Gamma") },
         AppCard { price: "CDN$ 39.98".into(), was: "CDN$ 79.98".into(), discount: "−51%".into(), rating: "4".into(), rating_mark: "97%".into(), rating_said: "97% · 139k reviews".into(), ..one("Delta") },
-        AppCard { alert: "No longer maintained".into(), installed: true, ..one("Epsilon") },
+        one("Beta"),
         AppCard { icon: picture(616, 353), summary: "A game with wide art, and a description that takes more than the two lines there are for it on a card of this size.".into(), ..one("Zeta") },
     ]
 }
@@ -218,14 +229,14 @@ fn similar_apps_stand_beside_each_other_with_the_next_one_cut_off() {
         s.store().set_similar(list(alike()));
         settle();
         let cards = s.ui.root_element().query_descendants().match_inherits("AppArtCard").find_all();
-        assert_eq!(cards.len(), 6, "{shell:?} {width}");
+        assert!(cards.len() >= 2, "{shell:?} {width}");
         let (top, size) = (cards[0].absolute_position().y, cards[0].size());
         for card in &cards {
             assert_eq!(card.absolute_position().y, top, "{shell:?} {width}: in one row");
             assert!((card.size().height - size.height).abs() < 0.5, "{shell:?} {width}: as high as each other");
         }
         // A caution is there in words, on an app that is installed as well.
-        let caution = cards[4].query_descendants().match_accessible_label("No longer maintained").find_all();
+        let caution = cards[1].query_descendants().match_accessible_label("No longer maintained").find_all();
         assert!(!caution.is_empty(), "{shell:?} {width}: the caution");
         let (left, right) = row(&s, 0);
         assert!((cards[0].absolute_position().x - left).abs() < 1.0);
@@ -271,7 +282,12 @@ fn a_similar_app_shows_a_picture_of_itself_at_work_once_it_is_in_view() {
         assert_eq!(s.store().get_similar().row_count(), 1, "{shell:?}");
         settle();
         let early = s.store().get_similar_pictures().row_data(0).is_some_and(|picture| picture.size().width > 0);
-        assert!(!early, "{shell:?}: not before it is in view");
+        // (A TV may have room for it under so short a page.)
+        let cards = s.ui.root_element().query_descendants().match_inherits("AppArtCard").find_all();
+        let y = cards.first().map(|card| card.absolute_position().y);
+        let on_screen = y.is_some_and(|y| y < size.1);
+        assert!(shell == Shell::Tv || !on_screen, "{shell:?}: the window is low enough");
+        assert!(!early || on_screen, "{shell:?}: not before it is in view, and it is at {y:?}");
         for _ in 0..12 {
             if shell == Shell::Tv {
                 s.press(Key::DownArrow);

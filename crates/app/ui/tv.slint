@@ -9130,7 +9130,8 @@ export component TvShell inherits Rectangle {
                 changed height => { if (self.on) { root.see(self.y, self.height); } }
                 spacing: 6 * u;
                 Text { text: @tr("More like this"); color: root.sec == 10 ? Theme.text : Theme.text-dim; font-size: 10 * u; font-weight: 700; letter-spacing: Store.joined-letters ? 0 : 0.6 * u; }
-                property <bool> in-view: self.absolute-position.y < root.absolute-position.y + root.height;
+                // (What is seen of the page ends above the edge of the screen.)
+                property <bool> in-view: self.absolute-position.y < view.absolute-position.y + view.height;
                 Rectangle {
                     height: likes.preferred-height + 6 * u;
                     clip: true;
