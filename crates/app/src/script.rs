@@ -230,7 +230,12 @@ pub(crate) fn screenshot_after_script(
                                     ..Default::default()
                                 };
                                 let rows = vec![
-                                    one("Phantom Liberty", "A spy-thriller expansion.", "$29.99", false), // (not shown)
+                                    // One on sale.
+                                    crate::AppCard {
+                                        was: "$29.99".into(),     // (not shown)
+                                        discount: "−30%".into(), // (not shown)
+                                        ..one("Phantom Liberty", "A spy-thriller expansion.", "$20.99", false) // (not shown)
+                                    },
                                     one("Bonus content", "Soundtrack, art booklet and wallpapers.", "Free", false), // (not shown)
                                     one("REDmod", "The official tools for making mods.", "", true), // (not shown)
                                     // One bought and not yet fetched.

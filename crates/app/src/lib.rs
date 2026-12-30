@@ -723,9 +723,9 @@ pub struct App {
     /// Icon addresses the sources gave, by app id.
     icon_urls: Mutex<HashMap<String, String>>,
     /// What each app cost or which version it had when it was last on a card, by
-    /// its id: `(price or version, price before a sale)`. An app's page says it of
-    /// its other sources, whose pages are not open, in the switch between them.
-    source_facts: Mutex<HashMap<String, (String, String)>>,
+    /// its id. An app's page says it of its other sources, whose pages are not open, in
+    /// the switch between them.
+    source_facts: Mutex<HashMap<String, cards::SourceFact>>,
     /// Which of those are prices, by id, and which a page has asked its store for
     /// (once each: see `ask_source_prices`).
     priced: Mutex<std::collections::HashSet<String>>,

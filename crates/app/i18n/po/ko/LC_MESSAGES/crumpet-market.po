@@ -6370,11 +6370,7 @@ msgctxt "CardSaid"
 msgid "Usually {}"
 msgstr "정가 {}"
 
-msgctxt "PickPrice"
-msgid "Usually {}"
-msgstr "정가 {}"
-
-msgctxt "Price"
+msgctxt "UsualPrice"
 msgid "Usually {}"
 msgstr "정가 {}"
 
@@ -7029,26 +7025,6 @@ msgstr "확인됨"
 msgctxt "TvShell"
 msgid "verified"
 msgstr "확인됨"
-
-msgctxt "Figures"
-msgid "was {}"
-msgstr "정가 {}"
-
-msgctxt "PricesPanel"
-msgid "was {}"
-msgstr "정가 {}"
-
-msgctxt "SourceTabs"
-msgid "was {}"
-msgstr "정가 {}"
-
-msgctxt "TvFacts"
-msgid "was {}"
-msgstr "정가 {}"
-
-msgctxt "TvShell"
-msgid "was {}"
-msgstr "정가 {}"
 
 msgctxt "WhatsNew"
 msgid "what is new"

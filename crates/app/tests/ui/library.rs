@@ -140,7 +140,7 @@ fn a_favourite_on_sale_shows_its_cut_and_the_person_is_told() {
     };
     let new = vec![price("steam:620", "Portal 2", 50)];
     s.app.show_prices(&s.ui, vec![new[0].clone(), price("gog:7", "Messiah", 0)], new);
-    assert_eq!(s.store().get_toast(), "Portal 2 is on sale: −50%, now $4.99.");
+    assert_eq!(s.store().get_toast(), "Portal 2 is on sale: −50%, now $4.99 instead of $9.99.");
     let cards: Vec<_> = s.store().get_favourites().iter().collect();
     let portal = cards.iter().find(|card| card.id == "steam:620").unwrap();
     assert_eq!((portal.discount.as_str(), portal.was.as_str(), portal.price.as_str()), ("−50%", "$9.99", "$4.99"));

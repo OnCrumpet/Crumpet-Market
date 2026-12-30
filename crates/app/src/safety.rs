@@ -839,7 +839,7 @@ impl App {
                     unusable: unusable(&id, kind),
                     through_proton: borrowed(parsed.as_ref()).is_some(),
                     picked: picks.contains_key(&id),
-                    price: kept.get(&id.to_lowercase()).map(|(price, _)| price.clone()).unwrap_or_default(),
+                    price: kept.get(&id.to_lowercase()).map(|kept| kept.fact.clone()).unwrap_or_default(),
                     official: id
                         .strip_prefix("torrent:")
                         .and_then(crumpet_fetch::torrent::remembered)
@@ -907,7 +907,8 @@ impl App {
                 let owned = parsed.as_ref().is_some_and(|id| self.owns(id));
                 let pick = best.as_ref().filter(|(best, _)| *best == id).map(|(_, why)| *why);
                 let nothing_here = unusable(&id, kind);
-                let (price, was) = kept.get(&id.to_lowercase()).cloned().unwrap_or_default();
+                let crate::cards::SourceFact { fact: price, was, off } =
+                    kept.get(&id.to_lowercase()).cloned().unwrap_or_default();
                 let version = if source.on && !shown.is_empty() {
                     shown.clone()
                 } else {
@@ -975,8 +976,10 @@ impl App {
                     label: source.label.clone(),
                     hue: kind.map(crate::cards::source_hue).unwrap_or(0),
                     fact: fact.into(),
-                    was: was.into(),
                     on: source.on,
+                    // (Only beside the price it belongs to: a version or "Installed" has none.)
+                    off: if was.is_empty() { Default::default() } else { off.into() },
+                    was: was.into(),
                     why: why.into(),
                     why_mark: mark,
                     torrents: 0,
@@ -1003,6 +1006,7 @@ impl App {
                 hue: crate::cards::source_hue(SourceKind::Torrent),
                 fact: choices.len().to_string().into(),
                 was: Default::default(),
+                off: Default::default(),
                 on,
                 // (Said as plainly as any other's fact: what a torrent is, is said
                 // inside its tab.)
@@ -1026,7 +1030,8 @@ impl App {
             tabs.iter()
                 .map(|tab| {
                     let best = if tab.why_mark == 1 { 12 } else { 0 };
-                    tab.label.chars().count() + tab.fact.chars().count() + tab.was.chars().count() + best + 7
+                    let sale = if tab.off.is_empty() { 0 } else { tab.off.chars().count() + 2 };
+                    tab.label.chars().count() + tab.fact.chars().count() + tab.was.chars().count() + sale + best + 7
                 })
                 .sum()
         };
@@ -1043,6 +1048,7 @@ impl App {
                 for tab in shown.iter_mut().filter(|tab| !tab.on && tab.torrents == 0) {
                     tab.fact = Default::default();
                     tab.was = Default::default();
+                    tab.off = Default::default();
                 }
             }
             shown
@@ -1314,12 +1320,13 @@ impl App {
                     let sale = discount.filter(|_| !mine);
                     let was = sale.as_ref().map(|d| d.was.clone()).unwrap_or_default();
                     let shown_price = crate::i18n::tr(&price);
-                    app.source_facts.lock().unwrap().insert(key.clone(), (shown_price.clone(), was.clone()));
+                    let off = sale.as_ref().map(|d| crate::cards::cut_said(d, &price)).unwrap_or_default();
+                    let fact =
+                        crate::cards::SourceFact { fact: shown_price.clone(), was: was.clone(), off: off.clone() };
+                    app.source_facts.lock().unwrap().insert(key.clone(), fact);
                     app.priced.lock().unwrap().insert(key);
                     // The page's own source: its button says it too.
                     if shown.id.eq_ignore_ascii_case(&id.to_string()) && shown.price.is_empty() {
-                        let off =
-                            sale.filter(|d| d.percent > 0).map(|d| format!("−{}%", d.percent)).unwrap_or_default();
                         store.set_app(crate::AppCard {
                             price: shown_price.into(),
                             was: was.into(),

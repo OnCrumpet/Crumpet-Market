@@ -6370,11 +6370,7 @@ msgctxt "CardSaid"
 msgid "Usually {}"
 msgstr "通常価格 {}"
 
-msgctxt "PickPrice"
-msgid "Usually {}"
-msgstr "通常価格 {}"
-
-msgctxt "Price"
+msgctxt "UsualPrice"
 msgid "Usually {}"
 msgstr "通常価格 {}"
 
@@ -7029,26 +7025,6 @@ msgstr "確認済み"
 msgctxt "TvShell"
 msgid "verified"
 msgstr "確認済み"
-
-msgctxt "Figures"
-msgid "was {}"
-msgstr "通常 {}"
-
-msgctxt "PricesPanel"
-msgid "was {}"
-msgstr "通常 {}"
-
-msgctxt "SourceTabs"
-msgid "was {}"
-msgstr "通常 {}"
-
-msgctxt "TvFacts"
-msgid "was {}"
-msgstr "通常 {}"
-
-msgctxt "TvShell"
-msgid "was {}"
-msgstr "通常 {}"
 
 msgctxt "WhatsNew"
 msgid "what is new"
