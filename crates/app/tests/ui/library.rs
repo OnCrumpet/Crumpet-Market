@@ -1324,6 +1324,33 @@ fn remove_says_what_it_does_to_each_kind_of_app() {
     assert!(said("github:a/known").starts_with("This only forgets the app here."));
 }
 
+/// Not all of what is here is looked at, so it is not all said to be up to date; and where
+/// there is nothing to look at, a press on the button is answered all the same.
+#[test]
+fn a_library_with_a_game_nobody_updates_is_not_called_up_to_date() {
+    let entry = |id: &str, name: &str, version: &str| serde_json::json!({ "id": id, "name": name, "version": version });
+    let tide = entry("amazon:tide-1", "Tidewater Lanterns", "latest");
+    let seeded = |library: serde_json::Value| {
+        let seed = serde_json::json!({ "settings": { "welcomed": true }, "library": library }).to_string();
+        let s = start_with("windows-x64", Shell::Desktop, Some(&seed));
+        s.store().set_page(2);
+        s.app.check_updates(&s.ui, true);
+        s
+    };
+    let s = seeded(serde_json::json!([tide]));
+    assert_eq!(s.store().get_toast(), "There is nothing to check for updates.");
+    assert_eq!(s.store().get_last_checked(), "");
+    let current = entry("github:tidewave/tidewave", "Tidewave", "v99.0.0");
+    let s = seeded(serde_json::json!([tide, current]));
+    assert_eq!(
+        (s.store().get_toast().as_str(), s.store().get_last_checked().as_str()),
+        ("No updates found", "just now")
+    );
+    assert!(s.has("No updates found") && !s.has("Everything is up to date"));
+    let s = seeded(serde_json::json!([current]));
+    assert_eq!(s.store().get_toast(), "Everything is up to date");
+}
+
 /// Google Play's own pages are not read, so its well-known apps have their pictures from the
 /// same software on Flathub or from their makers' websites. The rest show their initials.
 #[test]

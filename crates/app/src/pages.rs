@@ -2,8 +2,9 @@
 //! lists that load after the window is up.
 
 use crate::cards::{at_the_top, spread_shares, tint_for, CATEGORY_CARD, SYSTEM_CARD};
+use crate::library::no_more_updates;
 use crate::pictures::picture_for;
-use crate::state::now_unix;
+use crate::state::{now_unix, InstalledApp};
 use crate::text::{counted, initials, kind_of, l, ratings_text};
 use crate::{i18n, App, AppCard, AppWindow, LibraryRow, Section, SourceChoice, Store, TvChoice, VersionChoice};
 use crumpet_fetch::catalog::UpdateStatus;
@@ -455,15 +456,15 @@ impl App {
                 // The kind of file is on the app's page; here the version and age are enough.
                 // (Each put into the person's language by itself: together, with the version
                 // first, no text of ours would be known by its pattern.)
-                let mut detail = l(app.version.as_str()).to_string();
+                let mut detail = l(app.version_to_show()).to_string();
                 if !age.is_empty() {
                     let installed = l(format!("installed {age}"));
                     detail = if detail.is_empty() { installed.into() } else { format!("{detail}  ·  {installed}") };
                 }
                 let (status, status_text) = match updates.get(&app.id) {
+                    // (Nobody looks, so nobody says that it is up to date.)
+                    _ if app.without_updates() => (0, no_more_updates(app).to_string()),
                     None => (0, String::new()),
-                    // (Nobody here can look, so nobody says that it is up to date.)
-                    Some(_) if app.id.starts_with("amazon:") => (0, "Updates come from Amazon's own app.".to_string()),
                     Some(UpdateStatus::UpToDate) if app.held => (2, format!("Kept at {}", app.version)),
                     Some(UpdateStatus::UpToDate) if !app.skipped_version.is_empty() => {
                         (2, format!("Up to date  ·  skipping {}", app.skipped_version))
@@ -518,6 +519,10 @@ impl App {
         store.set_can_open(self.to_start(store.get_app().id.as_str(), store.get_app().name.as_str()).is_some());
         store.set_in_library(state.installed(store.get_app().id.as_str()).is_some());
         self.show_uninstall_note(&store, state.installed(store.get_app().id.as_str()));
+        store.set_without_updates(
+            state.installed(store.get_app().id.as_str()).is_some_and(InstalledApp::without_updates),
+        );
+        store.set_some_without_updates(state.library.iter().any(InstalledApp::without_updates));
         store.set_held(state.installed(store.get_app().id.as_str()).is_some_and(|app| app.held));
         store.set_app_auto_update(auto_choice(state.installed(store.get_app().id.as_str())));
         store.set_can_uninstall(self.can_uninstall(&state, &store));

@@ -1392,6 +1392,9 @@ fn a_game_another_store_installs_has_its_store_page_beside_the_button_and_no_fil
         s.store().set_handoff_only(true);
         assert!(!s.has("Files and versions"), "{shell:?}: no tab of files for hand-overs");
         assert!(s.has("Store page"), "{shell:?}: its page at the store, beside the button");
+        // Google Play installs from that very page, which the main button opens.
+        s.store().set_handoff_to_page(true);
+        assert!(!s.has("Store page"), "{shell:?}: the same button twice");
     }
 }
 

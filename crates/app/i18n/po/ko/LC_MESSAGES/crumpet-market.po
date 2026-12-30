@@ -2924,6 +2924,10 @@ msgctxt "PluginsBody"
 msgid "No one has shared a plugin that works on this device."
 msgstr "이 기기에서 작동하는 플러그인을 공유한 사람이 아직 없습니다."
 
+msgctxt "LibraryBody"
+msgid "No updates found"
+msgstr "업데이트가 없습니다"
+
 msgctxt "GateOverlay"
 msgid "No, I am not"
 msgstr "아니요, 아닙니다"

@@ -2334,7 +2334,7 @@ export component DetailsBody inherits Rectangle {
     // safe), 4 let go of a paused download, 5 the app's own button (the main one is
     // what it needs first), 6 its page at its source (there is nothing to install),
     // 7 carry on with what was paused, 8 take it out of the line, 9 read the log.
-    property <int> s1: root.going ? (root.locked ? 0 : Store.install-step == "" ? 2 : 3) : root.paused ? 7 : root.waiting ? 8 : root.main-helper || root.need-base ? (root.has-own ? 5 : 0) : root.failed && Store.install-log != "" ? 9 : (root.is-update || root.outside) && Store.can-open ? 1 : (root.main-off || (Store.handoff-only && !root.main-helper && !root.need-base)) && Store.source-page != "" ? 6 : 0;
+    property <int> s1: root.going ? (root.locked ? 0 : Store.install-step == "" ? 2 : 3) : root.paused ? 7 : root.waiting ? 8 : root.main-helper || root.need-base ? (root.has-own ? 5 : 0) : root.failed && Store.install-log != "" ? 9 : (root.is-update || root.outside) && Store.can-open ? 1 : (root.main-off || (Store.handoff-only && !Store.handoff-to-page && !root.main-helper && !root.need-base)) && Store.source-page != "" ? 6 : 0;
     // One more beside the main button has a line of its own on a phone where their words
     // are too long for one: "Take it out" was pushed off the screen in Russian.
     // (What a button is wider than its words by is Button's own padding.)
@@ -3460,7 +3460,7 @@ export component DetailsBody inherits Rectangle {
 
             // Stay at this version: for whoever went back to one that worked, or
             // does not want what the next one brings.
-            if root.tab == 5 && (Store.in-library && Store.installed-version != "" && !Store.is-website) : HorizontalLayout {
+            if root.tab == 5 && (Store.in-library && Store.installed-version != "" && !Store.is-website && !Store.without-updates) : HorizontalLayout {
                 spacing: 10px;
                 alignment: start;
                 if Store.held : VerticalLayout {

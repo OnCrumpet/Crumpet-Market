@@ -2507,7 +2507,7 @@ export component TvShell inherits Rectangle {
     // safe), 4 let go of a paused download, 5 the app's own button (the main one is
     // what it needs first), 6 its page at its source (there is nothing to install).
     // 7 carry on with what was paused, 8 take it out of the line, 9 read the log.
-    property <int> s1: root.busy ? (root.locked ? 0 : Store.install-step == "" ? 2 : 3) : root.paused ? 7 : root.waiting ? 8 : root.main-helper || root.need-base ? (root.main-action != "" ? 5 : 0) : root.failed && Store.install-log != "" ? 9 : (root.is-update || root.outside) && Store.can-open ? 1 : (root.main-off || (Store.handoff-only && !root.main-helper && !root.need-base)) && Store.source-page != "" ? 6 : 0;
+    property <int> s1: root.busy ? (root.locked ? 0 : Store.install-step == "" ? 2 : 3) : root.paused ? 7 : root.waiting ? 8 : root.main-helper || root.need-base ? (root.main-action != "" ? 5 : 0) : root.failed && Store.install-log != "" ? 9 : (root.is-update || root.outside) && Store.can-open ? 1 : (root.main-off || (Store.handoff-only && !Store.handoff-to-page && !root.main-helper && !root.need-base)) && Store.source-page != "" ? 6 : 0;
     property <int> s2: root.busy && !root.locked && Store.install-step == "" ? 3 : root.paused ? 4 : 0;
     // Its own download over, what is left cannot be paused: Pause goes, and Cancel
     // takes its place. Whoever was on Pause is put on the log, not on Cancel under
@@ -2694,7 +2694,7 @@ export component TvShell inherits Rectangle {
     // and not now; or, while its code is shown, cancel.
     property <int> c-vote: Store.vote-state == 1 ? 2 : Store.vote-state == 2 ? (Store.signin-state == 0 ? 2 : Store.signin-state == 2 ? 1 : 0) : 0;
     // Keep this version, and (unless it is kept) whether it updates by itself.
-    property <int> c-hold: Store.in-library && Store.installed-version != "" && !Store.is-website ? (Store.held ? 1 : 2) : 0;
+    property <int> c-hold: Store.in-library && Store.installed-version != "" && !Store.is-website ? (Store.held || Store.without-updates ? 1 : 2) : 0;
     property <int> c-same: Store.app.source != "" && !Store.is-website && !Store.details-loading ? 1 : 0;
     // A GOG game's saves in GOG's cloud: how they stand; where both sides changed,
     // which to keep.
@@ -2823,7 +2823,9 @@ export component TvShell inherits Rectangle {
                 Store.discard-paused(Store.app.id);
             }
         } else if (root.m == root.o-hold && root.c-hold > 0) {
-            Store.toggle-hold();
+            if (!Store.without-updates) {
+                Store.toggle-hold();
+            }
         } else if (root.m == root.o-hold + 1 && root.c-hold > 1 && Store.package-updates == "") {
             Store.set-app-auto-update(Math.mod(Store.app-auto-update + 1, 3));
         } else if (root.m == root.o-cloud && root.c-cloud > 0) {
@@ -9088,7 +9090,8 @@ export component TvShell inherits Rectangle {
                         y: root.more-y(root.o-hold);
                         width: parent.width;
                         focused: root.sec == 8 && root.m == root.o-hold;
-                        name: Store.held ? @tr("Get updates again") : @tr("Keep this version");
+                        // (One that nobody updates any more: said, not a choice.)
+                        name: Store.without-updates ? Store.package-updates : Store.held ? @tr("Get updates again") : @tr("Keep this version");
                         clicked => { root.m = root.o-hold; root.sec-go(8); root.more-ok(); }
                     }
                     if root.c-hold > 1 : TvMoreRow {

@@ -231,6 +231,12 @@ fn a_game_in_the_cloud_the_person_marked_is_added_to_the_apps_and_opens_at_its_p
     store.invoke_launch();
     assert_eq!(*opened.lock().unwrap(), [page]);
 
+    // Nobody looks for a newer version of it, so nobody says that there is none.
+    app.check_updates(&ui, false);
+    let row = store.get_library().iter().find(|row| row.card.id == id).unwrap();
+    assert_eq!((row.status, row.status_text.as_str()), (0, ""));
+    assert!(!row.detail.contains("web") && store.get_installed_version() == "installed", "{}", row.detail);
+
     app.remove_from_library(&ui, id);
     assert!(!entry.exists(), "taken out of the library, it leaves the menu");
     assert_eq!((store.get_app().name.as_str(), store.get_details_error().as_str()), ("Glass Tramway", ""));

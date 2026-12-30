@@ -664,7 +664,12 @@ impl App {
         store.set_uninstall_note_more(more);
         // Its maker's own source brings its updates with the system's: nothing here to choose.
         let source = entry.map(|entry| entry.source.as_str()).filter(|source| !source.is_empty());
-        let updates = source.map(|source| l(format!("Updates with your system, from {source}."))).unwrap_or_default();
+        let mut updates =
+            source.map(|source| l(format!("Updates with your system, from {source}."))).unwrap_or_default();
+        // A game from Amazon has none any more, which is said in the same place.
+        if let Some(entry) = entry.filter(|entry| entry.without_updates()) {
+            updates = l(no_more_updates(entry));
+        }
         store.set_package_updates(updates);
     }
 
@@ -2718,6 +2723,15 @@ pub(crate) fn opening_lines(text: &str) -> String {
     let cut: String = out.chars().take(MOST).collect();
     let cut = cut.rsplit_once(' ').map_or(cut.as_str(), |(head, _)| head).trim_end_matches([',', ';', ':', '.']);
     format!("{cut}…")
+}
+
+/// What is said of the updates of an app that has none here (`InstalledApp::without_updates`):
+/// a game that Crumpet installed from Amazon Games is told of. One in the cloud is a link.
+pub(crate) fn no_more_updates(entry: &InstalledApp) -> &'static str {
+    match AppId::parse(&entry.id).map(|id| id.source) {
+        Some(SourceKind::Amazon) => crumpet_fetch::source::theirs::NO_MORE_UPDATES,
+        _ => "",
+    }
 }
 
 #[cfg(test)]

@@ -1381,7 +1381,7 @@ impl App {
                         app.clear_left_behind(ui);
                         app.updates.lock().unwrap().insert(id, finished.update.clone());
                         if on_page {
-                            store.set_installed_version(version.as_str().into());
+                            store.set_installed_version(crate::details::version_on_page(Some(&finished.entry)));
                         }
                         app.refresh(ui);
                         if updating_in_place {

@@ -9,6 +9,6 @@
     and price, one press away. With an age chosen in Family mode they are no longer offered,
     since nothing here says for what age they are.
   - **Signing in to Amazon Games.** Crumpet Market no longer shows what you own there and no
-    longer installs or updates it. Games you installed stay, start and can be removed; updates
-    come from Amazon's own app. If you were signed in, this device is taken off your
-    Amazon account and the key is deleted, the next time Crumpet Market opens.
+    longer installs or updates it. Games you installed stay, start and can be removed, but
+    Crumpet no longer updates them. If you were signed in, Amazon is asked to take this device
+    off your account and the key is deleted, the next time Crumpet Market opens.

@@ -937,14 +937,29 @@ fn a_sign_in_to_amazon_from_before_is_forgotten_and_its_games_stay() {
         assert!(std::fs::read_to_string(&vault).unwrap().contains("another"), "GOG's stays");
 
         let id = "amazon:tide-1";
-        // Nobody here can look whether it is the newest, so it is not said to be.
-        s.app.check_updates(&s.ui, false);
+        // Nobody looks whether it is the newest, so it is not said to be, by itself or among all.
+        let no_more = "Crumpet no longer updates this game.";
+        s.app.check_updates(&s.ui, true);
+        assert_eq!(s.store().get_last_checked(), "", "nothing was looked at");
         let row = s.store().get_library().iter().find(|row| row.card.id == id).unwrap();
-        assert_eq!(row.status_text, "Updates come from Amazon's own app.", "{shell:?}");
+        assert_eq!((row.status, row.status_text.as_str(), row.detail.as_str()), (0, no_more, ""), "{shell:?}");
         s.app.open(&s.ui, id);
         let store = s.store();
         assert_eq!((store.get_app().name.as_str(), store.get_details_error().as_str()), ("Tidewater Lanterns", ""));
-        assert_eq!(store.get_about(), "Updates come from Amazon's own app.");
+        assert_eq!(store.get_about(), no_more);
+        // "latest" is no version, and no download is checked where there is none.
+        assert_eq!(store.get_installed_version(), "installed");
+        let glance: Vec<String> = store.get_glance_all().iter().map(|fact| format!("{fact:?}")).collect();
+        assert!(!glance.iter().any(|fact| fact.contains("Download checked") || fact.contains("latest")), "{glance:?}");
+        let updates = store.get_safety().iter().find(|fact| fact.text == no_more).expect("among the security details");
+        assert_ne!(updates.mark, 0, "it is nothing good");
+        // There is nothing to choose about its updates.
+        match shell {
+            Shell::Tv => s.activate("Manage"),
+            _ => s.click("Manage"),
+        }
+        assert!(s.has(no_more) && !s.has("Updates by itself"), "{shell:?}");
+        assert!(!s.has("Keep this version") && !s.has("Keep Tidewater Lanterns at this version"), "{shell:?}");
         // What Amazon's own pages say of it is not read, so it is not said that they say nothing.
         assert!(!s.has("Amazon Games keeps no ratings or download counts."), "{shell:?}");
         assert!(store.get_can_open() && store.get_unavailable().is_empty(), "{shell:?}");

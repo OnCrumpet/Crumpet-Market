@@ -420,6 +420,7 @@ impl App {
         store.set_source_page(SharedString::new());
         store.set_options(ModelRc::default());
         store.set_handoff_only(false);
+        store.set_handoff_to_page(false);
         store.set_hidden(ModelRc::default());
         // Still being downloaded from an earlier visit to this page: it shows.
         // Under way, or paused partway (4: its page offers to resume).
@@ -455,9 +456,7 @@ impl App {
             store.set_install_message(crate::text::l("Paused. Resume carries on from where it stopped."));
         }
         store.set_queued(self.is_queued(id));
-        store.set_installed_version(
-            self.state.lock().unwrap().installed(id).map(|a| a.version.clone()).unwrap_or_default().into(),
-        );
+        store.set_installed_version(version_on_page(self.state.lock().unwrap().installed(id)));
         store.set_played(self.played_text(id));
         store.set_versions(ModelRc::default());
         store.set_selected_version(0);
@@ -551,9 +550,8 @@ impl App {
                         app.show_details(ui, details);
                         if moved {
                             // (Said for the id that was asked for when the page opened.)
-                            let version = app.state().installed(&id).map(|a| a.version.clone()).unwrap_or_default();
                             let store = ui.global::<Store>();
-                            store.set_installed_version(version.into());
+                            store.set_installed_version(version_on_page(app.state().installed(&id)));
                             store.set_played(app.played_text(&id));
                             app.refresh(ui);
                         }
@@ -1280,6 +1278,8 @@ impl App {
             matches!(o.plan.action, install::Action::OpenStore | install::Action::OpenLauncher)
         };
         store.set_handoff_only(!options.is_empty() && options.iter().all(handoffs));
+        let page = store.get_source_page();
+        store.set_handoff_to_page(options.first().is_some_and(|option| option.asset.url == page.as_str()));
         // A torrent is never "Free", a maker's own included: its button says its size.
         if options.first().is_some_and(|option| option.info.format == crumpet_fetch::asset::Format::Torrent) {
             let mut card = store.get_app();
@@ -1855,12 +1855,7 @@ impl App {
             line: line.into(),
             name: card.name.clone(),
             rating,
-            // No price at a source means nothing there costs anything. (A torrent has
-            // no price at all, and what one is elsewhere is not always known here.)
-            price: match card.price.is_empty() && !unpriced(&card.id) {
-                true => l("Free"),
-                false => card.price.clone(),
-            },
+            price: price_to_weigh(app, &card.price),
             licence,
             safety: safety.into(),
             source: card.source.clone(),
@@ -2068,8 +2063,55 @@ fn on_path(program: &str) -> Option<PathBuf> {
     std::env::split_paths(&folders).map(|folder| folder.join(program)).find(|path| path.is_file())
 }
 
-/// An app whose price is none, or not for this app to know: Google Play's is on its own pages.
-fn unpriced(id: &str) -> bool {
-    ["torrent:", "play:", "xcloud:", "amazon:"].iter().any(|kind| id.starts_with(kind))
-    // (not shown)
+/// What an app costs, beside others: `shown` is what its card says. No price at a source that
+/// sells nothing means that it costs nothing. (A shop that names none has not said so: a game
+/// that comes only with a membership.)
+fn price_to_weigh(app: &AppSummary, shown: &SharedString) -> SharedString {
+    match shown.is_empty() && crumpet_fetch::refine::cost(app) == Some(0) {
+        true => l("Free"),
+        false => shown.clone(),
+    }
+}
+
+/// The version of an app that is in the library, for its page: "installed" where what was
+/// noted down is no version, and empty where it is not there.
+pub(crate) fn version_on_page(entry: Option<&crate::state::InstalledApp>) -> SharedString {
+    match entry {
+        Some(entry) if entry.without_updates() => "installed".into(), // (not shown)
+        Some(entry) => entry.version.as_str().into(),
+        None => SharedString::new(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_shop_that_names_no_price_is_not_said_to_give_the_app_away() {
+        let price = |id: &str, shown: &str| {
+            let mut app = AppSummary::new(AppId::parse(id).unwrap(), "Tidewater");
+            app.price = Some(shown.to_string()).filter(|shown| !shown.is_empty());
+            price_to_weigh(&app, &shown.into()).to_string()
+        };
+        // Microsoft's Store has some games for those with a membership only.
+        for shop in ["msstore:9AAAAAAAAAA1", "play:org.example.tide", "amazon:tide-1", "steam:1"] {
+            assert_eq!(price(shop, ""), "", "{shop}");
+        }
+        for given_away in ["flathub:org.example.Tide", "github:example/tide", "web:tide.example"] {
+            assert_eq!(price(given_away, ""), "Free", "{given_away}");
+        }
+        assert_eq!(price("msstore:9AAAAAAAAAA1", "$4.99"), "$4.99");
+    }
+
+    #[test]
+    fn latest_is_no_version_of_an_app_on_google_play() {
+        let version = |id: &str, said: &str| {
+            let mut app = AppSummary::new(AppId::parse(id).unwrap(), "Tidewater");
+            app.version = Some(said.to_string());
+            crate::cards::version_known(&app).to_string()
+        };
+        assert_eq!(version("play:org.example.tide", "latest"), "");
+        assert_eq!(version("github:example/tide", "v1.2"), "v1.2");
+    }
 }

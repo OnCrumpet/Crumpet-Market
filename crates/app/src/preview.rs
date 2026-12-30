@@ -264,7 +264,7 @@ impl App {
         // With nothing else known, what is here: the version installed, or the room
         // it takes. (Not where it is from: its chip says that beside it.)
         if figures.is_empty() {
-            let version = mine.as_ref().map(|mine| mine.version.clone()).filter(|v| !v.is_empty());
+            let version = mine.as_ref().map(|mine| mine.version_to_show().to_string()).filter(|v| !v.is_empty());
             if let Some(version) = version {
                 figures.push(figure(version, l("installed")));
             } else if !card.installed_size.is_empty() {

@@ -947,10 +947,10 @@ impl App {
         let open = store.get_app().id.to_string();
         if !open.is_empty() && store.get_install_state() == 0 {
             let version =
-                |library: &crumpet_fetch::library::Library| library.installed(&open).map(|app| app.version.clone());
+                |library: &crumpet_fetch::library::Library| crate::details::version_on_page(library.installed(&open));
             let (was, now) = (version(&before), version(&self.state.lock().unwrap().shared));
             if was != now {
-                store.set_installed_version(now.unwrap_or_default().into());
+                store.set_installed_version(now);
             }
         }
         self.refresh(ui);

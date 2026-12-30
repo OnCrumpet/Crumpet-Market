@@ -125,7 +125,8 @@ from other people's. The
 - Amazon, only if you signed in to it with version 0.12 or older: it is asked to take this
   device off your account's list of devices, and the key to your account is then deleted
   here. That is tried when Crumpet Market opens, for a week at most; after that the key is
-  deleted in any case;
+  deleted without Amazon being told. While your system's keyring is locked the key in it
+  cannot be deleted: that is done when Crumpet Market next opens with the keyring unlocked;
 - the umu database (Open Wine Components), when a Windows game from your GOG or Epic
   library is installed or updated on Linux: asked, with GOG's number or
   Epic's name for the game, whether it knows that game;

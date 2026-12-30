@@ -2928,6 +2928,10 @@ msgctxt "PluginsBody"
 msgid "No one has shared a plugin that works on this device."
 msgstr "Niemand hat ein Plugin geteilt, das auf diesem Gerät funktioniert."
 
+msgctxt "LibraryBody"
+msgid "No updates found"
+msgstr "Keine Updates gefunden"
+
 msgctxt "GateOverlay"
 msgid "No, I am not"
 msgstr "Nein, bin ich nicht"
