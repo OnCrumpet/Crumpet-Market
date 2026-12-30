@@ -70,6 +70,8 @@ fn install(s: &Session) {
     assert_eq!(s.store().get_install_state(), 2, "{}", s.store().get_install_message());
 }
 
+// (What is installed for it goes through the tests' own script in place of the system's question.)
+#[cfg(unix)]
 #[test]
 fn a_server_is_set_up_with_the_folders_it_found_and_what_it_needs() {
     for shell in [Shell::Desktop, Shell::Mobile] {
