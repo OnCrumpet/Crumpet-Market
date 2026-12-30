@@ -6,7 +6,7 @@ use crate::state::now_unix;
 use crate::{i18n, App, AppCard, AppWindow, Section, Store};
 use crumpet_fetch::giveaways::{Giveaway as Given, Left};
 use crumpet_kit::ui::Giveaway;
-use slint::{ComponentHandle, ModelRc, VecModel};
+use slint::{ComponentHandle, Model, ModelRc, VecModel};
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
 use std::time::Duration;
@@ -35,18 +35,22 @@ impl App {
                     return;
                 }
                 *app.giveaways.lock().unwrap() = given;
-                app.refresh(ui);
+                // Mostly nothing is different, and Home is left as it stands. (A picture that
+                // comes, or comes larger, is put in by itself.)
+                let words = |one: Giveaway| Giveaway { picture: Default::default(), ..one };
+                let (_, now) = shown_as(app.giveaways_left());
+                let shown = ui.global::<Store>().get_home_giveaways();
+                if !shown.iter().map(words).eq(now.into_iter().map(words)) {
+                    app.refresh(ui);
+                }
                 app.giveaways_again(ui, turn);
             },
         );
     }
 
-    /// Ask again, and draw the banner anew (see [`next_look`]).
+    /// Ask again, so that the banner is drawn anew where it would say something else (see
+    /// [`next_look`]).
     fn giveaways_again(self: &Arc<Self>, ui: &AppWindow, turn: u64) {
-        // (Where a test winds the clock on, Home is put up anew when the test says so.)
-        if self.inline {
-            return;
-        }
         let now = now_unix();
         let given = self.giveaways.lock().unwrap();
         let wait = if given.is_empty() { SOONER } else { next_look(now, given.iter().filter_map(|one| one.until)) };
@@ -79,33 +83,7 @@ impl App {
 
     /// The banner, and what it holds.
     pub(crate) fn giveaways_row(&self, ui: &AppWindow, given: Vec<(Given, AppCard)>) -> Option<Section> {
-        let now = now_unix();
-        let shown: Vec<(AppCard, Giveaway)> = given
-            .into_iter()
-            .map(|(one, card)| {
-                let (left_in, left) = match one.left(now) {
-                    Left::Unsaid => (0, 0),
-                    Left::Days(days) => (1, days),
-                    Left::Hours(hours) => (2, hours),
-                    Left::Soon => (3, 0),
-                };
-                let one = Giveaway {
-                    id: card.id.clone(),
-                    name: card.name.clone(),
-                    line: card.summary.clone(),
-                    store: card.source.clone(),
-                    hue: card.source_hue,
-                    picture: card.icon.clone(),
-                    initials: card.initials.clone(),
-                    tint: card.tint,
-                    was: card.was.clone(),
-                    left_in,
-                    left: left as i32,
-                };
-                (card, one)
-            })
-            .collect();
-        let (cards, banner): (Vec<AppCard>, Vec<Giveaway>) = shown.into_iter().unzip();
+        let (cards, banner) = shown_as(given);
         let store = ui.global::<Store>();
         if let Some(made) = crate::models::put(store.get_home_giveaways(), banner) {
             store.set_home_giveaways(made);
@@ -117,6 +95,36 @@ impl App {
             ..Default::default()
         })
     }
+}
+
+/// The cards of what is given away, and what the banner says of each right now.
+fn shown_as(given: Vec<(Given, AppCard)>) -> (Vec<AppCard>, Vec<Giveaway>) {
+    let now = now_unix();
+    given
+        .into_iter()
+        .map(|(one, card)| {
+            let (left_in, left) = match one.left(now) {
+                Left::Unsaid => (0, 0),
+                Left::Days(days) => (1, days),
+                Left::Hours(hours) => (2, hours),
+                Left::Soon => (3, 0),
+            };
+            let one = Giveaway {
+                id: card.id.clone(),
+                name: card.name.clone(),
+                line: card.summary.clone(),
+                store: card.source.clone(),
+                hue: card.source_hue,
+                picture: card.icon.clone(),
+                initials: card.initials.clone(),
+                tint: card.tint,
+                was: card.was.clone(),
+                left_in,
+                left: left as i32,
+            };
+            (card, one)
+        })
+        .unzip()
 }
 
 /// In how many seconds what the banner says is no longer so: an hour at most, and sooner where
