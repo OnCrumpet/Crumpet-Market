@@ -157,15 +157,20 @@ fn the_lit_button_of_a_tvs_system_is_on_the_screen_with_large_words() {
     s.app.check_system(&s.ui, false);
     s.store().set_page(4);
     s.store().set_text_size(1.3);
-    s.store().set_system_detail("The list of updates was fetched within the last hour. ".repeat(8).into());
     let height = s.ui.window().size().height as f32 / s.ui.window().scale_factor();
     let whole = |label: &str| {
         i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
         let shown = s.labelled(label);
         shown.first().is_some_and(|shown| shown.absolute_position().y + shown.size().height <= height)
     };
+    // (As many as it takes: on a Mac, whose letters are narrower, eight still fitted.)
+    let sentence = "The list of updates was fetched within the last hour. ";
+    let more_than_fits = (1..=40).any(|times| {
+        s.store().set_system_detail(sentence.repeat(times).into());
+        !whole("Desktop layout")
+    });
+    assert!(more_than_fits, "more than fits");
     assert!(whole("Update system"), "the first button");
-    assert!(!whole("Desktop layout"), "more than fits");
     for _ in 0..3 {
         s.press(Key::RightArrow);
     }
