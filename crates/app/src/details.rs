@@ -484,6 +484,7 @@ impl App {
         card.version = SharedString::new();
         self.as_its_app(&mut card);
         store.set_app(at_the_top(card));
+        self.show_page_plugin(&store, id);
         // (Only now: a question that waited behind it looks at whose page is open.)
         if another {
             self.close_the_page_s_question(ui);
@@ -840,7 +841,7 @@ impl App {
         // `anticheat`): said below, with a way to the report it rests on.
         let blocked = {
             let device = self.platform.read().unwrap();
-            crumpet_fetch::anticheat::of(&details.summary.id, &details.summary.name, &device)
+            self.kept_away(&details.summary.id, &details.summary.name, &device)
         };
         let mut links: Vec<PageLink> = details
             .summary
@@ -1312,7 +1313,7 @@ impl App {
         // Valve has tested it and says otherwise (`advice::runs_line`).
         let blocked = {
             let device = self.platform.read().unwrap();
-            crumpet_fetch::anticheat::of(&details.summary.id, &details.summary.name, &device)
+            self.kept_away(&details.summary.id, &details.summary.name, &device)
         };
         let runs = advice::runs_line(&said, blocked.as_ref());
         store.set_runs_state(match runs.as_ref().map(|(runs, _, _)| *runs) {
@@ -1773,6 +1774,9 @@ impl App {
                         store.set_app(card);
                         app.show_glance(&store);
                     }
+                }
+                if here {
+                    app.show_page_plugin(&ui.global::<Store>(), &id);
                 }
                 // News is the software's: what the other shops say of it joins the
                 // posts already shown, once all its shops are known. (Also when this

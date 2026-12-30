@@ -1603,25 +1603,34 @@ fn saving_the_list_keeps_one_from_another_device_that_waits_there() {
     assert_eq!(s.store().get_toast(), format!("Your list of apps was saved to {}", file.display()));
 }
 
-/// Other places are asked about an app only where the switch is on, and never about one
-/// from a list the person added.
+/// Other places are asked about an app only where they are on in Plugins, and never about
+/// one from a list the person added.
 #[test]
 fn other_places_are_not_asked_about_an_app_where_that_is_off_or_the_list_is_the_persons() {
-    let asked = |s: &Session| std::fs::read_dir(s.dirs.cache.join("meta")).map_or(0, |found| found.count());
+    // (The record of an app names each place it was asked of, whatever came of it.)
+    let asked = |s: &Session, app: &str| {
+        s.app.open(&s.ui, app);
+        let records = std::fs::read_dir(s.dirs.cache.join("meta")).into_iter().flatten().flatten();
+        let read = |file: std::fs::DirEntry| serde_json::from_slice(&std::fs::read(file.path()).unwrap()).unwrap();
+        let records: Vec<serde_json::Value> = records.map(read).collect();
+        let count = |of: &serde_json::Value| of.as_object().map_or(0, |places| places.len());
+        records.iter().map(|record| count(&record["checked"]) + count(&record["failed"])).sum::<usize>()
+    };
+    let old = r#"{"settings":{"welcomed":true,"no_look_ups":true}}"#;
     for shell in [Shell::Desktop, Shell::Tv] {
         let s = start("linux-x64-debian", shell);
         s.store().invoke_add_store(crumpet_fetch::demo::OWN_SOURCE.into());
         s.store().invoke_gate_answer(true);
-        s.app.open(&s.ui, "own:workshop-apps/gauge");
+        assert_eq!(asked(&s, "own:workshop-apps/gauge"), 0, "{shell:?}: a list of the person's own");
         assert!(s.store().get_details_error().is_empty(), "{}", s.store().get_details_error());
-        assert_eq!(asked(&s), 0, "{shell:?}: a list of the person's own");
-        assert!(s.store().get_look_ups(), "on, as before");
-        s.store().invoke_set_look_ups(false);
-        assert!(s.saved().settings.no_look_ups && !s.store().get_look_ups());
-        s.app.open(&s.ui, "github:tidewave/tidewave");
-        assert_eq!(asked(&s), 0, "{shell:?}: switched off");
-        s.store().invoke_set_look_ups(true);
-        s.app.open(&s.ui, "github:relay-app/relay");
-        assert!(asked(&s) > 0, "{shell:?}: switched on again");
+        assert!(asked(&s, "github:relay-app/relay") > 0, "{shell:?}: on to begin with");
+        // Whoever had them all off as one has each of them off.
+        let s = start_with("linux-x64-debian", shell, Some(old));
+        assert_eq!(asked(&s, "github:relay-app/relay"), 0, "{shell:?}: switched off");
+        s.store().invoke_switch_plugin("info:osv".into(), true);
+        let kept = s.saved().settings;
+        // (The old switch stays off with any of them, for whoever goes back to an older one.)
+        assert!(kept.no_look_ups && kept.not_asked.iter().any(|id| id == "wikidata"), "{:?}", kept.not_asked);
+        assert!(!kept.not_asked.iter().any(|id| id == "osv"));
     }
 }

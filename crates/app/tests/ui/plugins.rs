@@ -4,7 +4,7 @@
 use super::*;
 use crumpet_market::{CommunityRow, PluginRow};
 
-fn another_app_sets_family_mode(s: &Session, on: bool) {
+pub(super) fn another_app_sets_family_mode(s: &Session, on: bool) {
     use crumpet_fetch::parental::Family;
     let mut before = Family { family_mode: !on, ..Family::default() };
     let mut theirs = Family { family_mode: on, ..Family::default() };
@@ -44,7 +44,9 @@ fn plugins_is_in_the_menu_and_holds_every_source_in_its_group() {
     assert_eq!((s.store().get_page(), s.store().get_plugins_view()), (6, 0));
     let shown = groups(&s);
     let titles: Vec<&str> = shown.iter().map(|(title, _)| title.as_str()).collect();
-    assert_eq!(titles, ["Sources: apps", "Sources: open source", "Sources: games", "Added by you"]);
+    let sources = ["Sources: apps", "Sources: open source", "Sources: games", "Added by you"];
+    let others = ["Movies and TV", "Your own movies and TV", "Information about apps"];
+    assert_eq!((&titles[..4], &titles[4..]), (&sources[..], &others[..]));
     // Every source with a switch is there once, and so is what the person added.
     let ids: Vec<String> = shown.iter().flat_map(|(_, rows)| rows).map(|row| row.id.to_string()).collect();
     for source in s.store().get_sources().iter() {

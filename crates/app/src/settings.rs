@@ -46,6 +46,8 @@ pub enum Change {
     ConnectIndexers(String, String),
     /// One of the places apps come from, switched on or off.
     Source(String, bool),
+    /// A streaming service or a kind of media server, by its plugin's id.
+    Watch(String, bool),
     /// Android apps offered on this Linux.
     AndroidApps(bool),
     /// The Internet Archive's torrents searched, and those with no rights stated.
@@ -193,6 +195,8 @@ pub(crate) fn make_catalog(
     // (The made-up demo catalog has it off already: the list names real apps.)
     catalog.essentials = catalog.essentials && !settings.hide_essentials;
     catalog.own_tests = !settings.hide_own_tests;
+    catalog.anticheat = settings.asks(crate::information::ANTICHEAT);
+    catalog.ask_protondb(settings.asks(crate::information::PROTONDB));
     catalog.prefer = crumpet_fetch::compat::Prefer::named(&settings.prefer_kind);
     catalog.set_parental(crumpet_fetch::parental::Policy {
         family_mode: settings.family_mode,
@@ -235,7 +239,6 @@ impl App {
         store.set_include_prereleases(settings.include_prereleases);
         store.set_lowest_price(settings.best_lowest_price);
         store.set_show_ratings(!settings.hide_ratings);
-        store.set_look_ups(!settings.no_look_ups);
         store.set_reviewer_number(self.state().reviewer.into());
         self.show_accepted(ui);
         store.set_plays_trailers(cfg!(not(target_os = "android")));
@@ -270,7 +273,6 @@ impl App {
         store.set_gog_playtime_possible(cfg!(target_os = "linux"));
         store.set_gog_galaxy_possible(crumpet_fetch_install::galaxy::release().is_some());
         store.set_show_essentials(!settings.hide_essentials);
-        store.set_own_tests(!settings.hide_own_tests);
         store.set_show_everything(settings.show_everything);
         let possible = self.windows_possible();
         store.set_windows_possible(possible);
@@ -700,6 +702,7 @@ impl App {
         }
         self.update_state(ui, |state| state.settings.language = code.to_string());
         apply_language(if code.is_empty() { system_language(self.real_device) } else { code });
+        self.plugin_details_changed(ui);
         // What the stores are asked for changes with it, and so does everything the
         // code has already put on screen.
         self.rebuild_catalog();
@@ -1172,7 +1175,7 @@ impl App {
             Change::FamilyAge(age) => *age > 0 && settings.family_age.is_none_or(|now| *age <= now),
             Change::AdultOnHome(on) | Change::AdultUncovered(on) | Change::AutoUpdate(on) => !on,
             Change::WindowsApps(on) => !on,
-            Change::Source(_, on) | Change::Repository(_, on) | Change::Store(_, on) => !on,
+            Change::Source(_, on) | Change::Repository(_, on) | Change::Store(_, on) | Change::Watch(_, on) => !on,
             Change::AndroidApps(on) => !on,
             Change::ArchiveSearch(on, unstated) => {
                 (!on || !settings.archive_off) && (!unstated || settings.archive_unstated)
@@ -1295,6 +1298,7 @@ impl App {
             }
             Change::ConnectIndexers(address, key) => return self.connect_indexers(ui, &address, &key),
             Change::Source(name, on) => return self.set_source(ui, &name, on),
+            Change::Watch(id, on) => return self.switch_watch_plugin(ui, &id, on),
             Change::AndroidApps(on) => return self.set_android_apps(ui, on),
             Change::ArchiveSearch(on, unstated) => return self.set_archive_search(ui, on, unstated),
             Change::SetUp(helper) => return self.set_up(ui, helper),
@@ -1370,5 +1374,9 @@ impl App {
         self.refresh_settings(ui);
         self.refresh(ui);
         self.community_may_be_shown(ui);
+        // (Its rows and an open title's page go by it as well.)
+        if self.on_watch(ui) {
+            self.open_watch(ui);
+        }
     }
 }

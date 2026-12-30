@@ -313,7 +313,7 @@ fn every_language_says_everything_and_the_interface_follows_the_one_chosen() {
                     (tab.accessible_label().unwrap_or_default().into(), tab.absolute_position().x + tab.size().width)
                 })
                 .collect();
-            assert_eq!(tabs.len(), 7, "{code}: {tabs:?}");
+            assert_eq!(tabs.len(), 8, "{code}: {tabs:?}");
             // (As far from the edge as everything else: some TVs do not show the outermost part.)
             let edge = width - 48.0 * height / 540.0 * text_size + 0.5;
             for (label, right) in tabs {

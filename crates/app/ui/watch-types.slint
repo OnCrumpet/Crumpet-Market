@@ -1,0 +1,179 @@
+// What the pages of movies and TV show and can do, for every layout: the "Movies & TV" tab
+// of Home, one service's list, what a search found and a title's page.
+export struct WatchCard {
+    key: string,
+    name: string,
+    // The line under it: "2024 · Movie", "Season 2, episode 5 · Netflix".
+    note: string,
+    // What a screen reader says after the name.
+    spoken: string,
+    // On the picture's corner: "Yours", "To watch".
+    badge: string,
+    picture: image,
+    tint: color,
+}
+
+export struct WatchRow {
+    key: string,
+    title: string,
+    note: string,
+    cards: [WatchCard],
+    // There is more of it, on a page of its own.
+    more: bool,
+    // 0 its cards are here, 1 they are being asked for, 2 nobody answered.
+    state: int,
+}
+
+// One service, among those to browse.
+export struct WatchPlace {
+    id: string,
+    name: string,
+}
+
+export struct WatchWay {
+    name: string,
+    how: string,
+    unsure: string,
+    action: string,
+    best: bool,
+    logo: image,
+    logo-key: string,
+    initials: string,
+    tint: color,
+}
+
+// Something that would show more here: the free key, the person's own server.
+export struct WatchHint {
+    id: string,
+    title: string,
+    text: string,
+    action: string,
+}
+
+export struct WatchCredit {
+    text: string,
+    page: string,
+}
+
+export struct WatchTitle {
+    key: string,
+    name: string,
+    // The name it came out under, where that is another.
+    original: string,
+    // "2010 · 2 h 28 min · 12+".
+    facts: string,
+    score: string,
+    genres: string,
+    by: string,
+    cast: string,
+    about: string,
+    picture: image,
+    wide: image,
+    tint: color,
+    marked: bool,
+    // Said under where to watch it, one to a line.
+    notes: string,
+    // The page that lists everyone who has it.
+    everyone: string,
+}
+
+// A media server the person is signed in to.
+export struct WatchServer {
+    id: string,
+    name: string,
+    who: string,
+    address: string,
+}
+
+export global Watch {
+    // 0 the front page, 1 one service's list, 2 what a search found, 3 a title's page.
+    in property <int> view;
+    // Counted up when another page is shown: it starts from its top.
+    in property <int> top-tick;
+    // The front page and what a search found.
+    in property <[WatchRow]> rows;
+    // Counted up when other rows are there than before, or in other places: a remote finds the
+    // row it was on again (`row-at`, -1 where it is gone).
+    in property <int> rows-tick;
+    pure callback row-at(string) -> int;
+    in property <[WatchPlace]> places;
+    // 0 everything, 1 movies, 2 TV shows.
+    in property <int> only;
+    in property <[WatchHint]> hints;
+    in property <[WatchCredit]> credits;
+    in property <string> searched;
+    // Nothing to show, and why; and what the button there does ("plugins").
+    in property <string> empty-title;
+    in property <string> empty-body;
+    in property <string> empty-act;
+    // One service's list.
+    in property <string> list-name;
+    in property <string> list-note;
+    in property <[WatchCard]> list;
+    // 0 at rest, 1 more is being asked for, 2 nobody answered.
+    in property <int> list-state;
+    in property <bool> list-more;
+    // There is more as well, but the last pages brought next to nothing: it is for the person
+    // to say whether to go on.
+    in property <bool> list-rests;
+    // It has both movies and shows, and both what is included and what is sold.
+    in property <bool> list-both;
+    in property <bool> list-sells;
+    in property <bool> list-shows;
+    in property <bool> list-newest;
+    in property <bool> list-sold;
+    // A title's page.
+    in property <WatchTitle> title;
+    in property <[WatchWay]> ways;
+    in property <[WatchCard]> alike;
+    in property <bool> title-loading;
+    // Not all of it could be asked for: who has it is not known, rather than nobody.
+    in property <bool> title-failed;
+
+    // ---- the plugins: the key and the person's own servers ----
+    // The plugin being signed in to ("server:jellyfin", "watch:key"), else "". Its codes are
+    // `Store.store-signin-…`, or on a TV `Store.phone-…` while `phone`.
+    in property <string> signing;
+    in property <bool> phone;
+    // It is being asked just now.
+    in property <bool> busy;
+    // Why it came to nothing.
+    in property <string> said;
+    // The servers of the plugin whose page is open.
+    in property <[WatchServer]> servers;
+    // A TV is to type something: 0 the key, 1 a server's address, 2 the name there, 3 the
+    // password there. Asked each time the number goes up.
+    in property <int> type-tick;
+    in property <int> type-what;
+
+    // The tab came to the screen.
+    callback here();
+    // Software, address, name, password.
+    callback sign-in-server(string, string, string, string);
+    callback sign-out-server(string);
+    callback sign-in-stop();
+    // The page where a server's code is entered.
+    callback open-code-page();
+    callback save-key(string);
+    callback typed(int, string);
+    callback row-seen(string);
+    callback card-seen(string);
+    callback open(string);
+    callback back();
+    // The front page, wherever in the tab the person is.
+    callback to-front();
+    callback try-title();
+    callback show-all(string);
+    callback browse(string);
+    callback show-only(int);
+    callback more();
+    // Movies or shows, the popular or the newest, included or sold.
+    callback show-list(bool, bool, bool);
+    callback search(string);
+    callback mark();
+    callback go(int);
+    callback go-everyone();
+    callback hint(string);
+    callback go-credit(string);
+    callback act-empty();
+}

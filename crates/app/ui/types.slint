@@ -699,10 +699,20 @@ export struct PluginRow {
     tint: color,
     // Its place in `Theme.source-hues`; 0 where it has only its tint.
     hue: int,
-    // 0 one Crumpet Market has of its own, 1 an added store, 2 an added repository, 3 a theme.
+    // 0 one Crumpet Market has of its own, 1 an added store, 2 an added repository, 3 a theme,
+    // 4 a place asked for information about apps, 6 a streaming service, 7 the key for those,
+    // 8 the person's own media server.
     kind: int,
+    // Has it an account? 0 no, 1 the person is not signed in, 2 signed in.
+    account: int,
     // A source that can be looked through by itself (`Store.browse-source`).
     browse: bool,
+    // Its own picture once it has been fetched; else empty, and `drawing` says which of
+    // Crumpet Market's own drawings it has (`Marks`), or 0 for its letters.
+    icon: image,
+    drawing: int,
+    // The app it is, where it is one, whose page is then its own.
+    app: string,
 }
 
 // A theme's colours, for a small picture of it.
@@ -716,6 +726,8 @@ export struct ThemeSample {
 export struct PluginGroup {
     title: string,
     rows: [PluginRow],
+    // One of them can be signed in to.
+    accounts: bool,
 }
 
 // A plugin somebody shares on GitHub.
@@ -732,6 +744,8 @@ export struct CommunityRow {
     letters: string,
     tint: color,
     added: bool,
+    // The picture of whoever shares it, once it has been fetched.
+    icon: image,
 }
 
 // One that is not offered, and why.
@@ -1544,9 +1558,13 @@ export global Store {
     // "Best here" is the cheapest source that works here.
     in property <bool> lowest-price;
     in property <bool> show-ratings;
-    // Other places than an app's own store are asked about it, on its page and for
-    // ProtonDB's badge.
-    in property <bool> look-ups;
+    // The places other than an app's own store that are asked about it, by their names;
+    // and whether ProtonDB is among them.
+    in property <string> places-asked;
+    in property <bool> asks-protondb;
+    in property <bool> asks-anticheat;
+    in property <bool> asks-tests;
+    in property <string> keys-asked;
     // Trailers play in Crumpet Market's own window, with Cisco's OpenH264 (not on Android, where
     // another player always has them), and whether that is switched on.
     in property <bool> plays-trailers;
@@ -1725,7 +1743,6 @@ export global Store {
     in property <bool> gog-playtime;
     in property <bool> gog-playtime-possible;
     in property <bool> show-essentials;
-    in property <bool> own-tests;
     // Also show what does not run on this device (marked, and not installable).
     in property <bool> show-everything;
     // Windows programs can be set up to run on this device, and whether they are offered.
@@ -1778,10 +1795,38 @@ export global Store {
     // from Community; and why it was reported, where it was.
     in property <StoreRow> plugin-store;
     in property <string> plugin-page;
+    // Who makes it, what is written about it elsewhere, with whose words those are, the
+    // facts about it, and its website.
+    in property <string> plugin-by;
+    in property <string> plugin-text;
+    in property <Credit> plugin-text-credit;
+    in property <[FactRow]> plugin-more;
+    in property <string> plugin-site;
+    // The plugin the open app is as well ("steam"), which is then `plugin`; else "".
+    in property <string> page-plugin;
+    // On a TV, the plugin the remote rests on: put what is known of it in the same places.
+    callback tell-of-plugin(string);
+    // Those of `sources`, in the same order, with their pictures.
+    in property <[PluginRow]> source-plugins;
+    // The plugins that are apps.
+    in property <[PluginRow]> app-plugins;
+    // Plugins has been gone to.
+    callback plugins-shown();
     in property <string> plugin-warning;
     in property <ThemeSample> plugin-theme;
     // The person's themes, which a TV lists by themselves.
     in property <[PluginRow]> my-themes;
+    // The places asked for information about apps, and the sources that have accounts: for
+    // a TV as well, which has a row for each.
+    in property <[PluginRow]> information;
+    in property <[PluginRow]> account-plugins;
+    // The streaming services and the person's own servers, to switch on and off.
+    in property <[PluginRow]> watch-plugins;
+    // How many of the last of `account-plugins` are of movies and TV: the key first.
+    in property <int> watch-accounts;
+    // Sign in to one of them, or stop where that is under way.
+    callback plugin-sign-in(string);
+    callback plugin-sign-out(string);
     callback open-plugin(string);
     callback switch-plugin(string, bool);
     callback remove-plugin(string);
@@ -2067,8 +2112,6 @@ export global Store {
     callback look-at-browsers();
     callback set-prereleases(bool);
     callback set-lowest-price(bool);
-    callback set-ratings(bool);
-    callback set-look-ups(bool);
     callback set-openh264(bool);
     // Crumpet Market's licence and the notices it owes, opened as a file.
     callback open-licences();
@@ -2192,7 +2235,6 @@ export global Store {
     callback set-gog-galaxy(bool);
     callback set-gog-playtime(bool);
     callback set-essentials(bool);
-    callback set-own-tests(bool);
     callback set-show-everything(bool);
     callback set-auto-update(bool);
     callback set-close-to-tray(bool);

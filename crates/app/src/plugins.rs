@@ -6,6 +6,7 @@
 use crate::cards::{source_hue, tint_for};
 use crate::gate::Guarded;
 use crate::i18n;
+use crate::information::{self, INFORMATION};
 use crate::settings::{source_named, Change};
 use crate::state::{AddedPlugin, AddedTheme};
 use crate::text::{initials, l};
@@ -37,11 +38,14 @@ pub(crate) mod view {
     pub const BY_ADDRESS: i32 = 4;
 }
 
+/// The tab "Plugin" of an app's page (`tab` in ui/details.slint).
+const PLUGIN_TAB: i32 = 10;
+
 /// What tells the rows of added stores and repositories from the sources Crumpet Market
 /// has of its own, whose id is their short name.
-const STORE: &str = "store:"; // (not shown)
-const REPOSITORY: &str = "repo:"; // (not shown)
-const THEME: &str = "theme:"; // (not shown)
+pub(crate) const STORE: &str = "store:"; // (not shown)
+pub(crate) const REPOSITORY: &str = "repo:"; // (not shown)
+pub(crate) const THEME: &str = "theme:"; // (not shown)
 
 /// What is known of other people's plugins while Crumpet Market is open.
 #[derive(Default)]
@@ -227,7 +231,7 @@ impl App {
     }
 
     /// The plugin an added store came with, where it came from Community.
-    fn plugin_at(&self, address: &str) -> Option<AddedPlugin> {
+    pub(crate) fn plugin_at(&self, address: &str) -> Option<AddedPlugin> {
         self.state().settings.plugins.into_iter().find(|plugin| same_place(&plugin.address, address))
     }
 
@@ -245,7 +249,7 @@ impl App {
     fn added_row(&self, id: String, name: &str, about: SharedString, address: &str, on: bool) -> PluginRow {
         let plugin = self.plugin_at(address);
         let reported = plugin.as_ref().and_then(|plugin| self.why_reported(plugin));
-        PluginRow {
+        self.dressed(PluginRow {
             tint: tint_for(&format!("x:{name}")), // (not shown)
             id: id.into(),
             name: name.into(),
@@ -260,11 +264,17 @@ impl App {
             on,
             kind: 1,
             ..Default::default()
-        }
+        })
     }
 
-    /// What a source is doing for the person, in a few words, and whether that is good news.
-    fn source_status(&self, store: &Store, kind: SourceKind) -> (SharedString, i32) {
+    fn dressed(&self, mut row: PluginRow) -> PluginRow {
+        self.dress(&mut row);
+        row
+    }
+
+    /// What a source is doing for the person, in a few words, whether that is good news,
+    /// and whether they are signed in to it (`PluginRow.account`).
+    fn source_status(&self, store: &Store, kind: SourceKind) -> (SharedString, i32, i32) {
         let signed_in = match kind {
             SourceKind::Steam if store.get_steam_available() => store.get_steam_signed_in(),
             SourceKind::Gog if store.get_gog_available() => store.get_gog_signed_in(),
@@ -274,14 +284,17 @@ impl App {
             SourceKind::Torrent => {
                 let n = store.get_torrent_plugins().row_count();
                 let said = if n > 0 { i18n::trn("{n} search plugin", "{n} search plugins", n) } else { String::new() };
-                return (said.into(), 0);
+                return (said.into(), 0, 0);
             }
             _ => return Default::default(),
         };
-        if signed_in {
-            (l("Signed in"), 1)
+        if signed_in && kind == SourceKind::Steam && !store.get_steam_note().is_empty() {
+            // (Steam no longer knows the sign-in: there is one to make again.)
+            (store.get_steam_note(), 2, 1)
+        } else if signed_in {
+            (l("Signed in"), 1, 2)
         } else {
-            (l("Not signed in"), 0)
+            (l("Not signed in"), 0, 1)
         }
     }
 
@@ -299,11 +312,11 @@ impl App {
             if kind.group() == SourceGroup::Added {
                 continue;
             }
-            let (status, mark) = self.source_status(store, kind);
+            let (status, mark, account) = self.source_status(store, kind);
             let hue = source_hue(kind);
             rows.push((
                 kind.group(),
-                PluginRow {
+                self.dressed(PluginRow {
                     id: kind.prefix().into(),
                     name: l(kind.label()),
                     about: l(kind.about()),
@@ -314,14 +327,17 @@ impl App {
                     mark,
                     on: !settings.disabled_sources.iter().any(|name| name == kind.prefix()),
                     kind: 0,
+                    account,
                     browse: active.len() > 1 && active.contains(&kind),
-                },
+                    ..Default::default()
+                }),
             ));
         }
         for added in store.get_added_stores().iter() {
             let (address, on) = (self.store_at(&added.id).0, !added.off);
             let mut row =
                 self.added_row(format!("{STORE}{}", added.id), &added.name, added.about.clone(), &address, on);
+            row.account = added.account;
             if row.status.is_empty() && added.account > 0 {
                 (row.status, row.mark) = if added.account == 2 { (l("Signed in"), 1) } else { (l("Not signed in"), 0) };
             }
@@ -340,8 +356,13 @@ impl App {
         let open = store.get_plugin().id;
         let mut still_there = false;
         let themes = self.theme_rows();
-        for row in rows.iter().map(|(_, row)| row).chain(&themes) {
-            if row.id == open {
+        let information = self.information_rows(store);
+        let watch = self.watch_groups(self.ui.upgrade().is_some_and(|ui| crate::watch_pictures::on_dark(&ui)));
+        let watch_accounts = self.watch_accounts();
+        let of_watch: Vec<PluginRow> = watch.iter().flat_map(|group| group.rows.iter().collect::<Vec<_>>()).collect();
+        let others = information.iter().chain(&themes).chain(&of_watch).chain(&watch_accounts);
+        for row in rows.iter().map(|(_, row)| row).chain(others) {
+            if row.id == open && !still_there {
                 still_there = true;
                 store.set_plugin(row.clone());
             }
@@ -349,13 +370,28 @@ impl App {
         let groups = SourceGroup::ALL.into_iter().filter_map(|group| {
             let of_group: Vec<PluginRow> =
                 rows.iter().filter(|(of, _)| *of == group).map(|(_, row)| row.clone()).collect();
-            (!of_group.is_empty()).then(|| PluginGroup { title: l(group.label()), rows: list(of_group) })
+            (!of_group.is_empty()).then(|| PluginGroup {
+                title: l(group.label()),
+                accounts: of_group.iter().any(|row| row.account == 1),
+                rows: list(of_group),
+            })
         });
         let mut groups: Vec<PluginGroup> = groups.collect();
+        groups.extend(watch);
+        groups.push(PluginGroup { title: information::title(), rows: list(information), accounts: false });
         let themes = self.theme_rows();
         if !themes.is_empty() {
-            groups.push(PluginGroup { title: l("Themes"), rows: list(themes.clone()) });
+            groups.push(PluginGroup { title: l("Themes"), rows: list(themes.clone()), accounts: false });
         }
+        // (The stores the person added have rows of their own on a TV.)
+        let accounts = rows.iter().map(|(_, row)| row).filter(|row| row.kind == 0 && row.account > 0);
+        store.set_watch_accounts(watch_accounts.len() as i32);
+        store.set_account_plugins(list(accounts.cloned().chain(watch_accounts).collect()));
+        store.set_watch_plugins(list(of_watch.into_iter().filter(|row| row.id != crate::watch_plugins::KEY).collect()));
+        let apps = rows.iter().map(|(_, row)| row).filter(|row| !row.app.is_empty());
+        store.set_app_plugins(list(apps.cloned().collect()));
+        let source = |id: &str| rows.iter().map(|(_, row)| row).find(|row| row.id == id).cloned().unwrap_or_default();
+        store.set_source_plugins(list(store.get_sources().iter().map(|choice| source(&choice.id)).collect()));
         store.set_plugin_groups(list(groups));
         store.set_my_themes(list(themes));
         if still_there {
@@ -383,6 +419,7 @@ impl App {
 
     /// The page of one of them: how safe it is, and what can be done with it.
     fn show_one_plugin(&self, store: &Store, id: &str) {
+        self.show_plugin_details(store, id);
         store.set_plugin_theme(ThemeSample::default());
         if let Some(theme) = id.strip_prefix(THEME) {
             let settings = self.state().settings;
@@ -395,6 +432,13 @@ impl App {
             store.set_plugin_theme(sample(plugin.theme.as_ref()));
             store.set_plugin_warning(self.warning_at(id));
             store.set_plugin_page(plugin.page.into());
+            return;
+        }
+        if id.starts_with(INFORMATION) || crate::watch_plugins::is_one(id) {
+            store.set_plugin_facts(ModelRc::default());
+            store.set_plugin_store(StoreRow::default());
+            store.set_plugin_warning(SharedString::new());
+            store.set_plugin_page(SharedString::new());
             return;
         }
         let (mut row, mut address) = (StoreRow::default(), None);
@@ -425,11 +469,26 @@ impl App {
         store.set_plugin_page(page.into());
     }
 
+    /// The page of one of them. One that is an app has its switch, its account and its
+    /// settings on the app's own page, under "Plugin".
     pub fn open_plugin(self: &Arc<Self>, ui: &AppWindow, id: &str) {
         let store = ui.global::<Store>();
+        if let Some(app) = self.plugin_app(id) {
+            return self.open_at(ui, &app.to_string(), PLUGIN_TAB);
+        }
         store.set_plugin(PluginRow { id: id.into(), ..Default::default() });
         store.set_plugins_view(view::ONE);
         self.show_plugins(&store);
+        self.show_watch_servers(ui);
+        self.load_plugin_details(ui, id);
+    }
+
+    /// What is known of one, for a TV, which shows it beside the list and not on a page.
+    pub(crate) fn tell_of_plugin(self: &Arc<Self>, ui: &AppWindow, id: &str) {
+        let store = ui.global::<Store>();
+        store.set_plugin(PluginRow { id: id.into(), ..Default::default() });
+        self.show_plugins(&store);
+        self.load_plugin_details(ui, id);
     }
 
     /// Switch one on or off. Only switching on needs the PIN, where there is one.
@@ -437,6 +496,13 @@ impl App {
         // (Colours are nobody's to lock.)
         if let Some(theme) = id.strip_prefix(THEME) {
             return self.use_theme(ui, theme, on);
+        }
+        // (Nor does any of these bring in an app.)
+        if let Some(place) = id.strip_prefix(INFORMATION) {
+            return self.ask_place(ui, place, on);
+        }
+        if crate::watch_plugins::is_one(id) {
+            return self.request_setting(ui, Change::Watch(id.to_string(), on));
         }
         let change = if let Some(added) = id.strip_prefix(STORE) {
             Change::Store(added.to_string(), on)
@@ -446,6 +512,63 @@ impl App {
             Change::Source(id.to_string(), on)
         };
         self.request_setting(ui, change);
+    }
+
+    /// Sign in from a plugin's own card, or on a TV from its row; pressed again while that
+    /// is under way, stop. Elsewhere than on a TV its page is opened, which says how it
+    /// goes on.
+    pub fn plugin_sign_in(self: &Arc<Self>, ui: &AppWindow, id: &str) {
+        let store = ui.global::<Store>();
+        let on_tv = store.get_shell() == Shell::Tv;
+        if !on_tv {
+            self.open_plugin(ui, id);
+        }
+        if let Some(added) = id.strip_prefix(STORE) {
+            if store.get_store_signin_id() != added {
+                self.store_signin(ui, added);
+            }
+            return;
+        }
+        if crate::watch_plugins::is_one(id) {
+            return self.watch_sign_in(ui, id);
+        }
+        let Some(kind) = source_named(id) else { return };
+        let under_way = match kind {
+            SourceKind::GitHub => store.get_signin_state() != 0,
+            SourceKind::Steam => store.get_steam_state() != 0,
+            SourceKind::Gog => store.get_gog_state() != 0,
+            SourceKind::Epic => store.get_epic_state() != 0,
+            SourceKind::Amazon => store.get_amazon_state() != 0,
+            _ => return,
+        };
+        match kind {
+            _ if under_way && !on_tv => {}
+            SourceKind::GitHub if under_way => self.github_cancel(ui),
+            SourceKind::Steam if under_way => self.steam_cancel(ui),
+            SourceKind::Gog if under_way => self.gog_cancel(ui),
+            SourceKind::Epic if under_way => self.epic_cancel(ui),
+            SourceKind::Amazon if under_way => self.amazon_cancel(ui),
+            // (Not by way of Settings, where its codes are shown elsewhere.)
+            SourceKind::GitHub => self.github_signin(ui),
+            // There are two ways to, both on its page.
+            SourceKind::Steam if !on_tv => {}
+            _ => self.sign_in_to(ui, kind),
+        }
+    }
+
+    pub fn plugin_sign_out(self: &Arc<Self>, ui: &AppWindow, id: &str) {
+        if crate::watch_plugins::is_one(id) {
+            return self.watch_sign_out(ui, id);
+        }
+        let store = ui.global::<Store>();
+        match source_named(id) {
+            Some(SourceKind::GitHub) => store.invoke_save_token(SharedString::new()),
+            Some(SourceKind::Steam) => self.steam_signout(ui),
+            Some(SourceKind::Gog) => self.gog_signout(ui),
+            Some(SourceKind::Epic) => self.epic_signout(ui),
+            Some(SourceKind::Amazon) => self.amazon_signout(ui),
+            _ => {}
+        }
     }
 
     /// Switch one of the added stores on or off. It stays added, and so does what was
@@ -495,6 +618,7 @@ impl App {
             self.refresh(ui);
         }
         store.set_plugins_view(to);
+        self.load_plugin_pictures(ui);
         if to == view::COMMUNITY {
             self.ask_community(ui, false);
         }
@@ -549,6 +673,7 @@ impl App {
                     }
                 }
                 app.show_community(&store);
+                app.load_plugin_pictures(ui);
             },
         );
     }
@@ -606,6 +731,7 @@ impl App {
             letters: initials(&plugin.name).into(),
             tint: tint_for(&format!("x:{}", plugin.name)), // (not shown)
             added: self.has_plugin(&plugin.id),
+            icon: self.plugin_picture(&plugin.id),
         }
     }
 

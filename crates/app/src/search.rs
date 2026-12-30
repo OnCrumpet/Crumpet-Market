@@ -87,6 +87,9 @@ impl App {
     /// search page, and a search from then on shows what that source has. A source
     /// with nothing to put forward (it can only be searched) says so.
     pub fn browse_source(self: &Arc<Self>, ui: &AppWindow, name: &str) {
+        if crate::watch_plugins::is_one(name) {
+            return self.browse_watch_plugin(ui, name);
+        }
         let store = ui.global::<Store>();
         let kind = crate::settings::source_named(name).filter(|kind| self.catalog().active_sources().contains(kind));
         *self.pinned.lock().unwrap() = kind;

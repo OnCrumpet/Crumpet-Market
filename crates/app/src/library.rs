@@ -1992,6 +1992,9 @@ impl App {
     /// "What people say" on Home, once a review was found: the review for the panel,
     /// and a row of its app's card with the review's words (a TV shows the row).
     pub(crate) fn home_review_row(&self, ui: &AppWindow) -> Option<Section> {
+        if self.state().settings.hide_ratings {
+            return None;
+        }
         let (app, review) = self.home_review.lock().unwrap().clone()?;
         let card = self.card(&app);
         if card.adult {

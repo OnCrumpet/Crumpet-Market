@@ -13,6 +13,10 @@ export global SettingsWords {
     out property <string> app-menu: @tr("Crumpet Market adds itself to this device's list of apps the first time it runs, so it can be started like any other app. If you move its file, start it once from the new place.");
     out property <string> sources: @tr("Switch off any place you do not want apps from. It is then left out of searches and the home page; an app from it can still be opened by its link.");
     out property <string> source-sent: @tr("Switched on, it may be told what you search for or open and, where it sells things, your country. Like any website it sees this device's network address. Switched off, it is left out of searches and the home page; an app from it can still be opened by its link.");
+    // Movies and TV: a service, the key, and the person's own server.
+    out property <string> streaming-sent: @tr("What is on it comes from those named at the end of the Movies & TV page. They are told which list or title you look at, your language and your country, and not who you are. Like any website they see this device's network address.");
+    out property <string> key-sent: @tr("Your key, your country and language, and the lists and titles you look at. Like any website it sees this device's network address.");
+    out property <string> server-sent: @tr("Your sign-in. The list of what you have is read to this device and looked through here, and the pictures come from your server as you look at them. At an address that begins with http, all of this crosses your network unencrypted. For Plex, its website is asked where your servers are.");
     out property <string> community: @tr("Anyone can publish here, and Crumpet Market doesn't check these plugins. None of them can run a program of its own, but the apps they offer you can.");
     out property <string> community-unchecked: @tr("The list of reported plugins couldn't be read, so one that was reported may be among these.");
     out property <string> community-more: @tr("GitHub has more than these. The ones changed lately are listed.");
@@ -33,7 +37,14 @@ export global SettingsWords {
     out property <string> pre-releases: @tr("Offer betas and release candidates as soon as they are published. They may be unstable.");
     out property <string> country: @tr("Stores are asked for this country's prices, in its own money.");
     out property <string> ratings: @tr("They come from the service the GNOME and KDE app stores use (odrs.gnome.org). Star ratings arrive as one file a day for every app. Written reviews are asked for when you open the page of an app that has them, which tells that service which app it was. Nothing that identifies you is sent.");
-    out property <string> look-ups: @tr("On an app's page, Crumpet Market asks Wikidata and Wikipedia what the app is, OSV.dev and OpenSSF Scorecard about its security, Repology and endoflife.date how current it is, and GitLab what F-Droid notes about it. For the badges on Steam games it asks ProtonDB. Each learns which app was asked about, and this device's network address. Apps from lists you added yourself are never asked about.");
+    out property <string> information: @tr("What an app's page tells beside its own store's words is asked of other places, such as Wikipedia, ProtonDB and the ratings service. Each is a plugin, and can be switched off by itself.");
+    out property <string> information-sent: @tr("When you open an app's page, it may be told which app it is, and some also its version or your language. Like any website it sees this device's network address. Switched off, it is not asked, and nothing from it is shown.");
+    out property <string> information-list: @tr("Crumpet Market fetches a list that is the same for everyone, from GitHub. Which app you are looking at is not told. Switched off, the list is not fetched, and nothing from it is shown.");
+    out property <string> information-key: @tr("Once you give Crumpet Market your key for it: the game, that key and, for prices, your country. Switched off, it is not asked, and nothing from it is shown.");
+    // What one of those plugins is sent, by its id.
+    public pure function sent-to(id: string) -> string {
+        id == "info:ratings" ? self.ratings : id == "info:tests" ? self.own-tests : id == "info:anticheat" ? self.information-list : id == "info:steamgriddb" || id == "info:isthereanydeal" ? self.information-key : self.information-sent
+    }
     out property <string> licences: @tr("None yet. When an install accepts a licence for you (winget, or a Windows program set up through Proton), Crumpet Market shows it first and asks, then lists it here to read again.");
     out property <string> trailers: @tr("Their pictures are decoded by OpenH264, which Crumpet Market fetches from Cisco the first time a trailer plays, as Cisco's licence for it asks. Cisco learns that this device fetched it. Switched off, trailers open in another player.");
     out property <string> music: @tr("Music: soft music while you look about. It steps back for the bells of an install, which end with a chime, and is silent during a video or when another window is in front. It is fetched once, 8 MB, the first time it is on.");
@@ -45,10 +56,14 @@ export global SettingsWords {
     // What each occasion tells whom, as lines of that list (Settings on a desk and a phone,
     // Privacy on a TV). They name every place Crumpet Fetch asks beside the stores: a new
     // one there (its `meta`, above all) is added here.
-    out property <string> leaves-known: @tr("When its page opens: Wikidata, Wikipedia, OSV, OpenSSF Scorecard, endoflife.date, Repology, ProtonDB, GitHub and F-Droid's records at GitLab. Each is told which app it is (some its version, or your language), and not who you are.");
-    out property <string> leaves-keys: @tr("SteamGridDB and IsThereAnyDeal, only once you give Crumpet Market your key for them: the game, that key and, for prices, your country");
+    out property <string> leaves-known: Store.places-asked == "" ? @tr("Nothing: it is switched off") : @tr("When its page opens: {}. Each is told which app it is (some its version, or your language), and not who you are.", Store.places-asked);
+    out property <string> leaves-proton: Store.asks-protondb ? @tr("ProtonDB too, for how well it runs") : @tr("Only Steam");
+    out property <string> leaves-keys: Store.keys-asked == "" ? @tr("Nothing: they are switched off") : @tr("{}, only once you give Crumpet Market your key: the game, that key and, for prices, your country", Store.keys-asked);
+    out property <string> leaves-watch: @tr("Wikidata, TVmaze and Wikipedia, and with a key of yours Movie of the Night: the lists, titles and words you ask for. Wikimedia Commons and Blender Studio for their free films. Your own server gives its list and its pictures.");
     out property <string> own-tests: @tr("Crumpet's testers, people and AI, try apps on real devices and virtual machines, and say how it went, also when it did not work. Nobody can pay for a test. On, an app that worked on a device like yours is placed a little higher in a search, and a version that did not work there lower. Off, the tests are not shown, not counted and not fetched.");
-    out property <string> leaves-lists: @tr("GitHub: how to set apps up, which of them Crumpet's testers tried, which games' anti-cheat stops them on Linux, which websites suit a TV and, if you added a plugin from Community, which plugins were reported. Which app you are looking at is not told.");
+    out property <string> leaves-lists: @tr("GitHub: how to set apps up, which websites suit a TV and, if you added a plugin from Community, which plugins were reported. Which app you are looking at is not told.")
+        + (Store.asks-tests ? "\n" + @tr("GitHub, for which apps Crumpet's testers tried") : "")
+        + (Store.asks-anticheat ? "\n" + @tr("GitHub, for which games' anti-cheat stops them on Linux") : "");
     out property <string> leaves-torrents: @tr("The sites and programs you added, and the Internet Archive until you switch it off. A torrent that is downloading also reaches its trackers and the people who share it.");
     out property <string> leaves-umu: @tr("The database of umu, which runs Windows games: the game's number at its store")
         // (Only where they can be set up. In that place for want of a row of their own.)

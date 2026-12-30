@@ -190,6 +190,9 @@ crates/app      crumpet-market, the window
   ui/settings-page.slint, overlays.slint      what the desktop and phone layouts share
   ui/theme.slint, widgets.slint names of what comes from Crumpet Kit (its own repository,
                                 shared with Crumpet Games): colours, buttons, fields, marks
+  ui/watch-types.slint, watch.slint, tv-watch.slint
+                                Movies & TV: `Watch` (as `Store` is, for these pages only), the
+                                pages for a computer and a phone, and those for a TV
   src/lib.rs                    `App`, the controller, and what it holds while running
   src/wiring.rs                 connects each callback of `Store` to a method of `App`
   src/state.rs                  the store's own settings (store/settings.json), with
@@ -198,6 +201,9 @@ crates/app      crumpet-market, the window
   src/search.rs, details.rs, installing.rs, library.rs, updates.rs, settings.rs,
   src/accounts.rs, reviews.rs, torrents.rs, activity.rs, ...
                                 what `App` does, one file per part of the store
+  src/watch.rs, watch_show.rs, watch_pictures.rs, watch_plugins.rs
+                                Movies & TV: which page is open and what is asked for, how it is
+                                put on screen, its pictures, and its plugins and sign-ins
   src/provenance.rs             was an update of the store built by its own workflow?
   src/translate.rs, translating.rs    translating a review on the device
   src/video.rs, hls.rs, tray.rs, keyboard.rs

@@ -36,6 +36,7 @@ mod layouts;
 mod library;
 mod music;
 mod outside;
+mod plugin_pages;
 mod plugins;
 mod questions;
 mod remote;
@@ -51,6 +52,8 @@ mod tips;
 mod tv;
 mod tv_remote;
 mod updates;
+mod watch;
+mod watch_away;
 mod web_apps;
 
 struct Session {
@@ -341,6 +344,7 @@ fn start_on(
             }))
         })),
         host,
+        catalog_factory: ANSWERS.with(|answers| answers.borrow().clone()),
         steam_libraries: STEAM_LIBRARY.with(|libraries| {
             let given = libraries.borrow().clone();
             // A test's own Steam is here, whatever the computer it runs on has.
@@ -374,6 +378,8 @@ fn start_on(
 }
 
 thread_local! {
+    /// Who answers the stores this test starts, in place of the demo by itself.
+    static ANSWERS: std::cell::RefCell<Option<crumpet_market::CatalogFactory>> = const { std::cell::RefCell::new(None) };
     /// Steam's libraries for the next store this test starts: its own stand-in folder,
     /// where it writes Steam's manifests. (Unset: wherever Steam keeps them here.)
     static STEAM_LIBRARY: std::cell::RefCell<Option<Vec<PathBuf>>> = const { std::cell::RefCell::new(None) };
@@ -425,6 +431,18 @@ impl Session {
             e.accessible_role() == Some(slint::private_unstable_api::re_exports::AccessibleRole::Text)
         });
         found
+    }
+
+    /// Read down the page, a screenful at a time, until something with this label is in
+    /// sight, and press it.
+    fn click_further_down(&self, label: &str) {
+        for _ in 0..12 {
+            if self.has(label) {
+                return self.click(label);
+            }
+            self.press(Key::PageDown);
+        }
+        panic!("{label:?} is nowhere on the page");
     }
 
     fn has(&self, label: &str) -> bool {

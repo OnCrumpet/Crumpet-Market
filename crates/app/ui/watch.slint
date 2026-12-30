@@ -1,0 +1,503 @@
+// Movies and TV on a computer and a phone: what stands under Home's tab for them. One
+// component for its four pages (the front page, one service's list, what a search found and a
+// title's page), as wide or as narrow as the window. (A TV's are in tv-watch.slint.)
+import { CoverCard, Cover, Strip, WhereRow } from "@CrumpetKit";
+import { Theme } from "theme.slint";
+import { Store } from "types.slint";
+import { Watch, WatchCard, WatchHint, WatchRow } from "watch-types.slint";
+import { Button, Busy, ChipRow, ChoiceChip, EmptyState, FadeIn, Press } from "widgets.slint";
+
+// The words of these pages that a TV says too.
+export global WatchWords {
+    out property <string> all: @tr("All");
+    out property <string> movies: @tr("Movies");
+    out property <string> shows: @tr("TV shows");
+    out property <string> popular: @tr("Popular");
+    out property <string> newest: @tr("Newest");
+    out property <string> included: @tr("Included");
+    out property <string> sold: @tr("Rent or buy");
+    out property <string> show-all: @tr("Show all");
+    out property <string> again: @tr("Try again");
+    out property <string> go-on: @tr("Show more");
+    out property <string> failed: @tr("Nobody answered. Your connection may be down, or they are busy.");
+    out property <string> where: @tr("Where to watch");
+    out property <string> nowhere: @tr("Nobody is known to have it.");
+    out property <string> looking: @tr("Looking for who has it…");
+    out property <string> alike: @tr("More like this");
+    out property <string> to-watch: @tr("To watch");
+    out property <string> not-to-watch: @tr("Take off “To watch”");
+    out property <string> everyone: @tr("Everyone who has it");
+    out property <string> from: @tr("Where this comes from");
+    pure public function found(words: string) -> string { @tr("Movies and TV shows for “{}”", words) }
+}
+
+component WatchHeading inherits Text {
+    color: Theme.text;
+    font-size: 20px;
+    font-weight: 700;
+    wrap: word-wrap;
+    accessible-role: text;
+}
+
+component BackLine inherits HorizontalLayout {
+    alignment: start;
+    Rectangle {
+        width: line.preferred-width;
+        height: 36px;
+        accessible-role: button;
+        accessible-label: @tr("Back");
+        accessible-action-default => { Watch.back(); }
+        Press { ring-radius: Theme.corner-small; clicked => { Watch.back(); } }
+        line := HorizontalLayout {
+            spacing: 6px;
+            padding-right: 8px;
+            VerticalLayout {
+                alignment: center;
+                Image { source: @image-url("icons/back.svg"); colorize: Theme.text-dim; width: 18px; height: 18px; accessible-role: none; }
+            }
+            Text { text: @tr("Back"); color: Theme.text-dim; font-size: Theme.text-label; font-weight: 600; vertical-alignment: center; accessible-role: none; }
+        }
+    }
+}
+
+// One row of covers, with what it is called and, of a service, the way to all of it.
+component WatchStrip inherits VerticalLayout {
+    in property <WatchRow> of;
+    in property <bool> compact;
+    in property <bool> in-view;
+    in property <length> side;
+    property <length> cover-w: root.compact ? 116px : 148px;
+    spacing: 12px;
+    HorizontalLayout {
+        padding-left: root.side;
+        padding-right: root.side;
+        spacing: 12px;
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 1;
+            spacing: 2px;
+            WatchHeading { text: root.of.title; font-size: root.compact ? 17px : 20px; }
+            if root.of.note != "" : Text { text: root.of.note; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; }
+        }
+        if root.of.more : VerticalLayout {
+            alignment: center;
+            ChoiceChip {
+                text: WatchWords.show-all;
+                choice: false;
+                accessible-label: WatchWords.show-all + ": " + root.of.title;
+                clicked => { Watch.show-all(root.of.key); }
+            }
+        }
+    }
+    if root.of.state == 2 : HorizontalLayout {
+        padding-left: root.side;
+        padding-right: root.side;
+        spacing: 12px;
+        alignment: start;
+        Text { text: WatchWords.failed; color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; wrap: word-wrap; max-width: 480px; }
+        ChoiceChip { text: WatchWords.again; choice: false; clicked => { Watch.row-seen(root.of.key); } }
+    }
+    if root.of.state != 2 : HorizontalLayout {
+        padding-left: root.compact ? 0px : root.side;
+        padding-right: root.compact ? 0px : root.side;
+        strip := Strip {
+            compact: root.compact;
+            count: root.of.cards.length;
+            gap: root.compact ? 12px : 16px;
+            arrows-at: root.cover-w * 0.75;
+            // (Room for the ring round the first and the last.)
+            if root.compact : Rectangle { width: root.side - strip.gap; visible: false; }
+            for card[i] in root.of.cards : VerticalLayout {
+                padding-top: 4px;
+                padding-bottom: 4px;
+                property <bool> sought: strip.seeks(self.x, self.width);
+                changed sought => { if (self.sought) { strip.land(self.x, self.width); } }
+                property <bool> called: strip.called == i;
+                changed called => { if (self.called) { one.take-focus(); } }
+                one := CoverCard {
+                    name: card.name;
+                    note: card.note;
+                    spoken: card.spoken;
+                    badge: card.badge;
+                    picture: card.picture;
+                    tint: card.tint;
+                    cover-w: root.cover-w;
+                    in-view: root.in-view && parent.x < strip.at + strip.width + 200px && parent.x + parent.width > strip.at - 200px;
+                    seen => { Watch.card-seen(card.key); }
+                    reached => { strip.reached(i, parent.x, parent.width); }
+                    clicked => { Watch.open(card.key); }
+                }
+            }
+        }
+    }
+}
+
+component HintPanel inherits Rectangle {
+    in property <WatchHint> hint;
+    in property <bool> compact;
+    border-radius: Theme.corner-large;
+    background: Theme.surface;
+    border-width: 1px;
+    border-color: Theme.stroke;
+    VerticalLayout {
+        padding: 16px;
+        spacing: 10px;
+        VerticalLayout {
+            spacing: 4px;
+            Text { text: hint.title; color: Theme.text; font-size: Theme.text-field; font-weight: 700; wrap: word-wrap; }
+            Text { text: hint.text; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; }
+        }
+        HorizontalLayout {
+            alignment: start;
+            ChoiceChip { text: hint.action; choice: false; clicked => { Watch.hint(hint.id); } }
+        }
+    }
+}
+
+component Hints inherits VerticalLayout {
+    in property <bool> compact;
+    spacing: 12px;
+    if !root.compact : HorizontalLayout {
+        spacing: 16px;
+        for hint in Watch.hints : HintPanel { hint: hint; horizontal-stretch: 1; preferred-width: 200px; }
+    }
+    if root.compact : VerticalLayout {
+        spacing: 12px;
+        for hint in Watch.hints : HintPanel { hint: hint; compact: true; }
+    }
+}
+
+// Who told Crumpet Market all this: their terms ask for it wherever it is shown.
+component Credits inherits VerticalLayout {
+    spacing: 2px;
+    Text { text: WatchWords.from; color: Theme.text-dim; font-size: Theme.text-small; font-weight: 700; }
+    for credit in Watch.credits : Rectangle {
+        height: said.preferred-height + 6px;
+        accessible-role: button;
+        accessible-label: credit.text;
+        accessible-action-default => { Watch.go-credit(credit.page); }
+        press := Press { ring-radius: 4px; clicked => { Watch.go-credit(credit.page); } }
+        said := Text {
+            width: parent.width;
+            text: credit.text;
+            color: press.has-hover ? Theme.accent : Theme.text-dim;
+            font-size: Theme.text-small;
+            wrap: word-wrap;
+            vertical-alignment: center;
+            accessible-role: none;
+        }
+    }
+}
+
+// Rows of covers one above another: the front page and what a search found.
+component WatchRows inherits Flickable {
+    in property <bool> compact;
+    in property <bool> on;
+    in property <length> side;
+    // It is the front page: the services to browse, movies or shows alone, and what would
+    // show more.
+    in property <bool> front;
+    property <int> turn-tick: Store.turn-tick;
+    changed turn-tick => {
+        if (root.on) {
+            self.content-y = Store.turned(self.content-y, self.height, self.content-height);
+        }
+    }
+    VerticalLayout {
+        alignment: start;
+        padding-top: root.compact ? 4px : 14px;
+        padding-bottom: 32px;
+        spacing: root.compact ? 22px : 28px;
+        if !root.front : HorizontalLayout {
+            padding-left: root.side;
+            padding-right: root.side;
+            VerticalLayout {
+                spacing: 6px;
+                BackLine { }
+                WatchHeading { text: WatchWords.found(Watch.searched); }
+            }
+        }
+        // (Also where nothing is of the kind that was asked for: they lead back out of that.)
+        if root.front && Watch.empty-act == "" : VerticalLayout {
+            spacing: 10px;
+            ChipRow {
+                height: 36px;
+                inset-left: root.side;
+                inset-right: root.side;
+                ChoiceChip { text: WatchWords.all; selected: Watch.only == 0; clicked => { Watch.show-only(0); } }
+                ChoiceChip { text: WatchWords.movies; selected: Watch.only == 1; clicked => { Watch.show-only(1); } }
+                ChoiceChip { text: WatchWords.shows; selected: Watch.only == 2; clicked => { Watch.show-only(2); } }
+                if Watch.places.length > 0 : Rectangle { width: 1px; background: Theme.stroke; }
+                for place in Watch.places : ChoiceChip {
+                    text: place.name;
+                    choice: false;
+                    clicked => { Watch.browse(place.id); }
+                }
+            }
+        }
+        for row in Watch.rows : one-row := WatchStrip {
+            of: row;
+            compact: root.compact;
+            side: root.side;
+            in-view: root.on && self.height > 0px
+                && self.absolute-position.y < root.absolute-position.y + root.height + 200px
+                && self.absolute-position.y + self.height > root.absolute-position.y - 200px;
+            changed in-view => { if (self.in-view) { Watch.row-seen(row.key); } }
+            // (Another put in its place, as movies alone were asked for.)
+            property <string> its-key: row.key;
+            changed its-key => { if (self.in-view) { Watch.row-seen(row.key); } }
+            init => { if (self.in-view) { Watch.row-seen(row.key); } }
+        }
+        if Watch.empty-title != "" : EmptyState {
+            title: Watch.empty-title;
+            body: Watch.empty-body;
+            action: Watch.empty-act != "" ? @tr("Open Plugins") : "";
+            acted => { Watch.act-empty(); }
+        }
+        if root.front && Watch.hints.length > 0 && Watch.rows.length > 0 : HorizontalLayout {
+            padding-left: root.side;
+            padding-right: root.side;
+            Hints { compact: root.compact; }
+        }
+        HorizontalLayout {
+            padding-left: root.side;
+            padding-right: root.side;
+            Credits { }
+        }
+    }
+}
+
+// Everything one service has.
+component WatchList inherits Flickable {
+    in property <bool> compact;
+    in property <bool> on;
+    in property <length> side;
+    property <length> gap: root.compact ? 12px : 18px;
+    property <length> room: root.width - 2 * root.side;
+    property <int> cols: max(2, floor((root.room + root.gap) / ((root.compact ? 104px : 148px) + root.gap)));
+    property <length> cover-w: (root.room - (root.cols - 1) * root.gap) / root.cols;
+    property <int> turn-tick: Store.turn-tick;
+    changed turn-tick => {
+        if (root.on) {
+            self.content-y = Store.turned(self.content-y, self.height, self.content-height);
+        }
+    }
+    // More is asked for a screen before the end is reached.
+    property <bool> near-end: root.on && Watch.list-more && Watch.list-state == 0 && root.content-height > 0px && -root.content-y + 2 * root.height > root.content-height;
+    changed near-end => { if (self.near-end) { Watch.more(); } }
+    VerticalLayout {
+        alignment: start;
+        padding: root.side;
+        padding-top: root.compact ? 4px : 14px;
+        padding-bottom: 32px;
+        spacing: 14px;
+        BackLine { }
+        VerticalLayout {
+            spacing: 4px;
+            WatchHeading { text: Watch.list-name; font-size: root.compact ? 22px : 26px; }
+            if Watch.list-note != "" : Text { text: Watch.list-note; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; }
+        }
+        ChipRow {
+            height: 36px;
+            if Watch.list-both : ChoiceChip { text: WatchWords.movies; selected: !Watch.list-shows; clicked => { Watch.show-list(false, Watch.list-newest, Watch.list-sold); } }
+            if Watch.list-both : ChoiceChip { text: WatchWords.shows; selected: Watch.list-shows; clicked => { Watch.show-list(true, Watch.list-newest, Watch.list-sold); } }
+            if Watch.list-both : Rectangle { width: 1px; background: Theme.stroke; }
+            ChoiceChip { text: WatchWords.popular; selected: !Watch.list-newest; clicked => { Watch.show-list(Watch.list-shows, false, Watch.list-sold); } }
+            ChoiceChip { text: WatchWords.newest; selected: Watch.list-newest; clicked => { Watch.show-list(Watch.list-shows, true, Watch.list-sold); } }
+            if Watch.list-sells : Rectangle { width: 1px; background: Theme.stroke; }
+            if Watch.list-sells : ChoiceChip { text: WatchWords.included; selected: !Watch.list-sold; clicked => { Watch.show-list(Watch.list-shows, Watch.list-newest, false); } }
+            if Watch.list-sells : ChoiceChip { text: WatchWords.sold; selected: Watch.list-sold; clicked => { Watch.show-list(Watch.list-shows, Watch.list-newest, true); } }
+        }
+        grid := Rectangle {
+            property <length> line: root.cover-w / 0.667 + 72px;
+            height: ceil(Watch.list.length / root.cols) * self.line;
+            for card[i] in Watch.list : CoverCard {
+                x: mod(i, root.cols) * (root.cover-w + root.gap);
+                y: floor(i / root.cols) * grid.line;
+                cover-w: root.cover-w;
+                name: card.name;
+                note: card.note;
+                spoken: card.spoken;
+                badge: card.badge;
+                picture: card.picture;
+                tint: card.tint;
+                in-view: root.on && self.y + grid.y < -root.content-y + root.height + 300px && self.y + grid.y + self.height > -root.content-y - 300px;
+                seen => { Watch.card-seen(card.key); }
+                clicked => { Watch.open(card.key); }
+            }
+        }
+        if Watch.list-state == 1 : Busy { }
+        if Watch.list-state == 0 && Watch.list-rests : HorizontalLayout {
+            alignment: center;
+            ChoiceChip { text: WatchWords.go-on; choice: false; clicked => { Watch.more(); } }
+        }
+        if Watch.list-state == 2 : EmptyState { title: WatchWords.failed; action: WatchWords.again; acted => { Watch.more(); } }
+        Credits { }
+    }
+}
+
+// Everything about one title, with where it can be watched first.
+component WatchPage inherits Flickable {
+    in property <bool> compact;
+    in property <bool> on;
+    in property <length> side;
+    property <bool> beside: root.width >= 620px;
+    property <int> turn-tick: Store.turn-tick;
+    changed turn-tick => {
+        if (root.on) {
+            self.content-y = Store.turned(self.content-y, self.height, self.content-height);
+        }
+    }
+    content-height: page.height;
+    page := Rectangle {
+        x: 0px;
+        y: 0px;
+        width: root.width;
+        height: max(root.height, words.preferred-height);
+        // A wide picture behind the name, faint enough for words of any colour theme to be
+        // read on, and gone before the rest of the page begins.
+        if Watch.title.wide.width > 0 : Rectangle {
+            y: 0px;
+            height: min(420px, parent.height);
+            clip: true;
+            Image { width: parent.width; height: parent.height; source: Watch.title.wide; image-fit: cover; accessible-role: none; }
+            Rectangle { background: @linear-gradient(180deg, Theme.bg.with-alpha(0.78) 0%, Theme.bg.with-alpha(0.86) 60%, Theme.bg 100%); }
+        }
+        words := VerticalLayout {
+            x: 0px;
+            y: 0px;
+            width: parent.width;
+            alignment: start;
+            padding-top: root.compact ? 4px : 14px;
+            padding-bottom: 32px;
+            spacing: 24px;
+            VerticalLayout {
+                padding-left: root.side;
+                padding-right: root.side;
+                spacing: 14px;
+                BackLine { }
+                HorizontalLayout {
+                    spacing: root.compact ? 16px : 28px;
+                    VerticalLayout {
+                        alignment: start;
+                        Cover {
+                            width: root.compact ? 112px : 200px;
+                            height: self.width / 0.667;
+                            border-radius: Theme.corner;
+                            picture: Watch.title.picture;
+                            name: Watch.title.name;
+                            tint: Watch.title.tint;
+                            font-size: root.compact ? Theme.text-label : Theme.text-heading;
+                        }
+                    }
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        alignment: start;
+                        spacing: 8px;
+                        Text { text: Watch.title.name; color: Theme.text; font-size: root.compact ? 22px : 32px; font-weight: 800; wrap: word-wrap; }
+                        if Watch.title.original != "" : Text { text: Watch.title.original; color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; }
+                        if Watch.title.facts != "" : Text { text: Watch.title.facts; color: Theme.text; font-size: Theme.text-label; font-weight: 600; wrap: word-wrap; }
+                        if Watch.title.score != "" : Text { text: Watch.title.score; color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; }
+                        if Watch.title.genres != "" : Text { text: Watch.title.genres; color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; }
+                        if Watch.title.by != "" : Text { text: Watch.title.by; color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; }
+                        if Watch.title.name != "" : HorizontalLayout {
+                            alignment: start;
+                            padding-top: 6px;
+                            Button {
+                                text: Watch.title.marked ? WatchWords.not-to-watch : WatchWords.to-watch;
+                                clicked => { Watch.mark(); }
+                            }
+                        }
+                        if !root.compact && Watch.title.about != "" : Text { text: Watch.title.about; color: Theme.text; font-size: Theme.text-field; wrap: word-wrap; max-width: 720px; }
+                    }
+                }
+                if root.compact && Watch.title.about != "" : Text { text: Watch.title.about; color: Theme.text; font-size: Theme.text-field; wrap: word-wrap; }
+                if Watch.title.cast != "" : Text { text: Watch.title.cast; color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; }
+            }
+            if Watch.title.name != "" : VerticalLayout {
+                padding-left: root.side;
+                padding-right: root.side;
+                spacing: 10px;
+                WatchHeading { text: WatchWords.where; }
+                HorizontalLayout {
+                    alignment: start;
+                    VerticalLayout {
+                        width: min(720px, root.width - 2 * root.side);
+                        spacing: 8px;
+                        for way[i] in Watch.ways : WhereRow {
+                            name: way.name;
+                            how: way.how;
+                            unsure: way.unsure;
+                            action: way.action;
+                            best: way.best;
+                            logo: way.logo;
+                            initials: way.initials;
+                            tint: way.tint;
+                            clicked => { Watch.go(i); }
+                        }
+                        if Watch.ways.length == 0 && (Watch.title-loading || !Watch.title-failed) : Text { text: Watch.title-loading ? WatchWords.looking : WatchWords.nowhere; color: Theme.text-dim; font-size: Theme.text-label; wrap: word-wrap; }
+                        if Watch.title-loading : Busy { }
+                        if Watch.title.notes != "" : Text { text: Watch.title.notes; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; }
+                        if Watch.title-failed && !Watch.title-loading : HorizontalLayout {
+                            alignment: start;
+                            ChoiceChip { text: WatchWords.again; choice: false; clicked => { Watch.try-title(); } }
+                        }
+                        if Watch.title.everyone != "" : HorizontalLayout {
+                            alignment: start;
+                            ChoiceChip { text: WatchWords.everyone; choice: false; clicked => { Watch.go-everyone(); } }
+                        }
+                    }
+                }
+            }
+            if Watch.title.name == "" : EmptyState {
+                title: Watch.title-loading ? WatchWords.looking : Watch.title.notes;
+                action: Watch.title-failed && !Watch.title-loading ? WatchWords.again : "";
+                acted => { Watch.try-title(); }
+            }
+            if Watch.hints.length > 0 && Watch.title.name != "" : HorizontalLayout {
+                padding-left: root.side;
+                padding-right: root.side;
+                Hints { compact: root.compact; }
+            }
+            if Watch.alike.length > 0 : WatchStrip {
+                of: { key: "alike", title: WatchWords.alike, cards: Watch.alike }; // (not shown)
+                compact: root.compact;
+                side: root.side;
+                in-view: root.on && self.absolute-position.y < root.absolute-position.y + root.height + 200px;
+            }
+            HorizontalLayout {
+                padding-left: root.side;
+                padding-right: root.side;
+                Credits { }
+            }
+        }
+    }
+}
+
+export component WatchBody inherits Rectangle {
+    in property <bool> compact;
+    // It is what the person sees, and not under an app's page.
+    in property <bool> on;
+    property <length> side: root.compact ? 16px : 32px;
+    init => { Watch.here(); }
+    property <int> top-tick: Watch.top-tick;
+    // (The front page stays as it was, for Back to come to.)
+    front := WatchRows {
+        visible: Watch.view == 0;
+        on: root.on && Watch.view == 0;
+        front: true;
+        compact: root.compact;
+        side: root.side;
+    }
+    if Watch.view == 2 : FadeIn { WatchRows { on: root.on; compact: root.compact; side: root.side; } }
+    if Watch.view == 1 : list := FadeIn {
+        property <int> top-tick: Watch.top-tick;
+        changed top-tick => { its-list.content-y = 0px; }
+        its-list := WatchList { on: root.on; compact: root.compact; side: root.side; }
+    }
+    if Watch.view == 3 : FadeIn {
+        property <int> top-tick: Watch.top-tick;
+        changed top-tick => { its-page.content-y = 0px; }
+        its-page := WatchPage { on: root.on; compact: root.compact; side: root.side; }
+    }
+}

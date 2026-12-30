@@ -48,7 +48,7 @@ const sealed = await s.seal(s.fromLetters(vector.key), vector.words, s.fromLette
 if (sealed !== vector.sealed) wrong += console.log('sealing has changed') || 1;
 if (s.codeIn('https://embed.gog.com/on_login_success?origin=client&code=Abc_123-xyz') !== 'Abc_123-xyz' || s.codeIn('hello there')) wrong += console.log('the code is not found as it should be') || 1;
 
-// The same three stores and no other, each opened at its own address.
+// The same three stores, each opened at its own address.
 for (const [what, starts] of [['gog', 'https://auth.gog.com/auth?'], ['epic', 'https://www.epicgames.com/id/login?'], ['amazon', 'https://www.amazon.com/ap/signin?']]) {
   const want = s.asked(`#to=10.0.0.5:80/${secret}&k=${key}&s=${what}`);
   if (want?.what !== what || !(await s.opens(want)).startsWith(starts)) wrong += console.log('not opened as it should be:', what) || 1;
@@ -75,6 +75,107 @@ const epic = '{"redirectUrl":"https://localhost/launcher/authorized?code=0123456
 if (s.codeIn(epic, 'epic') !== '0123456789abcdef0123456789abcdef' || s.codeIn('hello', 'epic') || s.codeIn('{"authorizationCode":null}', 'epic')) wrong += console.log("Epic's code is not found as it should be") || 1;
 const amazon = 'https://www.amazon.com/?openid.assoc_handle=amzn&openid.oa2.authorization_code=ANabc.DEF-123&openid.mode=id_res';
 if (s.codeIn(amazon, 'amazon') !== 'ANabc.DEF-123' || s.codeIn('https://www.amazon.com/', 'amazon') || s.codeIn('www.amazon.com', 'amazon')) wrong += console.log("Amazon's code is not found as it should be") || 1;
+
+// The kinds that are no store: a key, which is had at one address, and a media server, which is
+// only told of.
+for (const [what, at] of [['streaming', 'https://developers.movieofthenight.com/'], ['server', '']]) {
+  const want = s.asked(`#to=10.0.0.5:80/${secret}&p=${vector.lasting.tv_point}&s=${what}`);
+  if (want?.what !== what || (await s.opens(want)) !== at) wrong += console.log('not opened as it should be:', what) || 1;
+}
+for (const not of ['constructor', '__proto__', 'toString', '']) {
+  if (s.asked(`#to=10.0.0.5:80/${secret}&k=${key}&s=${not}`)) wrong += console.log('WRONGLY TAKEN as a kind:', not) || 1;
+}
+if (s.codeIn(' abcdEFGH0123456789== ', 'streaming') !== 'abcdEFGH0123456789==' || s.codeIn('my key is abcdEFGH0123456789', 'streaming') || s.codeIn('short', 'streaming')) wrong += console.log('a key is not found as it should be') || 1;
+if (s.serverIn(' nas:8096 ', ' ana ', ' a "b" ') !== '{"address":"nas:8096","name":"ana","password":" a \\"b\\" "}' || s.serverIn('  ', 'ana', 'x') || s.serverIn('nas', 'a'.repeat(301), '')) wrong += console.log('a server is not told of as it should be') || 1;
+
+// Every kind, as Crumpet Fetch has it: its number (the first three bits of the first letter),
+// its name, and which of the two sorts of key the page takes for it.
+const point = vector.lasting.tv_point;
+const opensWith = (rest) => s.asked(`#to=10.0.0.5:80/${secret}&${rest}`);
+if (typed.kinds.length !== 6) wrong += console.log('not every kind is there') || 1;
+for (const kind of typed.kinds) {
+  if ('0123456789ABCDEFGHJKMNPQRSTVWXYZ'.indexOf(kind.code[0]) >> 2 !== kind.number || (await s.askedFor(kind.code))?.what !== kind.s) wrong += console.log('a typed code is not of the kind it should be:', kind.s) || 1;
+  const [withKey, withPoint] = [opensWith(`k=${key}&s=${kind.s}`), opensWith(`p=${point}&s=${kind.s}`)];
+  if (!!withKey !== (!kind.lasts && kind.s !== 'steam') || !!withPoint !== kind.lasts) wrong += console.log('WRONGLY TAKEN or refused, by its sort of key:', kind.s) || 1;
+  if (opensWith(`k=${key}&p=${point}&s=${kind.s}`)) wrong += console.log('WRONGLY TAKEN with both sorts of key:', kind.s) || 1;
+}
+
+// What stays good for long is sealed to a public key: always the same with the same keys and
+// nonce (Crumpet Fetch's own test opens it), and never the same with new ones.
+const { subtle } = globalThis.crypto;
+const curve = { name: 'ECDH', namedCurve: 'P-256' };
+async function pairOf(secret, open) {
+  const whole = s.fromLetters(open);
+  const jwk = { kty: 'EC', crv: 'P-256', x: s.toLetters(whole.slice(1, 33)), y: s.toLetters(whole.slice(33)) };
+  return { publicKey: await subtle.importKey('jwk', jwk, curve, true, []), privateKey: await subtle.importKey('jwk', { ...jwk, d: secret }, curve, false, ['deriveBits']) };
+}
+const last = vector.lasting;
+const tvs = s.fromLetters(last.tv_point);
+if ((await s.sealTo(tvs, last.what, last.words, await pairOf(last.page_secret, last.page_point), s.fromLetters(last.nonce))) !== last.sealed) wrong += console.log('sealing to a public key has changed') || 1;
+const fresh = async () => (await s.sealTo(tvs, last.what, last.words)).slice(0, 80);
+if ((await fresh()) === (await fresh())) wrong += console.log('the page used a pair of keys twice') || 1;
+
+// The TV's side of it, and somebody who has only the two addresses a phone's history keeps:
+// they try every 32 bytes in them as the key, and as what the two sides would have agreed on.
+const text = new TextEncoder();
+async function openedWith(bytes, sealed) {
+  try {
+    const way = await subtle.importKey('raw', bytes, 'AES-GCM', false, ['decrypt']);
+    return new TextDecoder().decode(await subtle.decrypt({ name: 'AES-GCM', iv: sealed.slice(0, 12) }, way, sealed.slice(12)));
+  } catch {
+    return null;
+  }
+}
+async function agreedOn(shared, what, tv, page) {
+  const from = await subtle.importKey('raw', shared, 'HKDF', false, ['deriveBits']);
+  const info = Buffer.concat([text.encode(`${what}\n`), tv, page]);
+  return new Uint8Array(await subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt: text.encode('crumpet-market sealed to a TV, 1'), info }, from, 256));
+}
+async function theTvOpens(sent, what) {
+  const bytes = s.fromLetters(sent);
+  const page = bytes.slice(0, 65);
+  const own = await pairOf(last.tv_secret, last.tv_point);
+  const shared = await subtle.deriveBits({ name: 'ECDH', public: await subtle.importKey('raw', page, curve, false, []) }, own.privateKey, 256);
+  return openedWith(await agreedOn(shared, what, tvs, page), bytes.slice(65));
+}
+async function theHistoryOpens(page, onward, what) {
+  const sent = s.fromLetters(onward.split('?d=')[1]);
+  const shown = s.fromLetters(/[&]([kp])=([^&]*)/.exec(page)[2]);
+  for (const from of [shown, sent]) {
+    for (let at = 0; at + 32 <= from.length; at += 1) {
+      const some = from.slice(at, at + 32);
+      for (const start of [0, 65]) {
+        const found = (await openedWith(some, sent.slice(start))) ?? (await openedWith(await agreedOn(some, what, shown, sent.slice(0, 65)), sent.slice(start)));
+        if (found !== null) return found;
+      }
+    }
+  }
+  return null;
+}
+for (const [what, words] of [['server', last.words], ['streaming', 'abcdEFGH0123456789==']]) {
+  const page = `https://example.org/signin/#to=10.0.0.5:80/${secret}&p=${point}&s=${what}&l=en`;
+  const want = s.asked(page.split('#')[1]);
+  const onward = s.onward(want.to, await s.sealFor(want, words));
+  const sent = onward.split('?d=')[1];
+  if ((await theTvOpens(sent, what)) !== words) wrong += console.log('the TV cannot open what was sealed for it:', what) || 1;
+  if ((await theTvOpens(sent, 'other')) !== null) wrong += console.log('OPENED as another kind:', what) || 1;
+  if ((await theHistoryOpens(page, onward, what)) !== null) wrong += console.log("OPENED with what is in the phone's history:", what) || 1;
+}
+// (The same reader does open a store's one-time code, which is why no more than that is sealed so.)
+const store = `https://example.org/signin/#to=10.0.0.5:80/${secret}&k=${key}&s=gog&l=en`;
+const stores = s.asked(store.split('#')[1]);
+if ((await theHistoryOpens(store, s.onward(stores.to, await s.sealFor(stores, 'one-time-code_1')), 'gog')) !== 'one-time-code_1') wrong += console.log('the reader of the history does not read') || 1;
+
+// No key of a TV's: too short or long, written in another form, and a point off the curve, which
+// only the browser notices, before anything is sealed.
+const other = (at, to) => s.toLetters(tvs.map((byte, place) => (place === at ? to : byte)));
+for (const not of ['', 'short', s.toLetters(tvs.slice(0, 33)), s.toLetters(tvs.slice(0, 64)), `${point}AAAA`, other(0, 2), other(0, 0), `${point}%3D`, `${point.slice(0, -1)}!`]) {
+  if (opensWith(`p=${not}&s=server`)) wrong += console.log("WRONGLY TAKEN as a TV's key:", not) || 1;
+}
+for (const off of [other(64, tvs[64] ^ 1), other(1, tvs[1] ^ 1)]) {
+  const sealed = await s.sealFor(opensWith(`p=${off}&s=server`), last.words).catch(() => null);
+  if (sealed !== null) wrong += console.log('SEALED to a point that is not on the curve') || 1;
+}
 
 console.log(wrong ? `${wrong} wrong` : 'seal.js does what it should');
 process.exit(wrong ? 1 : 0);
