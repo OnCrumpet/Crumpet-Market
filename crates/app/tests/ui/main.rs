@@ -28,6 +28,7 @@ mod details;
 mod device;
 mod dialogs;
 mod discover;
+mod dropdowns;
 mod family;
 mod flatpak;
 mod fuse;
@@ -627,10 +628,7 @@ fn assert_fits(s: &Session, what: &str) {
             if s.store().get_page() == 6 && parts.contains(&label.as_str()) {
                 continue;
             }
-            // And the languages and the row of Settings' sections.
-            if s.store().get_languages().iter().any(|choice| choice.label == label) {
-                continue;
-            }
+            // And the row of Settings' sections.
             let sections = [
                 "General",
                 "Plugins  ›",

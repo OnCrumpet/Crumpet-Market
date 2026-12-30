@@ -187,7 +187,8 @@ crates/app      crumpet-market, the window
   ui/types.slint                `Store`: everything the layouts show and can ask for
   ui/desktop.slint, mobile.slint, tv.slint    the three layouts
   ui/lists.slint, details.slint, library.slint, settings.slint,
-  ui/settings-page.slint, overlays.slint      what the desktop and phone layouts share
+  ui/settings-page.slint, dropdown.slint, overlays.slint    what the desktop and phone
+                                layouts share
   ui/theme.slint, widgets.slint names of what comes from Crumpet Kit (its own repository,
                                 shared with Crumpet Games): colours, buttons, fields, marks
   src/lib.rs                    `App`, the controller, and what it holds while running

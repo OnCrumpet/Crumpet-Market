@@ -1260,6 +1260,10 @@ msgctxt "DetailsBody"
 msgid "Couldn't load this app"
 msgstr "No se pudo cargar esta app"
 
+msgctxt "DropdownList"
+msgid "Country for prices"
+msgstr "País para los precios"
+
 msgctxt "SettingsCards"
 msgid "Country for prices"
 msgstr "País para los precios"
@@ -1921,8 +1925,8 @@ msgid "Game controller"
 msgstr "Mando de juego"
 
 msgctxt "SettingsCards"
-msgid "Game controller: its D-pad or stick moves about, its lower button is OK and its right one Back. Switch this off if every press counts twice, which happens where something else (Steam, for one) already turns the controller into key presses."
-msgstr "Mando de juego: su cruceta o su palanca mueven, su botón inferior es Aceptar y el derecho Atrás. Desactívalo si cada pulsación cuenta dos veces, lo que ocurre cuando otra cosa (Steam, por ejemplo) ya convierte el mando en pulsaciones de teclas."
+msgid "Game controller: use it to move around Crumpet Market. If every press counts twice, another app such as Steam is handling it too, so switch this off here."
+msgstr "Mando de juego: úsalo para moverte por Crumpet Market. Si cada pulsación cuenta dos veces, otra aplicación, como Steam, también lo está usando: desactívalo aquí."
 
 msgctxt "SettingsWords"
 msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown, except from GitHub, GitLab and Codeberg, where anyone can publish: from there, only what people picked is offered."
@@ -2469,6 +2473,10 @@ msgstr "Tipo de archivo"
 msgctxt "GameKinds"
 msgid "Kinds of game"
 msgstr "Tipos de juego"
+
+msgctxt "DropdownList"
+msgid "Language"
+msgstr "Idioma"
 
 msgctxt "SettingsCards"
 msgid "Language"
@@ -6525,6 +6533,10 @@ msgid "Ways to use {}"
 msgstr "Formas de usar {}"
 
 msgctxt "BrowserPicker"
+msgid "Web apps open in"
+msgstr "Las apps web se abren en"
+
+msgctxt "DropdownList"
 msgid "Web apps open in"
 msgstr "Las apps web se abren en"
 

@@ -1082,7 +1082,7 @@
  "GOG's website": "GOG 的网站",
  "Game Development": "游戏开发",
  "Game controller": "游戏手柄",
- "Game controller: its D-pad or stick moves about, its lower button is OK and its right one Back. Switch this off if every press counts twice, which happens where something else (Steam, for one) already turns the controller into key presses.": "游戏手柄：方向键或摇杆用于移动，下方按键是确定，右侧按键是返回。如果每次按键都被算作两次，请关闭此项；当其他程序（例如 Steam）已经把手柄转换成按键时会出现这种情况。",
+ "Game controller: use it to move around Crumpet Market. If every press counts twice, another app such as Steam is handling it too, so switch this off here.": "游戏手柄：用它在 Crumpet Market 中移动。如果每次按键都被算作两次，说明其他应用（例如 Steam）也在使用手柄，请在此处关闭。",
  "Game launchers": "游戏启动器",
  "Game stores and launchers": "游戏商店和启动器",
  "Game streaming client for Android phones, tablets and TVs.": "适用于 Android 手机、平板和电视的游戏串流客户端。",

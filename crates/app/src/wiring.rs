@@ -750,6 +750,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         None => crumpet_fetch::version::is_newer(&offered, &installed),
     });
     crate::focus::wire(&ui);
+    crate::dropdown::wire(&ui);
     // An arrow that moved nothing, outside the TV layout: as Tab or Shift+Tab.
     ui.global::<Store>().on_step_focus({
         let weak = ui.as_weak();

@@ -1260,6 +1260,10 @@ msgctxt "DetailsBody"
 msgid "Couldn't load this app"
 msgstr "Impossibile caricare questa app"
 
+msgctxt "DropdownList"
+msgid "Country for prices"
+msgstr "Paese per i prezzi"
+
 msgctxt "SettingsCards"
 msgid "Country for prices"
 msgstr "Paese per i prezzi"
@@ -1921,8 +1925,8 @@ msgid "Game controller"
 msgstr "Controller di gioco"
 
 msgctxt "SettingsCards"
-msgid "Game controller: its D-pad or stick moves about, its lower button is OK and its right one Back. Switch this off if every press counts twice, which happens where something else (Steam, for one) already turns the controller into key presses."
-msgstr "Controller di gioco: la croce direzionale o la levetta spostano, il tasto in basso è OK e quello a destra Indietro. Disattivalo se ogni pressione conta due volte, cosa che succede quando qualcos'altro (Steam, per esempio) trasforma già il controller in pressioni di tasti."
+msgid "Game controller: use it to move around Crumpet Market. If every press counts twice, another app such as Steam is handling it too, so switch this off here."
+msgstr "Controller di gioco: usalo per muoverti in Crumpet Market. Se ogni pressione conta due volte, anche un'altra app, come Steam, lo sta usando: disattivalo qui."
 
 msgctxt "SettingsWords"
 msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown, except from GitHub, GitLab and Codeberg, where anyone can publish: from there, only what people picked is offered."
@@ -2469,6 +2473,10 @@ msgstr "Tipo di file"
 msgctxt "GameKinds"
 msgid "Kinds of game"
 msgstr "Tipi di gioco"
+
+msgctxt "DropdownList"
+msgid "Language"
+msgstr "Lingua"
 
 msgctxt "SettingsCards"
 msgid "Language"
@@ -6525,6 +6533,10 @@ msgid "Ways to use {}"
 msgstr "Modi per usare {}"
 
 msgctxt "BrowserPicker"
+msgid "Web apps open in"
+msgstr "Le app web si aprono in"
+
+msgctxt "DropdownList"
 msgid "Web apps open in"
 msgstr "Le app web si aprono in"
 

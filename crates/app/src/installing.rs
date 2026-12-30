@@ -1212,7 +1212,7 @@ impl App {
                         app.install_event(ui, &whose.0, &whose.1, event);
                         // The browser chosen for web apps, now here: they open in it.
                         #[cfg(not(target_os = "android"))]
-                        app.browser_installed(&whose.0);
+                        app.browser_installed(ui, &whose.0);
                     }
                     Err(crumpet_fetch::Error::Cancelled) => {}
                     // (The line Fetch tells, about this app by name: the list has no

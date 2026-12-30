@@ -43,11 +43,12 @@ fn used(files: &[&str]) -> BTreeSet<String> {
 }
 
 /// What the desktop and the phone layouts are both built from.
-const SHARED: [&str; 9] = [
+const SHARED: [&str; 10] = [
     "details.slint",
     "lists.slint",
     "settings.slint",
     "settings-page.slint",
+    "dropdown.slint",
     "plugins.slint",
     "library.slint",
     "system.slint",
@@ -106,9 +107,10 @@ fn the_tv_layout_falls_no_further_behind() {
 #[test]
 fn text_and_corners_keep_to_the_theme() {
     let mut found = Vec::new();
-    for file in
-        ["details", "library", "settings", "plugins", "desktop", "mobile", "lists", "overlays", "tips", "widgets"]
-    {
+    for file in [
+        "details", "library", "settings", "dropdown", "plugins", "desktop", "mobile", "lists", "overlays", "tips",
+        "widgets",
+    ] {
         for (at, line) in ui(&format!("{file}.slint")).lines().enumerate() {
             let size = |key: &str| -> Option<u32> {
                 let rest = line.split(key).nth(1)?;

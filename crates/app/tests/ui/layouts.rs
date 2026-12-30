@@ -340,7 +340,7 @@ fn a_desktops_pages_stand_in_the_middle_of_a_wide_window() {
 #[test]
 fn the_sections_of_settings_come_first_and_the_wheel_works_beside_them() {
     use slint::platform::WindowEvent;
-    for (width, page, inside) in [(900.0, 3, "English"), (2560.0, 3, "English"), (2560.0, 4, "Check again")] {
+    for (width, page, inside) in [(900.0, 3, "Language"), (2560.0, 3, "Language"), (2560.0, 4, "Check again")] {
         let s = start("linux-x64-arch", Shell::Desktop);
         s.ui.window().set_size(slint::LogicalSize::new(width, 500.0));
         s.store().set_page(page);

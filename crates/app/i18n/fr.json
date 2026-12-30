@@ -1086,7 +1086,7 @@
  "GOG's website": "Site web de GOG",
  "Game Development": "Développement de jeux",
  "Game controller": "Manette de jeu",
- "Game controller: its D-pad or stick moves about, its lower button is OK and its right one Back. Switch this off if every press counts twice, which happens where something else (Steam, for one) already turns the controller into key presses.": "Manette de jeu : sa croix directionnelle ou son stick déplace, son bouton du bas est OK et celui de droite Retour. Désactivez ceci si chaque appui compte deux fois, ce qui arrive quand autre chose (Steam, par exemple) transforme déjà la manette en appuis de touches.",
+ "Game controller: use it to move around Crumpet Market. If every press counts twice, another app such as Steam is handling it too, so switch this off here.": "Manette de jeu : utilisez-la pour parcourir Crumpet Market. Si chaque appui compte deux fois, une autre application, comme Steam, s'en sert aussi : désactivez-la ici.",
  "Game launchers": "Lanceurs de jeux",
  "Game stores and launchers": "Boutiques et lanceurs de jeux",
  "Game streaming client for Android phones, tablets and TVs.": "Client de streaming de jeux pour téléphones, tablettes et TV Android.",
