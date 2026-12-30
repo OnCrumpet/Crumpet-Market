@@ -92,6 +92,11 @@ export component PageKeys inherits FocusScope {
     init => {
         // (Set, not bound: it has to stay behind when a page opens.)
         root.was-on-app-page = Store.details-open;
+        // (A window can be open already: a question asked at the start, or one that was
+        // open when the layout changed. Its closing is to be seen too.
+        // [No test sees the first of these: there the page is made before the question. Tried
+        // in the program itself, with `--open web:` and a site for adults.])
+        root.windows-were = Store.windows;
         root.focus();
     }
     focus-gained => { root.dropped = false; }
@@ -124,7 +129,7 @@ export component PageKeys inherits FocusScope {
 
 // What a window over the page lies in: it has the keyboard to itself while it is open.
 // Tab goes round what is in it, the arrows do as Tab does, and Escape puts it away.
-component WindowKeys inherits FocusScope {
+export component WindowKeys inherits FocusScope {
     in property <color> shade: #00000080;
     // Escape, or a phone's Back.
     callback put-away();
@@ -132,6 +137,9 @@ component WindowKeys inherits FocusScope {
     callback to-last();
     // A key nothing in the window took.
     callback typed(string);
+    // The control that had the keyboard is gone, or out of sight.
+    callback lost();
+    lost => { root.start(); }
     property <int> pressed;
     property <int> settled;
     property <int> round;
@@ -159,7 +167,7 @@ component WindowKeys inherits FocusScope {
         triggered => {
             root.waiting = false;
             if (Store.focus-lost()) {
-                root.start();
+                root.lost();
             }
         }
     }

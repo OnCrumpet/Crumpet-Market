@@ -46,11 +46,21 @@ fn owes_licences(
     !crumpet_fetch_install::first::owed_by_plan(app, plan, accepted).is_empty()
 }
 
+/// Has another of the app's sources been chosen, which has not answered yet? What the page
+/// lists is then still the last one's, and the person has just turned that down: nothing
+/// is fetched from it, whichever button, file or question's answer asked for it.
+pub(crate) fn left_already(store: &Store) -> bool {
+    !store.get_switching_to().is_empty()
+}
+
 impl App {
     /// Fetch a file the store would not install on this device. It is checked like any
     /// other download and shown in the downloads folder; nothing is run or recorded.
     pub fn download_hidden(self: &Arc<Self>, ui: &AppWindow, index: i32) {
         let store = ui.global::<Store>();
+        if left_already(&store) {
+            return;
+        }
         // One such download at a time, and none while this page's own install runs.
         if store.get_install_state() == 1 || self.hidden_downloads.load(Ordering::SeqCst) > 0 {
             return;
@@ -166,20 +176,21 @@ impl App {
         // A new source of apps comes with these two, which the PIN guards wherever it is
         // asked for.
         use crumpet_fetch::told::Helper;
+        let page = store.get_app().id.to_string();
         match id.key.to_lowercase().as_str() {
-            "flatpak" => self.request_setting(ui, crate::settings::Change::SetUp(Helper::Flatpak)),
-            "snapd" => self.request_setting(ui, crate::settings::Change::SetUp(Helper::Snapd)),
+            "flatpak" => self.request_setting(ui, crate::settings::Change::SetUp(Helper::Flatpak, page)),
+            "snapd" => self.request_setting(ui, crate::settings::Change::SetUp(Helper::Snapd, page)),
             _ => {
                 let first = First { name: store.get_helper_name().to_string(), any: vec![id], ..First::default() };
-                self.ask_first(ui, first, store.get_app().id.to_string(), Then::Page);
+                self.ask_first(ui, first, page, Then::Page);
             }
         }
     }
 
     /// Set up Flatpak or snapd from this system's own repositories, so that the apps of
     /// Flathub or the Snap Store are searched and installed here: from Settings for
-    /// itself, from the page of an app that needs it with that app after it.
-    pub fn set_up(self: &Arc<Self>, ui: &AppWindow, helper: crumpet_fetch::told::Helper) {
+    /// itself (`page` is empty), from the page of an app that needs it with that app after it.
+    pub fn set_up(self: &Arc<Self>, ui: &AppWindow, helper: crumpet_fetch::told::Helper, page: String) {
         let first = self.first_for(helper);
         let name = first.name.clone();
         let Some(package) = first.any.first() else {
@@ -188,11 +199,7 @@ impl App {
         if self.catalog().source_summary(package).is_err() {
             return self.toast(ui, &format!("{name} isn't in this system's software sources."), true);
         }
-        let store = ui.global::<Store>();
-        let (page, then) = match store.get_details_open() {
-            true => (store.get_app().id.to_string(), Then::Page),
-            false => (String::new(), Then::Nothing),
-        };
+        let then = if page.is_empty() { Then::Nothing } else { Then::Page };
         self.toast(ui, &format!("Setting up {name}…"), false);
         self.put_in_first(ui, first, page, then);
     }
@@ -218,6 +225,12 @@ impl App {
         let store = ui.global::<Store>();
         if store.get_install_state() == 1 {
             return;
+        }
+        if left_already(&store) {
+            // (What was said yes to was for this one time, and is not kept for a later one.)
+            self.forget_answers();
+            let card = store.get_app();
+            return self.toast_about(ui, &format!("{} could not be installed.", card.name), &card.id);
         }
         let (here, answered_as) = {
             let current = self.current.lock().unwrap();
@@ -285,11 +298,12 @@ impl App {
         let changed = self.guard.lock().unwrap().as_ref().filter(|(id, _, _)| *id == here).map(|(_, _, c)| c.clone());
         if let Some(changes) = changed.filter(|changes| !changes.is_empty()) {
             if !self.answered(&self.change_accepted, &here) {
-                let said: Vec<String> = changes.iter().map(|change| crate::i18n::tr(change)).collect();
-                let text = format!("{} {}", said.join(" "), crate::i18n::tr("Go on only if you trust the change."));
-                self.ask(ui, 1, "This has changed since you installed it", &text, Guarded::Changed(index));
-                store.set_gate_no(l("Not now"));
-                store.set_gate_yes(l("Install anyway"));
+                self.ask_about_changes(
+                    ui,
+                    "This has changed since you installed it",
+                    &changes,
+                    Guarded::Changed(index),
+                );
                 return;
             }
         }
@@ -479,12 +493,21 @@ impl App {
     #[doc(hidden)]
     pub fn hold_download(self: &Arc<Self>, ui: &AppWindow, going: Option<(String, String)>) {
         let finished = going.is_none();
+        let for_another = going.as_ref().is_some_and(|(id, _)| self.afters.lock().unwrap().wants(id));
+        self.installing_only_first.store(for_another, Ordering::SeqCst);
         *self.installing.lock().unwrap() = going;
+        self.show_first(&ui.global::<Store>());
         if finished {
             self.start_queued(ui);
             self.update_next(ui);
         }
         self.show_activity(ui);
+    }
+
+    /// For tests: was the install that is going told to stop?
+    #[doc(hidden)]
+    pub fn is_to_stop(&self) -> bool {
+        self.cancel_install.lock().unwrap().load(Ordering::SeqCst)
     }
 
     /// For tests: the next download pauses itself part-way, as if Pause had been
@@ -855,7 +878,8 @@ impl App {
                                 }
                                 progress(done, total)
                             };
-                            install::aur::carry_out(app.host.as_ref(), http.as_ref(), &app.dirs, name, &mut stepping)?
+                            // (Nothing it could take the place of was named to the person, so nothing goes.)
+                            install::aur::carry_out(app.host.as_ref(), http.as_ref(), &app.dirs, name, &[], &mut stepping)?
                         } else if let (Action::Torrent, Some(client)) = (&work_option.plan.action, app.own_torrents()) {
                             // Crumpet Market's own client fetches it, unless the person chose another:
                             // the torrent file itself, where its checksum is published, once
@@ -1029,14 +1053,25 @@ impl App {
                 }
                 // Something waits for it (a game, for its launcher): that goes on, or says
                 // why it cannot.
-                let there = result.as_ref().map(|_| !matches!(option.plan.action, Action::OpenFile | Action::Reveal));
+                // (An archive with no program in it is no help to it, and never will be.)
+                let no_program = result.as_ref().ok().filter(|outcome| {
+                    option.plan.action == Action::PlaceArchive && !outcome.store_managed
+                });
+                let no_program = no_program.map(|outcome| Error::Unsupported(outcome.message.clone()));
+                let there = match (&result, &no_program) {
+                    (Err(e), _) | (_, Some(e)) => Err(e),
+                    (Ok(_), None) => Ok(!matches!(option.plan.action, Action::OpenFile | Action::Reveal)),
+                };
                 let first_of = app.first_ended(ui, &details.summary.id, there);
                 // Is its page the one that is open? If the person has moved on to
                 // another app's, that page is not the place to say how this one went.
                 // Nor is a page that has been shut: the last app shown stays on
                 // record behind Home or the Library, and a failure was "said" on a
                 // page nobody was looking at, with no message at all.
+                // Nor one on its way to another of the app's sources: what is said on it
+                // goes with it.
                 let on_page = store.get_details_open()
+                    && !left_already(&store)
                     && store.get_app().id.as_str().eq_ignore_ascii_case(&details.summary.id.to_string());
                 // Its page was shut while it went on: nothing is under way there any more.
                 // Left as it was, Crumpet Market went on believing that something was
@@ -1073,7 +1108,7 @@ impl App {
                         app.install_event(ui, &whose.0, &whose.1, event);
                         // The browser chosen for web apps, now here: they open in it.
                         #[cfg(not(target_os = "android"))]
-                        app.browser_installed(&whose.0);
+                        app.browser_installed(ui, &whose.0);
                     }
                     Err(crumpet_fetch::Error::Cancelled) => {}
                     // (The line Fetch tells, about this app by name: the list has no
@@ -1657,7 +1692,10 @@ impl App {
         let (id, name) = (id.to_string(), name.to_string());
         self.when_answered(ui, move |app, ui| {
             let store = ui.global::<Store>();
-            match store.get_details_open() && store.get_app().id.as_str().eq_ignore_ascii_case(&id) {
+            // (On its way to another of its sources, the page is no longer this one's: a yes
+            // would come to nothing.)
+            let here = store.get_details_open() && store.get_app().id.as_str().eq_ignore_ascii_case(&id);
+            match here && !left_already(&store) {
                 true => ask(app, ui),
                 false => app.toast_about(ui, &format!("{name} could not be installed."), &id),
             }

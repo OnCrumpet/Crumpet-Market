@@ -119,6 +119,7 @@ const LOOKS: &[Look] = &[
     look("info:protondb", From::Site("www.protondb.com"), "", "Q111496408"), // (not shown)
     look("info:steamgriddb", From::Site("www.steamgriddb.com"), "", "Q125001208"), // (not shown)
     look("info:isthereanydeal", From::Site("isthereanydeal.com"), "", "Q125180978"), // (not shown)
+    look("info:package-pictures", From::System, "", ""),                // (not shown)
     look("info:ratings", From::Site("www.gnome.org"), "", ""),          // (not shown)
     look("info:tests", From::Own, "", ""),                              // (not shown)
 ];
@@ -441,6 +442,7 @@ impl App {
             price_record: PathBuf::new(),
             steamgriddb_key: None,
             itad_key: None,
+            apple_chips: false,
             leave_out,
         };
         let id = id.to_string();

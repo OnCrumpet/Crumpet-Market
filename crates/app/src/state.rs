@@ -4,6 +4,7 @@
 //! what the person has, marked, and is signed in to). In memory they are one value,
 //! and the library's own fields and methods are reached through it as if its own.
 
+use crate::information::PACKAGE_PICTURES;
 use crumpet_fetch::error::Result;
 use crumpet_fetch::meta::Section;
 use crumpet_fetch::parental::Family;
@@ -274,7 +275,7 @@ impl Settings {
 
     /// What is switched on and off, as every Crumpet app on the device goes by it.
     pub fn switches(&self) -> Switches {
-        self.of_market().switches()
+        switches_of(&self.of_market())
     }
 
     pub fn set_switches(&mut self, switches: &Switches) {
@@ -849,6 +850,20 @@ fn switches_word(files: &Files) -> Option<Switches> {
     Switches::read(&switches_word_file(files))
 }
 
+fn asked_app_by_app(place: &str) -> bool {
+    Section::ALL.into_iter().any(|part| place_of(part) == place)
+}
+
+/// The switches these settings stand for. Whoever had all that is asked app by app switched
+/// off at once, before each had a switch, has the pictures of system packages off as well.
+fn switches_of(said: &OfMarket) -> Switches {
+    let mut switches = said.switches();
+    if said.no_look_ups && !said.not_asked.iter().any(|place| asked_app_by_app(place)) {
+        switches.set_asks(PACKAGE_PICTURES, false);
+    }
+    switches
+}
+
 /// The switches as the store's own settings file has them. An older Crumpet Market writes
 /// that file without those it does not know: they are no choice, and `word`, which is what
 /// this version last wrote there, has them.
@@ -866,10 +881,10 @@ fn switches_in_settings(files: &Files, word: Option<&Switches>) -> Option<Switch
         where_missing!(show_android_apps, not_asked);
         // It has one switch for all those asked app by app, which counts where it was worked.
         if settings.get("not_asked").is_none() && said.no_look_ups != kept.no_look_ups {
-            said.not_asked.retain(|place| !Section::ALL.into_iter().any(|part| place_of(part) == place));
+            said.not_asked.retain(|place| !asked_app_by_app(place) && place != PACKAGE_PICTURES);
         }
     }
-    Some(said.switches())
+    Some(switches_of(&said))
 }
 
 /// What counts where a Crumpet Market from before the shared switches was used since this
@@ -1184,7 +1199,7 @@ mod tests {
         let files = saved_with("older-look-ups", |switches| switches.set_asks("anticheat", false));
         an_older_market_saves(&files, Some(("no_look_ups", true)), NOT_IN_0_12);
         let now = switches_at_start(&files);
-        assert_eq!((now.left_out().len(), now.not_asked.len()), (10, 11));
+        assert_eq!((now.left_out().len(), now.asks(PACKAGE_PICTURES)), (Section::ALL.len(), false));
         an_older_market_saves(&files, Some(("no_look_ups", false)), NOT_IN_0_12);
         assert_eq!(switches_at_start(&files).not_asked.into_iter().collect::<Vec<_>>(), ["anticheat"]);
     }
@@ -1222,7 +1237,11 @@ mod tests {
         state.save(&files).unwrap();
         let shared = Switches::read(&Switches::file(&files.library)).unwrap();
         assert_eq!(shared, state.settings.switches());
-        assert!(shared.sources_off.contains("steam") && shared.left_out().len() == 10 && shared.android_apps);
+        assert!(
+            shared.sources_off.contains("steam")
+                && shared.left_out().len() == Section::ALL.len()
+                && shared.android_apps
+        );
     }
 
     /// Settings that are damaged or gone, or say nothing of Family mode, loosen nothing.
@@ -1489,6 +1508,9 @@ mod tests {
     fn summary(id: &str) -> AppSummary {
         AppSummary {
             beside: None,
+            adds_to: None,
+            released: None,
+            to_come: false,
             id: crumpet_fetch::model::AppId::parse(id).unwrap(),
             name: "Thing".into(),
             author: "someone".into(),

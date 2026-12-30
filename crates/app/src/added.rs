@@ -89,9 +89,17 @@ impl App {
         if first.any.is_empty() {
             return self.refuse_store(ui, e);
         }
-        self.toast(ui, &format!("Setting up {}…", first.name), false);
-        // (The PIN was given for adding a store, which this is part of.)
-        self.put_in_first(ui, first, String::new(), crate::first::Then::Do(Box::new(again)));
+        // (The PIN was given for adding a store, which this is part of. But nobody has seen
+        // a word yet of what the store is, nor asked for Flatpak and all of Flathub.)
+        self.when_answered(ui, move |app, ui| {
+            *app.first_asked.lock().unwrap() =
+                Some((first, String::new(), crate::first::Then::Do(Box::new(again))));
+            let text = "This store needs Flatpak, which also brings the apps of Flathub. Flatpak is set up first. Then you see the store, and are asked whether to add it.";
+            app.ask(ui, 1, "Set up Flatpak?", text, Guarded::SourceFirst);
+            let store = ui.global::<Store>();
+            store.set_gate_no(l("Cancel"));
+            store.set_gate_yes(l("Set up Flatpak"));
+        });
     }
 
     /// The same for a `.flatpakrepo` file on this device, which many sites hand out.

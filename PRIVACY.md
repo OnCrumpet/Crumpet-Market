@@ -83,8 +83,12 @@ from other people's. The
   from lists you added yourself are never asked about, and each place has a switch of
   its own (Plugins, Information about apps);
 - when you open Plugins, the website of each plugin that is switched on (GitHub, for a
-  few and for those people share there), for its icon, which is then kept; and when you open the page of one, Wikidata and Wikipedia,
-  for what it is, unless they are switched off;
+  few and for those people share there), for its icon, which is then kept; and when you
+  open the page of one, Wikidata and Wikipedia, for what it is, unless they are switched
+  off;
+- when you open a system package's page, your distribution's own picture server or GitHub,
+  for the app's pictures, and for those of one shown on the home page or among similar
+  apps, unless "Pictures of system packages" is switched off in Plugins;
 - for the home page, the stores and code hosts of a few of your games and apps, for
   their news, unless looking for updates at start-up is switched off, and the ratings
   services, for a review, unless ratings are;

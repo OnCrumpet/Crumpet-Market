@@ -678,16 +678,19 @@ impl App {
 
     /// What is said on the open app's Manage tab of one installed from a package file:
     /// beside Uninstall, that on apt it is purged and its settings on the system (a
-    /// software source its package set up) go with it; and, in place of the choice of
+    /// software source its package set up) go with it, or that what was saved in it does; and, in place of the choice of
     /// updating by itself, that its maker's source updates it with the system.
     pub(crate) fn show_uninstall_note(&self, store: &Store, entry: Option<&InstalledApp>) {
         let purged = entry.is_some_and(|entry| entry.package.starts_with("apt:")); // (not shown)
-        let (note, more) = match purged {
-            true => (
+                                                                                   // (What was saved in it goes too.)
+        let taken = entry.filter(|entry| self.is_teacakes(entry) || self.has_its_own_folder(entry));
+        let (note, more) = match (purged, taken) {
+            (true, _) => (
                 l("This also removes its system settings."),
                 l("Crumpet Market installed it from a package file, so apt removes it together with the settings it keeps on the system, such as a software source it set up. Your own files stay."),
             ),
-            false => (SharedString::new(), SharedString::new()),
+            (_, Some(entry)) => (l(self.removal_of(entry)), SharedString::new()),
+            _ => (SharedString::new(), SharedString::new()),
         };
         store.set_uninstall_note(note);
         store.set_uninstall_note_more(more);
@@ -1303,7 +1306,7 @@ impl App {
         prices: Vec<crumpet_fetch_accounts::price_watch::Price>,
         new: Vec<crumpet_fetch_accounts::price_watch::Price>,
     ) {
-        // Kept, one a day, for a game's Prices tab: the lowest the person has seen it.
+        // Kept, one a day, for a game's comparison: the lowest the person has seen it.
         let record = crumpet_fetch::meta::price_record_file(&self.dirs.config);
         let now = crate::state::now_unix();
         for price in &prices {
@@ -1313,7 +1316,10 @@ impl App {
         self.refresh(ui);
         let said = match new.as_slice() {
             [] => return,
-            [one] => format!("{} is on sale: −{}%, now {}.", one.name, one.cut(), one.price),
+            [one] => {
+                let was = one.discount.as_ref().map(|cut| cut.was.as_str()).unwrap_or_default();
+                format!("{} is on sale: −{}%, now {} instead of {}.", one.name, one.cut(), one.price, was)
+            }
             many => crate::i18n::trn(
                 "{n} of your favourites is on sale.",
                 "{n} of your favourites are on sale.",
@@ -1867,19 +1873,19 @@ impl App {
         );
     }
 
-    /// "News from apps you have" on Home: the posts for the panel, and a row of the
-    /// apps they are from, each card titled with its post (a TV shows the row).
+    /// "News from apps you have" on Home: the posts for the panel, and the apps they are
+    /// from, each card titled with its post (what a TV's remote goes along).
     pub(crate) fn home_news_row(&self, ui: &AppWindow) -> Option<Section> {
         let found = self.home_news.lock().unwrap().clone();
         let now = crate::state::now_unix();
         let posts: Vec<crate::HomeNews> = found
             .iter()
             .map(|(app, news, picture)| {
-                let age = crumpet_fetch::model::age_label(&news.date, now);
+                let ago = crate::l(crumpet_fetch::model::age_label(&news.date, now));
                 crate::HomeNews {
                     app: self.card(app),
                     title: news.title.clone().into(),
-                    meta: [crate::l(age).to_string(), news.by.clone()]
+                    meta: [ago.to_string(), news.by.clone()]
                         .into_iter()
                         .filter(|part| !part.is_empty())
                         .collect::<Vec<_>>()
@@ -1888,6 +1894,7 @@ impl App {
                     // The start of it: a card says what the post is about, and the
                     // whole of it is under the app's News tab, where the card leads.
                     text: opening_lines(&news.text).into(),
+                    ago,
                     pictured: picture.is_some(),
                     video: picture.is_some() && !news.video_url.is_empty(),
                     picture: picture.clone().map(slint::Image::from_rgba8).unwrap_or_default(),
@@ -1895,8 +1902,15 @@ impl App {
             })
             .filter(|post| !post.app.adult)
             .collect();
-        ui.global::<Store>().set_home_news(ModelRc::new(VecModel::from(posts.clone())));
-        let cards: Vec<AppCard> = posts.into_iter().map(|post| AppCard { summary: post.title, ..post.app }).collect();
+        let store = ui.global::<Store>();
+        if let Some(made) = crate::models::put(store.get_home_news(), posts.clone()) {
+            store.set_home_news(made);
+        }
+        let cards: Vec<AppCard> = posts
+            .into_iter()
+            // (Of a post named "Version 3.4", the tile says that once.)
+            .map(|post| AppCard { summary: post.title.clone(), ..crate::cards::under(post.app, &post.title) })
+            .collect();
         (!cards.is_empty()).then(|| Section {
             title: crate::l("News from apps you have"),
             note: crate::l("Written by their makers"),
@@ -1910,8 +1924,9 @@ impl App {
     /// Home's rows), the first with a review worth putting forward. The services give their reviews
     /// most helpful first [as they say; not checked for each], and the first is taken
     /// that is of four or five stars and came whole, short enough to show whole: a
-    /// review is never cut here, where cutting could change what it says. Its app's
-    /// average stands beside it. Not where ratings are hidden.
+    /// review is never cut here, where cutting could change what it says. (On a TV with
+    /// its text drawn larger a longer one is its title alone, so one without a title has
+    /// to be shorter: see `room_for_a_review`.) Its app's average stands beside it. Not where ratings are hidden.
     pub(crate) fn load_home_review(self: &Arc<Self>, ui: &AppWindow) {
         const FROM_PICKS: usize = 3;
         const AT_ONCE: usize = 6;
@@ -1967,6 +1982,7 @@ impl App {
                             && !review.cut
                             && !review.text.trim().is_empty()
                             && review.text.chars().count() <= LONGEST
+                            && (!review.title.trim().is_empty() || room_for_a_review(&review.text))
                     })?;
                     let summary = catalog.source_summary(&id).ok()?;
                     Some((summary, review))
@@ -1985,7 +2001,7 @@ impl App {
     }
 
     /// "What people say" on Home, once a review was found: the review for the panel,
-    /// and a row of its app's card with the review's words (a TV shows the row).
+    /// and its app's card with the review's words.
     pub(crate) fn home_review_row(&self, ui: &AppWindow) -> Option<Section> {
         if self.state().settings.hide_ratings {
             return None;
@@ -2133,20 +2149,20 @@ impl App {
         self.job(
             move |app| {
                 let roots = &app.dirs.flatpak_roots;
-                let free = crate::room::free_space(&app.dirs.cache)
-                    .or_else(|| app.dirs.cache.parent().and_then(crate::room::free_space));
+                let disk = crate::room::disk_space(&app.dirs.cache)
+                    .or_else(|| app.dirs.cache.parent().and_then(crate::room::disk_space));
                 let games = crate::room::steam_game_sizes(&libraries);
-                let mut sizes: Vec<(String, String, u64)> = Vec::new();
+                let mut sizes: Vec<(String, String, u64, bool)> = Vec::new();
                 for (id, name, flatpak, path) in mine {
                     if sizes.iter().any(|(seen, ..)| seen.eq_ignore_ascii_case(&id)) {
                         continue;
                     }
                     let parsed = AppId::parse(&id);
-                    let bytes = match parsed.as_ref().map(|id| id.source) {
+                    let found = match parsed.as_ref().map(|id| id.source) {
                         Some(SourceKind::Steam) => games
                             .iter()
-                            .find(|(number, _)| parsed.as_ref().is_some_and(|id| id.key == *number))
-                            .map(|(_, bytes)| *bytes),
+                            .find(|(number, ..)| parsed.as_ref().is_some_and(|id| id.key == *number))
+                            .map(|(_, bytes, library)| (*bytes, library.clone())),
                         Some(SourceKind::Flathub | SourceKind::FlatpakStore) => {
                             let key = if flatpak.is_empty() {
                                 flatpak_of(&id).unwrap_or_default().to_string()
@@ -2162,14 +2178,14 @@ impl App {
                             .as_deref()
                             .map(Path::new)
                             .filter(|path| crumpet_fetch_install::teacake::folder_of(&app.dirs, path).is_none())
-                            .map(crate::room::size_on_disk),
+                            .map(|path| (crate::room::size_on_disk(path), path.to_path_buf())),
                     };
-                    if let Some(bytes) = bytes.filter(|bytes| *bytes > 0) {
-                        sizes.push((id, name, bytes));
+                    if let Some((bytes, place)) = found.filter(|(bytes, _)| *bytes > 0) {
+                        sizes.push((id, name, bytes, crate::room::on_disk(disk, &place)));
                     }
                 }
-                sizes.sort_by_key(|(.., bytes)| std::cmp::Reverse(*bytes));
-                (free, sizes)
+                sizes.sort_by_key(|(_, _, bytes, _)| std::cmp::Reverse(*bytes));
+                (disk, sizes)
             },
             |app, ui, measured| {
                 *app.room.lock().unwrap() = Some(measured);
@@ -2180,30 +2196,37 @@ impl App {
 
     /// "Room on this device" on Home: how much is free and what the person's apps
     /// take, then the largest of them, each a way to its page (where it is removed).
-    pub(crate) fn room_row(&self) -> Option<Section> {
+    /// And what share of all the room each of those is, for a TV's bar of it.
+    pub(crate) fn room_row(&self, ui: &AppWindow) -> Option<Section> {
         const SHOWN: usize = 5;
-        let (free, sizes) = self.room.lock().unwrap().clone()?;
+        let (disk, sizes) = self.room.lock().unwrap().clone()?;
         if sizes.is_empty() {
             return None;
         }
-        let total: u64 = sizes.iter().map(|(.., bytes)| bytes).sum();
+        let total: u64 = sizes.iter().map(|(_, _, bytes, _)| bytes).sum();
         let take = crate::l(format!("Your apps take {}", crumpet_fetch::model::human_size(total)));
-        let note = match free {
-            Some(free) => {
+        let note = match disk {
+            Some((free, _)) => {
                 format!("{}  ·  {take}", crate::l(format!("{} free", crumpet_fetch::model::human_size(free))))
             }
             None => take.to_string(),
         };
-        let cards: Vec<AppCard> = sizes
+        let (cards, taken): (Vec<AppCard>, Vec<(u64, bool)>) = sizes
             .into_iter()
             .take(SHOWN)
-            .filter_map(|(id, name, bytes)| {
+            .filter_map(|(id, name, bytes, here)| {
                 let mut app = crumpet_fetch::model::AppSummary::new(AppId::parse(&id)?, name);
                 app.installed_size = Some(bytes);
-                Some(self.card(&app))
+                Some((self.card(&app), (bytes, here)))
             })
-            .filter(|card| !card.adult)
-            .collect();
+            .filter(|(card, _)| !card.adult)
+            .unzip();
+        let (shares, left) = crate::room::shares(disk, total, &taken);
+        let store = ui.global::<Store>();
+        store.set_home_room_free(left);
+        if let Some(made) = crate::models::put(store.get_home_room_shares(), shares) {
+            store.set_home_room_shares(made);
+        }
         (!cards.is_empty()).then(|| Section {
             title: crate::l("Room on this device"),
             note: note.into(),
@@ -2515,6 +2538,26 @@ impl App {
             .any(|path| crumpet_fetch_install::teacake::folder_of(&self.dirs, Path::new(path)).is_some())
     }
 
+    /// Is it in a folder of its own that is removed whole: a program that came as an archive, a
+    /// Windows program with all of its Windows, a game from GOG, Epic or Amazon?
+    fn has_its_own_folder(&self, entry: &InstalledApp) -> bool {
+        let placed = entry.path.as_ref().filter(|_| entry.store_managed && !self.is_the_systems(entry));
+        let inside = placed.and_then(|path| Path::new(path).strip_prefix(&self.dirs.applications).ok());
+        inside.is_some_and(|rest| rest.components().count() > 1)
+    }
+
+    /// What removing this app does, said before it is done (see `pages::removal`).
+    pub(crate) fn removal_of(&self, entry: &InstalledApp) -> &'static str {
+        if self.is_teacakes(entry) {
+            // (Its app takes its folder with it.)
+            "This uninstalls it from this device, with everything you saved in it."
+        } else if self.has_its_own_folder(entry) {
+            "This deletes the app's folder, with anything it saved in there."
+        } else {
+            crate::pages::removal(&entry.id, Some(entry))
+        }
+    }
+
     /// Did a package file or a Flatpak become this app, which the system or Flatpak removes?
     fn is_the_systems(&self, entry: &InstalledApp) -> bool {
         AppId::parse(&entry.package).is_some() || install::flatpak_app_id_ok(&entry.flatpak)
@@ -2794,9 +2837,28 @@ pub(crate) fn opening_lines(text: &str) -> String {
     format!("{cut}…")
 }
 
+/// Is a review without a title short enough to stand whole in a TV's banner, where the
+/// person has text drawn as large as it goes? About four lines of 55 letters, a letter of
+/// Chinese, Japanese or Korean as wide as two.
+fn room_for_a_review(text: &str) -> bool {
+    const LINES: usize = 4;
+    const LETTERS: usize = 55;
+    let wide = |letter: char| if ('\u{1100}'..'\u{1200}').contains(&letter) || letter >= '\u{2E80}' { 2 } else { 1 };
+    let lines = |line: &str| line.chars().map(wide).sum::<usize>().div_ceil(LETTERS).max(1);
+    text.trim().lines().map(lines).sum::<usize>() <= LINES
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_review_without_a_title_is_short_enough_for_a_tv() {
+        assert!(room_for_a_review("Works well enough. I moved everything over in an evening."));
+        assert!(!room_for_a_review(&"It does all of it. ".repeat(20)));
+        assert!(!room_for_a_review("One\nfew\nwords\na\nline"), "each on a line of its own");
+        assert!(room_for_a_review(&"動".repeat(100)) && !room_for_a_review(&"動".repeat(120)));
+    }
 
     #[test]
     fn a_shortcut_in_the_start_menu_is_started_by_the_system() {

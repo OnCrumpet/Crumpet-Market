@@ -40,13 +40,14 @@ impl App {
         let Some(file) = file else { return };
         let before = Choices::read(&file).proton;
         self.change_windows(ui, id, |choices| choices.proton = proton);
-        if proton == Proton::Cachyos && before != proton {
+        if proton == Proton::Cachyos && before != proton && self.wants_cachyos() {
             return self.bring_cachyos(Some((file, before)));
         }
         self.let_go_of_cachyos(ui);
     }
 
-    /// Is Proton-CachyOS wanted for anything? Not with Windows apps switched off and none here.
+    /// Is Proton-CachyOS wanted for anything? Not where the person wants no Windows apps and has
+    /// none, whatever was chosen for them once.
     fn wants_cachyos(&self) -> bool {
         protons::is_wanted(&self.dirs, self.state().settings.switches().windows_apps)
     }
@@ -192,5 +193,29 @@ mod tests {
         put_back(waiting);
         assert!(Choices::read(&kept).proton == Proton::Ge && Choices::read(&changed).proton == Proton::Standard);
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Where it could not be fetched, every choice of it is what it was before; one that was
+    /// changed to something else meanwhile is left alone.
+    #[test]
+    fn a_choice_that_could_not_be_had_is_put_back() {
+        let root = std::env::temp_dir().join(format!("crumpet-protons-{}", std::process::id()));
+        std::fs::create_dir_all(&root).unwrap();
+        let file = |name: &str, proton: Proton| {
+            let file = root.join(name);
+            Choices { proton, ..Choices::default() }.write(&file).unwrap();
+            file
+        };
+        let (all, one, changed) =
+            (file("all", Proton::Cachyos), file("one", Proton::Cachyos), file("changed", Proton::Standard));
+        put_back(vec![
+            (all.clone(), Proton::Ge),
+            (one.clone(), Proton::Unset),
+            (changed.clone(), Proton::Ge),
+            (root.join("never written"), Proton::Ge),
+        ]);
+        let says = |file: &PathBuf| Choices::read(file).proton;
+        assert_eq!((says(&all), says(&one), says(&changed)), (Proton::Ge, Proton::Unset, Proton::Standard));
+        let _ = std::fs::remove_dir_all(root);
     }
 }

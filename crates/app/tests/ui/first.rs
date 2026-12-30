@@ -337,7 +337,7 @@ fn winget_goes_in_first_where_it_is_what_installs_the_launcher() {
     app.stand_in("Marlin Launcher", "winget:Nobody.Nothing");
     app.open(&ui, GAME);
     store.invoke_install(0);
-    assert_eq!(store.get_gate(), 2, "{}", store.get_toast());
+    assert_eq!((store.get_gate(), store.get_gate_title().as_str()), (2, "Enter the PIN to install winget"));
     store.invoke_gate_answer(false);
     assert!(store.get_can_set_up_winget() && !store.get_helper_going());
     store.invoke_install(0);
@@ -403,5 +403,157 @@ fn a_store_sign_in_on_a_tv_waits_for_the_browser_and_the_pin() {
         let asked = s.web_opened.lock().unwrap().iter().any(|(_, args)| args.starts_with("--hand-back="));
         assert_eq!((s.store().get_gate(), asked), (0, !ended), "{store}: {}", s.store().get_toast());
         assert!(!own_window.exists(), "{store}");
+    }
+}
+
+/// A device where installing asks for no PIN, but new sources of apps do.
+fn with_a_pin(s: &Session) {
+    s.store().invoke_set_pin();
+    s.store().invoke_gate_pin("2468".into());
+    s.store().invoke_gate_pin("2468".into());
+}
+
+/// What goes in first may have licences of its own. They are shown and accepted before it is
+/// installed, as from its own page; with a no, nothing is installed or left waiting.
+#[test]
+fn the_licences_of_what_goes_in_first_are_asked_about() {
+    for shell in SHELLS {
+        let s = start("linux-x64-debian+windows", shell);
+        s.app.stand_in("Marlin Launcher", "github:winspect/winspect");
+        s.app.open(&s.ui, GAME);
+        s.store().invoke_install(0);
+        assert_eq!(
+            (s.store().get_gate(), s.store().get_gate_title().as_str()),
+            (1, "Licences you accept"),
+            "{shell:?}"
+        );
+        assert!(s.store().get_gate_text().contains("Marlin Launcher"), "{shell:?}: {}", s.store().get_gate_text());
+        assert!(s.store().get_gate_links().row_count() > 0, "{shell:?}: there is something to read");
+        s.store().invoke_gate_answer(false);
+        assert_eq!((s.store().get_gate(), s.store().get_install_state()), (0, 0), "{shell:?}");
+        assert!(!s.store().get_helper_going() && s.app.state().shared.accepted.is_empty(), "{shell:?}");
+
+        s.store().invoke_install(0);
+        s.store().invoke_gate_answer(true);
+        assert_eq!(s.store().get_gate(), 0, "{shell:?}: once is enough");
+        assert!(!s.app.state().shared.accepted.is_empty(), "{shell:?}");
+    }
+}
+
+/// It changed hands since it was last installed: said, and asked about, as from its own page.
+#[test]
+fn what_goes_in_first_and_changed_hands_is_asked_about() {
+    let seed = r#"{"settings":{"welcomed":true},"library":[{"id":"flathub:io.quillpad.Quillpad","name":"Quillpad",
+        "version":"4.1.0","seen":{"publisher":"Somebody Else"}}]}"#;
+    let s = start_with("linux-x64-debian+windows", Shell::Desktop, Some(seed));
+    let log = fake_flatpak(&s);
+    let installed = || std::fs::read_to_string(&log).unwrap_or_default().contains("install");
+    s.app.stand_in("Marlin Launcher", "flathub:io.quillpad.Quillpad");
+    s.app.open(&s.ui, GAME);
+    s.store().invoke_install(0);
+    assert_eq!((s.store().get_gate(), s.store().get_gate_yes().as_str()), (1, "Install anyway"));
+    assert!(s.store().get_gate_text().contains("Somebody Else"), "{}", s.store().get_gate_text());
+    assert_eq!(s.store().get_gate_title(), "Marlin Launcher has changed since you installed it");
+    s.store().invoke_gate_answer(false);
+    assert!(s.store().get_gate() == 0 && !s.store().get_helper_going() && !installed());
+    s.store().invoke_install(0);
+    s.store().invoke_gate_answer(true);
+    assert_eq!(s.store().get_gate(), 0, "once is enough");
+    assert!(installed());
+}
+
+/// GameMode's switch puts GameMode in. It is on once that is here, and off where it could not
+/// be had or the PIN was not given.
+#[test]
+fn a_switch_puts_in_the_program_it_turns_on() {
+    for (then, pin) in [("", false), ("exit 1", false), ("", true)] {
+        let s = start("linux-x64-debian+windows", Shell::Desktop);
+        s.app.stand_in("GameMode", "apt:pinecone");
+        when_a_package_is_installed(&s, then);
+        if pin {
+            with_a_pin(&s);
+            s.store().invoke_set_pin_for_installs(true);
+        }
+        assert!(!s.store().get_windows_gamemode());
+        s.store().invoke_set_windows_gamemode(true);
+        if pin {
+            assert_eq!(s.store().get_gate_title(), "Enter the PIN to install GameMode");
+            s.store().invoke_gate_cancel();
+            assert!(!s.store().get_windows_gamemode() && asked_of_the_system(&s).is_empty());
+            s.store().invoke_set_windows_gamemode(true);
+            s.store().invoke_gate_pin("2468".into());
+        }
+        assert!(asked_of_the_system(&s).contains("pinecone"), "{then:?} {pin}: {}", s.store().get_toast());
+        assert_eq!(s.store().get_windows_gamemode(), then.is_empty(), "{then:?} {pin}");
+        if !then.is_empty() {
+            let said = s.store().get_toast();
+            assert!(said.starts_with("GameMode could not be installed."), "{said}");
+        }
+    }
+}
+
+/// A store that needs Flatpak, on a device without: Flatpak brings all of Flathub's apps, so
+/// that is asked first, and the question about the store itself comes after it.
+#[test]
+fn a_flatpak_store_asks_before_it_sets_up_flatpak() {
+    let s = start("linux-x64-arch+no-flatpak", Shell::Desktop);
+    fake_flatpak(&s);
+    when_a_package_is_installed(&s, "");
+    let file = s.dirs.downloads.join("harbor.flatpakrepo");
+    std::fs::create_dir_all(&s.dirs.downloads).unwrap();
+    let demo = crumpet_fetch::Catalog::demo(Platform::preset("linux-x64-arch").unwrap());
+    std::fs::write(&file, demo.http().get(crumpet_fetch::demo::FLATPAK_STORE).unwrap()).unwrap();
+    for from in [file.to_string_lossy().to_string(), crumpet_fetch::demo::FLATPAK_STORE.to_string()] {
+        s.app.search(&s.ui, &from);
+        assert_eq!((s.store().get_gate(), s.store().get_gate_title().as_str()), (1, "Set up Flatpak?"), "{from}");
+        s.store().invoke_gate_answer(false);
+        assert!(s.store().get_gate() == 0 && asked_of_the_system(&s).is_empty(), "{from}");
+    }
+    assert!(!s.app.state().settings.adult_confirmed);
+    s.app.search(&s.ui, file.to_string_lossy().as_ref());
+    s.store().invoke_gate_answer(true);
+    assert!(asked_of_the_system(&s).contains("flatpak"), "{}", s.store().get_toast());
+    assert!(!s.app.state().settings.adult_confirmed, "a yes to Flatpak is a yes to nothing else");
+    let title = s.store().get_gate_title();
+    assert!(s.store().get_gate() == 1 && title.starts_with("Add "), "{title}: {}", s.store().get_toast());
+}
+
+/// The PIN was asked for on one app's page, and another page is open by the time it is given:
+/// what goes on is the app it was asked for.
+#[test]
+fn setting_up_flatpak_goes_on_with_the_page_it_was_asked_for_from() {
+    let s = start("linux-x64-arch+no-flatpak", Shell::Desktop);
+    let log = fake_flatpak(&s);
+    when_a_package_is_installed(&s, "");
+    with_a_pin(&s);
+    s.app.open(&s.ui, "flathub:io.quillpad.Quillpad");
+    s.store().invoke_install_helper();
+    assert_eq!(s.store().get_gate_title(), "Enter the PIN to install Flatpak");
+    s.app.open(&s.ui, "flathub:org.sundial.Sundial");
+    assert_eq!(s.store().get_gate(), 2, "the question stands");
+    s.store().invoke_gate_pin("2468".into());
+    let said = std::fs::read_to_string(&log).unwrap_or_default();
+    assert!(said.contains("Quillpad") && !said.contains("Sundial"), "{said}");
+}
+
+/// What the main button says and what can be pressed while something else goes in first, the
+/// same in all three layouts.
+#[test]
+fn the_page_shows_what_goes_in_first_and_cancel_stops_it() {
+    for shell in SHELLS {
+        let s = start("linux-x64-arch+no-flatpak", shell);
+        s.app.hold_download(&s.ui, Some(("github:relay-app/relay".into(), "Relay".into())));
+        s.app.open(&s.ui, "flathub:io.quillpad.Quillpad");
+        s.store().invoke_install_helper();
+        assert!(s.has("Queued  ·  waiting its turn"), "{shell:?}");
+        // Its turn has come.
+        s.app.hold_download(&s.ui, Some(("pacman:flatpak".into(), "Flatpak".into())));
+        assert!(s.has("Installing Flatpak"), "{shell:?}");
+        assert!(!s.has("Queued  ·  waiting its turn"), "{shell:?}");
+        std::thread::sleep(std::time::Duration::from_millis(1600)); // (No second press of the same.)
+        s.activate(if shell == Shell::Tv { "Cancel" } else { "Cancel Flatpak" });
+        // Wanted for this page alone, it is stopped like any install.
+        assert!(s.app.is_to_stop(), "{shell:?}: {}", s.store().get_toast());
+        assert!(!s.store().get_toast().contains("wanted elsewhere"), "{shell:?}: {}", s.store().get_toast());
     }
 }

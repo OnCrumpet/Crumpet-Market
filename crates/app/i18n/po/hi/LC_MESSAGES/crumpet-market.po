@@ -164,6 +164,10 @@ msgctxt "SettingsWords"
 msgid "Accepted for installs, each with where to read it."
 msgstr "इंस्टॉल के लिए स्वीकार किए गए, हर एक के साथ उसे पढ़ने की जगह।"
 
+msgctxt "PickPanel"
+msgid "Access"
+msgstr "पहुँच"
+
 msgctxt "SafetyRows"
 msgid "Access"
 msgstr "पहुँच"
@@ -336,6 +340,10 @@ msgctxt "TvShell"
 msgid "Adult content uncovered (off in Family mode)"
 msgstr "वयस्क सामग्री बिना ढके (फ़ैमिली मोड में बंद)"
 
+msgctxt "VideosAsk"
+msgid "Agree and show videos"
+msgstr "सहमत हों और वीडियो दिखाएँ"
+
 msgctxt "DesktopShell"
 msgid "All"
 msgstr "सभी"
@@ -380,6 +388,14 @@ msgctxt "TvShell"
 msgid "Allow at GitHub"
 msgstr "GitHub पर अनुमति दें"
 
+msgctxt "SignInNotice"
+msgid "Already own it on {}? Sign in to see if you can install it here."
+msgstr "{} पर यह पहले से आपके पास है? यहाँ इंस्टॉल हो सकता है या नहीं, यह देखने के लिए साइन इन करें।"
+
+msgctxt "TvShell"
+msgid "Already own it on {}? Sign in to see if you can install it here."
+msgstr "{} पर यह पहले से आपके पास है? यहाँ इंस्टॉल हो सकता है या नहीं, यह देखने के लिए साइन इन करें।"
+
 msgctxt "SettingsCards"
 msgid "Also show apps that do not run on this device"
 msgstr "वे ऐप भी दिखाएँ जो इस डिवाइस पर नहीं चलते"
@@ -391,6 +407,10 @@ msgstr "वे ऐप भी दिखाएँ जो इस डिवाइस
 msgctxt "SettingsWords"
 msgid "Also show what its uploader stated no rights for. Each is marked \"Uploader stated no rights\": much of it is somebody's property, kept by the Archive as a library keeps things."
 msgstr "वह भी दिखाएँ जिसके लिए अपलोड करने वाले ने कोई अधिकार नहीं बताए। हर एक पर \"अपलोड करने वाले ने अधिकार नहीं बताए\" लिखा होता है: इसमें बहुत कुछ किसी की संपत्ति है, जिसे Archive पुस्तकालय की तरह रखता है।"
+
+msgctxt "ComparePanel"
+msgid "Also sold at"
+msgstr "यहाँ भी बिकता है"
 
 msgctxt "DetailsBody"
 msgid "Always"
@@ -564,6 +584,14 @@ msgctxt "TvShell"
 msgid "Asking GitHub what people have shared…"
 msgstr "GitHub से पूछा जा रहा है कि लोगों ने क्या साझा किया है…"
 
+msgctxt "ComparePanel"
+msgid "Asking it…"
+msgstr "पूछ रहे हैं…"
+
+msgctxt "TvCompareFact"
+msgid "Asking it…"
+msgstr "पूछ रहे हैं…"
+
 msgctxt "SettingsWords"
 msgid "Asks the system for its full speed while a Windows app runs."
 msgstr "Windows ऐप चलते समय सिस्टम से उसकी पूरी रफ़्तार माँगता है।"
@@ -620,6 +648,14 @@ msgctxt "BackLink"
 msgid "Back to {}"
 msgstr "{} पर वापस जाएँ"
 
+msgctxt "PlayerBar"
+msgid "Back {} seconds"
+msgstr "{} सेकंड पीछे"
+
+msgctxt "PlayerKeys"
+msgid "Back {} seconds"
+msgstr "{} सेकंड पीछे"
+
 msgctxt "PluginsBody"
 msgid "Before you add it"
 msgstr "जोड़ने से पहले"
@@ -636,11 +672,19 @@ msgctxt "OptionCard"
 msgid "Best for this device"
 msgstr "इस डिवाइस के लिए सबसे अच्छा"
 
+msgctxt "ComparePanel"
+msgid "Best here"
+msgstr "यहाँ सबसे अच्छा"
+
 msgctxt "SettingsCards"
 msgid "Best here"
 msgstr "यहाँ सबसे अच्छा"
 
 msgctxt "SourceTabs"
+msgid "Best here"
+msgstr "यहाँ सबसे अच्छा"
+
+msgctxt "SourceWords"
 msgid "Best here"
 msgstr "यहाँ सबसे अच्छा"
 
@@ -1032,6 +1076,10 @@ msgctxt "BrowserPicker"
 msgid "Close"
 msgstr "बंद करें"
 
+msgctxt "ComparePanel"
+msgid "Close"
+msgstr "बंद करें"
+
 msgctxt "DetailsBody"
 msgid "Close"
 msgstr "बंद करें"
@@ -1056,7 +1104,7 @@ msgctxt "VideoOverlay"
 msgid "Close"
 msgstr "बंद करें"
 
-msgctxt "DetailsBody"
+msgctxt "ComparePanel"
 msgid "Close the list of sources"
 msgstr "स्रोतों की सूची बंद करें"
 
@@ -1100,7 +1148,11 @@ msgctxt "TvShell"
 msgid "Community"
 msgstr "समुदाय"
 
-msgctxt "SourceTabs"
+msgctxt "SourceEnd"
+msgid "Compare"
+msgstr "तुलना करें"
+
+msgctxt "SourceFit"
 msgid "Compare"
 msgstr "तुलना करें"
 
@@ -1220,6 +1272,14 @@ msgctxt "DetailsBody"
 msgid "Connect your Steam account to review this game."
 msgstr "इस गेम की समीक्षा करने के लिए अपना Steam खाता जोड़ें।"
 
+msgctxt "BarWords"
+msgid "Connecting…"
+msgstr "कनेक्ट हो रहा है…"
+
+msgctxt "SoundNow"
+msgid "Connecting…"
+msgstr "कनेक्ट हो रहा है…"
+
 msgctxt "CommandBox"
 msgid "Copied"
 msgstr "कॉपी हुआ"
@@ -1279,6 +1339,10 @@ msgstr "Copyright © Crumpet Market के योगदानकर्ता। 
 msgctxt "DetailsBody"
 msgid "Couldn't load this app"
 msgstr "यह ऐप लोड नहीं हो सका"
+
+msgctxt "DropdownList"
+msgid "Country for prices"
+msgstr "कीमतों के लिए देश"
 
 msgctxt "SettingsCards"
 msgid "Country for prices"
@@ -1556,6 +1620,10 @@ msgctxt "TvShell"
 msgid "Download anyway: {}"
 msgstr "फिर भी डाउनलोड करें: {}"
 
+msgctxt "PickPanel"
+msgid "Download check"
+msgstr "डाउनलोड की जाँच"
+
 msgctxt "SafetyRows"
 msgid "Download check"
 msgstr "डाउनलोड की जाँच"
@@ -1608,6 +1676,22 @@ msgctxt "GameKeys"
 msgid "Each is optional, free from its site, and kept on this device with your other sign-ins."
 msgstr "हर एक वैकल्पिक है, अपनी साइट पर मुफ़्त है, और इस डिवाइस पर आपके अन्य साइन-इन के साथ रखा जाता है।"
 
+msgctxt "TvVideosHead"
+msgid "Each opens on YouTube."
+msgstr "हर वीडियो YouTube पर खुलता है।"
+
+msgctxt "VideosHead"
+msgid "Each opens on YouTube."
+msgstr "हर वीडियो YouTube पर खुलता है।"
+
+msgctxt "StreamsHead"
+msgid "Each opens where it is streamed. Nobody at Crumpet chooses or checks them."
+msgstr "हर स्ट्रीम वहीं खुलती है जहाँ वह चल रही है। Crumpet में कोई इन्हें न चुनता है, न जाँचता है।"
+
+msgctxt "TvStreamsHead"
+msgid "Each opens where it is streamed. Nobody at Crumpet chooses or checks them."
+msgstr "हर स्ट्रीम वहीं खुलती है जहाँ वह चल रही है। Crumpet में कोई इन्हें न चुनता है, न जाँचता है।"
+
 msgctxt "SystemBody"
 msgid "Earlier logs"
 msgstr "पिछले लॉग"
@@ -1615,6 +1699,22 @@ msgstr "पिछले लॉग"
 msgctxt "SystemLogPanel"
 msgid "Earlier logs"
 msgstr "पिछले लॉग"
+
+msgctxt "Said"
+msgid "Ends in {n} day"
+msgid_plural "Ends in {n} days"
+msgstr[0] "{n} दिन बाकी"
+msgstr[1] "{n} दिन बाकी"
+
+msgctxt "Said"
+msgid "Ends in {n} hour"
+msgid_plural "Ends in {n} hours"
+msgstr[0] "{n} घंटा बाकी"
+msgstr[1] "{n} घंटे बाकी"
+
+msgctxt "Said"
+msgid "Ends within the hour"
+msgstr "एक घंटे के भीतर समाप्त"
 
 msgctxt "EpicAccount"
 msgid "Epic Games"
@@ -1740,6 +1840,10 @@ msgctxt "TvShell"
 msgid "Fetching what people wrote…"
 msgstr "लोगों ने जो लिखा वह ला रहे हैं…"
 
+msgctxt "PlayerBar"
+msgid "Fewer buttons"
+msgstr "कम बटन"
+
 msgctxt "DetailsBody"
 msgid "Files and versions"
 msgstr "फ़ाइलें और संस्करण"
@@ -1848,6 +1952,14 @@ msgctxt "GameKeys"
 msgid "Forget {}"
 msgstr "{} भूलें"
 
+msgctxt "PlayerBar"
+msgid "Forward {} seconds"
+msgstr "{} सेकंड आगे"
+
+msgctxt "PlayerKeys"
+msgid "Forward {} seconds"
+msgstr "{} सेकंड आगे"
+
 msgctxt "SimilarPanel"
 msgid "Found by what they say they do. Not all of them may be alternatives."
 msgstr "ये इनके अपने विवरण से मिले हैं। हो सकता है सभी विकल्प न हों।"
@@ -1864,13 +1976,29 @@ msgctxt "SettingsWords"
 msgid "Frames a second and temperatures, drawn over the app by MangoHud."
 msgstr "फ़्रेम प्रति सेकंड और तापमान, जिन्हें MangoHud ऐप के ऊपर दिखाता है।"
 
+msgctxt "Cost"
+msgid "Free"
+msgstr "मुफ़्त"
+
 msgctxt "DetailsBody"
+msgid "Free"
+msgstr "मुफ़्त"
+
+msgctxt "Said"
 msgid "Free"
 msgstr "मुफ़्त"
 
 msgctxt "TvShell"
 msgid "Free"
 msgstr "मुफ़्त"
+
+msgctxt "GiveawayBanner"
+msgid "Free for a limited time"
+msgstr "सीमित समय के लिए मुफ़्त"
+
+msgctxt "TvGiveawayBanner"
+msgid "Free for a limited time"
+msgstr "सीमित समय के लिए मुफ़्त"
 
 msgctxt "ResultOrder"
 msgid "Free only"
@@ -1881,6 +2009,10 @@ msgid "From"
 msgstr "स्रोत"
 
 msgctxt "SimilarPanel"
+msgid "From"
+msgstr "स्रोत"
+
+msgctxt "TvBesideBanner"
 msgid "From"
 msgstr "स्रोत"
 
@@ -1899,6 +2031,14 @@ msgstr "इसके निर्माताओं की ओर से"
 msgctxt "TvShell"
 msgid "From its makers"
 msgstr "इसके निर्माताओं की ओर से"
+
+msgctxt "TvVideosHead"
+msgid "From the channel {}. Each opens on YouTube."
+msgstr "चैनल {} से। हर वीडियो YouTube पर खुलता है।"
+
+msgctxt "VideosHead"
+msgid "From the channel {}. Each opens on YouTube."
+msgstr "चैनल {} से। हर वीडियो YouTube पर खुलता है।"
 
 msgctxt "CreditMark"
 msgid "From {0}: {1}. Open it there"
@@ -1949,8 +2089,8 @@ msgid "Game controller"
 msgstr "गेम कंट्रोलर"
 
 msgctxt "SettingsCards"
-msgid "Game controller: its D-pad or stick moves about, its lower button is OK and its right one Back. Switch this off if every press counts twice, which happens where something else (Steam, for one) already turns the controller into key presses."
-msgstr "गेम कंट्रोलर: इसका डी-पैड या स्टिक घुमाता है, नीचे का बटन OK है और दायाँ बटन वापस। अगर हर दबाव दो बार गिना जाए तो इसे बंद करें; ऐसा तब होता है जब कोई और चीज़ (जैसे Steam) पहले से कंट्रोलर को कुंजी दबाव में बदल रही हो।"
+msgid "Game controller: use it to move around Crumpet Market. If every press counts twice, another app such as Steam is handling it too, so switch this off here."
+msgstr "गेम कंट्रोलर: इससे Crumpet Market में घूमें। अगर हर दबाव दो बार गिना जाए, तो Steam जैसा कोई दूसरा ऐप भी कंट्रोलर को संभाल रहा है; तब इसे यहाँ बंद करें।"
 
 msgctxt "SettingsWords"
 msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown, except from GitHub, GitLab and Codeberg, where anyone can publish: from there, only what people picked is offered."
@@ -2060,6 +2200,14 @@ msgctxt "TvShell"
 msgid "Having the music on"
 msgstr "संगीत चालू रखना"
 
+msgctxt "SoundRow"
+msgid "Heard"
+msgstr "सुना हुआ"
+
+msgctxt "SoundRow"
+msgid "Heard: press if it was not"
+msgstr "सुना हुआ: अगर नहीं सुना तो दबाएँ"
+
 msgctxt "VerdictLine"
 msgid "Hide security details"
 msgstr "सुरक्षा विवरण छिपाएँ"
@@ -2113,6 +2261,14 @@ msgstr "होम"
 msgctxt "ProtonCards"
 msgid "How Windows apps run"
 msgstr "Windows ऐप कैसे चलते हैं"
+
+msgctxt "SoundLine"
+msgid "How far along it is"
+msgstr "कहाँ तक पहुँचा"
+
+msgctxt "PickPanel"
+msgid "How it is built"
+msgstr "यह कैसे बनता है"
 
 msgctxt "SafetyRows"
 msgid "How it is built"
@@ -2207,10 +2363,6 @@ msgid "Information"
 msgstr "जानकारी"
 
 msgctxt "TvShell"
-msgid "Information"
-msgstr "जानकारी"
-
-msgctxt "TvShell"
 msgid "Information about apps"
 msgstr "ऐप के बारे में जानकारी"
 
@@ -2274,6 +2426,10 @@ msgctxt "CardSaid"
 msgid "Installed"
 msgstr "इंस्टॉल है"
 
+msgctxt "ComparePanel"
+msgid "Installed"
+msgstr "इंस्टॉल है"
+
 msgctxt "CornerPill"
 msgid "Installed"
 msgstr "इंस्टॉल है"
@@ -2282,7 +2438,7 @@ msgctxt "DetailsBody"
 msgid "Installed"
 msgstr "इंस्टॉल है"
 
-msgctxt "SimilarPanel"
+msgctxt "TvBesideBanner"
 msgid "Installed"
 msgstr "इंस्टॉल है"
 
@@ -2305,6 +2461,10 @@ msgstr "{} से इंस्टॉल किया गया"
 msgctxt "SettingsWords"
 msgid "Installers and other files Crumpet Market downloads are saved here. Apps that run as one file (AppImages) are then moved to the Applications folder in your home folder; packages, Flatpaks and store apps go where your system puts them."
 msgstr "Crumpet Market जो इंस्टॉलर और अन्य फ़ाइलें डाउनलोड करता है, वे यहाँ सेव होती हैं। एक फ़ाइल के रूप में चलने वाले ऐप (AppImage) फिर आपके होम फ़ोल्डर के Applications फ़ोल्डर में चले जाते हैं; पैकेज, Flatpak और स्टोर के ऐप वहाँ जाते हैं जहाँ आपका सिस्टम उन्हें रखता है।"
+
+msgctxt "ComparePanel"
+msgid "Installing from {}"
+msgstr "{} से इंस्टॉल हो रहा है"
 
 msgctxt "SourceTabs"
 msgid "Installing from {}"
@@ -2410,6 +2570,14 @@ msgctxt "SettingsCards"
 msgid "Its privacy page"
 msgstr "इसका गोपनीयता पेज"
 
+msgctxt "ComparePanel"
+msgid "Its source did not answer"
+msgstr "स्रोत ने जवाब नहीं दिया"
+
+msgctxt "TvShell"
+msgid "Its source did not answer"
+msgstr "स्रोत ने जवाब नहीं दिया"
+
 msgctxt "BorrowedSafety"
 msgid "Its weakest checks"
 msgstr "इसकी सबसे कमज़ोर जाँचें"
@@ -2505,6 +2673,10 @@ msgstr "फ़ाइल का प्रकार"
 msgctxt "GameKinds"
 msgid "Kinds of game"
 msgstr "गेम के प्रकार"
+
+msgctxt "DropdownList"
+msgid "Language"
+msgstr "भाषा"
 
 msgctxt "SettingsCards"
 msgid "Language"
@@ -2651,6 +2823,22 @@ msgstr "सूचियाँ जो सबके लिए एक जैसी 
 msgctxt "TvShell"
 msgid "Lists that are the same for everyone"
 msgstr "सूचियाँ जो सबके लिए एक जैसी हैं"
+
+msgctxt "StreamsHead"
+msgid "Live now on {}"
+msgstr "अभी {} पर लाइव"
+
+msgctxt "TvStreamsHead"
+msgid "Live now on {}"
+msgstr "अभी {} पर लाइव"
+
+msgctxt "StreamsHead"
+msgid "Live now on {} and {}"
+msgstr "अभी {} और {} पर लाइव"
+
+msgctxt "TvStreamsHead"
+msgid "Live now on {} and {}"
+msgstr "अभी {} और {} पर लाइव"
 
 msgctxt "TvShell"
 msgid "Loading the video…"
@@ -2800,6 +2988,10 @@ msgctxt "SettingsWords"
 msgid "Many apps come more than one way. Choose which Crumpet Market offers first when there is a choice. Automatic picks what suits this system: its own packages on most, Flatpak on a read-only system such as Fedora Kinoite. You can always pick another on an app's page."
 msgstr "कई ऐप एक से ज़्यादा तरीकों से मिलते हैं। चुनें कि विकल्प होने पर Crumpet Market पहले कौन-सा दिखाए। अपने-आप वही चुनता है जो इस सिस्टम के लिए ठीक है: ज़्यादातर पर सिस्टम के अपने पैकेज, और Fedora Kinoite जैसे रीड-ओनली सिस्टम पर Flatpak। ऐप के पेज पर आप हमेशा दूसरा चुन सकते हैं।"
 
+msgctxt "SoundRow"
+msgid "Mark as heard"
+msgstr "सुना हुआ चिह्नित करें"
+
 msgctxt "SettingsCards"
 msgid "Match system"
 msgstr "सिस्टम जैसा"
@@ -2848,6 +3040,10 @@ msgctxt "TvShell"
 msgid "More about {}"
 msgstr "{} के बारे में और"
 
+msgctxt "PlayerBar"
+msgid "More buttons"
+msgstr "और बटन"
+
 msgctxt "DetailsBody"
 msgid "More info"
 msgstr "और जानकारी"
@@ -2871,6 +3067,10 @@ msgstr "ऐसे और"
 msgctxt "PluginPanel"
 msgid "More repositories ({})"
 msgstr "और रिपॉज़िटरी ({})"
+
+msgctxt "TvShell"
+msgid "More ways"
+msgstr "अन्य तरीक़े"
 
 msgctxt "ResultOrder"
 msgid "Most popular"
@@ -2945,6 +3145,10 @@ msgid "Never"
 msgstr "कभी नहीं"
 
 msgctxt "CornerPill"
+msgid "New version"
+msgstr "नया संस्करण"
+
+msgctxt "TvBesideBanner"
 msgid "New version"
 msgstr "नया संस्करण"
 
@@ -3184,6 +3388,14 @@ msgctxt "TvShell"
 msgid "Nothing: trailers open in another player"
 msgstr "कुछ नहीं: ट्रेलर किसी दूसरे प्लेयर में खुलते हैं"
 
+msgctxt "PlayerBar"
+msgid "Now playing: {}"
+msgstr "अभी चल रहा है: {}"
+
+msgctxt "SoundNow"
+msgid "Now playing: {}"
+msgstr "अभी चल रहा है: {}"
+
 msgctxt "ChartEntry"
 msgid "Number {0}: {1}"
 msgstr "नंबर {0}: {1}"
@@ -3280,6 +3492,10 @@ msgctxt "FamilyRow"
 msgid "Official"
 msgstr "आधिकारिक"
 
+msgctxt "TvShell"
+msgid "Official"
+msgstr "आधिकारिक"
+
 msgctxt "ProtonCards"
 msgid "On"
 msgstr "चालू"
@@ -3296,10 +3512,6 @@ msgctxt "PluginsBody"
 msgid "On GitHub since"
 msgstr "GitHub पर कब से"
 
-msgctxt "GameKeys"
-msgid "On a game's Prices tab, every authorised store's price and the lowest it has been."
-msgstr "किसी गेम के कीमतें टैब पर, हर अधिकृत स्टोर की कीमत और अब तक की सबसे कम कीमत।"
-
 msgctxt "SaleBanner"
 msgid "On sale now"
 msgstr "अभी सेल में"
@@ -3307,6 +3519,14 @@ msgstr "अभी सेल में"
 msgctxt "TvSaleBanner"
 msgid "On sale now"
 msgstr "अभी सेल में"
+
+msgctxt "BarWords"
+msgid "On the air"
+msgstr "ऑन एयर"
+
+msgctxt "SoundNow"
+msgid "On the air"
+msgstr "ऑन एयर"
 
 msgctxt "GitHubAccount"
 msgid "On this or any other device, open github.com/login/device and enter this code:"
@@ -3319,6 +3539,10 @@ msgstr "इस या किसी भी दूसरे डिवाइस प
 msgctxt "TvShell"
 msgid "On this or any other device, open github.com/login/device and enter this code:"
 msgstr "इस या किसी भी दूसरे डिवाइस पर github.com/login/device खोलें और यह कोड डालें:"
+
+msgctxt "ComparePanel"
+msgid "On this page"
+msgstr "इस पेज पर"
 
 msgctxt "TvShell"
 msgid "On your phone"
@@ -3395,6 +3619,14 @@ msgstr "डाउनलोड फ़ोल्डर खोलें"
 msgctxt "SettingsCards"
 msgid "Open folder"
 msgstr "फ़ोल्डर खोलें"
+
+msgctxt "PlayerBar"
+msgid "Open in another player"
+msgstr "दूसरे प्लेयर में खोलें"
+
+msgctxt "PlayerKeys"
+msgid "Open in another player"
+msgstr "दूसरे प्लेयर में खोलें"
 
 msgctxt "ProtonCards"
 msgid "Open its folder"
@@ -3480,6 +3712,10 @@ msgctxt "AddOnsPanel"
 msgid "Open {}"
 msgstr "{} खोलें"
 
+msgctxt "ArtCard"
+msgid "Open {}"
+msgstr "{} खोलें"
+
 msgctxt "CreditsPanel"
 msgid "Open {}"
 msgstr "{} खोलें"
@@ -3497,10 +3733,6 @@ msgid "Open {}"
 msgstr "{} खोलें"
 
 msgctxt "NotOffered"
-msgid "Open {}"
-msgstr "{} खोलें"
-
-msgctxt "SimilarPanel"
 msgid "Open {}"
 msgstr "{} खोलें"
 
@@ -3584,10 +3816,6 @@ msgctxt "TvShell"
 msgid "Other stores"
 msgstr "दूसरे स्टोर"
 
-msgctxt "TvShell"
-msgid "Other ways"
-msgstr "अन्य तरीक़े"
-
 msgctxt "FamilyPanel"
 msgid "Other ways to use {}"
 msgstr "{} इस्तेमाल करने के अन्य तरीके"
@@ -3611,6 +3839,10 @@ msgstr "अवलोकन"
 msgctxt "TvShell"
 msgid "Overview"
 msgstr "अवलोकन"
+
+msgctxt "TvShell"
+msgid "Own it on {}? Sign in"
+msgstr "{} पर आपके पास है? साइन इन करें"
 
 msgctxt "DetailsBody"
 msgid "PHONE APP"
@@ -3669,6 +3901,14 @@ msgid "Pause"
 msgstr "रोकें"
 
 msgctxt "DetailsBody"
+msgid "Pause"
+msgstr "रोकें"
+
+msgctxt "PlayButton"
+msgid "Pause"
+msgstr "रोकें"
+
+msgctxt "PlayerKeys"
 msgid "Pause"
 msgstr "रोकें"
 
@@ -3752,6 +3992,14 @@ msgctxt "TvShell"
 msgid "Picture {0} of {1}, large"
 msgstr "चित्र {1} में से {0}, बड़ा"
 
+msgctxt "PlayButton"
+msgid "Play"
+msgstr "चलाएँ"
+
+msgctxt "PlayerKeys"
+msgid "Play"
+msgstr "चलाएँ"
+
 msgctxt "VideoControls"
 msgid "Play"
 msgstr "चलाएँ"
@@ -3775,6 +4023,14 @@ msgstr "वीडियो चलाएँ: {}"
 msgctxt "TvShell"
 msgid "Play video: {}"
 msgstr "वीडियो चलाएँ: {}"
+
+msgctxt "SoundRow"
+msgid "Playing"
+msgstr "अभी चल रहा है"
+
+msgctxt "SoundTile"
+msgid "Playing"
+msgstr "अभी चल रहा है"
 
 msgctxt "SettingsCards"
 msgid "Playing a trailer the first time"
@@ -3924,6 +4180,10 @@ msgctxt "SimilarPanel"
 msgid "Price"
 msgstr "कीमत"
 
+msgctxt "TvBesideBanner"
+msgid "Price"
+msgstr "कीमत"
+
 msgctxt "TvFacts"
 msgid "Price"
 msgstr "कीमत"
@@ -3932,11 +4192,7 @@ msgctxt "TvShell"
 msgid "Price"
 msgstr "कीमत"
 
-msgctxt "DetailsBody"
-msgid "Prices"
-msgstr "कीमतें"
-
-msgctxt "PricesPanel"
+msgctxt "SourceEnd"
 msgid "Prices"
 msgstr "कीमतें"
 
@@ -4021,6 +4277,10 @@ msgid "Rating"
 msgstr "रेटिंग"
 
 msgctxt "SimilarPanel"
+msgid "Rating"
+msgstr "रेटिंग"
+
+msgctxt "TvBesideBanner"
 msgid "Rating"
 msgstr "रेटिंग"
 
@@ -4372,6 +4632,10 @@ msgctxt "TvShell"
 msgid "Review"
 msgstr "समीक्षा"
 
+msgctxt "PickPanel"
+msgid "Review process"
+msgstr "समीक्षा प्रक्रिया"
+
 msgctxt "SafetyRows"
 msgid "Review process"
 msgstr "समीक्षा प्रक्रिया"
@@ -4460,6 +4724,14 @@ msgctxt "GitHubAccount"
 msgid "Save"
 msgstr "सेव करें"
 
+msgctxt "KeepButton"
+msgid "Save it"
+msgstr "सहेजें"
+
+msgctxt "PlayerKeys"
+msgid "Save it"
+msgstr "सहेजें"
+
 msgctxt "SettingsCards"
 msgid "Save my list"
 msgstr "मेरी सूची सहेजें"
@@ -4491,6 +4763,18 @@ msgstr "{} सहेजें"
 msgctxt "GitHubAccount"
 msgid "Saved"
 msgstr "सेव हुआ"
+
+msgctxt "SoundTile"
+msgid "Saved"
+msgstr "सेव हुआ"
+
+msgctxt "KeepButton"
+msgid "Saved: press to let go of it"
+msgstr "सहेजा हुआ: हटाने के लिए दबाएँ"
+
+msgctxt "PlayerKeys"
+msgid "Saved: press to let go of it"
+msgstr "सहेजा हुआ: हटाने के लिए दबाएँ"
 
 msgctxt "TvShell"
 msgid "Saves in GOG's cloud"
@@ -4531,6 +4815,14 @@ msgstr "स्कैन हो गया। Steam ऐप में इसे म
 msgctxt "TvSignIn"
 msgid "Scanned. Approve it in the Steam app."
 msgstr "स्कैन हो गया। Steam ऐप में इसे मंज़ूर करें।"
+
+msgctxt "Strip"
+msgid "Scroll left"
+msgstr "बाईं ओर स्क्रॉल करें"
+
+msgctxt "Strip"
+msgid "Scroll right"
+msgstr "दाईं ओर स्क्रॉल करें"
 
 msgctxt "DesktopShell"
 msgid "Search"
@@ -4683,6 +4975,10 @@ msgstr "सभी देखें"
 msgctxt "SaleBanner"
 msgid "See all {0} in {1}"
 msgstr "{1} में सभी {0} देखें"
+
+msgctxt "GiveawayBanner"
+msgid "See all {}"
+msgstr "सभी {} देखें"
 
 msgctxt "DetailsBody"
 msgid "See it on {}"
@@ -5176,15 +5472,15 @@ msgctxt "TvShell"
 msgid "Shown: torrent {}"
 msgstr "दिख रहा है: टोरेंट {}"
 
-msgctxt "DetailsBody"
-msgid "Sign in"
-msgstr "साइन इन करें"
-
 msgctxt "PluginCard"
 msgid "Sign in"
 msgstr "साइन इन करें"
 
 msgctxt "PluginPanel"
+msgid "Sign in"
+msgstr "साइन इन करें"
+
+msgctxt "SignInNotice"
 msgid "Sign in"
 msgstr "साइन इन करें"
 
@@ -5204,7 +5500,15 @@ msgctxt "EpicAccount"
 msgid "Sign in on Epic's page in the window that opened. Close it to stop."
 msgstr "जो विंडो खुली है उसमें Epic के पेज पर साइन इन करें। रोकने के लिए उसे बंद करें।"
 
+msgctxt "SignInNotice"
+msgid "Sign in on Epic's page in the window that opened. Close it to stop."
+msgstr "जो विंडो खुली है उसमें Epic के पेज पर साइन इन करें। रोकने के लिए उसे बंद करें।"
+
 msgctxt "GogAccount"
+msgid "Sign in on GOG's page in the window that opened. Close it to stop."
+msgstr "जो विंडो खुली है उसमें GOG के पेज पर साइन इन करें। रोकने के लिए उसे बंद करें।"
+
+msgctxt "SignInNotice"
 msgid "Sign in on GOG's page in the window that opened. Close it to stop."
 msgstr "जो विंडो खुली है उसमें GOG के पेज पर साइन इन करें। रोकने के लिए उसे बंद करें।"
 
@@ -5264,22 +5568,6 @@ msgctxt "TvShell"
 msgid "Sign in to GitHub for more searches an hour"
 msgstr "घंटे में ज़्यादा खोजों के लिए GitHub में साइन इन करें"
 
-msgctxt "DetailsBody"
-msgid "Sign in to Steam"
-msgstr "Steam में साइन इन करें"
-
-msgctxt "TvShell"
-msgid "Sign in to Steam"
-msgstr "Steam में साइन इन करें"
-
-msgctxt "DetailsBody"
-msgid "Sign in to Steam in Settings to see what you own."
-msgstr "आपके पास क्या है, यह देखने के लिए सेटिंग्स में Steam में साइन इन करें।"
-
-msgctxt "TvShell"
-msgid "Sign in to Steam in Settings to see what you own."
-msgstr "आपके पास क्या है, यह देखने के लिए सेटिंग्स में Steam में साइन इन करें।"
-
 msgctxt "SteamAccount"
 msgid "Sign in to Steam in a browser"
 msgstr "ब्राउज़र में Steam में साइन इन करें"
@@ -5313,6 +5601,10 @@ msgid "Sign in to {}"
 msgstr "{} में साइन इन करें"
 
 msgctxt "PluginPanel"
+msgid "Sign in to {}"
+msgstr "{} में साइन इन करें"
+
+msgctxt "SignInNotice"
 msgid "Sign in to {}"
 msgstr "{} में साइन इन करें"
 
@@ -5492,6 +5784,10 @@ msgctxt "SideBySide"
 msgid "Size"
 msgstr "आकार"
 
+msgctxt "TvBesideBanner"
+msgid "Size"
+msgstr "आकार"
+
 msgctxt "DetailsBody"
 msgid "Size once installed"
 msgstr "इंस्टॉल होने के बाद आकार"
@@ -5648,6 +5944,14 @@ msgctxt "ActivityBox"
 msgid "Stop"
 msgstr "बंद करें"
 
+msgctxt "PlayerBar"
+msgid "Stop"
+msgstr "बंद करें"
+
+msgctxt "PlayerKeys"
+msgid "Stop"
+msgstr "बंद करें"
+
 msgctxt "SettingsCards"
 msgid "Stop"
 msgstr "बंद करें"
@@ -5676,6 +5980,10 @@ msgctxt "GogAccount"
 msgid "Stop waiting"
 msgstr "इंतज़ार बंद करें"
 
+msgctxt "SignInNotice"
+msgid "Stop waiting"
+msgstr "इंतज़ार बंद करें"
+
 msgctxt "SteamAccount"
 msgid "Stop waiting"
 msgstr "इंतज़ार बंद करें"
@@ -5692,7 +6000,15 @@ msgctxt "EpicAccount"
 msgid "Stop waiting for Epic"
 msgstr "Epic का इंतज़ार बंद करें"
 
+msgctxt "SignInNotice"
+msgid "Stop waiting for Epic"
+msgstr "Epic का इंतज़ार बंद करें"
+
 msgctxt "GogAccount"
+msgid "Stop waiting for GOG"
+msgstr "GOG का इंतज़ार बंद करें"
+
+msgctxt "SignInNotice"
 msgid "Stop waiting for GOG"
 msgstr "GOG का इंतज़ार बंद करें"
 
@@ -5743,6 +6059,10 @@ msgstr "बदलें"
 msgctxt "SettingsWords"
 msgid "Switch off any place you do not want apps from. It is then left out of searches and the home page; an app from it can still be opened by its link."
 msgstr "जिस जगह से आपको ऐप नहीं चाहिए, उसे बंद कर दें। फिर वह खोज और होम पेज में शामिल नहीं होती; उसका ऐप लिंक से अब भी खोला जा सकता है।"
+
+msgctxt "ComparePanel"
+msgid "Switch to {}"
+msgstr "{} पर जाएँ"
 
 msgctxt "SourceTabs"
 msgid "Switch to {}"
@@ -5908,6 +6228,14 @@ msgctxt "TvShell"
 msgid "The name to show next to it"
 msgstr "इसके साथ दिखने वाला नाम"
 
+msgctxt "TvVideosAsk"
+msgid "The newest videos of whoever makes this can be shown here. Crumpet's server asks YouTube for them, and their pictures come from YouTube, which then learns this device's network address. By going on you agree to YouTube's terms of service. You can take that back below the videos."
+msgstr "इसे बनाने वालों के नए वीडियो यहाँ दिखाए जा सकते हैं। Crumpet का सर्वर इन्हें YouTube से माँगता है, और इनकी तस्वीरें YouTube से आती हैं, जिससे उसे इस डिवाइस का नेटवर्क पता मिल जाता है। आगे बढ़ने पर आप YouTube की सेवा की शर्तों से सहमत होते हैं। वीडियो के नीचे आप यह सहमति वापस ले सकते हैं।"
+
+msgctxt "VideosAsk"
+msgid "The newest videos of whoever makes this can be shown here. Crumpet's server asks YouTube for them, and their pictures come from YouTube, which then learns this device's network address. By going on you agree to YouTube's terms of service. You can take that back below the videos."
+msgstr "इसे बनाने वालों के नए वीडियो यहाँ दिखाए जा सकते हैं। Crumpet का सर्वर इन्हें YouTube से माँगता है, और इनकी तस्वीरें YouTube से आती हैं, जिससे उसे इस डिवाइस का नेटवर्क पता मिल जाता है। आगे बढ़ने पर आप YouTube की सेवा की शर्तों से सहमत होते हैं। वीडियो के नीचे आप यह सहमति वापस ले सकते हैं।"
+
 msgctxt "SettingsCards"
 msgid "The ratings service knows the reviews written here by a number made on this device. To have them removed, give it this number; its privacy page says how."
 msgstr "रेटिंग सेवा यहाँ लिखी समीक्षाओं को इस डिवाइस पर बने एक नंबर से पहचानती है। उन्हें हटवाने के लिए यह नंबर उसे दें; उसका गोपनीयता पेज बताता है कि कैसे।"
@@ -5915,6 +6243,14 @@ msgstr "रेटिंग सेवा यहाँ लिखी समीक�
 msgctxt "TvShell"
 msgid "The ratings service knows the reviews written here by this number: {}. To have them removed, give it the number; odrs.gnome.org/privacy says how."
 msgstr "रेटिंग सेवा यहाँ लिखी समीक्षाओं को इस नंबर से पहचानती है: {}। उन्हें हटवाने के लिए उसे यह नंबर दें; odrs.gnome.org/privacy बताता है कि कैसे।"
+
+msgctxt "ComparePanel"
+msgid "The same at each:"
+msgstr "हर जगह एक जैसा:"
+
+msgctxt "TvShell"
+msgid "The same at each:"
+msgstr "हर जगह एक जैसा:"
 
 msgctxt "SettingsCards"
 msgid "The service GNOME and KDE use"
@@ -6229,6 +6565,10 @@ msgid "Unofficial"
 msgstr "अनौपचारिक"
 
 msgctxt "TvShell"
+msgid "Unofficial"
+msgstr "अनौपचारिक"
+
+msgctxt "TvShell"
 msgid "Up and Down move through the list. OK changes the highlighted setting. Left is the list of sections."
 msgstr "ऊपर और नीचे से सूची में चलें। OK हाइलाइट की गई सेटिंग बदलता है। बायाँ अनुभागों की सूची है।"
 
@@ -6384,6 +6724,10 @@ msgctxt "TvFacts"
 msgid "Updated"
 msgstr "अपडेट"
 
+msgctxt "PickPanel"
+msgid "Updates"
+msgstr "अपडेट"
+
 msgctxt "SafetyRows"
 msgid "Updates"
 msgstr "अपडेट"
@@ -6456,6 +6800,10 @@ msgctxt "TvShell"
 msgid "Use the usual folder"
 msgstr "सामान्य फ़ोल्डर इस्तेमाल करें"
 
+msgctxt "ComparePanel"
+msgid "Use this one"
+msgstr "इसे चुनें"
+
 msgctxt "OtherSource"
 msgid "Use this source"
 msgstr "यह स्रोत इस्तेमाल करें"
@@ -6492,15 +6840,23 @@ msgctxt "SettingsWords"
 msgid "Uses one request per app in your library, and the home page asks for news of some of them. Off, neither is asked for. Turn it off if GitHub's allowance is tight; you can still check from the Library page."
 msgstr "आपकी लाइब्रेरी के हर ऐप के लिए एक अनुरोध लगता है, और होम पेज उनमें से कुछ की ख़बरें माँगता है। बंद होने पर दोनों में से कुछ नहीं माँगा जाता। GitHub की सीमा कम पड़ रही हो तो इसे बंद कर दें; लाइब्रेरी पेज से आप फिर भी जाँच सकते हैं।"
 
+msgctxt "GiveawayBanner"
+msgid "Usually paid, and yours to keep once you have them"
+msgstr "आम तौर पर सशुल्क, और एक बार लेने पर आपके"
+
+msgctxt "TvGiveawayBanner"
+msgid "Usually paid, and yours to keep once you have them"
+msgstr "आम तौर पर सशुल्क, और एक बार लेने पर आपके"
+
 msgctxt "CardSaid"
 msgid "Usually {}"
 msgstr "सामान्य कीमत {}"
 
-msgctxt "PickPrice"
+msgctxt "Said"
 msgid "Usually {}"
 msgstr "सामान्य कीमत {}"
 
-msgctxt "Price"
+msgctxt "UsualPrice"
 msgid "Usually {}"
 msgstr "सामान्य कीमत {}"
 
@@ -6531,6 +6887,18 @@ msgstr "वीडियो"
 msgctxt "VideoOverlay"
 msgid "Video"
 msgstr "वीडियो"
+
+msgctxt "TvVideosHead"
+msgid "Videos on YouTube"
+msgstr "YouTube पर वीडियो"
+
+msgctxt "VideosAsk"
+msgid "Videos on YouTube"
+msgstr "YouTube पर वीडियो"
+
+msgctxt "VideosHead"
+msgid "Videos on YouTube"
+msgstr "YouTube पर वीडियो"
 
 msgctxt "TvPicksBanner"
 msgid "View"
@@ -6624,7 +6992,23 @@ msgctxt "DetailsBody"
 msgid "Watch the video of {} on YouTube"
 msgstr "YouTube पर {} का वीडियो देखें"
 
+msgctxt "StreamCards"
+msgid "Watch {} on {}"
+msgstr "{} को {} पर देखें"
+
+msgctxt "TvStreamCards"
+msgid "Watch {} on {}"
+msgstr "{} को {} पर देखें"
+
+msgctxt "TvShell"
+msgid "Ways to use {}"
+msgstr "{} इस्तेमाल करने के तरीके"
+
 msgctxt "BrowserPicker"
+msgid "Web apps open in"
+msgstr "वेब ऐप्स इसमें खुलते हैं"
+
+msgctxt "DropdownList"
 msgid "Web apps open in"
 msgstr "वेब ऐप्स इसमें खुलते हैं"
 
@@ -6691,10 +7075,6 @@ msgstr "इसमें क्या आया"
 msgctxt "PluginsBody"
 msgid "What it can do"
 msgstr "यह क्या कर सकता है"
-
-msgctxt "PricesPanel"
-msgid "What it costs at each store that sells it."
-msgstr "इसे बेचने वाले हर स्टोर पर इसकी कीमत।"
 
 msgctxt "TvShell"
 msgid "What it did, step by step"
@@ -6824,13 +7204,17 @@ msgctxt "VideoControls"
 msgid "Where the video is"
 msgstr "वीडियो में जगह"
 
-msgctxt "DetailsBody"
+msgctxt "ComparePanel"
 msgid "Where to get {}"
 msgstr "{} कहाँ से लें"
 
 msgctxt "TvShell"
 msgid "Where to get {}"
 msgstr "{} कहाँ से लें"
+
+msgctxt "GameKeys"
+msgid "Where you compare a game's stores: every authorised store's price, and the lowest it has been."
+msgstr "जहाँ आप किसी गेम के स्टोर की तुलना करते हैं: हर अधिकृत स्टोर की कीमत, और अब तक की सबसे कम कीमत।"
 
 msgctxt "FactsPanel"
 msgid "Which of these is it?"
@@ -6872,7 +7256,7 @@ msgctxt "SettingsCards"
 msgid "Wishlists"
 msgstr "विशलिस्ट"
 
-msgctxt "PricesPanel"
+msgctxt "ComparePanel"
 msgid "With your own IsThereAnyDeal key, in Settings › Accounts, every authorised store's price and the lowest it has been are shown here too."
 msgstr "सेटिंग्स › खाते में अपनी IsThereAnyDeal कुंजी देने पर, हर अधिकृत स्टोर की कीमत और अब तक की सबसे कम कीमत भी यहाँ दिखती है।"
 
@@ -6943,6 +7327,10 @@ msgstr "हाँ, मेरी उम्र 18 या उससे ज़्य
 msgctxt "TvShell"
 msgid "You added this to the system."
 msgstr "इसे आपने सिस्टम में जोड़ा है।"
+
+msgctxt "TvShell"
+msgid "You are here"
+msgstr "आप यहाँ हैं"
 
 msgctxt "GitHubAccount"
 msgid "You are signed in. GitHub allows 5,000 requests an hour."
@@ -7064,6 +7452,10 @@ msgctxt "SettingsWords"
 msgid "Your system's keyring is locked or did not answer. Sign-ins kept there are not in use until Crumpet Market is started again with it unlocked, and one made meanwhile is kept in a private file that only you can read."
 msgstr "आपके सिस्टम की कीरिंग लॉक है या उसने जवाब नहीं दिया। वहाँ रखे साइन-इन तब तक उपयोग में नहीं आएँगे जब तक Crumpet Market को कीरिंग अनलॉक करके दोबारा शुरू न किया जाए, और इस बीच किया गया साइन-इन एक निजी फ़ाइल में रखा जाता है जिसे केवल आप पढ़ सकते हैं।"
 
+msgctxt "ComparePanel"
+msgid "Yours"
+msgstr "आपका"
+
 msgctxt "LibraryBody"
 msgid "Yours on Amazon"
 msgstr "Amazon पर आपके गेम"
@@ -7111,6 +7503,14 @@ msgstr "लाइसेंस"
 msgctxt "TvShell"
 msgid "newest"
 msgstr "सबसे नया"
+
+msgctxt "ComparePanel"
+msgid "not known"
+msgstr "पता नहीं"
+
+msgctxt "TvCompareFact"
+msgid "not known"
+msgstr "पता नहीं"
 
 msgctxt "DetailsBody"
 msgid "not on this device yet"
@@ -7167,26 +7567,6 @@ msgstr "सत्यापित"
 msgctxt "TvShell"
 msgid "verified"
 msgstr "सत्यापित"
-
-msgctxt "Figures"
-msgid "was {}"
-msgstr "पहले {}"
-
-msgctxt "PricesPanel"
-msgid "was {}"
-msgstr "पहले {}"
-
-msgctxt "SourceTabs"
-msgid "was {}"
-msgstr "पहले {}"
-
-msgctxt "TvFacts"
-msgid "was {}"
-msgstr "पहले {}"
-
-msgctxt "TvShell"
-msgid "was {}"
-msgstr "पहले {}"
 
 msgctxt "WhatsNew"
 msgid "what is new"
@@ -7380,7 +7760,11 @@ msgctxt "TvShell"
 msgid "{} keeps no ratings or download counts."
 msgstr "{} रेटिंग या डाउनलोड की गिनती नहीं रखता।"
 
-msgctxt "SourceTabs"
+msgctxt "SourceEnd"
+msgid "{} more"
+msgstr "{} और"
+
+msgctxt "SourceFit"
 msgid "{} more"
 msgstr "{} और"
 
@@ -7409,6 +7793,10 @@ msgid "{} stars out of 5"
 msgstr "5 में से {} सितारे"
 
 msgctxt "StarsSaid"
+msgid "{} stars out of 5"
+msgstr "5 में से {} सितारे"
+
+msgctxt "TvReviewBanner"
 msgid "{} stars out of 5"
 msgstr "5 में से {} सितारे"
 

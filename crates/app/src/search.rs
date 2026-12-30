@@ -314,7 +314,9 @@ impl App {
         }
         if let Some(id) = AppId::from_user_input(&query) {
             // A link opens even when its source is switched off: the person asked for it.
-            if self.catalog().available_sources().contains(&id.source) {
+            // (Not where there is no page for what it has yet.)
+            let not_yet = crate::not_yet::is(id.source, self.platform.read().unwrap().os);
+            if !not_yet && self.catalog().available_sources().contains(&id.source) {
                 self.open(ui, &id.to_string());
                 return;
             }

@@ -24,6 +24,11 @@ const GOG: &str = "gog"; // (not shown)
 pub(crate) const EPIC: &str = "epic"; // (not shown)
 pub(crate) const AMAZON: &str = "amazon"; // (not shown)
 
+/// The accounts a game's page can ask the person to sign in to, as `page-sign-in` has them.
+const STEAM_PAGE: i32 = 3;
+const GOG_PAGE: i32 = 4;
+const EPIC_PAGE: i32 = 5;
+
 /// Clear a session that was signed out of, if one is still there.
 pub(crate) fn settle_session(site: &str, session: &std::path::Path) -> crumpet_fetch::Result<()> {
     SIGNIN_WINDOW.settle(site, session)
@@ -265,6 +270,89 @@ impl App {
         }
     }
 
+    /// Is this store's sign-in offered on this device, and nobody signed in to it?
+    fn asks_to_sign_in(&self, store: &Store, kind: SourceKind) -> bool {
+        match kind {
+            SourceKind::Steam => !self.lacks_steam() && self.steam.read().unwrap().is_none(),
+            SourceKind::Gog => store.get_gog_available() && self.gog.read().unwrap().is_none(),
+            SourceKind::Epic => store.get_epic_available() && self.epic.read().unwrap().is_none(),
+            _ => false,
+        }
+    }
+
+    /// Which account a game's page asks the person to sign in to (`page-sign-in`). Whether
+    /// they own it is known only through that: "Get it on GOG · $8.99" could be a game they
+    /// have had for years, and signed in, GOG's and Epic's are installed from the page.
+    pub fn sign_in_for(&self, store: &Store, details: &crumpet_fetch::model::AppDetails) -> i32 {
+        let app = &details.summary;
+        let page = match app.id.source {
+            // (One that costs nothing is installed through Steam by whoever asks.)
+            SourceKind::Steam if app.price.as_deref().is_some_and(|p| p.chars().any(|c| c.is_ascii_digit())) => {
+                STEAM_PAGE
+            }
+            SourceKind::Gog => GOG_PAGE,
+            SourceKind::Epic => EPIC_PAGE,
+            _ => return 0,
+        };
+        // Here already, or nothing of it runs here: owning it would change nothing.
+        let here = !store.get_installed_version().is_empty() || store.get_can_open();
+        let runs = details.release.as_ref().is_some_and(|release| !release.options.is_empty());
+        if runs && !here && self.asks_to_sign_in(store, app.id.source) {
+            page
+        } else {
+            0
+        }
+    }
+
+    /// Sign in to the store the open page is of; or, while that is waited for, stop.
+    /// The page stays where it is, and is looked up again once somebody is signed in.
+    pub fn page_sign_in(self: &Arc<Self>, ui: &AppWindow) {
+        let store = ui.global::<Store>();
+        let waiting = store.get_page_sign_in_state() != 0;
+        // "Stop waiting" takes the place of "Sign in", and the other way round: the second
+        // press of a double one was for the first, and undid it unseen.
+        if self.sign_in_just_asked() {
+            return;
+        }
+        // (The question of a source that was just left: only stopping still means something.)
+        if crate::installing::left_already(&store) && !waiting {
+            return;
+        }
+        self.sign_in_asked();
+        // On a TV, the screen with every way there is to sign in.
+        let tv = store.get_shell() == Shell::Tv;
+        match store.get_page_sign_in() {
+            // (Elsewhere there are two ways, and what each reads: Settings has them.)
+            STEAM_PAGE if !tv => self.show_settings(ui, 4, 9),
+            STEAM_PAGE if waiting => self.steam_cancel(ui),
+            STEAM_PAGE => self.steam_signin_qr(ui),
+            GOG_PAGE if waiting => self.gog_cancel(ui),
+            GOG_PAGE if tv => self.gog_signin_phone(ui),
+            GOG_PAGE => self.gog_signin(ui),
+            EPIC_PAGE if waiting => self.epic_cancel(ui),
+            EPIC_PAGE if tv => self.epic_signin_phone(ui),
+            EPIC_PAGE => self.epic_signin(ui),
+            _ => {}
+        }
+    }
+
+    /// Somebody has just signed in to this store: an open page of one of its games, which
+    /// was looked up for nobody, is looked up again. A game they own can now be installed.
+    pub(crate) fn page_after_sign_in(self: &Arc<Self>, ui: &AppWindow, kind: SourceKind) {
+        let store = ui.global::<Store>();
+        // Another of its sources was chosen and has not answered: that one was asked for
+        // nobody too, and the one just left is not gone back to.
+        let chosen = store.get_switching_to().to_string();
+        let asked = store.get_details_loading() || !chosen.is_empty();
+        if !store.get_details_open() || (store.get_page_sign_in() == 0 && !asked) {
+            return;
+        }
+        let id = if chosen.is_empty() { self.current.lock().unwrap().id.clone() } else { chosen };
+        if AppId::parse(&id).is_some_and(|id| id.source == kind) {
+            self.switch_source(ui, &id);
+        }
+    }
+
     /// Sign in to GOG on GOG's own page, in a small window of the store's, to learn
     /// what the account owns. The store receives a one-time code, swaps it for GOG's
     /// key to the account, asks GOG for the list, and keeps both: the list in the
@@ -381,6 +469,7 @@ impl App {
                     count,
                 );
                 self.toast(ui, &said, false);
+                self.page_after_sign_in(ui, SourceKind::Gog);
                 // What is on the wishlist there, now rather than at the next look.
                 self.look_at_wishlists_now();
             }
@@ -406,6 +495,7 @@ impl App {
                     return Ok(None);
                 };
                 // The codes have done their work; what follows takes a moment.
+                app.sign_in_asked();
                 app.on_ui(|ui| {
                     let store = ui.global::<Store>();
                     // (Unless Back was pressed just now.)
@@ -513,7 +603,7 @@ impl App {
 
     /// A sign-in fills the TV's screen from now on.
     pub(crate) fn sign_in_shown(&self) {
-        *self.sign_in_since.lock().unwrap() = Some(std::time::Instant::now());
+        self.sign_in_asked();
         self.let_go_of_browser();
     }
 
@@ -524,15 +614,26 @@ impl App {
         self.on_ui(|ui| ui.global::<Store>().set_sign_in_fetching(false));
     }
 
+    /// What a press does to a sign-in has just changed.
+    pub(crate) fn sign_in_asked(&self) {
+        *self.sign_in_since.lock().unwrap() = Some(std::time::Instant::now());
+    }
+
+    /// Was a sign-in asked for so short a time ago that this press may still be of that one?
+    fn sign_in_just_asked(&self) -> bool {
+        self.sign_in_since.lock().unwrap().is_some_and(|since| since.elapsed().as_millis() < 700)
+    }
+
     /// "Sign in on this TV", from the screen with the codes: the same store's sign-in in
     /// Crumpet Browser, which a remote can drive. GitHub's and an added store's codes stay
     /// good there; the others' are let go of.
     pub fn sign_in_here(self: &Arc<Self>, ui: &AppWindow) {
         // The press that brought the screen up, held a little long, is not an answer to it.
-        let just_now = |since: std::time::Instant| since.elapsed().as_millis() < 700;
-        if !self.inline && self.sign_in_since.lock().unwrap().is_some_and(just_now) {
+        if !self.inline && self.sign_in_just_asked() {
             return;
         }
+        // (And a second one here is not for the page that comes back from under it.)
+        self.sign_in_asked();
         let store = ui.global::<Store>();
         if store.get_signin_state() == 2 {
             self.open_on_tv(ui, "https://github.com/login/device".into());
@@ -910,6 +1011,7 @@ impl App {
             count,
         );
         self.toast(ui, &said, false);
+        self.page_after_sign_in(ui, SourceKind::Steam);
     }
 
     /// What Steam said of the account (at a sign-in, or when asked again unseen): what
