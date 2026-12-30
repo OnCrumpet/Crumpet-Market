@@ -653,6 +653,13 @@ fn a_tv_signs_in_to_an_own_server_with_the_remote() {
     s.books().invoke_places();
     settle();
     assert!(s.tv_on("Address of your server"), "{:?}", s.focused());
+    // One that comes late does not put the remote on "Sign out".
+    let server = s.books().get_servers().row_data(0).unwrap();
+    s.books().set_servers([server.clone(), server.clone()].into());
+    settle();
+    assert!(s.tv_on("Address of your server"), "{:?}", s.focused());
+    s.books().set_servers([server].into());
+    settle();
     s.press(Key::UpArrow);
     settle();
     s.press(Key::Return);

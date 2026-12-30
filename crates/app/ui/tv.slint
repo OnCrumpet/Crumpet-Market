@@ -1504,6 +1504,7 @@ component TvBooks inherits Rectangle {
         if (root.view == 4) {
             // (Not on a server that is signed in to: a second OK would sign out of it.)
             root.at = root.servers;
+            root.had = root.servers;
         }
         root.before = root.view;
     }
@@ -1535,6 +1536,14 @@ component TvBooks inherits Rectangle {
     property <int> r-sources: root.r-in + (root.answered > 0 ? 1 : 0);
     property <int> r-followed: root.r-sources + Books.sources.length;
     property <int> place-count: root.r-followed + Books.followed.length;
+    // (A server read late, or signed in to, comes above the address the remote is on.)
+    property <int> had: 0;
+    changed servers => {
+        if (root.view == 4 && root.at == root.had) {
+            root.at = root.servers;
+        }
+        root.had = root.servers;
+    }
     // Rows come and go over it: back to one that a press too many does no harm at.
     changed answered => {
         if (root.view == 4 && root.at > root.servers) {

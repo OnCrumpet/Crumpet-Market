@@ -172,7 +172,7 @@ export global BooksWords {
     out property <string> family: @tr("In Family mode, what your server marks for adults is left out. Kavita and OPDS catalogues do not say whom a book is for: all of it is shown, or none of it to a child under 12.");
     out property <string> following: @tr("Crumpet Market looks at WEBTOON for new episodes of the series you follow. WEBTOON is told nothing about you.");
     public pure function ways-of(page: BookPage) -> string {
-        page.nowhere ? @tr("Where to read it is not known") : page.own.length > 0 ? @tr("Elsewhere") : @tr("Read or listen at")
+        page.own.length > 0 ? @tr("Elsewhere") : page.nowhere ? @tr("Where to read it is not known") : @tr("Read or listen at")
     }
     public pure function password-of(server: string, kept: bool) -> string {
         kept ? @tr("{} gives out no key of its own, so your password is kept on this device, with your other sign-ins.", server) : @tr("Your password goes to {} only, and is not kept.", server)
