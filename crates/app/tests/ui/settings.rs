@@ -342,7 +342,8 @@ fn a_handheld_is_called_one_and_is_not_asked_whether_it_is_a_tv() {
     let titles: Vec<String> = store.get_tv_rows().iter().map(|row| row.title.to_string()).collect();
     assert_eq!(titles[..2], ["Today’s picks", "Works on handhelds"], "{titles:?}");
     let fits: Vec<i32> =
-        store.get_tv_rows().iter().flat_map(|row| row.apps.iter().map(|card| card.fit).collect::<Vec<_>>()).collect();
+        // (A suggestion for Crumpet Market itself has its picture there.)
+        store.get_tv_rows().iter().filter(|row| row.look != 14).flat_map(|row| row.apps.iter().map(|card| card.fit).collect::<Vec<_>>()).collect();
     assert!(fits.contains(&7), "something here works on handhelds: {fits:?}");
     assert!(fits.iter().all(|fit| matches!(fit, 0 | 3 | 7 | 8)), "{fits:?}");
 }

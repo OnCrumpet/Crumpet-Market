@@ -129,7 +129,15 @@ fn repo_of(label: &str) -> Option<&str> {
 /// The five things said of a source, under its name.
 pub(crate) fn of_source(kind: SourceKind, id: &str, system: &str) -> SourceSafety {
     let facts = safety::of_source(kind, system);
-    SourceSafety { id: id.into(), label: l(kind.label()), facts: rows(&facts), tally: tally(&facts) }
+    let said: Vec<String> = facts
+        .iter()
+        .map(|fact| {
+            let mark = ["A protection", "Worth knowing", "A risk"][mark(fact.mark) as usize];
+            format!("{}: {}", crate::i18n::tr(mark), l(&fact.text))
+        })
+        .collect();
+    let said = said.join(" ").into();
+    SourceSafety { id: id.into(), label: l(kind.label()), facts: rows(&facts), said, tally: tally(&facts) }
 }
 
 impl App {
