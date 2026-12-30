@@ -476,12 +476,13 @@ fn a_pasted_magnet_link_becomes_a_page_and_is_handed_to_a_torrent_client() {
     assert_eq!(downloads, [("A torrent".to_string(), "Downloaded to /home/you/Downloads/bilby/A torrent".to_string())]);
     // Shared, as chosen on its page; switched off again from the Library.
     assert_eq!(s.store().get_downloads().row_data(0).unwrap().sharing, 2);
-    s.click("Share A torrent with others");
+    // (By its action: where on the page its row is depends on how many games are above it.)
+    s.activate("Share A torrent with others");
     assert_eq!(s.store().get_downloads().row_data(0).unwrap().sharing, 1);
-    s.click("Show A torrent in its folder");
-    assert_eq!(s.opened.lock().unwrap().len(), 1);
+    s.activate("Show A torrent in its folder");
+    assert_eq!(*s.opened.lock().unwrap(), [std::path::PathBuf::from("/home/you/Downloads/bilby")]);
     s.opened.lock().unwrap().clear();
-    s.click("Take A torrent off the list");
+    s.activate("Take A torrent off the list");
     assert_eq!(s.store().get_downloads().row_count(), 0);
     assert_eq!(s.store().get_toast(), "Taken off the list. What was downloaded is still in its folder.");
 

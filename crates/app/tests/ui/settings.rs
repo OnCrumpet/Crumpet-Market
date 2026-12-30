@@ -179,8 +179,10 @@ fn android_apps_have_a_switch_where_they_can_run() {
     assert!(tv.focused().is_some_and(|row| !row.starts_with(label)), "{:?}", tv.focused());
     tv.press(Key::UpArrow);
     assert!(tv.focused().is_some_and(|row| row.starts_with(label)), "{:?}", tv.focused());
-    tv.press(Key::UpArrow);
-    assert!(tv.focused().is_some_and(|row| row.starts_with("App repositories")), "{:?}", tv.focused());
+    for above in ["Folders with your own games", "App repositories"] {
+        tv.press(Key::UpArrow);
+        assert!(tv.focused().is_some_and(|row| row.starts_with(above)), "{:?}", tv.focused());
+    }
     let tv = start("linux-tv+android", Shell::Tv);
     tv.tv_tab("Settings");
     let before = tv.saved().settings.include_prereleases;

@@ -443,7 +443,6 @@ fn a_tv_remote_reaches_settings_and_can_remove_an_app() {
 
     // Past the device's own row to the installed app: its page offers Remove, which asks twice.
     s.press(Key::DownArrow);
-    s.press(Key::DownArrow);
     s.press(Key::Return);
     assert!(s.store().get_details_open() && s.store().get_in_library());
     assert!(s.has("Install again"), "an installed app is not offered as if it were new");

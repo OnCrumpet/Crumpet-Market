@@ -344,15 +344,15 @@ fn the_system_firmware_and_apps_each_have_their_own_update_button() {
 #[test]
 fn the_tv_librarys_update_buttons_all_fit_on_the_screen() {
     const NAME: &str = "Tidewave, with a name that goes on for a good deal longer than most";
+    // (Without the demo's own console games: a row longer than the screen goes on past its edge.)
     let state = format!(
-        r#"{{"settings":{{"welcomed":true}},"library":[{{"id":"github:tidewave/tidewave","name":"{NAME}",
+        r#"{{"settings":{{"welcomed":true,"disabled_sources":["retro"]}},"library":[{{"id":"github:tidewave/tidewave","name":"{NAME}",
       "version":"v3.3.0","label":"AppImage · x86_64","file":"Tidewave-3.3.0-x86_64.AppImage","installed_at":1700000000}}]}}"#
     );
     let s = start_with("linux-x64-fedora", Shell::Tv, Some(&state));
     s.app.check_updates(&s.ui, false);
     s.app.check_system(&s.ui, false);
     s.store().set_page(2);
-    s.press(Key::DownArrow);
     s.press(Key::DownArrow);
     assert!(s.has("Update all") && s.has("Update apps") && s.has("Check again"));
     assert_fits(&s, "the TV's library");

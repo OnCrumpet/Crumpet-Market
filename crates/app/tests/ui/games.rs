@@ -241,7 +241,7 @@ fn several_files_that_could_start_a_game_are_a_list_to_choose_from() {
         press(&s, shell, "Choose what starts it");
         // (Its first row has the keyboard, or the remote: the second is one step further.)
         later();
-        s.press(Key::DownArrow);
+        s.press(if shell == Shell::Tv { Key::DownArrow } else { Key::Tab });
         s.press(Key::Return);
         assert!(!s.store().get_list_open());
         let file = s.dirs.config.join("demo-own-games.json");
