@@ -529,7 +529,8 @@ fn a_mac_app_that_says_where_its_newest_is_can_be_updated_from_the_library() {
     s.store().invoke_update_all();
     let said = s.store().get_toast().to_string();
     assert!(said.contains("Larkspur") && s.store().get_updating_id().is_empty(), "{said}");
-    assert!(!said.contains("no longer has a file"), "{said}");
+    // (Neither gone, nor without a file.)
+    assert!(!said.contains("no longer"), "{said}");
 }
 
 /// Larkspur on a made-up Mac, looked at and found to be behind.

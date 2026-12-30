@@ -148,8 +148,10 @@ fn start_on(
     let state_file = dirs.config.join("market").join("demo-settings.json");
     if let Some(json) = seed {
         std::fs::create_dir_all(dirs.config.join("market")).unwrap();
-        // `{root}` in a seed stands for this session's own folder.
-        std::fs::write(&state_file, json.replace("{root}", &root.display().to_string())).unwrap();
+        // `{root}` in a seed stands for this session's own folder. (Windows writes one with
+        // backslashes, which JSON wants twice.)
+        let folder = root.display().to_string().replace('\\', "\\\\");
+        std::fs::write(&state_file, json.replace("{root}", &folder)).unwrap();
     }
     // The word before a first install from GitHub, the AUR and the like has been had,
     // so that tests about installing are about installing. A test of that word seeds
