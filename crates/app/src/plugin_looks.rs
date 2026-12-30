@@ -537,7 +537,9 @@ mod tests {
     #[test]
     fn every_source_has_a_look_and_each_once() {
         for kind in SourceKind::ALL {
-            let own = matches!(kind, SourceKind::Own | SourceKind::FlatpakStore);
+            // (What Market has no page for yet needs one when it gets there.)
+            let own = matches!(kind, SourceKind::Own | SourceKind::FlatpakStore)
+                || crate::not_yet::is(kind, crumpet_fetch::platform::Os::MacOs);
             assert!(own || look_of(kind.prefix()).is_some(), "{}", kind.prefix());
         }
         for (n, look) in LOOKS.iter().enumerate() {

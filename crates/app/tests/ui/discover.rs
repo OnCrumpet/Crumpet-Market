@@ -596,12 +596,18 @@ fn the_last_of_the_giveaways_gone_hands_its_press_to_no_other() {
 #[test]
 fn a_tvs_home_that_gets_longer_does_not_carry_the_remote_down_with_its_last_row() {
     let tv = start_with("linux-x64-fedora", Shell::Tv, Some(&no_tips()));
-    let rows = tv.store().get_tv_rows();
-    let last = rows.iter().last().unwrap().apps.row_data(0).unwrap().name;
-    tv.tv_down_to(&last);
+    // (The page gets longer as the remote comes near its end, until there is no more of it.)
+    let last = |tv: &Session| tv.store().get_tv_rows().iter().last().unwrap().apps.row_data(0).unwrap().name;
+    for _ in 0..20 {
+        let name = last(&tv);
+        tv.tv_down_to(&name);
+        if last(&tv) == name {
+            break;
+        }
+    }
+    assert!(tv.tv_on(&last(&tv)), "on the last row: {:?}", tv.focused());
     let rows = tv.store().get_tv_rows();
     let at = rows.row_count() - 1;
-    assert_eq!(rows.row_data(at).unwrap().apps.row_data(0).unwrap().name, last, "on the last row");
     let new = crumpet_market::AppCard { id: "github:new/new".into(), name: "New here".into(), ..Default::default() };
     let helping = crumpet_market::Section {
         title: "More of it".into(),
