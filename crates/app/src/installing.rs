@@ -298,7 +298,12 @@ impl App {
         let changed = self.guard.lock().unwrap().as_ref().filter(|(id, _, _)| *id == here).map(|(_, _, c)| c.clone());
         if let Some(changes) = changed.filter(|changes| !changes.is_empty()) {
             if !self.answered(&self.change_accepted, &here) {
-                self.ask_about_changes(ui, &changes, Guarded::Changed(index));
+                self.ask_about_changes(
+                    ui,
+                    "This has changed since you installed it",
+                    &changes,
+                    Guarded::Changed(index),
+                );
                 return;
             }
         }
@@ -496,6 +501,12 @@ impl App {
             self.update_next(ui);
         }
         self.show_activity(ui);
+    }
+
+    /// For tests: was the install that is going told to stop?
+    #[doc(hidden)]
+    pub fn is_to_stop(&self) -> bool {
+        self.cancel_install.lock().unwrap().load(Ordering::SeqCst)
     }
 
     /// For tests: the next download pauses itself part-way, as if Pause had been
@@ -1041,7 +1052,15 @@ impl App {
                 }
                 // Something waits for it (a game, for its launcher): that goes on, or says
                 // why it cannot.
-                let there = result.as_ref().map(|_| !matches!(option.plan.action, Action::OpenFile | Action::Reveal));
+                // (An archive with no program in it is no help to it, and never will be.)
+                let no_program = result.as_ref().ok().filter(|outcome| {
+                    option.plan.action == Action::PlaceArchive && !outcome.store_managed
+                });
+                let no_program = no_program.map(|outcome| Error::Unsupported(outcome.message.clone()));
+                let there = match (&result, &no_program) {
+                    (Err(e), _) | (_, Some(e)) => Err(e),
+                    (Ok(_), None) => Ok(!matches!(option.plan.action, Action::OpenFile | Action::Reveal)),
+                };
                 let first_of = app.first_ended(ui, &details.summary.id, there);
                 // Is its page the one that is open? If the person has moved on to
                 // another app's, that page is not the place to say how this one went.

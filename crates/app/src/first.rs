@@ -250,6 +250,8 @@ impl App {
                 self.after_winget.lock().unwrap().push(key);
             }
         }
+        // (A second press where Install was is no wish to cancel.)
+        *self.install_started.lock().unwrap() = Some(std::time::Instant::now());
         self.show_first(&ui.global::<Store>());
         self.set_up_winget(ui);
     }
@@ -301,6 +303,8 @@ impl App {
         self.job(
             move |app| app.look_up(&wanted),
             move |app, ui, found| {
+                // (A yes to what changed is for what was found this time, or for nothing.)
+                let accepted = app.change_accepted.lock().unwrap().take();
                 // Cancelled while it was looked up.
                 if !app.afters.lock().unwrap().waits(key) {
                     return app.next_in_line(ui);
@@ -346,12 +350,13 @@ impl App {
                 }
                 let id = waiting.details.summary.id.to_string();
                 // It changed hands since it was last installed: never without a word.
-                if !changed.is_empty() && !app.take_answer(&app.change_accepted, &id) {
+                if !changed.is_empty() && !accepted.is_some_and(|yes| same(&yes, &id)) {
                     let Some(after) = app.afters.lock().unwrap().take(key) else { return };
                     app.show_first(&ui.global::<Store>());
+                    let title = format!("{} has changed since you installed it", waiting.name);
                     app.when_answered(ui, move |app, ui| {
                         *app.first_asked.lock().unwrap() = Some((first, after.page, after.then));
-                        app.ask_about_changes(ui, &changed, Guarded::ChangedFirst(id));
+                        app.ask_about_changes(ui, &title, &changed, Guarded::ChangedFirst(id));
                     });
                     return;
                 }

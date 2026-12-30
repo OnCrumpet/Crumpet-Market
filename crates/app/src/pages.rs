@@ -12,7 +12,6 @@ use crumpet_fetch::model::{age_label, date_from_unix, AppId, AppSummary, SourceK
 use crumpet_fetch::platform::FormFactor;
 use crumpet_fetch::related::Member;
 use crumpet_fetch::source::in_a_browser;
-use crumpet_fetch_install::install::unpacked;
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::collections::{HashMap, HashSet};
 use std::sync::atomic::Ordering;
@@ -103,19 +102,10 @@ fn row_title(title: &str) -> SharedString {
 /// `App::forget_removed`): a file the store placed is deleted, a web app leaves the
 /// person's apps, what Flatpak, Windows, Android or the system's package manager has is
 /// uninstalled by them, and anything else is only forgotten here. `kept` is its entry
-/// in the library (none for one that something else put on the device), and `teacakes` that
-/// it is an Android app on a Linux (see `App::is_teacakes`).
-pub(crate) fn removal(id: &str, kept: Option<&crate::state::InstalledApp>, teacakes: bool) -> &'static str {
-    match teacakes {
-        // (Its app takes its folder with it.)
-        true => "This uninstalls it from this device, with everything you saved in it.",
-        false => removal_on(cfg!(target_os = "android"), id, kept),
-    }
-}
-
-/// Is it a program that came as an archive, unpacked into a folder of its own?
-fn is_unpacked(app: &crate::state::InstalledApp) -> bool {
-    app.path.as_ref().is_some_and(|path| unpacked::is_launcher(std::path::Path::new(path)))
+/// in the library (none for one that something else put on the device); [`App::removal_of`]
+/// knows more of one that has one.
+pub(crate) fn removal(id: &str, kept: Option<&crate::state::InstalledApp>) -> &'static str {
+    removal_on(cfg!(target_os = "android"), id, kept)
 }
 
 /// The same, told whether this is Android, where Android takes apps off.
@@ -133,8 +123,6 @@ fn removal_on(android: bool, id: &str, kept: Option<&crate::state::InstalledApp>
         "This uninstalls it from this device."
     } else if purged {
         "This uninstalls it, with the settings it keeps on the system. Your own files stay."
-    } else if kept.is_some_and(|app| app.store_managed && is_unpacked(app)) {
-        "This deletes the app's folder, with anything it saved in there."
     } else if kept.is_some_and(|app| app.store_managed) {
         "This deletes the app's file from your Applications folder."
     } else if in_a_browser(id, "").is_some() {
@@ -524,7 +512,7 @@ impl App {
                     status,
                     status_text: l(status_text),
                     store_managed: app.store_managed,
-                    removal: l(removal(&app.id, Some(app), self.is_teacakes(app))),
+                    removal: l(self.removal_of(app)),
                     outside: false,
                 }
             })
@@ -938,7 +926,7 @@ impl App {
                 (false, _) => SharedString::new(),
             },
             store_managed: false,
-            removal: l(removal(&card.id, None, false)),
+            removal: l(removal(&card.id, None)),
             outside: true,
             card: card.clone(),
         }));

@@ -418,6 +418,7 @@ fn what_goes_in_first_and_changed_hands_is_asked_about() {
     s.store().invoke_install(0);
     assert_eq!((s.store().get_gate(), s.store().get_gate_yes().as_str()), (1, "Install anyway"));
     assert!(s.store().get_gate_text().contains("Somebody Else"), "{}", s.store().get_gate_text());
+    assert_eq!(s.store().get_gate_title(), "Marlin Launcher has changed since you installed it");
     s.store().invoke_gate_answer(false);
     assert!(s.store().get_gate() == 0 && !s.store().get_helper_going() && !installed());
     s.store().invoke_install(0);
@@ -520,6 +521,7 @@ fn the_page_shows_what_goes_in_first_and_cancel_stops_it() {
         std::thread::sleep(std::time::Duration::from_millis(1600)); // (No second press of the same.)
         s.store().invoke_cancel_install();
         // Wanted for this page alone, it is stopped like any install.
+        assert!(s.app.is_to_stop(), "{shell:?}");
         assert!(!s.store().get_toast().contains("wanted elsewhere"), "{shell:?}: {}", s.store().get_toast());
     }
 }

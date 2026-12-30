@@ -4875,6 +4875,7 @@
  "{} h {} min played": "已游玩 {} 小时 {} 分钟",
  "{} h {} min used": "已使用 {} 小时 {} 分钟",
  "{} has a problem of its own (error {}). Try again later.": "{} 自身出了问题（错误 {}）。请稍后再试。",
+ "{} has changed since you installed it": "自您安装以来，{} 已发生变化",
  "{} has closed": "{} 已关闭",
  "{} has confirmed that the developer publishes this app.": "{} 已确认此应用由开发者发布。",
  "{} has no accounts.": "{} 没有账户。",

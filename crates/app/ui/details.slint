@@ -3783,7 +3783,13 @@ export component DetailsBody inherits Rectangle {
                 }
                 // What else it takes, before it is pressed: one line, the reason under
                 // "More info".
-                if Store.uninstall-note != "" : note := VerticalLayout {
+                if Store.uninstall-note != "" && Store.uninstall-note-more == "" : Text {
+                    text: Store.uninstall-note;
+                    color: Theme.text;
+                    font-size: Theme.text-small;
+                    wrap: word-wrap;
+                }
+                if Store.uninstall-note != "" && Store.uninstall-note-more != "" : note := VerticalLayout {
                     property <bool> more;
                     spacing: 6px;
                     HorizontalLayout {

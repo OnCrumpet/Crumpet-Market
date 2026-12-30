@@ -250,10 +250,10 @@ impl App {
 
     /// It is not what it was when the person installed it (`changes`, a sentence each):
     /// whether to go on all the same.
-    pub(crate) fn ask_about_changes(&self, ui: &AppWindow, changes: &[String], waiting: Guarded) {
+    pub(crate) fn ask_about_changes(&self, ui: &AppWindow, title: &str, changes: &[String], waiting: Guarded) {
         let said: Vec<String> = changes.iter().map(|change| crate::i18n::tr(change)).collect();
         let text = format!("{} {}", said.join(" "), crate::i18n::tr("Go on only if you trust the change."));
-        self.ask(ui, 1, "This has changed since you installed it", &text, waiting);
+        self.ask(ui, 1, title, &text, waiting);
         let store = ui.global::<Store>();
         store.set_gate_no(l("Not now"));
         store.set_gate_yes(l("Install anyway"));

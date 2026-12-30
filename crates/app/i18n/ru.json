@@ -5023,6 +5023,7 @@
  "{} h {} min played": "Сыграно {} ч {} мин",
  "{} h {} min used": "Использовано {} ч {} мин",
  "{} has a problem of its own (error {}). Try again later.": "У {} собственная проблема (ошибка {}). Попробуйте позже.",
+ "{} has changed since you installed it": "{}: есть изменения с момента установки",
  "{} has closed": "{} больше не работает",
  "{} has confirmed that the developer publishes this app.": "{} подтвердил, что это приложение публикует его разработчик.",
  "{} has no accounts.": "В {} нет аккаунтов.",
