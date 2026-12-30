@@ -882,8 +882,9 @@ fn a_very_wide_banner_names_all_of_the_picks() {
 }
 
 /// Home is put up anew all the time, from lists that know only the names of the day's picks:
-/// what their sources said of them stays on their cards. And in another language they are asked
-/// again.
+/// what their sources said of them stays on their cards. (That they are asked again in another
+/// language is in `tests/languages.rs`: the language is one setting for the whole program, and
+/// other tests run beside this one.)
 #[test]
 fn what_a_picks_source_said_stays_when_home_is_put_up_anew() {
     let s = start("linux-x64-fedora", Shell::Desktop);
@@ -895,6 +896,4 @@ fn what_a_picks_source_said_stays_when_home_is_put_up_anew() {
     assert!(before.iter().any(|(_, rating, headline)| !rating.is_empty() || !headline.is_empty()), "{before:?}");
     s.app.refresh(&s.ui);
     assert_eq!(said(), before);
-    s.app.set_language(&s.ui, "de");
-    assert!(s.store().get_pick_looks().iter().any(|look| !look.about.is_empty()), "asked again");
 }
