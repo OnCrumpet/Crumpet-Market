@@ -180,8 +180,8 @@ pub type Picker = Arc<dyn Fn(&std::path::Path, &str) -> Picked + Send + Sync>;
 
 /// Ask with the system's own folder dialog. The demo and tests never reach this.
 ///
-/// [Tried with kdialog on KDE. The zenity, macOS and Windows forms are written from their
-/// documentation.]
+/// [None of them was run with the question in it: Crumpet Fetch's own form of the kdialog one,
+/// which has none, was, on KDE. The rest is written from their documentation.]
 pub(crate) fn system_picker(start: &std::path::Path, question: &str) -> Picked {
     use std::process::{Command, Stdio};
     let on_path = |program: &str| {
