@@ -173,6 +173,25 @@ fn one_press_sets_up_flatpak_and_then_installs_the_app() {
     }
 }
 
+/// Steam comes through Flatpak on an Ubuntu, which may not have that either: one press puts
+/// in both, one after the other, and the game's page stays.
+#[test]
+fn steam_goes_in_after_the_flatpak_it_comes_through() {
+    let s = start("linux-x64-debian+no-flatpak", Shell::Desktop);
+    s.app.stand_in("Steam", "flathub:io.quillpad.Quillpad");
+    std::fs::create_dir_all(&s.dirs.cache).unwrap();
+    let calls = s.dirs.cache.join("flatpak-calls.txt");
+    std::fs::write(&s.dirs.flatpak, format!("#!/bin/sh\necho \"$@\" >> '{}'\n", calls.display())).unwrap();
+    std::fs::set_permissions(&s.dirs.flatpak, std::fs::Permissions::from_mode(0o755)).unwrap();
+    when_a_package_is_installed(&s, "");
+    s.app.open(&s.ui, "steam:4100020");
+    s.store().invoke_install(0);
+    assert!(asked_of_the_system(&s).contains("flatpak"), "{}", s.store().get_install_problem().summary);
+    let said = std::fs::read_to_string(&calls).unwrap_or_default();
+    assert!(said.contains("remote-add") && said.contains("Quillpad"), "{said:?}");
+    assert_eq!(s.store().get_app().id, "steam:4100020");
+}
+
 /// Two pages wait for the same thing, behind another download. Cancelled on one, the other
 /// still gets it, once.
 #[test]
