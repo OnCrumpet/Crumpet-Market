@@ -44,7 +44,7 @@ PUT_TOGETHER = [
     # Fetch's `os::image_steps`).
     "Downloading", "Unpacking",
     # Under the figures in a TV's home preview (see preview.rs).
-    "played", "since last played", "installed", "price", "installed size", "released", "Controller", "website",
+    "played", "since last played", "installed", "price", "installed size", "released", "comes out", "Controller", "website",
     # One of the things that take room, in Settings.
     "Crumpet Market's cache",
     # How another source of an app differs, and what an app costs where nothing does.

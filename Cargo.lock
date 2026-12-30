@@ -1561,8 +1561,8 @@ checksum = "a31eee39dddec8330830986fcd7625edb5a24ec90ea038215273bbc3adb08ac6"
 
 [[package]]
 name = "crumpet-fetch"
-version = "0.12.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=2a4ab8f21c759f568f189c01e47f2dd897ce9815#2a4ab8f21c759f568f189c01e47f2dd897ce9815"
+version = "0.13.0"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=1b0732d8945221f33f68b82a20e2fc24dd8b53d8#1b0732d8945221f33f68b82a20e2fc24dd8b53d8"
 dependencies = [
  "aws-lc-rs",
  "flate2",
@@ -1583,8 +1583,8 @@ dependencies = [
 
 [[package]]
 name = "crumpet-fetch-accounts"
-version = "0.12.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=2a4ab8f21c759f568f189c01e47f2dd897ce9815#2a4ab8f21c759f568f189c01e47f2dd897ce9815"
+version = "0.13.0"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=1b0732d8945221f33f68b82a20e2fc24dd8b53d8#1b0732d8945221f33f68b82a20e2fc24dd8b53d8"
 dependencies = [
  "aes-gcm",
  "crumpet-fetch",
@@ -1600,8 +1600,8 @@ dependencies = [
 
 [[package]]
 name = "crumpet-fetch-install"
-version = "0.12.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=2a4ab8f21c759f568f189c01e47f2dd897ce9815#2a4ab8f21c759f568f189c01e47f2dd897ce9815"
+version = "0.13.0"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=1b0732d8945221f33f68b82a20e2fc24dd8b53d8#1b0732d8945221f33f68b82a20e2fc24dd8b53d8"
 dependencies = [
  "bzip2-rs",
  "crumpet-fetch",
@@ -1623,8 +1623,8 @@ dependencies = [
 
 [[package]]
 name = "crumpet-fetch-listen"
-version = "0.12.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=2a4ab8f21c759f568f189c01e47f2dd897ce9815#2a4ab8f21c759f568f189c01e47f2dd897ce9815"
+version = "0.13.0"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=1b0732d8945221f33f68b82a20e2fc24dd8b53d8#1b0732d8945221f33f68b82a20e2fc24dd8b53d8"
 dependencies = [
  "crumpet-fetch",
  "jni 0.22.5",
@@ -1639,8 +1639,8 @@ dependencies = [
 
 [[package]]
 name = "crumpet-fetch-signin"
-version = "0.12.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=2a4ab8f21c759f568f189c01e47f2dd897ce9815#2a4ab8f21c759f568f189c01e47f2dd897ce9815"
+version = "0.13.0"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=1b0732d8945221f33f68b82a20e2fc24dd8b53d8#1b0732d8945221f33f68b82a20e2fc24dd8b53d8"
 dependencies = [
  "getrandom 0.3.4",
  "serde_json",
@@ -1652,7 +1652,7 @@ dependencies = [
 [[package]]
 name = "crumpet-kit"
 version = "0.5.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Kit?rev=db578bc7075346b8b6ec2f049725f3524467996d#db578bc7075346b8b6ec2f049725f3524467996d"
+source = "git+https://github.com/OnCrumpet/Crumpet-Kit?rev=541b4c329adaea28eb3bc5e1082c439e07a7331c#541b4c329adaea28eb3bc5e1082c439e07a7331c"
 dependencies = [
  "gilrs",
  "jni 0.22.5",
@@ -4638,7 +4638,7 @@ dependencies = [
 [[package]]
 name = "librqbit-tracker-comms"
 version = "9.1.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=2a4ab8f21c759f568f189c01e47f2dd897ce9815#2a4ab8f21c759f568f189c01e47f2dd897ce9815"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=1b0732d8945221f33f68b82a20e2fc24dd8b53d8#1b0732d8945221f33f68b82a20e2fc24dd8b53d8"
 dependencies = [
  "anyhow",
  "async-stream",
@@ -10135,9 +10135,9 @@ dependencies = [
 
 [[package]]
 name = "zbus"
-version = "5.19.1"
+version = "5.19.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2da099b19fd41254aef284ef9072100ec53f8f456bad64bd819155c333253b0b"
+checksum = "ab2f4ff70bd33dde7eeb4f4cc8d227d919fdbb45227c26ea72e4e343fb9ffd7b"
 dependencies = [
  "async-broadcast",
  "async-executor",
@@ -10205,9 +10205,9 @@ dependencies = [
 
 [[package]]
 name = "zbus_macros"
-version = "5.19.1"
+version = "5.19.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6dc816465340e04d4ee24d162b2884cc783a034fa2ab235a7542a6cc6250abdb"
+checksum = "c7c03dd632319a517712c52b4839b3ea69b4fe702dc4d695886db808dc5307bd"
 dependencies = [
  "proc-macro-crate",
  "proc-macro2",
@@ -10400,9 +10400,9 @@ dependencies = [
 
 [[package]]
 name = "zvariant"
-version = "5.15.1"
+version = "5.15.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "80bf6d6cd6a4b601acb64cfb8284cdc643fcfa75ef26ae3c46ec8aa4e8a1fbb7"
+checksum = "e00fd8728c81d48b67a05acc60dae50faeefd3e22affd54593d1012f6d766346"
 dependencies = [
  "endi",
  "enumflags2",
@@ -10428,9 +10428,9 @@ dependencies = [
 
 [[package]]
 name = "zvariant_utils"
-version = "4.2.0"
+version = "4.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bad0294361a320b694a328460dc73add56c306150f5cb6bfafc44446120008a3"
+checksum = "4ffb822eb6f6c1e6270fb5b36ed350e44ac6ae864ac333f9e055d72007b507da"
 dependencies = [
  "proc-macro2",
  "quote",

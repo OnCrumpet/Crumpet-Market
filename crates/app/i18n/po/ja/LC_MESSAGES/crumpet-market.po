@@ -221,8 +221,8 @@ msgid "Add a store"
 msgstr "ストアを追加"
 
 msgctxt "SettingsWords"
-msgid "Add a store somebody else runs by its address. It can be a Flatpak store, a store in Crumpet's own format, a list of apps, or on Android an F-Droid repository. You see who runs it before you add it. Its apps are then searched and installed like any others."
-msgstr "ほかの人が運営するストアをアドレスで追加します。Flatpak ストア、Crumpet 独自の形式のストア、アプリの一覧、Android では F-Droid リポジトリを追加できます。追加する前に、だれが運営しているかが表示されます。追加すると、そのアプリもほかのアプリと同じように検索してインストールできます。"
+msgid "Add a store somebody else runs by its address. It can be a Flatpak store, a store in Crumpet's own format, a list of apps or, where Android apps can be installed, an F-Droid repository. You see who runs it before you add it. Its apps are then searched and installed like any others."
+msgstr "ほかの人が運営するストアをアドレスで追加します。Flatpak ストア、Crumpet 独自の形式のストア、アプリの一覧、Android アプリをインストールできる環境では F-Droid リポジトリを追加できます。追加する前に、だれが運営しているかが表示されます。追加すると、そのアプリもほかのアプリと同じように検索してインストールできます。"
 
 msgctxt "PluginsBody"
 msgid "Add by address"
@@ -430,13 +430,13 @@ msgctxt "TvShell"
 msgid "Android app repositories"
 msgstr "Android アプリのリポジトリ"
 
+msgctxt "SettingsCards"
+msgid "Android apps"
+msgstr "Android アプリ"
+
 msgctxt "SettingsWords"
 msgid "Android apps can also come from repositories in F-Droid's format, each run by somebody else: a project for its own apps, or a person who gathers many. Switch one on and its apps are searched and shown under its own name. Each says who built its apps. To add another, paste the link from its own page under Add by address."
 msgstr "Android アプリは F-Droid 形式のリポジトリからも入手できます。それぞれ別の人が運営していて、自分たちのアプリを配るプロジェクトもあれば、多くのアプリを集めている人もいます。オンにすると、そのアプリが検索され、リポジトリ自身の名前で表示されます。だれがアプリをビルドしたかも示されます。別のリポジトリを追加するには、そのページのリンクを「アドレスで追加」に貼り付けてください。"
-
-msgctxt "SettingsCards"
-msgid "Android games"
-msgstr "Android ゲーム"
 
 msgctxt "TvShell"
 msgid "Announcement"
@@ -1070,6 +1070,14 @@ msgctxt "SourceTabs"
 msgid "Comes from {}"
 msgstr "提供元：{}"
 
+msgctxt "DetailsBody"
+msgid "Comes out"
+msgstr "発売予定"
+
+msgctxt "TvFacts"
+msgid "Comes out"
+msgstr "発売予定"
+
 msgctxt "ExtrasPanel"
 msgid "Comes with it"
 msgstr "付属品"
@@ -1375,8 +1383,8 @@ msgid "Crumpet Market sets Windows programs up to run here through Proton, each 
 msgstr "Crumpet Market は Windows プログラムを Proton でここで動くように、それぞれ専用のフォルダーに設定します。ほとんどは動きますが、すべてではありません。最初の 1 つには約 700 MB のダウンロードが必要です。"
 
 msgctxt "SettingsWords"
-msgid "Crumpet Market sets up free games from F-Droid to run here through Teacake, kept apart from your files. They are made for touch screens, so some are hard to play with a mouse, a controller or a remote. The first one needs up to about 650 MB of downloads and 2 GB of room."
-msgstr "Crumpet Market は F-Droid の自由なゲームを、あなたのファイルから分けたまま、Teacake でここで動くように設定します。タッチ画面向けに作られているため、マウス、コントローラー、リモコンでは遊びにくいものもあります。最初の 1 つには最大で約 650 MB のダウンロードと 2 GB の空きが必要です。"
+msgid "Crumpet Market sets up Android apps to run here through Teacake, kept apart from your files. They come from F-Droid, from other repositories like it, and from makers who publish them themselves. They are made for touch screens, so some are hard to use with a mouse, a controller or a remote. The first one needs up to about 650 MB of downloads and 2 GB of room."
+msgstr "Crumpet Market は Android アプリを、あなたのファイルから分けたまま、Teacake でここで動くように設定します。アプリは F-Droid、同じ種類のほかのリポジトリ、自分で公開している開発者から届きます。タッチ画面向けに作られているため、マウス、コントローラー、リモコンでは使いにくいものもあります。最初の 1 つには最大で約 650 MB のダウンロードと 2 GB の空きが必要です。"
 
 msgctxt "SettingsWords"
 msgid "Crumpet Market speaks to qBittorrent through its web interface, which you switch on in qBittorrent's own settings and give a name and a password. Torrents are handed to it, their progress is shown on their pages, and a search also asks the plugins installed in it. The password is kept in Crumpet Market's settings file on this device."
@@ -1391,8 +1399,8 @@ msgid "Crumpet Market was installed with Scoop, which also updates it: scoop upd
 msgstr "Crumpet Market は Scoop でインストールされ、アップデートも Scoop で行います：scoop update crumpet-market"
 
 msgctxt "SettingsWords"
-msgid "Crumpet Market works out on this device which apps and websites are used most, from the numbers that Flathub, Homebrew and Google Play publish. On, the home page starts with them in the version for this device, and the apps people look for by name are placed a little higher in a search. Off, you get only the sources' own lists."
-msgstr "Crumpet Market は、Flathub、Homebrew、Google Play が公開している数字をもとに、どのアプリやウェブサイトがよく使われているかをこのデバイス上で割り出します。オンにすると、ホームはこのデバイス向けのバージョンでそれらから始まり、名前で探されるアプリは検索で少し上に表示されます。オフにすると、各ソース自身のリストだけが表示されます。"
+msgid "Crumpet Market works out on this device which apps and websites are used most, from public numbers: the installs Flathub and Homebrew count, how much websites are visited, and in how many languages Wikipedia tells of an app. On, the home page starts with them in the version for this device, and the apps people look for by name are placed a little higher in a search. Off, you get only the sources' own lists."
+msgstr "Crumpet Market は、公開されている数字（Flathub と Homebrew が数えたインストール数、ウェブサイトのアクセスの多さ、Wikipedia がそのアプリを取り上げている言語の数）をもとに、どのアプリやウェブサイトがよく使われているかをこのデバイス上で割り出します。オンにすると、ホームはこのデバイス向けのバージョンでそれらから始まり、名前で探されるアプリは検索で少し上に表示されます。オフにすると、各ソース自身のリストだけが表示されます。"
 
 msgctxt "SettingsCards"
 msgid "Crumpet Market {0} is available. You have {1}."
@@ -1558,7 +1566,7 @@ msgctxt "SettingsWords"
 msgid "Download hands the torrent to whichever program this device opens magnet links with. Crumpet Market cannot say how far that program has got."
 msgstr "「ダウンロード」は、このデバイスがマグネットリンクを開くのに使うプログラムにトレントを渡します。そのプログラムの進み具合は Crumpet Market にはわかりません。"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Download size"
 msgstr "ダウンロードサイズ"
 
@@ -1582,7 +1590,7 @@ msgctxt "TvShell"
 msgid "Downloading…  {}%"
 msgstr "ダウンロード中…  {}%"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Downloads"
 msgstr "ダウンロード"
 
@@ -1661,10 +1669,6 @@ msgstr "すべての言語"
 msgctxt "DetailsBody"
 msgid "Every way to install on {}"
 msgstr "{} にインストールするすべての方法"
-
-msgctxt "TvShell"
-msgid "Everything about {}"
-msgstr "{} のすべて"
 
 msgctxt "LibraryBody"
 msgid "Everything is up to date"
@@ -1835,8 +1839,8 @@ msgid "For example"
 msgstr "たとえば"
 
 msgctxt "SettingsWords"
-msgid "For the first Android game, GitHub and Flathub: that this device fetched what runs it"
-msgstr "最初の Android ゲームのとき、GitHub と Flathub に：このデバイスが実行に必要なものを取得したこと"
+msgid "For the first Android app, GitHub and Flathub: that this device fetched what runs it"
+msgstr "最初の Android アプリのとき、GitHub と Flathub に：このデバイスが実行に必要なものを取得したこと"
 
 msgctxt "TorrentsPanel"
 msgid "For this device ({})"
@@ -1915,6 +1919,10 @@ msgid "From"
 msgstr "提供元"
 
 msgctxt "SimilarPanel"
+msgid "From"
+msgstr "提供元"
+
+msgctxt "TvFacts"
 msgid "From"
 msgstr "提供元"
 
@@ -2167,7 +2175,7 @@ msgctxt "BorrowedSafety"
 msgid "How its project keeps house"
 msgstr "プロジェクトの管理状況"
 
-msgctxt "TvShell"
+msgctxt "TvSecurity"
 msgid "How its project keeps house"
 msgstr "プロジェクトの管理状況"
 
@@ -2539,7 +2547,7 @@ msgctxt "TvShell"
 msgid "Kind of app to offer first when there is a choice"
 msgstr "複数の種類から選べるときに、最初に提案するアプリの種類"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Kind of file"
 msgstr "ファイルの種類"
 
@@ -2571,7 +2579,7 @@ msgctxt "TvShell"
 msgid "Last checked {}"
 msgstr "最終確認：{}"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Last update"
 msgstr "最終更新"
 
@@ -2640,11 +2648,15 @@ msgctxt "SimilarPanel"
 msgid "Licence"
 msgstr "ライセンス"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Licence"
 msgstr "ライセンス"
 
 msgctxt "TvShell"
+msgid "Licence"
+msgstr "ライセンス"
+
+msgctxt "TvFacts"
 msgid "Licence you accept"
 msgstr "承諾するライセンス"
 
@@ -2780,7 +2792,7 @@ msgctxt "SettingsWords"
 msgid "Low"
 msgstr "小"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Lowest"
 msgstr "最安"
 
@@ -2800,7 +2812,7 @@ msgctxt "DetailsBody"
 msgid "Made by"
 msgstr "作成者"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Made by"
 msgstr "作成者"
 
@@ -3268,6 +3280,10 @@ msgctxt "TvShell"
 msgid "OK on a source shows what it has. Under them you switch sources on and off. Left is the list of sections."
 msgstr "提供元で OK を押すと、その中身を表示します。その下で提供元のオンとオフを切り替えます。左はセクションの一覧です。"
 
+msgctxt "TvReader"
+msgid "OK or Back to close."
+msgstr "OK または戻るで閉じます。"
+
 msgctxt "TvShell"
 msgid "OK or Back to close."
 msgstr "OK または戻るで閉じます。"
@@ -3325,12 +3341,12 @@ msgid "Off, adult things are only ever found by searching. On, they may also app
 msgstr "オフにすると、成人向けのものは検索でのみ見つかります。オンにすると、ホームにも表示されることがありますが、ほかの場所と同じように隠して表示されます。"
 
 msgctxt "SettingsCards"
-msgid "Offer Android games"
-msgstr "Android ゲームを表示する"
+msgid "Offer Android apps"
+msgstr "Android アプリを表示する"
 
 msgctxt "TvShell"
-msgid "Offer Android games, set up to run here through Teacake"
-msgstr "Android ゲームを表示し、Teacake でここで動くように設定する"
+msgid "Offer Android apps, set up to run here through Teacake"
+msgstr "Android アプリを表示し、Teacake でここで動くように設定する"
 
 msgctxt "SettingsCards"
 msgid "Offer Windows apps"
@@ -3852,7 +3868,7 @@ msgctxt "VideoControls"
 msgid "Play"
 msgstr "再生"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Play time"
 msgstr "プレイ時間"
 
@@ -3936,7 +3952,7 @@ msgctxt "TvShell"
 msgid "Point your phone's camera at the code. What you type there appears on this handheld. Your phone must be on the same network as this handheld."
 msgstr "スマートフォンのカメラをコードに向けてください。そこで入力した内容がこの携帯ゲーム機に表示されます。スマートフォンはこの携帯ゲーム機と同じネットワークにある必要があります。"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Popularity"
 msgstr "人気度"
 
@@ -4024,6 +4040,10 @@ msgctxt "SimilarPanel"
 msgid "Price"
 msgstr "価格"
 
+msgctxt "TvFacts"
+msgid "Price"
+msgstr "価格"
+
 msgctxt "TvShell"
 msgid "Price"
 msgstr "価格"
@@ -4049,10 +4069,6 @@ msgid "Problem"
 msgstr "問題"
 
 msgctxt "DetailsBody"
-msgid "Project page"
-msgstr "プロジェクトページ"
-
-msgctxt "TvShell"
 msgid "Project page"
 msgstr "プロジェクトページ"
 
@@ -4200,6 +4216,10 @@ msgctxt "TvShell"
 msgid "Read more"
 msgstr "続きを読む"
 
+msgctxt "TvWords"
+msgid "Read more"
+msgstr "続きを読む"
+
 msgctxt "SummaryLines"
 msgid "Read more of what it is"
 msgstr "これが何かをもっと読む"
@@ -4219,6 +4239,10 @@ msgstr "続きを読む"
 msgctxt "DetailsBody"
 msgid "Read the rest of {}"
 msgstr "{} の続きを読む"
+
+msgctxt "TvShell"
+msgid "Read the security review"
+msgstr "セキュリティの確認結果を読む"
 
 msgctxt "CreditsPanel"
 msgid "Read {}"
@@ -4312,7 +4336,7 @@ msgctxt "DetailsBody"
 msgid "Released"
 msgstr "リリース日"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Released"
 msgstr "リリース日"
 
@@ -4811,6 +4835,10 @@ msgstr "セキュリティ"
 msgctxt "VerdictLine"
 msgid "Security details"
 msgstr "セキュリティの詳細"
+
+msgctxt "TvShell"
+msgid "Security review"
+msgstr "セキュリティの確認結果"
 
 msgctxt "SaleBanner"
 msgid "See all"
@@ -6395,12 +6423,16 @@ msgid "Up and Down to choose. OK shows the page from there, Back closes."
 msgstr "上下で選択。OK でその入手先のページを表示、戻るで閉じます。"
 
 msgctxt "TvShell"
+msgid "Up and Down to read. Left and Right for its links. Back closes."
+msgstr "上下で読みます。左右でリンクを選びます。戻るで閉じます。"
+
+msgctxt "TvReader"
 msgid "Up and Down to read. OK or Back to close."
 msgstr "上下で読み、OK または戻るで閉じます。"
 
 msgctxt "TvShell"
-msgid "Up and Down to read. OK tells that one in full. Back closes."
-msgstr "上下で読みます。決定で全文を表示。戻るで閉じます。"
+msgid "Up and Down to read. OK or Back to close."
+msgstr "上下で読み、OK または戻るで閉じます。"
 
 msgctxt "SettingsCards"
 msgid "Up to {}"
@@ -6518,7 +6550,7 @@ msgctxt "DetailsBody"
 msgid "Updated"
 msgstr "更新"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Updated"
 msgstr "更新"
 
@@ -6638,7 +6670,7 @@ msgctxt "DetailsBody"
 msgid "Version"
 msgstr "バージョン"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Version"
 msgstr "バージョン"
 
@@ -6891,10 +6923,6 @@ msgid "What will happen?"
 msgstr "どうなりますか？"
 
 msgctxt "TvShell"
-msgid "What will happen?"
-msgstr "どうなりますか？"
-
-msgctxt "TvShell"
 msgid "What you have typed"
 msgstr "入力した内容"
 
@@ -7018,7 +7046,7 @@ msgctxt "DetailsBody"
 msgid "Works on"
 msgstr "対応環境"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Works on"
 msgstr "対応環境"
 
@@ -7122,7 +7150,7 @@ msgctxt "Welcome"
 msgid "You only see apps that can be installed on this device."
 msgstr "このデバイスにインストールできるアプリだけが表示されます。"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "You saw"
 msgstr "あなたが見た価格"
 
@@ -7310,6 +7338,10 @@ msgctxt "SourceTabs"
 msgid "was {}"
 msgstr "通常 {}"
 
+msgctxt "TvFacts"
+msgid "was {}"
+msgstr "通常 {}"
+
 msgctxt "TvShell"
 msgid "was {}"
 msgstr "通常 {}"
@@ -7326,7 +7358,7 @@ msgctxt "DetailsBody"
 msgid "{0} (confirmed by {1})"
 msgstr "{0}（{1} が確認）"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "{0} (confirmed by {1})"
 msgstr "{0}（{1} が確認）"
 
@@ -7350,7 +7382,7 @@ msgctxt "TvShell"
 msgid "{0} of {1} digits"
 msgstr "{1} 桁中 {0} 桁"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "{0} on {1}"
 msgstr "{0}（{1}）"
 
@@ -7496,7 +7528,7 @@ msgctxt "SafetyPanel"
 msgid "{} security details"
 msgstr "{} のセキュリティの詳細"
 
-msgctxt "TvShell"
+msgctxt "TvSecurity"
 msgid "{} security details"
 msgstr "{} のセキュリティの詳細"
 
