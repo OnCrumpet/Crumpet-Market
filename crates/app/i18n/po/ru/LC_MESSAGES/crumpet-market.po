@@ -618,6 +618,10 @@ msgctxt "PluginsBody"
 msgid "Before you add it"
 msgstr "Прежде чем добавить"
 
+msgctxt "ServerPanel"
+msgid "Before you install it"
+msgstr "Перед установкой"
+
 msgctxt "TorrentsPanel"
 msgid "Best fit"
 msgstr "Лучше подходят"
@@ -739,6 +743,10 @@ msgid "Cancel"
 msgstr "Отмена"
 
 msgctxt "PluginsBody"
+msgid "Cancel"
+msgstr "Отмена"
+
+msgctxt "ServerPanel"
 msgid "Cancel"
 msgstr "Отмена"
 
@@ -2049,6 +2057,10 @@ msgctxt "TvShell"
 msgid "Home"
 msgstr "Главная"
 
+msgctxt "TvShell"
+msgid "Home server"
+msgstr "Домашний сервер"
+
 msgctxt "SettingsCards"
 msgid "How Windows apps run"
 msgstr "Как запускаются приложения Windows"
@@ -2222,6 +2234,10 @@ msgid "Installed"
 msgstr "Установлено"
 
 msgctxt "DetailsBody"
+msgid "Installed"
+msgstr "Установлено"
+
+msgctxt "GoesWithPanel"
 msgid "Installed"
 msgstr "Установлено"
 
@@ -3164,11 +3180,19 @@ msgctxt "TvShell"
 msgid "OK: translate"
 msgstr "OK: перевести"
 
+msgctxt "ServerPanel"
+msgid "Off"
+msgstr "Выкл."
+
 msgctxt "SettingsCards"
 msgid "Off"
 msgstr "Выкл."
 
 msgctxt "SettingsWords"
+msgid "Off"
+msgstr "Выкл."
+
+msgctxt "TvServerRow"
 msgid "Off"
 msgstr "Выкл."
 
@@ -3216,7 +3240,15 @@ msgctxt "FamilyRow"
 msgid "Official"
 msgstr "Официальное"
 
+msgctxt "ServerPanel"
+msgid "On"
+msgstr "Вкл."
+
 msgctxt "SettingsCards"
+msgid "On"
+msgstr "Вкл."
+
+msgctxt "TvServerRow"
 msgid "On"
 msgstr "Вкл."
 
@@ -3248,6 +3280,14 @@ msgctxt "TvSaleBanner"
 msgid "On sale now"
 msgstr "Сейчас со скидкой"
 
+msgctxt "ServerPanel"
+msgid "On this computer"
+msgstr "На этом компьютере"
+
+msgctxt "TvShell"
+msgid "On this computer"
+msgstr "На этом компьютере"
+
 msgctxt "GitHubLeave"
 msgid "On this or any other device, open github.com/login/device and enter this code:"
 msgstr "На этом или любом другом устройстве откройте github.com/login/device и введите этот код:"
@@ -3267,6 +3307,14 @@ msgstr "На телефоне"
 msgctxt "TvShell"
 msgid "On your phone or computer, open github.com/login/device and enter:"
 msgstr "На телефоне или компьютере откройте github.com/login/device и введите:"
+
+msgctxt "ServerPanel"
+msgid "On {}"
+msgstr "На {}"
+
+msgctxt "TvShell"
+msgid "On {}"
+msgstr "На {}"
 
 msgctxt "TvShell"
 msgid "On-screen keyboard"
@@ -3327,6 +3375,10 @@ msgstr "Открыть папку загрузок"
 msgctxt "SettingsCards"
 msgid "Open folder"
 msgstr "Открыть папку"
+
+msgctxt "ServerPanel"
+msgid "Open it on another device at home"
+msgstr "Откройте на другом устройстве дома"
 
 msgctxt "SettingsCards"
 msgid "Open its folder"
@@ -3421,6 +3473,10 @@ msgid "Open {}"
 msgstr "Открыть {}"
 
 msgctxt "FactLine"
+msgid "Open {}"
+msgstr "Открыть {}"
+
+msgctxt "GoesWithPanel"
 msgid "Open {}"
 msgstr "Открыть {}"
 
@@ -3901,6 +3957,10 @@ msgid "QR code to scan with the Steam app"
 msgstr "QR-код для сканирования в приложении Steam"
 
 msgctxt "PluginsBody"
+msgid "QR code to scan with your phone's camera"
+msgstr "QR-код для сканирования камерой телефона"
+
+msgctxt "ServerPanel"
 msgid "QR code to scan with your phone's camera"
 msgstr "QR-код для сканирования камерой телефона"
 
@@ -6037,6 +6097,14 @@ msgstr "Введите название и нажмите Enter или вста�
 msgctxt "TvShell"
 msgid "Type a name, then press OK"
 msgstr "Введите название и нажмите OK"
+
+msgctxt "ServerPanel"
+msgid "Type this address in its browser or its app, or scan the code with a phone."
+msgstr "Введите этот адрес в браузере или приложении того устройства либо отсканируйте код телефоном."
+
+msgctxt "TvShell"
+msgid "Type this address in its browser or its app, or scan the code with a phone."
+msgstr "Введите этот адрес в браузере или приложении того устройства либо отсканируйте код телефоном."
 
 msgctxt "DetailsBody"
 msgid "UNSUPPORTED ON STEAM DECK"

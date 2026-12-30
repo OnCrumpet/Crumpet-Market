@@ -44,6 +44,7 @@ mod remote;
 mod reopening;
 mod reviews;
 mod search;
+mod servers;
 mod settings;
 mod spoken;
 mod tested;
@@ -335,6 +336,9 @@ fn start_on(
             }))
         })),
         host,
+        place: PLACE.with(|given| given.borrow().clone()),
+        reach: REACH.with(|given| given.borrow().clone()),
+        sunshine: SUNSHINE.with(|given| given.borrow().clone()),
         steam_libraries: STEAM_LIBRARY.with(|libraries| {
             let given = libraries.borrow().clone();
             // A test's own Steam is here, whatever the computer it runs on has.
@@ -371,6 +375,16 @@ thread_local! {
     /// Steam's libraries for the next store this test starts: its own stand-in folder,
     /// where it writes Steam's manifests. (Unset: wherever Steam keeps them here.)
     static STEAM_LIBRARY: std::cell::RefCell<Option<Vec<PathBuf>>> = const { std::cell::RefCell::new(None) };
+}
+
+thread_local! {
+    /// Where the next store this test starts runs home server apps, for the test to look at.
+    static PLACE: std::cell::RefCell<Option<Arc<dyn crumpet_fetch_install::servers::Place>>> =
+        const { std::cell::RefCell::new(None) };
+    static SUNSHINE: std::cell::RefCell<Option<Arc<dyn crumpet_fetch_install::servers::sunshine::Host>>> =
+        const { std::cell::RefCell::new(None) };
+    static REACH: std::cell::RefCell<Option<Arc<dyn crumpet_fetch_install::servers::Reach>>> =
+        const { std::cell::RefCell::new(None) };
 }
 
 /// A store that has been opened before (the first-run welcome is out of the way).

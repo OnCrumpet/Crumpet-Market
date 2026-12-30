@@ -733,6 +733,9 @@ impl App {
         store.set_install_live(SharedString::new());
         self.installing_index.store(index, Ordering::SeqCst);
         *self.installing.lock().unwrap() = Some((details.summary.id.to_string(), asked_name.clone()));
+        if option.plan.action == Action::ServerApp {
+            self.server_install_begins(ui, &details.summary.id.key);
+        }
         self.install_event(ui, &details.summary.id.to_string(), &asked_name, InstallEvent::Started);
         let cancel = Arc::new(std::sync::atomic::AtomicBool::new(false));
         *self.cancel_install.lock().unwrap() = cancel.clone();
@@ -911,6 +914,15 @@ impl App {
                         if work_option.plan.action == Action::WebApp && on_a_tv {
                             app.ensure_browser(&mut progress)?;
                         }
+                        // A server's page on a TV opens in it as well. The server runs without
+                        // it, so one that can't be had now is fetched when its page is opened.
+                        if work_option.plan.action == Action::ServerApp && app.opens_sites_in_browser() {
+                            match app.ensure_browser(&mut progress) {
+                                Err(Error::Cancelled) => return Err(Error::Cancelled),
+                                Err(e) => install::journal::note(e.to_string()),
+                                Ok(_) => {}
+                            }
+                        }
                         let http = app.catalog().http();
                         // A website's entry among the device's apps carries the site's own
                         // picture: fetched now if the page has not got it yet.
@@ -928,7 +940,37 @@ impl App {
                         }
                         // A build from the AUR runs on the computer the store looks at (a
                         // made-up one in tests), through the same password prompt as the rest.
-                        let mut outcome = if work_option.plan.action == Action::BuildFromAur {
+                        let mut outcome = if work_option.plan.action == Action::ServerApp {
+                            // Said in words as it goes: what is downloaded is unpacked,
+                            // and then the app has to come up.
+                            let weak = weak.clone();
+                            let mut say = |line: &str, share: Option<f32>| {
+                                let line = l(line);
+                                let say = move |ui: AppWindow| {
+                                    let store = ui.global::<Store>();
+                                    store.set_install_step(line);
+                                    if let Some(share) = share {
+                                        store.set_install_progress(share);
+                                    }
+                                    crate::activity::tick(&ui);
+                                };
+                                if inline {
+                                    if let Some(ui) = weak.upgrade() {
+                                        say(ui);
+                                    }
+                                } else {
+                                    let weak = weak.clone();
+                                    let _ = slint::invoke_from_event_loop(move || {
+                                        if let Some(ui) = weak.upgrade() {
+                                            say(ui);
+                                        }
+                                    });
+                                }
+                            };
+                            let server = work_option.asset.url.clone();
+                            let server = crumpet_fetch::servers::asked_in(&server).unwrap_or_default();
+                            app.set_up_server(server, &mut say, &|| !cancel.load(Ordering::SeqCst))?
+                        } else if work_option.plan.action == Action::BuildFromAur {
                             let name = work_option.asset.name.split_whitespace().next().unwrap_or_default();
                             // Said in words as it goes: a build has no size to count down.
                             let weak = weak.clone();
@@ -1088,6 +1130,11 @@ impl App {
                                 }
                             }
                         }
+                        // Sunshine's files alone do not play anything yet.
+                        let new = app.state().installed(&log_id.to_string()).is_none();
+                        if new && crumpet_fetch::servers::is_sunshine(&log_id) {
+                            app.set_up_sunshine();
+                        }
                         Ok(outcome)
                     });
                 // Steam was started and did not come up: what it said goes into this
@@ -1119,6 +1166,9 @@ impl App {
                 let updating_in_place = !store.get_updating_id().is_empty();
                 store.set_updating_id(SharedString::new());
                 *app.installing.lock().unwrap() = None;
+                if option.plan.action == Action::ServerApp {
+                    app.look_at_server(&details.summary.id.key);
+                }
                 // What a page needed first, installed from that page: done, and that
                 // page, still open, offers now what it waited for.
                 let finished = details.summary.id.to_string();
@@ -1391,6 +1441,10 @@ impl App {
                             store.set_installed_version(version.as_str().into());
                         }
                         app.refresh(ui);
+                        // (Its rows are only on the page of one that is installed.)
+                        if crumpet_fetch::servers::is_sunshine(&details.summary.id) {
+                            app.look_at_sunshine();
+                        }
                         if updating_in_place {
                             store.set_install_state(0);
                         }

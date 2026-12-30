@@ -872,6 +872,8 @@ impl App {
             || self.install_when_loaded.lock().unwrap().is_some()
             || self.hidden_downloads.load(Ordering::SeqCst) > 0
             || !self.extras_fetching.lock().unwrap().is_empty()
+            || self.servers_busy()
+            || self.sunshine_busy()
     }
 
     /// Everything that was being installed has finished: what waited for that has

@@ -31,6 +31,8 @@ fn label(action: &Action) -> &'static str {
         Action::OpenAddress(_) => "Open its page",
         Action::OpenFolder(_) => "Open its folder",
         // [Not given a button yet: what each needs is not built here.]
+        // (The password for another computer is asked for on the app's page: see `home_server`.)
+        Action::Password => "",
         Action::None | Action::TryAgain | Action::Install(_) | Action::AllowInstalls | Action::Settings(_) => "",
         // (Asked as a question at once: see `installing::ask_about_found_source`.)
         Action::AllowSource(_) => "",

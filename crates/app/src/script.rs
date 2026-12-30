@@ -123,6 +123,22 @@ pub(crate) fn screenshot_after_script(
                     } else if let Some(id) = other.strip_prefix("remove:") {
                         // Uninstall, as the Library's button does once it is confirmed.
                         ui.global::<Store>().invoke_remove_from_library(id.into());
+                    } else if let Some(key) = other.strip_prefix("server:") {
+                        // A row of a home server's panel, by its key ("server:where").
+                        ui.global::<Store>().invoke_server_press(key.into());
+                    } else if let Some(words) = other.strip_prefix("answer:") {
+                        // What its form asks for, with `,` between and `_` for the spaces.
+                        let fields = ui.global::<Store>().get_server_fields();
+                        for (at, word) in words.split(',').enumerate() {
+                            if let Some(field) = fields.row_data(at) {
+                                let value = word.replace('_', " ").into();
+                                fields.set_row_data(at, crate::ServerField { value, ..field });
+                            }
+                        }
+                        ui.global::<Store>().set_osk_target(0);
+                        ui.global::<Store>().invoke_server_answer();
+                    } else if other == "install" {
+                        ui.global::<Store>().invoke_install(0);
                     } else if other == "find-apps" {
                         ui.global::<Store>().invoke_find_apps();
                     } else if let Some(id) = other.strip_prefix("update:") {

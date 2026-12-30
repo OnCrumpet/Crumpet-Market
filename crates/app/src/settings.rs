@@ -651,6 +651,7 @@ impl App {
         light_or_dark(ui, form == FormFactor::Tv, &theme);
         store.set_page(0);
         store.set_details_open(false);
+        self.forget_told();
         if changed {
             // What suits a TV differs (TV builds first, websites on Linux), so the lists
             // are fetched again for the new shape.

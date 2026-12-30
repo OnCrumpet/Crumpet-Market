@@ -453,6 +453,57 @@ export struct AchievementRow {
     rarity: string,
 }
 
+// An app for a home server on its own page: how it runs, and where it is opened.
+export struct ServerPage {
+    shown: bool,
+    // It is set up here.
+    here: bool,
+    // "Running", "Stopped", what is being done to it, or what went wrong.
+    status: string,
+    // 0 plain, 1 well, 2 on its way, 3 not well.
+    tone: int,
+    busy: bool,
+    // Its address for the other devices at home, and the code to scan; "" unless shared.
+    home: string,
+    code: image,
+    // The rows are folders to choose from, for this ("Films and series"); "" when not.
+    choosing: string,
+    // The folder they are in.
+    at: string,
+    // The computer it is on, by its name: nothing for this one.
+    place: string,
+    // What is being filled in (`server-fields`): its title, what there is to know, and its
+    // button. Nothing while there is nothing to fill in.
+    form: string,
+    form-text: string,
+    form-button: string,
+}
+
+// One thing to fill in for a server: what it is, and what was typed. A secret one is
+// shown as dots.
+export struct ServerField {
+    label: string,
+    secret: bool,
+    value: string,
+}
+
+// One thing to press there, or one folder to choose.
+export struct ServerRow {
+    // What `server-press` is told.
+    key: string,
+    name: string,
+    note: string,
+    // What its button says. "" where the whole row is pressed.
+    button: string,
+    // It is a switch, and whether it is on.
+    switch: bool,
+    on: bool,
+    folder: bool,
+    enabled: bool,
+    // Pressing it asks for something to be typed.
+    asks: bool,
+}
+
 // Something that comes with a GOG game the person owns: its soundtrack, a manual.
 export struct ExtraRow {
     // "Soundtrack (MP3)"
@@ -1314,6 +1365,17 @@ export global Store {
     in property <string> achievements-hidden;
     // What comes with a GOG game the person owns, each to download.
     in property <[ExtraRow]> extras;
+    // An app for a home server: how it is doing, everything to press, and the app that
+    // goes with it (Jellyfin with Jellyfin Server, and the other way round).
+    in property <ServerPage> server;
+    in property <[ServerRow]> server-rows;
+    in property <AppCard> goes-with;
+    // What it is to the one on the page: "Its app for this device".
+    in property <string> goes-with-is;
+    callback server-press(string);
+    // Its first account: the name and the password.
+    in-out property <[ServerField]> server-fields;
+    callback server-answer();
     callback download-extra(int);
     // How a GOG game's saves stand in GOG's cloud; "" where it has none here.
     in property <string> cloud-saves;

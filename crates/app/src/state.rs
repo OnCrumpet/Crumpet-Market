@@ -27,6 +27,11 @@ pub struct Settings {
     /// The run recipes the person has said worked for them or did not (by id), so
     /// that each is asked about once.
     pub recipe_votes: Vec<String>,
+    /// The person's other computers at home that run server apps, and which of them each of
+    /// those apps is on, by its id on the list (see `home_server`). One that is not named is on
+    /// this computer.
+    pub computers: Vec<crumpet_fetch_install::servers::remote::Known>,
+    pub servers_at: std::collections::BTreeMap<String, String>,
     /// Offer pre-releases (betas, release candidates) as if they were stable.
     pub include_prereleases: bool,
     /// "Best here" is the cheapest of an app's sources that work here, not the one

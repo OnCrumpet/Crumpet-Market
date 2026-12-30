@@ -616,6 +616,10 @@ msgctxt "PluginsBody"
 msgid "Before you add it"
 msgstr "जोड़ने से पहले"
 
+msgctxt "ServerPanel"
+msgid "Before you install it"
+msgstr "इंस्टॉल करने से पहले"
+
 msgctxt "TorrentsPanel"
 msgid "Best fit"
 msgstr "सबसे उपयुक्त"
@@ -737,6 +741,10 @@ msgid "Cancel"
 msgstr "रद्द करें"
 
 msgctxt "PluginsBody"
+msgid "Cancel"
+msgstr "रद्द करें"
+
+msgctxt "ServerPanel"
 msgid "Cancel"
 msgstr "रद्द करें"
 
@@ -2046,6 +2054,10 @@ msgctxt "TvShell"
 msgid "Home"
 msgstr "होम"
 
+msgctxt "TvShell"
+msgid "Home server"
+msgstr "होम सर्वर"
+
 msgctxt "SettingsCards"
 msgid "How Windows apps run"
 msgstr "Windows ऐप कैसे चलते हैं"
@@ -2219,6 +2231,10 @@ msgid "Installed"
 msgstr "इंस्टॉल है"
 
 msgctxt "DetailsBody"
+msgid "Installed"
+msgstr "इंस्टॉल है"
+
+msgctxt "GoesWithPanel"
 msgid "Installed"
 msgstr "इंस्टॉल है"
 
@@ -3160,11 +3176,19 @@ msgctxt "TvShell"
 msgid "OK: translate"
 msgstr "OK: अनुवाद करें"
 
+msgctxt "ServerPanel"
+msgid "Off"
+msgstr "बंद"
+
 msgctxt "SettingsCards"
 msgid "Off"
 msgstr "बंद"
 
 msgctxt "SettingsWords"
+msgid "Off"
+msgstr "बंद"
+
+msgctxt "TvServerRow"
 msgid "Off"
 msgstr "बंद"
 
@@ -3212,7 +3236,15 @@ msgctxt "FamilyRow"
 msgid "Official"
 msgstr "आधिकारिक"
 
+msgctxt "ServerPanel"
+msgid "On"
+msgstr "चालू"
+
 msgctxt "SettingsCards"
+msgid "On"
+msgstr "चालू"
+
+msgctxt "TvServerRow"
 msgid "On"
 msgstr "चालू"
 
@@ -3244,6 +3276,14 @@ msgctxt "TvSaleBanner"
 msgid "On sale now"
 msgstr "अभी सेल में"
 
+msgctxt "ServerPanel"
+msgid "On this computer"
+msgstr "इस कंप्यूटर पर"
+
+msgctxt "TvShell"
+msgid "On this computer"
+msgstr "इस कंप्यूटर पर"
+
 msgctxt "GitHubLeave"
 msgid "On this or any other device, open github.com/login/device and enter this code:"
 msgstr "इस या किसी भी दूसरे डिवाइस पर github.com/login/device खोलें और यह कोड डालें:"
@@ -3263,6 +3303,14 @@ msgstr "अपने फ़ोन पर"
 msgctxt "TvShell"
 msgid "On your phone or computer, open github.com/login/device and enter:"
 msgstr "अपने फ़ोन या कंप्यूटर पर github.com/login/device खोलें और यह डालें:"
+
+msgctxt "ServerPanel"
+msgid "On {}"
+msgstr "{} पर"
+
+msgctxt "TvShell"
+msgid "On {}"
+msgstr "{} पर"
 
 msgctxt "TvShell"
 msgid "On-screen keyboard"
@@ -3323,6 +3371,10 @@ msgstr "डाउनलोड फ़ोल्डर खोलें"
 msgctxt "SettingsCards"
 msgid "Open folder"
 msgstr "फ़ोल्डर खोलें"
+
+msgctxt "ServerPanel"
+msgid "Open it on another device at home"
+msgstr "इसे घर के किसी दूसरे डिवाइस पर खोलें"
 
 msgctxt "SettingsCards"
 msgid "Open its folder"
@@ -3417,6 +3469,10 @@ msgid "Open {}"
 msgstr "{} खोलें"
 
 msgctxt "FactLine"
+msgid "Open {}"
+msgstr "{} खोलें"
+
+msgctxt "GoesWithPanel"
 msgid "Open {}"
 msgstr "{} खोलें"
 
@@ -3897,6 +3953,10 @@ msgid "QR code to scan with the Steam app"
 msgstr "Steam ऐप से स्कैन करने के लिए QR कोड"
 
 msgctxt "PluginsBody"
+msgid "QR code to scan with your phone's camera"
+msgstr "फ़ोन के कैमरे से स्कैन करने के लिए QR कोड"
+
+msgctxt "ServerPanel"
 msgid "QR code to scan with your phone's camera"
 msgstr "फ़ोन के कैमरे से स्कैन करने के लिए QR कोड"
 
@@ -6031,6 +6091,14 @@ msgstr "नाम लिखें और Enter दबाएँ, या किस
 msgctxt "TvShell"
 msgid "Type a name, then press OK"
 msgstr "नाम लिखें, फिर OK दबाएँ"
+
+msgctxt "ServerPanel"
+msgid "Type this address in its browser or its app, or scan the code with a phone."
+msgstr "यह पता उस डिवाइस के ब्राउज़र या ऐप में लिखें, या फ़ोन से कोड स्कैन करें।"
+
+msgctxt "TvShell"
+msgid "Type this address in its browser or its app, or scan the code with a phone."
+msgstr "यह पता उस डिवाइस के ब्राउज़र या ऐप में लिखें, या फ़ोन से कोड स्कैन करें।"
 
 msgctxt "DetailsBody"
 msgid "UNSUPPORTED ON STEAM DECK"

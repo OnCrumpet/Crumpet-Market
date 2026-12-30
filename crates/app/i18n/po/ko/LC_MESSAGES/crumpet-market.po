@@ -614,6 +614,10 @@ msgctxt "PluginsBody"
 msgid "Before you add it"
 msgstr "추가하기 전에"
 
+msgctxt "ServerPanel"
+msgid "Before you install it"
+msgstr "설치하기 전에"
+
 msgctxt "TorrentsPanel"
 msgid "Best fit"
 msgstr "가장 잘 맞음"
@@ -735,6 +739,10 @@ msgid "Cancel"
 msgstr "취소"
 
 msgctxt "PluginsBody"
+msgid "Cancel"
+msgstr "취소"
+
+msgctxt "ServerPanel"
 msgid "Cancel"
 msgstr "취소"
 
@@ -2043,6 +2051,10 @@ msgctxt "TvShell"
 msgid "Home"
 msgstr "홈"
 
+msgctxt "TvShell"
+msgid "Home server"
+msgstr "홈 서버"
+
 msgctxt "SettingsCards"
 msgid "How Windows apps run"
 msgstr "Windows 앱 실행 방식"
@@ -2216,6 +2228,10 @@ msgid "Installed"
 msgstr "설치됨"
 
 msgctxt "DetailsBody"
+msgid "Installed"
+msgstr "설치됨"
+
+msgctxt "GoesWithPanel"
 msgid "Installed"
 msgstr "설치됨"
 
@@ -3156,11 +3172,19 @@ msgctxt "TvShell"
 msgid "OK: translate"
 msgstr "확인: 번역"
 
+msgctxt "ServerPanel"
+msgid "Off"
+msgstr "끔"
+
 msgctxt "SettingsCards"
 msgid "Off"
 msgstr "끔"
 
 msgctxt "SettingsWords"
+msgid "Off"
+msgstr "끔"
+
+msgctxt "TvServerRow"
 msgid "Off"
 msgstr "끔"
 
@@ -3208,7 +3232,15 @@ msgctxt "FamilyRow"
 msgid "Official"
 msgstr "공식"
 
+msgctxt "ServerPanel"
+msgid "On"
+msgstr "켬"
+
 msgctxt "SettingsCards"
+msgid "On"
+msgstr "켬"
+
+msgctxt "TvServerRow"
 msgid "On"
 msgstr "켬"
 
@@ -3240,6 +3272,14 @@ msgctxt "TvSaleBanner"
 msgid "On sale now"
 msgstr "지금 할인 중"
 
+msgctxt "ServerPanel"
+msgid "On this computer"
+msgstr "이 컴퓨터에서 실행"
+
+msgctxt "TvShell"
+msgid "On this computer"
+msgstr "이 컴퓨터에서 실행"
+
 msgctxt "GitHubLeave"
 msgid "On this or any other device, open github.com/login/device and enter this code:"
 msgstr "이 기기나 다른 기기에서 github.com/login/device를 열고 이 코드를 입력하세요:"
@@ -3259,6 +3299,14 @@ msgstr "휴대폰으로"
 msgctxt "TvShell"
 msgid "On your phone or computer, open github.com/login/device and enter:"
 msgstr "휴대폰이나 컴퓨터에서 github.com/login/device를 열고 다음을 입력하세요:"
+
+msgctxt "ServerPanel"
+msgid "On {}"
+msgstr "{}에서 실행"
+
+msgctxt "TvShell"
+msgid "On {}"
+msgstr "{}에서 실행"
 
 msgctxt "TvShell"
 msgid "On-screen keyboard"
@@ -3319,6 +3367,10 @@ msgstr "다운로드 폴더 열기"
 msgctxt "SettingsCards"
 msgid "Open folder"
 msgstr "폴더 열기"
+
+msgctxt "ServerPanel"
+msgid "Open it on another device at home"
+msgstr "집 안의 다른 기기에서 열기"
 
 msgctxt "SettingsCards"
 msgid "Open its folder"
@@ -3413,6 +3465,10 @@ msgid "Open {}"
 msgstr "{} 열기"
 
 msgctxt "FactLine"
+msgid "Open {}"
+msgstr "{} 열기"
+
+msgctxt "GoesWithPanel"
 msgid "Open {}"
 msgstr "{} 열기"
 
@@ -3893,6 +3949,10 @@ msgid "QR code to scan with the Steam app"
 msgstr "Steam 앱으로 스캔할 QR 코드"
 
 msgctxt "PluginsBody"
+msgid "QR code to scan with your phone's camera"
+msgstr "휴대폰 카메라로 스캔할 QR 코드"
+
+msgctxt "ServerPanel"
 msgid "QR code to scan with your phone's camera"
 msgstr "휴대폰 카메라로 스캔할 QR 코드"
 
@@ -6025,6 +6085,14 @@ msgstr "이름을 입력하고 Enter를 누르거나 프로젝트 링크를 붙�
 msgctxt "TvShell"
 msgid "Type a name, then press OK"
 msgstr "이름을 입력한 다음 OK를 누르세요"
+
+msgctxt "ServerPanel"
+msgid "Type this address in its browser or its app, or scan the code with a phone."
+msgstr "그 기기의 브라우저나 앱에 이 주소를 입력하거나, 휴대폰으로 코드를 스캔하세요."
+
+msgctxt "TvShell"
+msgid "Type this address in its browser or its app, or scan the code with a phone."
+msgstr "그 기기의 브라우저나 앱에 이 주소를 입력하거나, 휴대폰으로 코드를 스캔하세요."
 
 msgctxt "DetailsBody"
 msgid "UNSUPPORTED ON STEAM DECK"

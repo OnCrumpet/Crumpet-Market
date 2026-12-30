@@ -24,7 +24,8 @@ path = "src/main.rs"
 [dependencies]
 crumpet-fetch.workspace = true
 crumpet-fetch-accounts.workspace = true
-crumpet-fetch-install.workspace = true
+# (Apps for a home server on another computer at home.)
+crumpet-fetch-install = { workspace = true, features = ["remote"] }
 # What it shares with Crumpet Games: the look, the languages, the controller.
 crumpet-kit.workspace = true
 # Drawn with Skia, for its text: small light letters on a dark page come out even, where

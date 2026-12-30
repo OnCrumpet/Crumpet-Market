@@ -616,6 +616,10 @@ msgctxt "PluginsBody"
 msgid "Before you add it"
 msgstr "Bevor du es hinzufügst"
 
+msgctxt "ServerPanel"
+msgid "Before you install it"
+msgstr "Vor der Installation"
+
 msgctxt "TorrentsPanel"
 msgid "Best fit"
 msgstr "Passt am besten"
@@ -737,6 +741,10 @@ msgid "Cancel"
 msgstr "Abbrechen"
 
 msgctxt "PluginsBody"
+msgid "Cancel"
+msgstr "Abbrechen"
+
+msgctxt "ServerPanel"
 msgid "Cancel"
 msgstr "Abbrechen"
 
@@ -2046,6 +2054,10 @@ msgctxt "TvShell"
 msgid "Home"
 msgstr "Start"
 
+msgctxt "TvShell"
+msgid "Home server"
+msgstr "Heimserver"
+
 msgctxt "SettingsCards"
 msgid "How Windows apps run"
 msgstr "Wie Windows-Apps laufen"
@@ -2219,6 +2231,10 @@ msgid "Installed"
 msgstr "Installiert"
 
 msgctxt "DetailsBody"
+msgid "Installed"
+msgstr "Installiert"
+
+msgctxt "GoesWithPanel"
 msgid "Installed"
 msgstr "Installiert"
 
@@ -3160,11 +3176,19 @@ msgctxt "TvShell"
 msgid "OK: translate"
 msgstr "OK: übersetzen"
 
+msgctxt "ServerPanel"
+msgid "Off"
+msgstr "Aus"
+
 msgctxt "SettingsCards"
 msgid "Off"
 msgstr "Aus"
 
 msgctxt "SettingsWords"
+msgid "Off"
+msgstr "Aus"
+
+msgctxt "TvServerRow"
 msgid "Off"
 msgstr "Aus"
 
@@ -3212,7 +3236,15 @@ msgctxt "FamilyRow"
 msgid "Official"
 msgstr "Offiziell"
 
+msgctxt "ServerPanel"
+msgid "On"
+msgstr "Ein"
+
 msgctxt "SettingsCards"
+msgid "On"
+msgstr "Ein"
+
+msgctxt "TvServerRow"
 msgid "On"
 msgstr "Ein"
 
@@ -3244,6 +3276,14 @@ msgctxt "TvSaleBanner"
 msgid "On sale now"
 msgstr "Jetzt im Angebot"
 
+msgctxt "ServerPanel"
+msgid "On this computer"
+msgstr "Auf diesem Computer"
+
+msgctxt "TvShell"
+msgid "On this computer"
+msgstr "Auf diesem Computer"
+
 msgctxt "GitHubLeave"
 msgid "On this or any other device, open github.com/login/device and enter this code:"
 msgstr "Öffne auf diesem oder einem anderen Gerät github.com/login/device und gib diesen Code ein:"
@@ -3263,6 +3303,14 @@ msgstr "Auf dem Telefon"
 msgctxt "TvShell"
 msgid "On your phone or computer, open github.com/login/device and enter:"
 msgstr "Öffne auf deinem Handy oder Computer github.com/login/device und gib ein:"
+
+msgctxt "ServerPanel"
+msgid "On {}"
+msgstr "Auf {}"
+
+msgctxt "TvShell"
+msgid "On {}"
+msgstr "Auf {}"
 
 msgctxt "TvShell"
 msgid "On-screen keyboard"
@@ -3323,6 +3371,10 @@ msgstr "Download-Ordner öffnen"
 msgctxt "SettingsCards"
 msgid "Open folder"
 msgstr "Ordner öffnen"
+
+msgctxt "ServerPanel"
+msgid "Open it on another device at home"
+msgstr "Auf einem anderen Gerät zu Hause öffnen"
 
 msgctxt "SettingsCards"
 msgid "Open its folder"
@@ -3417,6 +3469,10 @@ msgid "Open {}"
 msgstr "{} öffnen"
 
 msgctxt "FactLine"
+msgid "Open {}"
+msgstr "{} öffnen"
+
+msgctxt "GoesWithPanel"
 msgid "Open {}"
 msgstr "{} öffnen"
 
@@ -3897,6 +3953,10 @@ msgid "QR code to scan with the Steam app"
 msgstr "QR-Code zum Scannen mit der Steam-App"
 
 msgctxt "PluginsBody"
+msgid "QR code to scan with your phone's camera"
+msgstr "QR-Code zum Scannen mit der Kamera deines Handys"
+
+msgctxt "ServerPanel"
 msgid "QR code to scan with your phone's camera"
 msgstr "QR-Code zum Scannen mit der Kamera deines Handys"
 
@@ -6031,6 +6091,14 @@ msgstr "Gib einen Namen ein und drücke Enter, oder füge einen Projektlink ein.
 msgctxt "TvShell"
 msgid "Type a name, then press OK"
 msgstr "Namen eingeben, dann OK drücken"
+
+msgctxt "ServerPanel"
+msgid "Type this address in its browser or its app, or scan the code with a phone."
+msgstr "Gib diese Adresse im Browser oder in der App des Geräts ein, oder scanne den Code mit einem Handy."
+
+msgctxt "TvShell"
+msgid "Type this address in its browser or its app, or scan the code with a phone."
+msgstr "Gib diese Adresse im Browser oder in der App des Geräts ein, oder scanne den Code mit einem Handy."
 
 msgctxt "DetailsBody"
 msgid "UNSUPPORTED ON STEAM DECK"

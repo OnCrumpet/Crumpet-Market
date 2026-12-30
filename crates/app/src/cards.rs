@@ -68,6 +68,8 @@ pub(crate) fn source_hue(kind: SourceKind) -> i32 {
         SourceKind::XboxCloud => 17,
         // The person's own games for older consoles: Crumpet Games shows them, not this.
         SourceKind::Retro => 0,
+        // (No device has both: these run on Linux, and that is a Mac's store.)
+        SourceKind::Server => 16,
     }
 }
 
@@ -253,6 +255,8 @@ pub(crate) fn matched_text(why: &crumpet_fetch::rank::Matched, app: &AppSummary)
         Matched::Source if app.id.source == SourceKind::Launchers => {
             (l("Source"), app.origin.clone().unwrap_or_default().into())
         }
+        // (Found by what it is for: "media server".)
+        Matched::Source if app.id.source == SourceKind::Server => (l("Source"), l(app.id.source.label())),
         Matched::Source => (l("Source"), l(format!("{}’s own search", app.id.source.label()))),
     }
 }

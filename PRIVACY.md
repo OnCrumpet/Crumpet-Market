@@ -47,12 +47,15 @@ Crumpet's the first time Crumpet Market starts. On Android, Crumpet Market is a 
 and brings nothing across from Bilby.
 
 Sign-ins (a GitHub sign-in, GOG's, Epic's and Amazon's keys to your accounts there, a Steam Web API key if you
-chose to keep one, a torrent client's password, a Prowlarr or Jackett key) are
+chose to keep one, a torrent client's password, a Prowlarr or Jackett key, the key this
+device signs in to your other computers at home with, and the name and password made up for
+Sunshine) are
 kept in your system's keyring where there is one: encrypted, opened by your login, and
 not in Crumpet's own files, so not in a backup or a synced folder of them either. Where
 no keyring answers, they are kept in files only you can read, in the same folder: the
 GitHub sign-in, the torrent client's password and the Prowlarr or Jackett key in
-`library.json`, GOG's, Epic's and Amazon's keys and the Steam key in `secrets.json`. Settings › Accounts
+`library.json`, GOG's, Epic's and Amazon's keys, the Steam key, the key to your other computers and
+Sunshine's password in `secrets.json`. Settings › Accounts
 then says so and shows the keyrings your system can install. (On Android they are
 always in those files, inside the app's own storage, which Android keeps from other
 apps. Android's own backup, to your Google account or to a new phone, is told to leave all
@@ -135,6 +138,12 @@ from other people's. The
   kept in a synced folder is a file there, readable by whoever can read that folder;
   and how long you have played your Steam games is read from the Steam app's own
   files on this device, with nothing asked of Steam;
+- when you install or update an app for a home server, the registry its makers publish it
+  on (GitHub's): that somebody at your address fetched that app. What the app keeps, such as your
+  library and its accounts, is on the computer it runs on. Which computers of yours it can run on
+  (their names and addresses, and your name there) is kept in Crumpet's own files. Your password
+  there is used once and not kept: a key of this device's takes its place on that computer
+  until you take the computer off the list;
 - for a torrent, everyone else sharing it: they see your network address and which
   torrent you are fetching, in public;
 - Steam, GOG and Epic, for the games of theirs among your favourites that you do not have

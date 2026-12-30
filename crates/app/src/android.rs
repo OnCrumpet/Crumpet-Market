@@ -131,6 +131,15 @@ pub fn view(url: &str) -> Result<()> {
     if !url.starts_with("https://") || url.chars().any(|c| c.is_whitespace() || c.is_control()) {
         return Err(Error::Unsupported(format!("Refusing to open \"{url}\": not an https link")));
     }
+    show(url)
+}
+
+/// The same for an address the caller vouches for: a server's page at home is plain http.
+pub fn show(url: &str) -> Result<()> {
+    let web = url.starts_with("https://") || url.starts_with("http://");
+    if !web || url.chars().any(|c| c.is_whitespace() || c.is_control()) {
+        return Err(Error::Unsupported("Nothing on this device can show that address.".to_string()));
+    }
     let app = here().ok_or_else(|| Error::Unsupported("Android is not ready to open things yet.".to_string()))?;
     let outcome = with_java(&app, |env, activity| {
         let address = env.new_string(url)?;

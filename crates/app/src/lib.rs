@@ -93,6 +93,7 @@ mod cloud_saves;
 mod epic;
 mod gate;
 mod gog_play;
+pub mod home_server;
 mod installing;
 mod keyboard;
 mod library;
@@ -111,6 +112,7 @@ pub mod sigbus;
 #[cfg(target_os = "linux")]
 pub mod stderr;
 mod steam_key;
+mod sunshine;
 mod system_changes;
 mod tested;
 mod torrents;
@@ -514,6 +516,14 @@ pub struct App {
     asking_prices: std::sync::atomic::AtomicBool,
     /// When GOG was last asked what is on the person's wishlist.
     gog_wishlist_asked: Mutex<Option<std::time::Instant>>,
+    /// Where apps for a home server run, and what is known of them.
+    homes: home_server::Homes,
+    home_servers: Mutex<home_server::Servers>,
+    /// The Sunshine of this computer (none on a phone or a TV), what is known of it, and
+    /// whether its page is about to look at it again.
+    sunshine: Option<Arc<dyn crumpet_fetch_install::servers::sunshine::Host>>,
+    sunshine_seen: Mutex<sunshine::Sunshine>,
+    sunshine_watched: std::sync::atomic::AtomicBool,
     /// What comes with the GOG game on the page, as listed there: the game's number and
     /// each one's, in the list's order.
     extras_shown: Mutex<Vec<(u64, u64)>>,
@@ -1001,7 +1011,7 @@ impl App {
 
     /// "Opening VLC…", until its window is there: a large app takes ten seconds to show
     /// itself, and with the message gone after four nothing said that it was coming.
-    fn toast_opening(&self, ui: &AppWindow, name: &str) {
+    pub(crate) fn toast_opening(&self, ui: &AppWindow, name: &str) {
         if self.toast_for(ui, &format!("Opening {name}…"), false, 25) {
             self.opening.store(self.toast_generation.load(Ordering::SeqCst), Ordering::SeqCst);
         }
@@ -1387,6 +1397,9 @@ fn android_main(android_app: slint::android::AndroidApp) {
         opener: Some(Arc::new(|what: &std::path::Path| {
             if what.extension().is_some_and(|ext| ext.eq_ignore_ascii_case("apk")) {
                 android::install_apk(what)
+            } else if what.to_string_lossy().starts_with("http://") {
+                // (Only a server's page at home comes so: see `App::open_page_of_ours`.)
+                android::show(&what.to_string_lossy())
             } else {
                 android::view(&what.to_string_lossy())
             }
