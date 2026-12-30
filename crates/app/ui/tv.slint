@@ -10,6 +10,7 @@ import { CardFace, CardLook, CardSaid, CheckSaid, CornerPill, StarsSaid, OriginM
 import { SettingsWords } from "settings-words.slint";
 import { TipsWords, TipPicture } from "tips.slint";
 import { VideoControls } from "overlays.slint";
+import { SystemBoxes, SystemHero, SystemLook, SystemMark } from "system.slint";
 
 // Which highlight a screen reader is told of. The keyboard's focus stays on the whole
 // layout, which draws the remote's highlight itself, so whatever is highlighted bears a
@@ -1903,6 +1904,7 @@ export component TvShell inherits Rectangle {
     // Library, with a setting looked at before, nothing was lit, and OK pressed the
     // first button all the same.)
     changed on-system => {
+        root.facts-at = 0;
         if (root.on-system) {
             root.sys-row = 0;
             root.sys-act = 0;
@@ -2124,12 +2126,25 @@ export component TvShell inherits Rectangle {
     }
     property <bool> on-system: Store.page == 4 && !Store.details-open;
     // On This TV, `sys-row` 1 is the list of what is waiting, where it is longer than
-    // what is shown, and this the first line of it that is.
+    // what is shown or below the screen's edge, and this the first line of it that is.
     property <int> sys-from: 0;
-    property <int> sys-from-last: max(0, Store.system-updates.length - 6);
-    changed sys-from-last => {
-        root.sys-from = min(root.sys-from, root.sys-from-last);
-        if (root.on-system && root.sys-from-last == 0) {
+    // (Fewer at a time where words are drawn large: the last ones were off the screen.)
+    property <int> sys-lines: root.tight ? 3 : 6;
+    property <int> sys-from-last: max(0, Store.system-updates.length - root.sys-lines);
+    // How much of what is known of this TV is below the screen's edge (where words are drawn
+    // large), and how far down it Down has come.
+    property <length> facts-over: 0;
+    property <length> facts-at: 0;
+    changed facts-over => { root.facts-at = min(root.facts-at, root.facts-over); }
+    // How much of what is at the left is below that edge too: many buttons, or sentences
+    // over them, push the list down. With the remote on the list its end is on the screen.
+    property <length> sys-over: 0;
+    // How much of the column the list of what is waiting takes, under the buttons.
+    property <length> sys-waits: 0;
+    property <bool> sys-list: root.sys-from-last > 0 || (root.sys-over > 0 && Store.system-updates.length > 0);
+    changed sys-from-last => { root.sys-from = min(root.sys-from, root.sys-from-last); }
+    changed sys-list => {
+        if (root.on-system && !root.sys-list) {
             root.sys-row = 0;
         }
     }
@@ -4852,13 +4867,18 @@ export component TvShell inherits Rectangle {
                 if (event.text == Key.Escape || event.text == Key.Back || event.text == Key.Backspace) {
                     root.tab = 0;
                     root.activate-tab();
+                } else if (event.text == Key.UpArrow && root.facts-at > 0) {
+                    root.facts-at = max(0px, root.facts-at - 86 * u);
+                } else if (event.text == Key.DownArrow && (!root.sys-list || (root.sys-row == 1 && root.sys-from == root.sys-from-last))) {
+                    // (Through the list of what is waiting first, where there is a long one.)
+                    root.facts-at = min(root.facts-over, root.facts-at + 86 * u);
                 } else if (event.text == Key.UpArrow && root.sys-row == 1) {
                     if (root.sys-from > 0) {
                         root.sys-from -= 1;
                     } else {
                         root.sys-row = 0;
                     }
-                } else if (event.text == Key.DownArrow && root.sys-from-last > 0) {
+                } else if (event.text == Key.DownArrow && root.sys-list) {
                     if (root.sys-row == 1) {
                         root.sys-from = min(root.sys-from-last, root.sys-from + 1);
                     } else {
@@ -5919,208 +5939,254 @@ export component TvShell inherits Rectangle {
 
         // ---- this TV: what it runs and whether it is up to date ----
         if root.on-system : FadeIn {
-            VerticalLayout {
+            // Which system it is, across the page; under it what can be done at the left
+            // and what there is to know at the right.
+            hero := SystemHero {
                 x: margin;
-                y: 70 * u;
-                width: 400 * u;
-                spacing: 12 * u;
-                alignment: start;
-                Text { text: Store.system-name; color: Theme.text; font-size: 30 * u; font-weight: 800; wrap: word-wrap; }
-                Text { text: Store.system-tagline; color: Theme.text-dim; font-size: 12 * u; overflow: elide; }
-                if Store.system-supported : Text {
-                    text: Store.system-headline;
-                    accessible-live-region: polite;
-                    color: Store.system-state == 2 && !Store.system-restart ? Theme.ok : Store.system-state == 5 ? Theme.bad : Store.system-state == 3 || Store.system-restart ? Theme.warn : Theme.text;
-                    font-size: 20 * u;
-                    font-weight: 700;
-                    wrap: word-wrap;
-                }
-                if Store.system-detail != "" : Text { text: Store.system-detail; color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
-                if Store.system-restart : Text { text: !Store.restart-updates ? Store.restart-title : Store.handheld ? @tr("Restart this handheld to finish updating.") : @tr("Restart this TV to finish updating."); color: Theme.warn; font-size: 12 * u; wrap: word-wrap; }
-                if Store.system-note != "" : Text { text: Store.system-note; color: Theme.text; font-size: 12 * u; wrap: word-wrap; }
-                // Where the file is, for whoever wants it (the log itself is "Show log").
-                if Store.system-log-file != "" : Text { text: @tr("What the updater said is kept in {}", Store.system-log-file); color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
-                if Store.system-state == 4 : VerticalLayout {
-                    spacing: 5 * u;
-                    Rectangle {
-                        height: 6 * u;
-                        border-radius: 3 * u;
-                        background: Theme.surface-2;
-                        accessible-role: progress-indicator;
-                        accessible-label: @tr("Installing updates");
-                        accessible-value: round(Store.system-progress * 100);
-                        accessible-value-minimum: 0;
-                        accessible-value-maximum: 100;
-                        clip: true;
-                        // How far is not always known (a whole new image of the system
-                        // says only that it is being fetched): then a band travels across.
-                        property <bool> unknown: Store.system-progress <= 0.01;
-                        // Still, half-way across, where things are not to move.
-                        property <float> t: Theme.reduce-motion ? 0.7 : mod(animation-tick() / 1.3s, 1.0);
+                y: 66 * u;
+                width: parent.width - 2 * margin;
+                u: root.u;
+                logo: (root.tight ? 54 : 68) * u;
+                name: (root.tight ? 22 : 28) * u;
+                small: 12 * u;
+                pad: (root.tight ? 8 : 12) * u;
+                brief: root.tight;
+            }
+            // (Wider than its words by the edge of a highlighted button.)
+            Rectangle {
+                property <length> over: max(0px, sys-does.preferred-height + 24 * u - self.height);
+                init => { root.sys-over = self.over; }
+                changed over => { root.sys-over = self.over; }
+                x: margin - 10 * u;
+                y: hero.y + hero.height + 4 * u;
+                width: (root.tight ? 300 : 420) * u;
+                height: parent.height - self.y;
+                clip: true;
+                sys-does := VerticalLayout {
+                    x: 10 * u;
+                    y: 10 * u - (root.sys-row == 1 ? root.sys-over : root.zone == 0 ? min(root.sys-over, max(0px, self.lit + 24 * u - parent.height)) : 0px);
+                    // Where the lit button ends: the first line of them, or the last. Long
+                    // sentences over them pushed them below the edge, lit where nobody saw it.
+                    property <length> lit: root.sys-act == 0 ? sys-keys.y + 50 * u : self.preferred-height - (Store.system-updates.length > 0 ? root.sys-waits : 0px);
+                    width: parent.width - 20 * u;
+                    height: self.preferred-height;
+                    animate y { duration: Theme.quick; easing: ease-out; }
+                    spacing: 12 * u;
+                    alignment: start;
+                    if Store.system-supported : HorizontalLayout {
+                        spacing: 10 * u;
+                        VerticalLayout {
+                            alignment: center;
+                            SystemMark { size: 32 * u; }
+                        }
+                        Text {
+                            horizontal-stretch: 1;
+                            min-width: 0px;
+                            text: Store.system-headline;
+                            accessible-live-region: polite;
+                            color: SystemLook.tone;
+                            font-size: 20 * u;
+                            font-weight: 700;
+                            vertical-alignment: center;
+                            wrap: word-wrap;
+                        }
+                    }
+                    if Store.system-detail != "" : Text { text: Store.system-detail; color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
+                    if Store.system-restart : Text { text: !Store.restart-updates ? Store.restart-title : Store.handheld ? @tr("Restart this handheld to finish updating.") : @tr("Restart this TV to finish updating."); color: Theme.warn; font-size: 12 * u; wrap: word-wrap; }
+                    if Store.system-state == 4 : VerticalLayout {
+                        spacing: 5 * u;
                         Rectangle {
-                            x: parent.unknown ? parent.width * (parent.t * 1.4 - 0.4) : 0;
-                            width: parent.unknown ? parent.width * 0.4 : parent.width * max(0.02, min(1, Store.system-progress));
+                            height: 6 * u;
                             border-radius: 3 * u;
-                            background: Theme.accent;
-                        }
-                    }
-                    Text {
-                        // Room under the line: it changes while it is looked at, and
-                        // the software renderer left the tails of its letters behind.
-                        height: 17 * u;
-                        text: (Store.system-progress <= 0.01 || Store.system-by-steps ? "" : round(Store.system-progress * 100) + "%" + (Store.system-step != "" ? "  ·  " : "")) + Store.system-step;
-                        color: Theme.text-dim;
-                        font-size: 12 * u;
-                        overflow: elide;
-                    }
-                }
-                if Store.system-state == 4 : Text {
-                    text: Store.system-no-password ? (Store.handheld ? @tr("Keep the handheld on until this finishes.") : @tr("Keep the TV on until this finishes.")) : (Store.handheld ? @tr("You may be asked for your password. Keep the handheld on until this finishes.") : @tr("You may be asked for your password. Keep the TV on until this finishes."));
-                    color: Theme.text-dim;
-                    font-size: 12 * u;
-                    wrap: word-wrap;
-                }
-                // (On to a second line where the words are long: in one, "Desktop
-                // layout" lay over the facts beside them in Russian or Spanish.)
-                FlexboxLayout {
-                    spacing: 12 * u;
-                    alignment: start;
-                    padding-top: 6 * u;
-                    if root.sys-upd && !root.sys-working : TvButton {
-                        u: root.u;
-                        text: @tr("Update system");
-                        primary: true;
-                        focused: root.zone == 0 && !root.set-nav && root.sys-row == 0 && root.sys-act == 0;
-                        clicked => { Store.system-update(); }
-                    }
-                    if root.sys-fw && !root.sys-working : TvButton {
-                        u: root.u;
-                        text: @tr("Update firmware");
-                        primary: !root.sys-upd;
-                        focused: root.zone == 0 && !root.set-nav && root.sys-row == 0 && root.sys-act == (root.sys-upd ? 1 : 0);
-                        clicked => { Store.firmware-update(); }
-                    }
-                    if root.sys-can-restart && root.sys-updates < 2 && !root.sys-working : TvButton {
-                        u: root.u;
-                        text: Store.system-repair ? Store.system-repair-label : @tr("Restart now");
-                        primary: root.sys-updates == 0 || Store.system-repair;
-                        focused: root.zone == 0 && !root.set-nav && root.sys-row == 0 && root.sys-act == root.sys-updates;
-                        clicked => {
-                            if (Store.system-repair) {
-                                Store.system-repair-now();
-                            } else {
-                                Store.system-restart-now();
+                            background: Theme.surface-2;
+                            accessible-role: progress-indicator;
+                            accessible-label: @tr("Installing updates");
+                            accessible-value: round(Store.system-progress * 100);
+                            accessible-value-minimum: 0;
+                            accessible-value-maximum: 100;
+                            clip: true;
+                            // How far is not always known (a whole new image of the system
+                            // says only that it is being fetched): then a band travels across.
+                            property <bool> unknown: Store.system-progress <= 0.01;
+                            // Still, half-way across, where things are not to move.
+                            property <float> t: Theme.reduce-motion ? 0.7 : mod(animation-tick() / 1.3s, 1.0);
+                            Rectangle {
+                                x: parent.unknown ? parent.width * (parent.t * 1.4 - 0.4) : 0;
+                                width: parent.unknown ? parent.width * 0.4 : parent.width * max(0.02, min(1, Store.system-progress));
+                                border-radius: 3 * u;
+                                background: Theme.accent;
                             }
                         }
-                    }
-                    // With two buttons leading, the rest go on a line below: four in a
-                    // row would run into the facts beside them. Right and Left still
-                    // go through them all in order.
-                    if root.sys-leads < 2 && Store.system-supported && !root.sys-working : TvButton {
-                        u: root.u;
-                        text: @tr("Check again");
-                        primary: !root.sys-lead;
-                        focused: root.zone == 0 && !root.set-nav && root.sys-row == 0 && root.sys-act == root.sys-leads;
-                        clicked => { Store.system-check(); }
-                    }
-                    if root.sys-leads < 2 && root.sys-log : TvButton {
-                        u: root.u;
-                        text: @tr("Show log");
-                        primary: false;
-                        focused: root.zone == 0 && !root.set-nav && root.sys-row == 0 && root.sys-act == root.sys-last - 1;
-                        clicked => {
-                            root.log-scroll = 0;
-                            Store.system-log-open = true;
-                        }
-                    }
-                    if root.sys-leads < 2 : TvButton {
-                        u: root.u;
-                        text: @tr("Desktop layout");
-                        primary: false;
-                        focused: root.zone == 0 && !root.set-nav && root.sys-row == 0 && root.sys-act == root.sys-last;
-                        clicked => { Store.set-interface(1); }
-                    }
-                }
-                if root.sys-leads >= 2 : FlexboxLayout {
-                    spacing: 12 * u;
-                    alignment: start;
-                    // (Restart comes down here when both update buttons are above:
-                    // three in a row is one too many in some languages.)
-                    if root.sys-can-restart && root.sys-updates == 2 && !root.sys-working : TvButton {
-                        u: root.u;
-                        text: Store.system-repair ? Store.system-repair-label : @tr("Restart now");
-                        primary: Store.system-repair;
-                        focused: root.zone == 0 && !root.set-nav && root.sys-row == 0 && root.sys-act == root.sys-updates;
-                        clicked => {
-                            if (Store.system-repair) {
-                                Store.system-repair-now();
-                            } else {
-                                Store.system-restart-now();
-                            }
-                        }
-                    }
-                    if Store.system-supported && !root.sys-working : TvButton {
-                        u: root.u;
-                        text: @tr("Check again");
-                        primary: false;
-                        focused: root.zone == 0 && !root.set-nav && root.sys-row == 0 && root.sys-act == root.sys-leads;
-                        clicked => { Store.system-check(); }
-                    }
-                    if root.sys-log : TvButton {
-                        u: root.u;
-                        text: @tr("Show log");
-                        primary: false;
-                        focused: root.zone == 0 && !root.set-nav && root.sys-row == 0 && root.sys-act == root.sys-last - 1;
-                        clicked => {
-                            root.log-scroll = 0;
-                            Store.system-log-open = true;
-                        }
-                    }
-                    TvButton {
-                        u: root.u;
-                        text: @tr("Desktop layout");
-                        primary: false;
-                        focused: root.zone == 0 && !root.set-nav && root.sys-row == 0 && root.sys-act == root.sys-last;
-                        clicked => { Store.set-interface(1); }
-                    }
-                }
-                if Store.system-updates.length > 0 : VerticalLayout {
-                    spacing: 3 * u;
-                    padding-top: 8 * u;
-                    // (Six at a time: Down goes on to them, and through the rest.)
-                    TvHeading { u: root.u; text: @tr("Waiting to be installed"); focused: root.zone == 0 && root.sys-row == 1; }
-                    Rectangle {
-                        height: min(6, Store.system-updates.length) * 18 * u;
-                        clip: true;
-                        for update[i] in Store.system-updates : Text {
-                            visible: i >= root.sys-from && i < root.sys-from + 6;
-                            x: 0;
-                            width: parent.width;
-                            y: (i - root.sys-from) * 18 * u;
-                            height: 18 * u;
-                            text: update.name + "   " + update.change;
+                        Text {
+                            // Room under the line: it changes while it is looked at, and
+                            // the software renderer left the tails of its letters behind.
+                            height: 17 * u;
+                            text: (Store.system-progress <= 0.01 || Store.system-by-steps ? "" : round(Store.system-progress * 100) + "%" + (Store.system-step != "" ? "  ·  " : "")) + Store.system-step;
                             color: Theme.text-dim;
                             font-size: 12 * u;
-                            vertical-alignment: center;
                             overflow: elide;
                         }
                     }
-                    if Store.system-updates.length > 6 : Text { text: root.sys-from + 6 < Store.system-updates.length ? @tr("and {} more", Store.system-updates.length - root.sys-from - 6) : ""; color: Theme.text-dim; font-size: 12 * u; }
+                    if Store.system-state == 4 : Text {
+                        text: Store.system-no-password ? (Store.handheld ? @tr("Keep the handheld on until this finishes.") : @tr("Keep the TV on until this finishes.")) : (Store.handheld ? @tr("You may be asked for your password. Keep the handheld on until this finishes.") : @tr("You may be asked for your password. Keep the TV on until this finishes."));
+                        color: Theme.text-dim;
+                        font-size: 12 * u;
+                        wrap: word-wrap;
+                    }
+                    // (On to a second line where the words are long: in one, "Desktop
+                    // layout" lay over the facts beside them in Russian or Spanish.)
+                    sys-keys := FlexboxLayout {
+                        spacing: 12 * u;
+                        alignment: start;
+                        padding-top: 6 * u;
+                        if root.sys-upd && !root.sys-working : TvButton {
+                            u: root.u;
+                            text: @tr("Update system");
+                            primary: true;
+                            focused: root.zone == 0 && !root.set-nav && root.sys-row == 0 && root.sys-act == 0;
+                            clicked => { Store.system-update(); }
+                        }
+                        if root.sys-fw && !root.sys-working : TvButton {
+                            u: root.u;
+                            text: @tr("Update firmware");
+                            primary: !root.sys-upd;
+                            focused: root.zone == 0 && !root.set-nav && root.sys-row == 0 && root.sys-act == (root.sys-upd ? 1 : 0);
+                            clicked => { Store.firmware-update(); }
+                        }
+                        if root.sys-can-restart && root.sys-updates < 2 && !root.sys-working : TvButton {
+                            u: root.u;
+                            text: Store.system-repair ? Store.system-repair-label : @tr("Restart now");
+                            primary: root.sys-updates == 0 || Store.system-repair;
+                            focused: root.zone == 0 && !root.set-nav && root.sys-row == 0 && root.sys-act == root.sys-updates;
+                            clicked => {
+                                if (Store.system-repair) {
+                                    Store.system-repair-now();
+                                } else {
+                                    Store.system-restart-now();
+                                }
+                            }
+                        }
+                        // With two buttons leading, the rest go on a line below: four in a
+                        // row would run into the facts beside them. Right and Left still
+                        // go through them all in order.
+                        if root.sys-leads < 2 && Store.system-supported && !root.sys-working : TvButton {
+                            u: root.u;
+                            text: @tr("Check again");
+                            primary: !root.sys-lead;
+                            focused: root.zone == 0 && !root.set-nav && root.sys-row == 0 && root.sys-act == root.sys-leads;
+                            clicked => { Store.system-check(); }
+                        }
+                        if root.sys-leads < 2 && root.sys-log : TvButton {
+                            u: root.u;
+                            text: @tr("Show log");
+                            primary: false;
+                            focused: root.zone == 0 && !root.set-nav && root.sys-row == 0 && root.sys-act == root.sys-last - 1;
+                            clicked => {
+                                root.log-scroll = 0;
+                                Store.system-log-open = true;
+                            }
+                        }
+                        if root.sys-leads < 2 : TvButton {
+                            u: root.u;
+                            text: @tr("Desktop layout");
+                            primary: false;
+                            focused: root.zone == 0 && !root.set-nav && root.sys-row == 0 && root.sys-act == root.sys-last;
+                            clicked => { Store.set-interface(1); }
+                        }
+                    }
+                    if root.sys-leads >= 2 : FlexboxLayout {
+                        spacing: 12 * u;
+                        alignment: start;
+                        // (Restart comes down here when both update buttons are above:
+                        // three in a row is one too many in some languages.)
+                        if root.sys-can-restart && root.sys-updates == 2 && !root.sys-working : TvButton {
+                            u: root.u;
+                            text: Store.system-repair ? Store.system-repair-label : @tr("Restart now");
+                            primary: Store.system-repair;
+                            focused: root.zone == 0 && !root.set-nav && root.sys-row == 0 && root.sys-act == root.sys-updates;
+                            clicked => {
+                                if (Store.system-repair) {
+                                    Store.system-repair-now();
+                                } else {
+                                    Store.system-restart-now();
+                                }
+                            }
+                        }
+                        if Store.system-supported && !root.sys-working : TvButton {
+                            u: root.u;
+                            text: @tr("Check again");
+                            primary: false;
+                            focused: root.zone == 0 && !root.set-nav && root.sys-row == 0 && root.sys-act == root.sys-leads;
+                            clicked => { Store.system-check(); }
+                        }
+                        if root.sys-log : TvButton {
+                            u: root.u;
+                            text: @tr("Show log");
+                            primary: false;
+                            focused: root.zone == 0 && !root.set-nav && root.sys-row == 0 && root.sys-act == root.sys-last - 1;
+                            clicked => {
+                                root.log-scroll = 0;
+                                Store.system-log-open = true;
+                            }
+                        }
+                        TvButton {
+                            u: root.u;
+                            text: @tr("Desktop layout");
+                            primary: false;
+                            focused: root.zone == 0 && !root.set-nav && root.sys-row == 0 && root.sys-act == root.sys-last;
+                            clicked => { Store.set-interface(1); }
+                        }
+                    }
+                    if Store.system-updates.length > 0 : VerticalLayout {
+                        property <length> tall: self.preferred-height + 12 * u;
+                        init => { root.sys-waits = self.tall; }
+                        changed tall => { root.sys-waits = self.tall; }
+                        spacing: 3 * u;
+                        padding-top: 8 * u;
+                        // (Some at a time: Down goes on to them, and through the rest.)
+                        TvHeading { u: root.u; text: @tr("Waiting to be installed"); focused: root.zone == 0 && root.sys-row == 1; }
+                        Rectangle {
+                            height: min(root.sys-lines, Store.system-updates.length) * 18 * u;
+                            clip: true;
+                            for update[i] in Store.system-updates : Text {
+                                visible: i >= root.sys-from && i < root.sys-from + root.sys-lines;
+                                x: 0;
+                                width: parent.width;
+                                y: (i - root.sys-from) * 18 * u;
+                                height: 18 * u;
+                                text: update.name + "   " + update.change;
+                                color: Theme.text-dim;
+                                font-size: 12 * u;
+                                vertical-alignment: center;
+                                overflow: elide;
+                            }
+                        }
+                        if Store.system-updates.length > root.sys-lines : Text { text: root.sys-from + root.sys-lines < Store.system-updates.length ? @tr("and {} more", Store.system-updates.length - root.sys-from - root.sys-lines) : ""; color: Theme.text-dim; font-size: 12 * u; }
+                    }
                 }
             }
-            VerticalLayout {
-                x: margin + 432 * u;
-                y: 70 * u;
-                width: parent.width - 2 * margin - 432 * u;
-                spacing: 7 * u;
-                alignment: start;
-                Text { text: @tr("Information"); color: Theme.text; font-size: 14 * u; font-weight: 700; }
-                for fact in Store.system-facts : HorizontalLayout {
-                    spacing: 12 * u;
-                    accessible-role: text;
-                    accessible-label: fact.name + ": " + fact.value;
-                    Text { width: 130 * u; text: fact.name; color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
-                    Text { horizontal-stretch: 1; text: fact.value; color: Theme.text; font-size: 12 * u; wrap: word-wrap; }
+            Rectangle {
+                property <length> from: (root.tight ? 300 : 424) * u;
+                property <length> over: max(0px, sys-known.preferred-height + 14 * u - self.height);
+                init => { root.facts-over = self.over; }
+                changed over => { root.facts-over = self.over; }
+                x: margin + self.from;
+                y: hero.y + hero.height + 14 * u;
+                width: parent.width - 2 * margin - self.from;
+                height: parent.height - self.y;
+                clip: true;
+                sys-known := VerticalLayout {
+                    x: 0;
+                    y: -root.facts-at;
+                    width: parent.width;
+                    height: self.preferred-height;
+                    animate y { duration: Theme.quick; easing: ease-out; }
+                    spacing: 8 * u;
+                    alignment: start;
+                    SystemBoxes { u: root.u; tall: 38 * u; gap: 5 * u; caption: 11 * u; value: 12.5 * u; }
+                    if Store.system-note != "" : Text { text: Store.system-note; color: Theme.text; font-size: 12 * u; wrap: word-wrap; }
+                    // Where the file is, for whoever wants it (the log itself is "Show log").
+                    if Store.system-log-file != "" : Text { text: @tr("What the updater said is kept in {}", Store.system-log-file); color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
                 }
             }
         }
@@ -7563,15 +7629,19 @@ export component TvShell inherits Rectangle {
                         horizontal-stretch: 1;
                         min-width: 0px;
                         spacing: 10 * u;
+                        // (Where the remote is on the system's own card, the top of the page
+                        // says this already, larger. How far an update is, it does not, nor
+                        // surely what takes many words: trouble, or a new release's name.)
+                        visible: head-app.id != "crumpet:this-device" || on-sys-line || Store.system-state == 4 || sys-said.preferred-width > 190 * u;
                         Text {
-                            text: Store.system-name;
+                            text: Store.system-name + (Store.system-version != "" ? " " + Store.system-version : "");
                             color: Theme.text;
                             font-size: 14 * u;
                             font-weight: 700;
                             vertical-alignment: center;
                             overflow: elide;
                         }
-                        Text {
+                        sys-said := Text {
                             horizontal-stretch: 1;
                             min-width: 0px;
                             text: Store.system-state == 4 ? (Store.system-progress <= 0.01 || Store.system-by-steps ? "" : round(Store.system-progress * 100) + "%" + (Store.system-step != "" ? "  ·  " : "")) + Store.system-step : Store.system-headline;

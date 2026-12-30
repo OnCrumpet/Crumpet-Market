@@ -497,6 +497,21 @@ export struct Fact {
     value: string,
 }
 
+// One of those as a box on the page about this device: its line and its half of it (or
+// all of it), and, of the disk, how much of it is taken (0 to 1; -1 of anything else).
+export struct SystemTile {
+    name: string,
+    value: string,
+    row: int,
+    column: int,
+    wide: bool,
+    share: float,
+    // How many lines its words take where they may not move, and how many more than one
+    // each the rows above it take.
+    lines: int,
+    above: int,
+}
+
 // One update waiting for the operating system.
 export struct SystemUpdate {
     name: string,
@@ -1504,10 +1519,25 @@ export global Store {
     in property <[AppCard]> owned-amazon;
 
     // --- this device ------------------------------------------------------------
-    // "Ubuntu 24.04.1 LTS" and "Linux 6.8.0 · x86_64".
+    // Its name alone ("Ubuntu"), its version ("24.04.1 LTS"), and version and edition as
+    // plates beside the name ("Version 24.04.1 LTS", "Noble Numbat").
     in property <string> system-name;
+    in property <string> system-version;
+    in property <[PreviewChip]> system-chips;
+    // How long ago this image of it was made, where its version says ("5 days ago").
+    in property <string> system-built;
+    // "Linux 6.8.0 · x86_64".
     in property <string> system-tagline;
+    // Its own logo, where the device has one, else the plain sign of a device; and the
+    // logo's colour.
+    in property <image> system-logo;
+    in property <color> system-tint: #4571c6;
+    out property <image> system-plain-logo: @image-url("icons/system.svg");
     in property <[Fact]> system-facts;
+    // How much of the disk is taken, 0 to 1 (-1: not known).
+    in property <float> system-taken: -1;
+    // The facts as boxes, where half a line has room for so many letters.
+    pure callback system-tiles(int, [Fact], float) -> [SystemTile];
     // The store can check for and install this system's updates.
     in property <bool> system-supported;
     // Updating never asks for a password here (Crumpet OS).
