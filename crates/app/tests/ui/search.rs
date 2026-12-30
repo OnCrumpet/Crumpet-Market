@@ -845,7 +845,9 @@ fn open_torrents_tab(s: &Session, shell: Shell) {
     if !matches!(shell, Shell::Tv) {
         // (A torrent that is its page's only source shows its torrents already.)
         if let Some(tab) = s.store().get_source_tabs().iter().find(|tab| tab.torrents > 0) {
-            s.click(&format!("{}, {}", tab.label, tab.fact));
+            // (On a phone the row slides, and with some systems' wider letters this tab is
+            // partly out of it: a person slides it in first.)
+            s.activate(&format!("{}, {}", tab.label, tab.fact));
         }
         return;
     }

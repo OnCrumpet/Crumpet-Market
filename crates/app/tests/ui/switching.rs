@@ -528,7 +528,8 @@ fn the_remote_is_on_the_source_it_shows() {
     let asked: Rc<std::cell::RefCell<Vec<String>>> = Rc::default();
     let into = asked.clone();
     s.store().on_switch_source(move |id| into.borrow_mut().push(id.to_string()));
-    let n = 6;
+    // (More than there is room for with any system's letters.)
+    let n = 14;
     s.store().set_source_at(n - 1);
     s.store().set_source_tabs(made_up(n as usize, n as usize - 1));
     s.store().set_source_list(made_up(n as usize, n as usize - 1));
