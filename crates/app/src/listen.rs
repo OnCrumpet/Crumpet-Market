@@ -81,11 +81,14 @@ impl On {
     }
 }
 
+/// How the player is told what to do.
+type Told = Box<dyn Fn(Do) + Send>;
+
 #[derive(Default)]
 pub(crate) struct Listening {
     /// Another in place of the real player. For tests.
     plays: Option<Plays>,
-    player: Mutex<Option<Box<dyn Fn(Do) + Send>>>,
+    player: Mutex<Option<Told>>,
     on: Mutex<Option<On>>,
     /// Where it comes from: what another player is handed.
     from: Mutex<Option<From>>,
@@ -215,6 +218,11 @@ fn picture_of(address: &str) -> slint::Image {
     PICTURES.with(|pictures| pictures.borrow().get(address).cloned()).unwrap_or_default()
 }
 
+/// What a show says, as one paragraph: only of one is no more drawn than there is room for.
+fn in_short(about: &str) -> SharedString {
+    crumpet_fetch::listen::line(about, 600).into()
+}
+
 /// What a station says of itself in a line: what it plays, and where it is.
 fn about_station(station: &Station) -> String {
     let country = crumpet_fetch::region::countries().iter().find(|(code, _)| *code == station.country);
@@ -308,7 +316,7 @@ impl App {
             }
             _ => None,
         };
-        about.unwrap_or_default().into()
+        in_short(&about.unwrap_or_default())
     }
 
     /// Is this station on, or an episode of this show?
@@ -688,7 +696,7 @@ impl App {
         episodes.retain(|episode| !podcasts::hidden_episode(&ask, show, episode));
         let air = ui.global::<Air>();
         air.set_show(self.show_card(&feed.show));
-        air.set_show_about(feed.about.as_str().into());
+        air.set_show_about(in_short(&feed.about));
         air.set_show_site(feed.site.clone().unwrap_or_default().into());
         *self.listening.feed.lock().unwrap() = Some(feed);
         self.show_episodes(ui, EPISODES_AT_ONCE);
@@ -727,7 +735,7 @@ impl App {
                 id: id.into(),
                 name: episode.title.as_str().into(),
                 line: parts.into_iter().filter(|part| !part.is_empty()).collect::<Vec<_>>().join("  ·  ").into(),
-                about: episode.about.as_str().into(),
+                about: in_short(&episode.about),
                 at: at as f32,
                 heard: begun.is_some_and(|one| one.heard),
             }

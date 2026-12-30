@@ -147,6 +147,8 @@ fn an_episode_goes_on_where_it_was_left() {
         assert_fits(&s, "a show");
         s.click("Follow");
         let first = air(&s).get_episodes().row_data(0).unwrap();
+        // (What it says comes in paragraphs. More than one would be drawn over the next episode.)
+        assert!(first.about.contains("Made up for the demo") && !first.about.contains('\n'), "{}", first.about);
         air(&s).invoke_play_episode(first.id.clone());
         assert_eq!(asked(&s), ["play from 0"], "{shell:?}");
         hears(&s, playing(1, 400.0, Some(1800.0)));
