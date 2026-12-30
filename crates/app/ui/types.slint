@@ -626,6 +626,13 @@ export struct SourceTab {
     // What is worth knowing of it beside the others: its price, its version, or
     // that it is the person's already ("Yours", "Installed"). "" when not known.
     fact: string,
+    // What it costs there ("$17.99", "Free"), also where `fact` says something else of
+    // it; "" where that is not known, and for a torrent, which has no price.
+    price: string,
+    // Which version it has, where that is known and there is room to say it.
+    version: string,
+    // 1 installed from there, 2 the person's own (bought there); 0 neither.
+    state: int,
     // A price before a sale, to strike through beside the one in `fact`, and how much
     // is off ("−50%").
     was: string,
@@ -637,6 +644,40 @@ export struct SourceTab {
     why-mark: int,
     // All the app's torrents, as one tab: how many (0 for a store's tab).
     torrents: int,
+}
+
+// One of the app's sources in the comparison of them all: a column of it (on a TV, a row
+// to press with its facts beside it).
+export struct CompareSource {
+    id: string,
+    label: string,
+    hue: int,
+    on: bool,
+    // As a `SourceTab`'s.
+    state: int,
+    why: string,
+    why-mark: int,
+    // It could not be asked: what stands under it is only what holds for the source.
+    silent: bool,
+}
+
+// What one source answers in one row of the comparison: a few words and a smaller line
+// under them; 1 the better of them, 2 something to mind, 0 neither. A price has the
+// usual one and how much is off, on sale.
+export struct CompareCell {
+    text: string,
+    note: string,
+    was: string,
+    off: string,
+    mark: int,
+    asking: bool,
+}
+
+export struct CompareRow {
+    name: string,
+    // It is what the app costs.
+    price: bool,
+    cells: [CompareCell],
 }
 
 // One torrent of an app, in the list of them its Torrents tab opens.
@@ -684,9 +725,9 @@ export struct BrowserChoice {
     on: bool,
 }
 
-// One store's price of an app, on its Prices tab: the store, its price now and
+// One store's price of an app, where its sources are compared: the store, its price now and
 // before a sale, how much is off, a note ("Lowest there: $9.99"), and where to buy it (IsThereAnyDeal's
-// link, as it is) or the app's own tab at that store (`id`).
+// link, as it is), and the app's id at that store where it is one of its own sources (`id`).
 export struct PriceRow {
     store: string,
     price: string,
@@ -964,6 +1005,14 @@ export global Store {
     // --- details ----------------------------------------------------------------
     in-out property <bool> details-open;
     in property <bool> details-loading;
+    // Another source of the open app was chosen and is being asked (its id): the page
+    // stays the last one's, whole, until the answer is here, and only the switch shows
+    // the one chosen. `switch-slow` once it has taken long enough to say so.
+    in property <string> switching-to;
+    in property <bool> switch-slow;
+    // Whose page this is, whichever of its sources it is on now: the tab that is open
+    // is kept by it.
+    in property <string> page-key;
     in property <string> details-error;
     in property <AppCard> app;
     // Every source that has this app, when more than one does. `id` is the app's id at
@@ -975,11 +1024,18 @@ export global Store {
     in property <string> next-source;
     // The same sources for the switch on the page: the person's own first
     // (installed, then owned), then Crumpet Market's pick, then the rest. `source-tabs` are
-    // those the switch has room for (four at most, the one shown always among
-    // them), `source-more` how many it leaves to the list of them all,
-    // `source-list`. Empty where there is one source: nothing to switch.
+    // for the tabs, of which the page shows as many as it has room for (`SourceFit`),
+    // `source-list` for the list of them all. Empty where there is one source: nothing to
+    // switch.
     in property <[SourceTab]> source-tabs;
     in property <[SourceTab]> source-list;
+    // The same sources (all but the torrents) set side by side: a row for each thing they
+    // differ in, `compare-same` what they all have alike in a line, and `open-compare` to
+    // be called when it is opened, which is when each source is asked.
+    in property <[CompareSource]> compare-sources;
+    in property <[CompareRow]> compare-rows;
+    in property <string> compare-same;
+    callback open-compare();
     // The torrents of the app on the page, likeliest to work here first; and whether
     // the page is on one of them (its tab is open).
     in property <[TorrentChoice]> torrent-choices;
@@ -1008,7 +1064,6 @@ export global Store {
     // The same, of the app a TV's preview at the top of a list is showing.
     in property <[string]> preview-tags;
     in property <bool> on-torrent;
-    in property <int> source-more;
     // Which of `source-tabs` the page is showing.
     in property <int> source-at;
     // At a glance: the four things most worth knowing of the app from the source the
@@ -1092,7 +1147,7 @@ export global Store {
     // copyright). "" for anything that is no torrent.
     in property <string> torrent-found-on;
     in property <string> torrent-found-page;
-    // The Prices tab of a paid app: each store's price (never a torrent's), the lowest
+    // What a paid app costs: each store's price (never a torrent's), the lowest
     // it has been (IsThereAnyDeal's, with the person's own key), the lowest the
     // person has seen it, where that is from, and whether to say a key would add
     // every authorised store.
@@ -1101,6 +1156,10 @@ export global Store {
     in property <string> price-seen;
     in property <Credit> price-credit;
     in property <bool> price-ask-key;
+    // Any of `price-rows` is a store the app has no page for here (`link`, and no `id`);
+    // and whether there is anything of these to show beside the app's own price.
+    in property <bool> price-elsewhere;
+    in property <bool> price-more;
     // The person's own SteamGridDB and IsThereAnyDeal keys are kept (Settings ›
     // Accounts); `save-game-key(0, …)` keeps SteamGridDB's, `(1, …)` IsThereAnyDeal's,
     // and an empty key forgets it.

@@ -5,7 +5,7 @@
 //! Those are for the eye, in pictures of the real app; `contrast.rs` checks they can be read.)
 
 use super::*;
-use crumpet_market::{Section, SourceTab, Weighed};
+use crumpet_market::{CompareCell, CompareRow, CompareSource, Section, SourceTab, Weighed};
 use slint::{LogicalSize, ModelRc, VecModel};
 
 /// What must be read in a place: the price now, the usual one and how much is off.
@@ -430,7 +430,7 @@ fn the_button_that_buys_it_says_the_whole_sale() {
     }
 }
 
-/// The switch between an app's sources, and the list of them all.
+/// The switch between an app's sources, and the sources side by side.
 #[test]
 fn a_source_that_has_it_on_sale_says_the_whole_sale() {
     let (now, was, off) = MADE_UP;
@@ -454,20 +454,46 @@ fn a_source_that_has_it_on_sale_says_the_whole_sale() {
         s.app.open(&s.ui, "steam:4100010");
         s.store().set_source_tabs(sources());
         whole(&s, "", MADE_UP, &format!("{shell:?}, a source's tab"));
-        if shell == Shell::Tv {
-            continue;
+        // Installed from there, or theirs: what it is sold for now is nothing to them.
+        for (state, said) in [(1, "Installed"), (2, "Yours")] {
+            let all = sources();
+            let theirs = all.iter().map(|tab| match tab.was.is_empty() {
+                true => tab,
+                false => SourceTab { state, fact: said.into(), ..tab },
+            });
+            s.store().set_source_tabs(list(theirs.collect()));
+            settle();
+            assert!(s.has(said), "{shell:?}");
+            assert!(!s.has(&format!("Usually {was}")) && !s.has(off), "{shell:?}: {said}, and no sale");
         }
-        // The list by itself: the tabs say no price now.
+        // Set side by side, by itself: the tabs say no price now.
         s.store().set_source_list(sources());
-        s.store().set_source_more(1);
         let bare = sources();
         let bare = bare.iter().map(|tab| SourceTab { was: "".into(), off: "".into(), fact: "".into(), ..tab });
         s.store().set_source_tabs(list(bare.collect()));
         settle();
-        let open = s.ui.root_element().query_descendants().match_inherits("SourceTabs").find_all();
-        assert!(!open.is_empty(), "{shell:?}: the tabs are drawn");
-        s.click("1 more");
-        whole(&s, "", MADE_UP, &format!("{shell:?}, the list of sources"));
+        s.activate("Compare");
+        let price = |text: &str| CompareCell { text: text.into(), ..Default::default() };
+        let sale = CompareCell { was: was.into(), off: off.into(), ..price(now) };
+        s.store().set_compare_sources(list(vec![
+            CompareSource { id: "steam:1".into(), label: "Steam".into(), on: true, ..Default::default() },
+            CompareSource { id: "gog:1".into(), label: "GOG".into(), ..Default::default() },
+        ]));
+        let cells = list(vec![price("$24.28"), sale]);
+        s.store().set_compare_rows(list(vec![CompareRow { name: "Price".into(), price: true, cells }]));
+        if shell == Shell::Tv {
+            // (On the left each source has its fact, on the right what the one the remote is
+            // on has: the first has no sale, the second has.)
+            s.store().set_source_list(list(
+                sources().iter().map(|tab| SourceTab { was: "".into(), fact: "".into(), ..tab }).collect(),
+            ));
+            settle();
+            assert!(!s.has(&format!("Usually {was}")), "{shell:?}: the first is not on sale");
+            s.press(Key::DownArrow);
+            whole(&s, "TvCompareFact", MADE_UP, &format!("{shell:?}, what a source has"));
+            continue;
+        }
+        whole(&s, "ComparePanel", MADE_UP, &format!("{shell:?}, the sources side by side"));
     }
 }
 
@@ -507,16 +533,31 @@ fn its_prices_and_its_add_ons_say_the_whole_sale() {
             ..row
         }]));
         settle();
-        s.activate(if shell == Shell::Tv { "About" } else { "Prices" });
-        // (On a TV they are in a column that shows nothing past its edge.)
-        let place = if shell == Shell::Tv { "TvAside" } else { "" };
-        whole(&s, place, MADE_UP, &format!("{shell:?} {width}, its prices"));
         if shell == Shell::Tv {
+            s.activate("About");
+            // (They are in a column that shows nothing past its edge.)
+            whole(&s, "TvAside", MADE_UP, &format!("{shell:?} {width}, its prices"));
             // The same facts again, on the page that reads them in full.
             s.tv_down_to("Technical details");
             s.press(Key::Return);
             whole(&s, "TvReader", MADE_UP, &format!("TV {width}, the facts in full"));
             s.press(Key::Return);
+        }
+        // On a desk and a phone they are under Compare, beside the sources.
+        if shell != Shell::Tv {
+            let shop = s.store().get_price_rows().row_data(0).unwrap();
+            s.store().set_price_rows(list(vec![crumpet_market::PriceRow {
+                store: "Made-up Shop".into(),
+                link: "https://shop.invalid/".into(),
+                id: "".into(),
+                ..shop
+            }]));
+            s.store().set_price_elsewhere(true);
+            s.store().set_price_more(true);
+            settle();
+            s.activate("Prices");
+            whole(&s, "ComparePanel", MADE_UP, &format!("{shell:?} {width}, another shop's"));
+            s.activate("Close the list of sources");
         }
         s.store().set_price_rows(ModelRc::default());
         s.store().set_add_ons(list(vec![addon.clone()]));

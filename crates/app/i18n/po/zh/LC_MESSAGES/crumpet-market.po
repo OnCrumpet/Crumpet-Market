@@ -398,6 +398,10 @@ msgctxt "SettingsWords"
 msgid "Also show what its uploader stated no rights for. Each is marked \"Uploader stated no rights\": much of it is somebody's property, kept by the Archive as a library keeps things."
 msgstr "同时显示上传者未注明权利的内容。每一项都标为“上传者未注明权利”：其中很多是别人的财产，由 Archive 像图书馆一样保存。"
 
+msgctxt "ComparePanel"
+msgid "Also sold at"
+msgstr "也在以下商店出售"
+
 msgctxt "DetailsBody"
 msgid "Always"
 msgstr "始终"
@@ -574,6 +578,14 @@ msgctxt "TvShell"
 msgid "Asking GitHub what people have shared…"
 msgstr "正在向 GitHub 查询大家分享的内容…"
 
+msgctxt "ComparePanel"
+msgid "Asking it…"
+msgstr "正在询问…"
+
+msgctxt "TvCompareFact"
+msgid "Asking it…"
+msgstr "正在询问…"
+
 msgctxt "SettingsWords"
 msgid "Asks the system for its full speed while a Windows app runs."
 msgstr "在 Windows 应用运行时请求系统全速运行。"
@@ -646,11 +658,19 @@ msgctxt "OptionCard"
 msgid "Best for this device"
 msgstr "最适合此设备"
 
+msgctxt "ComparePanel"
+msgid "Best here"
+msgstr "此处最佳"
+
 msgctxt "SettingsCards"
 msgid "Best here"
 msgstr "此处最佳"
 
 msgctxt "SourceTabs"
+msgid "Best here"
+msgstr "此处最佳"
+
+msgctxt "SourceWords"
 msgid "Best here"
 msgstr "此处最佳"
 
@@ -1014,6 +1034,10 @@ msgctxt "BrowserPicker"
 msgid "Close"
 msgstr "关闭"
 
+msgctxt "ComparePanel"
+msgid "Close"
+msgstr "关闭"
+
 msgctxt "DetailsBody"
 msgid "Close"
 msgstr "关闭"
@@ -1038,7 +1062,7 @@ msgctxt "VideoOverlay"
 msgid "Close"
 msgstr "关闭"
 
-msgctxt "DetailsBody"
+msgctxt "ComparePanel"
 msgid "Close the list of sources"
 msgstr "关闭来源列表"
 
@@ -1082,7 +1106,11 @@ msgctxt "TvShell"
 msgid "Community"
 msgstr "社区"
 
-msgctxt "SourceTabs"
+msgctxt "SourceEnd"
+msgid "Compare"
+msgstr "比较"
+
+msgctxt "SourceFit"
 msgid "Compare"
 msgstr "比较"
 
@@ -2255,6 +2283,10 @@ msgctxt "CardSaid"
 msgid "Installed"
 msgstr "已安装"
 
+msgctxt "ComparePanel"
+msgid "Installed"
+msgstr "已安装"
+
 msgctxt "CornerPill"
 msgid "Installed"
 msgstr "已安装"
@@ -2286,6 +2318,10 @@ msgstr "已从 {} 安装"
 msgctxt "SettingsWords"
 msgid "Installers and other files Crumpet Market downloads are saved here. Apps that run as one file (AppImages) are then moved to the Applications folder in your home folder; packages, Flatpaks and store apps go where your system puts them."
 msgstr "Crumpet Market 下载的安装程序和其他文件保存在这里。单文件运行的应用（AppImage）随后会移到主文件夹下的 Applications 文件夹；软件包、Flatpak 和商店应用则放在系统指定的位置。"
+
+msgctxt "ComparePanel"
+msgid "Installing from {}"
+msgstr "从 {} 安装"
 
 msgctxt "SourceTabs"
 msgid "Installing from {}"
@@ -2390,6 +2426,14 @@ msgstr "它的密钥"
 msgctxt "SettingsCards"
 msgid "Its privacy page"
 msgstr "其隐私页面"
+
+msgctxt "ComparePanel"
+msgid "Its source did not answer"
+msgstr "来源没有回应"
+
+msgctxt "TvShell"
+msgid "Its source did not answer"
+msgstr "来源没有回应"
 
 msgctxt "BorrowedSafety"
 msgid "Its weakest checks"
@@ -3288,10 +3332,6 @@ msgctxt "PluginsBody"
 msgid "On GitHub since"
 msgstr "在 GitHub 上的时间"
 
-msgctxt "SettingsCards"
-msgid "On a game's Prices tab, every authorised store's price and the lowest it has been."
-msgstr "在游戏的“价格”标签页中，显示每家授权商店的价格和历史最低价。"
-
 msgctxt "SettingsWords"
 msgid "On an app's page, Crumpet Market asks Wikidata and Wikipedia what the app is, OSV.dev and OpenSSF Scorecard about its security, Repology and endoflife.date how current it is, and GitLab what F-Droid notes about it. For the badges on Steam games it asks ProtonDB. Each learns which app was asked about, and this device's network address. Apps from lists you added yourself are never asked about."
 msgstr "在应用页面上，Crumpet Market 会向 Wikidata 和 Wikipedia 查询这是什么应用，向 OSV.dev 和 OpenSSF Scorecard 查询其安全性，向 Repology 和 endoflife.date 查询其版本是否较新，并向 GitLab 查询 F-Droid 对它的说明。Steam 游戏上的标记则向 ProtonDB 查询。每一方都会知道查询的是哪个应用，以及本设备的网络地址。你自己添加的列表中的应用绝不会被查询。"
@@ -3315,6 +3355,10 @@ msgstr "在此设备或其他任何设备上打开 github.com/login/device 并�
 msgctxt "TvShell"
 msgid "On this or any other device, open github.com/login/device and enter this code:"
 msgstr "在此设备或其他任何设备上打开 github.com/login/device 并输入此代码："
+
+msgctxt "ComparePanel"
+msgid "On this page"
+msgstr "当前页面"
 
 msgctxt "TvShell"
 msgid "On your phone"
@@ -3900,11 +3944,7 @@ msgctxt "TvShell"
 msgid "Price"
 msgstr "价格"
 
-msgctxt "DetailsBody"
-msgid "Prices"
-msgstr "价格"
-
-msgctxt "PricesPanel"
+msgctxt "SourceEnd"
 msgid "Prices"
 msgstr "价格"
 
@@ -5702,6 +5742,10 @@ msgctxt "SettingsWords"
 msgid "Switch off any place you do not want apps from. It is then left out of searches and the home page; an app from it can still be opened by its link."
 msgstr "关闭你不想从中获取应用的来源。之后搜索和首页都不再包含它；来自它的应用仍可通过链接打开。"
 
+msgctxt "ComparePanel"
+msgid "Switch to {}"
+msgstr "切换到 {}"
+
 msgctxt "SourceTabs"
 msgid "Switch to {}"
 msgstr "切换到 {}"
@@ -5869,6 +5913,14 @@ msgstr "评分服务通过本设备生成的一个编号识别在这里写的评
 msgctxt "TvShell"
 msgid "The ratings service knows the reviews written here by this number: {}. To have them removed, give it the number; odrs.gnome.org/privacy says how."
 msgstr "评分服务通过这个编号识别在这里写的评价：{}。若要删除它们，请提供这个编号；odrs.gnome.org/privacy 说明了方法。"
+
+msgctxt "ComparePanel"
+msgid "The same at each:"
+msgstr "各处相同："
+
+msgctxt "TvShell"
+msgid "The same at each:"
+msgstr "各处相同："
 
 msgctxt "SettingsCards"
 msgid "The service GNOME and KDE use"
@@ -6410,6 +6462,10 @@ msgctxt "TvShell"
 msgid "Use the usual folder"
 msgstr "使用默认文件夹"
 
+msgctxt "ComparePanel"
+msgid "Use this one"
+msgstr "使用此来源"
+
 msgctxt "OtherSource"
 msgid "Use this source"
 msgstr "使用此来源"
@@ -6638,10 +6694,6 @@ msgctxt "PluginsBody"
 msgid "What it can do"
 msgstr "它能做什么"
 
-msgctxt "PricesPanel"
-msgid "What it costs at each store that sells it."
-msgstr "它在每家出售它的商店的价格。"
-
 msgctxt "TvShell"
 msgid "What it did, step by step"
 msgstr "一步一步做了什么"
@@ -6762,13 +6814,17 @@ msgctxt "VideoControls"
 msgid "Where the video is"
 msgstr "视频位置"
 
-msgctxt "DetailsBody"
+msgctxt "ComparePanel"
 msgid "Where to get {}"
 msgstr "从哪里获取 {}"
 
 msgctxt "TvShell"
 msgid "Where to get {}"
 msgstr "从哪里获取 {}"
+
+msgctxt "SettingsCards"
+msgid "Where you compare a game's stores: every authorised store's price, and the lowest it has been."
+msgstr "在你比较游戏商店的地方：每个授权商店的价格，以及历史最低价。"
 
 msgctxt "FactsPanel"
 msgid "Which of these is it?"
@@ -6810,7 +6866,7 @@ msgctxt "SettingsCards"
 msgid "Wishlists"
 msgstr "愿望单"
 
-msgctxt "PricesPanel"
+msgctxt "ComparePanel"
 msgid "With your own IsThereAnyDeal key, in Settings › Accounts, every authorised store's price and the lowest it has been are shown here too."
 msgstr "有了你自己的 IsThereAnyDeal 密钥（设置 › 账户），这里还会显示每家授权商店的价格和历史最低价。"
 
@@ -7006,6 +7062,10 @@ msgctxt "SettingsWords"
 msgid "Your system's keyring is locked or did not answer. Sign-ins kept there are not in use until Crumpet Market is started again with it unlocked, and one made meanwhile is kept in a private file that only you can read."
 msgstr "系统的密钥环已锁定或没有响应。在密钥环解锁的情况下重新启动 Crumpet Market 之前，保存在其中的登录信息不会被使用；在此期间进行的登录会保存在只有您能读取的私有文件中。"
 
+msgctxt "ComparePanel"
+msgid "Yours"
+msgstr "已拥有"
+
 msgctxt "LibraryBody"
 msgid "Yours on Amazon"
 msgstr "你在 Amazon 上的游戏"
@@ -7053,6 +7113,14 @@ msgstr "许可证"
 msgctxt "TvShell"
 msgid "newest"
 msgstr "最新"
+
+msgctxt "ComparePanel"
+msgid "not known"
+msgstr "未知"
+
+msgctxt "TvCompareFact"
+msgid "not known"
+msgstr "未知"
 
 msgctxt "DetailsBody"
 msgid "not on this device yet"
@@ -7268,7 +7336,11 @@ msgctxt "TvShell"
 msgid "{} keeps no ratings or download counts."
 msgstr "{} 不提供评分或下载次数。"
 
-msgctxt "SourceTabs"
+msgctxt "SourceEnd"
+msgid "{} more"
+msgstr "另外 {} 个"
+
+msgctxt "SourceFit"
 msgid "{} more"
 msgstr "另外 {} 个"
 

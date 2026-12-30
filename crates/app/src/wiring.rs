@@ -280,6 +280,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         current: Mutex::new(Current::default()),
         search_generation: AtomicU64::new(0),
         details_generation: AtomicU64::new(0),
+        switch_generation: AtomicU64::new(0),
         install_when_loaded: Mutex::new(None),
         toast_generation: Arc::new(AtomicU64::new(0)),
         best_order: Mutex::new(None),
@@ -344,6 +345,8 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         source_facts: Mutex::new(HashMap::new()),
         priced: Mutex::new(Default::default()),
         source_prices_asked: Mutex::new(Default::default()),
+        comparing: AtomicBool::new(false),
+        compared: Mutex::new(HashMap::new()),
         page_torrents: Mutex::new(HashMap::new()),
         torrent_view: Mutex::new((0, 0)),
         match_items: Mutex::new(Default::default()),
@@ -427,6 +430,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         notified: Mutex::new(String::new()),
         needed: Mutex::new(None),
         videos: Mutex::new(Vec::new()),
+        page_keys: Mutex::new(HashMap::new()),
         safety_own: Mutex::new(Vec::new()),
         lacks_fuse: std::sync::atomic::AtomicBool::new(false),
         steam: std::sync::RwLock::new(None),
@@ -705,6 +709,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     on!(on_open, |app, ui, id| { app.open(ui, &id) });
     on!(on_open_at, |app, ui, id, tab| { app.open_at(ui, &id, tab) });
     on!(on_switch_source, |app, ui, id| { app.choose_source(ui, &id) });
+    on!(on_open_compare, |app, ui| { app.open_compare(ui) });
     on!(on_close_details, |app, ui| { app.close_details(ui) });
     on!(on_details_back, |app, ui| { app.details_back(ui) });
     on!(on_install_helper, |app, ui| { app.install_helper(ui) });
