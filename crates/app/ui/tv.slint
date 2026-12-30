@@ -2455,8 +2455,7 @@ export component TvShell inherits Rectangle {
     // The kind of app to prefer, then the rest.
     property <int> r-kind: root.r-arch-copy + 1;
     property <int> r-recs: root.r-kind + 1;
-    property <int> r-owntests: root.r-recs + 1;
-    property <int> all-row: root.r-owntests + 1;
+    property <int> all-row: root.r-recs + 1;
     // Android apps, where they can run.
     property <int> c-droid: Store.android-possible ? 1 : 0;
     property <int> r-droid: root.all-row + 1;

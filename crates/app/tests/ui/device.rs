@@ -1010,6 +1010,34 @@ fn open_tv_settings(s: &Session) {
     assert_eq!(s.store().get_page(), 3);
 }
 
+/// Rows are known by their numbers, which are worked out in one place and drawn in another: a
+/// number nothing is drawn for leaves the remote on nothing, for one press.
+#[test]
+fn every_press_down_a_tvs_settings_lands_on_something() {
+    for preset in ["linux-tv", "android-tv"] {
+        let s = start(preset, Shell::Tv);
+        open_tv_settings(&s);
+        let down = || {
+            s.press(Key::DownArrow);
+            i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(400));
+            s.focused()
+        };
+        let (mut on, mut seen) = (down(), 0);
+        for _ in 0..400 {
+            let next = down();
+            if next == on {
+                // (The end, unless it only stood still for a press.)
+                let after = [down(), down(), down()];
+                assert!(after.iter().all(|after| *after == on), "{preset}: nothing is lit after {on:?}: {after:?}");
+                break;
+            }
+            assert!(next.as_ref().is_some_and(|next| !next.is_empty()), "{preset}: nothing is lit after {on:?}");
+            (on, seen) = (next, seen + 1);
+        }
+        assert!(seen > 20, "{preset}: only {seen} rows, the last {on:?}");
+    }
+}
+
 /// Crumpet OS as its command tells of it, with every change of it going well.
 fn changed_os(preset: &str, more: &str) -> Arc<crumpet_fetch_install::os::FakeHost> {
     let status = format!(r#"{{"running":"2.1","tested":"2",{more}}}"#);

@@ -608,6 +608,8 @@ impl App {
             watching.kept.servers.iter().find(|server| server_id(server) == id).cloned()
         };
         let Some(server) = server else { return };
+        // (First of all: a picture that is on its way sees it, and is not kept.)
+        self.leave_server(ui, &server.id);
         self.job(
             move |app| {
                 let shelves = app.watch_files().shelves;
@@ -632,11 +634,10 @@ impl App {
                     }
                     Err(e) => app.toast(ui, &e.told("").summary, true),
                 }
-                crate::watch_pictures::forget_theirs(&server.id);
                 app.load_watch_accounts();
                 app.watch_theirs_changed();
                 app.watch_changed(ui);
-                app.albums_signed_out(ui, &server.id);
+                app.albums_changed(ui);
             },
         );
     }

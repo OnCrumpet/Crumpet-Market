@@ -3,7 +3,7 @@
 //! are (`watch_pictures.rs`). Every other album has a drawn cover (`albums_show::look`): the
 //! real ones belong to the record companies.
 
-use crate::watch_pictures::{first_time, keep, kept, not_asked, times_signed_out, Found};
+use crate::watch_pictures::{first_time, keep, kept, not_asked, theirs_no_more, Found};
 use crate::{AlbumCard, Albums, App, AppWindow};
 use crumpet_fetch::music::about;
 use slint::{ComponentHandle, Global, Image, Model, ModelRc, Rgba8Pixel, SharedPixelBuffer};
@@ -89,30 +89,22 @@ impl App {
 
     fn fetch_cover(self: &Arc<Self>, ui: &AppWindow, key: String, address: String, person: bool) {
         let edge = self.poster_edge(ui);
-        let home = self.home_of(&address).map(|server| (times_signed_out(&server), server));
+        let theirs = self.home_of(&address);
+        let gone = theirs_no_more(Some(address.clone()));
         self.job(
             move |app| {
-                let theirs = home.as_ref().map(|(_, server)| server.as_str());
-                let picture = app.picture_of(&address, theirs, edge).map(|picture| {
+                app.picture_of(&address, theirs, edge).map(|picture| {
                     picture.map(|found| match person {
                         true => Found { pixels: round(&found.pixels), ..found },
                         false => found,
                     })
-                });
-                (home, picture)
+                })
             },
-            move |app, ui, (home, found)| {
-                // Signed out there meanwhile: it is theirs no longer. (Signed in to again, it
-                // is asked for again.)
-                if let Some((_, server)) = home.filter(|(times, server)| times_signed_out(server) != *times) {
-                    not_asked(&picture_key(&key));
-                    return app.forget_pictures_of(&server);
-                }
-                match found {
-                    Ok(Some(found)) => cover_came(ui, &key, found),
-                    Ok(None) => {}
-                    Err(_) => not_asked(&picture_key(&key)),
-                }
+            move |app, ui, found: crumpet_fetch::Result<_>| match found {
+                Ok(_) if gone(app) => not_asked(&picture_key(&key)),
+                Ok(Some(found)) => cover_came(ui, &key, found),
+                Ok(None) => {}
+                Err(_) => not_asked(&picture_key(&key)),
             },
         );
     }
@@ -189,7 +181,7 @@ impl App {
         self.job(
             {
                 let address = address.clone();
-                move |app| app.picture_at(&address, PHOTO)
+                move |app| app.picture_of(&address, None, PHOTO)
             },
             move |app, ui, found| match found {
                 Ok(Some(found)) => {

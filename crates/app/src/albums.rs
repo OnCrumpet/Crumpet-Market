@@ -16,6 +16,7 @@ use crumpet_fetch::music::{self, Ask, Id, List, Pages, Track};
 use crumpet_fetch::parental::Policy;
 use crumpet_fetch_accounts::media_server;
 use slint::{ComponentHandle, Global, Model};
+use std::collections::HashSet;
 use std::sync::{Arc, LazyLock};
 
 /// The tab's number (`Store.home-tab`).
@@ -98,6 +99,8 @@ pub(crate) struct Listening {
     pub(crate) has_server: bool,
     /// (Behind an `Arc`: it goes along with every question, and may be a large library.)
     pub(crate) theirs: Arc<Theirs>,
+    /// Every address a server of theirs was at since the start (see `Watching::homes`).
+    homes: HashSet<String>,
     /// The front page.
     pub(crate) rows: Rows,
     /// What the search found; `None` while it is looked for.
@@ -172,9 +175,22 @@ impl Listening {
         self.whole = None;
     }
 
-    /// The person signed out of this server: nothing asks it for a cover any more, not even
-    /// before the pages are gone through again.
-    fn without(&mut self, server: &str) {
+    /// What the person has or chose is another now.
+    fn has_now(&mut self, theirs: Theirs) {
+        self.homes.extend(theirs.shelves.iter().map(|shelf| shelf.address.clone()));
+        self.theirs = Arc::new(theirs);
+    }
+
+    /// Whether an address is at a server that was theirs and is not now.
+    pub(crate) fn was_home(&self, address: &str) -> bool {
+        self.theirs.at_home(address).is_none() && self.homes.iter().any(|home| crate::watch::is_at(home, address))
+    }
+
+    /// The person signs out of this server: nothing asks it for a cover any more, not even
+    /// before the pages are gone through again, and an answer that is on its way with what they
+    /// had does not bring it back.
+    pub(crate) fn without(&mut self, server: &str) {
+        self.turn += 1;
         let theirs = Arc::make_mut(&mut self.theirs);
         let (left, gone): (Vec<_>, Vec<_>) =
             std::mem::take(&mut theirs.shelves).into_iter().partition(|shelf| shelf.server != server);
@@ -302,7 +318,7 @@ impl App {
                     let still = listening.turn == turn;
                     if still {
                         listening.laid = true;
-                        listening.theirs = Arc::new(theirs);
+                        listening.has_now(theirs);
                         listening.has_server = has_server;
                         listening.rows = rows;
                     }
@@ -370,12 +386,6 @@ impl App {
             listening.own_asked = 0;
         }
         self.read_albums(ui, false);
-    }
-
-    /// The person signed out of one of their own servers.
-    pub(crate) fn albums_signed_out(self: &Arc<Self>, ui: &AppWindow, server: &str) {
-        self.listening.lock().unwrap().without(server);
-        self.albums_changed(ui);
     }
 
     /// The music on the servers is read again where that was a while ago, quietly: one that is
@@ -833,6 +843,35 @@ mod tests {
         listening.start_over(Policy { family_mode: true, ..Policy::default() });
         assert!(listening.theirs.policy.family_mode && !listening.laid);
         assert!(!listening.answered(1, Vec::new()) && listening.on().is_none());
+    }
+
+    /// Signed out, or the server moved: a card may still have a cover at the address.
+    #[test]
+    fn a_cover_that_was_at_home_is_not_anybodys() {
+        let shelf = |server: &str, address: &str| crumpet_fetch::music::shelf::Shelf {
+            software: crumpet_fetch::watch::shelf::Software::Jellyfin,
+            server: server.into(),
+            user: String::new(),
+            name: String::new(),
+            address: address.into(),
+            artists: Vec::new(),
+            albums: Vec::new(),
+            read: 0,
+        };
+        let has = |shelves| Theirs { shelves, ..Theirs::default() };
+        let (at_a, at_b) = ("https://a.example.org/Items/1", "https://b.example.org/Items/1");
+        let mut listening = Listening::default();
+        listening.has_now(has(vec![shelf("a", "https://a.example.org"), shelf("b", "https://b.example.org")]));
+        assert!(!listening.was_home(at_a) && !listening.was_home(at_b));
+        let turn = listening.turn;
+        listening.without("a");
+        assert!(listening.was_home(at_a) && !listening.was_home(at_b));
+        assert!(listening.turn != turn, "an answer on its way does not bring it back");
+        listening.start_over(Policy::default());
+        listening.has_now(has(vec![shelf("b", "https://moved.example.org")]));
+        assert!(listening.was_home(at_a) && listening.was_home(at_b));
+        listening.has_now(has(vec![shelf("a", "https://a.example.org")]));
+        assert!(!listening.was_home(at_a), "signed in there again");
     }
 
     fn an_id() -> Id {

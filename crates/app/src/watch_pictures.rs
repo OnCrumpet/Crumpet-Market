@@ -46,8 +46,6 @@ struct Pictures {
 
 thread_local! {
     static PICTURES: RefCell<Pictures> = RefCell::default();
-    /// How often the person signed out of each of their servers since Market was started.
-    static SIGNED_OUT: RefCell<HashMap<String, u32>> = RefCell::default();
 }
 
 impl Pictures {
@@ -99,16 +97,9 @@ pub(crate) fn ask_again() {
     PICTURES.with(|pictures| pictures.borrow_mut().ask_again());
 }
 
-/// Signed out of this server: none of its pictures is shown any more.
-pub(crate) fn forget_theirs(server: &str) {
-    SIGNED_OUT.with(|signed_out| *signed_out.borrow_mut().entry(server.to_string()).or_default() += 1);
+/// Signed out of a server: none of its pictures is shown any more.
+pub(crate) fn forget_theirs() {
     PICTURES.with(|pictures| pictures.borrow_mut().forget_theirs());
-}
-
-/// Another number each time the person has signed out of this server: what was asked of it
-/// before that is not shown when it comes.
-pub(crate) fn times_signed_out(server: &str) -> u32 {
-    SIGNED_OUT.with(|signed_out| signed_out.borrow().get(server).copied().unwrap_or_default())
 }
 
 /// A card's picture, if it is here.
@@ -171,6 +162,11 @@ pub(crate) fn not_asked(key: &str) {
     PICTURES.with(|pictures| pictures.borrow_mut().asked.remove(key));
 }
 
+/// Whether a picture came from a server that was theirs and is not now.
+pub(crate) fn theirs_no_more(address: Option<String>) -> impl Fn(&App) -> bool + Send + 'static {
+    move |app| address.as_ref().is_some_and(|address| app.was_home(address))
+}
+
 fn waits(key: &str) {
     PICTURES.with(|pictures| pictures.borrow_mut().waiting.insert(key.to_string()));
 }
@@ -215,6 +211,8 @@ impl App {
         }
         let key = key.to_string();
         let edge = self.poster_edge(ui);
+        let theirs = address.as_deref().and_then(|address| self.home_of(address));
+        let gone = theirs_no_more(address.clone());
         self.job(
             {
                 let key = key.clone();
@@ -228,11 +226,12 @@ impl App {
                         (None, None) => None,
                     };
                     let Some(address) = address else { return Ok(None) };
-                    app.picture_at(&address, edge).map(|found| found.map(|found| (key, found)))
+                    app.picture_of(&address, theirs, edge).map(|found| found.map(|found| (key, found)))
                 }
             },
             move |app, ui, found: crumpet_fetch::Result<_>| match found {
-                Ok(Some((key, pixels))) => app.watch_picture_came(ui, key, pixels),
+                Ok(_) if gone(app) => not_asked(&key),
+                Ok(Some((key, found))) => app.watch_picture_came(ui, key, found),
                 Ok(None) => waits(&key),
                 Err(_) => not_asked(&key),
             },
@@ -251,27 +250,29 @@ impl App {
         server.or_else(|| self.listening.lock().unwrap().theirs.at_home(address).map(|shelf| shelf.server.clone()))
     }
 
-    /// Fetch a picture, or take the copy that is on the device, and decode it.
-    pub(crate) fn picture_at(&self, address: &str, edge: u32) -> crumpet_fetch::Result<Option<Found>> {
-        self.picture_of(address, None, edge)
+    /// Whether an address is at a server that was theirs and is not now.
+    fn was_home(&self, address: &str) -> bool {
+        self.home_of(address).is_none()
+            && (self.watching.lock().unwrap().was_home(address) || self.listening.lock().unwrap().was_home(address))
     }
 
-    /// The same of what is on this server of theirs, and nothing if they signed out of it before
-    /// its turn came: it would be fetched, and kept, as if it were anybody's.
+    /// Fetch a picture, or take the copy that is on the device, and decode it. `theirs` is the
+    /// server it was at when it was asked for: it may have waited for its turn since, and what
+    /// was theirs is nobody's once they signed out, not everybody's.
     pub(crate) fn picture_of(
         &self,
         address: &str,
-        theirs: Option<&str>,
+        theirs: Option<String>,
         edge: u32,
     ) -> crumpet_fetch::Result<Option<Found>> {
         let _turn = FETCHING.turn();
         let server = self.home_of(address);
-        if theirs.is_some() && server.as_deref() != theirs {
+        if theirs.is_some() && theirs != server {
             return Ok(None);
         }
-        // (Without encryption only from their own server: nobody else's is to be had so, and
-        // this one may be signed out of by now.)
-        if server.is_none() && !address.starts_with("https://") {
+        // (Without encryption only from their own server: nobody else's is to be had so.)
+        let was_home = || self.was_home(address);
+        if server.is_none() && (was_home() || !address.starts_with("https://")) {
             return Ok(None);
         }
         let mut folder = self.watch_pictures_folder();
@@ -279,8 +280,17 @@ impl App {
             folder.push(folder_of(server));
         }
         let http = self.catalog().http();
-        let file =
-            crumpet_fetch::icons::fetch_picture(http.as_ref(), &folder, &file_key(address), address, MOST_BYTES)?;
+        let file = crumpet_fetch::icons::fetch_picture(http.as_ref(), &folder, &file_key(address), address, MOST_BYTES);
+        // (They signed out while it came. What was kept of that server may be gone already, and
+        // this one goes after it.)
+        if let Some(server) = server.as_ref().filter(|_| was_home()) {
+            let there = crumpet_fetch_accounts::media_server::servers(&self.keeper);
+            if !there.iter().any(|still| still.id == *server) {
+                self.forget_pictures_of(server);
+            }
+            return Ok(None);
+        }
+        let file = file?;
         let pixels = file.and_then(|file| decode_pixels(&file, edge));
         Ok(pixels.map(|pixels| Found { pixels, of_theirs: server.is_some() }))
     }
@@ -375,9 +385,12 @@ impl App {
         if !first_time(&key, &address) {
             return;
         }
+        let theirs = self.home_of(&address);
+        let gone = theirs_no_more(Some(address.clone()));
         self.job(
-            move |app| app.picture_at(&address, edge),
+            move |app| app.picture_of(&address, theirs, edge),
             move |app, ui, found| match found {
+                Ok(_) if gone(app) => not_asked(&key),
                 Ok(Some(found)) => {
                     app.watch_picture_came(ui, key, found);
                     if logo {
@@ -450,15 +463,5 @@ mod tests {
         pictures.forget_theirs();
         assert_eq!((pictures.by_key.contains_key("theirs"), pictures.by_key.contains_key("everyones")), (false, true));
         assert_eq!(pictures.order, ["everyones"]);
-    }
-
-    /// A cover that was asked of a server before they signed out of it is told by this.
-    #[test]
-    fn signing_out_is_counted_for_each_server() {
-        let before = times_signed_out("one");
-        forget_theirs("other");
-        assert_eq!(times_signed_out("one"), before);
-        forget_theirs("one");
-        assert_ne!(times_signed_out("one"), before);
     }
 }
