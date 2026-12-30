@@ -179,6 +179,7 @@ pub(crate) fn make_catalog(
     catalog.include_prereleases = settings.include_prereleases;
     catalog.show_everything = settings.show_everything;
     catalog.disabled = settings.disabled_sources.iter().filter_map(|name| source_named(name)).collect();
+    catalog.disabled.extend(crate::not_yet::sources(platform.os));
     // Android apps switched off while some are on this Linux: their sources as one that is
     // switched off is, not looked in and still asked about what is installed from it. And
     // projects' own Android apps are updated where they are here, and not offered anew.
@@ -390,6 +391,8 @@ impl App {
                         Proton::Unset => 0,
                         Proton::Standard => 1,
                         Proton::Ge => 2,
+                        // (Chosen in another Crumpet app: there is no name for it here yet.)
+                        Proton::Cachyos => 0,
                     },
                     overlay: match own.overlay {
                         None => 0,
@@ -654,6 +657,8 @@ impl App {
     /// where they are switched off, though those already here are still looked after.
     pub(crate) fn sources_here(&self) -> Vec<SourceKind> {
         let mut kinds = self.catalog().available_sources();
+        let not_yet = crate::not_yet::sources(self.platform.read().unwrap().os);
+        kinds.retain(|kind| !not_yet.contains(kind));
         if self.platform.read().unwrap().runs_android() && !self.android_offered.load(Ordering::SeqCst) {
             kinds.retain(|kind| !ANDROIDS_OWN.contains(kind));
         }
@@ -742,7 +747,7 @@ impl App {
         let theme = self.theme_override.clone().unwrap_or_else(|| self.state().settings.theme);
         light_or_dark(ui, form == FormFactor::Tv, &theme);
         store.set_page(0);
-        store.set_details_open(false);
+        self.close_details(ui);
         if changed {
             // What suits a TV differs (TV builds first, websites on Linux), so the lists
             // are fetched again for the new shape.
@@ -787,6 +792,9 @@ impl App {
         store.set_platform_title(l(platform.title()));
         store.set_device_name(l(platform.friendly()));
         self.refresh_settings(ui);
+        // ("Your system's browser", in the list of them.)
+        #[cfg(not(target_os = "android"))]
+        self.show_browsers(&store);
         self.show_system(ui, 0, "");
         self.load_collections(ui);
         self.refresh(ui);
@@ -1343,6 +1351,23 @@ impl App {
             true => self.platform.read().unwrap().could_run_windows(),
             false => self.windows_stand_in,
         }
+    }
+
+    /// Offer Windows programs where Python was all they lacked and it is here by now: it
+    /// may have gone in for something else. True where that is so.
+    pub(crate) fn offer_windows_now(self: &Arc<Self>, ui: &AppWindow) -> bool {
+        if !self.lacked_python || self.state().settings.hide_windows_apps {
+            return false;
+        }
+        {
+            let mut platform = self.platform.write().unwrap();
+            if platform.runs_windows() || !platform.could_run_windows() {
+                return false;
+            }
+            platform.offer_windows(true);
+        }
+        self.offers_changed(ui);
+        true
     }
 
     /// Offer Windows programs on this Linux, or stop.

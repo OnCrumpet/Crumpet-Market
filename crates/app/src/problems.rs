@@ -31,6 +31,8 @@ fn label(action: &Action) -> &'static str {
         Action::Install(_) | Action::InstallFirst(_) => "",
         // [Not given a button yet: what each needs is not built here.]
         Action::None | Action::TryAgain | Action::AllowInstalls | Action::Settings(_) => "",
+        // (Of add-ons and home servers, which are not offered yet: see `not_yet`.)
+        Action::Password | Action::TakeOver(_) | Action::FindGame => "",
         // (Asked as a question at once: see `installing::ask_about_found_source`.)
         Action::AllowSource(_) => "",
         // (The same: see `installing::ask_about_replacing`.)

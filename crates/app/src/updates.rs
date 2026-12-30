@@ -459,7 +459,7 @@ impl App {
                 };
                 // Nor what comes over plain http itself, with nothing to check it against.
                 let open_to_change = plain_list || release.options[option].asset.may_be_changed_on_the_way();
-                if quiet && (open_to_change || !install::unattended(&release.options[option].plan)) {
+                if quiet && (open_to_change || !install::unattended_update(&release.options[option].plan, &entry)) {
                     // It needs the person: it stays waiting in the Library.
                     store.set_updating_id(SharedString::new());
                     return app.update_next(ui);

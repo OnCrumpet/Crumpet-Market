@@ -135,6 +135,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     if options.platform.is_none() && !options.demo {
         platform.offer_windows(!state.settings.hide_windows_apps);
     }
+    let lacked_python = platform.needs_python_for_windows();
     let windows_stand_in = options.platform.is_some() && platform.linux.as_ref().is_some_and(|linux| linux.windows);
     if let Some(linux) = platform.linux.as_mut().filter(|_| windows_stand_in) {
         linux.windows = !state.settings.hide_windows_apps;
@@ -280,6 +281,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         current: Mutex::new(Current::default()),
         search_generation: AtomicU64::new(0),
         details_generation: AtomicU64::new(0),
+        switch_generation: AtomicU64::new(0),
         install_when_loaded: Mutex::new(None),
         toast_generation: Arc::new(AtomicU64::new(0)),
         best_order: Mutex::new(None),
@@ -310,6 +312,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         page_back: Mutex::new(Vec::new()),
         real_device: options.platform.is_none(),
         windows_stand_in,
+        lacked_python,
         android_possible,
         android_offered,
         winget_missing: options.winget_missing.into(),
@@ -351,10 +354,13 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         source_facts: Mutex::new(HashMap::new()),
         priced: Mutex::new(Default::default()),
         source_prices_asked: Mutex::new(Default::default()),
+        comparing: AtomicBool::new(false),
+        compared: Mutex::new(HashMap::new()),
         page_torrents: Mutex::new(HashMap::new()),
         torrent_view: Mutex::new((0, 0)),
         match_items: Mutex::new(Default::default()),
         borrowed: Mutex::new(Default::default()),
+        proton_shown: Mutex::new(None),
         catalog_factory,
         host,
         system,
@@ -433,6 +439,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         notified: Mutex::new(String::new()),
         needed: Mutex::new(None),
         videos: Mutex::new(Vec::new()),
+        page_keys: Mutex::new(HashMap::new()),
         safety_own: Mutex::new(Vec::new()),
         lacks_fuse: std::sync::atomic::AtomicBool::new(false),
         steam: std::sync::RwLock::new(None),
@@ -632,6 +639,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     }
     on!(on_search, |app, ui, query| { app.search(ui, &query) });
     on!(on_open_tag, |app, ui, tag, id| { app.open_tag(ui, &tag, &id) });
+    on!(on_layout_changed, |app, ui| { app.load_pick_looks(ui) });
     on!(on_leave_search, |app, ui| { app.leave_search(ui) });
     on!(on_set_language, |app, ui, code| { app.set_language(ui, &code) });
     on!(on_next_language, |app, ui| { app.next_language(ui) });
@@ -711,6 +719,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     on!(on_open, |app, ui, id| { app.open(ui, &id) });
     on!(on_open_at, |app, ui, id, tab| { app.open_at(ui, &id, tab) });
     on!(on_switch_source, |app, ui, id| { app.choose_source(ui, &id) });
+    on!(on_open_compare, |app, ui| { app.open_compare(ui) });
     on!(on_close_details, |app, ui| { app.close_details(ui) });
     on!(on_details_back, |app, ui| { app.details_back(ui) });
     on!(on_install_helper, |app, ui| { app.install_helper(ui) });
@@ -735,6 +744,11 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         let tips = weak.upgrade().map(|ui| ui.global::<Store>().get_tips());
         tips.and_then(|tips| tips.iter().position(|tip| tip.id == id)).map_or(-1, |at| at as i32)
     });
+    ui.global::<Store>().on_system_tiles(|letters, facts, taken| {
+        let facts: Vec<crate::Fact> = facts.iter().collect();
+        let laid = crate::system_face::tiles(letters.max(0) as usize, &facts, taken);
+        ModelRc::new(VecModel::from(laid))
+    });
     ui.global::<Store>().on_picture_at(|id, given, size, _| crate::pictures::picture_drawn(&id, given, size));
     // Larger pictures are decoded off this thread, where there is another to do it on.
     if !app.inline {
@@ -752,6 +766,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         None => crumpet_fetch::version::is_newer(&offered, &installed),
     });
     crate::focus::wire(&ui);
+    crate::dropdown::wire(&ui);
     // An arrow that moved nothing, outside the TV layout: as Tab or Shift+Tab.
     ui.global::<Store>().on_step_focus({
         let weak = ui.as_weak();
@@ -866,6 +881,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         app.request_setting(ui, Change::ConnectQbittorrent(address.into(), name.into(), password.into()))
     });
     on!(on_remove_torrent_plugin, |app, ui, name| { app.remove_torrent_plugin(ui, &name) });
+    on!(on_page_sign_in_press, |app, ui| { app.page_sign_in(ui) });
     on!(on_connect_steam, |app, ui| {
         app.show_settings(ui, 4, 9);
     });
@@ -940,6 +956,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     });
     on!(on_github_signin, |app, ui| { app.github_signin_shown(ui) });
     on!(on_preview, |app, ui, card, row, place| { app.preview(ui, &card, &row, place) });
+    on!(on_look_at_ways, |app, ui| { app.load_pictures(ui) });
     on!(on_find_keyring, |app, ui| { app.find_keyring(ui) });
     on!(on_github_cancel, |app, ui| { app.github_cancel(ui) });
     on!(on_same_search, |app, ui, words| { app.same_search(ui, words.as_str()) });
@@ -1192,6 +1209,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
             app.load_later_collections(ui);
         }
     });
+    on!(on_similar_seen, |app, ui, row| { app.load_similar_picture(ui, row as usize) });
     on!(on_home_refresh, |app, ui| { app.home_refresh(ui) });
     on!(on_set_auto_update, |app, ui, on| { app.request_setting(ui, Change::AutoUpdate(on)) });
     on!(on_set_windows_apps, |app, ui, on| { app.request_setting(ui, Change::WindowsApps(on)) });

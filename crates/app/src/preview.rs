@@ -6,6 +6,7 @@
 
 use crate::text::counted;
 use crate::{l, App, AppCard, AppWindow, PreviewChip, PreviewFigure, Store};
+use crumpet_fetch::catalog::Catalog;
 use crumpet_fetch::model::{AppId, AppSummary, SourceKind};
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 use std::sync::atomic::Ordering;
@@ -86,7 +87,7 @@ struct Asked {
 }
 
 /// How long before a place that gave no answer is asked again, by the remote resting there.
-const AGAIN: std::time::Duration = std::time::Duration::from_secs(120);
+pub(crate) const AGAIN: std::time::Duration = std::time::Duration::from_secs(120);
 /// As many answers are kept, then they are begun anew.
 const KEPT: usize = 500;
 
@@ -113,8 +114,8 @@ fn fillers(card: &AppCard, page: Option<&(AppSummary, String)>) -> Vec<PreviewFi
     // (Its source's own name in the maker's place says nothing: its chip says that.)
     let author: SharedString = match (card.author.is_empty(), app) {
         (true, Some(app)) if app.author != app.id.source.label() => app.author.as_str().into(),
-        // (Nor a website's address where that is its chip; and the system's own card says there what it is.)
-        _ if card.author == card.source || card.id == crate::cards::SYSTEM_CARD => Default::default(),
+        // (Nor a website's address where that is its chip.)
+        _ if card.author == card.source => Default::default(),
         _ => card.author.clone(),
     };
     // A website is listed with its address in the maker's place: "youtube.com" made nothing.
@@ -148,6 +149,63 @@ fn fillers(card: &AppCard, page: Option<&(AppSummary, String)>) -> Vec<PreviewFi
         more.push(figure(format!("{}", card.more_sources + 1), l("places to get it")));
     }
     more
+}
+
+/// May a source be asked about an app that is only passed by?
+pub(crate) fn may_ask(catalog: &Catalog, source: SourceKind) -> bool {
+    // (GitHub allows sixty questions an hour to a network where nobody is
+    // signed in: those are kept for what the person asks for.)
+    let spared = source == SourceKind::GitHub && !catalog.http().github_signed_in();
+    // (Nor is a store asked that the person switched off.)
+    !spared && !catalog.disabled.contains(&source)
+}
+
+/// Its source's page of an app that is only passed by, with the day it came out. `None` where
+/// that may not be asked, or says nothing. Not on the interface's thread.
+pub(crate) fn page_of(catalog: &Catalog, id: &AppId) -> Option<(AppSummary, String)> {
+    if !may_ask(catalog, id.source) {
+        return None;
+    }
+    match id.source {
+        SourceKind::Steam => catalog.glance(id).ok(),
+        // (A game's day is in its release, which its page is asked for anyway.)
+        SourceKind::Gog => catalog.details(id).ok().map(|details| {
+            let day = details.release.as_ref().map(|release| release.published.clone());
+            (details.summary, day.unwrap_or_default())
+        }),
+        _ => catalog.source_summary(id).ok().map(|summary| (summary, String::new())),
+    }
+}
+
+/// What is said of an app in place of its description: what its page says of where it comes
+/// from, in part. (That nothing is installed is news of a website; of a package, who looks at
+/// it is.)
+fn told_of(source: SourceKind, app: Option<&AppSummary>, system: &str) -> Vec<crumpet_fetch::safety::Fact> {
+    use crumpet_fetch::safety::{of_app, of_source, About};
+    // (The person's own files come from no source there is something to say of.)
+    if source == SourceKind::Retro {
+        return Vec::new();
+    }
+    let mut facts = match app {
+        Some(app) => of_app(app, None, Vec::new(), system),
+        // Which repository it is in is not known, and with it who reviews and signs it:
+        // said to be the system's packagers, that could be untrue.
+        None if source == SourceKind::Pacman => return Vec::new(),
+        None => of_source(source, system),
+    };
+    let first = if source == SourceKind::Web { About::Build } else { About::Review };
+    // A recipe's may be a whole system, to be put on a USB stick: it is not updated, nor does
+    // it reach anything here.
+    let whole_system = source == SourceKind::Recipe && app.is_none_or(|app| app.categories.contains(&"systems")); // (not shown)
+    let then = match source {
+        _ if whole_system => [About::Build, About::Download],
+        // (Who updates it is told by its file: Chrome's brings a repository of its maker's,
+        // and is updated with the system. The file is not known here.)
+        SourceKind::Recipe => [About::Build, About::Access],
+        _ => [About::Access, About::Updates],
+    };
+    facts.retain(|fact| fact.about == first || then.contains(&fact.about));
+    facts
 }
 
 /// The day a game came out: lately as people say it ("3 days ago"), else the day itself.
@@ -233,22 +291,7 @@ impl App {
                 }
                 (app.preview_turn.load(Ordering::SeqCst) == turn).then(|| {
                     let catalog = app.catalog();
-                    // (GitHub allows sixty questions an hour to a network where nobody is
-                    // signed in: those are kept for what the person asks for.)
-                    let spared = parsed.source == SourceKind::GitHub && !catalog.http().github_signed_in();
-                    let shop = matches!(parsed.source, SourceKind::Steam | SourceKind::Gog);
-                    // (Nor is a store asked that the person switched off.)
-                    let off = catalog.disabled.contains(&parsed.source);
-                    let page = match (spared || off, shop) {
-                        (true, _) => None,
-                        (_, true) if parsed.source == SourceKind::Steam => catalog.glance(&parsed).ok(),
-                        // (A game's day is in its release, which its page is asked for anyway.)
-                        (_, true) => catalog.details(&parsed).ok().map(|details| {
-                            let day = details.release.as_ref().map(|release| release.published.clone());
-                            (details.summary, day.unwrap_or_default())
-                        }),
-                        _ => catalog.source_summary(&parsed).ok().map(|summary| (summary, String::new())),
-                    };
+                    let page = page_of(&catalog, &parsed);
                     let until = page.is_none().then(|| std::time::Instant::now() + AGAIN);
                     Asked { tags: catalog.tags_of(&parsed), page, until }
                 })
@@ -270,8 +313,47 @@ impl App {
         );
     }
 
+    /// What one of the day's picks says on a wide banner beyond what stands under its name
+    /// (its maker, what people think of it, its size and its price): how many use it, and
+    /// what else is known.
+    pub(crate) fn pick_figures(&self, card: &AppCard, page: Option<&(AppSummary, String)>) -> Vec<PreviewFigure> {
+        const MOST: usize = 6;
+        let source = AppId::parse(&card.id).map(|id| id.source);
+        let mut figures = Vec::new();
+        // (With no rating, the first of these is what stands under its name: see `headline`.)
+        if !card.rating.is_empty() && !card.fig2.is_empty() && source != Some(SourceKind::Steam) {
+            figures.push(figure(card.fig2.clone(), card.fig2_note.clone()));
+        }
+        if !card.downloads.is_empty() && !card.rating.is_empty() {
+            figures.push(split_figure(&card.downloads, &l("downloads")));
+        }
+        if !card.popularity.is_empty() && card.popularity != card.headline {
+            let stars = (source == Some(SourceKind::GitHub))
+                .then(|| crate::i18n::tr("stars on {}").replacen("{}", SourceKind::GitHub.label(), 1));
+            figures.push(split_figure(&card.popularity, &stars.unwrap_or_default()));
+        }
+        figures.extend(fillers(card, page));
+        if source == Some(SourceKind::Web) && self.opens_sites_in_browser() {
+            figures.push(figure("Crumpet Browser", l("opens in")));
+        }
+        let mut said = std::collections::HashSet::from([card.byline.clone(), card.size.clone()]);
+        figures.retain(|figure| said.insert(figure.value.clone()));
+        figures.truncate(MOST);
+        figures
+    }
+
+    /// What a wide banner says of a pick that no description is known of (see `told_of`).
+    pub(crate) fn pick_told(
+        &self,
+        source: SourceKind,
+        app: Option<&AppSummary>,
+    ) -> slint::ModelRc<crumpet_kit::ui::SafetyFact> {
+        let system = self.platform.read().unwrap().os_name.clone();
+        crate::safety::rows(&told_of(source, app, &system))
+    }
+
     /// What an answer is kept under: it is in the person's language, and of their country.
-    fn asked_as(&self, id: &str) -> String {
+    pub(crate) fn asked_as(&self, id: &str) -> String {
         format!("{} {} {id}", crate::i18n::language(), self.state().settings.country)
     }
 
@@ -307,25 +389,29 @@ impl App {
                 true => format!("{} +{}", card.source, card.more_sources).into(),
                 false => card.source.clone(),
             };
-            chips.push(PreviewChip { text, tone: tone::PLAIN, hue });
+            chips.push(PreviewChip { text, tone: tone::PLAIN, hue, ..Default::default() });
         }
         // What it costs, on a line with what kind of thing it is: not a figure among those
         // of how good or how popular it is.
         let mut prices = Vec::new();
         if !card.price.is_empty() && !card.installed {
-            let mut said = card.price.to_string();
-            if !card.discount.is_empty() {
-                said = format!("{said}  ·  {}", card.discount);
-            }
-            if !card.was.is_empty() {
-                said = format!("{said}  ·  {}", crate::i18n::tr("was {}").replacen("{}", &card.was, 1));
-            }
-            let tone = if card.was.is_empty() { tone::PLAIN } else { tone::GOOD };
-            prices.push(PreviewChip { text: said.into(), tone, hue: -1 });
+            prices.push(PreviewChip {
+                text: card.price.clone(),
+                was: card.was.clone(),
+                off: card.discount.clone(),
+                tone: tone::PLAIN,
+                hue: -1,
+            });
         }
         // Where another of its sources costs less ("$17.99 on GOG"), as its card says.
         if !card.cheaper.is_empty() {
-            prices.push(PreviewChip { text: card.cheaper.clone(), tone: tone::GOOD, hue: -1 });
+            prices.push(PreviewChip {
+                text: card.cheaper.clone(),
+                was: card.cheaper_was.clone(),
+                off: card.cheaper_off.clone(),
+                tone: tone::GOOD,
+                hue: -1,
+            });
         }
         store.set_preview_prices(ModelRc::new(VecModel::from(prices)));
         // A suggestion for Crumpet Market itself: what it brings, and nothing more.
@@ -333,6 +419,26 @@ impl App {
             store.set_preview_chips(ModelRc::default());
             store.set_preview_figures(ModelRc::default());
             store.set_preview_line(card.summary.clone());
+            return;
+        }
+        // The system itself: which one, whether it is up to date, and the device's own
+        // figures. (Its state was said three times over, and "Installed" beside it.)
+        if card.id == crate::cards::SYSTEM_CARD {
+            use slint::Model;
+            let tone = match store.get_system_state() {
+                2 if !store.get_system_restart() => tone::GOOD,
+                3 | 5 => tone::NOTE,
+                _ if store.get_system_restart() => tone::NOTE,
+                _ => tone::PLAIN,
+            };
+            // (Its state first: a plate that has no room is left out whole.)
+            let state = PreviewChip { text: store.get_system_headline(), tone, hue: -1, ..Default::default() };
+            let chips: Vec<PreviewChip> = std::iter::once(state).chain(store.get_system_chips().iter()).collect();
+            let figures: Vec<PreviewFigure> =
+                crate::system_face::figures(&store).into_iter().map(|(value, label)| figure(value, label)).collect();
+            store.set_preview_chips(ModelRc::new(VecModel::from(chips)));
+            store.set_preview_figures(ModelRc::new(VecModel::from(figures)));
+            store.set_preview_line(store.get_system_tagline());
             return;
         }
         // A tile that opens a whole list ("See all 10"): what it opens, and nothing more.
@@ -355,7 +461,7 @@ impl App {
             _ => None,
         };
         if let Some((words, tone)) = fit {
-            chips.push(PreviewChip { text: l(words), tone, hue: -1 });
+            chips.push(PreviewChip { text: l(words), tone, hue: -1, ..Default::default() });
         }
         // An update the store found, or one the system's own list has (the card
         // says "1.0 → 2.0").
@@ -374,9 +480,9 @@ impl App {
                 true => crate::i18n::tr("Update available"),
                 false => crate::i18n::tr("Update to {}").replacen("{}", version, 1),
             };
-            chips.push(PreviewChip { text: words.into(), tone: tone::NOTE, hue: -1 });
+            chips.push(PreviewChip { text: words.into(), tone: tone::NOTE, hue: -1, ..Default::default() });
         } else if card.installed {
-            chips.push(PreviewChip { text: l("Installed"), tone: tone::GOOD, hue: -1 });
+            chips.push(PreviewChip { text: l("Installed"), tone: tone::GOOD, hue: -1, ..Default::default() });
         }
         // The line about it: what it is (a game's card says how long it was played,
         // which the figures say here).
@@ -551,6 +657,34 @@ mod tests {
         let left = fuller(&full, &page);
         assert_eq!((left.rating_mark.as_str(), left.rating_count.as_str()), ("80%", ""));
         assert_eq!((left.price.as_str(), left.was.as_str(), left.discount.as_str()), ("Owned", "", ""));
+    }
+
+    /// What stands in place of a description holds for that very app, not only for its source.
+    #[test]
+    fn what_is_said_in_place_of_a_description_is_true_of_that_app() {
+        let app = |source, key: &str| AppSummary::new(AppId::new(source, key), "Quiet Forge");
+        let texts = |app: &AppSummary| {
+            told_of(app.id.source, Some(app), "CachyOS").into_iter().map(|fact| fact.text).collect::<Vec<_>>()
+        };
+        // An app from its maker's website can reach the person's files; a system's image, for a
+        // USB stick, reaches nothing here.
+        let recipe = app(SourceKind::Recipe, "forge");
+        assert!(texts(&recipe).iter().any(|said| said.starts_with("Not sandboxed")), "{:?}", texts(&recipe));
+        // (Not who updates it, which differs from file to file.)
+        assert!(!texts(&recipe).iter().any(|said| said.contains("updates")), "{:?}", texts(&recipe));
+        assert_eq!(texts(&recipe).len(), 3);
+        let image = AppSummary { categories: vec!["systems"], ..recipe };
+        assert!(!texts(&image).iter().any(|said| said.starts_with("Not sandboxed")), "{:?}", texts(&image));
+        // A package's repository says who reviews it.
+        let package = |repo: &str| AppSummary { origin: Some(repo.into()), ..app(SourceKind::Pacman, "forge") };
+        assert_eq!(texts(&package("extra"))[0], "Arch Linux's packagers review every package.");
+        assert!(texts(&package("chaotic-aur"))[0].starts_with("Nobody at CachyOS reviews"));
+        assert!(told_of(SourceKind::Pacman, None, "CachyOS").is_empty());
+        assert!(texts(&app(SourceKind::Retro, "forge")).is_empty());
+        // The banner measures three.
+        for app in [package("extra"), image, app(SourceKind::Web, "forge.example")] {
+            assert_eq!(texts(&app).len(), 3, "{:?}", texts(&app));
+        }
     }
 
     /// Steam has the day a game is planned for: nobody can have it yet.

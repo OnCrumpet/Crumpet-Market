@@ -44,6 +44,7 @@ pub(crate) fn shown_version() -> String {
 mod browsers;
 #[cfg(target_os = "linux")]
 mod contrast;
+mod dropdown;
 // (Only trailers use it, and Android plays none: see `video`.)
 #[cfg(not(target_os = "android"))]
 mod hls;
@@ -67,6 +68,7 @@ mod achievements;
 mod borrowed;
 mod cards;
 pub mod carried;
+mod compare;
 mod details;
 mod device;
 mod drawing;
@@ -75,6 +77,7 @@ mod first;
 mod focus;
 mod models;
 pub mod music;
+mod not_yet;
 mod one;
 mod pages;
 mod pictures;
@@ -113,6 +116,7 @@ pub mod sigbus;
 pub mod stderr;
 mod steam_key;
 mod system_changes;
+mod system_face;
 mod tested;
 mod torrents;
 mod updates;
@@ -158,8 +162,9 @@ struct Aur {
 }
 
 /// Home's "Room on this device" as measured: the room left on the disk (where the
-/// system says), and each app's id, name and what it takes, largest first.
-type Room = (Option<u64>, Vec<(String, String, u64)>);
+/// system says) and all the room it has, and each app's id, name, what it takes and
+/// whether that is on this disk (and not on another), largest first.
+type Room = (Option<(u64, u64)>, Vec<(String, String, u64, bool)>);
 
 /// Apps on the device that were installed some other way than through the store.
 #[derive(Default)]
@@ -264,6 +269,8 @@ pub struct App {
     real_device: bool,
     /// A stand-in for a Linux on which Windows programs are offered (never the real device).
     windows_stand_in: bool,
+    /// Windows programs could run here but for Python, when this was started (see `first`).
+    lacked_python: bool,
     /// Android apps could be set up here through Teacake, so Settings offers them. Asked
     /// once, as Crumpet Market starts. (A preview says so by its name: `+android`.)
     android_possible: bool,
@@ -339,6 +346,9 @@ pub struct App {
     /// Bumped per request so a slow, superseded answer is dropped instead of shown.
     search_generation: AtomicU64,
     details_generation: AtomicU64,
+    /// The opening of a page that was only a change to another source of the app whose
+    /// page was open (see `App::is_switch`).
+    switch_generation: AtomicU64,
     /// An app whose install was asked for from a list, before its files were known.
     install_when_loaded: Mutex<Option<String>>,
     toast_generation: Arc<AtomicU64>,
@@ -515,6 +525,9 @@ pub struct App {
     needed: Mutex<Option<AppId>>,
     /// Where the videos of the app on screen are, in the order its page shows them.
     videos: Mutex<Vec<String>>,
+    /// The page each source was switched to on, by the source that page was opened on
+    /// (`Store.page-key`): so that it is known for the same page when it is come back to.
+    page_keys: Mutex<HashMap<String, String>>,
     /// What the source of the app on screen says of that one app's safety.
     safety_own: Mutex<Vec<crumpet_fetch::safety::Fact>>,
     /// The app on screen is an AppImage and this system lacks the FUSE it would use.
@@ -750,13 +763,17 @@ pub struct App {
     /// Icon addresses the sources gave, by app id.
     icon_urls: Mutex<HashMap<String, String>>,
     /// What each app cost or which version it had when it was last on a card, by
-    /// its id: `(price or version, price before a sale)`. An app's page says it of
-    /// its other sources, whose pages are not open, in the switch between them.
-    source_facts: Mutex<HashMap<String, (String, String)>>,
+    /// its id. An app's page says it of its other sources, whose pages are not open, in
+    /// the switch between them.
+    source_facts: Mutex<HashMap<String, cards::SourceFact>>,
     /// Which of those are prices, by id, and which a page has asked its store for
     /// (once each: see `ask_source_prices`).
     priced: Mutex<std::collections::HashSet<String>>,
     source_prices_asked: Mutex<std::collections::HashSet<String>>,
+    /// The comparison of the open app's sources has been opened, and what each of them
+    /// answered since (see compare.rs), by id.
+    comparing: AtomicBool,
+    compared: Mutex<HashMap<String, compare::Asked>>,
     /// The torrents joined to an app whose page was opened by itself, not from a
     /// search, by its id: asked once each (see `find_page_torrents`).
     page_torrents: Mutex<HashMap<String, Vec<AppSummary>>>,
@@ -770,6 +787,9 @@ pub struct App {
     /// What other places were last found to say of an app, by its id: for the glance
     /// beside its button (see `borrowed::borrowed_glance`).
     borrowed: Mutex<(String, crumpet_fetch::meta::Meta)>,
+    /// What ProtonDB says of the game whose page is shown, by its id (see
+    /// `borrowed::keep_proton`).
+    proton_shown: Mutex<Option<(String, crumpet_fetch::meta::protondb::Proton)>>,
     catalog_factory: CatalogFactory,
     /// The machine itself, what it is, and what the last look for updates found.
     host: Arc<dyn crumpet_fetch_install::os::Host>,
