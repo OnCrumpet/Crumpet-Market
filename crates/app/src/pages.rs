@@ -100,9 +100,14 @@ fn row_title(title: &str) -> SharedString {
 /// `App::forget_removed`): a file the store placed is deleted, a web app leaves the
 /// person's apps, what Flatpak, Windows, Android or the system's package manager has is
 /// uninstalled by them, and anything else is only forgotten here. `kept` is its entry
-/// in the library (none for one that something else put on the device).
-pub(crate) fn removal(id: &str, kept: Option<&crate::state::InstalledApp>) -> &'static str {
-    removal_on(cfg!(target_os = "android"), id, kept)
+/// in the library (none for one that something else put on the device), and `teacakes` that
+/// it is an Android app on a Linux (see `App::is_teacakes`).
+pub(crate) fn removal(id: &str, kept: Option<&crate::state::InstalledApp>, teacakes: bool) -> &'static str {
+    match teacakes {
+        // (Its app takes its folder with it.)
+        true => "This uninstalls it from this device, with everything you saved in it.",
+        false => removal_on(cfg!(target_os = "android"), id, kept),
+    }
 }
 
 /// The same, told whether this is Android, where Android takes apps off.
@@ -120,9 +125,6 @@ fn removal_on(android: bool, id: &str, kept: Option<&crate::state::InstalledApp>
         "This uninstalls it from this device."
     } else if purged {
         "This uninstalls it, with the settings it keeps on the system. Your own files stay."
-    } else if source == Some(SourceKind::FDroid) && kept.is_some_and(|app| app.store_managed) {
-        // (On a Linux, through Teacake, whose app takes its folder with it.)
-        "This uninstalls it from this device, with everything you saved in it."
     } else if kept.is_some_and(|app| app.store_managed) {
         "This deletes the app's file from your Applications folder."
     } else if in_a_browser(id, "").is_some() {
@@ -508,7 +510,7 @@ impl App {
                     status,
                     status_text: l(status_text),
                     store_managed: app.store_managed,
-                    removal: l(removal(&app.id, Some(app))),
+                    removal: l(removal(&app.id, Some(app), self.is_teacakes(app))),
                     outside: false,
                 }
             })
@@ -617,9 +619,9 @@ impl App {
         // (Grouping also keeps what it found for every other page: `merge::remember`;
         // and for the next run.)
         self.keep_known_sources();
+        self.note_android_apps(&results);
         // Each as its page has it (see `safety::best_here`): where the person asked
         // for the lowest price, the cheapest of its sources that works here leads.
-        let os = self.platform.read().unwrap().os;
         let system = self.platform.read().unwrap().os_name.clone();
         let candidate = |app: &AppSummary| crumpet_fetch::safety::Candidate {
             kind: Some(app.id.source),
@@ -627,7 +629,7 @@ impl App {
                 || app.installed_version.is_some(),
             owned: self.owns(&app.id),
             unusable: app.install_label.as_deref() == Some(crumpet_fetch::catalog::NOT_HERE),
-            through_proton: crate::safety::for_another_system(app.id.source, os).is_some(),
+            through_proton: self.made_elsewhere(&app.id).is_some(),
             picked: false,
             price: app.price.clone().unwrap_or_default(),
             official: app.id.source == SourceKind::Torrent && app.verified,
@@ -934,7 +936,7 @@ impl App {
                 (false, _) => SharedString::new(),
             },
             store_managed: false,
-            removal: l(removal(&card.id, None)),
+            removal: l(removal(&card.id, None, false)),
             outside: true,
             card: card.clone(),
         }));

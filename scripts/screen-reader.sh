@@ -120,7 +120,8 @@ for i in range(desk.get_child_count()):
     print(f"Crumpet Market shows a screen reader {len(list(nodes(app)))} things, {len(buttons)} of them buttons.")
     # A demo game's card, which opens its page, read out by the game's name: the first of
     # those given away. (The rows under that banner are below the window, and not drawn yet.)
-    found["desk"] = "Ferry Nights" in buttons
+    # Where no game is offered, as on an ARM computer, there is no banner: the first app's.
+    found["desk"] = "Ferry Nights" in buttons or "Tidewave" in buttons
 sys.exit(0 if found.get("desk") and found.get("tv") else 1)
 PY
     then
