@@ -6,7 +6,7 @@ import { Theme } from "theme.slint";
 import { Brief, Credit, CreditedNote, Detail, FactRow, OptionRow, SameRow, SourceSafety, SourceTab, Store, Weighed } from "types.slint";
 import { AppIcon, Chip, ChipRow, ChoiceChip, Button, ConfirmButton, SecondRing, Busy, ProblemLine, ProgressBar, DoneMark, Toggle, EmptyState, LimitBanner, SafetyMark, SafetyRows, SafetyTally, SearchField, Press, TextField, Callout, SummaryLines, ToggleRow, ChipRow } from "widgets.slint";
 import { FamilyPanel } from "settings.slint";
-import { CheckSaid, OriginMark, StarsSaid, TagChips, TorrentChip } from "lists.slint";
+import { CardSaid, CheckSaid, OriginMark, Price, PriceTag, StarsSaid, TagChips, TorrentChip } from "lists.slint";
 
 // Another source the same app can come from: the same five things about it, and
 // the way over to it.
@@ -304,10 +304,14 @@ export component OptionCard inherits Rectangle {
 component StatCell inherits VerticalLayout {
     in property <string> value;
     in property <string> caption;
+    // A price on sale: the usual one, and how much is off.
+    in property <string> was;
+    in property <string> off;
     spacing: 2px;
     accessible-role: text;
-    accessible-label: root.value + " " + root.caption;
-    Text { text: root.value; color: Theme.text; font-size: Theme.text-field; font-weight: 700; overflow: elide; }
+    accessible-label: CardSaid.sale(root.value, root.was, root.off) + " " + root.caption;
+    if root.was != "" : PriceTag { price: root.value; was: root.was; off: root.off; at-start: true; font-size: Theme.text-field; }
+    if root.was == "" : Text { text: root.value; color: Theme.text; font-size: Theme.text-field; font-weight: 700; overflow: elide; }
     Text { text: root.caption; color: Theme.text-dim; font-size: Theme.text-tiny; overflow: elide; }
 }
 
@@ -974,9 +978,14 @@ component WeighCell inherits Rectangle {
     in property <string> text;
     in property <bool> heading;
     in property <bool> label;
+    // A price on sale: the usual one, and how much is off.
+    in property <string> was;
+    in property <string> off;
     height: 46px;
     Rectangle { y: parent.height - 1px; height: 1px; background: Theme.stroke; }
+    if root.was != "" : PriceTag { x: 8px; width: parent.width - 16px; height: parent.height; price: root.text; was: root.was; off: root.off; stacked: true; at-start: true; font-size: Theme.text-small; }
     Text {
+        visible: root.was == "";
         x: 8px;
         width: parent.width - 16px;
         height: parent.height;
@@ -1150,7 +1159,7 @@ component PricesPanel inherits VerticalLayout {
         border-width: 1px;
         border-color: Theme.stroke;
         accessible-role: button;
-        accessible-label: row.store + ": " + row.price + (row.was != "" ? ", " + @tr("was {}", row.was) : "") + (row.note != "" ? ". " + row.note : "");
+        accessible-label: row.store + ": " + CardSaid.sale(row.price, row.was, row.off) + (row.note != "" ? ". " + row.note : "");
         accessible-action-default => { if (row.link != "") { Store.open-url(row.link); } else { Store.switch-source(row.id); } }
         press := Press {
             mouse-cursor: pointer;
@@ -1168,8 +1177,7 @@ component PricesPanel inherits VerticalLayout {
                 Text { text: row.store + (row.link != "" ? "  ↗" : ""); color: Theme.text; font-size: Theme.text-body; font-weight: 600; overflow: elide; accessible-role: none; }
                 if row.note != "" : Text { text: row.note; color: Theme.text-dim; font-size: Theme.text-small; accessible-role: none; }
             }
-            if row.was != "" : Text { text: row.was; color: Theme.text-dim; font-size: Theme.text-small; vertical-alignment: center; accessible-role: none; }
-            Text { text: row.price; color: row.was != "" ? Theme.ok : Theme.text; font-size: Theme.text-body; font-weight: 700; vertical-alignment: center; accessible-role: none; }
+            PriceTag { price: row.price; was: row.was; off: row.off; font-size: Theme.text-body; }
         }
     }
     if Store.price-lowest != "" : Text { text: Store.price-lowest; color: Theme.text; font-size: Theme.text-body; font-weight: 600; wrap: word-wrap; }
@@ -1225,7 +1233,7 @@ component AddOnsPanel inherits VerticalLayout {
             }
             VerticalLayout {
                 alignment: center;
-                Text { text: card.price; color: Theme.text; font-size: Theme.text-body; font-weight: 600; horizontal-alignment: right; }
+                Price { app: card; font-size: Theme.text-body; }
             }
         }
     }
@@ -1285,7 +1293,10 @@ component SimilarPanel inherits VerticalLayout {
             }
             VerticalLayout {
                 alignment: center;
+                spacing: 3px;
                 Text { text: card.source; color: Theme.text-dim; font-size: Theme.text-tiny; horizontal-alignment: right; }
+                // (Any other price is in the line under its name.)
+                if card.was != "" : Price { app: card; font-size: Theme.text-small; }
             }
         }
     }
@@ -1328,7 +1339,7 @@ component SimilarPanel inherits VerticalLayout {
                     VerticalLayout {
                         WeighCell { heading: true; text: one.name; }
                         WeighCell { text: one.rating; }
-                        WeighCell { text: one.price; }
+                        WeighCell { text: one.price; was: one.was; off: one.off; }
                         WeighCell { text: one.licence; }
                         WeighCell { text: one.safety; }
                         WeighCell { text: one.source; }
@@ -1465,7 +1476,7 @@ component Figures inherits HorizontalLayout {
     in property <string> size;
     alignment: start;
     if Store.app.rating != "" : StatCell { value: Store.app.rating-mark; caption: Store.app.rating-count; }
-    if Store.app.price != "" : StatCell { value: Store.app.price; caption: Store.app.was != "" ? (Store.app.discount != "" ? Store.app.discount + "  ·  " : "") + @tr("was {}", Store.app.was) : @tr("on {}", Store.app.source); }
+    if Store.app.price != "" : StatCell { value: Store.app.price; was: Store.app.was; off: Store.app.discount; caption: @tr("on {}", Store.app.source); }
     if Store.app.downloads != "" : StatCell { value: Store.app.downloads; caption: Store.app.downloads-note; }
     // (Not beside a rating: Steam's recommendations are its reviews, said once, with
     // the same count as beside the button.)
@@ -1857,6 +1868,10 @@ component CheckLine inherits HorizontalLayout {
 component MainBar inherits Rectangle {
     in property <string> text;
     in property <string> note;
+    // What it costs, where that is a price on sale (the note is then what follows it).
+    in property <string> price;
+    in property <string> was;
+    in property <string> off;
     in property <bool> primary: true;
     in property <bool> enabled: true;
     in property <float> progress: -1;
@@ -1868,7 +1883,8 @@ component MainBar inherits Rectangle {
     // (On a phone the words of a step, which may be long, go over two smaller lines
     // instead: "Téléchargement de Proton · 4…" lost the figure that shows it moves.)
     in property <bool> two-lines;
-    min-width: root.two-lines ? 180px : max(180px, words.preferred-width + aside.preferred-width + 48px);
+    min-width: root.two-lines ? 180px : max(180px, words.preferred-width + aside.preferred-width + (root.was != "" ? sale.preferred-width + 14px : 0px) + 48px);
+    sale := PriceTag { visible: false; price: root.price; was: root.was; off: root.off; on-picture: true; font-size: Theme.text-small; }
     border-radius: Theme.corner;
     clip: root.progress >= 0;
     background: !root.enabled ? Theme.surface : root.primary ? (ta.pressed ? Theme.accent.darker(15%) : ta.has-hover ? Theme.accent.brighter(8%) : Theme.accent) : (ta.has-hover ? Theme.surface : Theme.bg);
@@ -1924,12 +1940,17 @@ component MainBar inherits Rectangle {
             wrap: root.two-lines ? word-wrap : no-wrap;
             overflow: elide;
         }
-        // (Always there, empty where there is no note, so that its width is known.)
-        aside := Text {
-            text: root.note;
-            color: !root.enabled ? Theme.text-dim : root.primary ? Theme.on-accent.with-alpha(Theme.themed ? 1 : 0.78) : root.progress >= 0 ? Theme.text : Theme.text-dim;
-            font-size: Theme.text-small;
-            vertical-alignment: center;
+        HorizontalLayout {
+            horizontal-stretch: 0;
+            spacing: root.note != "" ? 14px : 0px;
+            if root.was != "" : PriceTag { price: root.price; was: root.was; off: root.off; on-picture: true; font-size: Theme.text-small; }
+            // (Always there, empty where there is no note, so that its width is known.)
+            aside := Text {
+                text: root.note;
+                color: !root.enabled ? Theme.text-dim : root.primary ? Theme.on-accent.with-alpha(Theme.themed ? 1 : 0.78) : root.progress >= 0 ? Theme.text : Theme.text-dim;
+                font-size: Theme.text-small;
+                vertical-alignment: center;
+            }
         }
     }
 }
@@ -1963,7 +1984,7 @@ component SourceTabs inherits HorizontalLayout {
         border-color: Theme.stroke;
         accessible-role: tab;
         accessible-label: source.torrents > 0 ? source.label + ", " + source.fact : source.on ? @tr("Installing from {}", source.label) : @tr("Switch to {}", source.label);
-        accessible-description: source.torrents > 0 ? "" : source.fact + (source.was != "" ? ", " + @tr("was {}", source.was) : "") + (source.why-mark == 1 ? ". " + @tr("Best here") : "");
+        accessible-description: source.torrents > 0 ? "" : CardSaid.sale(source.fact, source.was, source.off) + (source.why-mark == 1 ? ". " + @tr("Best here") : "");
         accessible-item-selectable: true;
         accessible-item-selected: source.on;
         accessible-action-default => { Store.switch-source(source.id); }
@@ -1985,8 +2006,8 @@ component SourceTabs inherits HorizontalLayout {
                 Rectangle { width: 8px; height: 8px; border-radius: 4px; background: Theme.source-hues[source.hue]; }
             }
             Text { text: source.label; color: source.on ? Theme.text : Theme.text-dim; font-size: Theme.text-body; font-weight: 600; vertical-alignment: center; }
-            if source.was != "" : Text { text: source.was; color: Theme.text-dim; font-size: Theme.text-small; vertical-alignment: center; }
-            if source.fact != "" : Text { text: source.fact; color: source.was != "" ? Theme.ok : Theme.text-dim; font-size: Theme.text-body; font-weight: source.was != "" ? 700 : 400; vertical-alignment: center; }
+            if source.was != "" : PriceTag { price: source.fact; was: source.was; off: source.off; font-size: Theme.text-body; }
+            if source.was == "" && source.fact != "" : Text { text: source.fact; color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; }
             if source.why-mark == 1 : VerticalLayout {
                 alignment: center;
                 Rectangle {
@@ -2358,7 +2379,15 @@ export component DetailsBody inherits Rectangle {
     // What pressing it installs or costs, at its right end. (Of what it needs
     // first, nothing: its size is not known until its own page is asked.)
     property <string> main-size: root.has-option ? root.best.size : "";
-    property <string> main-note: root.going || root.paused ? (root.has-log ? @tr("Log") + "  ›" : "") : root.waiting || root.need-base || root.main-helper || root.main-off || root.failed || Store.details-error != "" || Store.details-loading ? "" : root.open-instead ? Store.played : root.outside && Store.outside-change != "" ? Store.outside-change : root.is-update || root.outside ? root.main-size : Store.app.price != "" && root.main-size != "" && Store.installed-version == "" ? Store.app.price + "  ·  " + root.main-size : Store.installed-version == "" && Store.app.price != "" ? Store.app.price : root.main-size;
+    // It costs money, and is on sale: the button has its price as every other place does,
+    // and the note is only what follows it.
+    property <bool> main-sale: Store.app.was != "" && Store.app.price != "" && Store.installed-version == "" && !(root.going || root.paused || root.waiting || root.need-base || root.main-helper || root.main-off || root.failed || Store.details-error != "" || Store.details-loading || root.open-instead || root.is-update || root.outside);
+    // The room for that button in the bar that stays while reading down (beside the app's
+    // picture and some of its name), and whether a price on sale goes in it: in a small window
+    // the button stands there without, as on a phone, rather than with half a price.
+    property <length> bar-room: root.width - 2 * root.pad - 160px;
+    property <bool> bar-sale: root.main-sale && !root.compact && root.bar-room >= 360px;
+    property <string> main-note: root.main-sale ? root.main-size : root.going || root.paused ? (root.has-log ? @tr("Log") + "  ›" : "") : root.waiting || root.need-base || root.main-helper || root.main-off || root.failed || Store.details-error != "" || Store.details-loading ? "" : root.open-instead ? Store.played : root.outside && Store.outside-change != "" ? Store.outside-change : root.is-update || root.outside ? root.main-size : Store.app.price != "" && root.main-size != "" && Store.installed-version == "" ? Store.app.price + "  ·  " + root.main-size : Store.installed-version == "" && Store.app.price != "" ? Store.app.price : root.main-size;
     // What a screen reader (and a test) calls the main button: its words and what
     // they act on, as before.
     property <string> main-label: Store.details-loading || Store.details-error != "" || root.need-base || root.main-helper || root.main-off || root.going || root.paused || root.waiting ? root.main-text + ((root.going || root.paused) && root.has-log ? ". " + (root.log-up ? @tr("Close the log") : @tr("See the log")) : "") : root.action + " " + (root.open-instead || root.outside ? Store.app.name : root.best.label);
@@ -2375,8 +2404,9 @@ export component DetailsBody inherits Rectangle {
     // goes under it, and words that are too long by themselves take two lines.
     // (With its padding and the room between, as in MainBar.)
     main-words := Text { visible: false; text: root.main-text; font-size: Theme.text-field; font-weight: 700; accessible-role: none; }
+    main-price := PriceTag { visible: false; price: Store.app.price; was: Store.app.was; off: Store.app.discount; on-picture: true; font-size: Theme.text-small; }
     main-aside := Text { visible: false; text: root.main-note; font-size: Theme.text-small; accessible-role: none; }
-    property <bool> main-long: root.tight && !root.going && !root.paused && main-words.preferred-width + main-aside.preferred-width + 48px > root.width - 2 * root.side - 28px;
+    property <bool> main-long: root.tight && !root.going && !root.paused && main-words.preferred-width + main-aside.preferred-width + (root.main-sale ? main-price.preferred-width + 14px : 0px) + 48px > root.width - 2 * root.side - 28px;
     s1-words := Text { visible: false; text: root.second-text(root.s1); font-size: Theme.text-label; font-weight: 600; accessible-role: none; }
     // (What stops a download always does: beside "Downloading Proton · 181 MB" it was
     // off the screen, and it does not move as the steps' words get longer and shorter.)
@@ -2701,6 +2731,9 @@ export component DetailsBody inherits Rectangle {
                                     max-width: 620px;
                                     text: root.main-text;
                                     note: root.main-long ? "" : root.main-note;
+                                    price: Store.app.price;
+                                    was: root.main-sale && !root.main-long ? Store.app.was : "";
+                                    off: Store.app.discount;
                                     label: root.main-label;
                                     two-lines: (root.main-long && main-words.preferred-width + 48px > root.width - 2 * root.side - 28px) || (root.tight && root.going && Store.install-step != "");
                                     progress: root.going || (root.paused && Store.install-progress > 0) || (root.main-helper && Store.helper-going) ? Store.install-progress : -1;
@@ -2745,6 +2778,7 @@ export component DetailsBody inherits Rectangle {
                                 }
                                 if !root.tight : Rectangle { horizontal-stretch: 1; }
                             }
+                            if root.main-long && root.main-sale : PriceTag { price: Store.app.price; was: Store.app.was; off: Store.app.discount; at-start: true; font-size: Theme.text-body; }
                             if root.main-long && root.main-note != "" : Text {
                                 text: root.main-note;
                                 color: Theme.text-dim;
@@ -2897,7 +2931,7 @@ export component DetailsBody inherits Rectangle {
                         border-radius: Theme.corner;
                         background: source.on ? Theme.accent.with-alpha(0.14) : one-press.has-hover ? Theme.surface-2 : transparent;
                         accessible-role: button;
-                        accessible-label: source.label + (source.fact != "" ? "  ·  " + source.fact : "") + (source.why != "" ? "  ·  " + source.why : "");
+                        accessible-label: source.label + (source.fact != "" ? "  ·  " + CardSaid.sale(source.fact, source.was, source.off) : "") + (source.why != "" ? "  ·  " + source.why : "");
                         accessible-action-default => { root.src-open = false; Store.switch-source(source.id); }
                         one-press := Press {
                             ring-radius: Theme.corner;
@@ -2917,7 +2951,8 @@ export component DetailsBody inherits Rectangle {
                                 Rectangle { width: 8px; height: 8px; border-radius: 4px; background: Theme.source-hues[source.hue]; }
                             }
                             Text { width: compact ? 96px : 170px; text: source.label; color: Theme.text; font-size: Theme.text-label; font-weight: 600; vertical-alignment: center; overflow: elide; accessible-role: none; }
-                            Text { width: compact ? 70px : 110px; text: source.fact; color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; overflow: elide; accessible-role: none; }
+                            if source.was != "" : PriceTag { width: max(compact ? 84px : 110px, self.preferred-width); price: source.fact; was: source.was; off: source.off; stacked: true; at-start: true; font-size: Theme.text-body; }
+                            if source.was == "" : Text { width: compact ? 84px : 110px; text: source.fact; color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; overflow: elide; accessible-role: none; }
                             Text { horizontal-stretch: 1; text: source.why; color: source.why-mark == 1 ? Theme.ok : source.why-mark == 2 ? Theme.warn : Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; overflow: elide; accessible-role: none; }
                         }
                     }
@@ -4097,9 +4132,12 @@ export component DetailsBody inherits Rectangle {
             AppIcon { initials: Store.app.initials; tint: Store.app.tint; icon: Store.app.icon; size: 36px; may-widen: true; }
             Text { horizontal-stretch: 1; text: Store.app.name; color: Theme.text; font-size: Theme.text-heading; font-weight: 700; vertical-alignment: center; overflow: elide; }
             MainBar {
-                width: root.compact ? 190px : 300px;
+                width: root.compact ? 190px : root.bar-sale ? clamp(self.min-width, 360px, min(480px, root.bar-room)) : 300px;
                 text: root.main-text;
-                note: root.compact ? "" : root.main-note;
+                note: root.compact || root.main-sale ? "" : root.main-note;
+                price: Store.app.price;
+                was: root.bar-sale ? Store.app.was : "";
+                off: Store.app.discount;
                 label: root.main-label;
                 progress: root.going || (root.paused && Store.install-progress > 0) || (root.main-helper && Store.helper-going) ? Store.install-progress : -1;
                 primary: !root.main-off && !root.going && !root.paused && !root.waiting;

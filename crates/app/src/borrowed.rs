@@ -178,6 +178,7 @@ impl App {
                 store: tab.label.clone(),
                 price: tab.fact.clone(),
                 was: tab.was.clone(),
+                off: tab.off.clone(),
                 note: SharedString::new(),
                 link: SharedString::new(),
                 id: tab.id.clone(),
@@ -190,6 +191,7 @@ impl App {
                 store: card.source.clone(),
                 price: card.price.clone(),
                 was: card.was.clone(),
+                off: card.discount.clone(),
                 note: SharedString::new(),
                 link: SharedString::new(),
                 id: card.id.clone(),
@@ -205,6 +207,7 @@ impl App {
                     store: deal.store.clone().into(),
                     price: money(&deal.price).into(),
                     was: if deal.cut > 0 { money(&deal.regular).into() } else { SharedString::new() },
+                    off: if deal.cut > 0 { format!("−{}%", deal.cut).into() } else { SharedString::new() },
                     note: deal
                         .store_low
                         .as_ref()

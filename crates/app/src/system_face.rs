@@ -141,7 +141,11 @@ impl Face {
             _ => None,
         };
         let edition = Some(self.edition.clone()).filter(|edition| !edition.is_empty());
-        version.into_iter().chain(edition).map(|text| PreviewChip { text: text.into(), tone: 0, hue: -1 }).collect()
+        version
+            .into_iter()
+            .chain(edition)
+            .map(|text| PreviewChip { text: text.into(), tone: 0, hue: -1, ..Default::default() })
+            .collect()
     }
 }
 

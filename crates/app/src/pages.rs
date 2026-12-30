@@ -17,6 +17,15 @@ use std::collections::{HashMap, HashSet};
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
+/// Another of an app's sources that has it for less ("$17.99 on GOG"), with its usual price
+/// there and how much is off, where that is a sale.
+#[derive(Default)]
+struct Cheaper {
+    said: SharedString,
+    was: SharedString,
+    off: SharedString,
+}
+
 /// How many apps at the start of each home row the day's picks are chosen among.
 const PICKED_FROM_EACH_ROW: usize = 4;
 /// How many picks the top of the home page turns through in a day.
@@ -635,11 +644,11 @@ impl App {
         // Where another of an app's sources that works here costs less than the one it
         // is shown from, its card says so ("$17.99 on GOG"): the difference is seen
         // without the setting.
-        let cheaper = |group: &crumpet_fetch::merge::Group| -> SharedString {
+        let cheaper = |group: &crumpet_fetch::merge::Group| -> Cheaper {
             let lead = candidate(&group.lead);
             let lead_cents = crumpet_fetch::safety::price_cents(&lead.price);
             if lead.installed || lead.owned || lead_cents.is_none() {
-                return SharedString::new();
+                return Cheaper::default();
             }
             group
                 .others
@@ -650,15 +659,20 @@ impl App {
                 })
                 .filter_map(|other| {
                     let price = other.price.clone()?;
-                    Some((crumpet_fetch::safety::price_cents(&price)?, price, other.id.source))
+                    let sale = other.discount.as_ref();
+                    let off = sale.map(|cut| crate::cards::cut_said(cut, &price)).unwrap_or_default();
+                    let was = sale.map(|cut| cut.was.clone()).unwrap_or_default();
+                    Some((crumpet_fetch::safety::price_cents(&price)?, price, other.id.source, was, off))
                 })
                 .filter(|(cents, ..)| Some(*cents) < lead_cents)
                 .min_by_key(|(cents, ..)| *cents)
-                .map(|(_, price, kind)| {
-                    crate::i18n::tr("{} on {}")
+                .map(|(_, price, kind, was, off)| Cheaper {
+                    said: crate::i18n::tr("{} on {}")
                         .replacen("{}", &crate::i18n::tr(&price), 1)
                         .replacen("{}", &l(kind.label()), 1)
-                        .into()
+                        .into(),
+                    was: was.into(),
+                    off: off.into(),
                 })
                 .unwrap_or_default()
         };
@@ -767,7 +781,8 @@ impl App {
                         card.source = format!("{}  ·  {}", l("Torrents"), group.others.len() + 1).into();
                     }
                     card.more_hues = crate::cards::other_hues(group.lead.id.source, &group.others);
-                    card.cheaper = cheaper(group);
+                    let less = cheaper(group);
+                    (card.cheaper, card.cheaper_was, card.cheaper_off) = (less.said, less.was, less.off);
                     card
                 })
                 .collect(),

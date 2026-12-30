@@ -1340,7 +1340,7 @@ fn a_paid_games_prices_tab_compares_stores_only() {
         s.app.show_borrowed(&s.store(), "steam:4100020", &found, None);
         let rows: Vec<crumpet_market::PriceRow> = s.store().get_price_rows().iter().collect();
         let shop = rows.iter().find(|row| row.store == "Made-up Shop").expect("IsThereAnyDeal's row");
-        assert_eq!((shop.price.as_str(), shop.was.as_str()), ("$9.99", "$19.99"));
+        assert_eq!((shop.price.as_str(), shop.was.as_str(), shop.off.as_str()), ("$9.99", "$19.99", "−50%"));
         assert_eq!(shop.note, "Lowest there: $7.99");
         assert_eq!(shop.link, "https://isthereanydeal.example/deal");
         assert_eq!(s.store().get_price_lowest(), "Lowest it has been: $5.99");

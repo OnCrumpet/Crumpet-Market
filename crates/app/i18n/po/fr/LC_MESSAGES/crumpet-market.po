@@ -6400,11 +6400,7 @@ msgctxt "CardSaid"
 msgid "Usually {}"
 msgstr "Prix habituel : {}"
 
-msgctxt "PickPrice"
-msgid "Usually {}"
-msgstr "Prix habituel : {}"
-
-msgctxt "Price"
+msgctxt "UsualPrice"
 msgid "Usually {}"
 msgstr "Prix habituel : {}"
 
@@ -7067,26 +7063,6 @@ msgstr "vérifié"
 msgctxt "TvShell"
 msgid "verified"
 msgstr "vérifié"
-
-msgctxt "Figures"
-msgid "was {}"
-msgstr "au lieu de {}"
-
-msgctxt "PricesPanel"
-msgid "was {}"
-msgstr "au lieu de {}"
-
-msgctxt "SourceTabs"
-msgid "was {}"
-msgstr "au lieu de {}"
-
-msgctxt "TvFacts"
-msgid "was {}"
-msgstr "au lieu de {}"
-
-msgctxt "TvShell"
-msgid "was {}"
-msgstr "au lieu de {}"
 
 msgctxt "WhatsNew"
 msgid "what is new"

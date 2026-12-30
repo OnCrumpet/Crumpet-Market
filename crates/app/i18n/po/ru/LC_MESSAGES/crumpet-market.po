@@ -6406,11 +6406,7 @@ msgctxt "CardSaid"
 msgid "Usually {}"
 msgstr "Обычная цена: {}"
 
-msgctxt "PickPrice"
-msgid "Usually {}"
-msgstr "Обычная цена: {}"
-
-msgctxt "Price"
+msgctxt "UsualPrice"
 msgid "Usually {}"
 msgstr "Обычная цена: {}"
 
@@ -7073,26 +7069,6 @@ msgstr "проверен"
 msgctxt "TvShell"
 msgid "verified"
 msgstr "проверен"
-
-msgctxt "Figures"
-msgid "was {}"
-msgstr "раньше {}"
-
-msgctxt "PricesPanel"
-msgid "was {}"
-msgstr "раньше {}"
-
-msgctxt "SourceTabs"
-msgid "was {}"
-msgstr "раньше {}"
-
-msgctxt "TvFacts"
-msgid "was {}"
-msgstr "раньше {}"
-
-msgctxt "TvShell"
-msgid "was {}"
-msgstr "раньше {}"
 
 msgctxt "WhatsNew"
 msgid "what is new"
