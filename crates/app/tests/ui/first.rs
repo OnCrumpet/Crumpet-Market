@@ -402,10 +402,10 @@ fn the_licences_of_what_goes_in_first_are_asked_about() {
         s.store().invoke_gate_answer(true);
         assert_eq!(s.store().get_gate(), 0, "{shell:?}: once is enough");
         assert!(!s.app.state().shared.accepted.is_empty(), "{shell:?}");
-        // And it is begun: this device has no Proton to set it up with, which is said.
+        // And it is begun: with the Python that setting it up needs, which this device's
+        // sources do not have.
         assert_eq!(s.store().get_install_state(), 3, "{shell:?}");
-        let why = s.store().get_install_problem();
-        assert_eq!(why.summary, "Marlin Launcher could not be installed.", "{shell:?}: {}", why.detail);
+        assert_eq!(s.store().get_install_problem().summary, "Python could not be installed.", "{shell:?}");
     }
 }
 
