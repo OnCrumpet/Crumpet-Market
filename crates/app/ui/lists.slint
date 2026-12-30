@@ -1820,7 +1820,8 @@ export component AppRow inherits Rectangle {
             // In a search, why this app was found, on a line of its own.
             if app.matched != "" : WhyLine { app: root.app; font-size: Theme.text-small; }
             Text { text: app.summary; color: Theme.text-dim; font-size: Theme.text-body; overflow: elide; }
-            HorizontalLayout {
+            // (A game that is only the person's own is from nowhere and costs nothing.)
+            if app.source != "" : HorizontalLayout {
                 spacing: 8px;
                 if app.source-hue > 0 : SourceChip {
                     app: root.app;

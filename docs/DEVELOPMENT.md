@@ -186,7 +186,7 @@ and says how to point Cargo at a copy beside this one to work on both).
 crates/app      crumpet-market, the window
   ui/types.slint                `Store`: everything the layouts show and can ask for
   ui/desktop.slint, mobile.slint, tv.slint    the three layouts
-  ui/lists.slint, details.slint, library.slint, settings.slint,
+  ui/lists.slint, details.slint, library.slint, games.slint, settings.slint,
   ui/settings-page.slint, overlays.slint      what the desktop and phone layouts share
   ui/theme.slint, widgets.slint names of what comes from Crumpet Kit (its own repository,
                                 shared with Crumpet Games): colours, buttons, fields, marks
@@ -198,6 +198,8 @@ crates/app      crumpet-market, the window
   src/search.rs, details.rs, installing.rs, library.rs, updates.rs, settings.rs,
   src/accounts.rs, reviews.rs, torrents.rs, activity.rs, ...
                                 what `App` does, one file per part of the store
+  src/games.rs, game_page.rs, game_folders.rs    the person's whole library of games, the page
+                                of one no store has, the folders with their console games
   src/provenance.rs             was an update of the store built by its own workflow?
   src/translate.rs, translating.rs    translating a review on the device
   src/video.rs, hls.rs, tray.rs, keyboard.rs
@@ -284,6 +286,7 @@ More to read:
 | The store's settings and recent searches | `~/.config/crumpet/store/settings.json` | `%APPDATA%\crumpet\store\settings.json` | `~/Library/Application Support/crumpet/store/settings.json` |
 | The library, shared by every Crumpet client | `~/.config/crumpet/library.json` | `%APPDATA%\crumpet\library.json` | `~/Library/Application Support/crumpet/library.json` |
 | What is switched on and off, for every Crumpet client | `~/.config/crumpet/switches.json` | `%APPDATA%\crumpet\switches.json` | `~/Library/Application Support/crumpet/switches.json` |
+| The folders with the person's own console games, and what plays them, for every Crumpet client | `~/.config/crumpet/own-games.json` | `%APPDATA%\crumpet\own-games.json` | `~/Library/Application Support/crumpet/own-games.json` |
 | The `crumpet-fetch` command's own settings | `~/.config/crumpet/fetch/settings.json` | `%APPDATA%\crumpet\fetch\settings.json` | `~/Library/Application Support/crumpet/fetch/settings.json` |
 | Sign-ins | The system's keyring, under "Crumpet". Without one: `library.json`, and `secrets.json` beside it | same | same |
 | Downloads | `~/Downloads/crumpet` | same | same |

@@ -5,7 +5,7 @@ use crate::state::Settings;
 use crate::{sound, Shell};
 use crumpet_fetch::platform::PRESETS;
 use crumpet_fetch::{Catalog, Error, Platform};
-use crumpet_fetch_install::install::{self, Dirs};
+use crumpet_fetch_install::install::Dirs;
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -99,7 +99,7 @@ pub struct Options {
     pub tune: Option<crate::music::Tune>,
     /// How an address is opened in the person's browser. For tests.
     pub browser: Option<Browser>,
-    /// How the person is asked for a folder. For tests.
+    /// How the person is asked for a folder: where to begin, and what for. For tests.
     pub picker: Option<Picker>,
     /// What the system has of FUSE (looked up when not given). For tests.
     pub fuse: Option<crumpet_fetch_install::needs::Fuse>,
@@ -175,18 +175,51 @@ pub enum Picked {
     /// This system has no dialog to ask with.
     NoDialog,
 }
-pub type Picker = Arc<dyn Fn(&std::path::Path) -> Picked + Send + Sync>;
+/// Where to begin, and the question, in the person's language.
+pub type Picker = Arc<dyn Fn(&std::path::Path, &str) -> Picked + Send + Sync>;
 
 /// Ask with the system's own folder dialog. The demo and tests never reach this.
-pub(crate) fn system_picker(start: &std::path::Path) -> Picked {
-    let has_dialog = cfg!(any(target_os = "macos", target_os = "windows"))
-        || ["kdialog", "zenity"].iter().any(|program| {
-            std::env::var_os("PATH").is_some_and(|path| std::env::split_paths(&path).any(|d| d.join(program).is_file()))
-        });
-    match install::pick_folder(start) {
-        Some(folder) => Picked::Folder(folder),
-        None if has_dialog => Picked::Cancelled,
-        None => Picked::NoDialog,
+///
+/// [Tried with kdialog on KDE. The zenity, macOS and Windows forms are written from their
+/// documentation.]
+pub(crate) fn system_picker(start: &std::path::Path, question: &str) -> Picked {
+    use std::process::{Command, Stdio};
+    let on_path = |program: &str| {
+        std::env::var_os("PATH").is_some_and(|path| std::env::split_paths(&path).any(|dir| dir.join(program).is_file()))
+    };
+    // (The question goes along as a word of its own, or in the environment: it is never made
+    // part of a script.)
+    let mut command;
+    if cfg!(target_os = "macos") {
+        command = Command::new("osascript");
+        command
+            .args(["-e", "on run asked"]) // (not shown)
+            .args(["-e", "POSIX path of (choose folder with prompt (item 1 of asked))"]) // (not shown)
+            .args(["-e", "end run"]) // (not shown)
+            .arg(question);
+    } else if cfg!(target_os = "windows") {
+        let script = "[Console]::OutputEncoding = [Text.Encoding]::UTF8; Add-Type -AssemblyName System.Windows.Forms; $d = New-Object System.Windows.Forms.FolderBrowserDialog; $d.Description = $env:CRUMPET_QUESTION; if ($d.ShowDialog() -eq 'OK') { $d.SelectedPath }"; // (not shown)
+        command = Command::new("powershell");
+        command.args(["-NoProfile", "-Command", script]).env("CRUMPET_QUESTION", question);
+    // (not shown)
+    } else if on_path("kdialog") {
+        command = Command::new("kdialog");
+        command.arg("--getexistingdirectory").arg(start).args(["--title", question]);
+    } else if on_path("zenity") {
+        command = Command::new("zenity");
+        command
+            .args(["--file-selection", "--directory"])
+            .arg(format!("--title={question}"))
+            .arg(format!("--filename={}/", start.display()));
+    } else {
+        return Picked::NoDialog;
+    }
+    let command = crumpet_fetch::platform::no_window(&mut command);
+    let Ok(said) = command.stdin(Stdio::null()).stderr(Stdio::null()).output() else { return Picked::NoDialog };
+    let folder = PathBuf::from(String::from_utf8_lossy(&said.stdout).trim_end_matches(['\r', '\n']));
+    match said.status.success() && folder.is_absolute() && folder.is_dir() {
+        true => Picked::Folder(folder),
+        false => Picked::Cancelled,
     }
 }
 

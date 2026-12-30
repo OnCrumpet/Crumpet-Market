@@ -264,11 +264,14 @@ fn signing_in_to_gog_keeps_the_list_in_the_settings_and_gogs_key_where_sign_ins_
     // What the account owns and is not installed is in the Library by name, in the
     // order of the names, each leading to its page. Asked without the person's key.
     let yours: Vec<(String, String)> =
-        s.store().get_owned().iter().map(|card| (card.id.to_string(), card.name.to_string())).collect();
+        s.shelf("Yours on GOG").iter().map(|card| (card.id.to_string(), card.name.to_string())).collect();
     let named = |id: &str, name: &str| (id.to_string(), name.to_string());
     assert_eq!(yours, [named("gog:1495134320", "Lanternlight"), named("gog:1207658924", "Starfall Tactics")]);
     s.store().set_page(2);
-    assert!(s.has("Yours on GOG"), "the Library has no list of them");
+    crate::remote::settle();
+    assert!(s.has("Your games"), "the Library has no list of them");
+    let listed: Vec<String> = s.store().get_your_games().iter().map(|card| card.id.to_string()).collect();
+    assert!(yours.iter().all(|(id, _)| listed.contains(id)), "{listed:?}");
     // On a TV they are a shelf of their own.
     let shelves = s.store().get_tv_library_rows();
     let shelf = shelves.iter().find(|shelf| shelf.title == "Yours on GOG").expect("no shelf on the TV");
@@ -304,7 +307,7 @@ fn signing_in_to_gog_keeps_the_list_in_the_settings_and_gogs_key_where_sign_ins_
     assert!(!s.store().get_gog_signed_in() && s.saved().shared.gog.is_none());
     assert!(!session_kept(&s.dirs.config.join("gog-session")), "the sign-in window's own data goes too");
     assert!(!vault.exists(), "and so does GOG's key");
-    assert_eq!(s.store().get_owned().row_count(), 0, "what it owned is no longer listed");
+    assert_eq!(s.shelf("Yours on GOG").len(), 0, "what it owned is no longer listed");
     s.app.open(&s.ui, "gog:1207658924");
     assert_eq!(s.store().get_played(), "", "nor what GOG said of its playing");
     assert!(!s.dirs.cache.join("gog-owned.json").exists());
@@ -746,7 +749,7 @@ fn a_game_here_from_steam_and_owned_on_gog_is_one_card_in_the_library() {
         s.app.gog_signin(&s.ui);
         assert!(s.store().get_gog_signed_in(), "{}", s.store().get_toast());
         // GOG's copy of it is not a second card under "Yours on GOG": the other game is.
-        let yours: Vec<String> = s.store().get_owned().iter().map(|card| card.name.to_string()).collect();
+        let yours: Vec<String> = s.shelf("Yours on GOG").iter().map(|card| card.name.to_string()).collect();
         assert_eq!(yours, ["Starfall Tactics"], "{shell:?}");
         let shelves = s.store().get_tv_library_rows();
         let shelf = shelves.iter().find(|shelf| shelf.title == "Yours on GOG").expect("no shelf");
@@ -815,12 +818,12 @@ fn the_games_an_epic_account_owns_have_their_pictures_and_the_list_stays_in_plac
     picture.save(icons.join(format!("{}.png", crumpet_fetch::icons::app_key(&own)))).unwrap();
     s.app.epic_signin(&s.ui);
     s.app.load_pictures(&s.ui);
-    let list = s.store().get_owned_epic();
+    let list = s.store().get_your_games();
     let card = list.iter().find(|card| card.id == own.to_string().as_str()).unwrap();
     assert!(card.icon.size().width > 0);
     // Whatever is worked out again leaves the list there is, and what the person does in it.
     s.app.refresh(&s.ui);
-    assert!(s.store().get_owned_epic() == list);
+    assert!(s.store().get_your_games() == list);
 }
 
 #[cfg(target_os = "linux")]
@@ -852,7 +855,7 @@ fn an_epic_library_is_signed_in_to_installed_from_started_and_signed_out_of() {
         assert_eq!(s.saved().shared.epic.unwrap().owned.len(), 2);
         let vault = s.dirs.config.join("secrets.json");
         assert!(std::fs::read_to_string(&vault).unwrap().contains("epic-lasting-key"));
-        let yours: Vec<String> = s.store().get_owned_epic().iter().map(|card| card.name.to_string()).collect();
+        let yours: Vec<String> = s.shelf("Yours on Epic").iter().map(|card| card.name.to_string()).collect();
         assert_eq!(yours, ["No Longer Sold", "Saltmarsh Couriers"], "{shell:?}");
         let shelves = s.store().get_tv_library_rows();
         assert!(shelves.iter().any(|shelf| shelf.title == "Yours on Epic"), "no shelf on the TV");
@@ -868,11 +871,11 @@ fn an_epic_library_is_signed_in_to_installed_from_started_and_signed_out_of() {
         crumpet_fetch::merge::restore(vec![vec![member(steam), member(own)]]);
         assert_eq!(s.app.lead_of(steam), own, "a page opens on the copy the person owns");
         s.store().invoke_set_family_mode(true);
-        assert_eq!(s.store().get_owned_epic().row_count(), 0);
+        assert_eq!(s.shelf("Yours on Epic").len(), 0);
         s.store().invoke_set_family_age(12);
         assert_eq!(s.app.lead_of(steam), steam, "nor led to: it may be for older people there");
         s.store().invoke_set_family_mode(false);
-        assert_eq!(s.store().get_owned_epic().row_count(), 2);
+        assert_eq!(s.shelf("Yours on Epic").len(), 2);
 
         // One that Epic sells is installed from its page, and started with who is playing.
         let id = "epic:d1f00000000000000000000000000001";
@@ -880,7 +883,7 @@ fn an_epic_library_is_signed_in_to_installed_from_started_and_signed_out_of() {
         s.app.open(&s.ui, id);
         s.app.install(&s.ui, 0);
         assert!(s.saved().shared.installed(id).is_some(), "{shell:?}: {}", s.store().get_install_problem().summary);
-        assert_eq!(s.store().get_owned_epic().row_count(), 1, "it is here now");
+        assert_eq!(s.shelf("Yours on Epic").len(), 1, "it is here now");
         let program = PathBuf::from(s.saved().shared.installed(id).unwrap().path.clone().unwrap());
         assert_eq!(s.app.epic_words(id, &program), ["-AUTH_PASSWORD=once"]);
         assert!(s.app.epic_words("gog:7", &program).is_empty());
@@ -892,7 +895,7 @@ fn an_epic_library_is_signed_in_to_installed_from_started_and_signed_out_of() {
         s.app.epic_signout(&s.ui);
         assert!(!s.store().get_epic_signed_in() && s.saved().shared.epic.is_none());
         assert!(!vault.exists(), "and so does Epic's key");
-        assert_eq!(s.store().get_owned_epic().row_count(), 0);
+        assert_eq!(s.shelf("Yours on Epic").len(), 0);
         assert!(s.saved().shared.installed(id).is_some(), "the game stays");
     }
 }

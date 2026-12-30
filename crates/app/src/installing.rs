@@ -1455,7 +1455,7 @@ impl App {
         if !self.state.lock().unwrap().settings.ask_where || !install::saves_a_file(action) {
             return Some(None);
         }
-        match (self.picker)(&self.downloads_folder()) {
+        match (self.picker)(&self.downloads_folder(), &crate::i18n::tr("Where should downloads go?")) {
             Picked::Folder(folder) => Some(Some(folder)),
             Picked::Cancelled => None,
             Picked::NoDialog => Some(None),

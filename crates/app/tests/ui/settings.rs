@@ -623,7 +623,7 @@ fn the_downloads_folder_can_be_chosen_and_each_download_can_ask() {
         shell: Some(Shell::Desktop),
         dirs: Some(dirs.clone()),
         opener: Some(Arc::new(|_: &std::path::Path| Ok(()))),
-        picker: Some(Arc::new(move |_: &std::path::Path| {
+        picker: Some(Arc::new(move |_: &std::path::Path, _: &str| {
             *count.lock().unwrap() += 1;
             reply.lock().unwrap().clone()
         })),

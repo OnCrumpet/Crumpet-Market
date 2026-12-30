@@ -1,6 +1,7 @@
 // Desktop: sidebar navigation, a search field that is always visible, and a card grid
 // that reflows with the window. Built for a pointer and a keyboard:
 // Ctrl+K or Ctrl+F jumps to search, Escape goes back, Tab walks through everything.
+import { GameBody } from "games.slint";
 import { Theme, SourceHues } from "theme.slint";
 import { AppCard, Section, Store } from "types.slint";
 import { AppIcon, Button, Busy, Chip, ChipRow, ChoiceChip, EmptyState, ProgressBar, SearchField, Appear, FadeIn, Press, LimitBanner, InstallCorner } from "widgets.slint";
@@ -439,8 +440,11 @@ export component DesktopShell inherits Rectangle {
                 Rectangle {
                     vertical-stretch: 1;
                     clip: true;
-                    if Store.details-open : FadeIn {
+                    if Store.details-open && !Store.game-open : FadeIn {
                         DetailsBody { compact: false; }
+                    }
+                    if Store.details-open && Store.game-open : FadeIn {
+                        GameBody { compact: false; }
                     }
 
                     // The browse pages stay alive while details are open, so coming

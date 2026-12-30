@@ -197,6 +197,54 @@ component ProtonCards inherits VerticalLayout {
     }
 }
 
+// Where the person's own console games are, and what plays them: on their plugin's page.
+component GameFolders inherits VerticalLayout {
+    spacing: 14px;
+    SettingsCard {
+        title: @tr("Folders with your own games");
+        Words { text: @tr("Crumpet Market looks for games of older consoles in these folders. It moves and changes nothing in them."); }
+        for folder in Store.game-folders : HorizontalLayout {
+            spacing: 12px;
+            VerticalLayout {
+                alignment: center;
+                horizontal-stretch: 1;
+                min-width: 0px;
+                spacing: 2px;
+                Text { text: folder.path; color: Theme.text; font-size: Theme.text-body; wrap: word-wrap; accessible-role: text; }
+                Text { text: folder.note; color: folder.gone ? Theme.warn : Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; accessible-role: text; }
+            }
+            VerticalLayout {
+                alignment: center;
+                ConfirmButton { label: @tr("Remove"); ask: @tr("Press again to remove"); name: @tr("Remove the folder {}. Its files stay", folder.path); ask-name: @tr("Confirm removing the folder {}. Its files stay", folder.path); about: folder.path; confirmed => { Store.remove-game-folder(folder.path); } }
+            }
+        }
+        if Store.game-folders-note != "" : Words { text: Store.game-folders-note; font-size: Theme.text-small; accessible-role: text; }
+        HorizontalLayout {
+            alignment: start;
+            Button { text: @tr("Add a folder"); primary: Store.game-folders.length == 0; clicked => { Store.add-game-folder(); } }
+        }
+    }
+    // (Where a console has one program only, there is nothing to choose.)
+    if Store.game-consoles.length > 0 : SettingsCard {
+        title: @tr("What plays your games");
+        for console in Store.game-consoles : HorizontalLayout {
+            spacing: 12px;
+            VerticalLayout {
+                alignment: center;
+                horizontal-stretch: 1;
+                min-width: 0px;
+                spacing: 2px;
+                Text { text: console.name; color: Theme.text; font-size: Theme.text-body; wrap: word-wrap; accessible-role: text; }
+                Text { text: console.program; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; accessible-role: text; }
+            }
+            VerticalLayout {
+                alignment: center;
+                Button { text: @tr("Change"); primary: false; accessible-label: @tr("Change what plays {} games", console.name); clicked => { Store.choose-console-program(console.key); } }
+            }
+        }
+    }
+}
+
 export component PluginPanel inherits VerticalLayout {
     in property <bool> compact;
     // On the page of the app it is: with its switch, which a page of its own has above.
@@ -234,6 +282,7 @@ export component PluginPanel inherits VerticalLayout {
     if Store.plugin.id == "epic" && Store.epic-available : EpicAccount { }
     if Store.plugin.id == "itch" && Store.itch-available : ItchAccount { }
     if Store.plugin.id == "github" : GitHubAccount { }
+    if Store.plugin.id == "retro" && Store.own-games-here : GameFolders { }
     if Store.plugin.id == "info:steamgriddb" : GameKeys { only: 0; }
     if Store.plugin.id == "info:isthereanydeal" : GameKeys { only: 1; }
     if Store.plugin.kind == 4 && Store.plugin.mark == 2 : Callout { tone: Theme.warn; text: Store.plugin.status; }

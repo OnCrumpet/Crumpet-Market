@@ -489,6 +489,58 @@ export struct Fact {
     value: string,
 }
 
+// The page of a game that is in no catalog: where it is from (its console, or the launcher
+// that has it), what is in the way of playing it, what is worth knowing first, whose it is to
+// update and remove, how long it was played, and whom the facts are from. "" where there is
+// nothing to say.
+export struct GamePage {
+    from: string,
+    trouble: string,
+    note: string,
+    kept-by: string,
+    played: string,
+    credit: string,
+    // Still being found out.
+    loading: bool,
+}
+
+// A button of that page: what it does (see `press_game` in src/game_page.rs) and its words.
+export struct GameButton {
+    what: int,
+    text: string,
+    primary: bool,
+    enabled: bool,
+}
+
+// A free engine for a game's own files. `here`: it has a page in Crumpet Market.
+export struct GameEngine {
+    name: string,
+    licence: string,
+    needs: string,
+    here: bool,
+}
+
+// A row of the list over the page. `on`: it is what is chosen now.
+export struct ListRow {
+    name: string,
+    note: string,
+    on: bool,
+}
+
+// A folder with the person's own console games. `gone`: it is not there now.
+export struct GameFolder {
+    path: string,
+    note: string,
+    gone: bool,
+}
+
+// A console whose games more than one program here plays, and which does.
+export struct GameConsole {
+    key: string,
+    name: string,
+    program: string,
+}
+
 // One update waiting for the operating system.
 export struct SystemUpdate {
     name: string,
@@ -1490,13 +1542,56 @@ export global Store {
     in property <string> updating-id;
     // Apps marked to come back to; kept on this device like everything else.
     in property <[AppCard]> favourites;
-    // Games the person owns in a store they are signed in to (GOG) and has not
-    // installed: each opens its page, to install from there.
-    in property <[AppCard]> owned;
-    // The same, of Epic.
-    in property <[AppCard]> owned-epic;
-    // And of itch.io.
-    in property <[AppCard]> owned-itch;
+
+    // --- the person's games (src/games.rs) ----------------------------------------
+    // Every game they have, wherever it is from, once: as many as are shown, how many there
+    // are of the place that is chosen, and how many in all.
+    in property <[AppCard]> your-games;
+    in property <int> your-games-count;
+    in property <int> your-games-total;
+    in property <bool> your-games-all;
+    // Where they are, to choose from, and which is chosen.
+    in property <[string]> your-games-places;
+    in property <int> your-games-place;
+    // What may be missing, and why.
+    in property <[string]> your-games-notes;
+    // What an empty list offers: 1 a folder, 2 signing in, 0 nothing.
+    in property <int> your-games-offer;
+    callback show-your-games(int);
+    callback show-all-your-games(bool);
+    callback start-your-games();
+    // The Library is on screen, or no longer.
+    callback library-shown(bool);
+    // The open page (`details-open`) is a game's that is in no catalog; `app` is its card.
+    in property <bool> game-open;
+    in property <GamePage> game;
+    in property <[GameButton]> game-buttons;
+    in property <[Fact]> game-facts;
+    callback press-game(int);
+    // The free engines for the open page's game.
+    in property <[GameEngine]> engines;
+    callback open-engine(int);
+    // The folders with their own console games, on a device that can have some.
+    in property <bool> own-games-here;
+    in property <[GameFolder]> game-folders;
+    in property <string> game-folders-note;
+    in property <[GameConsole]> game-consoles;
+    callback add-game-folder();
+    callback remove-game-folder(string);
+    callback choose-console-program(string);
+    // The same as a list, for a TV.
+    callback list-game-folders();
+    // A list to choose from, over the page. `list-turn` counts them: one can take the
+    // place of another.
+    in property <bool> list-open;
+    in property <string> list-title;
+    in property <string> list-text;
+    in property <[ListRow]> list-rows;
+    in property <bool> list-goes-back;
+    in property <int> list-turn;
+    callback pick-from-list(int);
+    callback list-back();
+    callback close-list();
 
     // --- this device ------------------------------------------------------------
     // "Ubuntu 24.04.1 LTS" and "Linux 6.8.0 · x86_64".
@@ -2036,7 +2131,7 @@ export global Store {
     // On to what followed the control that is gone; false where there is nothing.
     callback focus-past() -> bool;
     // How many windows are open over the page, which have the keyboard to themselves.
-    out property <int> windows: (self.gate != 0 ? 1 : 0) + (self.browser-picker-open ? 1 : 0) + (self.picker-open ? 1 : 0) + (self.system-log-open ? 1 : 0);
+    out property <int> windows: (self.gate != 0 ? 1 : 0) + (self.browser-picker-open ? 1 : 0) + (self.picker-open ? 1 : 0) + (self.system-log-open ? 1 : 0) + (self.list-open ? 1 : 0);
     // Page Up, Page Down, Home and End on the page in view, which has a scroller of its
     // own: each watches `turn-tick`, and goes to where `turned` says.
     out property <int> turn-tick;

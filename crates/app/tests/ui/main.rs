@@ -33,6 +33,7 @@ mod family;
 mod first;
 mod flatpak;
 mod fuse;
+mod games;
 mod itch;
 mod keyboard;
 mod layouts;
@@ -445,6 +446,13 @@ impl Session {
             self.press(Key::PageDown);
         }
         panic!("{label:?} is nowhere on the page");
+    }
+
+    /// The cards of the TV Library's row with this title: none where there is no such row.
+    fn shelf(&self, title: &str) -> Vec<crumpet_market::AppCard> {
+        let rows = self.store().get_tv_library_rows();
+        let row = rows.iter().find(|row| row.title == title);
+        row.map(|row| row.apps.iter().collect()).unwrap_or_default()
     }
 
     fn has(&self, label: &str) -> bool {

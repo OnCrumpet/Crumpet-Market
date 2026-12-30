@@ -216,6 +216,10 @@ msgctxt "PluginsBody"
 msgid "Add"
 msgstr "Добавить"
 
+msgctxt "GameFolders"
+msgid "Add a folder"
+msgstr "Добавить папку"
+
 msgctxt "TvShell"
 msgid "Add a search plugin"
 msgstr "Добавить поисковый плагин"
@@ -574,6 +578,10 @@ msgctxt "DesktopShell"
 msgid "Back"
 msgstr "Назад"
 
+msgctxt "ListPicker"
+msgid "Back"
+msgstr "Назад"
+
 msgctxt "MobileShell"
 msgid "Back"
 msgstr "Назад"
@@ -826,6 +834,10 @@ msgctxt "BrowserLine"
 msgid "Change"
 msgstr "Изменить"
 
+msgctxt "GameFolders"
+msgid "Change"
+msgstr "Изменить"
+
 msgctxt "TvShell"
 msgid "Change"
 msgstr "Изменить"
@@ -857,6 +869,10 @@ msgstr "Изменить систему"
 msgctxt "TvShell"
 msgid "Change version"
 msgstr "Сменить версию"
+
+msgctxt "GameFolders"
+msgid "Change what plays {} games"
+msgstr "Изменить, чем запускаются игры для {}"
 
 msgctxt "TvShell"
 msgid "Changing the system needs the password you sign in to this device with. Crumpet Market passes it to the system and does not keep it."
@@ -929,6 +945,10 @@ msgstr "Выбрать"
 msgctxt "TvShell"
 msgid "Choose"
 msgstr "Выбрать"
+
+msgctxt "YourGames"
+msgid "Choose a folder with games"
+msgstr "Выбрать папку с играми"
 
 msgctxt "TvShell"
 msgid "Choose a version"
@@ -1027,6 +1047,10 @@ msgid "Close"
 msgstr "Закрыть"
 
 msgctxt "DetailsBody"
+msgid "Close"
+msgstr "Закрыть"
+
+msgctxt "ListPicker"
 msgid "Close"
 msgstr "Закрыть"
 
@@ -1129,6 +1153,10 @@ msgstr "Подтвердить"
 msgctxt "PluginPanel"
 msgid "Confirm forgetting this Prowlarr or Jackett"
 msgstr "Подтвердить, что этот Prowlarr или Jackett нужно забыть"
+
+msgctxt "GameFolders"
+msgid "Confirm removing the folder {}. Its files stay"
+msgstr "Подтвердить: убрать папку {}. Файлы останутся"
 
 msgctxt "SettingsCards"
 msgid "Confirm removing the installers"
@@ -1365,6 +1393,14 @@ msgstr "Crumpet Market хранит ключ Steam Web API для вашего �
 msgctxt "SettingsWords"
 msgid "Crumpet Market keeps a short list, chosen by people, of the apps and websites nearly everyone looks for: a browser, a video player, the big names. On, the home page starts with them in the version for this device, and they are placed a little higher in a search. Off, you get only what the sources' own figures say."
 msgstr "Crumpet Market ведёт короткий список, составленный людьми: приложения и сайты, которые ищут почти все — браузер, видеоплеер, известные имена. Если включено, главная страница начинается с них в версии для этого устройства, а в поиске они стоят чуть выше. Если выключено, вы видите только то, что следует из данных самих источников."
+
+msgctxt "GameFolders"
+msgid "Crumpet Market looks for games of older consoles in these folders. It moves and changes nothing in them."
+msgstr "Crumpet Market ищет в этих папках игры для старых консолей. Он ничего в них не перемещает и не меняет."
+
+msgctxt "TvShell"
+msgid "Crumpet Market looks for games of older consoles in these folders. It moves and changes nothing in them."
+msgstr "Crumpet Market ищет в этих папках игры для старых консолей. Он ничего в них не перемещает и не меняет."
 
 msgctxt "SamePanel"
 msgid "Crumpet Market posts this on GitHub for you, as an issue under your GitHub name that anyone can read. Only the two listings are in it."
@@ -1670,6 +1706,14 @@ msgctxt "TvShell"
 msgid "Extra pictures and prices"
 msgstr "Дополнительные изображения и цены"
 
+msgctxt "GameBody"
+msgid "Facts from {}"
+msgstr "Сведения: {}"
+
+msgctxt "TvShell"
+msgid "Facts from {}"
+msgstr "Сведения: {}"
+
 msgctxt "SettingsSections"
 msgid "Family"
 msgstr "Семья"
@@ -1789,6 +1833,14 @@ msgstr "Flatpak"
 msgctxt "SettingsCards"
 msgid "Folder kept in sync between your devices"
 msgstr "Папка, синхронизируемая между вашими устройствами"
+
+msgctxt "GameFolders"
+msgid "Folders with your own games"
+msgstr "Папки с вашими играми"
+
+msgctxt "TvShell"
+msgid "Folders with your own games"
+msgstr "Папки с вашими играми"
 
 msgctxt "SettingsCards"
 msgid "For ages"
@@ -1949,10 +2001,6 @@ msgstr "Игровой контроллер: крестовина или сти�
 msgctxt "SettingsWords"
 msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown, except from GitHub, GitLab and Codeberg, where anyone can publish: from there, only what people picked is offered."
 msgstr "Игры и приложения, рассчитанные на детей постарше, тоже скрываются — по рейтингу в вашей стране (PEGI, ESRB, USK) или по собственному рейтингу приложения. У многих приложений рейтинга нет, и они показываются. Исключение — GitHub, GitLab и Codeberg, где публиковать может любой: оттуда предлагается только то, что отобрали люди."
-
-msgctxt "OwnedGames"
-msgid "Games you own there and have not installed. Open one to install it."
-msgstr "Игры, которые у вас там есть и ещё не установлены. Откройте игру, чтобы установить её."
 
 msgctxt "SettingsWords"
 msgid "Games you put on your Steam or GOG wishlist are added to your Favourites, where Crumpet Market shows their price and tells you when one goes on sale. Crumpet Market looks when you sign in, then again from time to time: GOG's a few times a day, and Steam's whenever your Steam library is brought up to date. A game you take out of your Favourites is not added again."
@@ -2193,6 +2241,10 @@ msgctxt "DetailsBody"
 msgid "Information"
 msgstr "Сведения"
 
+msgctxt "GameBody"
+msgid "Information"
+msgstr "Сведения"
+
 msgctxt "PluginsBody"
 msgid "Information"
 msgstr "Сведения"
@@ -2313,11 +2365,19 @@ msgctxt "DetailsBody"
 msgid "Installing {}"
 msgstr "Установка {}"
 
+msgctxt "GameBody"
+msgid "Installing {}"
+msgstr "Установка {}"
+
 msgctxt "TvShell"
 msgid "Installing {}"
 msgstr "Установка {}"
 
 msgctxt "DetailsBody"
+msgid "Installing {}  ·  {}%"
+msgstr "Установка {}  ·  {}%"
+
+msgctxt "GameBody"
 msgid "Installing {}  ·  {}%"
 msgstr "Установка {}  ·  {}%"
 
@@ -2400,6 +2460,10 @@ msgstr "Заработал"
 msgctxt "PluginsBody"
 msgid "Its key"
 msgstr "Его ключ"
+
+msgctxt "FreeEngines"
+msgid "Its page"
+msgstr "Его страница"
 
 msgctxt "SettingsCards"
 msgid "Its privacy page"
@@ -2988,6 +3052,14 @@ msgctxt "TvShell"
 msgid "No apps for this device"
 msgstr "Нет приложений для этого устройства"
 
+msgctxt "YourGames"
+msgid "No games here yet. Choose a folder with your own console games, or sign in to a game store in Settings."
+msgstr "Здесь пока нет игр. Выберите папку с вашими консольными играми или войдите в магазин игр в настройках."
+
+msgctxt "YourGames"
+msgid "No games here yet. Sign in to a game store to see what you own there."
+msgstr "Здесь пока нет игр. Войдите в магазин игр, чтобы увидеть, что у вас там есть."
+
 msgctxt "SettingsWords"
 msgid "No keyring was found on this system, so Crumpet Market keeps your sign-ins in a private file that only you can read. A keyring keeps them encrypted and opens with your login."
 msgstr "В этой системе не найдена связка ключей, поэтому Crumpet Market хранит данные входа в личном файле, который можете прочитать только вы. Связка ключей хранит их зашифрованными и открывается при входе в систему."
@@ -3472,6 +3544,10 @@ msgctxt "SystemBody"
 msgid "Open the full log"
 msgstr "Открыть полный журнал"
 
+msgctxt "FreeEngines"
+msgid "Open the page of {}"
+msgstr "Открыть страницу {}"
+
 msgctxt "ActivityBox"
 msgid "Open {}"
 msgstr "Открыть {}"
@@ -3756,6 +3832,14 @@ msgctxt "VideoControls"
 msgid "Play"
 msgstr "Воспроизвести"
 
+msgctxt "FreeEngines"
+msgid "Play it with a free engine"
+msgstr "Играть на свободном движке"
+
+msgctxt "TvShell"
+msgid "Play it with a free engine: {}"
+msgstr "Играть на свободном движке: {}"
+
 msgctxt "TvFacts"
 msgid "Play time"
 msgstr "Время в игре"
@@ -3867,6 +3951,10 @@ msgstr "Нажмите «Вправо», чтобы читать дальше"
 msgctxt "PluginPanel"
 msgid "Press again to forget it"
 msgstr "Нажмите ещё раз, чтобы забыть"
+
+msgctxt "GameFolders"
+msgid "Press again to remove"
+msgstr "Нажмите ещё раз, чтобы удалить"
 
 msgctxt "LibraryItem"
 msgid "Press again to remove"
@@ -3997,6 +4085,10 @@ msgid "Queued"
 msgstr "В очереди"
 
 msgctxt "DetailsBody"
+msgid "Queued  ·  waiting its turn"
+msgstr "В очереди  ·  ждёт своей очереди"
+
+msgctxt "GameBody"
 msgid "Queued  ·  waiting its turn"
 msgstr "В очереди  ·  ждёт своей очереди"
 
@@ -4200,6 +4292,10 @@ msgctxt "SettingsCards"
 msgid "Releases"
 msgstr "Выпуски"
 
+msgctxt "GameFolders"
+msgid "Remove"
+msgstr "Удалить"
+
 msgctxt "LibraryItem"
 msgid "Remove"
 msgstr "Удалить"
@@ -4227,6 +4323,10 @@ msgstr "Убрать из избранного"
 msgctxt "TvShell"
 msgid "Remove the PIN"
 msgstr "Удалить PIN"
+
+msgctxt "GameFolders"
+msgid "Remove the folder {}. Its files stay"
+msgstr "Убрать папку {}. Файлы останутся"
 
 msgctxt "SettingsCards"
 msgid "Remove the installers of apps that are installed"
@@ -4756,6 +4856,10 @@ msgctxt "DetailsBody"
 msgid "See {}"
 msgstr "Открыть {}"
 
+msgctxt "FreeEngines"
+msgid "See {}"
+msgstr "Открыть {}"
+
 msgctxt "SettingsCards"
 msgid "See {}"
 msgstr "Открыть {}"
@@ -4964,17 +5068,9 @@ msgctxt "LibraryBody"
 msgid "Show all installed apps"
 msgstr "Показать все установленные приложения"
 
-msgctxt "LibraryBody"
-msgid "Show all of your Epic games"
-msgstr "Показать все ваши игры Epic"
-
-msgctxt "LibraryBody"
-msgid "Show all of your GOG games"
-msgstr "Показать все ваши игры GOG"
-
-msgctxt "LibraryBody"
-msgid "Show all of your itch.io games"
-msgstr "Показать все ваши игры itch.io"
+msgctxt "YourGames"
+msgid "Show all of your games"
+msgstr "Показать все ваши игры"
 
 msgctxt "Clamped"
 msgid "Show all of {}"
@@ -5000,11 +5096,11 @@ msgctxt "MobileShell"
 msgid "Show all {}"
 msgstr "Показать все: {}"
 
-msgctxt "OwnedGames"
+msgctxt "SystemBody"
 msgid "Show all {}"
 msgstr "Показать все: {}"
 
-msgctxt "SystemBody"
+msgctxt "YourGames"
 msgid "Show all {}"
 msgstr "Показать все: {}"
 
@@ -5016,11 +5112,11 @@ msgctxt "LibraryBody"
 msgid "Show fewer"
 msgstr "Показать меньше"
 
-msgctxt "OwnedGames"
+msgctxt "SystemBody"
 msgid "Show fewer"
 msgstr "Показать меньше"
 
-msgctxt "SystemBody"
+msgctxt "YourGames"
 msgid "Show fewer"
 msgstr "Показать меньше"
 
@@ -5028,17 +5124,9 @@ msgctxt "LibraryBody"
 msgid "Show fewer installed apps"
 msgstr "Показать меньше установленных приложений"
 
-msgctxt "LibraryBody"
-msgid "Show fewer of your Epic games"
-msgstr "Показать меньше ваших игр Epic"
-
-msgctxt "LibraryBody"
-msgid "Show fewer of your GOG games"
-msgstr "Показать меньше ваших игр GOG"
-
-msgctxt "LibraryBody"
-msgid "Show fewer of your itch.io games"
-msgstr "Показать меньше ваших игр itch.io"
+msgctxt "YourGames"
+msgid "Show fewer of your games"
+msgstr "Показать меньше ваших игр"
 
 msgctxt "ActivityBox"
 msgid "Show in folder"
@@ -5195,6 +5283,10 @@ msgid "Sign in"
 msgstr "Войти"
 
 msgctxt "TvShell"
+msgid "Sign in"
+msgstr "Войти"
+
+msgctxt "YourGames"
 msgid "Sign in"
 msgstr "Войти"
 
@@ -6291,6 +6383,10 @@ msgid "Up and Down to choose. OK shows the page from there, Back closes."
 msgstr "Вверх и вниз — выбор. OK показывает страницу оттуда, «Назад» закрывает."
 
 msgctxt "TvShell"
+msgid "Up and Down to choose. OK takes it, Back goes back."
+msgstr "Вверх и Вниз — выбор. OK — взять, Назад — вернуться."
+
+msgctxt "TvShell"
 msgid "Up and Down to read. Left and Right for its links. Back closes."
 msgstr "Вверх и вниз — читать. Влево и вправо — ссылки. Назад — закрыть."
 
@@ -6782,6 +6878,10 @@ msgctxt "TvShell"
 msgid "What people wrote"
 msgstr "Что пишут люди"
 
+msgctxt "GameFolders"
+msgid "What plays your games"
+msgstr "Чем запускаются ваши игры"
+
 msgctxt "SettingsCards"
 msgid "What takes room"
 msgstr "Что занимает место"
@@ -7054,6 +7154,10 @@ msgctxt "LibraryBody"
 msgid "Your apps are up to date"
 msgstr "Ваши приложения обновлены"
 
+msgctxt "YourGames"
+msgid "Your games"
+msgstr "Ваши игры"
+
 msgctxt "LibraryBody"
 msgid "Your library is empty"
 msgstr "Ваша библиотека пуста"
@@ -7110,18 +7214,6 @@ msgctxt "SettingsWords"
 msgid "Your system's keyring is locked or did not answer. Sign-ins kept there are not in use until Crumpet Market is started again with it unlocked, and one made meanwhile is kept in a private file that only you can read."
 msgstr "Связка ключей вашей системы заблокирована или не ответила. Хранящиеся в ней данные входа не используются, пока Crumpet Market не будет запущен снова с разблокированной связкой, а вход, выполненный за это время, хранится в личном файле, который можете прочитать только вы."
 
-msgctxt "LibraryBody"
-msgid "Yours on Epic"
-msgstr "Ваши на Epic"
-
-msgctxt "LibraryBody"
-msgid "Yours on GOG"
-msgstr "Ваши на GOG"
-
-msgctxt "LibraryBody"
-msgid "Yours on itch.io"
-msgstr "Ваши на itch.io"
-
 msgctxt "ExtrasPanel"
 msgid "Yours with the game on GOG. Each is saved to your downloads folder."
 msgstr "Прилагается к вашей игре на GOG. Каждый файл сохраняется в вашу папку загрузок."
@@ -7133,6 +7225,14 @@ msgstr "более старая"
 msgctxt "TvShell"
 msgid "and {} more"
 msgstr "и ещё {}"
+
+msgctxt "ListPicker"
+msgid "chosen now"
+msgstr "выбрано сейчас"
+
+msgctxt "TvShell"
+msgid "chosen now"
+msgstr "выбрано сейчас"
 
 msgctxt "Figures"
 msgid "download"
@@ -7421,6 +7521,10 @@ msgid "{} download"
 msgstr "Загрузка: {}"
 
 msgctxt "DetailsBody"
+msgid "{} follows by itself."
+msgstr "{} установится следом автоматически."
+
+msgctxt "GameBody"
 msgid "{} follows by itself."
 msgstr "{} установится следом автоматически."
 

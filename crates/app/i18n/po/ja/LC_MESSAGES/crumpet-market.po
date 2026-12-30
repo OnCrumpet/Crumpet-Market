@@ -216,6 +216,10 @@ msgctxt "PluginsBody"
 msgid "Add"
 msgstr "追加"
 
+msgctxt "GameFolders"
+msgid "Add a folder"
+msgstr "フォルダーを追加"
+
 msgctxt "TvShell"
 msgid "Add a search plugin"
 msgstr "検索プラグインを追加"
@@ -570,6 +574,10 @@ msgctxt "DesktopShell"
 msgid "Back"
 msgstr "戻る"
 
+msgctxt "ListPicker"
+msgid "Back"
+msgstr "戻る"
+
 msgctxt "MobileShell"
 msgid "Back"
 msgstr "戻る"
@@ -822,6 +830,10 @@ msgctxt "BrowserLine"
 msgid "Change"
 msgstr "変更"
 
+msgctxt "GameFolders"
+msgid "Change"
+msgstr "変更"
+
 msgctxt "TvShell"
 msgid "Change"
 msgstr "変更"
@@ -853,6 +865,10 @@ msgstr "システムを変更"
 msgctxt "TvShell"
 msgid "Change version"
 msgstr "バージョンを変更"
+
+msgctxt "GameFolders"
+msgid "Change what plays {} games"
+msgstr "{} のゲームを動かすものを変える"
 
 msgctxt "TvShell"
 msgid "Changing the system needs the password you sign in to this device with. Crumpet Market passes it to the system and does not keep it."
@@ -925,6 +941,10 @@ msgstr "選択"
 msgctxt "TvShell"
 msgid "Choose"
 msgstr "選択"
+
+msgctxt "YourGames"
+msgid "Choose a folder with games"
+msgstr "ゲームのあるフォルダーを選ぶ"
 
 msgctxt "TvShell"
 msgid "Choose a version"
@@ -1023,6 +1043,10 @@ msgid "Close"
 msgstr "閉じる"
 
 msgctxt "DetailsBody"
+msgid "Close"
+msgstr "閉じる"
+
+msgctxt "ListPicker"
 msgid "Close"
 msgstr "閉じる"
 
@@ -1125,6 +1149,10 @@ msgstr "確認"
 msgctxt "PluginPanel"
 msgid "Confirm forgetting this Prowlarr or Jackett"
 msgstr "この Prowlarr または Jackett を忘れることを確認"
+
+msgctxt "GameFolders"
+msgid "Confirm removing the folder {}. Its files stay"
+msgstr "フォルダー {} を外すことを確認。ファイルは残ります"
 
 msgctxt "SettingsCards"
 msgid "Confirm removing the installers"
@@ -1361,6 +1389,14 @@ msgstr "Crumpet Market はあなたのアカウントの Steam Web API キーを
 msgctxt "SettingsWords"
 msgid "Crumpet Market keeps a short list, chosen by people, of the apps and websites nearly everyone looks for: a browser, a video player, the big names. On, the home page starts with them in the version for this device, and they are placed a little higher in a search. Off, you get only what the sources' own figures say."
 msgstr "Crumpet Market には、ブラウザー、動画プレーヤー、有名どころなど、ほとんどの人が探すアプリやウェブサイトを人の手で選んだ短い一覧があります。オンにすると、ホームの最初にこのデバイス向けのバージョンで表示され、検索でも少し上に表示されます。オフにすると、提供元の数値だけに基づいて表示されます。"
+
+msgctxt "GameFolders"
+msgid "Crumpet Market looks for games of older consoles in these folders. It moves and changes nothing in them."
+msgstr "Crumpet Market はこれらのフォルダーで昔のゲーム機のゲームを探します。中のものを動かしたり変えたりはしません。"
+
+msgctxt "TvShell"
+msgid "Crumpet Market looks for games of older consoles in these folders. It moves and changes nothing in them."
+msgstr "Crumpet Market はこれらのフォルダーで昔のゲーム機のゲームを探します。中のものを動かしたり変えたりはしません。"
 
 msgctxt "SamePanel"
 msgid "Crumpet Market posts this on GitHub for you, as an issue under your GitHub name that anyone can read. Only the two listings are in it."
@@ -1666,6 +1702,14 @@ msgctxt "TvShell"
 msgid "Extra pictures and prices"
 msgstr "追加の画像と価格"
 
+msgctxt "GameBody"
+msgid "Facts from {}"
+msgstr "情報の出典: {}"
+
+msgctxt "TvShell"
+msgid "Facts from {}"
+msgstr "情報の出典: {}"
+
 msgctxt "SettingsSections"
 msgid "Family"
 msgstr "ファミリー"
@@ -1785,6 +1829,14 @@ msgstr "Flatpak"
 msgctxt "SettingsCards"
 msgid "Folder kept in sync between your devices"
 msgstr "デバイス間で同期しているフォルダー"
+
+msgctxt "GameFolders"
+msgid "Folders with your own games"
+msgstr "自分のゲームのフォルダー"
+
+msgctxt "TvShell"
+msgid "Folders with your own games"
+msgstr "自分のゲームのフォルダー"
 
 msgctxt "SettingsCards"
 msgid "For ages"
@@ -1945,10 +1997,6 @@ msgstr "ゲームコントローラー：十字キーまたはスティックで
 msgctxt "SettingsWords"
 msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown, except from GitHub, GitLab and Codeberg, where anyone can publish: from there, only what people picked is offered."
 msgstr "年上の子ども向けに区分されたゲームやアプリも、あなたの国の区分（PEGI、ESRB、USK）またはアプリ自身の区分に従って除外します。区分のないアプリも多く、それらは表示されます。ただし、誰でも公開できる GitHub、GitLab、Codeberg からは、人が選んだものだけを表示します。"
-
-msgctxt "OwnedGames"
-msgid "Games you own there and have not installed. Open one to install it."
-msgstr "そこで所有していて、まだインストールしていないゲームです。開くとインストールできます。"
 
 msgctxt "SettingsWords"
 msgid "Games you put on your Steam or GOG wishlist are added to your Favourites, where Crumpet Market shows their price and tells you when one goes on sale. Crumpet Market looks when you sign in, then again from time to time: GOG's a few times a day, and Steam's whenever your Steam library is brought up to date. A game you take out of your Favourites is not added again."
@@ -2187,6 +2235,10 @@ msgctxt "DetailsBody"
 msgid "Information"
 msgstr "情報"
 
+msgctxt "GameBody"
+msgid "Information"
+msgstr "情報"
+
 msgctxt "PluginsBody"
 msgid "Information"
 msgstr "情報"
@@ -2307,11 +2359,19 @@ msgctxt "DetailsBody"
 msgid "Installing {}"
 msgstr "{} をインストールしています"
 
+msgctxt "GameBody"
+msgid "Installing {}"
+msgstr "{} をインストールしています"
+
 msgctxt "TvShell"
 msgid "Installing {}"
 msgstr "{} をインストールしています"
 
 msgctxt "DetailsBody"
+msgid "Installing {}  ·  {}%"
+msgstr "{} をインストール中  ·  {}%"
+
+msgctxt "GameBody"
 msgid "Installing {}  ·  {}%"
 msgstr "{} をインストール中  ·  {}%"
 
@@ -2394,6 +2454,10 @@ msgstr "動いた"
 msgctxt "PluginsBody"
 msgid "Its key"
 msgstr "鍵"
+
+msgctxt "FreeEngines"
+msgid "Its page"
+msgstr "そのページ"
 
 msgctxt "SettingsCards"
 msgid "Its privacy page"
@@ -2980,6 +3044,14 @@ msgctxt "TvShell"
 msgid "No apps for this device"
 msgstr "このデバイス向けのアプリはありません"
 
+msgctxt "YourGames"
+msgid "No games here yet. Choose a folder with your own console games, or sign in to a game store in Settings."
+msgstr "まだゲームがありません。自分のゲーム機のゲームが入ったフォルダーを選ぶか、設定でゲームストアにサインインしてください。"
+
+msgctxt "YourGames"
+msgid "No games here yet. Sign in to a game store to see what you own there."
+msgstr "まだゲームがありません。ゲームストアにサインインすると、そこで持っているゲームが表示されます。"
+
 msgctxt "SettingsWords"
 msgid "No keyring was found on this system, so Crumpet Market keeps your sign-ins in a private file that only you can read. A keyring keeps them encrypted and opens with your login."
 msgstr "このシステムにはキーリングが見つからなかったため、Crumpet Market はサインイン情報をあなただけが読める非公開ファイルに保存します。キーリングなら暗号化して保存され、ログイン時に開きます。"
@@ -3464,6 +3536,10 @@ msgctxt "SystemBody"
 msgid "Open the full log"
 msgstr "完全なログを開く"
 
+msgctxt "FreeEngines"
+msgid "Open the page of {}"
+msgstr "{} のページを開く"
+
 msgctxt "ActivityBox"
 msgid "Open {}"
 msgstr "{}を開く"
@@ -3748,6 +3824,14 @@ msgctxt "VideoControls"
 msgid "Play"
 msgstr "再生"
 
+msgctxt "FreeEngines"
+msgid "Play it with a free engine"
+msgstr "フリーのエンジンで遊ぶ"
+
+msgctxt "TvShell"
+msgid "Play it with a free engine: {}"
+msgstr "フリーのエンジンで遊ぶ: {}"
+
 msgctxt "TvFacts"
 msgid "Play time"
 msgstr "プレイ時間"
@@ -3859,6 +3943,10 @@ msgstr "右を押すと続きを読めます"
 msgctxt "PluginPanel"
 msgid "Press again to forget it"
 msgstr "もう一度押すと忘れます"
+
+msgctxt "GameFolders"
+msgid "Press again to remove"
+msgstr "もう一度押すと削除します"
 
 msgctxt "LibraryItem"
 msgid "Press again to remove"
@@ -3989,6 +4077,10 @@ msgid "Queued"
 msgstr "待機中"
 
 msgctxt "DetailsBody"
+msgid "Queued  ·  waiting its turn"
+msgstr "順番待ち  ·  待機中"
+
+msgctxt "GameBody"
 msgid "Queued  ·  waiting its turn"
 msgstr "順番待ち  ·  待機中"
 
@@ -4192,6 +4284,10 @@ msgctxt "SettingsCards"
 msgid "Releases"
 msgstr "リリース"
 
+msgctxt "GameFolders"
+msgid "Remove"
+msgstr "削除"
+
 msgctxt "LibraryItem"
 msgid "Remove"
 msgstr "削除"
@@ -4219,6 +4315,10 @@ msgstr "お気に入りから削除"
 msgctxt "TvShell"
 msgid "Remove the PIN"
 msgstr "PIN を削除"
+
+msgctxt "GameFolders"
+msgid "Remove the folder {}. Its files stay"
+msgstr "フォルダー {} を外す。ファイルは残ります"
 
 msgctxt "SettingsCards"
 msgid "Remove the installers of apps that are installed"
@@ -4748,6 +4848,10 @@ msgctxt "DetailsBody"
 msgid "See {}"
 msgstr "{} を見る"
 
+msgctxt "FreeEngines"
+msgid "See {}"
+msgstr "{} を見る"
+
 msgctxt "SettingsCards"
 msgid "See {}"
 msgstr "{} を見る"
@@ -4956,17 +5060,9 @@ msgctxt "LibraryBody"
 msgid "Show all installed apps"
 msgstr "インストール済みのアプリをすべて表示"
 
-msgctxt "LibraryBody"
-msgid "Show all of your Epic games"
-msgstr "Epic のゲームをすべて表示"
-
-msgctxt "LibraryBody"
-msgid "Show all of your GOG games"
-msgstr "GOG のゲームをすべて表示"
-
-msgctxt "LibraryBody"
-msgid "Show all of your itch.io games"
-msgstr "itch.io のゲームをすべて表示"
+msgctxt "YourGames"
+msgid "Show all of your games"
+msgstr "ゲームをすべて表示"
 
 msgctxt "Clamped"
 msgid "Show all of {}"
@@ -4992,11 +5088,11 @@ msgctxt "MobileShell"
 msgid "Show all {}"
 msgstr "{} をすべて表示"
 
-msgctxt "OwnedGames"
+msgctxt "SystemBody"
 msgid "Show all {}"
 msgstr "{} をすべて表示"
 
-msgctxt "SystemBody"
+msgctxt "YourGames"
 msgid "Show all {}"
 msgstr "{} をすべて表示"
 
@@ -5008,11 +5104,11 @@ msgctxt "LibraryBody"
 msgid "Show fewer"
 msgstr "表示を減らす"
 
-msgctxt "OwnedGames"
+msgctxt "SystemBody"
 msgid "Show fewer"
 msgstr "表示を減らす"
 
-msgctxt "SystemBody"
+msgctxt "YourGames"
 msgid "Show fewer"
 msgstr "表示を減らす"
 
@@ -5020,17 +5116,9 @@ msgctxt "LibraryBody"
 msgid "Show fewer installed apps"
 msgstr "インストール済みのアプリの表示を減らす"
 
-msgctxt "LibraryBody"
-msgid "Show fewer of your Epic games"
-msgstr "Epic のゲームの表示を減らす"
-
-msgctxt "LibraryBody"
-msgid "Show fewer of your GOG games"
-msgstr "GOG のゲームの表示を減らす"
-
-msgctxt "LibraryBody"
-msgid "Show fewer of your itch.io games"
-msgstr "itch.io のゲームの表示を減らす"
+msgctxt "YourGames"
+msgid "Show fewer of your games"
+msgstr "ゲームの表示を減らす"
 
 msgctxt "ActivityBox"
 msgid "Show in folder"
@@ -5183,6 +5271,10 @@ msgid "Sign in"
 msgstr "サインイン"
 
 msgctxt "TvShell"
+msgid "Sign in"
+msgstr "サインイン"
+
+msgctxt "YourGames"
 msgid "Sign in"
 msgstr "サインイン"
 
@@ -6279,6 +6371,10 @@ msgid "Up and Down to choose. OK shows the page from there, Back closes."
 msgstr "上下で選択。OK でその入手先のページを表示、戻るで閉じます。"
 
 msgctxt "TvShell"
+msgid "Up and Down to choose. OK takes it, Back goes back."
+msgstr "上下で選びます。OK で決定、戻るで戻ります。"
+
+msgctxt "TvShell"
 msgid "Up and Down to read. Left and Right for its links. Back closes."
 msgstr "上下で読みます。左右でリンクを選びます。戻るで閉じます。"
 
@@ -6770,6 +6866,10 @@ msgctxt "TvShell"
 msgid "What people wrote"
 msgstr "みんなのレビュー"
 
+msgctxt "GameFolders"
+msgid "What plays your games"
+msgstr "ゲームを動かすもの"
+
 msgctxt "SettingsCards"
 msgid "What takes room"
 msgstr "容量を使っているもの"
@@ -7042,6 +7142,10 @@ msgctxt "LibraryBody"
 msgid "Your apps are up to date"
 msgstr "アプリはすべて最新です"
 
+msgctxt "YourGames"
+msgid "Your games"
+msgstr "あなたのゲーム"
+
 msgctxt "LibraryBody"
 msgid "Your library is empty"
 msgstr "ライブラリは空です"
@@ -7098,18 +7202,6 @@ msgctxt "SettingsWords"
 msgid "Your system's keyring is locked or did not answer. Sign-ins kept there are not in use until Crumpet Market is started again with it unlocked, and one made meanwhile is kept in a private file that only you can read."
 msgstr "システムのキーリングがロックされているか、応答しませんでした。キーリングのロックを解除して Crumpet Market を起動し直すまで、そこに保存されたサインイン情報は使われません。その間に行ったサインインは、あなただけが読める非公開ファイルに保存されます。"
 
-msgctxt "LibraryBody"
-msgid "Yours on Epic"
-msgstr "Epic にあるあなたのゲーム"
-
-msgctxt "LibraryBody"
-msgid "Yours on GOG"
-msgstr "GOG にあるあなたのゲーム"
-
-msgctxt "LibraryBody"
-msgid "Yours on itch.io"
-msgstr "itch.io にあるあなたのゲーム"
-
 msgctxt "ExtrasPanel"
 msgid "Yours with the game on GOG. Each is saved to your downloads folder."
 msgstr "GOG のゲームに付いてくるものです。それぞれダウンロードフォルダーに保存されます。"
@@ -7121,6 +7213,14 @@ msgstr "以前のバージョン"
 msgctxt "TvShell"
 msgid "and {} more"
 msgstr "ほか {} 件"
+
+msgctxt "ListPicker"
+msgid "chosen now"
+msgstr "現在の選択"
+
+msgctxt "TvShell"
+msgid "chosen now"
+msgstr "現在の選択"
 
 msgctxt "Figures"
 msgid "download"
@@ -7373,6 +7473,10 @@ msgid "{} download"
 msgstr "{} ダウンロード"
 
 msgctxt "DetailsBody"
+msgid "{} follows by itself."
+msgstr "続けて {} が自動で入ります。"
+
+msgctxt "GameBody"
 msgid "{} follows by itself."
 msgstr "続けて {} が自動で入ります。"
 

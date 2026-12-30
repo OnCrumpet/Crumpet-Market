@@ -135,6 +135,10 @@ impl App {
     /// Open an app's page. A thing known at several sources opens on the one the
     /// person has (see `lead_of`); [`App::switch_source`] opens the one named.
     pub fn open(self: &Arc<Self>, ui: &AppWindow, id: &str) {
+        // (A game that has its page here, and not in the catalog.)
+        if self.open_game(ui, id) {
+            return;
+        }
         // From results narrowed to one source, the person asked for that source's:
         // its page is on that source (see `open_named`).
         let store = ui.global::<Store>();
@@ -173,6 +177,9 @@ impl App {
 
     /// Open a page without remembering the one left: Back, and a page shown again.
     pub(crate) fn open_again(self: &Arc<Self>, ui: &AppWindow, id: &str) {
+        if self.open_game(ui, id) {
+            return;
+        }
         ui.global::<Store>().set_opened_at_for(SharedString::new());
         let lead = self.lead_of(id);
         // The store chose this source, not the person: if it turns out to have
@@ -238,6 +245,7 @@ impl App {
         }
         if id == SYSTEM_CARD {
             store.set_details_open(false);
+            store.set_game_open(false);
             // The device page is listed in Settings.
             store.set_system_from(3);
             store.set_page(4);
@@ -327,7 +335,9 @@ impl App {
         store.set_app_auto_update(crate::pages::auto_choice(self.state.lock().unwrap().installed(id)));
         store.set_can_uninstall(false);
         store.set_outside_update(false);
+        store.set_game_open(false);
         store.set_details_open(true);
+        self.show_engines(&store, id);
         store.set_details_error(SharedString::new());
         store.set_unavailable(SharedString::new());
         *self.page_reason.lock().unwrap() = None;
@@ -815,6 +825,7 @@ impl App {
         if details.summary.adult && self.gate_for_adult() != crumpet_fetch::parental::Gate::Open {
             self.known_adult.lock().unwrap().insert(details.summary.id.to_string());
             store.set_details_open(false);
+            store.set_game_open(false);
             store.invoke_open(details.summary.id.to_string().into());
             return;
         }
@@ -1913,6 +1924,7 @@ impl App {
         // Invalidate any details request still in flight.
         self.details_generation.fetch_add(1, Ordering::SeqCst);
         ui.global::<Store>().set_details_open(false);
+        ui.global::<Store>().set_game_open(false);
         self.stop_video(ui);
     }
 

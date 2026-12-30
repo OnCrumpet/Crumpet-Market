@@ -996,31 +996,27 @@ impl App {
             cards.extend(crate::one::once_each(state.favourites.iter().map(|f| self.favourite_card(f)).collect()));
             tv_library.push(section("Favourites", cards));
         }
+        // The person's games: those that need no store first, then each store's.
+        self.games_if_changed(&state);
+        let (games, below) = self.show_games(&store, &state);
+        tv_library.extend(games);
         // What the person owns on GOG and has not installed: each opens its page,
         // where its installer is fetched with their sign-in.
         let yours = self.gog_owned_cards(&state);
         if !yours.is_empty() {
-            tv_library.push(section("Yours on GOG", yours.clone()));
-        }
-        if let Some(made) = crate::models::put(store.get_owned(), yours) {
-            store.set_owned(made);
+            tv_library.push(section("Yours on GOG", yours));
         }
         // And on Epic, in the same way.
         let yours = self.epic_owned_cards(&state);
         if !yours.is_empty() {
-            tv_library.push(section("Yours on Epic", yours.clone()));
-        }
-        if let Some(made) = crate::models::put(store.get_owned_epic(), yours) {
-            store.set_owned_epic(made);
+            tv_library.push(section("Yours on Epic", yours));
         }
         // And on itch.io.
         let yours = self.itch_owned_cards(&state);
         if !yours.is_empty() {
-            tv_library.push(section("Yours on itch.io", yours.clone()));
+            tv_library.push(section("Yours on itch.io", yours));
         }
-        if let Some(made) = crate::models::put(store.get_owned_itch(), yours) {
-            store.set_owned_itch(made);
-        }
+        tv_library.extend(below);
         if let Some(made) = crate::models::put_sections(store.get_tv_library_rows(), tv_library) {
             store.set_tv_library_rows(made);
         }

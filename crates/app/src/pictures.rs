@@ -621,6 +621,11 @@ thread_local! {
     static BORROWED: std::cell::RefCell<HashMap<String, String>> = Default::default();
 }
 
+/// The app a card is for, also one whose page is the Library's own (see `game_page`).
+fn id_of_card(card: &str) -> Option<AppId> {
+    AppId::parse(card.strip_prefix(crate::games::GAME_CARD).unwrap_or(card))
+}
+
 /// The app's own logo when one is known, else its owner's picture, at the size of a tile.
 pub(crate) fn picture_for(id: &str) -> slint::Image {
     picture_at(id, Drawn::Tile)
@@ -632,7 +637,7 @@ pub(crate) fn large_picture_for(id: &str) -> slint::Image {
 }
 
 pub(crate) fn picture_at(id: &str, drawn: Drawn) -> slint::Image {
-    let Some(id) = AppId::parse(id) else { return slint::Image::default() };
+    let Some(id) = id_of_card(id) else { return slint::Image::default() };
     let own = crumpet_fetch::icons::app_key(&id);
     // The store's own picture is the one it carries, wherever it is shown: not its
     // owner's picture from GitHub, nor a logo that happens to arrive later.
@@ -1081,10 +1086,8 @@ impl App {
         }
         // All that an account owns, which can be a thousand games, nearly all out of view.
         let mut owned: HashSet<String> = HashSet::new();
-        for cards in [store.get_owned(), store.get_owned_epic(), store.get_owned_itch()] {
-            shown.extend(cards.iter().map(|c| c.id.to_string()));
-            owned.extend(cards.iter().map(|c| c.id.to_string()));
-        }
+        shown.extend(store.get_your_games().iter().map(|c| c.id.to_string()));
+        owned.extend(store.get_your_games().iter().map(|c| c.id.to_string()));
         for section in store.get_sections().iter().chain(store.get_tv_rows().iter()) {
             for card in section.apps.iter() {
                 owned.remove(card.id.as_str());
@@ -1142,7 +1145,7 @@ impl App {
             let urls = self.icon_urls.lock().unwrap();
             let mut wanted = Vec::new();
             let icons = self.dirs.cache.join("icons");
-            for id in shown.iter().filter_map(|id| AppId::parse(id)) {
+            for id in shown.iter().filter_map(|id| id_of_card(id)) {
                 let own = crumpet_fetch::icons::app_key(&id);
                 match urls.get(&id.to_string()) {
                     Some(url) => {
@@ -1306,6 +1309,11 @@ impl App {
                                 // No address: only what an earlier visit to its page left on disk.
                                 Some(url) if url.is_empty() && id.source != SourceKind::Web => {
                                     Ok(crumpet_fetch::icons::cached(&dir, &key).flatten())
+                                }
+                                // One a launcher keeps for a game of its own: a file on this
+                                // computer, drawn from where it is.
+                                Some(url) if std::path::Path::new(&url).is_absolute() => {
+                                    Ok(Some(std::path::PathBuf::from(url)).filter(|picture| picture.is_file()))
                                 }
                                 Some(url) if url.is_empty() || url == SITE_ICON => {
                                     site_picture(http.as_ref(), &dir, &key, &id)
@@ -1585,9 +1593,7 @@ impl App {
         }
         repaint(store.get_results());
         repaint(store.get_similar());
-        repaint(store.get_owned());
-        repaint(store.get_owned_epic());
-        repaint(store.get_owned_itch());
+        repaint(store.get_your_games());
         repaint(store.get_favourites());
         repaint(store.get_add_ons());
         repaint(store.get_also_installed());

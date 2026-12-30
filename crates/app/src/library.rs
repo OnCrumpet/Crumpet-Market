@@ -1189,31 +1189,7 @@ impl App {
     /// TV's rows.
     pub(crate) fn played_brief(&self, id: &str) -> SharedString {
         let (played, last_played) = self.played_and_last(id);
-        if played < 60 && last_played == 0 {
-            return SharedString::new();
-        }
-        let (hours, minutes) = (played / 3600, played % 3600 / 60);
-        // ("played" is said by the row, "Continue playing": a tile has no room for it
-        // in German or Russian.)
-        let long = match (hours, minutes) {
-            (0, 0) => SharedString::new(),
-            (0, minutes) => crate::l(crate::text::counted(minutes, "{n} min", "{n} min")),
-            (hours, _) if hours >= 10 => {
-                let rounded = (played + 1800) / 3600;
-                crate::l(crate::text::counted(rounded, "{n} hour", "{n} hours"))
-            }
-            (hours, minutes) => crate::l(format!("{hours} h {minutes} min")),
-        };
-        if last_played == 0 {
-            return long;
-        }
-        let now = crate::state::now_unix();
-        let when =
-            crate::l(crumpet_fetch::model::age_label(&crumpet_fetch::model::date_from_unix(last_played as i64), now));
-        match long.is_empty() {
-            true => when,
-            false => format!("{long}  ·  {when}").into(),
-        }
+        played_brief_of(played, last_played)
     }
 
     /// How long something was played, in seconds, and when last (Unix time): the
@@ -1235,34 +1211,7 @@ impl App {
     pub(crate) fn played_text(&self, id: &str) -> SharedString {
         let (played, last_played) = self.played_and_last(id);
         let game = AppId::parse(id).is_some_and(|id| id.source.has_only_games());
-        if played < 60 && last_played == 0 {
-            return SharedString::new();
-        }
-        let (hours, minutes) = (played / 3600, played % 3600 / 60);
-        let long = match (hours, minutes) {
-            (0, 0) => SharedString::new(),
-            (0, minutes) if game => crate::l(format!("{minutes} min played")),
-            (hours, minutes) if game => crate::l(format!("{hours} h {minutes} min played")),
-            (0, minutes) => crate::l(format!("{minutes} min used")),
-            (hours, minutes) => crate::l(format!("{hours} h {minutes} min used")),
-        };
-        let now = crate::state::now_unix();
-        let when = crumpet_fetch::model::age_label(&crumpet_fetch::model::date_from_unix(last_played as i64), now);
-        // "today" and "3 days ago" are put into the person's language first: filled
-        // in as one word, they would be taken for a name and left as they are.
-        // GOG says how long, and not when.
-        if last_played == 0 {
-            return long;
-        }
-        let last = match game {
-            true => crate::l(format!("Last played {}", crate::l(when))),
-            false => crate::l(format!("Last opened {}", crate::l(when))),
-        };
-        if long.is_empty() {
-            last
-        } else {
-            format!("{long}  ·  {last}").into()
-        }
+        played_said(played, last_played, game)
     }
 
     /// Ask the stores what the person's favourites cost now (those sold on Steam,
@@ -2769,6 +2718,68 @@ impl App {
                 }
             },
         );
+    }
+}
+
+/// How long something was played (in seconds) and when last, as short as a tile has room for.
+pub(crate) fn played_brief_of(played: u64, last_played: u64) -> SharedString {
+    if played < 60 && last_played == 0 {
+        return SharedString::new();
+    }
+    let (hours, minutes) = (played / 3600, played % 3600 / 60);
+    // ("played" is said by the row, "Continue playing": a tile has no room for it
+    // in German or Russian.)
+    let long = match (hours, minutes) {
+        (0, 0) => SharedString::new(),
+        (0, minutes) => crate::l(crate::text::counted(minutes, "{n} min", "{n} min")),
+        (hours, _) if hours >= 10 => {
+            let rounded = (played + 1800) / 3600;
+            crate::l(crate::text::counted(rounded, "{n} hour", "{n} hours"))
+        }
+        (hours, minutes) => crate::l(format!("{hours} h {minutes} min")),
+    };
+    if last_played == 0 {
+        return long;
+    }
+    let now = crate::state::now_unix();
+    let when =
+        crate::l(crumpet_fetch::model::age_label(&crumpet_fetch::model::date_from_unix(last_played as i64), now));
+    match long.is_empty() {
+        true => when,
+        false => format!("{long}  ·  {when}").into(),
+    }
+}
+
+/// The same in full: "3 h 20 min played  ·  Last played yesterday". Of what is no `game`,
+/// that it was used and opened.
+pub(crate) fn played_said(played: u64, last_played: u64, game: bool) -> SharedString {
+    if played < 60 && last_played == 0 {
+        return SharedString::new();
+    }
+    let (hours, minutes) = (played / 3600, played % 3600 / 60);
+    let long = match (hours, minutes) {
+        (0, 0) => SharedString::new(),
+        (0, minutes) if game => crate::l(format!("{minutes} min played")),
+        (hours, minutes) if game => crate::l(format!("{hours} h {minutes} min played")),
+        (0, minutes) => crate::l(format!("{minutes} min used")),
+        (hours, minutes) => crate::l(format!("{hours} h {minutes} min used")),
+    };
+    let now = crate::state::now_unix();
+    let when = crumpet_fetch::model::age_label(&crumpet_fetch::model::date_from_unix(last_played as i64), now);
+    // "today" and "3 days ago" are put into the person's language first: filled
+    // in as one word, they would be taken for a name and left as they are.
+    // GOG says how long, and not when.
+    if last_played == 0 {
+        return long;
+    }
+    let last = match game {
+        true => crate::l(format!("Last played {}", crate::l(when))),
+        false => crate::l(format!("Last opened {}", crate::l(when))),
+    };
+    if long.is_empty() {
+        last
+    } else {
+        format!("{long}  ·  {last}").into()
     }
 }
 

@@ -216,6 +216,10 @@ msgctxt "PluginsBody"
 msgid "Add"
 msgstr "إضافة"
 
+msgctxt "GameFolders"
+msgid "Add a folder"
+msgstr "إضافة مجلد"
+
 msgctxt "TvShell"
 msgid "Add a search plugin"
 msgstr "أضف إضافة بحث"
@@ -580,6 +584,10 @@ msgctxt "DesktopShell"
 msgid "Back"
 msgstr "رجوع"
 
+msgctxt "ListPicker"
+msgid "Back"
+msgstr "رجوع"
+
 msgctxt "MobileShell"
 msgid "Back"
 msgstr "رجوع"
@@ -832,6 +840,10 @@ msgctxt "BrowserLine"
 msgid "Change"
 msgstr "تغيير"
 
+msgctxt "GameFolders"
+msgid "Change"
+msgstr "تغيير"
+
 msgctxt "TvShell"
 msgid "Change"
 msgstr "تغيير"
@@ -863,6 +875,10 @@ msgstr "تغيير النظام"
 msgctxt "TvShell"
 msgid "Change version"
 msgstr "تغيير الإصدار"
+
+msgctxt "GameFolders"
+msgid "Change what plays {} games"
+msgstr "تغيير ما يشغّل ألعاب {}"
 
 msgctxt "TvShell"
 msgid "Changing the system needs the password you sign in to this device with. Crumpet Market passes it to the system and does not keep it."
@@ -935,6 +951,10 @@ msgstr "اختيار"
 msgctxt "TvShell"
 msgid "Choose"
 msgstr "اختيار"
+
+msgctxt "YourGames"
+msgid "Choose a folder with games"
+msgstr "اختيار مجلد فيه ألعاب"
 
 msgctxt "TvShell"
 msgid "Choose a version"
@@ -1033,6 +1053,10 @@ msgid "Close"
 msgstr "إغلاق"
 
 msgctxt "DetailsBody"
+msgid "Close"
+msgstr "إغلاق"
+
+msgctxt "ListPicker"
 msgid "Close"
 msgstr "إغلاق"
 
@@ -1135,6 +1159,10 @@ msgstr "تأكيد"
 msgctxt "PluginPanel"
 msgid "Confirm forgetting this Prowlarr or Jackett"
 msgstr "تأكيد نسيان Prowlarr أو Jackett هذا"
+
+msgctxt "GameFolders"
+msgid "Confirm removing the folder {}. Its files stay"
+msgstr "تأكيد إزالة المجلد {}. تبقى ملفاته"
 
 msgctxt "SettingsCards"
 msgid "Confirm removing the installers"
@@ -1371,6 +1399,14 @@ msgstr "يحتفظ Crumpet Market بمفتاح Steam Web API لحسابك، لي
 msgctxt "SettingsWords"
 msgid "Crumpet Market keeps a short list, chosen by people, of the apps and websites nearly everyone looks for: a browser, a video player, the big names. On, the home page starts with them in the version for this device, and they are placed a little higher in a search. Off, you get only what the sources' own figures say."
 msgstr "يحتفظ Crumpet Market بقائمة قصيرة، اختارها أشخاص، للتطبيقات والمواقع التي يبحث عنها الجميع تقريبًا: متصفح، مشغّل فيديو، الأسماء الكبيرة. عند التشغيل، تبدأ الصفحة الرئيسية بها في النسخة المناسبة لهذا الجهاز، وتُرفع قليلًا في نتائج البحث. عند الإيقاف، ترى فقط ما تقوله أرقام المصادر نفسها."
+
+msgctxt "GameFolders"
+msgid "Crumpet Market looks for games of older consoles in these folders. It moves and changes nothing in them."
+msgstr "يبحث Crumpet Market في هذه المجلدات عن ألعاب أجهزة أقدم. ولا ينقل فيها شيئًا ولا يغيّره."
+
+msgctxt "TvShell"
+msgid "Crumpet Market looks for games of older consoles in these folders. It moves and changes nothing in them."
+msgstr "يبحث Crumpet Market في هذه المجلدات عن ألعاب أجهزة أقدم. ولا ينقل فيها شيئًا ولا يغيّره."
 
 msgctxt "SamePanel"
 msgid "Crumpet Market posts this on GitHub for you, as an issue under your GitHub name that anyone can read. Only the two listings are in it."
@@ -1676,6 +1712,14 @@ msgctxt "TvShell"
 msgid "Extra pictures and prices"
 msgstr "صور إضافية وأسعار"
 
+msgctxt "GameBody"
+msgid "Facts from {}"
+msgstr "المعلومات من {}"
+
+msgctxt "TvShell"
+msgid "Facts from {}"
+msgstr "المعلومات من {}"
+
 msgctxt "SettingsSections"
 msgid "Family"
 msgstr "العائلة"
@@ -1795,6 +1839,14 @@ msgstr "Flatpak"
 msgctxt "SettingsCards"
 msgid "Folder kept in sync between your devices"
 msgstr "مجلد متزامن بين أجهزتك"
+
+msgctxt "GameFolders"
+msgid "Folders with your own games"
+msgstr "مجلدات ألعابك الخاصة"
+
+msgctxt "TvShell"
+msgid "Folders with your own games"
+msgstr "مجلدات ألعابك الخاصة"
 
 msgctxt "SettingsCards"
 msgid "For ages"
@@ -1955,10 +2007,6 @@ msgstr "يد التحكم: الأسهم أو العصا للتنقل، والز�
 msgctxt "SettingsWords"
 msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown, except from GitHub, GitLab and Codeberg, where anyone can publish: from there, only what people picked is offered."
 msgstr "تُستبعد أيضًا الألعاب والتطبيقات المصنفة لأطفال أكبر سنًا، حسب التصنيف في بلدك (PEGI أو ESRB أو USK) أو تصنيف التطبيق نفسه. كثير من التطبيقات بلا تصنيف، وتلك تُعرض. ويُستثنى من ذلك GitHub وGitLab وCodeberg، حيث يمكن لأي شخص النشر: لا يُعرض منها إلا ما اختاره أشخاص."
-
-msgctxt "OwnedGames"
-msgid "Games you own there and have not installed. Open one to install it."
-msgstr "ألعاب تملكها هناك ولم تثبتها. افتح واحدة لتثبيتها."
 
 msgctxt "SettingsWords"
 msgid "Games you put on your Steam or GOG wishlist are added to your Favourites, where Crumpet Market shows their price and tells you when one goes on sale. Crumpet Market looks when you sign in, then again from time to time: GOG's a few times a day, and Steam's whenever your Steam library is brought up to date. A game you take out of your Favourites is not added again."
@@ -2202,6 +2250,10 @@ msgctxt "DetailsBody"
 msgid "Information"
 msgstr "معلومات"
 
+msgctxt "GameBody"
+msgid "Information"
+msgstr "معلومات"
+
 msgctxt "PluginsBody"
 msgid "Information"
 msgstr "معلومات"
@@ -2322,11 +2374,19 @@ msgctxt "DetailsBody"
 msgid "Installing {}"
 msgstr "جارٍ تثبيت {}"
 
+msgctxt "GameBody"
+msgid "Installing {}"
+msgstr "جارٍ تثبيت {}"
+
 msgctxt "TvShell"
 msgid "Installing {}"
 msgstr "جارٍ تثبيت {}"
 
 msgctxt "DetailsBody"
+msgid "Installing {}  ·  {}%"
+msgstr "جارٍ تثبيت {}  ·  {}%"
+
+msgctxt "GameBody"
 msgid "Installing {}  ·  {}%"
 msgstr "جارٍ تثبيت {}  ·  {}%"
 
@@ -2409,6 +2469,10 @@ msgstr "عمل"
 msgctxt "PluginsBody"
 msgid "Its key"
 msgstr "مفتاحها"
+
+msgctxt "FreeEngines"
+msgid "Its page"
+msgstr "صفحته"
 
 msgctxt "SettingsCards"
 msgid "Its privacy page"
@@ -3000,6 +3064,14 @@ msgctxt "TvShell"
 msgid "No apps for this device"
 msgstr "لا تطبيقات لهذا الجهاز"
 
+msgctxt "YourGames"
+msgid "No games here yet. Choose a folder with your own console games, or sign in to a game store in Settings."
+msgstr "لا توجد ألعاب هنا بعد. اختر مجلدًا فيه ألعابك الخاصة لأجهزة الألعاب، أو سجّل الدخول إلى متجر ألعاب من الإعدادات."
+
+msgctxt "YourGames"
+msgid "No games here yet. Sign in to a game store to see what you own there."
+msgstr "لا توجد ألعاب هنا بعد. سجّل الدخول إلى متجر ألعاب لترى ما تملكه فيه."
+
 msgctxt "SettingsWords"
 msgid "No keyring was found on this system, so Crumpet Market keeps your sign-ins in a private file that only you can read. A keyring keeps them encrypted and opens with your login."
 msgstr "لم يُعثر على حلقة مفاتيح في هذا النظام، لذا يحفظ Crumpet Market بيانات تسجيل دخولك في ملف خاص لا يقرؤه أحد سواك. حلقة المفاتيح تحفظها مشفّرة وتُفتح عند تسجيل دخولك إلى النظام."
@@ -3484,6 +3556,10 @@ msgctxt "SystemBody"
 msgid "Open the full log"
 msgstr "افتح السجل الكامل"
 
+msgctxt "FreeEngines"
+msgid "Open the page of {}"
+msgstr "فتح صفحة {}"
+
 msgctxt "ActivityBox"
 msgid "Open {}"
 msgstr "افتح {}"
@@ -3768,6 +3844,14 @@ msgctxt "VideoControls"
 msgid "Play"
 msgstr "تشغيل"
 
+msgctxt "FreeEngines"
+msgid "Play it with a free engine"
+msgstr "العبها بمحرّك حر"
+
+msgctxt "TvShell"
+msgid "Play it with a free engine: {}"
+msgstr "العبها بمحرّك حر: {}"
+
 msgctxt "TvFacts"
 msgid "Play time"
 msgstr "وقت اللعب"
@@ -3879,6 +3963,10 @@ msgstr "اضغط يمين لمتابعة القراءة"
 msgctxt "PluginPanel"
 msgid "Press again to forget it"
 msgstr "اضغط مرة أخرى لنسيانه"
+
+msgctxt "GameFolders"
+msgid "Press again to remove"
+msgstr "اضغط مرة أخرى للإزالة"
 
 msgctxt "LibraryItem"
 msgid "Press again to remove"
@@ -4009,6 +4097,10 @@ msgid "Queued"
 msgstr "في قائمة الانتظار"
 
 msgctxt "DetailsBody"
+msgid "Queued  ·  waiting its turn"
+msgstr "في الانتظار  ·  ينتظر دوره"
+
+msgctxt "GameBody"
 msgid "Queued  ·  waiting its turn"
 msgstr "في الانتظار  ·  ينتظر دوره"
 
@@ -4212,6 +4304,10 @@ msgctxt "SettingsCards"
 msgid "Releases"
 msgstr "الإصدارات"
 
+msgctxt "GameFolders"
+msgid "Remove"
+msgstr "إزالة"
+
 msgctxt "LibraryItem"
 msgid "Remove"
 msgstr "إزالة"
@@ -4239,6 +4335,10 @@ msgstr "إزالة من المفضلة"
 msgctxt "TvShell"
 msgid "Remove the PIN"
 msgstr "إزالة رمز PIN"
+
+msgctxt "GameFolders"
+msgid "Remove the folder {}. Its files stay"
+msgstr "إزالة المجلد {}. تبقى ملفاته"
 
 msgctxt "SettingsCards"
 msgid "Remove the installers of apps that are installed"
@@ -4768,6 +4868,10 @@ msgctxt "DetailsBody"
 msgid "See {}"
 msgstr "عرض {}"
 
+msgctxt "FreeEngines"
+msgid "See {}"
+msgstr "عرض {}"
+
 msgctxt "SettingsCards"
 msgid "See {}"
 msgstr "عرض {}"
@@ -4976,17 +5080,9 @@ msgctxt "LibraryBody"
 msgid "Show all installed apps"
 msgstr "عرض كل التطبيقات المثبّتة"
 
-msgctxt "LibraryBody"
-msgid "Show all of your Epic games"
-msgstr "عرض كل ألعابك على Epic"
-
-msgctxt "LibraryBody"
-msgid "Show all of your GOG games"
-msgstr "عرض كل ألعابك على GOG"
-
-msgctxt "LibraryBody"
-msgid "Show all of your itch.io games"
-msgstr "عرض كل ألعابك على itch.io"
+msgctxt "YourGames"
+msgid "Show all of your games"
+msgstr "إظهار كل ألعابك"
 
 msgctxt "Clamped"
 msgid "Show all of {}"
@@ -5012,11 +5108,11 @@ msgctxt "MobileShell"
 msgid "Show all {}"
 msgstr "عرض كل {}"
 
-msgctxt "OwnedGames"
+msgctxt "SystemBody"
 msgid "Show all {}"
 msgstr "عرض كل {}"
 
-msgctxt "SystemBody"
+msgctxt "YourGames"
 msgid "Show all {}"
 msgstr "عرض كل {}"
 
@@ -5028,11 +5124,11 @@ msgctxt "LibraryBody"
 msgid "Show fewer"
 msgstr "عرض أقل"
 
-msgctxt "OwnedGames"
+msgctxt "SystemBody"
 msgid "Show fewer"
 msgstr "عرض أقل"
 
-msgctxt "SystemBody"
+msgctxt "YourGames"
 msgid "Show fewer"
 msgstr "عرض أقل"
 
@@ -5040,17 +5136,9 @@ msgctxt "LibraryBody"
 msgid "Show fewer installed apps"
 msgstr "عرض تطبيقات مثبّتة أقل"
 
-msgctxt "LibraryBody"
-msgid "Show fewer of your Epic games"
-msgstr "عرض عدد أقل من ألعابك على Epic"
-
-msgctxt "LibraryBody"
-msgid "Show fewer of your GOG games"
-msgstr "عرض عدد أقل من ألعابك على GOG"
-
-msgctxt "LibraryBody"
-msgid "Show fewer of your itch.io games"
-msgstr "عرض عدد أقل من ألعابك على itch.io"
+msgctxt "YourGames"
+msgid "Show fewer of your games"
+msgstr "إظهار عدد أقل من ألعابك"
 
 msgctxt "ActivityBox"
 msgid "Show in folder"
@@ -5213,6 +5301,10 @@ msgid "Sign in"
 msgstr "تسجيل الدخول"
 
 msgctxt "TvShell"
+msgid "Sign in"
+msgstr "تسجيل الدخول"
+
+msgctxt "YourGames"
 msgid "Sign in"
 msgstr "تسجيل الدخول"
 
@@ -6309,6 +6401,10 @@ msgid "Up and Down to choose. OK shows the page from there, Back closes."
 msgstr "أعلى وأسفل للاختيار. موافق يعرض الصفحة من هناك، ورجوع يغلق."
 
 msgctxt "TvShell"
+msgid "Up and Down to choose. OK takes it, Back goes back."
+msgstr "أعلى وأسفل للاختيار. موافق للتأكيد، ورجوع للعودة."
+
+msgctxt "TvShell"
 msgid "Up and Down to read. Left and Right for its links. Back closes."
 msgstr "أعلى وأسفل للقراءة. يسار ويمين للروابط. زر الرجوع يغلق."
 
@@ -6800,6 +6896,10 @@ msgctxt "TvShell"
 msgid "What people wrote"
 msgstr "ما كتبه الناس"
 
+msgctxt "GameFolders"
+msgid "What plays your games"
+msgstr "ما يشغّل ألعابك"
+
 msgctxt "SettingsCards"
 msgid "What takes room"
 msgstr "ما يشغل المساحة"
@@ -7072,6 +7172,10 @@ msgctxt "LibraryBody"
 msgid "Your apps are up to date"
 msgstr "تطبيقاتك محدَّثة"
 
+msgctxt "YourGames"
+msgid "Your games"
+msgstr "ألعابك"
+
 msgctxt "LibraryBody"
 msgid "Your library is empty"
 msgstr "مكتبتك فارغة"
@@ -7128,18 +7232,6 @@ msgctxt "SettingsWords"
 msgid "Your system's keyring is locked or did not answer. Sign-ins kept there are not in use until Crumpet Market is started again with it unlocked, and one made meanwhile is kept in a private file that only you can read."
 msgstr "حلقة مفاتيح نظامك مقفلة أو لم تستجب. بيانات تسجيل الدخول المحفوظة فيها لا تُستخدم حتى يُشغَّل Crumpet Market من جديد وهي غير مقفلة، وأي تسجيل دخول يتم في هذه الأثناء يُحفظ في ملف خاص لا يقرؤه أحد سواك."
 
-msgctxt "LibraryBody"
-msgid "Yours on Epic"
-msgstr "ألعابك على Epic"
-
-msgctxt "LibraryBody"
-msgid "Yours on GOG"
-msgstr "ألعابك على GOG"
-
-msgctxt "LibraryBody"
-msgid "Yours on itch.io"
-msgstr "ألعابك على itch.io"
-
 msgctxt "ExtrasPanel"
 msgid "Yours with the game on GOG. Each is saved to your downloads folder."
 msgstr "لك مع اللعبة على GOG. يُحفظ كل منها في مجلد التنزيلات."
@@ -7151,6 +7243,14 @@ msgstr "إصدار أقدم"
 msgctxt "TvShell"
 msgid "and {} more"
 msgstr "و {} أخرى"
+
+msgctxt "ListPicker"
+msgid "chosen now"
+msgstr "المختار الآن"
+
+msgctxt "TvShell"
+msgid "chosen now"
+msgstr "المختار الآن"
 
 msgctxt "Figures"
 msgid "download"
@@ -7493,6 +7593,10 @@ msgid "{} download"
 msgstr "تنزيل {}"
 
 msgctxt "DetailsBody"
+msgid "{} follows by itself."
+msgstr "يليه {} تلقائيًا."
+
+msgctxt "GameBody"
 msgid "{} follows by itself."
 msgstr "يليه {} تلقائيًا."
 

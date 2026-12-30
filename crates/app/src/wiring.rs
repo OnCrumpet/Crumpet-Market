@@ -73,6 +73,8 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     }
     // The demo catalog gets its own library so fictional apps never mix with real ones.
     let state_path = crate::files_of(options, &dirs);
+    let own_games = crumpet_fetch::retro::kept::Kept::file(&state_path.library);
+    let (own_games_kept, own_games_opened) = crumpet_fetch::retro::kept::Kept::open(&own_games);
     // Looked at first: a damaged one is set aside here, with what stands in for it
     // written in its place, and the person is told (below).
     let family_opened = crumpet_fetch::parental::Family::open_told(&state_path.library);
@@ -269,6 +271,15 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         inline: options.inline,
         toasts_stay: options.screenshot.is_some() || options.report.is_some(),
         gog_play: crumpet_fetch_install::gog_play::GogPlay::new(&dirs),
+        games: crate::games::Games::kept_in(
+            own_games,
+            match options.demo && own_games_opened == crate::state::Opened::Fresh {
+                true => crate::game_folders::made_up_choice(),
+                false => own_games_kept.clone(),
+            },
+            own_games_kept,
+            options.demo && options.runner.is_none(),
+        ),
         dirs,
         state_unreadable: match &opened {
             crate::state::Opened::Unreadable(why) => Some(why.clone()),
@@ -570,6 +581,9 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
             true,
         );
     }
+    if let crate::state::Opened::SetAside(_) | crate::state::Opened::Unreadable(_) = own_games_opened {
+        app.toast(&ui, "The folders with your own games could not be read. Choose them again in Plugins.", true);
+    }
     app.restore_known_sources();
     app.take_over(&ui);
     app.scan_installed(&ui);
@@ -659,6 +673,19 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         };
     }
     on!(on_search, |app, ui, query| { app.search(ui, &query) });
+    on!(on_show_your_games, |app, ui, place| { app.show_games_of(ui, place) });
+    on!(on_show_all_your_games, |app, ui, all| { app.show_all_games(ui, all) });
+    on!(on_start_your_games, |app, ui| { app.start_your_games(ui) });
+    on!(on_library_shown, |app, _ui, open| { app.library_shown(open) });
+    on!(on_press_game, |app, ui, what| { app.press_game(ui, what) });
+    on!(on_pick_from_list, |app, ui, at| { app.pick_from_list(ui, at) });
+    on!(on_list_back, |app, ui| { app.list_back(ui) });
+    on!(on_close_list, |app, ui| { app.close_list(ui) });
+    on!(on_add_game_folder, |app, ui| { app.add_game_folder(ui) });
+    on!(on_remove_game_folder, |app, ui, folder| { app.remove_game_folder(ui, &folder) });
+    on!(on_choose_console_program, |app, ui, console| { app.choose_console_program(ui, &console) });
+    on!(on_list_game_folders, |app, ui| { app.list_game_folders(ui) });
+    on!(on_open_engine, |app, ui, at| { app.open_engine(ui, at) });
     on!(on_open_tag, |app, ui, tag, id| { app.open_tag(ui, &tag, &id) });
     on!(on_leave_search, |app, ui| { app.leave_search(ui) });
     on!(on_set_language, |app, ui, code| { app.set_language(ui, &code) });

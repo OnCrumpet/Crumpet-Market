@@ -117,7 +117,10 @@ fn itch_is_signed_in_to_in_the_browser_and_out_again() {
         assert_eq!(s.saved().shared.itch.unwrap().owned.len(), 1);
         let vault = s.dirs.config.join("secrets.json");
         assert!(std::fs::read_to_string(&vault).unwrap().contains("right-code"));
-        assert_eq!(names(s.store().get_owned_itch()), ["The Ninth Ferry"]);
+        assert_eq!(
+            s.shelf("Yours on itch.io").iter().map(|card| card.name.to_string()).collect::<Vec<_>>(),
+            ["The Ninth Ferry"]
+        );
         // Its page and Settings have the way out.
         assert_eq!(s.store().get_plugin().id, "itch");
         assert!(s.has("Sign out of itch.io"), "{shell:?}");
@@ -130,7 +133,7 @@ fn itch_is_signed_in_to_in_the_browser_and_out_again() {
         s.store().invoke_itch_signout();
         assert!(!s.store().get_itch_signed_in() && s.saved().shared.itch.is_none());
         assert!(!vault.exists(), "and so does the key");
-        assert_eq!(s.store().get_owned_itch().row_count(), 0);
+        assert_eq!(s.shelf("Yours on itch.io").len(), 0);
     }
 }
 
@@ -261,7 +264,7 @@ fn an_installed_game_of_itchs_stays_when_its_account_goes() {
     let s = start_with("linux-x64-debian", Shell::Desktop, Some(seed));
     s.store().invoke_itch_signin();
     assert!(s.store().get_itch_signed_in(), "{}", s.store().get_toast());
-    assert_eq!(s.store().get_owned_itch().row_count(), 0, "it is here already");
+    assert_eq!(s.shelf("Yours on itch.io").len(), 0, "it is here already");
     s.store().invoke_itch_signout();
     assert!(!s.store().get_itch_signed_in() && s.saved().shared.installed(OWNED).is_some());
 }

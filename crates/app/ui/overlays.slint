@@ -925,6 +925,95 @@ export component MatchPicker inherits WindowKeys {
     }
 }
 
+// A list to choose one of, over the page: a folder to look in, the file that starts a game,
+// the program that plays it. Longer than the window, it scrolls.
+export component ListPicker inherits WindowKeys {
+    accessible-role: groupbox;
+    accessible-label: Store.list-title;
+    TouchArea { clicked => { Store.close-list(); } }
+    put-away => { Store.list-back(); }
+    to-last => { close.focus(); }
+    init => { Store.note-opener(true); root.start(); }
+    // (Another list in its place: from its first row again.)
+    property <int> turn: Store.list-turn;
+    changed turn => {
+        rows.content-y = 0;
+        root.fresh = true;
+    }
+    // (A moment later: until they are laid out, its rows can't have the keyboard, and it
+    // went to the button under them.)
+    property <bool> fresh: true;
+    Timer {
+        interval: 1ms;
+        running: root.fresh;
+        triggered => {
+            root.fresh = false;
+            root.start();
+        }
+    }
+    Rectangle {
+        width: min(520px, parent.width - 32px);
+        height: min(parent.height - 32px, head.preferred-height + list.preferred-height + foot.preferred-height);
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        border-radius: Theme.corner-large;
+        background: Theme.surface;
+        border-width: 1px;
+        border-color: Theme.stroke;
+        TouchArea { }
+        VerticalLayout {
+            head := VerticalLayout {
+                padding: 18px;
+                padding-bottom: 8px;
+                spacing: 4px;
+                Text { text: Store.list-title; color: Theme.text; font-size: Theme.text-field; font-weight: 700; wrap: word-wrap; accessible-role: text; }
+                if Store.list-text != "" : Text { text: Store.list-text; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; accessible-role: text; }
+            }
+            rows := Flickable {
+                vertical-stretch: 1;
+                content-width: self.width;
+                content-height: list.preferred-height;
+                list := VerticalLayout {
+                    padding-left: 18px;
+                    padding-right: 18px;
+                    padding-top: 2px;
+                    padding-bottom: 2px;
+                    spacing: 4px;
+                    alignment: start;
+                    for row[i] in Store.list-rows : Rectangle {
+                        height: max(48px, row-words.preferred-height + 12px);
+                        border-radius: Theme.corner;
+                        background: row.on ? Theme.accent.with-alpha(0.12) : row-press.has-hover ? Theme.surface-2 : transparent;
+                        accessible-role: button;
+                        accessible-label: row.name + (row.note != "" ? ", " + row.note : "") + (row.on ? ", " + @tr("chosen now") : "");
+                        accessible-action-default => { Store.pick-from-list(i); }
+                        row-press := Press {
+                            ring-radius: Theme.corner;
+                            clicked => { Store.pick-from-list(i); }
+                        }
+                        row-words := VerticalLayout {
+                            padding-left: 12px;
+                            padding-right: 12px;
+                            alignment: center;
+                            spacing: 2px;
+                            Text { text: row.name; color: Theme.text; font-size: Theme.text-body; font-weight: 600; wrap: word-wrap; accessible-role: none; }
+                            if row.note != "" || row.on : Text { text: row.note + (row.on ? (row.note != "" ? "  ·  " : "") + @tr("chosen now") : ""); color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; accessible-role: none; }
+                        }
+                    }
+                }
+            }
+            foot := HorizontalLayout {
+                padding: 18px;
+                padding-top: 10px;
+                spacing: 8px;
+                alignment: end;
+                if Store.list-goes-back : Button { text: @tr("Back"); primary: false; clicked => { Store.list-back(); } }
+                close := Button { text: @tr("Close"); primary: false; clicked => { Store.close-list(); } }
+            }
+        }
+    }
+}
+
 // What a system or firmware update printed, as it prints it: over the page, on a desk
 // and a phone. The newest line stays in sight while the person has not scrolled up to
 // read what came before; scrolled up, it stays where they are.

@@ -216,6 +216,10 @@ msgctxt "PluginsBody"
 msgid "Add"
 msgstr "추가"
 
+msgctxt "GameFolders"
+msgid "Add a folder"
+msgstr "폴더 추가"
+
 msgctxt "TvShell"
 msgid "Add a search plugin"
 msgstr "검색 플러그인 추가"
@@ -570,6 +574,10 @@ msgctxt "DesktopShell"
 msgid "Back"
 msgstr "뒤로"
 
+msgctxt "ListPicker"
+msgid "Back"
+msgstr "뒤로"
+
 msgctxt "MobileShell"
 msgid "Back"
 msgstr "뒤로"
@@ -822,6 +830,10 @@ msgctxt "BrowserLine"
 msgid "Change"
 msgstr "변경"
 
+msgctxt "GameFolders"
+msgid "Change"
+msgstr "변경"
+
 msgctxt "TvShell"
 msgid "Change"
 msgstr "변경"
@@ -853,6 +865,10 @@ msgstr "시스템 변경"
 msgctxt "TvShell"
 msgid "Change version"
 msgstr "버전 변경"
+
+msgctxt "GameFolders"
+msgid "Change what plays {} games"
+msgstr "{} 게임을 실행할 프로그램 바꾸기"
 
 msgctxt "TvShell"
 msgid "Changing the system needs the password you sign in to this device with. Crumpet Market passes it to the system and does not keep it."
@@ -925,6 +941,10 @@ msgstr "선택"
 msgctxt "TvShell"
 msgid "Choose"
 msgstr "선택"
+
+msgctxt "YourGames"
+msgid "Choose a folder with games"
+msgstr "게임이 있는 폴더 선택"
 
 msgctxt "TvShell"
 msgid "Choose a version"
@@ -1023,6 +1043,10 @@ msgid "Close"
 msgstr "닫기"
 
 msgctxt "DetailsBody"
+msgid "Close"
+msgstr "닫기"
+
+msgctxt "ListPicker"
 msgid "Close"
 msgstr "닫기"
 
@@ -1125,6 +1149,10 @@ msgstr "확인"
 msgctxt "PluginPanel"
 msgid "Confirm forgetting this Prowlarr or Jackett"
 msgstr "이 Prowlarr 또는 Jackett 잊기 확인"
+
+msgctxt "GameFolders"
+msgid "Confirm removing the folder {}. Its files stay"
+msgstr "폴더 {} 제거 확인. 파일은 그대로 남습니다"
 
 msgctxt "SettingsCards"
 msgid "Confirm removing the installers"
@@ -1361,6 +1389,14 @@ msgstr "Crumpet Market는 계정의 Steam 웹 API 키를 보관해 플레이 시
 msgctxt "SettingsWords"
 msgid "Crumpet Market keeps a short list, chosen by people, of the apps and websites nearly everyone looks for: a browser, a video player, the big names. On, the home page starts with them in the version for this device, and they are placed a little higher in a search. Off, you get only what the sources' own figures say."
 msgstr "Crumpet Market에는 브라우저, 동영상 플레이어, 유명 서비스처럼 거의 모든 사람이 찾는 앱과 웹사이트를 사람이 직접 고른 짧은 목록이 있습니다. 켜면 홈 화면이 이 기기에 맞는 버전의 추천 앱으로 시작하고, 검색에서도 조금 더 위에 표시됩니다. 끄면 소스 자체의 수치에 따른 결과만 표시됩니다."
+
+msgctxt "GameFolders"
+msgid "Crumpet Market looks for games of older consoles in these folders. It moves and changes nothing in them."
+msgstr "Crumpet Market은 이 폴더들에서 옛 게임기의 게임을 찾습니다. 안에 있는 것을 옮기거나 바꾸지 않습니다."
+
+msgctxt "TvShell"
+msgid "Crumpet Market looks for games of older consoles in these folders. It moves and changes nothing in them."
+msgstr "Crumpet Market은 이 폴더들에서 옛 게임기의 게임을 찾습니다. 안에 있는 것을 옮기거나 바꾸지 않습니다."
 
 msgctxt "SamePanel"
 msgid "Crumpet Market posts this on GitHub for you, as an issue under your GitHub name that anyone can read. Only the two listings are in it."
@@ -1666,6 +1702,14 @@ msgctxt "TvShell"
 msgid "Extra pictures and prices"
 msgstr "추가 이미지와 가격"
 
+msgctxt "GameBody"
+msgid "Facts from {}"
+msgstr "정보 출처: {}"
+
+msgctxt "TvShell"
+msgid "Facts from {}"
+msgstr "정보 출처: {}"
+
 msgctxt "SettingsSections"
 msgid "Family"
 msgstr "가족"
@@ -1785,6 +1829,14 @@ msgstr "Flatpak"
 msgctxt "SettingsCards"
 msgid "Folder kept in sync between your devices"
 msgstr "기기 간에 동기화되는 폴더"
+
+msgctxt "GameFolders"
+msgid "Folders with your own games"
+msgstr "내 게임이 있는 폴더"
+
+msgctxt "TvShell"
+msgid "Folders with your own games"
+msgstr "내 게임이 있는 폴더"
 
 msgctxt "SettingsCards"
 msgid "For ages"
@@ -1945,10 +1997,6 @@ msgstr "게임 컨트롤러: 방향 패드나 스틱으로 이동하고, 아래 
 msgctxt "SettingsWords"
 msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown, except from GitHub, GitLab and Codeberg, where anyone can publish: from there, only what people picked is offered."
 msgstr "더 나이 많은 아이용으로 등급이 매겨진 게임과 앱도 사용자 국가의 등급(PEGI, ESRB, USK) 또는 앱 자체 등급에 따라 제외됩니다. 등급이 없는 앱이 많으며, 그런 앱은 표시됩니다. 단, 누구나 게시할 수 있는 GitHub, GitLab, Codeberg에서는 사람이 고른 것만 표시됩니다."
-
-msgctxt "OwnedGames"
-msgid "Games you own there and have not installed. Open one to install it."
-msgstr "그곳에서 보유하고 있지만 아직 설치하지 않은 게임입니다. 하나를 열어 설치하세요."
 
 msgctxt "SettingsWords"
 msgid "Games you put on your Steam or GOG wishlist are added to your Favourites, where Crumpet Market shows their price and tells you when one goes on sale. Crumpet Market looks when you sign in, then again from time to time: GOG's a few times a day, and Steam's whenever your Steam library is brought up to date. A game you take out of your Favourites is not added again."
@@ -2187,6 +2235,10 @@ msgctxt "DetailsBody"
 msgid "Information"
 msgstr "정보"
 
+msgctxt "GameBody"
+msgid "Information"
+msgstr "정보"
+
 msgctxt "PluginsBody"
 msgid "Information"
 msgstr "정보"
@@ -2307,11 +2359,19 @@ msgctxt "DetailsBody"
 msgid "Installing {}"
 msgstr "{} 설치 중"
 
+msgctxt "GameBody"
+msgid "Installing {}"
+msgstr "{} 설치 중"
+
 msgctxt "TvShell"
 msgid "Installing {}"
 msgstr "{} 설치 중"
 
 msgctxt "DetailsBody"
+msgid "Installing {}  ·  {}%"
+msgstr "{} 설치 중  ·  {}%"
+
+msgctxt "GameBody"
 msgid "Installing {}  ·  {}%"
 msgstr "{} 설치 중  ·  {}%"
 
@@ -2394,6 +2454,10 @@ msgstr "작동함"
 msgctxt "PluginsBody"
 msgid "Its key"
 msgstr "키"
+
+msgctxt "FreeEngines"
+msgid "Its page"
+msgstr "해당 페이지"
 
 msgctxt "SettingsCards"
 msgid "Its privacy page"
@@ -2980,6 +3044,14 @@ msgctxt "TvShell"
 msgid "No apps for this device"
 msgstr "이 기기용 앱이 없습니다"
 
+msgctxt "YourGames"
+msgid "No games here yet. Choose a folder with your own console games, or sign in to a game store in Settings."
+msgstr "아직 게임이 없습니다. 내 콘솔 게임이 있는 폴더를 선택하거나 설정에서 게임 스토어에 로그인하세요."
+
+msgctxt "YourGames"
+msgid "No games here yet. Sign in to a game store to see what you own there."
+msgstr "아직 게임이 없습니다. 게임 스토어에 로그인하면 보유한 게임을 볼 수 있습니다."
+
 msgctxt "SettingsWords"
 msgid "No keyring was found on this system, so Crumpet Market keeps your sign-ins in a private file that only you can read. A keyring keeps them encrypted and opens with your login."
 msgstr "이 시스템에서 키링을 찾지 못해 Crumpet Market는 로그인 정보를 본인만 읽을 수 있는 비공개 파일에 보관합니다. 키링은 이를 암호화해 보관하고 시스템에 로그인하면 열립니다."
@@ -3464,6 +3536,10 @@ msgctxt "SystemBody"
 msgid "Open the full log"
 msgstr "전체 로그 열기"
 
+msgctxt "FreeEngines"
+msgid "Open the page of {}"
+msgstr "{} 페이지 열기"
+
 msgctxt "ActivityBox"
 msgid "Open {}"
 msgstr "{} 열기"
@@ -3748,6 +3824,14 @@ msgctxt "VideoControls"
 msgid "Play"
 msgstr "재생"
 
+msgctxt "FreeEngines"
+msgid "Play it with a free engine"
+msgstr "자유 엔진으로 플레이"
+
+msgctxt "TvShell"
+msgid "Play it with a free engine: {}"
+msgstr "자유 엔진으로 플레이: {}"
+
 msgctxt "TvFacts"
 msgid "Play time"
 msgstr "플레이 시간"
@@ -3859,6 +3943,10 @@ msgstr "오른쪽을 눌러 계속 읽기"
 msgctxt "PluginPanel"
 msgid "Press again to forget it"
 msgstr "한 번 더 누르면 잊습니다"
+
+msgctxt "GameFolders"
+msgid "Press again to remove"
+msgstr "한 번 더 누르면 제거합니다"
 
 msgctxt "LibraryItem"
 msgid "Press again to remove"
@@ -3989,6 +4077,10 @@ msgid "Queued"
 msgstr "대기 중"
 
 msgctxt "DetailsBody"
+msgid "Queued  ·  waiting its turn"
+msgstr "대기 중  ·  차례를 기다림"
+
+msgctxt "GameBody"
 msgid "Queued  ·  waiting its turn"
 msgstr "대기 중  ·  차례를 기다림"
 
@@ -4192,6 +4284,10 @@ msgctxt "SettingsCards"
 msgid "Releases"
 msgstr "릴리스"
 
+msgctxt "GameFolders"
+msgid "Remove"
+msgstr "제거"
+
 msgctxt "LibraryItem"
 msgid "Remove"
 msgstr "제거"
@@ -4219,6 +4315,10 @@ msgstr "즐겨찾기에서 제거"
 msgctxt "TvShell"
 msgid "Remove the PIN"
 msgstr "PIN 제거"
+
+msgctxt "GameFolders"
+msgid "Remove the folder {}. Its files stay"
+msgstr "폴더 {} 제거. 파일은 그대로 남습니다"
 
 msgctxt "SettingsCards"
 msgid "Remove the installers of apps that are installed"
@@ -4748,6 +4848,10 @@ msgctxt "DetailsBody"
 msgid "See {}"
 msgstr "{} 보기"
 
+msgctxt "FreeEngines"
+msgid "See {}"
+msgstr "{} 보기"
+
 msgctxt "SettingsCards"
 msgid "See {}"
 msgstr "{} 보기"
@@ -4956,17 +5060,9 @@ msgctxt "LibraryBody"
 msgid "Show all installed apps"
 msgstr "설치된 앱 모두 보기"
 
-msgctxt "LibraryBody"
-msgid "Show all of your Epic games"
-msgstr "내 Epic 게임 모두 보기"
-
-msgctxt "LibraryBody"
-msgid "Show all of your GOG games"
-msgstr "내 GOG 게임 모두 보기"
-
-msgctxt "LibraryBody"
-msgid "Show all of your itch.io games"
-msgstr "내 itch.io 게임 모두 보기"
+msgctxt "YourGames"
+msgid "Show all of your games"
+msgstr "내 게임 모두 보기"
 
 msgctxt "Clamped"
 msgid "Show all of {}"
@@ -4992,11 +5088,11 @@ msgctxt "MobileShell"
 msgid "Show all {}"
 msgstr "{}개 모두 보기"
 
-msgctxt "OwnedGames"
+msgctxt "SystemBody"
 msgid "Show all {}"
 msgstr "{}개 모두 보기"
 
-msgctxt "SystemBody"
+msgctxt "YourGames"
 msgid "Show all {}"
 msgstr "{}개 모두 보기"
 
@@ -5008,11 +5104,11 @@ msgctxt "LibraryBody"
 msgid "Show fewer"
 msgstr "간략히 보기"
 
-msgctxt "OwnedGames"
+msgctxt "SystemBody"
 msgid "Show fewer"
 msgstr "간략히 보기"
 
-msgctxt "SystemBody"
+msgctxt "YourGames"
 msgid "Show fewer"
 msgstr "간략히 보기"
 
@@ -5020,17 +5116,9 @@ msgctxt "LibraryBody"
 msgid "Show fewer installed apps"
 msgstr "설치된 앱 적게 보기"
 
-msgctxt "LibraryBody"
-msgid "Show fewer of your Epic games"
-msgstr "내 Epic 게임 적게 보기"
-
-msgctxt "LibraryBody"
-msgid "Show fewer of your GOG games"
-msgstr "내 GOG 게임 적게 보기"
-
-msgctxt "LibraryBody"
-msgid "Show fewer of your itch.io games"
-msgstr "내 itch.io 게임 적게 보기"
+msgctxt "YourGames"
+msgid "Show fewer of your games"
+msgstr "내 게임 적게 보기"
 
 msgctxt "ActivityBox"
 msgid "Show in folder"
@@ -5183,6 +5271,10 @@ msgid "Sign in"
 msgstr "로그인"
 
 msgctxt "TvShell"
+msgid "Sign in"
+msgstr "로그인"
+
+msgctxt "YourGames"
 msgid "Sign in"
 msgstr "로그인"
 
@@ -6279,6 +6371,10 @@ msgid "Up and Down to choose. OK shows the page from there, Back closes."
 msgstr "위아래로 선택합니다. 확인은 그 출처의 페이지를 보여 주고, 뒤로는 닫습니다."
 
 msgctxt "TvShell"
+msgid "Up and Down to choose. OK takes it, Back goes back."
+msgstr "위아래로 선택합니다. OK는 결정, 뒤로는 되돌아갑니다."
+
+msgctxt "TvShell"
 msgid "Up and Down to read. Left and Right for its links. Back closes."
 msgstr "위아래로 읽습니다. 왼쪽과 오른쪽으로 링크를 고릅니다. 뒤로 가기로 닫습니다."
 
@@ -6770,6 +6866,10 @@ msgctxt "TvShell"
 msgid "What people wrote"
 msgstr "사람들이 쓴 글"
 
+msgctxt "GameFolders"
+msgid "What plays your games"
+msgstr "내 게임을 실행하는 프로그램"
+
 msgctxt "SettingsCards"
 msgid "What takes room"
 msgstr "공간을 차지하는 항목"
@@ -7042,6 +7142,10 @@ msgctxt "LibraryBody"
 msgid "Your apps are up to date"
 msgstr "앱이 모두 최신 상태입니다"
 
+msgctxt "YourGames"
+msgid "Your games"
+msgstr "내 게임"
+
 msgctxt "LibraryBody"
 msgid "Your library is empty"
 msgstr "라이브러리가 비어 있습니다"
@@ -7098,18 +7202,6 @@ msgctxt "SettingsWords"
 msgid "Your system's keyring is locked or did not answer. Sign-ins kept there are not in use until Crumpet Market is started again with it unlocked, and one made meanwhile is kept in a private file that only you can read."
 msgstr "시스템 키링이 잠겨 있거나 응답하지 않았습니다. 키링을 잠금 해제한 상태로 Crumpet Market를 다시 시작할 때까지 그곳에 보관된 로그인 정보는 사용되지 않으며, 그동안 한 로그인은 본인만 읽을 수 있는 비공개 파일에 보관됩니다."
 
-msgctxt "LibraryBody"
-msgid "Yours on Epic"
-msgstr "Epic의 내 게임"
-
-msgctxt "LibraryBody"
-msgid "Yours on GOG"
-msgstr "GOG의 내 게임"
-
-msgctxt "LibraryBody"
-msgid "Yours on itch.io"
-msgstr "itch.io의 내 게임"
-
 msgctxt "ExtrasPanel"
 msgid "Yours with the game on GOG. Each is saved to your downloads folder."
 msgstr "GOG에서 게임과 함께 받은 것입니다. 각각 다운로드 폴더에 저장됩니다."
@@ -7121,6 +7213,14 @@ msgstr "이전 버전"
 msgctxt "TvShell"
 msgid "and {} more"
 msgstr "외 {}개"
+
+msgctxt "ListPicker"
+msgid "chosen now"
+msgstr "현재 선택됨"
+
+msgctxt "TvShell"
+msgid "chosen now"
+msgstr "현재 선택됨"
 
 msgctxt "Figures"
 msgid "download"
@@ -7373,6 +7473,10 @@ msgid "{} download"
 msgstr "다운로드 {}"
 
 msgctxt "DetailsBody"
+msgid "{} follows by itself."
+msgstr "이어서 {}이(가) 자동으로 설치됩니다."
+
+msgctxt "GameBody"
 msgid "{} follows by itself."
 msgstr "이어서 {}이(가) 자동으로 설치됩니다."
 

@@ -59,6 +59,9 @@ pub enum Change {
     SetUpWinget,
     /// Windows programs offered on this Linux, set up to run through Proton.
     WindowsApps(bool),
+    /// A folder with the person's own console games, to look in: it brings games in, of which
+    /// nobody has said for what age they are.
+    GameFolder(String),
 }
 
 /// How long after a change of country the next asks for no PIN.
@@ -796,6 +799,7 @@ impl App {
         light_or_dark(ui, form == FormFactor::Tv, &theme);
         store.set_page(0);
         store.set_details_open(false);
+        store.set_game_open(false);
         if changed {
             // What suits a TV differs (TV builds first, websites on Linux), so the lists
             // are fetched again for the new shape.
@@ -1218,7 +1222,7 @@ impl App {
 
     /// Choose the folder downloads go to, with the system's own dialog.
     pub fn choose_downloads(&self, ui: &AppWindow) {
-        match (self.picker)(&self.downloads_folder()) {
+        match (self.picker)(&self.downloads_folder(), &crate::i18n::tr("Where should downloads go?")) {
             Picked::Folder(folder) => self.set_downloads(ui, &folder.display().to_string()),
             Picked::Cancelled => {}
             Picked::NoDialog => self.toast(
@@ -1318,6 +1322,7 @@ impl App {
             | Change::RemovePin
             | Change::AddPlugin(_)
             | Change::AddStore(_)
+            | Change::GameFolder(_)
             | Change::SharedPlugin(_)
             | Change::OpenStore(_)
             | Change::ConnectQbittorrent(..)
@@ -1428,6 +1433,7 @@ impl App {
         match change {
             Change::AddPlugin(from) => return self.add_torrent_plugin(ui, &from),
             Change::AddStore(address) => return self.look_at_store(ui, &address),
+            Change::GameFolder(folder) => return self.take_game_folder(ui, &folder),
             Change::Store(id, on) => return self.switch_store(ui, &id, on),
             Change::SharedPlugin(id) => return self.add_shared_plugin(ui, &id),
             Change::OpenStore(file) => return self.open_store_file(ui, &file),

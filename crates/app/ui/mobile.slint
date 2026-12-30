@@ -1,5 +1,6 @@
 // Mobile: one column, thumb-reachable bottom navigation, full-screen details with the
 // install button on the best option. Built for touch.
+import { GameBody } from "games.slint";
 import { Theme, SourceHues } from "theme.slint";
 import { Store } from "types.slint";
 import { Busy, ChipRow, ChoiceChip, EmptyState, SearchField, Appear, FadeIn, Press, InstallCorner, LimitBanner } from "widgets.slint";
@@ -230,8 +231,11 @@ export component MobileShell inherits Rectangle {
             Rectangle {
                 vertical-stretch: 1;
                 clip: true;
-                if Store.details-open : FadeIn {
+                if Store.details-open && !Store.game-open : FadeIn {
                     DetailsBody { compact: true; }
+                }
+                if Store.details-open && Store.game-open : FadeIn {
+                    GameBody { compact: true; }
                 }
 
                 Appear {

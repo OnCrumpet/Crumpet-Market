@@ -5,7 +5,7 @@ import { Sounds } from "@CrumpetKit";
 import { Theme, SourceHues } from "theme.slint";
 import { Brief, Credit, CreditedNote, Detail, FactRow, OptionRow, SameRow, SourceSafety, SourceTab, Store, Weighed } from "types.slint";
 import { AppIcon, Chip, ChipRow, ChoiceChip, Button, ConfirmButton, SecondRing, Busy, ProblemLine, ProgressBar, DoneMark, Toggle, EmptyState, LimitBanner, SafetyMark, SafetyRows, SafetyTally, SearchField, Press, TextField, Callout, SummaryLines, ToggleRow, ChipRow } from "widgets.slint";
-import { FamilyPanel } from "settings.slint";
+import { FamilyPanel, SettingsCard } from "settings.slint";
 import { PluginPanel } from "plugin-settings.slint";
 import { CheckSaid, OriginMark, Price, StarsSaid, TagChips, TorrentChip } from "lists.slint";
 
@@ -2218,6 +2218,26 @@ component TabWord inherits Rectangle {
     if root.on : Rectangle { y: parent.height - 3px; height: 3px; border-radius: 1.5px; background: Theme.accent; }
 }
 
+// On the page of a game at a store: the free programs that play it with its own files.
+component FreeEngines inherits SettingsCard {
+    title: @tr("Play it with a free engine");
+    for engine[i] in Store.engines : HorizontalLayout {
+        spacing: 12px;
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 1;
+            min-width: 0px;
+            spacing: 2px;
+            Text { text: engine.name; color: Theme.text; font-size: Theme.text-body; font-weight: 600; wrap: word-wrap; accessible-role: text; }
+            Text { text: engine.needs + (engine.licence != "" ? "  ·  " + engine.licence : ""); color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; accessible-role: text; }
+        }
+        VerticalLayout {
+            alignment: center;
+            Button { text: engine.here ? @tr("See {}", engine.name) : @tr("Its page") + "  ↗"; primary: false; accessible-label: engine.here ? @tr("See {}", engine.name) : @tr("Open the page of {}", engine.name); clicked => { Store.open-engine(i); } }
+        }
+    }
+}
+
 export component DetailsBody inherits Rectangle {
     in property <bool> compact;
     property <bool> show-hidden: false;
@@ -3958,6 +3978,7 @@ export component DetailsBody inherits Rectangle {
             }
 
             // What else does the same job, for whoever is still choosing.
+            if root.tab == 0 && Store.engines.length > 0 && !Store.details-loading : FreeEngines { }
             if root.tab == 0 && (Store.similar.length > 0 && Store.unavailable == "") : SimilarPanel { compact: root.compact; }
 
             // Licences installing it accepts for the person, without showing them on

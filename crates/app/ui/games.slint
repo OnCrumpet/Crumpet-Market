@@ -1,0 +1,152 @@
+// The person's games, shared by the desktop and phone layouts: the part of the Library with
+// all of them, and the page of one that the catalog has none for. (The folders with their own
+// console games are chosen in plugin-settings.slint.)
+
+import { AppRow } from "lists.slint";
+import { InfoRow } from "details.slint";
+import { Theme } from "theme.slint";
+import { Store } from "types.slint";
+import { AppIcon, Busy, Button, Callout, ChipRow, ChoiceChip, ProgressBar } from "widgets.slint";
+
+component Quiet inherits Text {
+    color: Theme.text-dim;
+    font-size: Theme.text-body;
+    wrap: word-wrap;
+}
+
+// Every game the person has, wherever it is from, once: installed ones first.
+export component YourGames inherits VerticalLayout {
+    in property <bool> compact;
+    spacing: 12px;
+    Text {
+        text: @tr("Your games");
+        color: Theme.text;
+        font-size: compact ? 16px : 20px;
+        font-weight: 700;
+        accessible-role: text;
+    }
+    if Store.your-games-places.length > 2 : ChipRow {
+        height: 36px;
+        under: Theme.bg;
+        for place[i] in Store.your-games-places : ChoiceChip {
+            text: place;
+            selected: Store.your-games-place == i;
+            clicked => { Store.show-your-games(i); }
+        }
+    }
+    for note in Store.your-games-notes : Quiet { text: note; font-size: Theme.text-small; accessible-role: text; }
+    if Store.your-games-total == 0 : Quiet {
+        text: Store.your-games-offer == 1 ? @tr("No games here yet. Choose a folder with your own console games, or sign in to a game store in Settings.") : @tr("No games here yet. Sign in to a game store to see what you own there.");
+        accessible-role: text;
+    }
+    if Store.your-games-total == 0 && Store.your-games-offer > 0 : HorizontalLayout {
+        alignment: start;
+        Button {
+            text: Store.your-games-offer == 1 ? @tr("Choose a folder with games") : @tr("Sign in");
+            primary: false;
+            clicked => { Store.start-your-games(); }
+        }
+    }
+    if Store.your-games.length > 0 : Rectangle {
+        border-radius: Theme.corner-large;
+        background: Theme.surface;
+        border-width: 1px;
+        border-color: Theme.stroke;
+        clip: true;
+        VerticalLayout {
+            for app[i] in Store.your-games : AppRow {
+                app: app;
+                first: i == 0;
+                clicked => { Store.open(app.id); }
+            }
+        }
+    }
+    if Store.your-games-count > Store.your-games.length || Store.your-games-all : HorizontalLayout {
+        alignment: start;
+        Button {
+            text: Store.your-games-all ? @tr("Show fewer") : @tr("Show all {}", Store.your-games-count);
+            primary: false;
+            accessible-label: Store.your-games-all ? @tr("Show fewer of your games") : @tr("Show all of your games");
+            clicked => { Store.show-all-your-games(!Store.your-games-all); }
+        }
+    }
+}
+
+// The page of a game that is on this computer and in no catalog.
+export component GameBody inherits Rectangle {
+    in property <bool> compact;
+    property <length> pad: compact ? 16px : 32px;
+    Flickable {
+        content-width: self.width;
+        property <int> turn-tick: Store.turn-tick;
+        changed turn-tick => { self.content-y = Store.turned(self.content-y, self.height, self.content-height); }
+        VerticalLayout {
+            padding: root.pad;
+            padding-right: root.pad + max(0px, root.width - 2 * root.pad - 860px);
+            padding-bottom: root.pad + 24px;
+            spacing: 18px;
+            alignment: start;
+            HorizontalLayout {
+                spacing: compact ? 14px : 18px;
+                VerticalLayout {
+                    alignment: start;
+                    AppIcon {
+                        initials: Store.app.initials;
+                        tint: Store.app.tint;
+                        icon: Store.app.icon;
+                        size: compact ? 72px : 96px;
+                        may-widen: true;
+                    }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    spacing: 4px;
+                    horizontal-stretch: 1;
+                    min-width: 0px;
+                    Text { text: Store.app.name; color: Theme.text; font-size: compact ? 22px : 30px; font-weight: 800; wrap: word-wrap; accessible-role: text; }
+                    Quiet { text: Store.game.from; accessible-role: text; }
+                    if Store.game.played != "" : Quiet { text: Store.game.played; accessible-role: text; }
+                }
+            }
+            if Store.game.trouble != "" : Callout { tone: Theme.warn; text: Store.game.trouble; }
+            if Store.game.loading : Busy { }
+            if !Store.game.loading : FlexboxLayout {
+                spacing: 8px;
+                for button in Store.game-buttons : Button {
+                    text: button.text;
+                    primary: button.primary;
+                    enabled: button.enabled;
+                    clicked => { Store.press-game(button.what); }
+                }
+            }
+            // What it needs is on its way: how far, and what follows.
+            if Store.helper-going : VerticalLayout {
+                spacing: 8px;
+                Text {
+                    text: Store.helper-queued ? @tr("Queued  ·  waiting its turn") : Store.install-step != "" ? Store.install-step : Store.install-progress <= 0 ? @tr("Installing {}", Store.helper-now) : @tr("Installing {}  ·  {}%", Store.helper-now, round(Store.install-progress * 100));
+                    color: Theme.text;
+                    font-size: Theme.text-body;
+                    wrap: word-wrap;
+                    accessible-role: text;
+                }
+                if !Store.helper-queued : ProgressBar { value: Store.install-progress; accessible-label: Store.helper-now; accessible-value: round(Store.install-progress * 100); accessible-value-minimum: 0; accessible-value-maximum: 100; }
+                Quiet { text: @tr("{} follows by itself.", Store.app.name); font-size: Theme.text-small; }
+            }
+            if Store.game.note != "" : Quiet { text: Store.game.note; accessible-role: text; }
+            if Store.game.kept-by != "" : Quiet { text: Store.game.kept-by; accessible-role: text; }
+            if Store.game-facts.length > 0 : Rectangle {
+                border-radius: Theme.corner-large;
+                background: Theme.surface;
+                border-width: 1px;
+                border-color: Theme.stroke;
+                VerticalLayout {
+                    padding: 16px;
+                    Text { text: @tr("Information"); color: Theme.text; font-size: Theme.text-field; font-weight: 700; }
+                    for fact in Store.game-facts : InfoRow { name: fact.name; value: fact.value; }
+                    if Store.game.credit != "" : Rectangle { height: 10px; }
+                    if Store.game.credit != "" : Quiet { text: @tr("Facts from {}", Store.game.credit); font-size: Theme.text-small; accessible-role: text; }
+                }
+            }
+        }
+    }
+}

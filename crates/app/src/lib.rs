@@ -74,6 +74,9 @@ mod drawing;
 mod extras;
 mod first;
 mod focus;
+mod game_folders;
+mod game_page;
+mod games;
 mod information;
 mod models;
 pub mod music;
@@ -628,6 +631,8 @@ pub struct App {
     browser: Browser,
     /// How the person is asked for a folder. Tests answer for them.
     picker: Picker,
+    /// The person's whole library of games (see `games`).
+    games: games::Games,
     /// The folder just chosen for the one download about to start.
     /// A newer copy of the store itself, placed and ready to be restarted into.
     self_new: Mutex<Option<PathBuf>>,
