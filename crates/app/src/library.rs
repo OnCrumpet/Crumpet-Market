@@ -2545,7 +2545,9 @@ impl App {
         let folder = "Unpacked"; // (not shown)
         let unpacked = unpacked.map(|rest| self.dirs.applications.join(folder).join(rest));
         let left = entry.left_behind.iter().map(PathBuf::from);
-        let mut left = left.filter(|left| winrun::is_launcher(left) || install::unpacked::is_launcher(left));
+        let mut left = left.filter(|left| {
+            winrun::folder_of(&self.dirs, left).is_some() || install::unpacked::folder_of(&self.dirs, left).is_some()
+        });
         if entry.store_managed
             && (left.any(|left| left.is_file()) || windows.is_file() || unpacked.is_some_and(|run| run.is_file()))
         {
