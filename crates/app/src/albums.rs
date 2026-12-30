@@ -99,9 +99,9 @@ pub(crate) struct Listening {
     /// (Behind an `Arc`: it goes along with every question, and may be a large library.)
     pub(crate) theirs: Arc<Theirs>,
     /// The front page.
-    pub(crate) rows: Vec<(Row, Shown)>,
+    pub(crate) rows: Rows,
     /// What the search found; `None` while it is looked for.
-    pub(crate) found: Option<Vec<(Row, Shown)>>,
+    pub(crate) found: Option<Rows>,
     pub(crate) whole: Option<Whole>,
     pub(crate) trail: Vec<Step>,
     /// The pages on the way here, so that Back has them at once.
@@ -109,6 +109,9 @@ pub(crate) struct Listening {
     /// The country, the language and Family mode everything was laid out for.
     goes_by: String,
 }
+
+/// Rows with what is in each.
+type Rows = Vec<(Row, Shown)>;
 
 /// What stands in for the list where it could not be had: the person's own music is shown
 /// all the same.
@@ -136,7 +139,7 @@ impl Listening {
     }
 
     /// A search has its answer: kept, unless another was asked since. Says whether it was.
-    fn answered(&mut self, question: u64, found: Vec<(Row, Shown)>) -> bool {
+    fn answered(&mut self, question: u64, found: Rows) -> bool {
         let newest = self.question == question;
         if newest {
             self.found = Some(found);
@@ -145,7 +148,7 @@ impl Listening {
     }
 
     /// The list has come, or has not: then one from before goes on being used.
-    fn list_came(&mut self, read: crumpet_fetch::Result<(Arc<List>, Vec<(Row, Shown)>)>) {
+    fn list_came(&mut self, read: crumpet_fetch::Result<(Arc<List>, Rows)>) {
         self.asking = false;
         if let Ok((list, rows)) = read {
             self.list = Some(list);
@@ -213,7 +216,7 @@ fn is_read_again(before: Option<u64>, on: bool, now: u64) -> bool {
     on && before.is_none_or(|read| read.abs_diff(now) >= OWN_STALE)
 }
 
-fn read_rows(rows: Vec<Row>, list: &List, theirs: &Theirs) -> Vec<(Row, Shown)> {
+fn read_rows(rows: Vec<Row>, list: &List, theirs: &Theirs) -> Rows {
     rows.into_iter().map(|row| (row.clone(), row.read(list, theirs))).collect()
 }
 
