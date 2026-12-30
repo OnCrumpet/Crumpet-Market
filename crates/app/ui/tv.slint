@@ -804,7 +804,10 @@ component TvButton inherits Rectangle {
     property <bool> note-fits: words.preferred-width + root.note-w + (root.was != "" ? root.sale-w + 10 * u : 0px) + 40 * u <= root.width;
     // (Its words beside such a price in a language whose words run long: smaller, where they
     // would take three lines. Only the middle one showed, "страницу в…".)
-    property <bool> crowded: root.bar && root.was != "" && lines-probe.preferred-height > root.height;
+    property <bool> crowded: root.bar && root.was != "" && lines-probe.preferred-height > root.height - 1 * u;
+    // (In a wider typeface than Inter, which not every system has, three lines even then:
+    // so small that all three are inside the button.)
+    property <bool> packed: root.crowded && small-probe.preferred-height > root.height - 1 * u;
     callback clicked;
     accessible-role: button;
     accessible-label: root.text;
@@ -842,7 +845,7 @@ component TvButton inherits Rectangle {
             height: root.bar && root.was != "" ? self.preferred-height : parent.height;
             text: root.text;
             color: primary ? Theme.tv-on-light : Theme.text;
-            font-size: root.crowded ? 11 * u : words.font-size;
+            font-size: root.packed ? 10 * u : root.crowded ? 11 * u : words.font-size;
             font-weight: 700;
             horizontal-alignment: root.bar ? left : center;
             vertical-alignment: center;
@@ -886,6 +889,7 @@ component TvButton inherits Rectangle {
         note-probe := Text { visible: false; text: root.note; font-size: 12 * u; font-weight: 600; }
         words := Text { visible: false; text: root.text; font-size: root.bar ? 14 * u : 13 * u; font-weight: 700; }
         lines-probe := Text { visible: false; width: root.width - 36 * u - root.sale-w; text: root.text; font-size: words.font-size; font-weight: 700; wrap: word-wrap; }
+        small-probe := Text { visible: false; width: root.width - 36 * u - root.sale-w; text: root.text; font-size: 11 * u; font-weight: 700; wrap: word-wrap; }
         sale-probe := PriceTag { visible: false; price: root.price; was: root.was; off: root.off; on-picture: true; font-size: 12 * u; }
         tall-probe := PriceTag { visible: false; price: root.price; was: root.was; off: root.off; on-picture: true; stacked: true; font-size: 11 * u; }
         if root.bar && root.was != "" : PriceTag {
