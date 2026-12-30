@@ -412,6 +412,11 @@ fn no_tips() -> String {
     format!(r#"{{"settings":{{"welcomed":true,"tips_away":[{}]}}}}"#, away.join(","))
 }
 
+/// The button that opens the first of the day's picks.
+fn view_first_pick(s: &Session) -> String {
+    format!("View {}", s.store().get_picks().row_data(0).expect("a pick").name)
+}
+
 impl Session {
     fn store(&self) -> Store<'_> {
         self.ui.global::<Store>()

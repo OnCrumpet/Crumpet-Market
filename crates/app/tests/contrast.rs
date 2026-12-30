@@ -153,7 +153,7 @@ fn banner_grounds(shade: &Shade) -> Vec<Rgb> {
 #[test]
 fn everything_on_an_apps_own_colour_can_be_read_whatever_that_colour_is() {
     for shade in Shade::both() {
-        let (faint, strength) = hex(between(LISTS, "Today’s picks", "color: #", ";"));
+        let (faint, strength) = hex(between(LISTS, "text: PickWords.label(app)", "color: #", ";"));
         let dots =
             number(LISTS, "background: compact ? Theme.text.with-alpha", "white.with-alpha(i == root.at ? 1 : ", ")");
         let label = hex(between(LISTS, "component SourceChip", "background: root.on-picture ? #", " "));

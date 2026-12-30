@@ -715,7 +715,7 @@ export component SettingsCards inherits Rectangle {
             if Store.settings-section == 2 : SettingsCard {
                 title: @tr("Recommendations");
                 ToggleRow {
-                    title: @tr("Recommend the apps everyone knows");
+                    title: @tr("Recommend the most used apps");
                     about: SettingsWords.well-known;
                     checked: Store.show-essentials;
                     toggled(on) => { Store.set-essentials(on); }
