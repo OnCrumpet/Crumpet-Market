@@ -41,7 +41,7 @@ fn press_until(s: &Session, key: Key, so: impl Fn(&Session) -> bool) {
             i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(900));
             return;
         }
-        s.press(key.clone());
+        s.press(key);
     }
     panic!("never; on {:?}, with {:?}", s.focused(), keys(s));
 }

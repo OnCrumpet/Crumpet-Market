@@ -1666,6 +1666,21 @@ impl App {
         Ok(())
     }
 
+    /// [`App::ensure_browser`] for something the person waits for, while `going`. A download of it
+    /// that was stopped a moment ago holds the file until its last question to the network ends
+    /// (half a minute at most): waited for, not taken for another app's.
+    pub(crate) fn ensure_browser_soon(&self, going: &dyn Fn() -> bool) -> crumpet_fetch::Result<()> {
+        let begun = std::time::Instant::now();
+        loop {
+            let fetched = self.ensure_browser(&mut |_, _| going()).map(|_| ());
+            let held = matches!(&fetched, Err(e) if e.to_string().contains(crumpet_fetch::http::ALREADY_COMING));
+            if !held || !going() || begun.elapsed().as_secs() > 40 {
+                return fetched;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(500));
+        }
+    }
+
     /// Crumpet Browser, ready to start: the copy on this device, or, when there is none, one
     /// the store fetches and installs here and now. The person is never sent to get it.
     /// What was installed waits in `fetched` for [`App::record_fetched`].

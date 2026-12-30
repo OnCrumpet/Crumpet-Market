@@ -1265,7 +1265,7 @@ impl App {
             // (Pressed again while it is on its way: once is enough.)
             if !self.servers(|servers| std::mem::replace(&mut servers.browser_coming, true)) {
                 self.job(
-                    |app| app.ensure_browser(&mut |_, _| true),
+                    |app| app.ensure_browser_soon(&|| true),
                     move |app, ui, done| {
                         app.servers(|servers| servers.browser_coming = false);
                         match done {
