@@ -264,7 +264,7 @@ fn start_on(
         notifier: Some(Arc::new(move |_title: &str, body: &str| said.lock().unwrap().push(body.to_string()))),
         runner: Some(Arc::new(move |program: &std::path::Path, args: &[String]| {
             web_record.lock().unwrap().push((program.to_path_buf(), args.join(" ")));
-            args.iter().for_each(|arg| itch::answer(arg));
+            args.iter().filter_map(|arg| arg.strip_prefix("--url=")).for_each(itch::answer);
             // A Crumpet Browser asked to hand something back: it says at once that it knows
             // what was asked for, and the person agrees. A Steam library, or a
             // sign-in to GOG or Epic (the store's one-time code).
