@@ -329,22 +329,33 @@ fn the_links_of_a_description_stay_on_the_screen() {
 fn what_wikipedia_says_can_be_read_to_its_end() {
     let s = start_with("linux-tv", Shell::Tv, Some(STILL));
     s.app.open(&s.ui, "github:tidewave/tidewave");
-    let words = "It is a made-up player, described here at some length. ".repeat(30);
-    s.store().set_borrowed_about("Short.".into());
+    let words = "It is a made-up player, described here at some length. ".repeat(90);
+    s.store().set_borrowed_about(words.trim().into());
+    let credit =
+        crumpet_market::Credit { source: "Wikipedia".into(), licence: "CC BY-SA 4.0".into(), ..Default::default() };
+    s.store().set_borrowed_about_credit(credit);
     s.activate("About");
     wait(50);
-    assert!(!s.has("Read more"), "nothing more to read of a short one");
-    s.store().set_borrowed_about(words.trim().into());
-    wait(50);
     s.press(Key::DownArrow);
+    assert!(s.tv_on("What it is"));
     s.press(Key::DownArrow);
-    assert!(s.tv_on("Read more"));
+    assert!(s.tv_on("From Wikipedia"));
+    assert!(s.labelled(words.trim()).len() <= 1, "only its start is on the page");
     s.press(Key::Return);
     wait(50);
-    assert_eq!(s.labelled(words.trim()).len(), 2, "opened over the page, where they are cut");
-    // Back is the page again, on the same button.
+    assert!(s.has("Up and Down to read. OK or Back to close."), "and how to read it is said");
+    for _ in 0..40 {
+        s.press(Key::DownArrow);
+        wait(400);
+    }
+    // (The card it was opened from holds the same words, and does not move.)
+    let ends = s.labelled(words.trim()).into_iter().map(|text| text.absolute_position().y + text.size().height);
+    let end = ends.fold(f32::MAX, f32::min);
+    let (how, ..) = drawn(&s, "Up and Down to read. OK or Back to close.");
+    assert!(end <= how && end > how / 2.0, "its last line is above how to read it: {end}, {how}");
+    // Back is the page again, on the same words.
     s.press(Key::Escape);
-    assert!(s.tv_on("Read more") && s.store().get_details_open());
+    assert!(s.tv_on("From Wikipedia") && s.store().get_details_open());
 }
 
 #[test]
@@ -356,13 +367,98 @@ fn an_app_being_looked_up_has_the_highlight() {
     assert!(s.tv_on("Looking it up…"));
 }
 
+/// Every stop under Safety and About is something to press, in sight and whole when the
+/// remote is on it. (Two of them were only there to be scrolled: a person had to find
+/// them first, and their top went under the tabs.)
 #[test]
-fn ok_opens_a_page_only_from_a_button_that_is_seen() {
+fn every_stop_under_safety_and_about_can_be_pressed_and_is_seen_whole() {
     let s = start_with("linux-tv", Shell::Tv, Some(STILL));
     s.app.open(&s.ui, "github:tidewave/tidewave");
-    let opened = Rc::new(Cell::new(0));
-    let seen = opened.clone();
-    s.store().on_open_url(move |_| seen.set(seen.get() + 1));
+    let long = "It is a made-up player, described here at some length. ".repeat(30);
+    s.store().set_about(long.trim().into());
+    s.store().set_borrowed_about(long.trim().into());
+    s.store().on_open_url(|_| ());
+    // (More of each than the page has room for, so that it has to move.)
+    let links = (0..12).map(|n| crumpet_market::PageLink { label: format!("Page {n}").into(), ..Default::default() });
+    s.store().set_links(ModelRc::new(VecModel::from(links.collect::<Vec<_>>())));
+    let known = (0..12).map(|n| crumpet_market::Check { title: format!("Thing {n}").into(), ..Default::default() });
+    s.store().set_glance_all(ModelRc::new(VecModel::from(known.collect::<Vec<_>>())));
+    for tab in ["Safety", "About"] {
+        s.activate(tab);
+        wait(50);
+        let mut stops = Vec::new();
+        loop {
+            s.press(Key::DownArrow);
+            wait(400);
+            let on = s.focused().unwrap_or_default();
+            if stops.last() == Some(&on) {
+                break;
+            }
+            // Whole between the tabs, which it is cut off under, and the end of the page.
+            let (_, tabs, ..) = drawn(&s, tab);
+            let (top, bottom, left, _) = drawn(&s, &on);
+            assert!(top >= tabs && bottom <= height(&s) * 0.95 + 1.0, "{tab}, {on}: {top} to {bottom}, under {tabs}");
+            assert!(left < width(&s) / 2.0, "{tab}, {on}: what is pressed is on the left");
+            stops.push(on);
+            assert!(stops.len() < 40, "{tab}: {stops:?}");
+        }
+        assert!(stops.len() > 12, "{tab}: {stops:?}");
+    }
+}
+
+/// What the page can do comes and goes while the remote is on a row: an install ends, apps
+/// like it arrive. The remote stays on its row, and OK does what that row says. (By their
+/// numbers alone, OK on "Compare side by side" then kept the app at its version.)
+#[test]
+fn the_remote_stays_on_its_row_when_others_arrive() {
+    let s = start_with("linux-tv", Shell::Tv, Some(STILL));
+    s.app.open(&s.ui, "github:tidewave/tidewave");
+    let one = |name: &str| crumpet_market::AppCard { id: "github:a/b".into(), name: name.into(), ..Default::default() };
+    let some = |names: &[&str]| ModelRc::new(VecModel::from(names.iter().map(|name| one(name)).collect::<Vec<_>>()));
+    s.store().set_similar(ModelRc::default());
+    s.activate("About");
+    s.tv_down_to("Technical details");
+    s.store().set_similar(some(&["Hat", "Cap", "Bonnet"]));
+    wait(50);
+    assert!(s.tv_on("Technical details"), "{:?}", s.focused());
+    s.store().set_install_log("Done".into());
+    s.store().set_in_library(true);
+    s.store().set_installed_version("v1".into());
+    wait(50);
+    assert!(s.tv_on("Technical details"), "{:?}", s.focused());
+    s.press(Key::Return);
+    assert_eq!(s.focused().as_deref(), Some("Technical details"));
+    assert_eq!(s.store().get_app().id, "github:tidewave/tidewave", "and no other app is opened");
+    s.press(Key::Escape);
+    s.store().set_in_library(false);
+    s.store().set_installed_version(Default::default());
+    // The comparison, under Overview.
+    let two = vec![crumpet_market::Weighed::default(), crumpet_market::Weighed::default()];
+    s.store().set_weighed(ModelRc::new(VecModel::from(two)));
+    let kept = Rc::new(Cell::new(0));
+    let seen = kept.clone();
+    s.store().on_toggle_hold(move || seen.set(seen.get() + 1));
+    s.activate("Overview");
+    wait(50);
+    s.tv_down_to("Compare side by side");
+    s.store().set_in_library(true);
+    s.store().set_installed_version("v1".into());
+    wait(50);
+    assert!(s.tv_on("Compare side by side"), "{:?}", s.focused());
+    // A row that goes hands its press to no other.
+    s.store().set_weighed(ModelRc::default());
+    wait(50);
+    assert!(s.focused().is_some_and(|on| !on.is_empty()));
+    s.press(Key::Return);
+    assert_eq!(kept.get(), 0);
+    assert!(s.store().get_details_open());
+}
+
+/// The security review, however long, is read from its first line to its last.
+#[test]
+fn a_long_security_review_is_read_to_its_end() {
+    let s = start_with("linux-tv", Shell::Tv, Some(STILL));
+    s.app.open(&s.ui, "github:tidewave/tidewave");
     let facts: Vec<crumpet_market::CreditedNote> = (0..40)
         .map(|n| crumpet_market::CreditedNote {
             title: format!("Advisory {n}").into(),
@@ -374,24 +470,42 @@ fn ok_opens_a_page_only_from_a_button_that_is_seen() {
     s.store().set_vulnerable("40 known vulnerabilities".into());
     s.store().set_vulnerabilities(ModelRc::new(VecModel::from(facts)));
     s.activate("Safety");
-    let known = s.store().get_glance_all().row_count();
-    for _ in 0..=known {
-        s.press(Key::DownArrow);
-    }
-    wait(50);
-    let button = format!("See it on {}", s.store().get_app().source);
-    assert!(!s.tv_on(&button), "its button is below the screen");
+    s.press(Key::DownArrow);
     s.press(Key::Return);
-    assert_eq!(opened.get(), 0);
+    wait(50);
+    let line = |n: usize| format!("Advisory {n}  —  What it is about, in a sentence.");
+    // (Whole between the page's title and the line under it that says how to read.)
+    let how = "Up and Down to read. OK or Back to close.";
+    let seen = |n: usize| {
+        let (_, from, ..) = drawn(&s, "Security review");
+        let (to, ..) = drawn(&s, how);
+        s.labelled(&line(n)).iter().any(|text| {
+            let top = text.absolute_position().y;
+            text.size().width > width(&s) / 3.0 && top >= from && top + text.size().height <= to
+        })
+    };
+    assert_eq!(s.focused().as_deref(), Some("Security review"), "a screen reader is told what is open");
+    assert!(seen(0) && s.has(how));
+    let mut read = vec![false; 40];
     for _ in 0..40 {
-        if s.tv_on(&button) {
-            break;
+        for (n, read) in read.iter_mut().enumerate() {
+            *read |= seen(n);
         }
         s.press(Key::DownArrow);
+        wait(400);
     }
-    assert!(s.tv_on(&button));
+    assert!(read.iter().all(|read| *read), "{read:?}");
+    for _ in 0..40 {
+        s.press(Key::UpArrow);
+    }
+    wait(400);
+    assert!(seen(0), "and back up to its first line");
+    // Opened again it starts at its top, wherever it was left.
+    s.press(Key::DownArrow);
+    s.press(Key::Escape);
     s.press(Key::Return);
-    assert_eq!(opened.get(), 1);
+    wait(400);
+    assert!(seen(0));
 }
 
 /// The box that says that an app is not to be had here lies between the search bar and

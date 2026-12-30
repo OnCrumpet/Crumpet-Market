@@ -1051,6 +1051,40 @@ fn a_page_opens_on_a_source_that_installs_here() {
     }
 }
 
+/// The same where Android apps run through Teacake: what is made for Linux still leads, and
+/// the Android app says what it is. Switched off, nothing is called that any more.
+#[test]
+fn a_linux_version_leads_before_an_android_app_that_runs_here() {
+    use crumpet_fetch::model::{AppId, AppSummary};
+    const FERN: &str = "github:openfern/fern-launcher";
+    const GLACIER: &str = "github:glacier-tools/glacier";
+    let s = start("linux-x64-arch+android", Shell::Desktop);
+    let app = |id: &str, name: &str| {
+        let mut app = AppSummary::new(AppId::parse(id).unwrap(), name);
+        app.homepage = format!("https://github.com/{}", app.id.key);
+        app
+    };
+    let (android, here) = (app(FERN, "Fern Launcher"), app(GLACIER, "Glacier"));
+    let mut entry = AppSummary::new(AppId::parse("brew:glacier").unwrap(), "Glacier");
+    entry.homepage = here.homepage.clone();
+    entry.links = vec![("source", android.homepage.clone())];
+    crumpet_fetch::merge::remember([&android, &here, &entry]);
+    let said = "Android version, through Teacake";
+    let tabs = |s: &Session| -> Vec<(String, bool)> {
+        let tabs = s.store().get_source_tabs();
+        tabs.iter().map(|tab| (tab.id.to_string(), tab.why.contains(said))).collect()
+    };
+    s.app.open(&s.ui, FERN);
+    s.store().invoke_switch_source(FERN.into());
+    assert!(s.store().get_options().row_count() > 0, "it can be installed");
+    assert_eq!(tabs(&s), [(GLACIER.to_string(), false), (FERN.to_string(), true)]);
+    s.app.open(&s.ui, FERN);
+    assert_eq!(s.store().get_app().id, GLACIER);
+    s.store().invoke_set_android_apps(false);
+    s.app.open(&s.ui, GLACIER);
+    assert!(tabs(&s).iter().all(|(_, android)| !android), "{:?}", tabs(&s));
+}
+
 /// A playing video's controls go away a few seconds after the last thing the person
 /// did, and come back at the next; paused, they stay.
 #[test]

@@ -351,6 +351,11 @@ fn its_prices_and_its_add_ons_say_the_whole_sale() {
         if shell == Shell::Tv {
             s.activate("About");
             whole(&s, "", MADE_UP, &format!("{shell:?} {width}, its prices"));
+            // The same facts again, on the page that reads them in full.
+            s.tv_down_to("Technical details");
+            s.press(Key::Return);
+            whole(&s, "TvReader", MADE_UP, &format!("TV {width}, the facts in full"));
+            s.press(Key::Return);
         }
         // On a desk and a phone they are under Compare, beside the sources.
         if shell != Shell::Tv {

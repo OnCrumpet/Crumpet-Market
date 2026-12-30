@@ -194,16 +194,16 @@ fn back_from_one_thing_about_an_app_returns_to_the_list_of_them() {
         s.press(Key::RightArrow);
     }
     s.press(Key::Return);
-    assert!(s.has("Everything about Tidewave"));
+    assert!(s.has("What is known about it"));
     let before = s.ui.root_element().query_descendants().find_all().len();
     s.press(Key::Return);
     let opened = s.ui.root_element().query_descendants().find_all().len();
     assert_ne!(before, opened, "one of them is open");
     s.press(Key::Escape);
-    assert!(s.has("Everything about Tidewave"), "back on the list");
+    assert!(s.has("What is known about it"), "back on the list");
     assert_eq!(s.ui.root_element().query_descendants().find_all().len(), before);
     s.press(Key::Escape);
-    assert!(!s.has("Everything about Tidewave") && s.store().get_details_open());
+    assert!(s.tv_on("Safety") && s.store().get_details_open());
 }
 
 #[test]
