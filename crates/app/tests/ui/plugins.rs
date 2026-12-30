@@ -590,7 +590,9 @@ fn on_a_tv_the_remote_stays_on_family_mode_as_it_takes_community_away() {
         }
         settle();
         s.store().set_page(3);
-        s.press(Key::RightArrow);
+        if !many {
+            s.press(Key::RightArrow);
+        }
         s.tv_down_to(family);
         s.press(Key::Return);
         settle();

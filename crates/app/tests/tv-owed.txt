@@ -68,6 +68,10 @@ open-system-log = a TV shows the update's log itself, the whole screen (`system-
 settings-section = the list of sections on the left of Settings (`set-at`)
 system-from = the system's page is a tab of its own, "This TV"
 
+gog-signin = gog-signin-phone: the screen with every way to sign in; "Sign in on this TV" there does what this does (`App::sign_in_here`)
+epic-signin = the same, from epic-signin-phone
+amazon-signin = the same, from amazon-signin-phone
+steam-signin = the same, from steam-signin-qr
 steam-key-state = a Steam Web API key is had in Crumpet Market's own sign-in window, which a TV does not use (it signs in by code or Crumpet Browser)
 steam-key-note = the same
 steam-key-answer = the same
@@ -113,8 +117,8 @@ store-kept-by = a TV says who updates Crumpet Market under its row in Settings (
 # ---- Plugins: a page on a desk and a phone, a section of Settings on a TV ----
 plugin-groups = the section Plugins of Settings: a switch for each source (Store.sources) and each added store
 plugin = (as plugin-groups)
-open-plugin = (as plugin-groups): what a source does to keep the person safe is under its row while the remote is on it, and its account is under Accounts
-plugin-facts = sources-safety, under the row
+open-plugin = (as plugin-groups): what a source does to keep the person safe is beside the list while the remote is on its row, and its account is under Accounts
+plugin-facts = sources-safety, beside the list
 plugin-tally = (as plugin-facts)
 plugin-store = store-accounts and added-stores, a row for each thing that can be done
 plugin-page = GitHub's own page is for a desk or a phone; whose plugin it is is said on its row

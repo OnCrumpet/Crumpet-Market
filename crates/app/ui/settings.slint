@@ -703,7 +703,7 @@ export component SettingsCards inherits Rectangle {
             if Store.settings-section == 4 && (Store.gog-available) : SettingsCard {
                 title: @tr("GOG");
                 Text {
-                    text: Store.gog-signed-in ? @tr("Signed in. Crumpet Market knows {} in your GOG library and marks them Owned.", Store.gog-summary) : Store.gog-state == 1 ? @tr("Sign in on GOG's page in the window that opened. Close it to stop.") : SettingsWords.gog;
+                    text: Store.gog-signed-in ? @tr("Signed in. Crumpet Market knows {} in your GOG library and marks them Owned.", Store.gog-summary) : Store.gog-state == 1 ? @tr("Sign in on GOG's page in the window that opened. Close it to stop.") : SettingsWords.gog + " " + SettingsWords.gog-window;
                     color: Theme.text-dim;
                     font-size: Theme.text-body;
                     wrap: word-wrap;
@@ -738,7 +738,7 @@ export component SettingsCards inherits Rectangle {
             if Store.settings-section == 4 && (Store.epic-available) : SettingsCard {
                 title: @tr("Epic Games");
                 Text {
-                    text: Store.epic-signed-in ? @tr("Signed in. Crumpet Market knows {} in your Epic library and marks them Owned.", Store.epic-summary) : Store.epic-state == 1 ? @tr("Sign in on Epic's page in the window that opened. Close it to stop.") : SettingsWords.epic;
+                    text: Store.epic-signed-in ? @tr("Signed in. Crumpet Market knows {} in your Epic library and marks them Owned.", Store.epic-summary) : Store.epic-state == 1 ? @tr("Sign in on Epic's page in the window that opened. Close it to stop.") : SettingsWords.epic + " " + SettingsWords.epic-window;
                     color: Theme.text-dim;
                     font-size: Theme.text-body;
                     wrap: word-wrap;
