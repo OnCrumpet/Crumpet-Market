@@ -1,6 +1,7 @@
 //! The Library: what is installed, favourites, and taking things off.
 
 use super::*;
+use crumpet_fetch_install::sign_in::Way;
 
 /// A `.deb` from a release goes to apt, which keeps it from then on: nothing of it
 /// is left in Downloads or handed to a desktop's installer, the library knows which
@@ -769,7 +770,7 @@ fn the_switch_for_telling_gog_playtime_is_in_settings_once_signed_in_on_every_la
     assert!(s.store().get_gog_playtime() && !s.saved().settings.leave_gog_playtime);
     // And when the person signs out of GOG.
     std::fs::write(&waiting, session).unwrap();
-    s.app.gog_signout(&s.ui);
+    s.store().invoke_gog_signout();
     assert!(!waiting.exists());
     // On a TV, a row of the settings, reached and switched with the remote.
     let s = start_with("linux-tv", Shell::Tv, Some(signed_in));
@@ -1057,7 +1058,7 @@ fn a_game_steam_installs_shows_its_progress_joins_the_library_and_can_be_uninsta
     s.click("Sign in to Steam in a browser");
     let mut account = s.saved().shared.steam.unwrap();
     account.owned = vec![4_100_010];
-    s.app.steam_signed_in(&s.ui, account);
+    s.app.keep_sign_in(&s.ui, Way::Elsewhere, account.into());
     s.app.open(&s.ui, "steam:4100010");
     assert_eq!(s.store().get_page_sign_in(), 0, "signed in: known");
     s.store().invoke_install(0);

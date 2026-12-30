@@ -24,7 +24,7 @@ use slint::ComponentHandle;
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
-/// The file Crumpet Browser's answer comes back in (see `accounts::GOG_HAND_BACK`).
+/// The file Crumpet Browser's answer comes back in.
 const HAND_BACK: &str = "amazon.json"; // (not shown)
 
 /// How long what is owned is taken as known before Amazon is asked again.
@@ -46,7 +46,7 @@ impl App {
         self.amazon_signin_by(ui, false)
     }
 
-    /// The same on a TV, from another device (see [`App::gog_signin_phone`]).
+    /// The same on a TV, from another device.
     pub fn amazon_signin_phone(self: &Arc<Self>, ui: &AppWindow) {
         self.amazon_signin_by(ui, true)
     }
@@ -170,7 +170,7 @@ impl App {
         true
     }
 
-    /// As [`App::settle_epic_sign_in`], for Amazon and Nile.
+    /// As [`App::settle_sign_in`], for Amazon and Nile.
     pub fn settle_amazon_sign_in(self: &Arc<Self>, ui: &AppWindow) {
         let nothing = !window::session_kept(&self.amazon_session()) && !nile::home(&self.dirs).exists();
         if nothing || ui.global::<Store>().get_amazon_state() != 0 || self.amazon.read().unwrap().is_some() {

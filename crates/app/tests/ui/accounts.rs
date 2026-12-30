@@ -2,6 +2,7 @@
 
 use super::*;
 use crumpet_fetch_accounts::window::session_kept;
+use crumpet_fetch_install::sign_in::{Shop, Way};
 
 #[test]
 fn a_steam_sign_in_in_the_browser_is_asked_again_about_once_a_day_unseen() {
@@ -197,7 +198,7 @@ fn signed_out_with_a_key_steam_did_not_take_away_the_person_is_told_and_nothing_
     let s = with_a_key_made();
     let session = s.dirs.config.join("steam-session");
     std::fs::write(session.join("refuse-revoke"), "").unwrap();
-    s.app.steam_signout(&s.ui);
+    s.store().invoke_steam_signout();
     assert!(!session_kept(&session), "signed out all the same");
     // (The last word is the signing out's own; what is owed is what the next start reads.)
     assert!(!s.dirs.config.join("steam-key-revoke-owed").exists(), "nothing is left to ask with");
@@ -216,7 +217,7 @@ fn a_key_is_never_taken_away_from_another_account() {
     // Somebody else is signed in by the next start.
     let mut other = s.saved().shared.steam.unwrap();
     other.steamid = "76561198000000002".into();
-    s.app.steam_signed_in(&s.ui, other);
+    s.app.keep_sign_in(&s.ui, Way::Elsewhere, other.into());
     s.app.settle_owed_revoke(&s.ui);
     assert!(!session.join("asked-revoke").exists(), "their key is left alone");
     assert!(s.store().get_toast().contains("may still be on your Steam account"), "{}", s.store().get_toast());
@@ -235,7 +236,7 @@ fn a_steam_key_is_never_used_for_another_account() {
     // and is forgotten here; the person is told it may still be on that account.
     let mut other = s.saved().shared.steam.unwrap();
     other.steamid = "76561198000000002".into();
-    s.app.steam_signed_in(&s.ui, other);
+    s.app.keep_sign_in(&s.ui, Way::Elsewhere, other.into());
     assert!(!s.dirs.config.join("steam-key").exists());
     assert!(s.store().get_steam_key_note().contains("forgotten here"), "{}", s.store().get_steam_key_note());
 }
@@ -664,9 +665,9 @@ fn a_steam_games_page_shows_which_achievements_the_person_has() {
     // out of another store leaves it.
     s.app.open(&s.ui, "steam:620");
     assert_eq!(s.store().get_achievements().row_count(), 2);
-    s.app.gog_signout(&s.ui);
+    s.store().invoke_gog_signout();
     assert_eq!(s.store().get_achievements().row_count(), 2);
-    s.app.steam_signout(&s.ui);
+    s.store().invoke_steam_signout();
     assert_eq!(s.store().get_achievements_summary(), "");
     assert_eq!(s.store().get_achievements().row_count(), 0);
 }
@@ -690,7 +691,7 @@ fn a_gog_games_page_shows_the_achievements_gog_keeps() {
     // Signed out with the page open: what was shown goes.
     s.app.open(&s.ui, "gog:1207658924");
     assert_eq!(s.store().get_achievements().row_count(), 2);
-    s.app.gog_signout(&s.ui);
+    s.store().invoke_gog_signout();
     assert_eq!(s.store().get_achievements().row_count(), 0);
 }
 
@@ -704,7 +705,7 @@ fn games_the_steam_account_owns_are_on_home_by_name() {
     // The account owns a game Steam's store describes, and one it says nothing of.
     let mut account = s.saved().shared.steam.unwrap();
     account.owned = vec![10, 4_100_010];
-    s.app.steam_signed_in(&s.ui, account);
+    s.app.keep_sign_in(&s.ui, Way::Elsewhere, account.into());
     s.app.load_pictures(&s.ui);
     let row = s
         .store()
@@ -748,7 +749,7 @@ fn a_game_here_from_steam_and_owned_on_gog_is_one_card_in_the_library() {
     let seed = r#"{"library":[{"id":"steam:990001","name":"Lanternlight: Definitive Edition","version":"1"}]}"#;
     for shell in [Shell::Desktop, Shell::Tv] {
         let s = start_with("linux-x64-debian", shell, Some(seed));
-        s.app.gog_signin(&s.ui);
+        s.store().invoke_gog_signin();
         assert!(s.store().get_gog_signed_in(), "{}", s.store().get_toast());
         // GOG's copy of it is not a second card under "Yours on GOG": the other game is.
         let yours: Vec<String> = s.store().get_owned().iter().map(|card| card.name.to_string()).collect();
@@ -818,7 +819,7 @@ fn the_games_an_epic_account_owns_have_their_pictures_and_the_list_stays_in_plac
     std::fs::create_dir_all(&icons).unwrap();
     let picture = image::RgbaImage::from_pixel(64, 36, image::Rgba([40, 90, 200, 255]));
     picture.save(icons.join(format!("{}.png", crumpet_fetch::icons::app_key(&own)))).unwrap();
-    s.app.epic_signin(&s.ui);
+    s.store().invoke_epic_signin();
     s.app.load_pictures(&s.ui);
     let list = s.store().get_owned_epic();
     let card = list.iter().find(|card| card.id == own.to_string().as_str()).unwrap();
@@ -847,7 +848,7 @@ fn an_epic_library_is_signed_in_to_installed_from_started_and_signed_out_of() {
         // than the page draws.)
         match shell {
             Shell::Desktop => s.click("Sign in to Epic"),
-            _ => s.app.epic_signin(&s.ui),
+            _ => s.store().invoke_epic_signin(),
         }
         assert!(s.store().get_epic_signed_in(), "{shell:?}: {}", s.store().get_toast());
         assert_eq!(s.store().get_epic_summary(), "2 games");
@@ -894,7 +895,7 @@ fn an_epic_library_is_signed_in_to_installed_from_started_and_signed_out_of() {
         assert_eq!(s.store().get_app().name, "No Longer Sold");
         s.store().set_details_open(false);
 
-        s.app.epic_signout(&s.ui);
+        s.store().invoke_epic_signout();
         assert!(!s.store().get_epic_signed_in() && s.saved().shared.epic.is_none());
         assert!(!vault.exists(), "and so does Epic's key");
         assert_eq!(s.store().get_owned_epic().row_count(), 0);
@@ -1056,7 +1057,7 @@ fn an_epic_sign_in_that_comes_to_nothing_leaves_nobody_half_signed_in() {
     // The window was closed after Epic's page knew who it is.
     half();
     std::fs::write(session.join("closed-early"), "").unwrap();
-    s.app.epic_signin(&s.ui);
+    s.store().invoke_epic_signin();
     assert!(!s.store().get_epic_signed_in() && s.store().get_epic_state() == 0);
     assert!(cleared());
 
@@ -1065,7 +1066,7 @@ fn an_epic_sign_in_that_comes_to_nothing_leaves_nobody_half_signed_in() {
     // first sign-in left is put away by hand, and the last word is that it was not cleared.)
     let _ = std::fs::remove_file(session.join("closed-early"));
     s.store().set_toast("".into());
-    s.app.epic_signin(&s.ui);
+    s.store().invoke_epic_signin();
     let why = if cfg!(target_os = "macos") {
         "The earlier sign-in could not be cleared"
     } else {
@@ -1078,14 +1079,14 @@ fn an_epic_sign_in_that_comes_to_nothing_leaves_nobody_half_signed_in() {
     // another sign-in is under way, here or in another Crumpet app, that one clears up.
     half();
     s.store().set_epic_state(1);
-    s.app.settle_epic_sign_in(&s.ui);
+    s.app.settle_sign_in(&s.ui, Shop::Epic);
     assert!(session.join("cookies").exists());
     s.store().set_epic_state(0);
     let theirs = window::signing_in(&session);
-    s.app.settle_epic_sign_in(&s.ui);
+    s.app.settle_sign_in(&s.ui, Shop::Epic);
     assert!(session.join("cookies").exists());
     drop(theirs);
-    s.app.settle_epic_sign_in(&s.ui);
+    s.app.settle_sign_in(&s.ui, Shop::Epic);
     assert!(cleared());
 
     // Another Crumpet app was signed in meanwhile: the session is that one's.
@@ -1096,7 +1097,7 @@ fn an_epic_sign_in_that_comes_to_nothing_leaves_nobody_half_signed_in() {
         .unwrap_or_else(|_| serde_json::json!({}));
     theirs["epic"] = serde_json::json!({ "name": "Ada", "owned": [] });
     std::fs::write(&library, theirs.to_string()).unwrap();
-    s.app.settle_epic_sign_in(&s.ui);
+    s.app.settle_sign_in(&s.ui, Shop::Epic);
     assert!(session.join("cookies").exists());
 }
 
@@ -1112,7 +1113,7 @@ fn an_epic_sign_in_that_cannot_be_written_down_is_none() {
     let library = s.dirs.config.join("demo-library.json");
     let _ = std::fs::remove_file(&library);
     std::fs::create_dir_all(library.join("in the way")).unwrap();
-    s.app.epic_signin(&s.ui);
+    s.store().invoke_epic_signin();
     assert!(!s.store().get_epic_signed_in());
     assert!(!s.store().get_toast().starts_with("Signed in"), "{}", s.store().get_toast());
     assert_eq!(s.app.session().unwrap(), None);
@@ -1202,7 +1203,7 @@ fn a_games_page_asks_to_sign_in_to_its_store_and_then_offers_what_is_owned() {
         s.app.open(&s.ui, other);
         assert!(s.store().get_handoff_only() && !s.has(&ask_to_install("Epic")));
         // Out again, it is asked again.
-        s.app.epic_signout(&s.ui);
+        s.store().invoke_epic_signout();
         s.app.open(&s.ui, owned);
         assert!(s.has(&ask_to_install("Epic")));
     }
@@ -1229,7 +1230,7 @@ fn a_page_asks_for_a_sign_in_only_where_it_would_change_something() {
     assert_eq!(asked(linux, &gog, Some("$8.99"), |_| ()), 4);
     assert_eq!(asked(linux, &epic, Some("$8.99"), |_| ()), 5);
     assert_eq!(asked(linux, &gog, Some("Free"), |_| ()), 4, "one that is free is installed with the sign-in too");
-    assert_eq!(asked(linux, &gog, Some("$8.99"), |s| s.app.gog_signin(&s.ui)), 0, "signed in: known");
+    assert_eq!(asked(linux, &gog, Some("$8.99"), |s| s.store().invoke_gog_signin()), 0, "signed in: known");
     assert_eq!(asked(linux, &gog, Some("$8.99"), |s| s.store().set_installed_version("1.0".into())), 0, "it is here");
     assert_eq!(asked(linux, &gog, Some("$8.99"), |s| s.store().set_can_open(true)), 0, "here from another store");
     assert_eq!(asked("android-arm64", &gog, Some("$8.99"), |_| ()), 0, "no GOG game runs there");

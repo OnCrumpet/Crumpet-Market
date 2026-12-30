@@ -108,6 +108,7 @@ pub use pictures::{draw_svg_for_another, DRAW_SVG};
 mod settings;
 #[cfg(target_os = "linux")]
 pub mod sigbus;
+mod signing_in;
 #[cfg(target_os = "linux")]
 pub mod stderr;
 mod steam_key;
@@ -853,53 +854,57 @@ impl App {
     /// The same, saying whether it was saved: for what is not to be called done when a
     /// restart would undo it.
     fn saved_state(&self, ui: &AppWindow, change: impl FnOnce(&mut State)) -> bool {
-        let result = {
-            let mut state = self.state.lock().unwrap();
-            change(&mut state);
-            let saved = match &self.state_unreadable {
-                Some(why) => Err(why.clone()),
-                // Sign-ins go to the keyring, where there is one, and not into the file.
-                None => {
-                    let mut written = state.clone();
-                    written.sign_ins = self.keeper.stow(&state.sign_ins);
-                    let mut was = self.library_on_disk.lock().unwrap();
-                    let mut family_was = self.family_on_disk.lock().unwrap();
-                    let (took_in, saved) = written.save_beside(&self.state_path, &mut was, &mut family_was);
-                    state.settings.set_family(written.settings.family());
-                    // What `crumpet-fetch` did meanwhile is now this library's too.
-                    // The sign-ins stay as they are held here: the file's are the
-                    // ones the keyring does not hold. (Also where a file after the library
-                    // could not be written: the library was.)
-                    if took_in {
-                        let sign_ins = std::mem::take(&mut state.shared.sign_ins);
-                        let before = std::mem::replace(&mut state.shared, written.shared);
-                        state.shared.sign_ins = sign_ins;
-                        // Shown at the next look at the library (`look_at_library`),
-                        // once whatever asked for this change has finished showing
-                        // its own.
-                        self.library_stale.lock().unwrap().get_or_insert(before);
-                    }
-                    saved.map_err(|e| e.to_string())
-                }
-            };
-            // The person's other devices see this one's list as it now is. (A folder
-            // that cannot be written to is said in Settings, not at every change.)
-            if !state.settings.sync_folder.is_empty() && !state.settings.device_id.is_empty() {
-                let written = crumpet_fetch_accounts::sync::write(
-                    std::path::Path::new(&state.settings.sync_folder),
-                    &state.settings.device_id,
-                    &state,
-                );
-                // Said in Settings beside the folder, not at every change.
-                ui.global::<Store>().set_sync_problem(written.is_err());
-            }
-            saved
-        };
-        if let Err(e) = &result {
+        let written = self.write_state(ui, change);
+        if let Err(e) = &written {
             self.toast(ui, &format!("Couldn't save your settings: {e}"), true);
         }
+        written.is_ok()
+    }
+
+    /// The same, saying why it was not: for what tells the person in words of its own.
+    fn write_state(&self, ui: &AppWindow, change: impl FnOnce(&mut State)) -> Result<(), String> {
+        let mut state = self.state.lock().unwrap();
+        change(&mut state);
+        let saved = match &self.state_unreadable {
+            Some(why) => Err(why.clone()),
+            // Sign-ins go to the keyring, where there is one, and not into the file.
+            None => {
+                let mut written = state.clone();
+                written.sign_ins = self.keeper.stow(&state.sign_ins);
+                let mut was = self.library_on_disk.lock().unwrap();
+                let mut family_was = self.family_on_disk.lock().unwrap();
+                let (took_in, saved) = written.save_beside(&self.state_path, &mut was, &mut family_was);
+                state.settings.set_family(written.settings.family());
+                // What `crumpet-fetch` did meanwhile is now this library's too.
+                // The sign-ins stay as they are held here: the file's are the
+                // ones the keyring does not hold. (Also where a file after the library
+                // could not be written: the library was.)
+                if took_in {
+                    let sign_ins = std::mem::take(&mut state.shared.sign_ins);
+                    let before = std::mem::replace(&mut state.shared, written.shared);
+                    state.shared.sign_ins = sign_ins;
+                    // Shown at the next look at the library (`look_at_library`),
+                    // once whatever asked for this change has finished showing
+                    // its own.
+                    self.library_stale.lock().unwrap().get_or_insert(before);
+                }
+                saved.map_err(|e| e.to_string())
+            }
+        };
+        // The person's other devices see this one's list as it now is. (A folder
+        // that cannot be written to is said in Settings, not at every change.)
+        if !state.settings.sync_folder.is_empty() && !state.settings.device_id.is_empty() {
+            let written = crumpet_fetch_accounts::sync::write(
+                std::path::Path::new(&state.settings.sync_folder),
+                &state.settings.device_id,
+                &state,
+            );
+            // Said in Settings beside the folder, not at every change.
+            ui.global::<Store>().set_sync_problem(written.is_err());
+        }
+        drop(state);
         self.tell_of_android_apps();
-        result.is_ok()
+        saved
     }
 
     /// Tell the catalog which apps of the library are Android's, on a Linux: they are updated
@@ -1275,7 +1280,7 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
             // what is new on the person's GOG wishlist.
             app.check_prices();
             app.check_gog_wishlist();
-            app.refresh_epic_quietly();
+            app.ask_again_what_is_owned();
             app.refresh_amazon_quietly();
         });
     }
@@ -1297,7 +1302,7 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
                 tests_asked.set(std::time::Instant::now());
                 app.load_own_tests();
             }
-            app.refresh_epic_quietly();
+            app.ask_again_what_is_owned();
             app.refresh_amazon_quietly();
             app.check_reported();
             let hours = app.state().check_every_hours();
