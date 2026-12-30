@@ -119,6 +119,13 @@ fn a_launcher_no_source_has_is_said_to_be_missing() {
     assert_eq!(s.store().get_install_problem().summary, "Marlin Launcher could not be installed.");
 }
 
+/// Which of the open page's files is the one that Steam installs.
+fn with_steam(s: &Session) -> i32 {
+    let verbs: Vec<String> = s.store().get_options().iter().map(|option| option.verb.to_string()).collect();
+    let at = verbs.iter().position(|verb| verb == "Install with Steam");
+    at.unwrap_or_else(|| panic!("{verbs:?}")) as i32
+}
+
 /// A Steam game on a device without Steam.
 #[test]
 fn one_press_installs_steam_for_a_steam_game() {
@@ -126,10 +133,12 @@ fn one_press_installs_steam_for_a_steam_game() {
         let s = start("linux-x64-debian", shell);
         s.app.stand_in("Steam", "apt:pinecone");
         s.app.open(&s.ui, "steam:4100020");
-        let verb = s.store().get_options().row_data(0).unwrap().verb;
         assert!(!s.has("Install Steam"), "{shell:?}: its own button does both");
+        // It costs money: its page comes first, on the web, and that needs no Steam.
         s.store().invoke_install(0);
-        assert!(asked_of_the_system(&s).contains("pinecone"), "{shell:?}: {verb}");
+        assert_eq!(asked_of_the_system(&s), "", "{shell:?}");
+        s.store().invoke_install(with_steam(&s));
+        assert!(asked_of_the_system(&s).contains("pinecone"), "{shell:?}");
         assert_eq!(s.store().get_app().id, "steam:4100020", "{shell:?}: the page stays");
     }
 }
@@ -185,7 +194,7 @@ fn steam_goes_in_after_the_flatpak_it_comes_through() {
     std::fs::set_permissions(&s.dirs.flatpak, std::fs::Permissions::from_mode(0o755)).unwrap();
     when_a_package_is_installed(&s, "");
     s.app.open(&s.ui, "steam:4100020");
-    s.store().invoke_install(0);
+    s.store().invoke_install(with_steam(&s));
     assert!(asked_of_the_system(&s).contains("flatpak"), "{}", s.store().get_install_problem().summary);
     let said = std::fs::read_to_string(&calls).unwrap_or_default();
     assert!(said.contains("remote-add") && said.contains("Quillpad"), "{said:?}");
