@@ -150,6 +150,8 @@ fn a_model_got_in_jan_is_opened_and_only_forgotten() {
     let folder = models_of(&s).join(&in_jan(&s)[0]);
     std::fs::remove_file(folder.join(".crumpet")).unwrap();
     let named = std::fs::read_dir(&folder).unwrap().count();
+    s.app.open(&s.ui, SMALL);
+    assert!(s.store().get_can_open());
     s.store().invoke_remove_from_library(SMALL.into());
     assert!(s.saved().shared.library.is_empty());
     assert_eq!(std::fs::read_dir(&folder).unwrap().count(), named, "nothing of it was touched");

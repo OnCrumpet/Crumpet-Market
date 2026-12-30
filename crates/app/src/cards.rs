@@ -10,6 +10,20 @@ use crumpet_fetch_install::install::{self, Action};
 use slint::{Model, ModelRc, SharedString, VecModel};
 use std::sync::Arc;
 
+/// What an app is, in the language in use where Crumpet wrote it: word for word one of our
+/// own texts, or of an AI model all of them, which have the size and the maker in them.
+/// Everything else is its maker's or its store's, and stays as they wrote it.
+pub(crate) fn summary_shown(id: &AppId, summary: &str) -> SharedString {
+    match id.source {
+        SourceKind::HuggingFace => l(summary),
+        _ => i18n::exact(summary).into(),
+    }
+}
+
+fn shown_by_id(id: &str, summary: &str) -> SharedString {
+    AppId::parse(id).map_or_else(|| i18n::exact(summary).into(), |id| summary_shown(&id, summary))
+}
+
 /// How a listing shows something for adults: the card as it is, but for its logo,
 /// which is covered, and what it says about itself, which gives way to a warning
 /// until it is chosen.
@@ -595,7 +609,7 @@ impl App {
             // A store's list that names no maker gives the store's name in their place,
             // which the card's chip already says.
             author: if app.author == app.id.source.label() { SharedString::new() } else { app.author.clone().into() },
-            summary: i18n::exact(&app.summary).into(),
+            summary: summary_shown(&app.id, &app.summary),
             whole: SharedString::new(),
             // A repository package says which repository; the rest say which service.
             // (A torrent says it is one, by itself: never a store's name.)
@@ -687,7 +701,7 @@ impl App {
             id: app.id.as_str().into(),
             name: app.name.as_str().into(),
             author: app.author.as_str().into(),
-            summary: i18n::exact(&app.summary).into(),
+            summary: shown_by_id(&app.id, &app.summary),
             whole: SharedString::new(),
             source: l(source),
             download_only: false,
@@ -759,7 +773,7 @@ impl App {
             id: favourite.id.as_str().into(),
             name: favourite.name.as_str().into(),
             author: favourite.author.as_str().into(),
-            summary: i18n::exact(&favourite.summary).into(),
+            summary: shown_by_id(&favourite.id, &favourite.summary),
             whole: SharedString::new(),
             source: l(source_name(&favourite.id, &state.settings)),
             download_only: false,

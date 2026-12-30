@@ -1119,7 +1119,7 @@ impl App {
             return;
         }
         if !app.summary.is_empty() {
-            card.summary = app.summary.clone().into();
+            card.summary = crate::cards::summary_shown(&app.id, &app.summary);
         }
         card.verified = false;
     }
