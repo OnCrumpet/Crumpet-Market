@@ -1121,8 +1121,12 @@ component TvFact inherits Rectangle {
         spacing: 12 * root.u;
         // (Empty under the other arrangement, whose height is then its own words' alone.)
         name-text := Text { width: (root.narrow ? 96 : 130) * root.u; text: root.stacked ? "" : root.name; color: Theme.text-dim; font-size: 12 * root.u; wrap: word-wrap; }
-        value-text := Text { horizontal-stretch: root.was != "" && !root.narrow ? 0 : 1; text: root.stacked || root.was != "" ? "" : root.value; color: Theme.text; font-size: 12 * root.u; font-weight: root.narrow ? 600 : 400; horizontal-alignment: root.narrow ? right : left; wrap: word-wrap; }
-        if root.was != "" : PriceTag { price: root.price; was: root.was; off: root.off; at-start: !root.narrow; horizontal-stretch: root.narrow ? 0 : 1; font-size: 12 * root.u; }
+        // (Together, so that a price stands where the words of the other facts begin.)
+        HorizontalLayout {
+            horizontal-stretch: 1;
+            value-text := Text { horizontal-stretch: root.was != "" && !root.narrow ? 0 : 1; text: root.stacked || root.was != "" ? "" : root.value; color: Theme.text; font-size: 12 * root.u; font-weight: root.narrow ? 600 : 400; horizontal-alignment: root.narrow ? right : left; wrap: word-wrap; }
+            if root.was != "" : PriceTag { price: root.price; was: root.was; off: root.off; at-start: !root.narrow; horizontal-stretch: root.narrow ? 0 : 1; font-size: 12 * root.u; }
+        }
     }
 }
 
