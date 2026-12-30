@@ -225,8 +225,8 @@ msgid "Add a store"
 msgstr "添加商店"
 
 msgctxt "SettingsWords"
-msgid "Add a store somebody else runs by its address. It can be a Flatpak store, a store in Crumpet's own format, a list of apps, or on Android an F-Droid repository. You see who runs it before you add it. Its apps are then searched and installed like any others."
-msgstr "通过地址添加由他人运营的商店。它可以是 Flatpak 商店、采用 Crumpet 自有格式的商店、应用列表，或者 Android 上的 F-Droid 软件库。添加之前你会看到由谁运营。之后，其中的应用会像其他应用一样被搜索和安装。"
+msgid "Add a store somebody else runs by its address. It can be a Flatpak store, a store in Crumpet's own format, a list of apps or, where Android apps can be installed, an F-Droid repository. You see who runs it before you add it. Its apps are then searched and installed like any others."
+msgstr "通过地址添加由他人运营的商店。它可以是 Flatpak 商店、采用 Crumpet 自有格式的商店、应用列表，或者在可以安装 Android 应用的设备上添加 F-Droid 软件库。添加之前你会看到由谁运营。之后，其中的应用会像其他应用一样被搜索和安装。"
 
 msgctxt "PluginsBody"
 msgid "Add by address"
@@ -442,13 +442,13 @@ msgctxt "TvShell"
 msgid "Android app repositories"
 msgstr "Android 应用软件库"
 
+msgctxt "SettingsCards"
+msgid "Android apps"
+msgstr "Android 应用"
+
 msgctxt "SettingsWords"
 msgid "Android apps can also come from repositories in F-Droid's format, each run by somebody else: a project for its own apps, or a person who gathers many. Switch one on and its apps are searched and shown under its own name. Each says who built its apps. To add another, paste the link from its own page under Add by address."
 msgstr "Android 应用也可以来自 F-Droid 格式的软件库，每个软件库都由他人运营：可能是某个项目发布自己的应用，也可能是某人收集了许多应用。启用后，其中的应用会被搜索，并以该软件库自己的名称显示。每个软件库都会说明应用由谁构建。要添加另一个，请从它自己的页面复制链接，粘贴到“按地址添加”中。"
-
-msgctxt "SettingsCards"
-msgid "Android games"
-msgstr "Android 游戏"
 
 msgctxt "TvShell"
 msgid "Announcement"
@@ -1355,8 +1355,8 @@ msgid "Crumpet Market sets Windows programs up to run here through Proton, each 
 msgstr "Crumpet Market 会将 Windows 程序设置为通过 Proton 在此运行，每个程序都有自己的文件夹。大多数可用，但不是全部。第一个需要下载约 700 MB。"
 
 msgctxt "SettingsWords"
-msgid "Crumpet Market sets up free games from F-Droid to run here through Teacake, kept apart from your files. They are made for touch screens, so some are hard to play with a mouse, a controller or a remote. The first one needs up to about 650 MB of downloads and 2 GB of room."
-msgstr "Crumpet Market 会将 F-Droid 的自由游戏设置为通过 Teacake 在此运行，并与你的文件隔开。它们是为触摸屏制作的，因此有些游戏用鼠标、手柄或遥控器很难玩。第一个最多需要下载约 650 MB，并占用 2 GB 空间。"
+msgid "Crumpet Market sets up Android apps to run here through Teacake, kept apart from your files. They come from F-Droid, from other repositories like it, and from makers who publish them themselves. They are made for touch screens, so some are hard to use with a mouse, a controller or a remote. The first one needs up to about 650 MB of downloads and 2 GB of room."
+msgstr "Crumpet Market 会将 Android 应用设置为通过 Teacake 在此运行，并与你的文件隔开。它们来自 F-Droid、其他同类软件库，以及自行发布应用的开发者。它们是为触摸屏制作的，因此有些应用用鼠标、手柄或遥控器很难使用。第一个最多需要下载约 650 MB，并占用 2 GB 空间。"
 
 msgctxt "SettingsWords"
 msgid "Crumpet Market speaks to qBittorrent through its web interface, which you switch on in qBittorrent's own settings and give a name and a password. Torrents are handed to it, their progress is shown on their pages, and a search also asks the plugins installed in it. The password is kept in Crumpet Market's settings file on this device."
@@ -1783,8 +1783,8 @@ msgid "For ages: what is rated for older children is left out too"
 msgstr "适用年龄：为较大儿童评级的内容也会被排除"
 
 msgctxt "SettingsWords"
-msgid "For the first Android game, GitHub and Flathub: that this device fetched what runs it"
-msgstr "首个 Android 游戏：GitHub 和 Flathub 会得知此设备获取了运行它所需的内容"
+msgid "For the first Android app, GitHub and Flathub: that this device fetched what runs it"
+msgstr "首个 Android 应用：GitHub 和 Flathub 会得知此设备获取了运行它所需的内容"
 
 msgctxt "TorrentsPanel"
 msgid "For this device ({})"
@@ -3217,12 +3217,12 @@ msgid "Off, adult things are only ever found by searching. On, they may also app
 msgstr "关闭时，成人内容只能通过搜索找到。开启时，它们也可能出现在首页，并像其他地方一样被遮盖。"
 
 msgctxt "SettingsCards"
-msgid "Offer Android games"
-msgstr "提供 Android 游戏"
+msgid "Offer Android apps"
+msgstr "提供 Android 应用"
 
 msgctxt "TvShell"
-msgid "Offer Android games, set up to run here through Teacake"
-msgstr "提供 Android 游戏，并设置为通过 Teacake 在此运行"
+msgid "Offer Android apps, set up to run here through Teacake"
+msgstr "提供 Android 应用，并设置为通过 Teacake 在此运行"
 
 msgctxt "SettingsCards"
 msgid "Offer Windows apps"

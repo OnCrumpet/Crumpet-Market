@@ -81,7 +81,6 @@ impl App {
         if members.len() < 2 {
             return None;
         }
-        let os = self.platform.read().unwrap().os;
         let unusable = self.unusable.lock().unwrap().clone();
         let kept = self.source_facts.lock().unwrap().clone();
         let lowest_price = self.state.lock().unwrap().settings.best_lowest_price;
@@ -98,7 +97,7 @@ impl App {
                     owned: self.owns(id),
                     unusable: unusable.contains(&lower)
                         || crate::safety::only_to_look_at(id.source, &self.platform.read().unwrap()),
-                    through_proton: crate::safety::for_another_system(id.source, os).is_some(),
+                    through_proton: self.made_elsewhere(id).is_some(),
                     picked: false,
                     price: kept.get(&lower).map(|kept| kept.fact.clone()).unwrap_or_default(),
                     official: false,
@@ -193,10 +192,7 @@ impl App {
         };
         // A Windows version run through Proton, or an Android one through Teacake, leads
         // only where it is the only way: on a Linux, what is made for it comes first.
-        let os = self.platform.read().unwrap().os;
-        let borrowed = |member: &str| {
-            AppId::parse(member).is_some_and(|id| crate::safety::for_another_system(id.source, os).is_some())
-        };
+        let borrowed = |member: &str| AppId::parse(member).is_some_and(|id| self.made_elsewhere(&id).is_some());
         let made_here = || {
             borrowed(id)
                 .then(|| {

@@ -183,6 +183,9 @@ impl App {
                             crumpet_fetch::model::AppId::parse(&entry.package)
                                 .is_some_and(|package| catalog.package_on_device(&package).is_none())
                         })
+                        // (An Android app from before that package is still here, and nothing
+                        // else leads to it.)
+                        .filter(|entry| !app.is_teacakes(entry))
                         .map(|entry| entry.id.clone())
                         .collect()
                 };
@@ -771,9 +774,10 @@ impl App {
         );
     }
 
-    /// Have Teacake take an Android game off this Linux, with what was saved in it. It
+    /// Have Teacake take an Android app off this Linux, with what was saved in it. It
     /// leaves the library once it is gone: where Teacake could not, it is still here, and
-    /// can be removed another time.
+    /// can be removed another time. (Where it was there before a package or a Flatpak of the same
+    /// app, that one goes next: see `forget_removed`.)
     fn uninstall_by_teacake(self: &Arc<Self>, ui: &AppWindow, entry: InstalledApp) {
         use crumpet_fetch_install::teacake;
         // An update on its way would put it back, without what was saved in it.
@@ -789,14 +793,13 @@ impl App {
         let removed = entry.clone();
         self.job(
             move |app| {
-                let path = PathBuf::from(removed.path.clone().unwrap_or_default());
                 // (Asked before: once it is removed, nothing says what was there.)
-                let stays = teacake::stays_behind(&app.dirs, &path);
+                let mut placed = removed.path.iter().chain(&removed.left_behind).map(Path::new);
+                let stays = placed.find_map(|path| teacake::stays_behind(&app.dirs, path));
                 let state = app.state();
                 let gone = install::remove_app(&app.dirs, &state, &removed);
-                // Another entry that is started by the same file keeps it, and this one goes.
-                let anothers = state.library.iter().any(|other| other.id != removed.id && other.path == removed.path);
-                (gone, stays, gone || anothers || !path.is_file())
+                // (Another entry that is started by the same file keeps it, and this one goes.)
+                (gone, stays, gone || !teacake::is_still_here(&app.dirs, &state, &removed))
             },
             move |app, ui, (gone, stays, forget)| {
                 app.leaving.lock().unwrap().remove(&entry.id.to_lowercase());
@@ -812,6 +815,11 @@ impl App {
                     store.set_queued(false);
                 }
                 app.discard_paused(ui, &entry.id);
+                let own = InstalledApp { left_behind: Vec::new(), ..entry.clone() };
+                if app.is_the_systems(&own) && !app.is_teacakes(&own) {
+                    app.update_state(ui, |state| state.forget_left_behind(&entry.left_behind));
+                    return app.forget_removed(ui, &entry.id);
+                }
                 app.forget_entry(ui, &entry.id, gone);
                 if let Some(stays) = stays.filter(|_| gone) {
                     app.toast(ui, stays, false);
@@ -898,7 +906,7 @@ impl App {
         // person's own device only: a demonstration's packages never change.)
         // [Not tried: no test has a package manager whose packages go; on a real
         // Arch or Debian this was not run.]
-        let asked = app_id.clone();
+        let (asked, package) = (app_id.clone(), app_id.clone());
         let called = name.clone();
         let system = self.real_device
             && matches!(
@@ -956,6 +964,10 @@ impl App {
                     Ok(true) => app.toast(ui, &format!("{name} is still on this device"), true),
                     Ok(_) if later => app.toast(ui, &format!("{name} will be gone after a restart"), false),
                     Ok(_) => {
+                        // (Its page may be read again before the device has been looked through.)
+                        if package.source == SourceKind::Aur {
+                            app.aur.lock().unwrap().installed.retain(|(known, _)| *known != package.key);
+                        }
                         if store.get_app().id == id.as_str() {
                             store.set_installed_version(SharedString::new());
                             store.set_install_log(SharedString::new());
@@ -978,7 +990,10 @@ impl App {
                                     app.show_problem(&store, Some(told));
                                 }
                             }
-                            None => app.toast(ui, &format!("{name} uninstalled"), false),
+                            None => {
+                                app.read_page_again(ui, &id);
+                                app.toast(ui, &format!("{name} uninstalled"), false);
+                            }
                         }
                     }
                     Err(Error::Cancelled) => app.toast(ui, &format!("{name} was not uninstalled"), false),
@@ -2117,7 +2132,7 @@ impl App {
                             crate::room::flatpak_app_size(roots, &key)
                         }
                         _ if !flatpak.is_empty() => crate::room::flatpak_app_size(roots, &flatpak),
-                        // (An Android game is in the folder of what it runs in: what is
+                        // (An Android app is in the folder of what it runs in: what is
                         // here of one is a line that starts it, not its size.)
                         _ => path
                             .as_deref()
@@ -2419,6 +2434,12 @@ impl App {
 
     /// Take an app out of the library, and off the device wherever the store can.
     pub(crate) fn forget_removed(self: &Arc<Self>, ui: &AppWindow, id: &str) {
+        // An Android app on Linux is Teacake's to take off, and stays until it has. (Also the
+        // one that a version for Linux took the place of, however that one is removed.)
+        let teacakes = self.state().installed(id).cloned().filter(|entry| self.is_teacakes(entry));
+        if let Some(entry) = teacakes {
+            return self.uninstall_by_teacake(ui, entry);
+        }
         // Installed from a package file: its package manager takes it off first.
         let from_file = self.state().installed(id).map(|entry| (entry.package.clone(), entry.name.clone()));
         if let Some((package, name)) = from_file.filter(|(package, _)| !package.is_empty()) {
@@ -2434,11 +2455,6 @@ impl App {
         });
         if let Some((key, name, from_file)) = flatpak {
             return self.uninstall_flatpak(ui, id, &key, &name, from_file);
-        }
-        // An Android game on Linux is Teacake's to take off, and stays until it has.
-        let teacakes = self.state().installed(id).cloned().filter(|entry| self.is_teacakes(entry));
-        if let Some(entry) = teacakes {
-            return self.uninstall_by_teacake(ui, entry);
         }
         // What the system's own tools look after stays until they have taken it off: gone
         // from the library first, a winget that refused left the app on the device with
@@ -2466,10 +2482,18 @@ impl App {
         self.installing_is(id) || ui.global::<Store>().get_updating_id().as_str().eq_ignore_ascii_case(id)
     }
 
-    /// Is this an Android game that was set up on this Linux through Teacake?
-    fn is_teacakes(&self, entry: &InstalledApp) -> bool {
-        let placed = entry.path.as_deref().filter(|_| entry.store_managed).map(Path::new);
-        placed.is_some_and(|path| crumpet_fetch_install::teacake::folder_of(&self.dirs, path).is_some())
+    /// Is this an Android app that was set up on this Linux through Teacake, or one that was
+    /// until a version for Linux took its place (which Teacake then removes with it)?
+    pub(crate) fn is_teacakes(&self, entry: &InstalledApp) -> bool {
+        let placed = entry.path.iter().filter(|_| entry.store_managed);
+        placed
+            .chain(&entry.left_behind)
+            .any(|path| crumpet_fetch_install::teacake::folder_of(&self.dirs, Path::new(path)).is_some())
+    }
+
+    /// Did a package file or a Flatpak become this app, which the system or Flatpak removes?
+    fn is_the_systems(&self, entry: &InstalledApp) -> bool {
+        AppId::parse(&entry.package).is_some() || install::flatpak_app_id_ok(&entry.flatpak)
     }
 
     /// The library's side of it: the entry, what is known of its updates, its files
@@ -2512,7 +2536,7 @@ impl App {
             );
         }
         // Only files the store itself placed, and only inside its own Applications folder.
-        // (An Android game was asked of Teacake before it came to this: not a second time.)
+        // (An Android app was asked of Teacake before it came to this: not a second time.)
         if !self.is_teacakes(&entry) && install::remove_app(&self.dirs, &self.state(), &entry) {
             message = format!("{} uninstalled", entry.name);
         }
@@ -2561,7 +2585,19 @@ impl App {
             let _ = std::fs::remove_file(self.install_log_path(&app_id));
         }
         self.refresh(ui);
+        self.forget_android_app(id);
+        self.read_page_again(ui, id);
         self.toast(ui, &message, false);
+    }
+
+    /// An app was removed. What its page offers goes by what is here, where Android apps run: the
+    /// version for Linux may be had again now, or the Android app, or that one no longer.
+    fn read_page_again(self: &Arc<Self>, ui: &AppWindow, id: &str) {
+        let store = ui.global::<Store>();
+        let open = store.get_details_open() && store.get_app().id.as_str().eq_ignore_ascii_case(id);
+        if open && self.platform.read().unwrap().runs_android() {
+            self.open_again(ui, id);
+        }
     }
 }
 
