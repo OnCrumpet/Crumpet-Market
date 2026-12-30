@@ -1005,6 +1005,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
             state.settings.github_writes = false;
         });
         app.rebuild_catalog();
+        app.people_row_anew();
         app.refresh_settings(ui);
         app.toast(ui, if cleared { "Signed out of GitHub" } else { "Token saved on this device" }, false);
     });

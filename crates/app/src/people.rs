@@ -878,12 +878,12 @@ impl App {
     }
 
     /// Home's row again where it has nothing and should have: a TV is often on before its
-    /// network is. (A few times: it may have nothing that is shown here.)
+    /// network is. (For some hours: it may have nothing that is shown here.)
     pub(crate) fn look_again_for_people_row(self: &Arc<Self>) {
         let platform = self.platform.read().unwrap().clone();
         let again = {
             let asking = self.people.lock().unwrap();
-            asking.row.is_empty() && asking.looked < 4
+            asking.row.is_empty() && asking.looked < 24
         };
         if again && self.people_known().is_some_and(|known| !known.suited(&platform).is_empty()) {
             self.people.lock().unwrap().looked += 1;

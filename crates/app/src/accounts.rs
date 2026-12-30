@@ -181,6 +181,8 @@ impl App {
                     state.settings.github_writes = writes;
                 });
                 app.rebuild_catalog();
+                // (GitHub is asked for Home's row only where somebody is signed in.)
+                app.people_row_anew();
                 app.refresh_settings(ui);
                 app.toast(ui, "Signed in to GitHub", false);
                 // What the person was sending when they were asked.
