@@ -116,6 +116,11 @@ fn reviewed(summary: &AppSummary, option: Option<&InstallOption>, own: &[Fact], 
 /// asks for what it may reach, it is the better one only once that is known (`own`) and
 /// is nothing much: a Flatpak that reads all the person's files is held by very little.
 fn sandbox(summary: &AppSummary, option: Option<&InstallOption>, own: &[Fact], system: &str) -> CompareCell {
+    // (By an engine of its own, which is no sandbox of the system's: what it does is said
+    // among the page's security details.)
+    if option.is_some_and(|option| option.plan.action == Action::AndroidApp) {
+        return cell(PLAIN, "Through Teacake");
+    }
     let facts = safety::of_app(summary, option, own.to_vec(), system);
     let Some(fact) = facts.iter().find(|fact| fact.about == About::Access) else { return CompareCell::default() };
     // (A Flatpak file on its maker's page asks for as much, and nobody there says what.)
@@ -380,9 +385,22 @@ impl App {
                         return;
                     }
                     let nothing = answer.as_ref().is_some_and(|(details, _)| app.has_nothing_here(details, ""));
-                    let changed = nothing && app.unusable.lock().unwrap().insert(key.clone());
+                    let mut changed = nothing && app.unusable.lock().unwrap().insert(key.clone());
+                    // (Is what it has an Android app, to run here through Teacake?)
+                    if let Some((details, _)) = &answer {
+                        let was = app.made_elsewhere(&details.summary.id);
+                        app.note_android_page(details);
+                        changed |= was != app.made_elsewhere(&details.summary.id);
+                    }
                     let answer = answer.map_or(Asked::Silent, |(details, own)| Asked::Answered(Box::new(details), own));
-                    app.compared.lock().unwrap().insert(key, answer);
+                    {
+                        // (One that gave up late does not undo what was answered since.)
+                        let mut compared = app.compared.lock().unwrap();
+                        let answered = matches!(compared.get(&key), Some(Asked::Answered(..)));
+                        if !(answered && matches!(answer, Asked::Silent)) {
+                            compared.insert(key, answer);
+                        }
+                    }
                     match changed {
                         // (Which one is best here may be another now.)
                         true => app.show_source_tabs(&store),
@@ -549,7 +567,19 @@ impl App {
             }),
         );
         row("Checked", source_says(&|at| reviewed(&summaries[at], option(at), own(at), &system)));
-        row("Sandbox", source_says(&|at| sandbox(&summaries[at], option(at), own(at), &system)));
+        // (What F-Droid and those like it have is kept apart by Android, which a Linux is not:
+        // what stands in for it here is known once there is a file.)
+        let for_android = |at: usize| {
+            matches!(summaries[at].id.source, SourceKind::FDroid | SourceKind::Repo)
+                && self.made_elsewhere(&summaries[at].id).is_some()
+        };
+        row(
+            "Sandbox",
+            source_says(&|at| match option(at).is_none() && for_android(at) {
+                true => CompareCell::default(),
+                false => sandbox(&summaries[at], option(at), own(at), &system),
+            }),
+        );
         row("Published by", each(&|at, _| publisher(&summaries[at], &system)));
         row("Updates", source_says(&|at| updates(summaries[at].id.source, option(at))));
         row("Copy protection", source_says(&|at| copy_protection(summaries[at].id.source)));
@@ -713,6 +743,10 @@ mod tests {
         file.plan.action = Action::FlatpakBundle;
         let cell = sandbox(&project.summary, Some(&file), &[], "Arch Linux");
         assert_eq!((cell.text.as_str(), cell.mark), ("Sandboxed", PLAIN));
+        // An Android app on a Linux: Android is not there to keep it apart.
+        file.plan.action = Action::AndroidApp;
+        let cell = sandbox(&app("fdroid:org.fern"), Some(&file), &[], "Arch Linux");
+        assert_eq!((cell.text.as_str(), cell.mark), ("Through Teacake", PLAIN));
         let snap = sandbox(&app("snap:fern"), None, &safety::of_snap("classic"), "Ubuntu");
         assert_eq!((snap.text.as_str(), snap.mark), ("Not sandboxed", MIND));
         for (id, warning) in [

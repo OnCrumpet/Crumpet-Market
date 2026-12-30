@@ -69,7 +69,7 @@ fn owed_licences(
 /// Has another of the app's sources been chosen, which has not answered yet? What the page
 /// lists is then still the last one's, and the person has just turned that down: nothing
 /// is fetched from it, whichever button, file or question's answer asked for it.
-fn left_already(store: &Store) -> bool {
+pub(crate) fn left_already(store: &Store) -> bool {
     !store.get_switching_to().is_empty()
 }
 
@@ -1191,7 +1191,10 @@ impl App {
                 // Nor is a page that has been shut: the last app shown stays on
                 // record behind Home or the Library, and a failure was "said" on a
                 // page nobody was looking at, with no message at all.
+                // Nor one on its way to another of the app's sources: what is said on it
+                // goes with it.
                 let on_page = store.get_details_open()
+                    && !left_already(&store)
                     && store.get_app().id.as_str().eq_ignore_ascii_case(&details.summary.id.to_string());
                 // Its page was shut while it went on: nothing is under way there any more.
                 // Left as it was, Crumpet Market went on believing that something was

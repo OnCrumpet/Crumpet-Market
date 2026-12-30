@@ -47,6 +47,14 @@ impl App {
         self.found_for_android.lock().unwrap().remove(&id.to_lowercase());
     }
 
+    /// The same of the one whose page this is, by the file it would install.
+    pub(crate) fn note_android_page(&self, details: &crumpet_fetch::model::AppDetails) {
+        let first = details.release.as_ref().and_then(|release| release.options.first());
+        let mut offered = details.summary.clone();
+        offered.install_label = first.map(|option| option.label());
+        self.note_android_apps(&[offered]);
+    }
+
     /// Keep which of these are Android apps to run here through Teacake, and which are not.
     pub(crate) fn note_android_apps(&self, apps: &[AppSummary]) {
         if !self.platform.read().unwrap().runs_android() {

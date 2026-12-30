@@ -20,6 +20,8 @@ thread_local! {
     static LOOK: std::cell::RefCell<Option<Look>> = const { std::cell::RefCell::new(None) };
     /// Whether nothing answers just now.
     static CUT_OFF: Cell<bool> = const { Cell::new(false) };
+    /// Whether what is fetched breaks off, and is looked at when it does.
+    static BREAKS_OFF: Cell<bool> = const { Cell::new(false) };
 }
 
 /// The made-up network, with somebody looking at the page while it is asked.
@@ -46,6 +48,10 @@ impl Http for Watched {
         to: &std::path::Path,
         progress: &mut dyn FnMut(u64, Option<u64>) -> bool,
     ) -> crumpet_fetch::Result<String> {
+        if BREAKS_OFF.with(Cell::get) {
+            look(url);
+            return Err(crumpet_fetch::Error::Network("broke off".into()));
+        }
         DemoHttp.download(url, to, progress)
     }
 }
@@ -255,6 +261,132 @@ fn the_part_of_the_page_being_read_stays_open() {
         s.app.details_back(&s.ui);
         assert_eq!(s.store().get_app().id.as_str(), other, "{shell:?}");
         assert!(s.has("Information"), "{shell:?}: and come back to, it is on About as it was left");
+    }
+}
+
+/// A page is known by its app in whatever letters it was asked for: GitHub's own name of a
+/// project often has others, and Back asks by that one.
+#[test]
+fn a_page_is_the_same_in_other_letters() {
+    let s = start("linux-x64-arch", Shell::Desktop);
+    let key = |id: &str| {
+        s.app.open(&s.ui, id);
+        s.store().get_page_key().to_string()
+    };
+    let asked = key("github:Relay-App/Relay");
+    assert_ne!(key("github:tidewave/tidewave"), asked);
+    assert_eq!(key("github:relay-app/relay"), asked);
+}
+
+/// On a TV, with the remote on the row "Technical details" when the other source answers: it
+/// is on it still, and OK opens that and does nothing else.
+#[test]
+fn on_a_tv_the_remote_stays_on_its_row() {
+    let s = start("linux-x64-arch", Shell::Tv);
+    let other = relay(&s);
+    s.activate("About");
+    s.tv_down_to("Technical details");
+    s.store().invoke_switch_source(other.as_str().into());
+    wait(1000);
+    assert_eq!(s.store().get_app().id.as_str(), other);
+    assert_eq!(s.focused().as_deref(), Some("Technical details"));
+    s.press(Key::Return);
+    let reader =
+        |s: &Session| s.ui.root_element().query_descendants().match_inherits("TvReader").find_first().is_some();
+    assert!(reader(&s), "OK opens what the remote is on");
+}
+
+/// Something of the last source's, open to be read, is shut when the page changes; and the
+/// remote is never on one of the checks that the new source has none of.
+#[test]
+fn on_a_tv_nothing_of_the_last_source_stays_open() {
+    let s = start("linux-x64-arch", Shell::Tv);
+    let other = relay(&s);
+    let things: Vec<_> = s.store().get_glance_all().iter().collect();
+    assert!(things.len() > 2);
+    let last = things.last().unwrap().title.to_string();
+    s.activate("Safety");
+    for _ in 0..things.len() + 3 {
+        s.press(Key::DownArrow);
+        wait(400);
+    }
+    let on = s.focused().unwrap_or_default();
+    assert!(on.starts_with(&last), "on the last of them: {on:?}, not {last:?}");
+    s.press(Key::Return);
+    wait(400);
+    let reader =
+        |s: &Session| s.ui.root_element().query_descendants().match_inherits("TvReader").find_first().is_some();
+    assert!(reader(&s), "it is open to be read");
+    s.store().invoke_switch_source(other.as_str().into());
+    wait(1000);
+    assert!(!reader(&s), "and is not once the page is another source's");
+    assert!(s.focused().is_some_and(|on| !on.is_empty()), "the remote is on something");
+    // Fewer of them than there were.
+    s.store().set_glance_all(slint::ModelRc::new(slint::VecModel::from(things[..2].to_vec())));
+    wait(400);
+    let on = s.focused().unwrap_or_default();
+    assert!(things[..2].iter().any(|thing| on.contains(thing.title.as_str())), "on one that is there: {on:?}");
+}
+
+/// Closed and opened again on a TV, a page has the remote on its main button: also where its
+/// source was changed the last time, from the row of them.
+#[test]
+fn on_a_tv_a_page_opened_again_begins_on_its_main_button() {
+    let s = start("linux-x64-arch", Shell::Tv);
+    let other = relay(&s);
+    let first = s.store().get_app().id.to_string();
+    let main = s.focused().expect("the main button");
+    assert!(main.starts_with("Install"), "{main}");
+    for again in [&first, &other] {
+        s.app.open_named(&s.ui, &first);
+        wait(400);
+        s.press(Key::UpArrow);
+        s.store().invoke_switch_source(other.as_str().into());
+        wait(400);
+        let on = s.focused().unwrap_or_default();
+        assert!(!on.starts_with("Install"), "the remote is on the sources: {on:?}");
+        s.store().invoke_close_details();
+        wait(400);
+        assert!(!s.store().get_details_open());
+        s.app.open_named(&s.ui, again);
+        wait(400);
+        let on = s.focused().unwrap_or_default();
+        assert!(on.starts_with("Install"), "{again}: {on:?}");
+        // And from there a source is chosen as it was the first time.
+        s.press(Key::UpArrow);
+        let to = if again == &first { &other } else { &first };
+        s.store().invoke_switch_source(to.as_str().into());
+        wait(400);
+        let on = s.focused().unwrap_or_default();
+        assert!(!on.starts_with("Install"), "{again}: the remote stays on the sources: {on:?}");
+        s.store().invoke_close_details();
+        wait(400);
+    }
+}
+
+/// An install that fails while its page is on its way to another source: said in a line, and
+/// why is on its page when that is opened again. (It was said on the page that went.)
+#[test]
+fn a_failure_on_a_page_that_is_being_left_is_said() {
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = watched(shell);
+        s.app.open_named(&s.ui, "github:relay-app/relay");
+        let ui = s.ui.as_weak();
+        LOOK.with(|look| {
+            *look.borrow_mut() =
+                Some(Rc::new(move |_| ui.unwrap().global::<Store>().set_switching_to("pacman:relay".into())))
+        });
+        BREAKS_OFF.with(|off| off.set(true));
+        s.store().invoke_install(0);
+        LOOK.with(|look| *look.borrow_mut() = None);
+        BREAKS_OFF.with(|off| off.set(false));
+        assert!(s.store().get_toast().contains("could not be installed"), "{shell:?}: {:?}", s.store().get_toast());
+        assert!(s.store().get_corner_failed(), "{shell:?}: and in the corner of every page");
+        s.store().set_switching_to("".into());
+        s.app.open_named(&s.ui, "github:tidewave/tidewave");
+        s.app.open_named(&s.ui, "github:relay-app/relay");
+        assert_eq!(s.store().get_install_state(), 3, "{shell:?}");
+        assert!(!s.store().get_install_message().is_empty(), "{shell:?}: its page says why");
     }
 }
 

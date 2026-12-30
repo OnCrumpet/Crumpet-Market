@@ -538,7 +538,7 @@ impl App {
             let same = before.id.eq_ignore_ascii_case(id) && !store.get_page_key().is_empty();
             if !same {
                 let key = self.page_keys.lock().unwrap().get(&id.to_lowercase()).cloned();
-                store.set_page_key(key.unwrap_or_else(|| id.to_string()).into());
+                store.set_page_key(key.unwrap_or_else(|| id.to_lowercase()).into());
             }
             if same && store.get_details_open() {
                 // (Its sources may be on screen side by side: what they said still holds.)
@@ -1050,14 +1050,17 @@ impl App {
         let shown_id = details.summary.id.to_string().to_lowercase();
         let nothing = self.has_nothing_here(&details, &store.get_installed_version());
         match nothing {
-            true => self.unusable.lock().unwrap().insert(shown_id),
+            true => self.unusable.lock().unwrap().insert(shown_id.clone()),
             false => self.unusable.lock().unwrap().remove(&shown_id),
         };
         // Is it an Android app, to run here through Teacake? (On a Linux.)
-        let first = details.release.as_ref().and_then(|release| release.options.first());
-        let mut offered = details.summary.clone();
-        offered.install_label = first.map(|option| option.label());
-        self.note_android_apps(&[offered]);
+        self.note_android_page(&details);
+        // (Known by the name its source gives it too, which may not be the one it was asked
+        // for by: a project that has been renamed.)
+        let key = store.get_page_key().to_string();
+        if shown_id != key {
+            self.page_keys.lock().unwrap().insert(shown_id, key);
+        }
         {
             let mut current = self.current.lock().unwrap();
             current.details = Some(details);

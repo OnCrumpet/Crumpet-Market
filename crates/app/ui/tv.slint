@@ -3361,9 +3361,15 @@ export component TvShell inherits Rectangle {
     }
     // Another app's page: its list starts from the top, closed.
     property <string> shown-app: Store.app.id;
+    // (The same page from another of its sources: the remote stays on the row it is on, as
+    // `m-starts` has it. The top of the list was another tab's, and OK did what stood there.)
+    property <string> list-for;
     changed shown-app => {
-        root.m = 0;
-        root.m-note();
+        if (root.list-for != Store.page-key) {
+            root.m = root.m-lo;
+            root.m-note();
+        }
+        root.list-for = Store.page-key;
         root.tech-open = false;
         root.brought-open = false;
     }
@@ -3772,6 +3778,9 @@ export component TvShell inherits Rectangle {
         }
         if (!root.on-app) {
             root.switching = false;
+        } else if (root.id-was == Store.app.id) {
+            // (The very page that was closed: `shown-id` does not change for it.)
+            root.key-was = Store.page-key;
         }
         // Pressed with a finger or pointer beside the search's keyboard: the keyboard
         // goes, or it would lie over the app's page and take the arrows.
@@ -3780,9 +3789,18 @@ export component TvShell inherits Rectangle {
             Store.osk-closed();
         }
         // Closed: the same app opened again starts at its top, on Overview.
+        // (Also where its last source was chosen on the page itself: on its main button, not
+        // on the sources still.)
         if (!root.on-app) {
             root.sec-pick = 0;
             root.tab-pick = 0;
+            root.key-was = "";
+            root.line = 1;
+            root.on-col = false;
+            root.on-fav = false;
+            root.on-rel = false;
+            root.on-more = false;
+            root.on-tags = false;
         }
     }
     // The row of pictures starts with the app's videos: `pic` counts along both.
@@ -3872,6 +3890,14 @@ export component TvShell inherits Rectangle {
     // Down the list of what is known of it under Safety; one of them (there, or in
     // the list of everything) opened to be read in full; and where that list starts.
     property <int> saf: 0;
+    // (Fewer of them than there were: the remote is on the last, and nothing that is gone
+    // is open.)
+    property <int> saf-n: Store.glance-all.length;
+    changed saf-n => {
+        root.saf = max(0, min(root.saf, root.saf-n - 1));
+        if (root.story-at >= root.saf-n) { root.story-open = false; }
+        if (root.sec == 13 && root.saf-n == 0) { root.sec-go(7); }
+    }
     property <bool> story-open: false;
     property <int> story-at: 0;
     property <length> saf-y: 0;
@@ -4035,6 +4061,7 @@ export component TvShell inherits Rectangle {
     property <string> shown-id: Store.app.id;
     // The page whose app was shown last (`Store.page-key`).
     property <string> key-was;
+    property <string> id-was;
     property <string> shown-page: Store.page-key;
     changed shown-page => {
         // Its source changed with the page's own switch, but the page had to be opened
@@ -4044,6 +4071,7 @@ export component TvShell inherits Rectangle {
         }
     }
     changed shown-id => {
+        root.id-was = root.shown-id;
         if (root.key-was == Store.page-key) {
             // The same page, from another of the app's sources now: the remote stays
             // where it has got to meanwhile. Only what was the last source's is let go.
@@ -4063,6 +4091,13 @@ export component TvShell inherits Rectangle {
             root.file-sel = 0;
             root.opt = 0;
             root.rv-store = 0;
+            // What was open to be read was the last source's.
+            root.story-open = false;
+            root.about-open = false;
+            root.about-scroll = 0;
+            root.link = 0;
+            root.post-open = false;
+            if (root.sec != 0 && root.sec != 7 && !root.sec-exists(root.sec)) { root.sec-go(7); }
             return;
         }
         root.key-was = Store.page-key;

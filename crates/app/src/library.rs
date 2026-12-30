@@ -1276,7 +1276,7 @@ impl App {
         prices: Vec<crumpet_fetch_accounts::price_watch::Price>,
         new: Vec<crumpet_fetch_accounts::price_watch::Price>,
     ) {
-        // Kept, one a day, for a game's Prices tab: the lowest the person has seen it.
+        // Kept, one a day, for a game's comparison: the lowest the person has seen it.
         let record = crumpet_fetch::meta::price_record_file(&self.dirs.config);
         let now = crate::state::now_unix();
         for price in &prices {
