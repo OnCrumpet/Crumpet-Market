@@ -724,11 +724,12 @@ fetched once from a repository of its own, at one exact commit, checked against 
   drops very quiet sound, so each layer is packed loud and played at its own level. A
   little of the loop is packed again before and after it, so that its two ends meet
   without a seam.
-- It is mixed on a thread of its own, which lets go of the sound device while there is
-  nothing to hear. A device without sound stays silent.
+- It is mixed on a thread of its own, which lets go of the sound device under a video,
+  behind another window and ten minutes after the last key press. A device without sound stays silent.
 - It follows Crumpet's music guide: at most 4 dB over the music of Crumpet OS's home screen,
-  and only the ambience while somebody types, reads a long text or has been away for five
-  minutes. In the tune that layer is nearly silent, so there it is brought up.
+  and only the ambience while somebody types or reads a long text. In the tune that layer is
+  nearly silent, so there it is brought up. After five minutes without a key press
+  only an install is still heard, and after ten only one that was under way by then.
 - The sounds of moving about are always equally loud, with music or without, however loud
   the music is set and whatever it does: they answer the person, and are not part of the tune.
 - The person's to decide: on, at its quietest, only on a TV; never over a video; never

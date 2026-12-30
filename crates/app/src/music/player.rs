@@ -1,5 +1,5 @@
 //! The thread the music is mixed on. It is told what happens ([`Say`]), keeps the sound
-//! device only while there is something to hear, and otherwise sleeps until it is told more.
+//! device while there is something to hear or may soon be, and otherwise sleeps until it is told more.
 
 use super::mixer::{End, Mixer};
 use super::speakers::{Listens, Speakers, Took};
