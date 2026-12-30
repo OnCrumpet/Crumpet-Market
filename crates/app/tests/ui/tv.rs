@@ -1805,7 +1805,7 @@ fn on_a_tv_back_from_a_search_goes_to_plugins_only_within_a_source_chosen_there(
     s.press(Key::Return);
     settle();
     assert!(s.store().get_from_plugins());
-    s.store().set_page(2);
+    s.app.open(&s.ui, "github:couchplay/couchplay"); s.store().set_page(2);
     settle();
     assert!(!s.store().get_from_plugins(), "another page is gone to");
 }
@@ -3395,7 +3395,7 @@ fn leak_probe() {
             let after = std::thread::spawn(move || {
                 let (ui, app, peak) = {
                     let s = start("linux-x64-arch", shell);
-                    s.store().set_page(2);
+                    s.app.open(&s.ui, "github:couchplay/couchplay"); s.store().set_page(2);
                     settle();
                     (s.ui.as_weak(), Arc::downgrade(&s.app), kilobytes())
                 };
