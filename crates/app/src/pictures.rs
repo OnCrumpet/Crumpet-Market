@@ -981,25 +981,52 @@ fn look_kind(ui: &AppWindow) -> &'static str {
     }
 }
 
+thread_local! {
+    /// The similar apps on the page, by their place, whose picture was asked for.
+    static SIMILAR_ASKED: RefCell<HashSet<usize>> = RefCell::default();
+}
+
+/// Show these similar apps. One that was there already (the page went to another source of
+/// its app, which has much the same ones) keeps its picture, which would go and come back.
+pub(crate) fn show_similar(store: &Store, cards: ModelRc<AppCard>) {
+    let had: Vec<(AppCard, slint::Image)> =
+        store.get_similar().iter().zip(store.get_similar_pictures().iter()).collect();
+    let kept: Vec<slint::Image> = cards
+        .iter()
+        .map(|card| {
+            let before = had.iter().find(|(old, _)| old.id == card.id && !card.adult);
+            before.map(|(_, picture)| picture.clone()).unwrap_or_default()
+        })
+        .collect();
+    let has = |picture: &slint::Image| picture.size().width > 0;
+    // (The others are asked for once they are in view, also those that were on their way:
+    // what was asked for the last source's page is not taken.)
+    SIMILAR_ASKED.with(|asked| {
+        *asked.borrow_mut() = (0..kept.len()).filter(|row| has(&kept[*row])).collect();
+    });
+    let any = kept.iter().any(has);
+    store.set_similar_pictures(if any { ModelRc::new(VecModel::from(kept)) } else { ModelRc::default() });
+    store.set_similar(cards);
+}
+
 impl App {
     /// The large card of this similar app has come into view: a picture is fetched for it,
     /// where it has no wide art of its own. Only now, as it stands at the foot of the page
     /// and maybe far along its row, and once for a page; until it arrives, and where there
     /// is none, its icon is shown.
     pub(crate) fn load_similar_picture(self: &Arc<Self>, ui: &AppWindow, row: usize) {
-        thread_local!(static ASKED: RefCell<HashSet<usize>> = RefCell::default());
         let store = ui.global::<Store>();
         let cards = store.get_similar();
         let Some(card) = cards.row_data(row) else { return };
-        // (Other apps than before: their pictures were let go, see `load_similar`.)
+        // (Other apps than before: their pictures were let go, see `show_similar`.)
         if store.get_similar_pictures().row_count() != cards.row_count() {
             let none = vec![slint::Image::default(); cards.row_count()];
             store.set_similar_pictures(ModelRc::new(VecModel::from(none)));
-            ASKED.with(|asked| asked.borrow_mut().clear());
+            SIMILAR_ASKED.with(|asked| asked.borrow_mut().clear());
         }
         // (Something for adults keeps its cover.)
         let Some(id) = AppId::parse(&card.id).filter(|id| !card.adult && !has_wide_art(id.source)) else { return };
-        if !ASKED.with(|asked| asked.borrow_mut().insert(row)) {
+        if !SIMILAR_ASKED.with(|asked| asked.borrow_mut().insert(row)) {
             return;
         }
         let generation = self.details_generation.load(Ordering::SeqCst);
