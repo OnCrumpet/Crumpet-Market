@@ -34,8 +34,6 @@ pub struct Track {
     pub beat: f64,
     layers: BTreeMap<String, Kept>,
     sounds: BTreeMap<String, Kept>,
-    #[serde(default)]
-    pub breaths: Vec<Breath>,
     pub rules: Rules,
 }
 
@@ -44,16 +42,6 @@ struct Kept {
     file: String,
     /// What brings it back to the level it was made for.
     gain_db: f32,
-}
-
-/// Where the track itself fades to almost nothing and comes back, as places in it.
-#[derive(Debug, Clone, Deserialize)]
-pub struct Breath {
-    down: u64,
-    low: u64,
-    up: u64,
-    back: u64,
-    depth_db: f32,
 }
 
 /// The track's own numbers for how it follows what happens. Decibels are against the
@@ -108,25 +96,6 @@ impl Track {
         let level = gain(kept.gain_db);
         whole.iter_mut().for_each(|sample| *sample *= level);
         Ok(whole)
-    }
-
-    /// How far down one of the track's own breaths has it at this place, from 1 to nearly 0.
-    pub fn breath(&self, place: u64) -> f32 {
-        let after = |from: u64| (place + self.round - from) % self.round;
-        let span = |from: u64, to: u64| (to + self.round - from) % self.round;
-        let eased = |along: f32| 0.5 - 0.5 * (along * std::f32::consts::PI).cos();
-        let down = self.breaths.iter().map(|b| {
-            if after(b.down) < span(b.down, b.low) {
-                b.depth_db * eased(after(b.down) as f32 / span(b.down, b.low) as f32)
-            } else if after(b.low) < span(b.low, b.up) {
-                b.depth_db
-            } else if after(b.up) < span(b.up, b.back) {
-                b.depth_db * (1.0 - eased(after(b.up) as f32 / span(b.up, b.back) as f32))
-            } else {
-                0.0
-            }
-        });
-        gain(-down.fold(0.0, f32::max))
     }
 }
 
@@ -280,18 +249,6 @@ mod tests {
             assert!(apart(read(&mut come_to, 5000), read(&mut jumped, 5000)) < 1e-5, "{place}");
             assert_eq!(come_to.place(), jumped.place());
         }
-        std::fs::remove_dir_all(folder).unwrap();
-    }
-
-    #[test]
-    fn a_breath_goes_down_and_comes_back_round_the_end_of_the_loop() {
-        let folder = tones();
-        let mut track = Track::read(&folder).unwrap();
-        assert_eq!(track.breath(5), 1.0);
-        track.breaths = vec![Breath { down: 90_000, low: 95_000, up: 1_000, back: 9_000, depth_db: 20.0 }];
-        assert_eq!((track.breath(90_000), track.breath(50_000)), (1.0, 1.0));
-        assert!((track.breath(95_500) - 0.1).abs() < 1e-6 && (track.breath(500) - 0.1).abs() < 1e-6);
-        assert!((track.breath(5_000) - gain(-10.0)).abs() < 1e-3);
         std::fs::remove_dir_all(folder).unwrap();
     }
 
