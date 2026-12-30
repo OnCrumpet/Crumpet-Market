@@ -163,6 +163,12 @@ fn start_on(
         std::fs::create_dir_all(dirs.config.join("market")).unwrap();
         std::fs::write(&state_file, state.to_string()).unwrap();
     }
+    // Android apps are off until somebody switches them on: on such a computer they have, where
+    // the seed does not say.
+    if state.is_object() && preset.ends_with("+android") && state.pointer("/settings/show_android_apps").is_none() {
+        state["settings"]["show_android_apps"] = true.into();
+        std::fs::write(&state_file, state.to_string()).unwrap();
+    }
     // A stand-in for the password prompt: it notes what it was asked to run and succeeds.
     #[cfg(unix)]
     {
@@ -204,7 +210,7 @@ fn start_on(
                 Some(preset) => (preset, true),
                 None => (preset, false),
             };
-            // A Linux computer on which Android games are offered (see `teacake`).
+            // A Linux computer on which Android apps are offered (see `teacake`).
             let (preset, android) = match preset.strip_suffix("+android") {
                 Some(preset) => (preset, true),
                 None => (preset, false),
