@@ -1311,7 +1311,8 @@ impl App {
                             app.toast(ui, &format!("{name} is updated, but your own copy of it could not be replaced and stays as it was. Open the new one from Crumpet Market."), true);
                         } else if updating_in_place {
                             app.toast(ui, &format!("{name} updated to {version}"), false);
-                        } else {
+                        } else if !(first_of && no_program.is_some()) {
+                            // (Fetched, but no help to what waited for it, which has said so.)
                             app.toast(ui, &format!("{name} is in your library"), false);
                         }
                     }

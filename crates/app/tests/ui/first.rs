@@ -402,7 +402,24 @@ fn the_licences_of_what_goes_in_first_are_asked_about() {
         s.store().invoke_gate_answer(true);
         assert_eq!(s.store().get_gate(), 0, "{shell:?}: once is enough");
         assert!(!s.app.state().shared.accepted.is_empty(), "{shell:?}");
+        // And it is begun: this device has no Proton to set it up with, which is said.
+        assert_eq!(s.store().get_install_state(), 3, "{shell:?}");
+        let why = s.store().get_install_problem();
+        assert_eq!(why.summary, "Marlin Launcher could not be installed.", "{shell:?}: {}", why.detail);
     }
+}
+
+/// An archive with no program in it is fetched, and is no launcher: the game says that it could
+/// not be installed, and nothing says that all went well.
+#[test]
+fn an_archive_without_a_program_is_no_launcher() {
+    let s = start("linux-x64-debian+windows", Shell::Desktop);
+    s.app.stand_in("Marlin Launcher", "github:kestrel-sh/kestrel");
+    s.app.open(&s.ui, GAME);
+    s.store().invoke_install(0);
+    assert_eq!(s.store().get_install_problem().summary, "Marlin Launcher could not be installed.");
+    assert_eq!((s.store().get_install_state(), s.store().get_helper_going()), (3, false));
+    assert!(!s.store().get_toast().contains("in your library"), "{}", s.store().get_toast());
 }
 
 /// It changed hands since it was last installed: said, and asked about, as from its own page.
