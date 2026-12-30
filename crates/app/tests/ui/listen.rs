@@ -439,19 +439,22 @@ fn an_episode_marked_as_heard_while_it_plays_stays_so() {
     assert_eq!(place(&s), 736.0);
 }
 
-/// Heard to its end and marked as not heard: stopping it does not take that back.
+/// Heard to its end, or to its last minute and paused, and marked as not heard: stopping it
+/// does not take that back.
 #[test]
 fn an_episode_marked_as_not_heard_after_its_end_stays_so() {
-    let s = start("linux-x64-arch", Shell::Desktop);
-    s.click("Music");
-    let first = play_first(&s);
-    hears(&s, playing(1, 1790.0, Some(1800.0)));
-    hears(&s, Now { is: Is::Ended, ..playing(1, 1800.0, Some(1800.0)) });
-    let heard = || air(&s).get_episodes().row_data(0).unwrap().heard;
-    assert!(heard());
-    air(&s).invoke_mark_episode(first, false);
-    s.click("Stop");
-    assert!(!heard());
+    for is in [Is::Ended, Is::Paused] {
+        let s = start("linux-x64-arch", Shell::Desktop);
+        s.click("Music");
+        let first = play_first(&s);
+        hears(&s, playing(1, 1790.0, Some(1800.0)));
+        hears(&s, Now { is, ..playing(1, 1795.0, Some(1800.0)) });
+        let heard = || air(&s).get_episodes().row_data(0).unwrap().heard;
+        assert!(heard(), "{is:?}");
+        air(&s).invoke_mark_episode(first, false);
+        s.click("Stop");
+        assert!(!heard(), "{is:?}");
+    }
 }
 
 /// Stations that are left out (for adults, or not to be played) do not count: the next page is

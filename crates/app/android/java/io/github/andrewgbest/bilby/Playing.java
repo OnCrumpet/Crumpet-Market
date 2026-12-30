@@ -182,7 +182,8 @@ public class Playing extends Service {
         }
         if (!wanted) {
             here = null;
-            stopSelf();
+            // (Not where it was asked for again since: that start must come to the front.)
+            stopSelf(startId);
         } else if (action == null) {
             tell(sounds);
         }

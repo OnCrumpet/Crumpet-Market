@@ -27,7 +27,7 @@ every other app.)
 | The TV's keyboard | In the TV layout, Android's own keyboard is kept away: the layout has one for the remote, and a real keyboard types as well |
 | Sounds | The quiet sounds of moving about, through Android's own player. On a TV they are on from the start |
 | Music | On quietly from the start on a TV, off on a phone. Through an `AudioTrack` of its own; silent while another app is on screen, and it does not begin where another app is already playing. Tried in an emulator of Android 17, in the TV layout |
-| Radio and podcasts | Through an `AudioTrack` of their own. They play on when the person leaves: a second foreground service keeps a notification with Pause and Stop, which Android also shows on the lock screen and gives to a headset's buttons. They stop for a call and for another app that plays. Not yet tried on Android |
+| Radio and podcasts | Through an `AudioTrack` of their own. They play on when the person leaves: a second foreground service keeps a notification with Pause and Stop, which Android also shows on the lock screen and gives to a headset's buttons. They stop for a call and for another app that plays, and end when Crumpet Market is swiped away. Tried in an emulator of Android 14, in the phone layout: real stations and episodes, leaving, the screen off, the notification's and a headset's Pause, going on after a restart. Not with a call, on a TV, before Android 14, or by ear |
 | A real phone or a real TV | Not tried |
 
 **Google Play Protect currently refuses to install or update Crumpet Market** on

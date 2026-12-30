@@ -762,8 +762,9 @@ impl App {
         let Some((show, episode)) = self.episode_named(id) else { return };
         if self.is_what_is_on(id) {
             // (While it plays, "not heard" is what goes on to be written down anyway.)
-            let ended = self.listening.now.lock().unwrap().as_ref().is_some_and(|now| now.is == Is::Ended);
-            self.listening.marked.store(heard || ended, Ordering::SeqCst);
+            let now = self.listening.now.lock().unwrap().as_ref().map(|now| now.is);
+            let stands = matches!(now, Some(Is::Ended | Is::Paused));
+            self.listening.marked.store(heard || stands, Ordering::SeqCst);
         }
         self.keep_listening(ui, |kept| kept.mark(&show, &episode, heard));
         self.show_what_changed(ui);
