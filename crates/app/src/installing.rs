@@ -3,6 +3,7 @@
 
 use crate::activity::{is_there, InstallEvent};
 use crate::cards::HIDDEN_BASE;
+use crate::carrying::Carrying;
 use crate::first::Then;
 use crate::gate::Guarded;
 use crate::music::End;
@@ -15,8 +16,10 @@ use crumpet_fetch::model::{AppId, AppSummary, SourceKind};
 use crumpet_fetch::platform::{FormFactor, Os};
 use crumpet_fetch::told::First;
 use crumpet_fetch::Error;
+use crumpet_fetch_install::carry::{self, Carried, News, Put, Wanted, WithoutFuse};
 use crumpet_fetch_install::install::finish::{self, keeper_of, Keeper, Step};
 use crumpet_fetch_install::install::{self, Action, Dirs};
+use crumpet_fetch_install::needs;
 use slint::{ComponentHandle, SharedString};
 use std::path::PathBuf;
 use std::rc::Rc;
@@ -80,7 +83,7 @@ impl App {
                 let from_gog =
                     asset.info.as_ref().is_some_and(|info| info.format == crumpet_fetch::asset::Format::GogGame);
                 if from_gog {
-                    app.lend_gog_key()?;
+                    crumpet_fetch_accounts::gog_account::lend(&app.gog_key_to_lend()?.access);
                 }
                 let _loan = app.lend_store_key(&asset.url)?;
                 let done = install::execute(
@@ -280,6 +283,14 @@ impl App {
         if self.needs_pin_to_install(&format!("install:{here}")) {
             let name = store.get_app().name;
             self.ask(ui, 2, &format!("Enter the PIN to install {name}"), PIN_FOR_INSTALLS, Guarded::Install(index));
+            return;
+        }
+        // Flatpak or snapd, from its own page: a new source of apps, as on every other way to one.
+        let source = AppId::parse(&answered_as).and_then(|id| needs::brings_a_source(&id));
+        if source.is_some() && self.needs_pin_for_a_source(&format!("install:{here}")) {
+            let name = store.get_app().name;
+            let why = format!("{name} brings a new source of apps, which the PIN guards.");
+            self.ask(ui, 2, &format!("Enter the PIN to install {name}"), &why, Guarded::Install(index));
             return;
         }
         // Every question is answered: those answers are spent on this install.
@@ -592,7 +603,7 @@ impl App {
             store.set_updating_id(details.summary.id.to_string().into());
         }
         // What the library's entry has already is what a Flatpak file may update.
-        let mut accepted = self.accepted_keys();
+        let mut accepted = Vec::new();
         let entry = self.state().installed(&details.summary.id.to_string()).map(|entry| entry.flatpak.clone());
         accepted.extend(entry.filter(|flatpak| !flatpak.is_empty()).map(|flatpak| install::holds(&flatpak)));
         accepted.extend(replaces.map(|flatpak| install::may_replace(&flatpak)));
@@ -664,12 +675,24 @@ impl App {
         // What it needs first (FUSE, for an AppImage) is installed first, as part of this.
         let layering = if lacks_fuse { self.layering.clone() } else { None };
         let log_id = details.summary.id.clone();
-        #[cfg(target_os = "linux")]
-        let offered = version.clone();
+        let work = Wanted {
+            accepted,
+            seen,
+            without_fuse: match (requirement, layering) {
+                (Some(package), _) => WithoutFuse::Install(package),
+                (None, Some(tool)) => WithoutFuse::Layer(tool),
+                (None, None) if lacks_fuse => WithoutFuse::Unpack,
+                (None, None) => WithoutFuse::Fine,
+            },
+            ..Wanted::of(&details, &work_option, &version, &asked_name)
+        };
+        // (As it was chosen, to be put in the library by once it is in.)
+        let mut wanted = Wanted { option: option.clone(), ..work.clone() };
         let log_title = format!("{} · {}", details.summary.name, option.label());
         // For the question to restart, once FUSE has been added for it.
         let fuse_for = details.summary.name.clone();
         let whole = again.clone();
+        let me = self.clone();
         // For "Installing …", once it is here.
         let its_name = details.summary.name.clone();
         self.job(
@@ -678,11 +701,28 @@ impl App {
                 // page if they ask: most useful when it goes wrong.
                 // Each line also goes to the page as it is written, for whoever
                 // opens the log while it is still going.
-                let tell = {
+                let on_screen = {
                     let weak = weak.clone();
-                    move |line: &str| {
-                        let line = line.to_string();
-                        let add = move |ui: AppWindow| {
+                    move |change: Box<dyn FnOnce(AppWindow) + Send>| match inline {
+                        true => {
+                            if let Some(ui) = weak.upgrade() {
+                                change(ui);
+                            }
+                        }
+                        false => {
+                            let weak = weak.clone();
+                            let _ = slint::invoke_from_event_loop(move || {
+                                if let Some(ui) = weak.upgrade() {
+                                    change(ui);
+                                }
+                            });
+                        }
+                    }
+                };
+                let tell = {
+                    let (app, whole, on_screen) = (me.clone(), whole.name.clone(), on_screen.clone());
+                    move |news: News| match news {
+                        News::Line(line) => on_screen(Box::new(move |ui| {
                             let store = ui.global::<Store>();
                             let so_far = store.get_install_live();
                             // The last of it: a page has room for a screenful.
@@ -690,291 +730,58 @@ impl App {
                             lines.push(&line);
                             let from = lines.len().saturating_sub(200);
                             store.set_install_live(lines[from..].join("\n").into());
-                        };
-                        if inline {
-                            if let Some(ui) = weak.upgrade() {
-                                add(ui);
+                        })),
+                        News::Percent(percent) => {
+                            let share = f32::from(percent) / 100.0;
+                            app.music_install_at(share);
+                            app.carried_so_far(&whole, percent.into());
+                            on_screen(Box::new(move |ui| {
+                                ui.global::<Store>().set_install_progress(share);
+                                // The same in the Activity list, whatever page is open.
+                                crate::activity::tick(&ui);
+                            }))
+                        }
+                        // What it is on once its own download is over (Proton being fetched
+                        // for a Windows program, its installer running): said in place of the
+                        // download's figure, which stood at 100% all that while.
+                        News::Stage(stage) => {
+                            let mut line = crate::i18n::tr(&stage.line(&its_name));
+                            if let Some(size) = stage.downloaded() {
+                                line = format!("{line}  ·  {size}");
                             }
-                        } else {
-                            let weak = weak.clone();
-                            let _ = slint::invoke_from_event_loop(move || {
-                                if let Some(ui) = weak.upgrade() {
-                                    add(ui);
-                                }
-                            });
-                        }
-                    }
-                };
-                // What it is on once its own download is over (Proton being fetched for a
-                // Windows program, its installer running): said in place of the
-                // download's figure, which stood at 100% all that while.
-                let by_steps = std::rc::Rc::new(std::cell::Cell::new(false));
-                let say_step = {
-                    let (weak, by_steps) = (weak.clone(), by_steps.clone());
-                    let name = its_name.clone();
-                    move |stage: install::stage::Stage| {
-                        by_steps.set(true);
-                        let mut line = crate::i18n::tr(&stage.line(&name));
-                        if let Some(size) = stage.downloaded() {
-                            line = format!("{line}  ·  {size}");
-                        }
-                        let share = stage.share();
-                        let say = move |ui: AppWindow| {
-                            let store = ui.global::<Store>();
-                            store.set_install_step(line.into());
-                            // (Not back from where the download had brought it, for the last step.)
-                            let last = stage == install::stage::Stage::Installing;
-                            store.set_install_progress(if last {
-                                share.max(store.get_install_progress().min(0.98))
-                            } else {
-                                share
-                            });
-                            // The same in the Activity list and the corner.
-                            crate::activity::tick(&ui);
-                        };
-                        if inline {
-                            if let Some(ui) = weak.upgrade() {
-                                say(ui);
-                            }
-                        } else {
-                            let weak = weak.clone();
-                            let _ = slint::invoke_from_event_loop(move || {
-                                if let Some(ui) = weak.upgrade() {
-                                    say(ui);
-                                }
-                            });
-                        }
-                    }
-                };
-                let (result, lines) =
-                    install::journal::keep_telling(tell, || -> crumpet_fetch::Result<install::Outcome> {
-                        // FUSE from the system's repositories where it can be had. Where it
-                        // cannot (no such package, or the install did not go through), the app
-                        // is unpacked instead, which needs none. Either way the person is not
-                        // sent to do anything.
-                        let mut unpack = lacks_fuse && requirement.is_none() && layering.is_none();
-                        if let Some(package) = &requirement {
-                            unpack = app.install_requirement(package).is_err();
-                        }
-                        let mut last_percent = 0u64;
-                        let mut progress = |done: u64, total: Option<u64>| {
-                            if let Some(total) = total.filter(|t| *t > 0 && !by_steps.get()) {
-                                let percent = done * 100 / total;
-                                // One UI update per percent is plenty.
-                                if percent != last_percent {
-                                    last_percent = percent;
-                                    app.music_install_at(percent as f32 / 100.0);
-                                    app.carried_so_far(&whole.name, percent as u32);
-                                    let set = move |ui: AppWindow| {
-                                        ui.global::<Store>().set_install_progress(percent as f32 / 100.0);
-                                        // The same in the Activity list, whatever page is open.
-                                        crate::activity::tick(&ui);
-                                    };
-                                    if inline {
-                                        if let Some(ui) = weak.upgrade() {
-                                            set(ui);
-                                        }
-                                    } else {
-                                        let weak = weak.clone();
-                                        let _ = slint::invoke_from_event_loop(move || {
-                                            if let Some(ui) = weak.upgrade() {
-                                                set(ui);
-                                            }
-                                        });
-                                    }
-                                }
-                            }
-                            // (A test's stand-in for Pause pressed while it is going.)
-                            if app.pause_next.swap(false, Ordering::SeqCst) {
-                                app.pausing.store(true, Ordering::SeqCst);
-                                return false;
-                            }
-                            !cancel.load(Ordering::SeqCst)
-                        };
-                        // A website on a TV opens in Crumpet Browser: fetched first when it is not there.
-                        let on_a_tv = work_option.asset.info.as_ref().is_some_and(|info| info.tv);
-                        if work_option.plan.action == Action::WebApp && on_a_tv {
-                            app.ensure_browser(&mut progress)?;
-                        }
-                        let http = app.catalog().http();
-                        // A website's entry among the device's apps carries the site's own
-                        // picture: fetched now if the page has not got it yet.
-                        if work_option.plan.action == Action::WebApp {
-                            let host = work_option.asset.url.trim_start_matches("https://").trim_end_matches('/');
-                            if let Some(id) = AppId::parse(&format!("web:{host}")) {
-                                let key = crumpet_fetch::icons::app_key(&id);
-                                let _ = crumpet_fetch::icons::fetch_site(
-                                    http.as_ref(),
-                                    &app.dirs.cache.join("icons"),
-                                    &key,
-                                    &id.key,
-                                );
-                            }
-                        }
-                        // A build from the AUR runs on the computer the store looks at (a
-                        // made-up one in tests), through the same password prompt as the rest.
-                        let mut outcome = if work_option.plan.action == Action::BuildFromAur {
-                            let name = work_option.asset.name.split_whitespace().next().unwrap_or_default();
-                            // Said in words as it goes: a build has no size to count down.
-                            let weak = weak.clone();
-                            let mut stepping = |done: u64, total: Option<u64>| {
-                                let doing = match done {
-                                    0 => "Fetching the build script…",
-                                    1 => "Checking what the build needs. Your system may ask for your password…",
-                                    2 => "Building it. This can take a while…",
-                                    _ => "Installing it. Your system asks for your password…",
-                                };
-                                let say = move |ui: AppWindow| ui.global::<Store>().set_install_step(l(doing));
-                                if inline {
-                                    if let Some(ui) = weak.upgrade() {
-                                        say(ui);
-                                    }
+                            let share = stage.share();
+                            on_screen(Box::new(move |ui| {
+                                let store = ui.global::<Store>();
+                                store.set_install_step(line.into());
+                                // (Not back from where the download had brought it, for the last step.)
+                                let last = stage == install::stage::Stage::Installing;
+                                store.set_install_progress(if last {
+                                    share.max(store.get_install_progress().min(0.98))
                                 } else {
-                                    let weak = weak.clone();
-                                    let _ = slint::invoke_from_event_loop(move || {
-                                        if let Some(ui) = weak.upgrade() {
-                                            say(ui);
-                                        }
-                                    });
-                                }
-                                progress(done, total)
-                            };
-                            install::aur::carry_out(app.host.as_ref(), http.as_ref(), &app.dirs, name, &mut stepping)?
-                        } else if let (Action::Torrent, Some(client)) = (&work_option.plan.action, app.own_torrents()) {
-                            // Crumpet Market's own client fetches it, unless the person chose another:
-                            // the torrent file itself, where its checksum is published, once
-                            // Crumpet Market has checked it.
-                            let checked = install::checked_torrent(http.as_ref(), &work_option.asset, &app.dirs)?;
-                            match &checked {
-                                Some((file, _)) => client.add(&log_id.to_string(), &file.to_string_lossy())?,
-                                None => client.add(&log_id.to_string(), &work_option.asset.url)?,
-                            }
-                            // Read as it was added: not needed any more.
-                            if let Some((file, _)) = &checked {
-                                let _ = std::fs::remove_file(file);
-                            }
-                            install::Outcome {
-                                message: match checked {
-                                    Some(_) => "Checksum verified. Crumpet Market is downloading it.".to_string(),
-                                    None => "Crumpet Market is downloading it.".to_string(),
-                                },
-                                file: None,
-                                store_managed: false,
-                                flatpak_app: None,
-                                package: None,
-                                source: None,
-                            }
-                        } else if let (Action::Torrent, Some(qbittorrent)) =
-                            (&work_option.plan.action, app.qbittorrent())
-                        {
-                            // The person's own qBittorrent takes it, where they chose that: by
-                            // the magnet link of the torrent file Crumpet Market checked, where it could.
-                            let checked = install::checked_torrent(http.as_ref(), &work_option.asset, &app.dirs)?;
-                            let link =
-                                checked.as_ref().map_or(work_option.asset.url.clone(), |(_, magnet)| magnet.clone());
-                            if let Some((file, _)) = &checked {
-                                let _ = std::fs::remove_file(file);
-                            }
-                            crumpet_fetch_install::qbittorrent::sign_in(http.as_ref(), &qbittorrent)?.add(&link)?;
-                            install::Outcome {
-                                message: match checked {
-                                    Some(_) => {
-                                        "Checksum verified. qBittorrent has it, and is downloading it.".to_string()
-                                    }
-                                    None => "qBittorrent has it, and is downloading it.".to_string(),
-                                },
-                                file: None,
-                                store_managed: false,
-                                flatpak_app: None,
-                                package: None,
-                                source: None,
-                            }
-                        } else {
-                            // Crumpet Market itself: only a file that Crumpet Market's own release workflow built,
-                            // as GitHub's signed build record says, is put in place. The
-                            // download is then held to that file's checksum.
-                            #[cfg(target_os = "linux")]
-                            if app.real_device && crate::updates::is_own(app.store_app.as_ref(), &log_id.to_string()) {
-                                crate::provenance::check(
-                                    http.as_ref(),
-                                    &log_id.key,
-                                    install::checkable_digest(&work_option.asset),
-                                    &offered,
-                                )?;
-                            }
-                            // A game from the person's GOG library is fetched with their
-                            // sign-in: the key is lent for this one install, and taken back
-                            // however it ends.
-                            let from_gog = work_option.plan.action == install::Action::GogGame;
-                            if from_gog {
-                                app.lend_gog_key()?;
-                            }
-                            // So is one bought at a store the person added.
-                            let _loan = app.lend_store_key(&work_option.asset.url)?;
-                            // One from their Epic or Amazon library likewise.
-                            let from_epic = work_option.plan.action == install::Action::EpicGame;
-                            if from_epic {
-                                app.lend_epic()?;
-                            }
-                            let from_amazon = work_option.plan.action == install::Action::AmazonGame;
-                            if from_amazon {
-                                app.lend_amazon()?;
-                            }
-                            // On the machine the store asks of its system updates: on a TV, a
-                            // package file's password is asked for on screen; in the demo and
-                            // the tests, the machine is made up.
-                            // (A newer Windows program goes where the one here is.)
-                            let own = log_id.to_string();
-                            let here = app.state().installed(&own).cloned();
-                            let done = install::stage::telling(say_step, || {
-                                install::execute_for(
-                                    Some(install::ForApp { id: &own, here: here.as_ref() }),
-                                    app.host.as_ref(),
-                                    &work_option.plan,
-                                    &work_option.asset,
-                                    http.as_ref(),
-                                    &app.dirs_with(folder.clone()),
-                                    app.opener.as_ref(),
-                                    &accepted,
-                                    &mut progress,
-                                )
-                            });
-                            if from_gog {
-                                crumpet_fetch_accounts::gog_account::take_back();
-                            }
-                            if from_epic {
-                                crumpet_fetch_accounts::epic_account::take_back();
-                            }
-                            if from_amazon {
-                                crumpet_fetch_accounts::amazon_account::take_back();
-                            }
-                            done?
-                        };
-                        // On a read-only system, once the file is here and is seen to need it:
-                        // FUSE is added on top of the image, to work from the next restart.
-                        if let (Some(tool), Some(file)) = (&layering, outcome.file.as_ref()) {
-                            if crumpet_fetch_install::needs::wants_fuse_library(file) != Some(false) {
-                                // (Added: the question to restart, which follows, says so.)
-                                if !app.stage_fuse(tool) {
-                                    unpack = true;
-                                }
-                            }
+                                    share
+                                });
+                                crate::activity::tick(&ui);
+                            }))
                         }
-                        if unpack {
-                            if let Some(file) = outcome.file.clone() {
-                                match install::unpack_appimage(&file) {
-                                    Ok(program) => {
-                                        outcome.file = Some(program);
-                                        outcome.message =
-                                            format!("{} Unpacked, so it runs here without FUSE.", outcome.message);
-                                    }
-                                    // Left as the file it is; opening it will say what is wrong.
-                                    Err(e) => outcome.message = format!("{} {e}", outcome.message),
-                                }
-                            }
-                        }
-                        Ok(outcome)
-                    });
+                    }
+                };
+                // One from the person's Amazon library: their sign-in is lent for this one
+                // install, and taken back however it ends. (GOG's and Epic's: Crumpet Fetch.)
+                let from_amazon = work.option.plan.action == Action::AmazonGame;
+                let lent = if from_amazon { app.lend_amazon() } else { Ok(()) };
+                let carrying = Carrying { app: me.clone(), folder, cancel, on_screen: Box::new(on_screen) };
+                let Carried { result, lines, turn, .. } = match lent {
+                    Ok(()) => carry::carry_out(&work, &carrying, Rc::new(tell)),
+                    Err(why) => Carried { result: Err(why), lines: Vec::new(), restart: false, turn: None },
+                };
+                if from_amazon {
+                    crumpet_fetch_accounts::amazon_account::take_back();
+                }
+                if matches!(work.without_fuse, WithoutFuse::Install(_)) {
+                    // What the system has now, so that the notice goes once it is there.
+                    app.look_at_fuse();
+                }
+                let work_option = &work.option;
                 // Steam was started and did not come up: what it said goes into this
                 // log ("See the log" on the page), and into a file among Market's own.
                 let mut lines = lines;
@@ -990,9 +797,13 @@ impl App {
                     app.keep_install_log(&log_id, &log_title, &lines);
                 }
                 app.install_ended(whole, result);
+                turn
             },
-            move |app, ui, ()| {
+            move |app, ui, turn| {
                 let Some(result) = app.take_ended() else { return };
+                // (Held until it is in the library, or another Crumpet app would put a second
+                // copy beside it. One that failed may be begun again right here.)
+                let _turn = turn.filter(|_| result.is_ok());
                 ui.global::<Store>().set_install_step(SharedString::new());
                 app.show_install_log(ui);
                 if app.fuse_just_staged.swap(false, Ordering::SeqCst) {
@@ -1150,105 +961,64 @@ impl App {
                             asked_name.clone()
                         };
                         let id = details.summary.id.to_string();
-                        let before = app.state().installed(&id).cloned();
+                        wanted.name = name.clone();
                         let is_bilby = crate::updates::is_own(app.store_app.as_ref(), &id);
-                        // An app found on the computer gets its new version where the person
-                        // keeps it: the file is moved there now (never Crumpet Market's own update).
-                        let kept_at = if is_bilby { None } else { app.written_over_found(&id, &outcome) };
-                        let own_copy_stays = !is_bilby
-                            && kept_at.is_none()
-                            && outcome.store_managed
-                            && before.as_ref().is_some_and(|before| !before.found_at.is_empty());
-                        // What the core makes of it (see `install::finish`); carried out here.
-                        let offered = details.release.as_ref();
-                        let mut finished = finish::finish(finish::Done {
-                            summary: &details.summary,
-                            name: &name,
-                            version: &version,
-                            label: &option.label(),
-                            file_name: &option.asset.name,
-                            outcome: &outcome,
-                            before: before.as_ref(),
-                            is_bilby,
-                            kept_at,
-                            seen: seen.clone(),
-                            offered: offered.map(|release| {
-                                let label = release.options.first().map(|o| o.label()).unwrap_or_default();
-                                (release.version.as_str(), label)
-                            }),
-                            now: now_unix(),
-                        });
-                        // Extra content for a GOG game went into that game: kept, so
-                        // that it leaves the library when the game does.
-                        finished.entry.inside = install::gog::put_into(&option.asset.url, &outcome).unwrap_or_default();
+                        let (entry, before, update, message, own_copy_stays) = if is_bilby {
+                            let (entry, before, update, message) = app.put_away_own(ui, &wanted, &outcome);
+                            (entry, before, update, message, false)
+                        } else {
+                            // In the library, in the menu, and the version before it gone.
+                            let library = app.state().shared;
+                            let save: carry::Save = &|change| {
+                                // (Not written down, the version before it has to stay.)
+                                match app.saved_state(ui, |state| change(&mut state.shared)) {
+                                    true => Ok(()),
+                                    false => Err(Error::Unsupported("not saved".to_string())), // (not shown)
+                                }
+                            };
+                            match carry::put_away(&wanted, &outcome, &app.dirs, &library, now_unix(), save) {
+                                Ok(Put::InTheLibrary(put)) => {
+                                    (put.entry, put.before, put.update, Some(put.message), put.own_copy_stays)
+                                }
+                                // (Neither happens: whose it is was looked at above, and what
+                                // could not be written down is said where it was saved.)
+                                Ok(Put::HandedOn | Put::WithTheSystem) | Err(_) => return app.next_in_line(ui),
+                            }
+                        };
                         // On Android the app is Android's from here on: kept by the
                         // package it is known there by, which is what it is opened,
                         // looked for and removed by.
                         #[cfg(target_os = "android")]
-                        if let Some(package) = crate::android::take_installed_package() {
-                            finished.entry.package = format!("android:{package}");
-                            // (not shown)
-                        }
+                        let entry = match crate::android::take_installed_package() {
+                            Some(package) => {
+                                let entry = InstalledApp { package: format!("android:{package}"), ..entry }; // (not shown)
+                                app.update_state(ui, |state| state.record_install(entry.clone()));
+                                entry
+                            }
+                            None => entry,
+                        };
                         // Comet, for what the game will record, is fetched now rather
                         // than when the game first starts.
                         if id.starts_with("gog:") {
                             app.comet_ahead();
                         }
-                        let mut message = finished.message.clone();
                         // A newer Crumpet Browser is another file: the websites in a
-                        // TV's list of apps are pointed at it (once the steps below
-                        // have taken the old one away).
-                        let browser =
-                            id.eq_ignore_ascii_case(&format!("github:{}", crumpet_fetch::source::web::BROWSER));
-                        for step in &finished.steps {
-                            match step {
-                                // Crumpet Market's own file from before stays until the new
-                                // one has started: if that never does, there is still one
-                                // to go back to (see `clear_left_behind`).
-                                Step::RemoveOld(old) if is_bilby => {
-                                    finished.entry.left_behind.push(old.display().to_string());
-                                }
-                                // A newer copy of the store itself. It offers to restart into
-                                // it now, wherever the update was started from, the Library
-                                // included, where there is no Open button to find. (Installed
-                                // by the store itself with nobody asking, it is offered with
-                                // whatever else is left, when the round is over.)
-                                Step::BecomeStore(file) => {
-                                    let _ = install::register_self(&app.dirs, file, ICON_PNG);
-                                    *app.self_new.lock().unwrap() = Some(file.clone());
-                                    if !app.unattended.load(Ordering::SeqCst) {
-                                        app.ask_restart_bilby(ui, &version);
-                                    }
-                                }
-                                // Said to be in the menu only once it is.
-                                Step::MenuEntry { id, name, file } => {
-                                    if install::add_menu_entry(&app.dirs, id, name, file).is_err() {
-                                        message = None;
-                                    }
-                                }
-                                Step::RemoveOld(old) => {
-                                    // (Not one that another app is started by: earlier
-                                    // versions could put two in one place.)
-                                    install::remove_replaced(&app.dirs, &app.state().shared, &id, old);
-                                }
-                            }
-                        }
-                        if browser {
+                        // TV's list of apps are pointed at it, now that the old one is gone.
+                        if id.eq_ignore_ascii_case(&format!("github:{}", crumpet_fetch::source::web::BROWSER)) {
                             install::mend_tv_web_entries(&app.dirs);
                         }
                         if let (Some(message), true) = (message, on_page) {
                             store.set_install_message(l(message));
                         }
                         // Still open in the version before, perhaps: asked about once
-                        // everything is done. (Crumpet Market asks for itself, above.)
+                        // everything is done. (Crumpet Market asks for itself.)
                         if let Some(before) = before.as_ref().filter(|b| !is_bilby && b.version != version) {
-                            app.library_updated(before, &finished.entry);
+                            app.library_updated(before, &entry);
                         }
                         // What the open page held for it is spent.
                         let _ = app.guard.lock().unwrap().take_if(|(known, _, _)| *known == id);
-                        app.update_state(ui, |state| state.record_install(finished.entry.clone()));
                         app.clear_left_behind(ui);
-                        app.updates.lock().unwrap().insert(id, finished.update.clone());
+                        app.updates.lock().unwrap().insert(id, update);
                         if on_page {
                             store.set_installed_version(version.as_str().into());
                         }
@@ -1445,36 +1215,59 @@ impl App {
         }
     }
 
-    /// Install a package an app needs before it will run, from the system's own
-    /// repository, the way any package is installed (the system asks for the password).
-    pub(crate) fn install_requirement(&self, package: &AppId) -> crumpet_fetch::Result<()> {
-        let details = self.catalog().details(package)?;
-        let option = details.release.as_ref().and_then(|release| release.options.first()).ok_or_else(|| {
-            Error::Unsupported(format!("{} could not be installed: nothing to install was found.", package.key))
-        })?;
-        let http = self.catalog().http();
-        let (id, state) = (package.to_string(), self.state());
-        install::execute_for(
-            Some(install::ForApp { id: &id, here: state.installed(&id) }),
-            self.host.as_ref(),
-            &option.plan,
-            &option.asset,
-            http.as_ref(),
-            &self.dirs,
-            self.opener.as_ref(),
-            &[],
-            &mut |_, _| true,
-        )
-        .map_err(|e| {
-            Error::Unsupported(format!("What this app needs ({}) could not be installed: {e}", package.key))
-        })?;
-        // Look again at what the system has, so the notice goes once it is there.
+    /// Look again at what the system has of FUSE.
+    pub(crate) fn look_at_fuse(&self) {
         let now = match self.fuse_given {
-            true => crumpet_fetch_install::needs::Fuse { library: true, mounter: true },
-            false => crumpet_fetch_install::needs::fuse_here(),
+            true => needs::Fuse { library: true, mounter: true },
+            false => needs::fuse_here(),
         };
         *self.fuse.write().unwrap() = now;
-        Ok(())
+    }
+
+    /// Crumpet Market's own update, which it has to survive: its file from before stays
+    /// until the new one has started, and then goes (see `clear_left_behind`).
+    fn put_away_own(
+        self: &Arc<Self>,
+        ui: &AppWindow,
+        wanted: &Wanted,
+        outcome: &install::Outcome,
+    ) -> (InstalledApp, Option<InstalledApp>, UpdateStatus, Option<String>) {
+        let before = self.state().installed(&wanted.id()).cloned();
+        let mut finished = finish::finish(finish::Done {
+            summary: &wanted.app,
+            name: &wanted.name,
+            version: &wanted.version,
+            label: &wanted.option.label(),
+            file_name: &wanted.option.asset.name,
+            outcome,
+            before: before.as_ref(),
+            is_bilby: true,
+            kept_at: None,
+            seen: wanted.seen.clone(),
+            offered: wanted.offered.as_ref().map(|(version, label)| (version.as_str(), label.clone())),
+            now: now_unix(),
+        });
+        for step in &finished.steps {
+            match step {
+                Step::RemoveOld(old) => finished.entry.left_behind.push(old.display().to_string()),
+                // A newer copy of the store itself. It offers to restart into it now,
+                // wherever the update was started from, the Library included, where there
+                // is no Open button to find. (Installed by the store itself with nobody
+                // asking, it is offered with whatever else is left, when the round is over.)
+                Step::BecomeStore(file) => {
+                    let _ = install::register_self(&self.dirs, file, ICON_PNG);
+                    *self.self_new.lock().unwrap() = Some(file.clone());
+                    if !self.unattended.load(Ordering::SeqCst) {
+                        self.ask_restart_bilby(ui, &wanted.version);
+                    }
+                }
+                Step::MenuEntry { id, name, file } => {
+                    let _ = install::add_menu_entry(&self.dirs, id, name, file);
+                }
+            }
+        }
+        self.update_state(ui, |state| state.record_install(finished.entry.clone()));
+        (finished.entry, before, finished.update, finished.message)
     }
 
     /// Crumpet Browser, ready to start: the copy on this device, or, when there is none, one
@@ -1522,7 +1315,7 @@ impl App {
         // nothing more and no password.
         if let Some(file) = outcome.file.clone().filter(|_| outcome.store_managed) {
             let fuse = *self.fuse.read().unwrap();
-            let starts = match crumpet_fetch_install::needs::wants_fuse_library(&file) {
+            let starts = match needs::wants_fuse_library(&file) {
                 Some(false) => fuse.mounter,
                 _ => fuse.library,
             };
@@ -1569,7 +1362,7 @@ impl App {
         if self.fuse_staged.load(Ordering::SeqCst) {
             return true;
         }
-        let added = crumpet_fetch_install::needs::layer_fuse(tool).is_ok();
+        let added = needs::layer_fuse(tool).is_ok();
         if added {
             self.fuse_staged.store(true, Ordering::SeqCst);
             self.fuse_just_staged.store(true, Ordering::SeqCst);
@@ -1646,33 +1439,6 @@ impl App {
                 false => app.toast_about(ui, &format!("{name} could not be installed."), &id),
             }
         });
-    }
-
-    /// For an app that was found on the computer and taken on: put the AppImage just
-    /// downloaded over the file the person keeps, and say where that is. `None` when
-    /// this is no such app, or the file could not be written over (a folder the
-    /// person may not write in): then the new one stays where the store put it.
-    pub(crate) fn written_over_found(&self, id: &str, outcome: &install::Outcome) -> Option<PathBuf> {
-        let kept = self.state().installed(id).map(|a| a.found_at.clone()).filter(|at| !at.is_empty())?;
-        let kept = PathBuf::from(kept);
-        let new = outcome.file.as_ref().filter(|_| outcome.store_managed)?;
-        if crumpet_fetch_install::needs::as_appimage(new).is_none() || !new.is_file() || *new == kept {
-            return None;
-        }
-        // Moved where that can be done; copied across to another disk where not.
-        // (Copied beside it first: a disk that fills up part way must not leave the
-        // person with half a file where theirs was.)
-        if std::fs::rename(new, &kept).is_err() {
-            let mut beside = kept.file_name()?.to_os_string();
-            beside.push(".crumpet-new"); // (not shown)
-            let beside = kept.with_file_name(beside);
-            if std::fs::copy(new, &beside).and_then(|_| std::fs::rename(&beside, &kept)).is_err() {
-                let _ = std::fs::remove_file(&beside);
-                return None;
-            }
-            let _ = std::fs::remove_file(new);
-        }
-        Some(kept)
     }
 }
 

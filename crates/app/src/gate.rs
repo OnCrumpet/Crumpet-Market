@@ -158,6 +158,12 @@ impl App {
         settings.pin_for_installs && !settings.pin_hash.is_empty() && !self.take_answer(&self.install_cleared, what)
     }
 
+    /// Is the PIN to be given for a new source of apps? (Where installing asks for it, it was.)
+    pub(crate) fn needs_pin_for_a_source(&self, what: &str) -> bool {
+        let settings = self.state().settings;
+        !settings.pin_for_installs && !settings.pin_hash.is_empty() && !self.take_answer(&self.install_cleared, what)
+    }
+
     /// An answer the person gave for one thing, used up by that thing alone.
     pub(crate) fn take_answer(&self, given: &Mutex<Option<String>>, what: &str) -> bool {
         given.lock().unwrap().take_if(|given_for| given_for.eq_ignore_ascii_case(what)).is_some()
