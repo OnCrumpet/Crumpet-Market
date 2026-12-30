@@ -2265,10 +2265,6 @@ msgctxt "DetailsBody"
 msgid "Installed"
 msgstr "Установлено"
 
-msgctxt "SimilarPanel"
-msgid "Installed"
-msgstr "Установлено"
-
 msgctxt "TvShell"
 msgid "Installed"
 msgstr "Установлено"
@@ -3464,6 +3460,10 @@ msgctxt "AddOnsPanel"
 msgid "Open {}"
 msgstr "Открыть {}"
 
+msgctxt "ArtCard"
+msgid "Open {}"
+msgstr "Открыть {}"
+
 msgctxt "CreditsPanel"
 msgid "Open {}"
 msgstr "Открыть {}"
@@ -3481,10 +3481,6 @@ msgid "Open {}"
 msgstr "Открыть {}"
 
 msgctxt "NotOffered"
-msgid "Open {}"
-msgstr "Открыть {}"
-
-msgctxt "SimilarPanel"
 msgid "Open {}"
 msgstr "Открыть {}"
 
@@ -4499,6 +4495,14 @@ msgstr "Отсканировано. Подтвердите вход в прил�
 msgctxt "TvSignIn"
 msgid "Scanned. Approve it in the Steam app."
 msgstr "Отсканировано. Подтвердите вход в приложении Steam."
+
+msgctxt "Strip"
+msgid "Scroll left"
+msgstr "Прокрутить влево"
+
+msgctxt "Strip"
+msgid "Scroll right"
+msgstr "Прокрутить вправо"
 
 msgctxt "DesktopShell"
 msgid "Search"

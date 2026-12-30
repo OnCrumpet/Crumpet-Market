@@ -2262,10 +2262,6 @@ msgctxt "DetailsBody"
 msgid "Installed"
 msgstr "Instalado"
 
-msgctxt "SimilarPanel"
-msgid "Installed"
-msgstr "Instalado"
-
 msgctxt "TvShell"
 msgid "Installed"
 msgstr "Instalado"
@@ -3460,6 +3456,10 @@ msgctxt "AddOnsPanel"
 msgid "Open {}"
 msgstr "Abrir {}"
 
+msgctxt "ArtCard"
+msgid "Open {}"
+msgstr "Abrir {}"
+
 msgctxt "CreditsPanel"
 msgid "Open {}"
 msgstr "Abrir {}"
@@ -3477,10 +3477,6 @@ msgid "Open {}"
 msgstr "Abrir {}"
 
 msgctxt "NotOffered"
-msgid "Open {}"
-msgstr "Abrir {}"
-
-msgctxt "SimilarPanel"
 msgid "Open {}"
 msgstr "Abrir {}"
 
@@ -4495,6 +4491,14 @@ msgstr "Escaneado. Aprove no app Steam."
 msgctxt "TvSignIn"
 msgid "Scanned. Approve it in the Steam app."
 msgstr "Escaneado. Aprove no app Steam."
+
+msgctxt "Strip"
+msgid "Scroll left"
+msgstr "Rolar para a esquerda"
+
+msgctxt "Strip"
+msgid "Scroll right"
+msgstr "Rolar para a direita"
 
 msgctxt "DesktopShell"
 msgid "Search"
