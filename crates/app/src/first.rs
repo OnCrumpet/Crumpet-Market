@@ -497,12 +497,23 @@ impl App {
     /// sources it now has are searched, and what waited goes on.
     fn source_set_up(self: &Arc<Self>, helper: Helper, done: Vec<After>) {
         let flatpak = helper == Helper::Flatpak;
+        // It waits on until then, and its page says so (it had its Install button again,
+        // under the system's question for a password). Cancelled meanwhile, it is let go of.
+        let keys: Vec<u64> = {
+            let mut afters = self.afters.lock().unwrap();
+            done.into_iter().map(|a| afters.wait(name_of(helper), &a.page, a.app, a.then)).collect()
+        };
         self.job(
             move |app| match flatpak {
                 true => crumpet_fetch_install::install::add_flathub(&app.dirs),
                 false => Ok(()),
             },
             move |app, ui, added| {
+                let done: Vec<After> = {
+                    let mut afters = app.afters.lock().unwrap();
+                    keys.into_iter().filter_map(|key| afters.take(key)).collect()
+                };
+                app.show_first(&ui.global::<Store>());
                 if let Err(e) = added {
                     app.first_failed(ui, done, name_of(helper), e.told(""), None);
                     return app.next_in_line(ui);
