@@ -1882,7 +1882,8 @@ export component TvShell inherits Rectangle {
                     root.cur-col = Store.tv-app-place(root.cur-row, root.pointed-was);
                 } else {
                     root.cur-col = max(0, min(root.cur-col, rows[root.cur-row].apps.length - 1));
-                    root.just-moved = true;
+                    // (The categories are over Home: nothing there has moved.)
+                    root.just-moved = root.just-moved || !root.on-cats;
                 }
             } else if (root.pointed-at != "") {
                 root.just-moved = true;
@@ -1918,7 +1919,7 @@ export component TvShell inherits Rectangle {
                 if (Store.tv-gifts-place() != root.under-gifts) {
                     root.cur-row = Store.tv-row-place(root.under-was);
                 }
-            } else if (!Store.details-open) {
+            } else if (!Store.details-open && !root.on-cats) {
                 root.just-moved = true;
             }
         }

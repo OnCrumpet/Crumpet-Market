@@ -756,6 +756,31 @@ fn the_last_of_the_giveaways_gone_hands_its_press_to_no_other() {
     assert_eq!(tv.store().get_app().name, "Ferry Nights", "and then what is lit opens");
 }
 
+/// The categories are a page over Home: what comes or goes there meanwhile holds back no press.
+#[test]
+fn a_row_of_home_that_goes_under_the_categories_holds_back_no_press_there() {
+    let soon = |ms| i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(ms));
+    let tv = start("linux-tv", Shell::Tv);
+    let first_goes = || {
+        let rows = tv.store().get_tv_rows();
+        rows.as_any().downcast_ref::<VecModel<crumpet_market::Section>>().expect("a list to take from").remove(0);
+        soon(50);
+    };
+    tv.tv_tab("Categories");
+    // (As where Home has no picks of the day: its first row is one that can go.)
+    while tv.store().get_tv_rows().row_data(0).is_some_and(|row| row.look == 3) {
+        first_goes();
+    }
+    soon(2_000);
+    let first = tv.store().get_tv_rows().row_data(0).expect("rows under the picks");
+    assert_ne!(first.look, 3);
+    first_goes();
+    assert_ne!(tv.store().get_tv_rows().row_data(0).expect("more rows").title, first.title);
+    assert_eq!(tv.store().get_page(), 0);
+    tv.press(Key::Return);
+    assert_eq!(tv.store().get_page(), 1, "the category pointed at opens: on {:?}", tv.focused());
+}
+
 /// Home gets longer above its last rows as more of it arrives. The remote on the last one goes
 /// on to what is new: not down past it, to where still more would be asked for by itself.
 #[test]
