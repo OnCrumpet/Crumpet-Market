@@ -1162,7 +1162,9 @@ fn settings_say_what_each_source_does_to_keep_the_person_safe() {
         sources.iter().map(|source| source.id.to_string()).collect::<Vec<_>>(),
         safety.iter().map(|source| source.id.to_string()).collect::<Vec<_>>()
     );
-    assert!(safety.iter().all(|source| source.facts.row_count() == 5));
+    // (Nothing to say of the games that are on the device already.)
+    let said = |id: &str| if ["retro", "elsewhere"].contains(&id) { 0 } else { 5 };
+    assert!(safety.iter().all(|source| source.facts.row_count() == said(&source.id)));
     // On each one's own page.
     assert!(!s.has("A risk: The AUR has no review process. Other users can report bad packages."));
     s.open_plugin("aur");

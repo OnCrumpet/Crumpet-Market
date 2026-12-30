@@ -1769,7 +1769,7 @@ impl App {
                     return;
                 }
                 let now = std::time::Instant::now();
-                let mut more_to_come = false;
+                let mut giving: Vec<SourceKind> = Vec::new();
                 {
                     let mut paging = app.later_paging.lock().unwrap();
                     let mut later = app.later.lock().unwrap();
@@ -1781,7 +1781,7 @@ impl App {
                             Ok(Some(rows)) => {
                                 at.step = step;
                                 at.failures = 0;
-                                more_to_come = true;
+                                giving.push(kind);
                                 for mut row in rows.into_iter().filter(|row| !row.apps.is_empty()) {
                                     // A list goes on under its own name: told apart from
                                     // what came before by its place in the run.
@@ -1815,8 +1815,17 @@ impl App {
                 let empty = if shown_more { 0 } else { app.later_empty.fetch_add(1, Ordering::SeqCst) + 1 };
                 if shown_more {
                     app.later_empty.store(0, Ordering::SeqCst);
-                } else if more_to_come && empty < 4 {
+                } else if !giving.is_empty() && empty < 4 {
                     app.load_later_collections(ui);
+                } else if !giving.is_empty() {
+                    // Four with nothing to show (a TV's page takes little of what itch.io has,
+                    // whose lists hardly end): these are taken to have no more, or the page
+                    // would neither go on nor say that it is over.
+                    app.later_empty.store(0, Ordering::SeqCst);
+                    let mut paging = app.later_paging.lock().unwrap();
+                    giving.iter().for_each(|kind| paging.entry(*kind).or_default().done = true);
+                    drop(paging);
+                    app.show_home_end(ui);
                 }
             },
         );
