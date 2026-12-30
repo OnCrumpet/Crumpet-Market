@@ -167,7 +167,7 @@ fn one_click_update_with_real_threads() {
             "--page",
             "library",
             "--script",
-            "wait wait update:github:kestrel-sh/kestrel wait wait wait wait wait wait",
+            "wait wait until:checked update:github:kestrel-sh/kestrel until:updated",
             "--settle",
             "1200",
         ],

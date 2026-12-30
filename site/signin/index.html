@@ -15,16 +15,22 @@ h1{font-size:22px}h2{font-size:18px;margin-top:28px}
 p{line-height:1.45}
 a.button,button{display:block;width:100%;box-sizing:border-box;font:inherit;font-weight:600;text-align:center;text-decoration:none;padding:14px;border:0;border-radius:10px;background:#4571c6;color:#fff}
 textarea{width:100%;box-sizing:border-box;font:16px ui-monospace,monospace;padding:12px;border-radius:10px;border:1px solid #3a3d4d;background:#1b1d27;color:inherit;min-height:5.5em;margin-bottom:12px}
+input{width:100%;box-sizing:border-box;font:22px ui-monospace,monospace;text-align:center;text-transform:uppercase;padding:14px;border-radius:10px;border:1px solid #3a3d4d;background:#1b1d27;color:inherit;margin-bottom:12px}
 #wrong{color:#ffb4a8;min-height:1.5em}
 #note{color:#a9adbd;font-size:15px;margin-top:28px}#where{color:#a9adbd;font:15px ui-monospace,monospace;text-align:center;margin-top:10px}
 </style>
 </head>
 <body>
 <h1 id="title"></h1>
+<form id="ask" hidden>
+<p id="type"></p>
+<input id="typed" type="text" inputmode="text" maxlength="40" placeholder="XXXX-XXXX-XXXX-XXXX" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false">
+<button id="go" type="submit"></button>
+</form>
 <div id="steps" hidden>
 <p id="intro"></p>
 <h2 id="one"></h2>
-<p><a class="button" id="open" target="_blank" rel="noopener noreferrer" href="https://auth.gog.com/auth?client_id=46899977096215655&amp;redirect_uri=https%3A%2F%2Fembed.gog.com%2Fon_login_success%3Forigin%3Dclient&amp;response_type=code&amp;layout=client2"></a></p>
+<p><a class="button" id="open" target="_blank" rel="noopener noreferrer"></a></p>
 <p id="after"></p>
 <h2 id="two"></h2>
 <textarea id="pasted" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>

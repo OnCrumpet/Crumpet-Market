@@ -285,8 +285,9 @@ off, and nothing is fetched then.
 
 ### The home page
 
-The home page costs no requests. It is composed from the bundled lists, worked out
-once and remembered:
+The home page costs no requests of its own. (On a TV the source of the app the remote
+rests on is asked about it, once, for the space at the top.) It is composed from the
+bundled lists, worked out once and remembered:
 
 - **Essentials** first, each in the version this device can use.
 - **A row per kind** (web browsers, music and video, chat, games, work, handy tools,
