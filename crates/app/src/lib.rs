@@ -751,6 +751,8 @@ pub struct App {
     borrowed: Mutex<(String, crumpet_fetch::meta::Meta)>,
     /// What physical copies are offered of on the page (see `copies`).
     copies_of: Mutex<Option<crumpet_fetch::listings::Wanted>>,
+    /// When the shops were asked for the copies that are shown.
+    copies_asked: Mutex<Option<crumpet_fetch::listings::Asked>>,
     /// Who streams the game on the page (see `live`).
     streams: Mutex<live::Live>,
     /// Whose videos the page offers (see `channel`), and which time of asking is the last.
@@ -939,10 +941,11 @@ impl App {
     /// Costs one look at the file's date where nothing changed.
     pub fn look_at_library(self: &Arc<Self>, ui: &AppWindow) {
         if self.state_unreadable.is_some() {
-            return;
+            return self.look_at_copies(&ui.global::<Store>());
         }
         self.look_at_family(ui);
         self.show_server_settings(&ui.global::<Store>());
+        self.look_at_copies(&ui.global::<Store>());
         let path = &self.state_path.library;
         let mut before = self.library_stale.lock().unwrap().take();
         let stamp = std::fs::metadata(path).ok().and_then(|file| Some((file.modified().ok()?, file.len())));

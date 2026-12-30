@@ -224,7 +224,7 @@ fn settings_say_what_opening_a_games_page_tells_whom() {
     s.store().invoke_save_server(SERVER.into());
     s.click("Settings");
     assert!(s.has("Opening a game's page"));
-    assert!(s.has("Crumpet's server, and Twitch and Kick through it, for who is streaming it: the game's number and your language. Twitch and Kick also learn this device's network address when you open Live, as the pictures come from there."));
+    assert!(s.has("The server that is set, and Twitch and Kick through it, for who is streaming it: the game's number and your language. The server also learns this device's network address, as do Twitch and Kick when you open Live and the pictures are fetched."));
     s.activate("Use Crumpet's server");
     assert_eq!(s.labelled("Nothing: it is switched off").len(), 3, "for all that use it");
 }

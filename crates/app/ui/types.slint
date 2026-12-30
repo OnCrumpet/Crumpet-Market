@@ -678,7 +678,8 @@ export struct CopyRow {
     off: string,
     // "+ $5.99 shipping", where the shop says.
     sent: string,
-    used: bool,
+    // "New" or "Used", where the shop says.
+    condition: string,
     // The catalog it was found through.
     through: string,
     picture: image,
@@ -1063,7 +1064,7 @@ export global Store {
     in property <bool> price-ask-key;
     // Physical copies of a game for sale. `copies-there` offers them; nothing is asked
     // before `look-for-copies`. `copies-state`: 0 not asked, 1 looking, 2 what there is,
-    // 3 it did not work; and that in words ("" where there are copies).
+    // 3 it did not work, 4 nor will it another time; and that in words ("" where there are copies).
     in property <bool> copies-there;
     in property <int> copies-state;
     in property <string> copies-said;

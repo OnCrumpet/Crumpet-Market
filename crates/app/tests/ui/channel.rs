@@ -303,6 +303,6 @@ fn settings_say_what_opening_the_videos_tells_whom_and_what_was_agreed_to() {
     let s = agreed_on_page(Shell::Desktop, HOLLOW_PEAKS);
     s.click("Settings");
     assert!(s.has("Opening Videos on an app's page"));
-    assert!(s.has("Nothing before you agree to YouTube's terms there. Then Crumpet's server, and YouTube through it: whose videos they are. YouTube also learns this device's network address, as the pictures come from there."));
+    assert!(s.has("Nothing before you agree to YouTube's terms there. Then the server that is set, and YouTube through it: whose videos they are. The server also learns this device's network address, as does YouTube when the pictures are fetched."));
     assert_eq!(accepted(&s).len(), 1);
 }

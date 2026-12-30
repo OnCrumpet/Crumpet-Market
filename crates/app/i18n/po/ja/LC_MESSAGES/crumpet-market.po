@@ -1411,14 +1411,6 @@ msgid "Crumpet's server"
 msgstr "Crumpet のサーバー"
 
 msgctxt "SettingsWords"
-msgid "Crumpet's server, and Shopify through it: the game's name and your country. Shopify and the shops also learn this device's network address when their pictures are fetched."
-msgstr "Crumpet のサーバーと、それを通して Shopify：ゲームの名前とお住まいの国。画像を取得するときには、Shopify と店にこのデバイスのネットワークアドレスも伝わります。"
-
-msgctxt "SettingsWords"
-msgid "Crumpet's server, and Twitch and Kick through it, for who is streaming it: the game's number and your language. Twitch and Kick also learn this device's network address when you open Live, as the pictures come from there."
-msgstr "Crumpet のサーバーと、それを通して Twitch と Kick（配信している人を調べるため）：ゲームの番号とお使いの言語。「ライブ」を開くと、画像は Twitch と Kick から届くため、このデバイスのネットワークアドレスも両者に伝わります。"
-
-msgctxt "SettingsWords"
 msgid "Crumpet's testers, people and AI, try apps on real devices and virtual machines, and say how it went, also when it did not work. Nobody can pay for a test. On, an app that worked on a device like yours is placed a little higher in a search, and a version that did not work there lower. Off, the tests are not shown, not counted and not fetched."
 msgstr "Crumpet のテスター（人と AI）が、実際のデバイスや仮想マシンでアプリを試し、動かなかった場合も含めて結果を伝えます。お金を払ってテストを受けることはできません。オンにすると、お使いのものに近いデバイスで動いたアプリは検索で少し上に、そこで動かなかったバージョンは下に表示されます。オフにすると、テストは表示も取得もされず、順番にも使われません。"
 
@@ -2984,14 +2976,6 @@ msgctxt "TvShell"
 msgid "Never"
 msgstr "しない"
 
-msgctxt "CopiesPanel"
-msgid "New"
-msgstr "新品"
-
-msgctxt "TvShell"
-msgid "New"
-msgstr "新品"
-
 msgctxt "CornerPill"
 msgid "New version"
 msgstr "新バージョン"
@@ -3169,8 +3153,8 @@ msgid "Not this one?"
 msgstr "これではない？"
 
 msgctxt "SettingsWords"
-msgid "Nothing before you agree to YouTube's terms there. Then Crumpet's server, and YouTube through it: whose videos they are. YouTube also learns this device's network address, as the pictures come from there."
-msgstr "そこで YouTube の規約に同意するまでは、何も伝わりません。その後は、Crumpet のサーバーと、それを通して YouTube：誰の動画か。画像は YouTube から届くため、このデバイスのネットワークアドレスも YouTube に伝わります。"
+msgid "Nothing before you agree to YouTube's terms there. Then the server that is set, and YouTube through it: whose videos they are. The server also learns this device's network address, as does YouTube when the pictures are fetched."
+msgstr "そこで YouTube の規約に同意するまでは、何も伝わりません。その後は、設定されているサーバーと、それを通じて YouTube：誰の動画か。サーバーにはこのデバイスのネットワークアドレスも伝わります。画像を取得するときは、YouTube にも伝わります。"
 
 msgctxt "DesktopShell"
 msgid "Nothing featured for this device yet"
@@ -5982,6 +5966,14 @@ msgctxt "TvShell"
 msgid "The ratings service knows the reviews written here by this number: {}. To have them removed, give it the number; odrs.gnome.org/privacy says how."
 msgstr "評価サービスはこの番号でここで書いたレビューを見分けます：{}。削除してもらうには番号を伝えてください。方法は odrs.gnome.org/privacy にあります。"
 
+msgctxt "SettingsWords"
+msgid "The server that is set, and Shopify through it: the game's name and your country. The server also learns this device's network address, as do Shopify and the shops when their pictures are fetched."
+msgstr "設定されているサーバーと、それを通じて Shopify に：ゲームの名前とお住まいの国。サーバーにはこのデバイスのネットワークアドレスも伝わります。画像を取得するときは、Shopify とショップにも伝わります。"
+
+msgctxt "SettingsWords"
+msgid "The server that is set, and Twitch and Kick through it, for who is streaming it: the game's number and your language. The server also learns this device's network address, as do Twitch and Kick when you open Live and the pictures are fetched."
+msgstr "設定されているサーバーと、それを通じて Twitch と Kick（配信している人を調べるため）：ゲームの番号とお使いの言語。サーバーにはこのデバイスのネットワークアドレスも伝わります。「ライブ」を開いて画像を取得するときは、Twitch と Kick にも伝わります。"
+
 msgctxt "SettingsCards"
 msgid "The service GNOME and KDE use"
 msgstr "GNOME と KDE が使うサービス"
@@ -6541,14 +6533,6 @@ msgstr "{} を使う"
 msgctxt "PluginsBody"
 msgid "Use {}"
 msgstr "{} を使う"
-
-msgctxt "CopiesPanel"
-msgid "Used"
-msgstr "中古"
-
-msgctxt "TvShell"
-msgid "Used"
-msgstr "中古"
 
 msgctxt "SimilarPanel"
 msgid "Used by"

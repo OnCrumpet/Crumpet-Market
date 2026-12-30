@@ -1413,14 +1413,6 @@ msgid "Crumpet's server"
 msgstr "O servidor do Crumpet"
 
 msgctxt "SettingsWords"
-msgid "Crumpet's server, and Shopify through it: the game's name and your country. Shopify and the shops also learn this device's network address when their pictures are fetched."
-msgstr "O servidor do Crumpet e, por meio dele, a Shopify: o nome do jogo e o seu país. A Shopify e as lojas também ficam sabendo o endereço de rede deste dispositivo quando as imagens delas são baixadas."
-
-msgctxt "SettingsWords"
-msgid "Crumpet's server, and Twitch and Kick through it, for who is streaming it: the game's number and your language. Twitch and Kick also learn this device's network address when you open Live, as the pictures come from there."
-msgstr "O servidor do Crumpet e, por meio dele, a Twitch e a Kick, para saber quem está transmitindo: o número do jogo e o seu idioma. A Twitch e a Kick também ficam sabendo o endereço de rede deste dispositivo quando você abre “Ao vivo”, porque as imagens vêm de lá."
-
-msgctxt "SettingsWords"
 msgid "Crumpet's testers, people and AI, try apps on real devices and virtual machines, and say how it went, also when it did not work. Nobody can pay for a test. On, an app that worked on a device like yours is placed a little higher in a search, and a version that did not work there lower. Off, the tests are not shown, not counted and not fetched."
 msgstr "Os testadores da Crumpet, pessoas e IA, experimentam apps em dispositivos reais e máquinas virtuais e contam como foi, também quando não funcionou. Ninguém pode pagar por um teste. Ativado, um app que funcionou em um dispositivo como o seu aparece um pouco mais acima nas buscas, e uma versão que não funcionou ali, mais abaixo. Desativado, os testes não são mostrados, contados nem baixados."
 
@@ -2988,14 +2980,6 @@ msgctxt "TvShell"
 msgid "Never"
 msgstr "Nunca"
 
-msgctxt "CopiesPanel"
-msgid "New"
-msgstr "Novo"
-
-msgctxt "TvShell"
-msgid "New"
-msgstr "Novo"
-
 msgctxt "CornerPill"
 msgid "New version"
 msgstr "Nova versão"
@@ -3173,8 +3157,8 @@ msgid "Not this one?"
 msgstr "Não é este?"
 
 msgctxt "SettingsWords"
-msgid "Nothing before you agree to YouTube's terms there. Then Crumpet's server, and YouTube through it: whose videos they are. YouTube also learns this device's network address, as the pictures come from there."
-msgstr "Nada antes de você concordar ali com os termos do YouTube. Depois, o servidor do Crumpet e, por meio dele, o YouTube: de quem são os vídeos. O YouTube também fica sabendo o endereço de rede deste dispositivo, porque as imagens vêm de lá."
+msgid "Nothing before you agree to YouTube's terms there. Then the server that is set, and YouTube through it: whose videos they are. The server also learns this device's network address, as does YouTube when the pictures are fetched."
+msgstr "Nada antes de você concordar ali com os termos do YouTube. Depois, o servidor configurado e, por meio dele, o YouTube: de quem são os vídeos. O servidor também fica sabendo o endereço de rede deste dispositivo, assim como o YouTube quando as imagens são baixadas."
 
 msgctxt "DesktopShell"
 msgid "Nothing featured for this device yet"
@@ -5988,6 +5972,14 @@ msgctxt "TvShell"
 msgid "The ratings service knows the reviews written here by this number: {}. To have them removed, give it the number; odrs.gnome.org/privacy says how."
 msgstr "O serviço de avaliações reconhece as avaliações escritas aqui por este número: {}. Para removê-las, informe o número; odrs.gnome.org/privacy explica como."
 
+msgctxt "SettingsWords"
+msgid "The server that is set, and Shopify through it: the game's name and your country. The server also learns this device's network address, as do Shopify and the shops when their pictures are fetched."
+msgstr "O servidor configurado e, por meio dele, a Shopify: o nome do jogo e o seu país. O servidor também fica sabendo o endereço de rede deste dispositivo, assim como a Shopify e as lojas quando as imagens delas são baixadas."
+
+msgctxt "SettingsWords"
+msgid "The server that is set, and Twitch and Kick through it, for who is streaming it: the game's number and your language. The server also learns this device's network address, as do Twitch and Kick when you open Live and the pictures are fetched."
+msgstr "O servidor configurado e, por meio dele, a Twitch e a Kick, para saber quem está transmitindo: o número do jogo e o seu idioma. O servidor também fica sabendo o endereço de rede deste dispositivo, assim como a Twitch e a Kick quando você abre “Ao vivo” e as imagens são baixadas."
+
 msgctxt "SettingsCards"
 msgid "The service GNOME and KDE use"
 msgstr "O serviço que o GNOME e o KDE usam"
@@ -6547,14 +6539,6 @@ msgstr "Usar {}"
 msgctxt "PluginsBody"
 msgid "Use {}"
 msgstr "Usar {}"
-
-msgctxt "CopiesPanel"
-msgid "Used"
-msgstr "Usado"
-
-msgctxt "TvShell"
-msgid "Used"
-msgstr "Usado"
 
 msgctxt "SimilarPanel"
 msgid "Used by"
