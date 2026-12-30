@@ -86,9 +86,12 @@ fn the_top_bar_is_reachable_from_an_app_page_on_a_tv() {
     s.press(Key::DownArrow);
     assert!(s.store().get_details_open());
     assert_eq!(s.store().get_page(), 0);
-    // Up, along to Library, OK: the app's page is put away and the library is shown.
+    // Up, along past Movies & TV and Music to Library, OK: the app's page is put away and
+    // the library is shown.
     s.press(Key::UpArrow);
-    s.press(Key::RightArrow);
+    for _ in 0..3 {
+        s.press(Key::RightArrow);
+    }
     s.press(Key::Return);
     assert!(!s.store().get_details_open());
     assert_eq!(s.store().get_page(), 2);
@@ -96,7 +99,9 @@ fn the_top_bar_is_reachable_from_an_app_page_on_a_tv() {
     s.store().invoke_open(first.id.clone());
     assert!(s.store().get_details_open());
     s.press(Key::UpArrow);
-    s.press(Key::LeftArrow);
+    for _ in 0..3 {
+        s.press(Key::LeftArrow);
+    }
     s.press(Key::Return);
     assert!(!s.store().get_details_open());
     assert_eq!(s.store().get_page(), 0);
@@ -147,12 +152,8 @@ fn the_tv_has_a_library_page_and_a_home_that_is_the_store() {
     assert_eq!(library, ["This TV", "Updates available", "Installed"], "the device and the store itself come first");
     assert!(s.has("Library  ·  1 update"), "the top bar says an update is waiting");
 
-    // With the remote, from today's picks: Up to search, Up to the tabs, Right to
-    // Library, OK.
-    s.press(Key::UpArrow);
-    s.press(Key::UpArrow);
-    s.press(Key::RightArrow);
-    s.press(Key::Return);
+    // With the remote, from today's picks: up to the tabs, along to Library, OK.
+    s.tv_tab("Library");
     assert_eq!(s.store().get_page(), 2);
     // One app has an update: "Update apps" is there for it, with nothing else waiting.
     assert!(s.has("Update apps") && s.has("Check again") && !s.has("Update all"));
@@ -1013,8 +1014,8 @@ fn the_tv_has_a_settings_tab_with_every_setting_reachable_by_remote() {
     s.press(Key::UpArrow);
     s.press(Key::UpArrow);
     s.press(Key::UpArrow);
-    // Library, Categories, Plugins, Make Crumpet better, Settings.
-    for _ in 0..5 {
+    // Movies & TV, Music, Library, Categories, Plugins, Make Crumpet better, Settings.
+    for _ in 0..7 {
         s.press(Key::RightArrow);
     }
     s.press(Key::Return);
@@ -1965,10 +1966,7 @@ fn the_tv_library_has_the_systems_buttons_and_the_apps_on_lines_of_their_own() {
     let seed = Some(r#"{"settings":{"welcomed":true}}"#);
     let s = start_on("linux-x64-fedora", Shell::Tv, seed, Some(host.clone()));
     s.app.check_system(&s.ui, false);
-    // From today's picks: Up to search, Up to the tabs, Right to Library, OK.
-    for key in [Key::UpArrow, Key::UpArrow, Key::RightArrow, Key::Return] {
-        s.press(key);
-    }
+    s.tv_tab("Library");
     assert_eq!(s.store().get_page(), 2);
     for button in ["Update system", "Update firmware", "Restart now", "Update all", "Check again"] {
         assert!(s.has(button), "{button}");

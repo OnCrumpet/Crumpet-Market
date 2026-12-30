@@ -32,18 +32,14 @@ fn desktop_works_without_a_mouse() {
     // Keep tabbing from the sidebar into the page until an app opens with Enter.
     let s = start("linux-x64-debian", Shell::Desktop);
     let mut opened = false;
-    for _ in 0..12 {
+    // (Past the sidebar, the search and the four tabs of Discover.)
+    for _ in 0..14 {
         s.press(Key::Tab);
         if s.labelled(&view_first_pick(&s)).is_empty() {
             break;
         }
     }
-    for _ in 0..16 {
-        // (Movies & TV and Music are pages of their own, without apps.)
-        if s.focused().is_some_and(|on| on == "Movies & TV" || on == "Music") {
-            s.press(Key::Tab);
-            continue;
-        }
+    for _ in 0..12 {
         s.press(Key::Return);
         if s.store().get_details_open() {
             opened = true;

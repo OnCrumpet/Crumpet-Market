@@ -5397,12 +5397,13 @@ export component TvShell inherits Rectangle {
         bar-demo := Text { visible: false; accessible-role: none; text: Store.demo ? @tr("Demo catalogue") : ""; font-size: 10 * u; font-weight: 700; }
         // (What stands beside the words: the logo, the name, the room in and between,
         // and a little over: each word is drawn on whole pixels, and measured in one line here.)
-        property <length> bar-room: self.width - 2 * margin - (Store.demo ? bar-demo.preferred-width + 24 * u : 0px) - (root.has-cats ? 392 : 360) * u;
-        property <int> bar-tight: bar-all.preferred-width <= self.bar-room ? 0 : bar-some.preferred-width <= self.bar-room ? 1 : bar-few.preferred-width <= self.bar-room ? 2 : bar-few.preferred-width <= self.bar-room + (root.has-cats ? 80 : 70) * u ? 3 : 4;
+        property <length> bar-room: self.width - 2 * margin - (Store.demo ? bar-demo.preferred-width + 24 * u : 0px) - (root.has-cats ? 424 : 392) * u;
+        property <int> bar-tight: bar-all.preferred-width <= self.bar-room ? 0 : bar-some.preferred-width <= self.bar-room ? 1 : bar-few.preferred-width <= self.bar-room ? 2 : bar-few.preferred-width <= self.bar-room + (root.has-cats ? 90 : 80) * u ? 3 : 4;
         // Where it is still too much (a handheld's screen in German, large text): the logo
         // without the name, everything closer, and then the words as small as they have to be.
-        property <length> bar-least: self.width - 2 * margin - (Store.demo ? bar-demo.preferred-width + 18 * u : 0px) - (root.has-cats ? 158 : 142) * u;
-        property <float> bar-scale: self.bar-tight < 4 ? 1 : max(0.6, min(1, self.bar-least / bar-few.preferred-width));
+        property <length> bar-least: self.width - 2 * margin - (Store.demo ? bar-demo.preferred-width + 18 * u : 0px) - (root.has-cats ? 174 : 158) * u;
+        // (Under 0.6 only with the made-up catalogue's label beside them in large text.)
+        property <float> bar-scale: self.bar-tight < 4 ? 1 : max(0.35, min(1, self.bar-least / bar-few.preferred-width));
         HorizontalLayout {
             x: margin;
             y: top;
