@@ -146,7 +146,7 @@ def rust_strings():
     app = os.path.join(APP, "src")
     found = words.rust_strings(
         rust_paths(),
-        one_word=lambda path: os.path.dirname(path) == app or path.endswith(("lib.rs", "os.rs", "categories.rs")),
+        one_word=lambda path: os.path.dirname(path) == app or path.endswith(("lib.rs", "os.rs", "categories.rs", "compare.rs")),
     )
     return [text for text in found if text not in NOT_SHOWN_TEXTS | NOT_FOR_PEOPLE]
 

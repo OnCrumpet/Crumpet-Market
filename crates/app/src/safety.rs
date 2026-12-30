@@ -775,9 +775,10 @@ impl App {
         let sold = sources.iter().any(|source| {
             let key = source.id.to_lowercase();
             let price = kept.get(&key).filter(|_| priced.contains(&key));
-            crate::compare::asks_money(
+            crumpet_fetch::compare::asks_money(
                 AppId::parse(&source.id).map(|id| id.source),
                 price.map(|kept| kept.fact.as_str()),
+                &crate::i18n::tr("Free"),
             )
         });
         let picks = self.lead_why.lock().unwrap().clone();
@@ -921,7 +922,11 @@ impl App {
                     true => (price, was),
                     false => (String::new(), String::new()),
                 };
-                let price = if owned { String::new() } else { crate::compare::price_said(kind, &price, sold) };
+                let price = if owned {
+                    String::new()
+                } else {
+                    crate::i18n::tr(&crumpet_fetch::compare::price_said(kind, &price, sold))
+                };
                 let was = if price.is_empty() { String::new() } else { was };
                 let version = if kind == Some(SourceKind::Web) { String::new() } else { version };
                 let fact = if installed {
