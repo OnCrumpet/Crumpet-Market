@@ -340,6 +340,14 @@ msgctxt "TvShell"
 msgid "Adult content uncovered (off in Family mode)"
 msgstr "वयस्क सामग्री बिना ढके (फ़ैमिली मोड में बंद)"
 
+msgctxt "TvShell"
+msgid "Agree and show videos"
+msgstr "सहमत हों और वीडियो दिखाएँ"
+
+msgctxt "VideosAsk"
+msgid "Agree and show videos"
+msgstr "सहमत हों और वीडियो दिखाएँ"
+
 msgctxt "DesktopShell"
 msgid "All"
 msgstr "सभी"
@@ -1588,6 +1596,22 @@ msgctxt "SettingsCards"
 msgid "Each is optional, free from its site, and kept on this device with your other sign-ins."
 msgstr "हर एक वैकल्पिक है, अपनी साइट पर मुफ़्त है, और इस डिवाइस पर आपके अन्य साइन-इन के साथ रखा जाता है।"
 
+msgctxt "TvVideosHead"
+msgid "Each opens on YouTube."
+msgstr "हर वीडियो YouTube पर खुलता है।"
+
+msgctxt "VideosHead"
+msgid "Each opens on YouTube."
+msgstr "हर वीडियो YouTube पर खुलता है।"
+
+msgctxt "StreamsHead"
+msgid "Each opens where it is streamed. Nobody at Crumpet chooses or checks them."
+msgstr "हर स्ट्रीम वहीं खुलती है जहाँ वह चल रही है। Crumpet में कोई इन्हें न चुनता है, न जाँचता है।"
+
+msgctxt "TvStreamsHead"
+msgid "Each opens where it is streamed. Nobody at Crumpet chooses or checks them."
+msgstr "हर स्ट्रीम वहीं खुलती है जहाँ वह चल रही है। Crumpet में कोई इन्हें न चुनता है, न जाँचता है।"
+
 msgctxt "SystemBody"
 msgid "Earlier logs"
 msgstr "पिछले लॉग"
@@ -1891,6 +1915,14 @@ msgstr "इसके निर्माताओं की ओर से"
 msgctxt "SettingsWords"
 msgid "From shops that send to your country. You buy from the shop, not from Crumpet Market."
 msgstr "उन दुकानों से जो आपके देश में भेजती हैं। आप दुकान से ख़रीदते हैं, Crumpet Market से नहीं।"
+
+msgctxt "TvVideosHead"
+msgid "From the channel {}. Each opens on YouTube."
+msgstr "चैनल {} से। हर वीडियो YouTube पर खुलता है।"
+
+msgctxt "VideosHead"
+msgid "From the channel {}. Each opens on YouTube."
+msgstr "चैनल {} से। हर वीडियो YouTube पर खुलता है।"
 
 msgctxt "CreditMark"
 msgid "From {0}: {1}. Open it there"
@@ -2636,6 +2668,30 @@ msgctxt "TvShell"
 msgid "Lists that are the same for everyone"
 msgstr "सूचियाँ जो सबके लिए एक जैसी हैं"
 
+msgctxt "DetailsBody"
+msgid "Live"
+msgstr "लाइव"
+
+msgctxt "TvShell"
+msgid "Live"
+msgstr "लाइव"
+
+msgctxt "StreamsHead"
+msgid "Live now on {}"
+msgstr "अभी {} पर लाइव"
+
+msgctxt "TvStreamsHead"
+msgid "Live now on {}"
+msgstr "अभी {} पर लाइव"
+
+msgctxt "StreamsHead"
+msgid "Live now on {} and {}"
+msgstr "अभी {} और {} पर लाइव"
+
+msgctxt "TvStreamsHead"
+msgid "Live now on {} and {}"
+msgstr "अभी {} और {} पर लाइव"
+
 msgctxt "TvShell"
 msgid "Loading the video…"
 msgstr "वीडियो लोड हो रहा है…"
@@ -3100,6 +3156,10 @@ msgctxt "TvShell"
 msgid "Not this one?"
 msgstr "यह नहीं?"
 
+msgctxt "SettingsWords"
+msgid "Nothing before you agree to YouTube's terms there. Then the server that is set, and YouTube through it: whose videos they are. The server also learns this device's network address, as does YouTube when the pictures are fetched."
+msgstr "जब तक आप वहाँ YouTube की शर्तों से सहमत नहीं होते, किसी को कुछ नहीं। उसके बाद सेट किया गया सर्वर, और उसके ज़रिए YouTube: वीडियो किसके हैं। सर्वर को इस डिवाइस का नेटवर्क पता भी मिलता है, और तस्वीरें लाते समय YouTube को भी।"
+
 msgctxt "DesktopShell"
 msgid "Nothing featured for this device yet"
 msgstr "इस डिवाइस के लिए अभी कुछ चुनिंदा नहीं है"
@@ -3513,12 +3573,28 @@ msgid "Opening Physical copies on a game's page"
 msgstr "गेम के पेज पर “डिस्क और कार्ट्रिज” खोलना"
 
 msgctxt "SettingsCards"
+msgid "Opening Videos on an app's page"
+msgstr "ऐप के पेज पर “वीडियो” खोलना"
+
+msgctxt "TvShell"
+msgid "Opening Videos on an app's page"
+msgstr "ऐप के पेज पर “वीडियो” खोलना"
+
+msgctxt "SettingsCards"
 msgid "Opening a Steam game on Linux"
 msgstr "Linux पर Steam का गेम खोलना"
 
 msgctxt "TvShell"
 msgid "Opening a Steam game on Linux"
 msgstr "Linux पर Steam का गेम खोलना"
+
+msgctxt "SettingsCards"
+msgid "Opening a game's page"
+msgstr "गेम का पेज खोलना"
+
+msgctxt "TvShell"
+msgid "Opening a game's page"
+msgstr "गेम का पेज खोलना"
 
 msgctxt "SettingsCards"
 msgid "Opening the home page"
@@ -5517,8 +5593,8 @@ msgid "Some games, apps and websites are meant for adults. They are kept apart: 
 msgstr "कुछ गेम, ऐप और वेबसाइटें वयस्कों के लिए होती हैं। इन्हें अलग रखा जाता है: खोज में इनका अपना हिस्सा होता है, हर एक चुनने तक ढका रहता है, और खोलने से पहले आपसे पुष्टि माँगी जाती है कि आप वयस्क हैं।"
 
 msgctxt "SettingsWords"
-msgid "Some of what shops and services know is only given to a server that keeps a key of its own. Through it, a game's page shows physical copies for sale. When you open that part of the page, the server is told the game's name and your country, and passes them on to Shopify, where the shops are found. Nothing is asked before that. They are not shown in Family mode."
-msgstr "दुकानों और सेवाओं की कुछ जानकारी सिर्फ़ उस सर्वर को दी जाती है जो अपनी कुंजी सँभालकर रखता है। उसके ज़रिए गेम का पेज बिक्री के लिए डिस्क और कार्ट्रिज दिखाता है। जब आप पेज का वह हिस्सा खोलते हैं, तो सर्वर को गेम का नाम और आपका देश बताया जाता है, और वह इन्हें Shopify को देता है, जहाँ दुकानें मिलती हैं। उससे पहले कुछ नहीं पूछा जाता। फ़ैमिली मोड में ये नहीं दिखतीं।"
+msgid "Some of what shops and services know is only given to a server that keeps a key of its own. Through it, a game's page shows who is streaming the game now, and physical copies for sale. When you open a game's page, the server is told the game's number and your language, and asks Twitch and Kick. When you open Physical copies, it is told the game's name and your country, and asks Shopify, where the shops are found. When you open Videos on an app's page, it is told whose videos they are, and asks YouTube. None of them is shown in Family mode."
+msgstr "दुकानों और सेवाओं की कुछ जानकारी सिर्फ़ उस सर्वर को दी जाती है जो अपनी कुंजी सँभालकर रखता है। उसके ज़रिए गेम का पेज दिखाता है कि अभी उसे कौन स्ट्रीम कर रहा है, और बिक्री के लिए डिस्क और कार्ट्रिज। जब आप किसी गेम का पेज खोलते हैं, तो सर्वर को गेम का नंबर और आपकी भाषा बताई जाती है, और वह Twitch और Kick से पूछता है। जब आप “डिस्क और कार्ट्रिज” खोलते हैं, तो उसे गेम का नाम और आपका देश बताया जाता है, और वह Shopify से पूछता है, जहाँ दुकानें मिलती हैं। जब आप किसी ऐप के पेज पर “वीडियो” खोलते हैं, तो उसे बताया जाता है कि वीडियो किसके हैं, और वह YouTube से पूछता है। फ़ैमिली मोड में इनमें से कुछ नहीं दिखता।"
 
 msgctxt "SettingsWords"
 msgid "Someone's uploads on the Internet Archive. Crumpet Market doesn't host them."
@@ -5647,6 +5723,10 @@ msgstr "{} का डाउनलोड बंद करें"
 msgctxt "SettingsCards"
 msgid "Stop keeping your list in that folder"
 msgstr "उस फ़ोल्डर में अपनी सूची रखना बंद करें"
+
+msgctxt "SettingsWords"
+msgid "Stop showing videos from YouTube"
+msgstr "YouTube के वीडियो दिखाना बंद करें"
 
 msgctxt "SettingsCards"
 msgid "Stop waiting"
@@ -5876,6 +5956,14 @@ msgctxt "TvShell"
 msgid "The name to show next to it"
 msgstr "इसके साथ दिखने वाला नाम"
 
+msgctxt "TvVideosAsk"
+msgid "The newest videos of whoever makes this can be shown here. Crumpet's server asks YouTube for them, and their pictures come from YouTube, which then learns this device's network address. By going on you agree to YouTube's terms of service. You can take that back below the videos."
+msgstr "इसे बनाने वालों के नए वीडियो यहाँ दिखाए जा सकते हैं। Crumpet का सर्वर इन्हें YouTube से माँगता है, और इनकी तस्वीरें YouTube से आती हैं, जिससे उसे इस डिवाइस का नेटवर्क पता मिल जाता है। आगे बढ़ने पर आप YouTube की सेवा की शर्तों से सहमत होते हैं। वीडियो के नीचे आप यह सहमति वापस ले सकते हैं।"
+
+msgctxt "VideosAsk"
+msgid "The newest videos of whoever makes this can be shown here. Crumpet's server asks YouTube for them, and their pictures come from YouTube, which then learns this device's network address. By going on you agree to YouTube's terms of service. You can take that back below the videos."
+msgstr "इसे बनाने वालों के नए वीडियो यहाँ दिखाए जा सकते हैं। Crumpet का सर्वर इन्हें YouTube से माँगता है, और इनकी तस्वीरें YouTube से आती हैं, जिससे उसे इस डिवाइस का नेटवर्क पता मिल जाता है। आगे बढ़ने पर आप YouTube की सेवा की शर्तों से सहमत होते हैं। वीडियो के नीचे आप यह सहमति वापस ले सकते हैं।"
+
 msgctxt "SettingsCards"
 msgid "The ratings service knows the reviews written here by a number made on this device. To have them removed, give it this number; its privacy page says how."
 msgstr "रेटिंग सेवा यहाँ लिखी समीक्षाओं को इस डिवाइस पर बने एक नंबर से पहचानती है। उन्हें हटवाने के लिए यह नंबर उसे दें; उसका गोपनीयता पेज बताता है कि कैसे।"
@@ -5887,6 +5975,10 @@ msgstr "रेटिंग सेवा यहाँ लिखी समीक�
 msgctxt "SettingsWords"
 msgid "The server that is set, and Shopify through it: the game's name and your country. The server also learns this device's network address, as do Shopify and the shops when their pictures are fetched."
 msgstr "सेट किया गया सर्वर, और उसके ज़रिए Shopify: गेम का नाम और आपका देश। सर्वर को इस डिवाइस का नेटवर्क पता भी मिलता है, और तस्वीरें लाते समय Shopify और दुकानों को भी।"
+
+msgctxt "SettingsWords"
+msgid "The server that is set, and Twitch and Kick through it, for who is streaming it: the game's number and your language. The server also learns this device's network address, as do Twitch and Kick when you open Live and the pictures are fetched."
+msgstr "सेट किया गया सर्वर, और उसके ज़रिए Twitch और Kick, यह जानने के लिए कि इसे कौन स्ट्रीम कर रहा है: गेम का नंबर और आपकी भाषा। सर्वर को इस डिवाइस का नेटवर्क पता भी मिलता है, और जब आप “लाइव” खोलते हैं और तस्वीरें लाई जाती हैं, तब Twitch और Kick को भी।"
 
 msgctxt "SettingsCards"
 msgid "The service GNOME and KDE use"
@@ -6117,6 +6209,10 @@ msgid "Try again"
 msgstr "फिर कोशिश करें"
 
 msgctxt "TvShell"
+msgid "Try again"
+msgstr "फिर कोशिश करें"
+
+msgctxt "VideosPanel"
 msgid "Try again"
 msgstr "फिर कोशिश करें"
 
@@ -6496,6 +6592,26 @@ msgctxt "VideoOverlay"
 msgid "Video"
 msgstr "वीडियो"
 
+msgctxt "DetailsBody"
+msgid "Videos"
+msgstr "वीडियो"
+
+msgctxt "TvShell"
+msgid "Videos"
+msgstr "वीडियो"
+
+msgctxt "TvVideosHead"
+msgid "Videos on YouTube"
+msgstr "YouTube पर वीडियो"
+
+msgctxt "VideosAsk"
+msgid "Videos on YouTube"
+msgstr "YouTube पर वीडियो"
+
+msgctxt "VideosHead"
+msgid "Videos on YouTube"
+msgstr "YouTube पर वीडियो"
+
 msgctxt "TvPicksBanner"
 msgid "View"
 msgstr "देखें"
@@ -6587,6 +6703,14 @@ msgstr "{} का वीडियो देखें"
 msgctxt "DetailsBody"
 msgid "Watch the video of {} on YouTube"
 msgstr "YouTube पर {} का वीडियो देखें"
+
+msgctxt "StreamCards"
+msgid "Watch {} on {}"
+msgstr "{} को {} पर देखें"
+
+msgctxt "TvStreamCards"
+msgid "Watch {} on {}"
+msgstr "{} को {} पर देखें"
 
 msgctxt "BrowserPicker"
 msgid "Web apps open in"

@@ -24,6 +24,7 @@ use std::sync::{Arc, Mutex};
 
 mod accounts;
 mod carried;
+mod channel;
 mod copies;
 mod details;
 mod device;
@@ -35,6 +36,7 @@ mod fuse;
 mod keyboard;
 mod layouts;
 mod library;
+mod live;
 mod music;
 mod outside;
 mod plugins;

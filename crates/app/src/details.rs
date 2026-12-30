@@ -405,6 +405,8 @@ impl App {
         store.set_reviews_from(SharedString::new());
         store.set_add_on_to(AppCard::default());
         self.forget_copies(&store);
+        self.forget_streams(&store);
+        self.forget_videos(&store);
         self.clear_same(ui);
         self.clear_recipes(ui);
         store.set_similar(ModelRc::default());

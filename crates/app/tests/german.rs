@@ -5,7 +5,7 @@
 use crumpet_fetch::Platform;
 use crumpet_fetch_install::install::Dirs;
 use crumpet_market::{build, i18n, Options, Shell, Store};
-use i_slint_backend_testing::ElementQuery;
+use i_slint_backend_testing::{ElementHandle, ElementQuery};
 use slint::{ComponentHandle, Model};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
@@ -48,7 +48,8 @@ fn every_page_is_in_german() {
         desktop: None,
     };
     std::fs::create_dir_all(dirs.config.join("store")).unwrap();
-    std::fs::write(dirs.config.join("store").join("demo-settings.json"), r#"{"settings":{"welcomed":true}}"#).unwrap();
+    let settings = r#"{"settings":{"welcomed":true}}"#;
+    std::fs::write(dirs.config.join("store").join("demo-settings.json"), settings).unwrap();
     let options = Options {
         demo: true,
         inline: true,
@@ -63,6 +64,7 @@ fn every_page_is_in_german() {
     ui.window().set_size(slint::LogicalSize::new(1280.0, 4000.0));
     ui.show().unwrap();
     let store = ui.global::<Store>();
+    store.invoke_save_server("https://server.example.com".into());
 
     // What is drawn, wherever it is in English with German to be had, and where.
     let mut left: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
@@ -119,6 +121,24 @@ fn every_page_is_in_german() {
         assert_eq!(store.get_language_packs(), "", "nothing was fetched");
         assert!(!dirs.config.join("language-packs").exists());
     }
+    app.close_details(&ui);
+    // Who streams a game is said in words of Crumpet Kit's, drawn by its parts.
+    app.open(&ui, "steam:4100010");
+    let named = |label: &str| ElementHandle::find_by_accessible_label(&ui, label).next();
+    named("Live").expect("somebody streams it").invoke_accessible_default_action();
+    look("who streams a game");
+    assert!(named("Jetzt live auf Twitch und Kick").is_some(), "Crumpet Kit's words are in German too");
+    let first = named("Lantern Lena auf Twitch ansehen").expect("and what a screen reader is told");
+    assert!(first.accessible_description().unwrap().starts_with("Twitch  ·  1.2k Zuschauer. First"));
+    // Its makers' videos likewise, and what is asked before the first.
+    named("Videos").expect("they have a channel").invoke_accessible_default_action();
+    look("before the first videos");
+    assert!(named("Nutzungsbedingungen von YouTube").is_some());
+    named("Zustimmen und Videos zeigen").expect("to agree").invoke_accessible_default_action();
+    look("the makers' videos");
+    assert!(named("Vom Kanal Tarn Studio. Jedes öffnet sich auf YouTube.").is_some());
+    let first = named("The team plays the new trail, with your questions auf YouTube ansehen").expect("live now");
+    assert!(first.accessible_description().unwrap().starts_with("860 Zuschauer"));
     app.close_details(&ui);
     store.set_page(2);
     look("library");

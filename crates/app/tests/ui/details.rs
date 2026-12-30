@@ -1134,6 +1134,7 @@ fn borrowed_facts_are_credited_and_a_match_by_name_can_be_undone() {
             ratings: vec![AgeRating { board: "PEGI".to_string(), rating: "PEGI 3".to_string(), age: Some(3) }],
             how_long_to_beat: String::new(),
             ids: OtherIds::default(),
+            channels_unsure: false,
             wikipedia: Default::default(),
             game: false,
             credit: credit("Wikidata", "CC0 1.0", Matched::NameAndDeveloper),

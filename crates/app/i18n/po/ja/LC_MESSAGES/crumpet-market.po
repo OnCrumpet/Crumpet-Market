@@ -338,6 +338,14 @@ msgctxt "TvShell"
 msgid "Adult content uncovered (off in Family mode)"
 msgstr "成人向けコンテンツを隠さず表示（ファミリーモードではオフ）"
 
+msgctxt "TvShell"
+msgid "Agree and show videos"
+msgstr "同意して動画を表示"
+
+msgctxt "VideosAsk"
+msgid "Agree and show videos"
+msgstr "同意して動画を表示"
+
 msgctxt "DesktopShell"
 msgid "All"
 msgstr "すべて"
@@ -1586,6 +1594,22 @@ msgctxt "SettingsCards"
 msgid "Each is optional, free from its site, and kept on this device with your other sign-ins."
 msgstr "どれも任意で、各サイトで無料で取得でき、ほかのサインインと一緒にこのデバイスに保存されます。"
 
+msgctxt "TvVideosHead"
+msgid "Each opens on YouTube."
+msgstr "それぞれ YouTube で開きます。"
+
+msgctxt "VideosHead"
+msgid "Each opens on YouTube."
+msgstr "それぞれ YouTube で開きます。"
+
+msgctxt "StreamsHead"
+msgid "Each opens where it is streamed. Nobody at Crumpet chooses or checks them."
+msgstr "それぞれ配信元で開きます。Crumpet が選んだり確認したりしたものではありません。"
+
+msgctxt "TvStreamsHead"
+msgid "Each opens where it is streamed. Nobody at Crumpet chooses or checks them."
+msgstr "それぞれ配信元で開きます。Crumpet が選んだり確認したりしたものではありません。"
+
 msgctxt "SystemBody"
 msgid "Earlier logs"
 msgstr "以前のログ"
@@ -1889,6 +1913,14 @@ msgstr "開発元より"
 msgctxt "SettingsWords"
 msgid "From shops that send to your country. You buy from the shop, not from Crumpet Market."
 msgstr "お住まいの国に発送する店の商品です。購入先はその店で、Crumpet Market ではありません。"
+
+msgctxt "TvVideosHead"
+msgid "From the channel {}. Each opens on YouTube."
+msgstr "チャンネル：{}。それぞれ YouTube で開きます。"
+
+msgctxt "VideosHead"
+msgid "From the channel {}. Each opens on YouTube."
+msgstr "チャンネル：{}。それぞれ YouTube で開きます。"
 
 msgctxt "CreditMark"
 msgid "From {0}: {1}. Open it there"
@@ -2632,6 +2664,30 @@ msgctxt "TvShell"
 msgid "Lists that are the same for everyone"
 msgstr "全員に同じ内容のリスト"
 
+msgctxt "DetailsBody"
+msgid "Live"
+msgstr "ライブ"
+
+msgctxt "TvShell"
+msgid "Live"
+msgstr "ライブ"
+
+msgctxt "StreamsHead"
+msgid "Live now on {}"
+msgstr "{} で配信中"
+
+msgctxt "TvStreamsHead"
+msgid "Live now on {}"
+msgstr "{} で配信中"
+
+msgctxt "StreamsHead"
+msgid "Live now on {} and {}"
+msgstr "{} と {} で配信中"
+
+msgctxt "TvStreamsHead"
+msgid "Live now on {} and {}"
+msgstr "{} と {} で配信中"
+
 msgctxt "TvShell"
 msgid "Loading the video…"
 msgstr "動画を読み込み中…"
@@ -3096,6 +3152,10 @@ msgctxt "TvShell"
 msgid "Not this one?"
 msgstr "これではない？"
 
+msgctxt "SettingsWords"
+msgid "Nothing before you agree to YouTube's terms there. Then the server that is set, and YouTube through it: whose videos they are. The server also learns this device's network address, as does YouTube when the pictures are fetched."
+msgstr "そこで YouTube の規約に同意するまでは、何も伝わりません。その後は、設定されているサーバーと、それを通じて YouTube：誰の動画か。サーバーにはこのデバイスのネットワークアドレスも伝わります。画像を取得するときは、YouTube にも伝わります。"
+
 msgctxt "DesktopShell"
 msgid "Nothing featured for this device yet"
 msgstr "このデバイス向けのおすすめはまだありません"
@@ -3509,12 +3569,28 @@ msgid "Opening Physical copies on a game's page"
 msgstr "ゲームのページで「パッケージ版」を開くとき"
 
 msgctxt "SettingsCards"
+msgid "Opening Videos on an app's page"
+msgstr "アプリのページで「動画」を開くとき"
+
+msgctxt "TvShell"
+msgid "Opening Videos on an app's page"
+msgstr "アプリのページで「動画」を開くとき"
+
+msgctxt "SettingsCards"
 msgid "Opening a Steam game on Linux"
 msgstr "Linux で Steam のゲームを開くとき"
 
 msgctxt "TvShell"
 msgid "Opening a Steam game on Linux"
 msgstr "Linux で Steam のゲームを開くとき"
+
+msgctxt "SettingsCards"
+msgid "Opening a game's page"
+msgstr "ゲームのページを開くとき"
+
+msgctxt "TvShell"
+msgid "Opening a game's page"
+msgstr "ゲームのページを開くとき"
 
 msgctxt "SettingsCards"
 msgid "Opening the home page"
@@ -5511,8 +5587,8 @@ msgid "Some games, apps and websites are meant for adults. They are kept apart: 
 msgstr "ゲーム、アプリ、ウェブサイトの中には成人向けのものがあります。それらは分けて扱われます。検索では専用のセクションにまとめられ、選ぶまで隠して表示され、開く前に成人であることの確認を求められます。"
 
 msgctxt "SettingsWords"
-msgid "Some of what shops and services know is only given to a server that keeps a key of its own. Through it, a game's page shows physical copies for sale. When you open that part of the page, the server is told the game's name and your country, and passes them on to Shopify, where the shops are found. Nothing is asked before that. They are not shown in Family mode."
-msgstr "店やサービスの情報の一部は、専用のキーを保管するサーバーにしか提供されません。そのサーバーを通して、ゲームのページに販売中のパッケージ版を表示します。ページのその部分を開くと、サーバーにゲームの名前とお住まいの国が伝えられ、店を探すために Shopify に渡されます。それまでは何も問い合わせません。ファミリーモードでは表示されません。"
+msgid "Some of what shops and services know is only given to a server that keeps a key of its own. Through it, a game's page shows who is streaming the game now, and physical copies for sale. When you open a game's page, the server is told the game's number and your language, and asks Twitch and Kick. When you open Physical copies, it is told the game's name and your country, and asks Shopify, where the shops are found. When you open Videos on an app's page, it is told whose videos they are, and asks YouTube. None of them is shown in Family mode."
+msgstr "店やサービスの情報の一部は、専用のキーを保管するサーバーにしか提供されません。そのサーバーを通して、ゲームのページに、いまそのゲームを配信している人と、販売中のパッケージ版を表示します。ゲームのページを開くと、サーバーにゲームの番号とお使いの言語が伝えられ、Twitch と Kick に問い合わせます。「パッケージ版」を開くと、ゲームの名前とお住まいの国が伝えられ、店を探すために Shopify に問い合わせます。アプリのページで「動画」を開くと、誰の動画かが伝えられ、YouTube に問い合わせます。ファミリーモードではいずれも表示されません。"
 
 msgctxt "SettingsWords"
 msgid "Someone's uploads on the Internet Archive. Crumpet Market doesn't host them."
@@ -5641,6 +5717,10 @@ msgstr "{} のダウンロードを停止"
 msgctxt "SettingsCards"
 msgid "Stop keeping your list in that folder"
 msgstr "そのフォルダーへのリストの保存をやめる"
+
+msgctxt "SettingsWords"
+msgid "Stop showing videos from YouTube"
+msgstr "YouTube の動画の表示をやめる"
 
 msgctxt "SettingsCards"
 msgid "Stop waiting"
@@ -5870,6 +5950,14 @@ msgctxt "TvShell"
 msgid "The name to show next to it"
 msgstr "横に表示する名前"
 
+msgctxt "TvVideosAsk"
+msgid "The newest videos of whoever makes this can be shown here. Crumpet's server asks YouTube for them, and their pictures come from YouTube, which then learns this device's network address. By going on you agree to YouTube's terms of service. You can take that back below the videos."
+msgstr "制作者の新しい動画をここに表示できます。Crumpet のサーバーが YouTube に問い合わせ、画像は YouTube から届くため、このデバイスのネットワークアドレスが YouTube に伝わります。続けると、YouTube の利用規約に同意したことになります。同意は動画の下で取り消せます。"
+
+msgctxt "VideosAsk"
+msgid "The newest videos of whoever makes this can be shown here. Crumpet's server asks YouTube for them, and their pictures come from YouTube, which then learns this device's network address. By going on you agree to YouTube's terms of service. You can take that back below the videos."
+msgstr "制作者の新しい動画をここに表示できます。Crumpet のサーバーが YouTube に問い合わせ、画像は YouTube から届くため、このデバイスのネットワークアドレスが YouTube に伝わります。続けると、YouTube の利用規約に同意したことになります。同意は動画の下で取り消せます。"
+
 msgctxt "SettingsCards"
 msgid "The ratings service knows the reviews written here by a number made on this device. To have them removed, give it this number; its privacy page says how."
 msgstr "評価サービスは、このデバイスで作った番号でここで書いたレビューを見分けます。削除してもらうには、この番号を伝えてください。方法はそのプライバシーページにあります。"
@@ -5881,6 +5969,10 @@ msgstr "評価サービスはこの番号でここで書いたレビューを見
 msgctxt "SettingsWords"
 msgid "The server that is set, and Shopify through it: the game's name and your country. The server also learns this device's network address, as do Shopify and the shops when their pictures are fetched."
 msgstr "設定されているサーバーと、それを通じて Shopify に：ゲームの名前とお住まいの国。サーバーにはこのデバイスのネットワークアドレスも伝わります。画像を取得するときは、Shopify とショップにも伝わります。"
+
+msgctxt "SettingsWords"
+msgid "The server that is set, and Twitch and Kick through it, for who is streaming it: the game's number and your language. The server also learns this device's network address, as do Twitch and Kick when you open Live and the pictures are fetched."
+msgstr "設定されているサーバーと、それを通じて Twitch と Kick（配信している人を調べるため）：ゲームの番号とお使いの言語。サーバーにはこのデバイスのネットワークアドレスも伝わります。「ライブ」を開いて画像を取得するときは、Twitch と Kick にも伝わります。"
 
 msgctxt "SettingsCards"
 msgid "The service GNOME and KDE use"
@@ -6111,6 +6203,10 @@ msgid "Try again"
 msgstr "もう一度試す"
 
 msgctxt "TvShell"
+msgid "Try again"
+msgstr "もう一度試す"
+
+msgctxt "VideosPanel"
 msgid "Try again"
 msgstr "もう一度試す"
 
@@ -6490,6 +6586,26 @@ msgctxt "VideoOverlay"
 msgid "Video"
 msgstr "動画"
 
+msgctxt "DetailsBody"
+msgid "Videos"
+msgstr "動画"
+
+msgctxt "TvShell"
+msgid "Videos"
+msgstr "動画"
+
+msgctxt "TvVideosHead"
+msgid "Videos on YouTube"
+msgstr "YouTube の動画"
+
+msgctxt "VideosAsk"
+msgid "Videos on YouTube"
+msgstr "YouTube の動画"
+
+msgctxt "VideosHead"
+msgid "Videos on YouTube"
+msgstr "YouTube の動画"
+
 msgctxt "TvPicksBanner"
 msgid "View"
 msgstr "表示"
@@ -6581,6 +6697,14 @@ msgstr "「{}」の動画を再生"
 msgctxt "DetailsBody"
 msgid "Watch the video of {} on YouTube"
 msgstr "「{}」の動画を YouTube で見る"
+
+msgctxt "StreamCards"
+msgid "Watch {} on {}"
+msgstr "{} を {} で見る"
+
+msgctxt "TvStreamCards"
+msgid "Watch {} on {}"
+msgstr "{} を {} で見る"
 
 msgctxt "BrowserPicker"
 msgid "Web apps open in"

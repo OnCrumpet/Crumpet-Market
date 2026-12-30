@@ -338,6 +338,14 @@ msgctxt "TvShell"
 msgid "Adult content uncovered (off in Family mode)"
 msgstr "不遮盖成人内容（家庭模式下关闭）"
 
+msgctxt "TvShell"
+msgid "Agree and show videos"
+msgstr "同意并显示视频"
+
+msgctxt "VideosAsk"
+msgid "Agree and show videos"
+msgstr "同意并显示视频"
+
 msgctxt "DesktopShell"
 msgid "All"
 msgstr "全部"
@@ -1586,6 +1594,22 @@ msgctxt "SettingsCards"
 msgid "Each is optional, free from its site, and kept on this device with your other sign-ins."
 msgstr "每个都可选，在其网站上免费获取，并与你的其他登录信息一起保存在本设备上。"
 
+msgctxt "TvVideosHead"
+msgid "Each opens on YouTube."
+msgstr "每个视频都在 YouTube 上打开。"
+
+msgctxt "VideosHead"
+msgid "Each opens on YouTube."
+msgstr "每个视频都在 YouTube 上打开。"
+
+msgctxt "StreamsHead"
+msgid "Each opens where it is streamed. Nobody at Crumpet chooses or checks them."
+msgstr "每个直播都在其直播平台上打开。Crumpet 不会挑选或审查它们。"
+
+msgctxt "TvStreamsHead"
+msgid "Each opens where it is streamed. Nobody at Crumpet chooses or checks them."
+msgstr "每个直播都在其直播平台上打开。Crumpet 不会挑选或审查它们。"
+
 msgctxt "SystemBody"
 msgid "Earlier logs"
 msgstr "以前的日志"
@@ -1889,6 +1913,14 @@ msgstr "来自开发者"
 msgctxt "SettingsWords"
 msgid "From shops that send to your country. You buy from the shop, not from Crumpet Market."
 msgstr "来自可寄送到你所在国家的商店。你是向商店购买，而不是向 Crumpet Market 购买。"
+
+msgctxt "TvVideosHead"
+msgid "From the channel {}. Each opens on YouTube."
+msgstr "来自频道 {}。每个视频都在 YouTube 上打开。"
+
+msgctxt "VideosHead"
+msgid "From the channel {}. Each opens on YouTube."
+msgstr "来自频道 {}。每个视频都在 YouTube 上打开。"
 
 msgctxt "CreditMark"
 msgid "From {0}: {1}. Open it there"
@@ -2632,6 +2664,30 @@ msgctxt "TvShell"
 msgid "Lists that are the same for everyone"
 msgstr "对所有人都相同的列表"
 
+msgctxt "DetailsBody"
+msgid "Live"
+msgstr "直播"
+
+msgctxt "TvShell"
+msgid "Live"
+msgstr "直播"
+
+msgctxt "StreamsHead"
+msgid "Live now on {}"
+msgstr "正在 {} 上直播"
+
+msgctxt "TvStreamsHead"
+msgid "Live now on {}"
+msgstr "正在 {} 上直播"
+
+msgctxt "StreamsHead"
+msgid "Live now on {} and {}"
+msgstr "正在 {} 和 {} 上直播"
+
+msgctxt "TvStreamsHead"
+msgid "Live now on {} and {}"
+msgstr "正在 {} 和 {} 上直播"
+
 msgctxt "TvShell"
 msgid "Loading the video…"
 msgstr "正在加载视频…"
@@ -3096,6 +3152,10 @@ msgctxt "TvShell"
 msgid "Not this one?"
 msgstr "不是这个？"
 
+msgctxt "SettingsWords"
+msgid "Nothing before you agree to YouTube's terms there. Then the server that is set, and YouTube through it: whose videos they are. The server also learns this device's network address, as does YouTube when the pictures are fetched."
+msgstr "在你于该处同意 YouTube 的条款之前，不会告知任何人。之后是所设置的服务器，以及通过它的 YouTube：是谁的视频。服务器还会得知此设备的网络地址；获取图片时，YouTube 也会得知。"
+
 msgctxt "DesktopShell"
 msgid "Nothing featured for this device yet"
 msgstr "暂时没有适合此设备的精选内容"
@@ -3509,12 +3569,28 @@ msgid "Opening Physical copies on a game's page"
 msgstr "在游戏页面上打开“实体版”"
 
 msgctxt "SettingsCards"
+msgid "Opening Videos on an app's page"
+msgstr "在应用页面上打开“视频”"
+
+msgctxt "TvShell"
+msgid "Opening Videos on an app's page"
+msgstr "在应用页面上打开“视频”"
+
+msgctxt "SettingsCards"
 msgid "Opening a Steam game on Linux"
 msgstr "在 Linux 上打开 Steam 游戏"
 
 msgctxt "TvShell"
 msgid "Opening a Steam game on Linux"
 msgstr "在 Linux 上打开 Steam 游戏"
+
+msgctxt "SettingsCards"
+msgid "Opening a game's page"
+msgstr "打开游戏页面"
+
+msgctxt "TvShell"
+msgid "Opening a game's page"
+msgstr "打开游戏页面"
 
 msgctxt "SettingsCards"
 msgid "Opening the home page"
@@ -5511,8 +5587,8 @@ msgid "Some games, apps and websites are meant for adults. They are kept apart: 
 msgstr "有些游戏、应用和网站面向成人。它们会被单独存放：搜索时自成一栏，每一项在你选中前都保持遮盖，打开前还会请你确认已成年。"
 
 msgctxt "SettingsWords"
-msgid "Some of what shops and services know is only given to a server that keeps a key of its own. Through it, a game's page shows physical copies for sale. When you open that part of the page, the server is told the game's name and your country, and passes them on to Shopify, where the shops are found. Nothing is asked before that. They are not shown in Family mode."
-msgstr "商店和服务的部分信息只提供给保管着自己密钥的服务器。通过它，游戏页面可以显示在售的实体版。打开页面的这一部分时，服务器会得知游戏名称和你所在的国家，并转交给 Shopify 来查找商店。在此之前不会查询任何内容。家庭模式下不显示。"
+msgid "Some of what shops and services know is only given to a server that keeps a key of its own. Through it, a game's page shows who is streaming the game now, and physical copies for sale. When you open a game's page, the server is told the game's number and your language, and asks Twitch and Kick. When you open Physical copies, it is told the game's name and your country, and asks Shopify, where the shops are found. When you open Videos on an app's page, it is told whose videos they are, and asks YouTube. None of them is shown in Family mode."
+msgstr "商店和服务的部分信息只提供给保管着自己密钥的服务器。通过它，游戏页面可以显示现在谁在直播这款游戏，以及在售的实体版。打开游戏页面时，服务器会得知游戏编号和你的语言，并向 Twitch 和 Kick 查询。打开“实体版”时，它会得知游戏名称和你所在的国家，并向 Shopify 查询来查找商店。在应用页面上打开“视频”时，它会得知是谁的视频，并向 YouTube 查询。家庭模式下这些都不显示。"
 
 msgctxt "SettingsWords"
 msgid "Someone's uploads on the Internet Archive. Crumpet Market doesn't host them."
@@ -5641,6 +5717,10 @@ msgstr "停止下载 {}"
 msgctxt "SettingsCards"
 msgid "Stop keeping your list in that folder"
 msgstr "停止将你的列表保存在该文件夹中"
+
+msgctxt "SettingsWords"
+msgid "Stop showing videos from YouTube"
+msgstr "不再显示 YouTube 视频"
 
 msgctxt "SettingsCards"
 msgid "Stop waiting"
@@ -5870,6 +5950,14 @@ msgctxt "TvShell"
 msgid "The name to show next to it"
 msgstr "显示在它旁边的名字"
 
+msgctxt "TvVideosAsk"
+msgid "The newest videos of whoever makes this can be shown here. Crumpet's server asks YouTube for them, and their pictures come from YouTube, which then learns this device's network address. By going on you agree to YouTube's terms of service. You can take that back below the videos."
+msgstr "这里可以显示制作者的最新视频。Crumpet 的服务器向 YouTube 查询，图片来自 YouTube，因此 YouTube 会得知此设备的网络地址。继续即表示你同意 YouTube 的服务条款。你可以在视频下方撤回同意。"
+
+msgctxt "VideosAsk"
+msgid "The newest videos of whoever makes this can be shown here. Crumpet's server asks YouTube for them, and their pictures come from YouTube, which then learns this device's network address. By going on you agree to YouTube's terms of service. You can take that back below the videos."
+msgstr "这里可以显示制作者的最新视频。Crumpet 的服务器向 YouTube 查询，图片来自 YouTube，因此 YouTube 会得知此设备的网络地址。继续即表示你同意 YouTube 的服务条款。你可以在视频下方撤回同意。"
+
 msgctxt "SettingsCards"
 msgid "The ratings service knows the reviews written here by a number made on this device. To have them removed, give it this number; its privacy page says how."
 msgstr "评分服务通过本设备生成的一个编号识别在这里写的评价。若要删除它们，请把这个编号提供给该服务；其隐私页面说明了方法。"
@@ -5881,6 +5969,10 @@ msgstr "评分服务通过这个编号识别在这里写的评价：{}。若要�
 msgctxt "SettingsWords"
 msgid "The server that is set, and Shopify through it: the game's name and your country. The server also learns this device's network address, as do Shopify and the shops when their pictures are fetched."
 msgstr "所设置的服务器，以及通过它的 Shopify：游戏名称和你所在的国家/地区。服务器还会得知此设备的网络地址；获取图片时，Shopify 和商店也会得知。"
+
+msgctxt "SettingsWords"
+msgid "The server that is set, and Twitch and Kick through it, for who is streaming it: the game's number and your language. The server also learns this device's network address, as do Twitch and Kick when you open Live and the pictures are fetched."
+msgstr "所设置的服务器，以及通过它的 Twitch 和 Kick，用来查找谁在直播：游戏编号和你的语言。服务器还会得知此设备的网络地址；打开“直播”并获取图片时，Twitch 和 Kick 也会得知。"
 
 msgctxt "SettingsCards"
 msgid "The service GNOME and KDE use"
@@ -6111,6 +6203,10 @@ msgid "Try again"
 msgstr "重试"
 
 msgctxt "TvShell"
+msgid "Try again"
+msgstr "重试"
+
+msgctxt "VideosPanel"
 msgid "Try again"
 msgstr "重试"
 
@@ -6490,6 +6586,26 @@ msgctxt "VideoOverlay"
 msgid "Video"
 msgstr "视频"
 
+msgctxt "DetailsBody"
+msgid "Videos"
+msgstr "视频"
+
+msgctxt "TvShell"
+msgid "Videos"
+msgstr "视频"
+
+msgctxt "TvVideosHead"
+msgid "Videos on YouTube"
+msgstr "YouTube 上的视频"
+
+msgctxt "VideosAsk"
+msgid "Videos on YouTube"
+msgstr "YouTube 上的视频"
+
+msgctxt "VideosHead"
+msgid "Videos on YouTube"
+msgstr "YouTube 上的视频"
+
 msgctxt "TvPicksBanner"
 msgid "View"
 msgstr "查看"
@@ -6581,6 +6697,14 @@ msgstr "观看“{}”的视频"
 msgctxt "DetailsBody"
 msgid "Watch the video of {} on YouTube"
 msgstr "在 YouTube 上观看“{}”的视频"
+
+msgctxt "StreamCards"
+msgid "Watch {} on {}"
+msgstr "在 {1} 上观看 {0}"
+
+msgctxt "TvStreamCards"
+msgid "Watch {} on {}"
+msgstr "在 {1} 上观看 {0}"
 
 msgctxt "BrowserPicker"
 msgid "Web apps open in"

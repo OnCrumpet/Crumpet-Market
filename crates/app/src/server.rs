@@ -21,6 +21,13 @@ impl App {
         store.set_server_possible(choice.address().is_some());
         store.set_server_on(!choice.off);
         store.set_server_address(choice.own.as_str().into());
+        // (Switched off, or Family mode on: what it said goes from the page behind.)
+        if self.streams_server().is_none() {
+            self.forget_streams(store);
+        }
+        if self.videos_server().is_none() {
+            self.forget_videos(store);
+        }
     }
 
     pub(crate) fn switch_server(self: &Arc<Self>, ui: &AppWindow, on: bool) {

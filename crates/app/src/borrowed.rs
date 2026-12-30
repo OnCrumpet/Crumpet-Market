@@ -24,6 +24,11 @@ impl App {
         let Some(ui) = self.ui.upgrade() else { return };
         let store = ui.global::<Store>();
         clear(&store);
+        let time = self.borrowed_generation.fetch_add(1, Ordering::SeqCst) + 1;
+        let wanted = move |app: &App| {
+            app.details_generation.load(Ordering::SeqCst) == generation
+                && app.borrowed_generation.load(Ordering::SeqCst) == time
+        };
         // (A torrent by itself is not asked about: nothing ties it to anything. Nor is an
         // app from a list of the person's own, whose name may be nobody else's to know.)
         if matches!(id.source, SourceKind::Torrent | SourceKind::Own | SourceKind::FlatpakStore)
@@ -59,6 +64,8 @@ impl App {
         // What was found before is shown straight away; nothing is asked for it.
         let kept = meta::kept(&dir, &known).unwrap_or_default();
         self.show_borrowed(&store, &known.app, &kept, cloud);
+        self.load_streams(&store, &kept, false, generation);
+        self.offer_videos(&store, &kept, false);
         let me = self.clone();
         let inline = self.inline;
         let app_key = known.app.clone();
@@ -74,8 +81,11 @@ impl App {
                     let (me, weak, so_far, key) = (me.clone(), weak.clone(), so_far.clone(), app_key.clone());
                     let _ = slint::invoke_from_event_loop(move || {
                         if let Some(ui) = weak.upgrade() {
-                            if me.details_generation.load(Ordering::SeqCst) == generation {
-                                me.show_borrowed(&ui.global::<Store>(), &key, &so_far, cloud);
+                            if wanted(&me) {
+                                let store = ui.global::<Store>();
+                                me.show_borrowed(&store, &key, &so_far, cloud);
+                                me.load_streams(&store, &so_far, false, generation);
+                                me.offer_videos(&store, &so_far, false);
                             }
                         }
                     });
@@ -83,10 +93,13 @@ impl App {
                 meta::gather(app.catalog().http().as_ref(), &dir, &known, &ask, &partial)
             },
             move |app, ui, found| {
-                if app.details_generation.load(Ordering::SeqCst) != generation {
+                if !wanted(app) {
                     return;
                 }
-                app.show_borrowed(&ui.global::<Store>(), &shown_key, &found, cloud);
+                let store = ui.global::<Store>();
+                app.show_borrowed(&store, &shown_key, &found, cloud);
+                app.load_streams(&store, &found, true, generation);
+                app.offer_videos(&store, &found, true);
             },
         );
     }

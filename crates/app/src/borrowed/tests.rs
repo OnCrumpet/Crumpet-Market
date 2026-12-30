@@ -31,6 +31,7 @@ fn hades(matched: Matched) -> Identity {
         ],
         how_long_to_beat: "https://howlongtobeat.com/game/62941".to_string(),
         ids: OtherIds::default(),
+        channels_unsure: false,
         wikipedia: Default::default(),
         game: true,
         credit: credit("Wikidata", "https://www.wikidata.org/wiki/Q57711434", matched),

@@ -239,6 +239,7 @@ impl App {
         self.show_server_settings(&store);
         store.set_reviewer_number(self.state().reviewer.into());
         self.show_accepted(ui);
+        self.show_videos_terms(&ui.global::<Store>());
         store.set_plays_trailers(cfg!(not(target_os = "android")));
         store.set_on_android(self.platform.read().unwrap().os == crumpet_fetch::platform::Os::Android);
         store.set_openh264(!settings.no_openh264);

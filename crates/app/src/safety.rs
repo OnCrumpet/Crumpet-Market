@@ -571,7 +571,7 @@ impl App {
             if text == tr("Download checked") && nothing_here {
                 continue;
             }
-            let store_checks = kind.map(|kind| tr("{} checks what it downloads").replacen("{}", kind.label(), 1));
+            let store_checks = kind.map(|kind| format!("{} checks what it downloads", kind.label()));
             let note = if text == tr("Download checked") && store_downloads {
                 store_checks.as_deref().unwrap_or_default()
             } else if text == tr("Not reviewed") && torrent {

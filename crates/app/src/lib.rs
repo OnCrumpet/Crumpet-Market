@@ -45,9 +45,11 @@ mod browsers;
 #[cfg(target_os = "linux")]
 mod contrast;
 // (Only trailers use it, and Android plays none: see `video`.)
+mod channel;
 #[cfg(not(target_os = "android"))]
 mod hls;
 mod limits;
+mod live;
 mod options;
 mod preview;
 mod problems;
@@ -323,6 +325,9 @@ pub struct App {
     /// Bumped per request so a slow, superseded answer is dropped instead of shown.
     search_generation: AtomicU64,
     details_generation: AtomicU64,
+    /// Counts the times other places are asked about it, more than once where the person
+    /// says which of them it is: an answer to an earlier time is not wanted any more.
+    borrowed_generation: AtomicU64,
     /// An app whose install was asked for from a list, before its files were known.
     install_when_loaded: Mutex<Option<String>>,
     toast_generation: Arc<AtomicU64>,
@@ -748,6 +753,11 @@ pub struct App {
     copies_of: Mutex<Option<crumpet_fetch::listings::Wanted>>,
     /// When the shops were asked for the copies that are shown.
     copies_asked: Mutex<Option<crumpet_fetch::listings::Asked>>,
+    /// Who streams the game on the page (see `live`).
+    streams: Mutex<live::Live>,
+    /// Whose videos the page offers (see `channel`), and which time of asking is the last.
+    videos_of: Mutex<channel::Wanted>,
+    videos_generation: AtomicU64,
     catalog_factory: CatalogFactory,
     /// The machine itself, what it is, and what the last look for updates found.
     host: Arc<dyn crumpet_fetch_install::os::Host>,
