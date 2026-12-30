@@ -923,6 +923,9 @@ component TvMoreRow inherits Rectangle {
     in property <bool> focused;
     in property <string> name;
     in property <string> note;
+    // What stands beside the row and belongs to it, for a screen reader, which is told only
+    // of the row itself.
+    in property <string> aside;
     // A price on sale, after its name.
     in property <string> price;
     in property <string> was;
@@ -949,7 +952,7 @@ component TvMoreRow inherits Rectangle {
     border-color: focused ? Theme.focus : Theme.stroke;
     accessible-role: button;
     accessible-label: root.name;
-    accessible-description: root.outside ? (root.told != "" ? root.told + ". " : "") + @tr("Opens a web page") : root.told;
+    accessible-description: root.outside ? (root.told != "" ? root.told + ". " : "") + @tr("Opens a web page") : root.aside != "" ? (root.told != "" ? root.told + ". " : "") + root.aside : root.told;
     accessible-item-selectable: root.choice;
     accessible-item-selected: root.choice && root.chosen;
     accessible-item-index: root.focused ? root.layer : -1;
@@ -9719,6 +9722,7 @@ export component TvShell inherits Rectangle {
                         name: root.own-name(i);
                         note: root.own-note(i);
                         waiting: root.remove-armed && root.c-remove > 0 && i == root.o-remove;
+                        aside: self.waiting ? Store.uninstall-note-whole : "";
                         clicked => { root.m = i; root.sec-go(8); root.more-ok(); }
                     }
                     for card[i] in Store.add-ons : TvMoreRow {
@@ -9786,11 +9790,7 @@ export component TvShell inherits Rectangle {
             // While Remove asks to be pressed again: what else it takes, and why. (On a
             // desk or a phone the reason is behind "More info"; here it is said with the
             // question, which is one press, not two.)
-            if root.remove-armed && Store.uninstall-note != "" && root.dtab == 5 : VerticalLayout {
-                spacing: 4 * u;
-                Text { text: Store.uninstall-note; color: Theme.text; font-size: 12 * u; font-weight: 600; wrap: word-wrap; }
-                Text { text: Store.uninstall-note-more; color: Theme.text-dim; font-size: 11 * u; wrap: word-wrap; }
-            }
+            if root.remove-armed && Store.uninstall-note-whole != "" && root.dtab == 5 : Text { text: Store.uninstall-note-whole; color: Theme.text; font-size: 12 * u; wrap: word-wrap; }
             // ---- about: on the left what there is to press, its makers' words, Wikipedia's,
             // the technical details and its pages, one under another; on the right the facts ----
             if root.dtab == 4 : HorizontalLayout {
@@ -9924,9 +9924,10 @@ export component TvShell inherits Rectangle {
                             name: root.own-name(i);
                             note: root.own-note(i);
                             waiting: root.remove-armed && i == root.o-remove;
+                            aside: self.waiting ? Store.uninstall-note-whole : "";
                             clicked => { root.m = i; root.manage-ok(); }
                         }
-                        if root.remove-armed && Store.uninstall-note != "" : Text { text: Store.uninstall-note + " " + Store.uninstall-note-more; color: Theme.text-dim; font-size: 11 * u; wrap: word-wrap; }
+                        if root.remove-armed && Store.uninstall-note-whole != "" : Text { text: Store.uninstall-note-whole; color: Theme.text-dim; font-size: 11 * u; wrap: word-wrap; }
                     }
                 }
             }

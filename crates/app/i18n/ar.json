@@ -3476,6 +3476,7 @@
  "The AUR has no review process. Other users can report bad packages.": "ليس لدى AUR أي إجراء للمراجعة. يستطيع مستخدمون آخرون التبليغ عن الحزم السيئة.",
  "The AUR is for Arch based systems": "AUR مخصص للأنظمة المبنية على Arch",
  "The AUR is not a store. It holds build scripts that Arch users share with each other, and nobody reviews them before they appear. The script runs on this computer and installs with administrator rights. Install only what you trust.": "‏AUR ليس متجرًا. إنه يضم سكربتات بناء يتشاركها مستخدمو Arch فيما بينهم، ولا أحد يراجعها قبل ظهورها. يعمل السكربت على هذا الحاسوب ويثبّت بصلاحيات المدير. ثبّت فقط ما تثق به.",
+ "The Android version it replaced will be removed, with everything you saved in that one.": "تُزال نسخة Android التي حلّ محلها، مع كل ما حفظته في تلك النسخة.",
  "The App Store": "App Store",
  "The AppImages on this computer do not say where their updates come from, so Crumpet Market cannot look after them.": "ملفات AppImage على هذا الحاسوب لا تذكر مصدر تحديثاتها، لذا لا يستطيع Crumpet Market الاعتناء بها.",
  "The Bitwarden password manager, from Bitwarden": "مدير كلمات المرور Bitwarden، من Bitwarden",

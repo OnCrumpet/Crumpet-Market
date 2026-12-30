@@ -1355,14 +1355,17 @@ fn remove_says_what_it_does_to_each_kind_of_app() {
     s.app.open(&s.ui, "github:a/placed");
     assert_eq!(s.store().get_uninstall_note(), "", "a file is a file");
     // What an earlier version was unpacked into, or its Windows, is here still: it goes too.
-    let windows = crumpet_fetch_install::winrun::folder_for_app(&s.dirs, "github:a/placed", None);
-    let unpacked = s.dirs.applications.join("Unpacked").join(windows.file_name().unwrap());
-    for folder in [windows, unpacked] {
-        std::fs::create_dir_all(&folder).unwrap();
-        std::fs::write(folder.join("run"), "").unwrap();
-        s.app.open(&s.ui, "github:a/placed");
-        assert_eq!(s.store().get_uninstall_note(), whole, "{}", folder.display());
-        std::fs::remove_dir_all(&folder).unwrap();
+    // (With a Flatpak that came after it too, and with one that is only kept in the library.)
+    for id in ["github:a/placed", "github:a/bundle", "github:a/known"] {
+        let windows = crumpet_fetch_install::winrun::folder_for_app(&s.dirs, id, None);
+        let unpacked = s.dirs.applications.join("Unpacked").join(windows.file_name().unwrap());
+        for folder in [windows, unpacked] {
+            std::fs::create_dir_all(&folder).unwrap();
+            std::fs::write(folder.join("run"), "").unwrap();
+            s.app.open(&s.ui, id);
+            assert_eq!(s.store().get_uninstall_note(), whole, "{id}, {}", folder.display());
+            std::fs::remove_dir_all(&folder).unwrap();
+        }
     }
     assert_eq!(
         said("recipe:larkspur"),
@@ -1388,6 +1391,67 @@ fn remove_says_that_what_was_saved_in_an_android_app_goes_too() {
     for id in ["fdroid:org.example.mines", "github:a/lamp"] {
         let row = rows.iter().find(|row| row.card.id == id).expect(id);
         assert_eq!(row.removal, "This uninstalls it from this device, with everything you saved in it.", "{id}");
+    }
+}
+
+/// Its own page says so too, beside Uninstall and before it is pressed. There is no more to
+/// tell, so no "More info"; and an app that takes nothing with it says nothing.
+#[test]
+#[cfg(target_os = "linux")]
+fn the_page_of_an_android_app_says_that_what_was_saved_in_it_goes_too() {
+    let seed = r#"{"settings":{"welcomed":true},"library":[
+      {"id":"github:tidewave/tidewave","name":"Tidewave","version":"v3.3.0","store_managed":true,
+       "path":"{root}/Applications/PLACE/run","installed_at":1700000000}]}"#;
+    let says = "This uninstalls it from this device, with everything you saved in it.";
+    for (place, takes) in [("Android/org.example.tidewave", true), ("Tidewave", false)] {
+        for shell in [Shell::Desktop, Shell::Mobile] {
+            let s = start_with("linux-x64-arch+android", shell, Some(&seed.replace("PLACE", place)));
+            s.app.open(&s.ui, "github:tidewave/tidewave");
+            // (Tall enough for all of it: what is scrolled out of view is not found.)
+            s.ui.window()
+                .set_size(slint::LogicalSize::new(if shell == Shell::Mobile { 412.0 } else { 1280.0 }, 4000.0));
+            s.click("Manage");
+            assert!(s.has("Uninstall Tidewave"), "{shell:?}, {place}");
+            assert_eq!(s.has(says), takes, "{shell:?}, {place}");
+            assert!(!s.has("More info"), "{shell:?}, {place}");
+        }
+    }
+}
+
+/// An Android app that a version for Linux took the place of goes with that one, and what was
+/// saved in it too. The Library and the page say so, and still what the package takes: they do
+/// not say that what was saved in the version for Linux goes.
+#[test]
+#[cfg(target_os = "linux")]
+fn what_an_android_app_that_was_replaced_takes_with_it_is_said_of_the_one_that_replaced_it() {
+    let too = "The Android version it replaced will be removed, with everything you saved in that one.";
+    let kinds = [
+        (
+            r#""package":"apt:tidewave""#,
+            "This uninstalls it, with the settings it keeps on the system. Your own files stay. ",
+            "This also removes its system settings. ",
+        ),
+        (
+            r#""store_managed":true,"path":"{root}/Applications/Tidewave.AppImage""#,
+            "This deletes the app's file from your Applications folder. ",
+            "",
+        ),
+    ];
+    for (by, row, page) in kinds {
+        let seed = r#"{"settings":{"welcomed":true},"library":[
+          {"id":"github:tidewave/tidewave","name":"Tidewave","version":"v3.3.0",BY,
+           "left_behind":["{root}/Applications/Android/org.example.tidewave/run"]}]}"#;
+        let s = start_with("linux-x64-debian+android", Shell::Desktop, Some(&seed.replace("BY", by)));
+        let said = s.store().get_everything().iter().next().unwrap().removal;
+        assert_eq!(said, format!("{row}{too}"));
+        s.app.open(&s.ui, "github:tidewave/tidewave");
+        s.click("Manage");
+        assert!(s.has(&format!("{page}{too}")), "{by}");
+        assert_eq!(s.has("More info"), by.contains("apt:"), "{by}");
+        // On a TV the reason, which is of the package, comes before the Android version.
+        let whole = s.store().get_uninstall_note_whole();
+        assert!(whole.starts_with(page) && whole.ends_with(too), "{whole}");
+        assert_eq!(whole.contains("Your own files stay. The Android version"), by.contains("apt:"), "{whole}");
     }
 }
 

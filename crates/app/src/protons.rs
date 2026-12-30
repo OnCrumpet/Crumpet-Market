@@ -13,9 +13,10 @@ use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
 /// Each file these were chosen in says again what it said before, unless something else was
-/// chosen there since.
+/// chosen there since. (Where it was chosen twice, what counts is what the last time said: the
+/// one before was let go of by then.)
 fn put_back(chosen: Vec<(PathBuf, Proton)>) {
-    for (file, before) in chosen {
+    for (file, before) in chosen.into_iter().rev() {
         let mut choices = Choices::read(&file);
         if choices.proton == Proton::Cachyos {
             choices.proton = before;
@@ -174,14 +175,18 @@ mod tests {
         };
         let (all, one, changed) =
             (file("all", Proton::Cachyos), file("one", Proton::Cachyos), file("changed", Proton::Standard));
+        let twice = file("twice", Proton::Cachyos);
         put_back(vec![
             (all.clone(), Proton::Ge),
             (one.clone(), Proton::Unset),
             (changed.clone(), Proton::Ge),
             (root.join("never written"), Proton::Ge),
+            (twice.clone(), Proton::Standard),
+            (twice.clone(), Proton::Ge),
         ]);
         let says = |file: &PathBuf| Choices::read(file).proton;
         assert_eq!((says(&all), says(&one), says(&changed)), (Proton::Ge, Proton::Unset, Proton::Standard));
+        assert_eq!(says(&twice), Proton::Ge, "what it was the last time");
         let _ = std::fs::remove_dir_all(root);
     }
 }

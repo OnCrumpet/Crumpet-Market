@@ -4030,6 +4030,7 @@
   "The AUR has no review process. Other users can report bad packages.",
   "The AUR is for Arch based systems",
   "The AUR is not a store. It holds build scripts that Arch users share with each other, and nobody reviews them before they appear. The script runs on this computer and installs with administrator rights. Install only what you trust.",
+  "The Android version it replaced will be removed, with everything you saved in that one.",
   "The App Store",
   "The AppImages on this computer do not say where their updates come from, so Crumpet Market cannot look after them.",
   "The Bitwarden password manager, from Bitwarden",
