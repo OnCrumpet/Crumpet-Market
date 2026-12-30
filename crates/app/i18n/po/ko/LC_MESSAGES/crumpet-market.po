@@ -221,8 +221,8 @@ msgid "Add a store"
 msgstr "스토어 추가"
 
 msgctxt "SettingsWords"
-msgid "Add a store somebody else runs by its address. It can be a Flatpak store, a store in Crumpet's own format, a list of apps, or on Android an F-Droid repository. You see who runs it before you add it. Its apps are then searched and installed like any others."
-msgstr "다른 사람이 운영하는 스토어를 주소로 추가하세요. Flatpak 스토어, Crumpet 자체 형식의 스토어, 앱 목록, Android에서는 F-Droid 저장소를 추가할 수 있습니다. 추가하기 전에 누가 운영하는지 볼 수 있습니다. 그다음에는 그 앱들도 다른 앱처럼 검색하고 설치할 수 있습니다."
+msgid "Add a store somebody else runs by its address. It can be a Flatpak store, a store in Crumpet's own format, a list of apps or, where Android apps can be installed, an F-Droid repository. You see who runs it before you add it. Its apps are then searched and installed like any others."
+msgstr "다른 사람이 운영하는 스토어를 주소로 추가하세요. Flatpak 스토어, Crumpet 자체 형식의 스토어, 앱 목록, Android 앱을 설치할 수 있는 곳에서는 F-Droid 저장소를 추가할 수 있습니다. 추가하기 전에 누가 운영하는지 볼 수 있습니다. 그다음에는 그 앱들도 다른 앱처럼 검색하고 설치할 수 있습니다."
 
 msgctxt "PluginsBody"
 msgid "Add by address"
@@ -438,13 +438,13 @@ msgctxt "TvShell"
 msgid "Android app repositories"
 msgstr "Android 앱 저장소"
 
+msgctxt "SettingsCards"
+msgid "Android apps"
+msgstr "Android 앱"
+
 msgctxt "SettingsWords"
 msgid "Android apps can also come from repositories in F-Droid's format, each run by somebody else: a project for its own apps, or a person who gathers many. Switch one on and its apps are searched and shown under its own name. Each says who built its apps. To add another, paste the link from its own page under Add by address."
 msgstr "Android 앱은 F-Droid 형식의 저장소에서도 받을 수 있으며, 저장소마다 운영하는 사람이 다릅니다. 자기 앱을 배포하는 프로젝트도 있고, 많은 앱을 모으는 사람도 있습니다. 하나를 켜면 그 앱들이 검색되고 저장소 자체 이름으로 표시됩니다. 저장소마다 누가 앱을 빌드했는지 알려 줍니다. 다른 저장소를 추가하려면 그 저장소 페이지의 링크를 ‘주소로 추가’에 붙여 넣으세요."
-
-msgctxt "SettingsCards"
-msgid "Android games"
-msgstr "Android 게임"
 
 msgctxt "TvShell"
 msgid "Announcement"
@@ -1351,8 +1351,8 @@ msgid "Crumpet Market sets Windows programs up to run here through Proton, each 
 msgstr "Crumpet Market는 Windows 프로그램을 Proton으로 여기서 실행되도록 각각 전용 폴더에 설정합니다. 대부분 작동하지만 전부는 아닙니다. 첫 번째는 약 700MB를 내려받아야 합니다."
 
 msgctxt "SettingsWords"
-msgid "Crumpet Market sets up free games from F-Droid to run here through Teacake, kept apart from your files. They are made for touch screens, so some are hard to play with a mouse, a controller or a remote. The first one needs up to about 650 MB of downloads and 2 GB of room."
-msgstr "Crumpet Market이 F-Droid의 자유 소프트웨어 게임을 내 파일과 분리한 채 Teacake로 여기서 실행되도록 설정합니다. 터치 화면용으로 만들어져 마우스, 컨트롤러, 리모컨으로는 하기 어려운 게임도 있습니다. 첫 게임에는 최대 약 650MB의 다운로드와 2GB의 공간이 필요합니다."
+msgid "Crumpet Market sets up Android apps to run here through Teacake, kept apart from your files. They come from F-Droid, from other repositories like it, and from makers who publish them themselves. They are made for touch screens, so some are hard to use with a mouse, a controller or a remote. The first one needs up to about 650 MB of downloads and 2 GB of room."
+msgstr "Crumpet Market이 Android 앱을 내 파일과 분리한 채 Teacake로 여기서 실행되도록 설정합니다. 앱은 F-Droid, 그와 비슷한 다른 저장소, 직접 앱을 공개하는 개발자에게서 옵니다. 터치 화면용으로 만들어져 마우스, 컨트롤러, 리모컨으로는 쓰기 어려운 앱도 있습니다. 첫 앱에는 최대 약 650MB의 다운로드와 2GB의 공간이 필요합니다."
 
 msgctxt "SettingsWords"
 msgid "Crumpet Market speaks to qBittorrent through its web interface, which you switch on in qBittorrent's own settings and give a name and a password. Torrents are handed to it, their progress is shown on their pages, and a search also asks the plugins installed in it. The password is kept in Crumpet Market's settings file on this device."
@@ -1775,8 +1775,8 @@ msgid "For ages: what is rated for older children is left out too"
 msgstr "연령: 더 나이 많은 아이용으로 등급이 매겨진 것도 제외됩니다"
 
 msgctxt "SettingsWords"
-msgid "For the first Android game, GitHub and Flathub: that this device fetched what runs it"
-msgstr "첫 Android 게임의 경우 GitHub와 Flathub: 이 기기가 게임을 실행하는 데 필요한 것을 받았다는 사실"
+msgid "For the first Android app, GitHub and Flathub: that this device fetched what runs it"
+msgstr "첫 Android 앱의 경우 GitHub와 Flathub: 이 기기가 앱을 실행하는 데 필요한 것을 받았다는 사실"
 
 msgctxt "TorrentsPanel"
 msgid "For this device ({})"
@@ -3205,12 +3205,12 @@ msgid "Off, adult things are only ever found by searching. On, they may also app
 msgstr "끄면 성인용 항목은 검색으로만 찾을 수 있습니다. 켜면 홈 화면에도 나타날 수 있으며, 다른 곳과 마찬가지로 가려져 있습니다."
 
 msgctxt "SettingsCards"
-msgid "Offer Android games"
-msgstr "Android 게임 제공"
+msgid "Offer Android apps"
+msgstr "Android 앱 제공"
 
 msgctxt "TvShell"
-msgid "Offer Android games, set up to run here through Teacake"
-msgstr "Teacake로 여기서 실행되도록 설정한 Android 게임 제공"
+msgid "Offer Android apps, set up to run here through Teacake"
+msgstr "Teacake로 여기서 실행되도록 설정한 Android 앱 제공"
 
 msgctxt "SettingsCards"
 msgid "Offer Windows apps"

@@ -950,6 +950,11 @@ impl App {
             true => self.unusable.lock().unwrap().insert(shown_id),
             false => self.unusable.lock().unwrap().remove(&shown_id),
         };
+        // Is it an Android app, to run here through Teacake? (On a Linux.)
+        let first = details.release.as_ref().and_then(|release| release.options.first());
+        let mut offered = details.summary.clone();
+        offered.install_label = first.map(|option| option.label());
+        self.note_android_apps(&[offered]);
         {
             let mut current = self.current.lock().unwrap();
             current.details = Some(details);
