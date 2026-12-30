@@ -2994,7 +2994,7 @@
  "The AUR has no review process. Other users can report bad packages.": "AUR में समीक्षा की कोई प्रक्रिया नहीं है। अन्य उपयोगकर्ता ख़राब पैकेज की सूचना दे सकते हैं।",
  "The AUR is for Arch based systems": "AUR, Arch आधारित सिस्टम के लिए है",
  "The AUR is not a store. It holds build scripts that Arch users share with each other, and nobody reviews them before they appear. The script runs on this computer and installs with administrator rights. Install only what you trust.": "AUR कोई स्टोर नहीं है। इसमें बिल्ड स्क्रिप्ट होती हैं जो Arch के उपयोगकर्ता आपस में साझा करते हैं, और उनके आने से पहले कोई उनकी समीक्षा नहीं करता। स्क्रिप्ट इसी कंप्यूटर पर चलती है और व्यवस्थापक अधिकारों से इंस्टॉल करती है। केवल वही इंस्टॉल करें जिस पर आपको भरोसा हो।",
- "The Android version it replaced is removed, with everything you saved in that one.": "इसने जिस Android संस्करण की जगह ली थी, वह हट जाता है, उसमें आपने जो कुछ सहेजा है उसके साथ।",
+ "The Android version it replaced will be removed, with everything you saved in that one.": "इसने जिस Android संस्करण की जगह ली थी, वह हट जाता है, उसमें आपने जो कुछ सहेजा है उसके साथ।",
  "The App Store": "App Store",
  "The AppImages on this computer do not say where their updates come from, so Crumpet Market cannot look after them.": "इस कंप्यूटर के AppImage यह नहीं बताते कि उनके अपडेट कहाँ से आते हैं, इसलिए Crumpet Market उनकी देखभाल नहीं कर सकता।",
  "The Bitwarden password manager, from Bitwarden": "Bitwarden पासवर्ड मैनेजर, Bitwarden से",

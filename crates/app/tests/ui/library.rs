@@ -1367,7 +1367,7 @@ fn the_page_of_an_android_app_says_that_what_was_saved_in_it_goes_too() {
 #[test]
 #[cfg(target_os = "linux")]
 fn what_an_android_app_that_was_replaced_takes_with_it_is_said_of_the_one_that_replaced_it() {
-    let too = "The Android version it replaced is removed, with everything you saved in that one.";
+    let too = "The Android version it replaced will be removed, with everything you saved in that one.";
     let kinds = [
         (
             r#""package":"apt:tidewave""#,

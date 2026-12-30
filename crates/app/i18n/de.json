@@ -2994,7 +2994,7 @@
  "The AUR has no review process. Other users can report bad packages.": "Das AUR hat kein Prüfverfahren. Andere Nutzer können schlechte Pakete melden.",
  "The AUR is for Arch based systems": "Das AUR ist für Systeme auf Basis von Arch",
  "The AUR is not a store. It holds build scripts that Arch users share with each other, and nobody reviews them before they appear. The script runs on this computer and installs with administrator rights. Install only what you trust.": "Das AUR ist kein Store. Es enthält Build-Skripte, die Arch-Nutzer untereinander teilen, und niemand prüft sie, bevor sie erscheinen. Das Skript läuft auf diesem Computer und installiert mit Administratorrechten. Installiere nur, was du für vertrauenswürdig hältst.",
- "The Android version it replaced is removed, with everything you saved in that one.": "Die dadurch ersetzte Android-Version wird entfernt, mit allem, was du in ihr gespeichert hast.",
+ "The Android version it replaced will be removed, with everything you saved in that one.": "Die Android-Version, an deren Stelle es getreten ist, wird entfernt, mit allem, was du in ihr gespeichert hast.",
  "The App Store": "Der App Store",
  "The AppImages on this computer do not say where their updates come from, so Crumpet Market cannot look after them.": "Die AppImages auf diesem Computer geben nicht an, woher ihre Updates kommen. Crumpet Market kann sich deshalb nicht um sie kümmern.",
  "The Bitwarden password manager, from Bitwarden": "Der Passwortmanager Bitwarden, von Bitwarden",

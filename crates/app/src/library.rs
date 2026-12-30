@@ -29,7 +29,7 @@ fn flatpak_stores(state: &State) -> Vec<crumpet_fetch::source::flatpaks::Added> 
 
 /// Said of an app that took the place of its own Android version (see `App::took_androids_place`).
 fn its_android_version_goes() -> SharedString {
-    l("The Android version it replaced is removed, with everything you saved in that one.")
+    l("The Android version it replaced will be removed, with everything you saved in that one.")
 }
 
 /// An app that is being put on the device is not taken off at the same time.
