@@ -3432,6 +3432,7 @@
  "The AUR has no review process. Other users can report bad packages.": "AUR には審査の仕組みがありません。問題のあるパッケージはほかの利用者が報告できます。",
  "The AUR is for Arch based systems": "AUR は Arch 系のシステム用です",
  "The AUR is not a store. It holds build scripts that Arch users share with each other, and nobody reviews them before they appear. The script runs on this computer and installs with administrator rights. Install only what you trust.": "AUR はストアではありません。Arch の利用者どうしが共有するビルドスクリプトの置き場であり、掲載前に誰も審査しません。スクリプトはこのコンピューターで実行され、管理者権限でインストールします。信頼できるものだけをインストールしてください。",
+ "The Android version it replaced will be removed, with everything you saved in that one.": "これに置き換えられた Android 版は、その中に保存したものすべてと一緒に削除されます。",
  "The App Store": "App Store",
  "The AppImages on this computer do not say where their updates come from, so Crumpet Market cannot look after them.": "このコンピューターの AppImage にはアップデートの入手先が書かれていないため、Crumpet Market では管理できません。",
  "The Bitwarden password manager, from Bitwarden": "パスワードマネージャー Bitwarden（Bitwarden 提供）",

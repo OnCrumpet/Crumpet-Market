@@ -530,7 +530,7 @@ impl App {
                     status,
                     status_text: l(status_text),
                     store_managed: app.store_managed,
-                    removal: l(self.removal_of(app)),
+                    removal: self.removal_said(app),
                     outside: false,
                 }
             })

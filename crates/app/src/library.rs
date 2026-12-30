@@ -27,6 +27,11 @@ fn flatpak_stores(state: &State) -> Vec<crumpet_fetch::source::flatpaks::Added> 
     state.settings.flatpak_stores.iter().map(crate::state::FlatpakStore::for_fetch).collect()
 }
 
+/// Said of an app that took the place of its own Android version (see `App::took_androids_place`).
+fn its_android_version_goes() -> SharedString {
+    l("The Android version it replaced will be removed, with everything you saved in that one.")
+}
+
 /// An app that is being put on the device is not taken off at the same time.
 fn wait_to_remove(name: &str) -> String {
     format!("{name} is being installed or updated. Remove it when that has finished.")
@@ -676,23 +681,44 @@ impl App {
         }
     }
 
-    /// What is said on the open app's Manage tab of one installed from a package file:
-    /// beside Uninstall, that on apt it is purged and its settings on the system (a
-    /// software source its package set up) go with it, or that what was saved in it does; and, in place of the choice of
-    /// updating by itself, that its maker's source updates it with the system.
+    /// What the Library says before an app in it is removed.
+    pub(crate) fn removal_said(&self, entry: &InstalledApp) -> SharedString {
+        let own = l(self.removal_of(entry));
+        match self.took_androids_place(entry) {
+            true => format!("{own} {}", its_android_version_goes()).into(),
+            false => own,
+        }
+    }
+
+    /// What is said on the open app's page beside Uninstall, and on a TV as Remove asks to
+    /// be pressed again, of what goes with the app: what was saved in it, with an Android app on
+    /// a Linux (also with one that this app took the place of) and with one that has a folder of
+    /// its own; with one installed from a package file, on apt, its settings on the system (a
+    /// software source its package set up). And, in place of the choice of updating by itself,
+    /// that its maker's source updates it with the system.
     pub(crate) fn show_uninstall_note(&self, store: &Store, entry: Option<&InstalledApp>) {
-        let purged = entry.is_some_and(|entry| entry.package.starts_with("apt:")); // (not shown)
-                                                                                   // (What was saved in it goes too.)
-        let taken = entry.filter(|entry| self.is_teacakes(entry) || self.has_its_own_folder(entry));
-        let (note, more) = match (purged, taken) {
-            (true, _) => (
-                l("This also removes its system settings."),
-                l("Crumpet Market installed it from a package file, so apt removes it together with the settings it keeps on the system, such as a software source it set up. Your own files stay."),
-            ),
-            (_, Some(entry)) => (l(self.removal_of(entry)), SharedString::new()),
-            _ => (SharedString::new(), SharedString::new()),
+        let mut own = SharedString::new();
+        let mut more = SharedString::new();
+        let mut android = SharedString::new();
+        if let Some(entry) = entry {
+            let purged = entry.package.starts_with("apt:"); // (not shown)
+            if self.is_android_app(entry) || (!purged && self.has_its_own_folder(entry)) {
+                own = l(self.removal_of(entry));
+            } else if purged {
+                own = l("This also removes its system settings.");
+                more = l("Crumpet Market installed it from a package file, so apt removes it together with the settings it keeps on the system, such as a software source it set up. Your own files stay.");
+            }
+            if self.took_androids_place(entry) {
+                android = its_android_version_goes();
+            }
+        }
+        let joined = |said: &[&SharedString]| -> SharedString {
+            let said: Vec<&str> = said.iter().map(|said| said.as_str()).filter(|said| !said.is_empty()).collect();
+            said.join(" ").into()
         };
-        store.set_uninstall_note(note);
+        store.set_uninstall_note(joined(&[&own, &android]));
+        // (The reason speaks of the app itself, so it follows what it is the reason for.)
+        store.set_uninstall_note_whole(joined(&[&own, &more, &android]));
         store.set_uninstall_note_more(more);
         // Its maker's own source brings its updates with the system's: nothing here to choose.
         let source = entry.map(|entry| entry.source.as_str()).filter(|source| !source.is_empty());
@@ -2532,10 +2558,22 @@ impl App {
     /// Is this an Android app that was set up on this Linux through Teacake, or one that was
     /// until a version for Linux took its place (which Teacake then removes with it)?
     pub(crate) fn is_teacakes(&self, entry: &InstalledApp) -> bool {
-        let placed = entry.path.iter().filter(|_| entry.store_managed);
-        placed
-            .chain(&entry.left_behind)
-            .any(|path| crumpet_fetch_install::teacake::folder_of(&self.dirs, Path::new(path)).is_some())
+        self.is_android_app(entry) || self.took_androids_place(entry)
+    }
+
+    /// Is this itself an Android app that was set up on this Linux through Teacake?
+    fn is_android_app(&self, entry: &InstalledApp) -> bool {
+        entry.store_managed && entry.path.as_ref().is_some_and(|path| self.is_in_teacakes_care(path))
+    }
+
+    /// Was this an Android app here until a version for Linux took its place? (That one is
+    /// still here, and goes when this does.)
+    fn took_androids_place(&self, entry: &InstalledApp) -> bool {
+        entry.left_behind.iter().any(|path| self.is_in_teacakes_care(path))
+    }
+
+    fn is_in_teacakes_care(&self, path: &str) -> bool {
+        crumpet_fetch_install::teacake::folder_of(&self.dirs, Path::new(path)).is_some()
     }
 
     /// Is it in a folder of its own that is removed whole: a program that came as an archive, a
@@ -2552,7 +2590,9 @@ impl App {
         let mut left = left.filter(|left| {
             winrun::folder_of(&self.dirs, left).is_some() || install::unpacked::folder_of(&self.dirs, left).is_some()
         });
-        if entry.store_managed
+        // (Also where a Flatpak came after it. What the system's package manager removes leaves
+        // those folders alone.)
+        if AppId::parse(&entry.package).is_none()
             && (left.any(|left| left.is_file()) || windows.is_file() || unpacked.is_some_and(|run| run.is_file()))
         {
             return true;
@@ -2562,9 +2602,10 @@ impl App {
         inside.is_some_and(|rest| rest.components().count() > 1)
     }
 
-    /// What removing this app does, said before it is done (see `pages::removal`).
+    /// What removing this app does (see `pages::removal`), less what goes with it of an Android
+    /// app it took the place of (`removal_said` has both).
     pub(crate) fn removal_of(&self, entry: &InstalledApp) -> &'static str {
-        if self.is_teacakes(entry) {
+        if self.is_android_app(entry) {
             // (Its app takes its folder with it.)
             "This uninstalls it from this device, with everything you saved in it."
         } else if self.has_its_own_folder(entry) {

@@ -771,3 +771,35 @@ fn one_store_beside_torrents_is_told_of_too() {
         assert!(said.find_first().is_some(), "{shell:?}: and what it has is on screen");
     }
 }
+
+/// Much the same apps are like it, whichever source it comes from: their pictures stay, and
+/// are not taken down to be fetched and put back. One that was not there has none yet.
+#[test]
+fn the_pictures_of_similar_apps_stay_when_the_source_is_changed() {
+    // (Two entries with similar apps, made one for this test: no other opens them.)
+    let (first, other) = ("web:luna.amazon.com", "web:play.geforcenow.com");
+    let member = |id: &str| crumpet_fetch::merge::Member { id: id.into(), label: "Web".into(), named_by: Vec::new() };
+    crumpet_fetch::merge::restore(vec![vec![member(first), member(other)]]);
+    let s = start("linux-x64-arch", Shell::Desktop);
+    s.app.open(&s.ui, first);
+    wait(50);
+    let before: Vec<AppCard> = s.store().get_similar().iter().collect();
+    let picture = |width| slint::Image::from_rgba8(slint::SharedPixelBuffer::new(width, 4));
+    // (Each a width of its own, to tell them apart.)
+    let pictures: Vec<slint::Image> = (0..before.len()).map(|row| picture(4 + row as u32)).collect();
+    s.store().set_similar_pictures(slint::ModelRc::new(slint::VecModel::from(pictures)));
+    s.store().invoke_switch_source(other.into());
+    assert_eq!(s.store().get_app().id, other);
+    let pictures = s.store().get_similar_pictures();
+    let mut stayed = 0;
+    for (row, card) in s.store().get_similar().iter().enumerate() {
+        let width = pictures.row_data(row).unwrap_or_default().size().width;
+        let was = before.iter().position(|old| old.id == card.id);
+        assert_eq!(width, was.map_or(0, |was| 4 + was as u32), "{}", card.id);
+        stayed += u32::from(was.is_some());
+    }
+    assert!(stayed > 0, "some are like both");
+    // Another app's page has none of them.
+    s.app.open(&s.ui, "flathub:org.sundial.Sundial");
+    assert!(s.store().get_similar_pictures().iter().all(|picture| picture.size().width == 0));
+}

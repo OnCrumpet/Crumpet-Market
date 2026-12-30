@@ -1952,8 +1952,7 @@ impl App {
                 this.name = store.get_app().name;
                 let weighed: Vec<Weighed> =
                     std::iter::once(this).chain(found.apps.iter().map(|other| app.weighed(other, &system))).collect();
-                store.set_similar_pictures(ModelRc::default());
-                store.set_similar(app.cards(&found.apps));
+                crate::pictures::show_similar(&store, app.cards(&found.apps));
                 store.set_similar_kind(l(found.group.as_str()));
                 store.set_similar_guessed(found.guessed);
                 store.set_weighed(ModelRc::new(VecModel::from(if found.apps.is_empty() {
