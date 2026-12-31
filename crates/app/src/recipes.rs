@@ -262,8 +262,9 @@ impl App {
         let Some(folder) = self.windows_folder(&this) else { return };
         let Some(recipe) = winrun::recipe_of(&folder) else { return };
         let proton = match winrun::proton_for(&folder) {
-            Some(_) => "ge",    // (not shown)
-            None => "standard", // (not shown)
+            Some(crumpet_fetch_install::protons::CACHYOS) => "cachyos", // (not shown)
+            Some(_) => "ge",                                            // (not shown)
+            None => "standard",                                         // (not shown)
         };
         let vote = crumpet_fetch::report::Vote {
             issue: u64::try_from(store.get_vote_issue()).unwrap_or(0),

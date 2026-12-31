@@ -5785,8 +5785,8 @@ msgid "Standard"
 msgstr "Стандартный"
 
 msgctxt "SettingsWords"
-msgid "Standard follows Valve's own Proton and is the steady choice. GE-Proton is a community build with newer fixes, which some games need. Either is fetched the first time it is used."
-msgstr "«Стандартный» следует Proton от Valve и является надёжным выбором. GE-Proton — сборка сообщества с более новыми исправлениями, которые нужны некоторым играм. Любой из них загружается при первом использовании."
+msgid "Standard follows Valve's own Proton and is the steady choice. GE-Proton is a community build with newer fixes, which some games need. Proton-CachyOS is another, by the makers of CachyOS. Proton-CachyOS is fetched as soon as you choose it and takes about 1.5 GB, the others the first time they are used."
+msgstr "Стандартный вариант следует Proton от Valve и надёжен. GE-Proton — сборка сообщества с более новыми исправлениями, которые нужны некоторым играм. Proton-CachyOS — ещё одна, от создателей CachyOS. Proton-CachyOS загружается сразу после выбора и занимает около 1,5 ГБ, остальные — при первом использовании."
 
 msgctxt "TvShell"
 msgid "Stars"

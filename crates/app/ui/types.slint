@@ -1879,7 +1879,9 @@ export global Store {
     // Which part of the settings is showing: 0 general, 1 stores, 2 accounts,
     // 3 Windows apps, 4 family, 5 updates, 6 storage and about.
     in-out property <int> settings-section;
-    // How Windows apps run in general: 0 the standard Proton, 1 GE-Proton; whether
+    // Proton-CachyOS on its way: how far, or "".
+    in property <string> proton-step;
+    // How Windows apps run in general: 0 the standard Proton, 1 GE-Proton, 2 Proton-CachyOS; whether
     // performance figures are drawn and GameMode used, and whether those are installed.
     in property <int> windows-proton;
     in property <bool> windows-overlay;

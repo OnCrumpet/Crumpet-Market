@@ -367,7 +367,11 @@ impl App {
         // How they run: in general, and what each installed one does differently.
         use crumpet_fetch_install::winrun::{self, Choices, Proton};
         let general = Choices::read(&winrun::general_choices(&self.dirs));
-        store.set_windows_proton(i32::from(general.proton == Proton::Ge));
+        store.set_windows_proton(match general.proton {
+            Proton::Unset | Proton::Standard => 0,
+            Proton::Ge => 1,
+            Proton::Cachyos => 2,
+        });
         store.set_windows_overlay(general.overlay == Some(true));
         store.set_windows_gamemode(general.gamemode == Some(true));
         {
@@ -392,8 +396,7 @@ impl App {
                         Proton::Unset => 0,
                         Proton::Standard => 1,
                         Proton::Ge => 2,
-                        // (Chosen in another Crumpet app: there is no name for it here yet.)
-                        Proton::Cachyos => 0,
+                        Proton::Cachyos => 3,
                     },
                     overlay: match own.overlay {
                         None => 0,
@@ -1386,6 +1389,7 @@ impl App {
             return;
         }
         self.update_state(ui, |state| state.settings.hide_windows_apps = !on);
+        self.let_go_of_cachyos(ui);
         {
             let mut platform = self.platform.write().unwrap();
             match (self.real_device, platform.linux.as_mut()) {

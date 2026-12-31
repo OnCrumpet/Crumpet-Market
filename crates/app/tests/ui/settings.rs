@@ -352,6 +352,13 @@ fn settings_come_in_sections_and_windows_apps_have_choices_of_their_own() {
     s.store().invoke_set_windows_proton(0);
     s.store().invoke_set_windows_overlay(false);
     assert!(!crumpet_fetch_install::winrun::general_choices(&s.dirs).exists(), "nothing chosen leaves no file");
+    // Proton-CachyOS is the third: chosen, it is kept the same way.
+    s.store().invoke_set_windows_proton(2);
+    assert_eq!((s.store().get_windows_proton(), s.store().get_proton_step().as_str()), (2, ""));
+    assert_eq!(s.store().get_toast(), "Proton-CachyOS is ready. Windows apps you chose it for run on it.");
+    assert!(crumpet_fetch_install::protons::is_chosen(&s.dirs));
+    s.store().invoke_set_windows_proton(0);
+    assert!(!crumpet_fetch_install::protons::is_chosen(&s.dirs));
     // An app that is not installed has no choices to change.
     s.store().invoke_set_windows_app("github:nobody/nothing".into(), 2, 1);
     assert_eq!(s.store().get_windows_installed().row_count(), 0);
@@ -396,6 +403,67 @@ fn settings_come_in_sections_and_windows_apps_have_choices_of_their_own() {
     }
     tv.press(Key::Return);
     assert_eq!(tv.store().get_page(), 4);
+}
+
+/// One Windows app may run on a Proton of its own. On a TV its row goes round the choices with
+/// OK, as the row for all of them does.
+#[test]
+#[cfg(target_os = "linux")]
+fn one_windows_app_can_have_a_proton_of_its_own() {
+    use crumpet_fetch_install::protons;
+    const ID: &str = "github:winspect/winspect";
+    let seed = r#"{"settings":{"welcomed":true,"reduce_motion":true},"library":[{"id":"github:winspect/winspect","name":"Winspect",
+      "author":"winspect","summary":"","version":"v0.77","label":"Installer (.exe)","file":"WinspectSetup-0.77-x64.exe",
+      "path":"{root}/Applications/Windows/github.com-winspect-winspect/run","store_managed":true,"installed_at":1700000000}]}"#;
+    for (preset, shell) in [("linux-x64-debian+windows", Shell::Desktop), ("linux-tv+windows", Shell::Tv)] {
+        let s = start_with(preset, shell, Some(seed));
+        let folder = s.dirs.applications.join("Windows/github.com-winspect-winspect");
+        std::fs::create_dir_all(folder.join("prefix")).unwrap();
+        std::fs::write(folder.join("run"), "#!/bin/sh\n").unwrap();
+        let its = |s: &Session| s.store().get_windows_installed().row_data(0).map(|app| app.proton);
+        s.store().invoke_set_windows_app(ID.into(), 3, 0);
+        assert_eq!(its(&s), Some(3), "{shell:?}");
+        assert_eq!(s.store().get_toast(), "Proton-CachyOS is ready. Windows apps you chose it for run on it.");
+        assert_eq!(s.store().get_windows_proton(), 0, "{shell:?}: the others run as they did");
+        assert!(protons::is_wanted(&s.dirs, false), "{shell:?}: for the one that is here");
+        s.store().invoke_set_windows_app(ID.into(), 0, 0);
+        assert!(its(&s) == Some(0) && !protons::is_chosen(&s.dirs), "{shell:?}");
+
+        s.store().set_page(3);
+        s.click("Windows apps");
+        match shell {
+            Shell::Tv => {
+                for (say, now) in [("Standard", 1), ("GE-Proton", 2), ("Proton-CachyOS", 3)] {
+                    s.click("Winspect: Proton version for Windows apps");
+                    assert_eq!(its(&s), Some(now));
+                    assert!(s.has(say), "{say}");
+                }
+                s.click("Proton version for Windows apps");
+                assert_eq!(s.store().get_windows_proton(), 1);
+            }
+            _ => {
+                s.click("Winspect, Proton version: Proton-CachyOS");
+                assert_eq!(its(&s), Some(3));
+            }
+        }
+    }
+}
+
+/// Nothing is fetched for Windows apps the person does not want and has none of. What was
+/// chosen is kept for when they do.
+#[test]
+#[cfg(target_os = "linux")]
+fn no_proton_is_fetched_where_windows_apps_are_switched_off() {
+    let seed = r#"{"settings":{"welcomed":true,"hide_windows_apps":true}}"#;
+    let s = start_with("linux-x64-debian+windows", Shell::Desktop, Some(seed));
+    s.store().invoke_set_windows_proton(2);
+    assert_eq!((s.store().get_windows_proton(), s.store().get_toast().as_str()), (2, ""));
+    assert!(crumpet_fetch_install::protons::is_chosen(&s.dirs));
+    // Wanted again and under way, and then not: what is on its way is let go of.
+    s.store().invoke_set_windows_apps(true);
+    s.store().set_proton_step("Downloading Proton-CachyOS".into());
+    s.store().invoke_set_windows_apps(false);
+    assert_eq!(s.store().get_proton_step(), "");
 }
 
 #[test]
