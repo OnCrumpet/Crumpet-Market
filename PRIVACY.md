@@ -76,17 +76,26 @@ from other people's. The
 - the stores and sources switched on in Plugins, when you search, open, install or
   update an app;
 - the Internet Archive, with every search, unless switched off;
-- when you open an app's page, places that know more about it: Wikidata, Wikipedia,
-  OSV.dev, OpenSSF Scorecard, Repology, endoflife.date and GitLab, and SteamGridDB
-  and IsThereAnyDeal only with a key of your own. They learn which app it was. Apps
-  from lists you added yourself are never asked about, and each place has a switch of
-  its own (Plugins, Information about apps);
+- when you open an app's page, places that know more about it: Wikidata, Wikipedia
+  (and Wikimedia behind it), OSV.dev, OpenSSF Scorecard, Repology, endoflife.date,
+  GitLab and GitHub, and SteamGridDB and IsThereAnyDeal only with a key of your own.
+  They learn which app it was. Apps from lists you added yourself are never asked about,
+  and each place has a switch of its own (Plugins, Information about apps). On a Mac with
+  one of Apple's chips, Does It ARM's list is fetched from GitHub as well, which is not
+  told which app you look at;
 - when you open Plugins, the website of each plugin that is switched on (GitHub, for a
-  few and for those people share there), for its icon, which is then kept; and when you open the page of one, Wikidata and Wikipedia,
-  for what it is, unless they are switched off;
+  few and for those people share there), for its icon, which is then kept; and when you
+  open the page of one, Wikidata and Wikipedia, for what it is, unless they are switched
+  off;
+- when you open a system package's page, your distribution's own picture server or GitHub,
+  for the app's pictures, and for those of one shown on the home page or among similar
+  apps, unless "Pictures of system packages" is switched off in Plugins;
 - for the home page, the stores and code hosts of a few of your games and apps, for
   their news, unless looking for updates at start-up is switched off, and the ratings
   services, for a review, unless ratings are;
+- Epic and Steam, where they are switched on, while Crumpet Market is open, about once an
+  hour, for the games they give away for a while. They learn the country prices are asked
+  for;
 - for the icon of a well-known app from Google Play in the rows you have come to, the
   day's picks, your library, your favourites or beside an open app: Flathub, or that app's
   own website, which learns that someone fetched it. It is then kept on your device;
@@ -96,6 +105,10 @@ from other people's. The
 - when you look for one of Arch Linux's packages to add to Crumpet OS (in Settings):
   archlinux.org, which learns the words you typed;
 - a Linux distribution's own list of torrents, when a search names it;
+- Flathub and Homebrew, for how many install each of their most used apps, once a day and
+  once a week, unless "Recommend the most used apps" or that store is switched off. Every
+  device asks for the same lists (Flathub's in its language); which app is put forward
+  because of one you have is worked out on yours;
 - GitHub, on a TV, for the site profiles of Crumpet Browser, once a day;
 - GitHub, for the list of which apps Crumpet's testers tried, once a day, unless
   "Crumpet's own tests" is switched off in Plugins;
@@ -180,7 +193,8 @@ from other people's. The
 
 A review written in Crumpet Market for an app the GNOME and KDE ratings service covers goes to
 that service, with the name you chose and a random number made on your device. To have
-your reviews removed, give the service that number (Settings › Privacy shows it), as
+your reviews removed, give the service that number (Settings › Privacy shows it,
+and on a TV Plugins, under Open Desktop Ratings), as
 [its privacy page](https://odrs.gnome.org/privacy) describes. A review posted on Steam
 or GOG is under your account there, and is removed there.
 

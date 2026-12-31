@@ -278,7 +278,7 @@ impl App {
         let who = crate::i18n::tr(&format!("Signed in to itch.io as {name}."));
         let games = trn("{n} game is in your library.", "{n} games are in your library.", count);
         self.toast(ui, &format!("{who} {games}"), false);
-        self.itch_page_anew(ui);
+        self.page_after_sign_in(ui, SourceKind::Itch);
     }
 
     /// Signed in to the demo's itch.io, for a picture of it (see `script`).
@@ -533,26 +533,6 @@ impl App {
             }
         }
         Ok(())
-    }
-
-    /// Take a game of itch.io's off the device. It leaves the library once it is gone: while it
-    /// is being installed or updated, by another Crumpet app too, nothing of it is removed, and
-    /// without its entry nothing would lead to it any more.
-    pub(crate) fn uninstall_from_itch(self: &Arc<Self>, ui: &AppWindow, entry: InstalledApp) {
-        if self.is_on_its_way(ui, &entry.id) {
-            return self.toast(ui, &crate::library::wait_to_remove(&entry.name), true);
-        }
-        let removed = entry.clone();
-        self.job(
-            move |app| {
-                let gone = install::remove_app(&app.dirs, &app.state(), &removed);
-                (gone, !gone && install::itch::is_still_here(&app.dirs, &removed))
-            },
-            move |app, ui, (gone, still_here)| match still_here {
-                true => app.toast(ui, &format!("{} could not be uninstalled.", entry.name), true),
-                false => app.forget_entry(ui, &entry.id, gone),
-            },
-        );
     }
 
     /// The page of a game of itch.io's that is open is made anew: what can be installed from

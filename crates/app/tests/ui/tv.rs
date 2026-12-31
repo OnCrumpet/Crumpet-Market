@@ -5,7 +5,9 @@ use super::*;
 
 #[test]
 fn moving_to_another_row_after_scrolling_along_one_starts_at_its_beginning() {
-    let s = start_with("linux-tv", Shell::Tv, Some(&no_tips()));
+    // (Without what the shops give away, whose banner is between the rows of cards.)
+    let seed = no_tips().replace(r#""welcomed":true"#, r#""welcomed":true,"disabled_sources":["epic","steam"]"#);
+    let s = start_with("linux-tv", Shell::Tv, Some(&seed));
     let rows = s.store().get_tv_rows();
     // A long row with a row of cards above it (not today's picks, which are a banner).
     let long = (2..rows.row_count())
@@ -77,33 +79,37 @@ fn tv_is_driven_entirely_by_the_remote() {
 #[test]
 fn the_top_bar_is_reachable_from_an_app_page_on_a_tv() {
     let s = start("linux-tv", Shell::Tv);
-    let first = s.store().get_tv_rows().row_data(0).unwrap().apps.row_data(0).unwrap();
-    s.press(Key::Return);
+    // (Not the first on Home, which changes by the day: above a game's buttons are its tags.)
+    let open = || s.store().invoke_open("github:relay-app/relay".into());
+    open();
+    assert_eq!(s.store().get_app_tags().row_count(), 0);
     assert!(s.store().get_details_open());
     // Up from the page's buttons is the top bar; Down is the page again, still open,
     // and OK there is the page's own button, not the bar's.
-    s.press(Key::UpArrow);
+    // (By way of the app's sources, where it has more than one: what one search finds to be the
+    // same app holds for the whole program, and other tests search beside this one.)
+    s.tv_up_to("Home");
     s.press(Key::DownArrow);
     assert!(s.store().get_details_open());
     assert_eq!(s.store().get_page(), 0);
     // Up, along to Library, OK: the app's page is put away and the library is shown.
-    s.press(Key::UpArrow);
+    s.tv_up_to("Home");
     s.press(Key::RightArrow);
     s.press(Key::Return);
     assert!(!s.store().get_details_open());
     assert_eq!(s.store().get_page(), 2);
     // And Home from an app's page, the same way.
-    s.store().invoke_open(first.id.clone());
+    open();
     assert!(s.store().get_details_open());
-    s.press(Key::UpArrow);
+    s.tv_up_to("Library");
     s.press(Key::LeftArrow);
     s.press(Key::Return);
     assert!(!s.store().get_details_open());
     assert_eq!(s.store().get_page(), 0);
     // Back in the bar, on an app's page, is the page again; Back again closes it.
-    s.press(Key::Return);
+    open();
     assert!(s.store().get_details_open());
-    s.press(Key::UpArrow);
+    s.tv_up_to("Home");
     s.press(Key::Escape);
     assert!(s.store().get_details_open());
     s.press(Key::Escape);
@@ -182,7 +188,7 @@ fn the_tv_app_page_has_one_main_button_and_the_rest_a_step_away() {
     let s = start_with("android-tv", Shell::Tv, Some(&no_tips()));
     s.press(Key::DownArrow);
     s.press(Key::RightArrow);
-    s.press(Key::Return);
+    s.store().invoke_open("github:marquee-tv/marquee".into());
     let id = s.store().get_app().id.to_string();
     assert_eq!(id, "github:marquee-tv/marquee");
     assert_eq!(s.store().get_screenshots().row_count(), 3, "the page has pictures to show");
@@ -446,13 +452,15 @@ fn a_tv_remote_reaches_settings_and_can_remove_an_app() {
     s.press(Key::Return);
     assert!(s.store().get_details_open() && s.store().get_in_library());
     assert!(s.has("Install again"), "an installed app is not offered as if it were new");
-    // Remove is the last thing under Manage.
-    s.activate("Manage");
-    for _ in 0..8 {
-        s.press(Key::DownArrow);
-    }
+    // Remove is the last thing in the menu of Manage, the button beside the main one.
+    s.press(Key::RightArrow);
+    assert!(s.tv_on("Manage"), "on {:?}", s.focused());
     s.press(Key::Return);
-    assert!(s.has("Press OK again to remove Tidewave from this TV") || s.has("Confirm"));
+    s.tv_down_to("Remove");
+    s.press(Key::DownArrow);
+    assert!(s.tv_on("Remove"), "the last");
+    s.press(Key::Return);
+    assert!(s.tv_on("Press OK again to remove Tidewave from this TV"), "said of the row the remote is on");
     assert_eq!(s.saved().shared.library.len(), 1, "the first OK only asks");
     // However long it takes to read, it still asks; moved away from, it does not.
     i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(120));
@@ -460,10 +468,17 @@ fn a_tv_remote_reaches_settings_and_can_remove_an_app() {
     s.press(Key::UpArrow);
     assert!(!s.has("Press OK again to remove Tidewave from this TV"), "moving away takes it back");
     s.press(Key::DownArrow);
+    assert!(s.tv_on("Remove"));
     s.press(Key::Return);
     assert_eq!(s.saved().shared.library.len(), 1, "and it asks from the start");
     s.press(Key::Return);
+    assert_eq!(s.saved().shared.library.len(), 1, "a second press at once has not read the question");
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(500));
+    s.press(Key::Return);
     assert!(s.saved().shared.library.is_empty());
+    s.press(Key::Return);
+    assert_eq!(s.store().get_install_state(), 0, "an OK too many does not install it again");
+    assert!(s.saved().shared.library.is_empty() && s.store().get_gate() == 0);
     assert!(!s.store().get_in_library() && !s.has("Remove"));
 }
 
@@ -531,7 +546,7 @@ fn on_a_tv_the_file_the_remote_is_on_says_what_is_different_about_its_security()
     let options: Vec<crumpet_market::OptionRow> = s.store().get_options().iter().collect();
     let said =
         |row: &crumpet_market::OptionRow| row.safety.iter().map(|fact| fact.text.to_string()).collect::<Vec<_>>();
-    assert_eq!((said(&options[0]).len(), said(&options[1]).len(), said(&options[2]).len()), (0, 1, 2));
+    assert_eq!((said(&options[0]).len(), said(&options[1]).len(), said(&options[2]).len()), (0, 1, 1));
     let checked = "✓  Checked against the publisher's SHA-256 after download";
     assert!(options[1].verified, "the demo's release publishes a SHA-256 for it");
     let shown =
@@ -546,32 +561,240 @@ fn on_a_tv_the_file_the_remote_is_on_says_what_is_different_about_its_security()
     assert!(shown(own), "the second file says what is different about it");
     assert!(s.has(checked), "and that its download is checked");
     s.press(Key::DownArrow);
-    assert!(shown(&said(&options[2])[1]), "and the third says all of its own");
+    assert!(shown(&said(&options[2])[0]), "and the third what is different about that");
     s.press(Key::UpArrow);
     s.press(Key::UpArrow);
     assert!(!shown(own), "back on the first, nothing more is said");
     assert!(!s.has(checked) || options[0].verified);
 }
 
+/// On a TV, the other ways to use a service are behind a button beside the main one: every
+/// one of them, the page's own app first and marked, whichever of them the page is of.
 #[test]
-fn a_tv_remote_can_switch_version_from_the_versions_list() {
+fn a_tv_lists_every_way_to_use_a_service_beside_the_main_button() {
     let s = start("linux-tv", Shell::Tv);
+    let ways = |s: &Session| -> Vec<(String, bool, bool)> {
+        s.store().get_tv_ways().iter().map(|way| (way.card.name.to_string(), way.official, way.here)).collect()
+    };
+    let way = |name: &str, official: bool, here: bool| (name.to_string(), official, here);
     s.app.open(&s.ui, "web:youtube.com");
-    let choices: Vec<crumpet_market::TvChoice> = s.store().get_tv_choices().iter().collect();
-    // Each row is an app's own name with a few words on what it is; the group says
-    // what the rows are, once.
-    assert!(choices.len() >= 2, "{}", choices.len());
-    assert_eq!(choices[0].heading, "Other ways to use YouTube");
-    assert!(choices[1..].iter().all(|c| c.heading.is_empty()));
-    assert!(choices.iter().all(|c| !c.name.contains("instead") && c.note.ends_with("unofficial")));
-    let first = choices[0].clone();
-    // Under Other ways, the other ways to use it come first.
-    s.activate("Other ways");
-    s.press(Key::DownArrow);
-    assert!(s.has(first.name.as_str()) && s.has("Other ways to use YouTube"));
+    assert_eq!(
+        ways(&s),
+        [way("YouTube website", true, true), way("VacuumTube", false, false), way("FreeTube", false, false)]
+    );
+    assert!(!s.has("Other ways") && !s.has("Files and versions"), "and there is no tab for them");
+    s.press(Key::RightArrow);
+    assert!(s.tv_on("More ways"), "on {:?}", s.focused());
     s.press(Key::Return);
-    assert_eq!(s.store().get_app().id, first.id, "OK on a version opens it");
-    assert!(s.store().get_tv_choices().iter().any(|c| c.id == "web:youtube.com"), "and the way back is offered");
+    assert!(s.has("Ways to use YouTube"));
+    // The remote starts on the first that is not the page's own; what is known of the one it
+    // is on is beside the list.
+    assert!(s.tv_on("VacuumTube"), "on {:?}", s.focused());
+    assert_eq!(s.store().get_preview_for(), "flathub:rocks.shy.VacuumTube");
+    s.press(Key::DownArrow);
+    s.press(Key::DownArrow);
+    assert!(s.tv_on("FreeTube"), "the last, on {:?}", s.focused());
+    assert_eq!(s.store().get_preview_for(), "flathub:io.freetubeapp.FreeTube");
+    // Back is out of the list, not off the page, and the remote is on its button.
+    s.press(Key::Escape);
+    assert!(s.store().get_details_open() && !s.has("Ways to use YouTube"));
+    assert!(s.tv_on("More ways"), "on {:?}", s.focused());
+    // OK on the page's own row is back to it too.
+    s.press(Key::Return);
+    s.press(Key::UpArrow);
+    s.press(Key::UpArrow);
+    assert!(s.tv_on("YouTube website"), "on {:?}", s.focused());
+    s.press(Key::Return);
+    assert!(!s.has("Ways to use YouTube"));
+    assert_eq!(s.store().get_app().id, "web:youtube.com");
+    // And OK on another opens it: from its page the others are reached the same way, not
+    // only the service's own.
+    s.press(Key::Return);
+    s.press(Key::Return);
+    assert!(s.has("Ways to use YouTube"), "a second OK at once is not for the list");
+    let settle = |ms| i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(ms));
+    settle(1000);
+    s.press(Key::Return);
+    assert_eq!(s.store().get_app().id, "flathub:rocks.shy.VacuumTube");
+    assert!(!s.has("Ways to use YouTube"), "its page, with nothing over it");
+    assert_eq!(
+        ways(&s),
+        [way("VacuumTube", false, true), way("YouTube website", true, false), way("FreeTube", false, false)]
+    );
+    // A second OK at once, on one in the list, is not for the main button of its page.
+    settle(1000);
+    s.press(Key::RightArrow);
+    s.press(Key::Return);
+    settle(1000);
+    assert!(s.tv_on("YouTube website"), "on {:?}", s.focused());
+    s.press(Key::Return);
+    s.press(Key::Return);
+    assert_eq!(s.store().get_app().id, "web:youtube.com");
+    assert_eq!(s.store().get_install_state(), 0, "nothing was installed by it");
+    // A list that gets shorter while it is open keeps the remote on one of its rows.
+    settle(1000);
+    s.press(Key::RightArrow);
+    s.press(Key::Return);
+    s.press(Key::DownArrow);
+    s.press(Key::DownArrow);
+    assert!(s.tv_on("FreeTube"), "on {:?}", s.focused());
+    let two: Vec<_> = s.store().get_tv_ways().iter().take(2).collect();
+    s.store().set_tv_ways(slint::ModelRc::new(slint::VecModel::from(two)));
+    settle(50);
+    assert!(s.tv_on("VacuumTube"), "on {:?}", s.focused());
+    // Where the remote's app has gone from the list, an OK on its way opens no other.
+    s.press(Key::Return);
+    assert!(s.has("Ways to use YouTube"), "OK at once on the row that took its place");
+    s.press(Key::Escape);
+    // An app that is no way to use a service has no such button.
+    s.app.open(&s.ui, "github:lumen-labs/lumen");
+    assert!(!s.has("More ways"));
+}
+
+/// The page's own row says who made the package it is of, not who made the one of the same
+/// name from another source. And a website learns nothing of a visit to another app's page:
+/// its picture, which is the site's own, is fetched once the list is opened.
+#[test]
+fn a_tvs_list_of_ways_knows_a_volunteers_package_and_asks_no_website_too_early() {
+    let s = start("linux-tv", Shell::Tv);
+    s.app.open(&s.ui, "flathub:com.epicgames.launcher");
+    let own = s.store().get_tv_ways().row_data(0).expect("ways to use Epic Games");
+    assert!(own.here && !own.official, "{} is a volunteer's package", own.card.id);
+    // (Not YouTube's: its website is on Home, and so is its picture.)
+    s.app.open(&s.ui, "flathub:dev.geopjr.Tuba");
+    assert!(s.has("More ways"));
+    s.app.load_pictures(&s.ui);
+    assert!(!s.app.asked_for_picture("web:mastodon.social"));
+    s.press(Key::RightArrow);
+    s.press(Key::Return);
+    assert!(s.has("Ways to use Mastodon"), "on {:?}", s.focused());
+    assert!(s.app.asked_for_picture("web:mastodon.social"));
+}
+
+/// With a mouse or a finger, the second click of a double one is for nothing that came under
+/// it: no row of a menu or list that has just opened, no button of a page opened from it.
+#[test]
+fn a_double_click_on_a_tvs_buttons_is_one_click() {
+    let s = start("linux-tv", Shell::Tv);
+    let settle = |ms| i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(ms));
+    let rest = || {
+        settle(50);
+        settle(1000);
+    };
+    s.app.open(&s.ui, "web:youtube.com");
+    rest();
+    s.click("More ways");
+    settle(50);
+    s.click("FreeTube");
+    assert!(s.has("Ways to use YouTube"), "the second click of the one on More ways");
+    assert_eq!(s.store().get_app().id, "web:youtube.com");
+    rest();
+    s.click("FreeTube");
+    assert_eq!(s.store().get_app().id, "flathub:io.freetubeapp.FreeTube");
+    rest();
+    s.click("More ways");
+    rest();
+    s.click("YouTube website");
+    assert_eq!(s.store().get_app().id, "web:youtube.com");
+    settle(50);
+    let main = s.store().get_options().row_data(0).expect("something to install").verb.to_string();
+    s.click(&main);
+    assert_eq!(s.store().get_install_state(), 0, "the second click of the one in the list");
+    rest();
+    s.click(&main);
+    assert_ne!(s.store().get_install_state(), 0, "and a click of its own does install");
+    // Beside the menu of Manage, over Update: the first click closes the menu, no more.
+    let seed = r#"{"settings":{"welcomed":true},"library":[{"id":"github:tidewave/tidewave","name":"Tidewave",
+      "version":"v3.3.0","file":"Tidewave-3.3.0-x86_64.AppImage","path":"{root}/Applications/Tidewave.AppImage","store_managed":true,"installed_at":1700000000}]}"#;
+    let s = start_with("linux-tv", Shell::Tv, Some(seed));
+    s.app.open(&s.ui, "github:tidewave/tidewave");
+    rest();
+    s.click("Manage");
+    rest();
+    assert!(s.has("Keep this version"));
+    s.click("Update");
+    settle(50);
+    assert!(!s.has("Keep this version"));
+    s.click("Update");
+    assert_eq!(s.store().get_install_state(), 0, "the second click of the one that closed the menu");
+    rest();
+    s.click("Update");
+    assert_ne!(s.store().get_install_state(), 0);
+}
+
+/// More ways stands before Manage whatever else is there: beside Open, and after Update and
+/// Open. While something is coming down the buttons are that download's, and it is back,
+/// with the remote never put on it by itself for an OK that was on its way.
+#[test]
+fn more_ways_keeps_its_place_among_a_tvs_buttons() {
+    let seed = r#"{"settings":{"welcomed":true},"library":[{"id":"web:youtube.com","name":"YouTube",
+      "version":"1.0.0","file":"","path":"{root}/YouTube","store_managed":true,"installed_at":1700000000}]}"#;
+    let s = start_with("linux-tv", Shell::Tv, Some(seed));
+    let settle = |ms| i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(ms));
+    s.app.open(&s.ui, "web:youtube.com");
+    s.store().set_can_open(true);
+    s.store().set_installed_version("1.0.0".into());
+    s.store().set_app(AppCard { version: "1.0.0".into(), ..s.store().get_app() });
+    settle(1000);
+    s.press(Key::LeftArrow);
+    for name in ["Open", "More ways", "Manage"] {
+        assert!(s.tv_on(name), "{name}, on {:?}", s.focused());
+        s.press(Key::RightArrow);
+    }
+    s.press(Key::LeftArrow);
+    s.press(Key::LeftArrow);
+    s.press(Key::LeftArrow);
+    s.press(Key::RightArrow);
+    assert!(s.tv_on("More ways"), "on {:?}", s.focused());
+    // An update is found with the remote on Open: an OK on its way does not start it.
+    s.press(Key::LeftArrow);
+    assert!(s.tv_on("Open"), "on {:?}", s.focused());
+    s.store().set_app(AppCard { version: "2.0.0".into(), ..s.store().get_app() });
+    settle(50);
+    assert!(s.tv_on("Update"), "on {:?}", s.focused());
+    s.press(Key::Return);
+    assert_eq!(s.store().get_install_state(), 0, "nobody asked for the update");
+    s.store().set_app(AppCard { version: "1.0.0".into(), ..s.store().get_app() });
+    settle(50);
+    settle(1000);
+    s.press(Key::RightArrow);
+    assert!(s.tv_on("More ways"), "on {:?}", s.focused());
+    // It is found again: Update comes first, and the remote goes along with its button.
+    s.store().set_app(AppCard { version: "2.0.0".into(), ..s.store().get_app() });
+    settle(50);
+    assert!(s.has("Update") && s.has("Open"));
+    assert!(s.tv_on("More ways"), "on {:?}", s.focused());
+    s.press(Key::Return);
+    assert!(s.has("Ways to use YouTube"));
+    // It starts to come down with the list open: the list goes with its button.
+    s.store().set_install_state(1);
+    settle(1000);
+    assert!(s.has("Pause") && !s.has("More ways") && !s.has("Ways to use YouTube"));
+    s.store().set_install_state(0);
+    settle(50);
+    assert!(s.has("More ways") && !s.has("Ways to use YouTube") && !s.tv_on("More ways"));
+    settle(1000);
+    s.press(Key::LeftArrow);
+    s.press(Key::LeftArrow);
+    for name in ["Update", "Open", "More ways", "Manage"] {
+        assert!(s.tv_on(name), "{name}, on {:?}", s.focused());
+        s.press(Key::RightArrow);
+    }
+    // Drawn larger, More ways and what follows it are on a line under the others: Down goes
+    // there, and Up comes back.
+    s.press(Key::LeftArrow);
+    s.press(Key::LeftArrow);
+    s.press(Key::LeftArrow);
+    assert!(s.tv_on("Open"), "on {:?}", s.focused());
+    s.ui.window().set_size(slint::LogicalSize::new(1920.0, 1080.0));
+    s.store().set_text_size(1.3);
+    settle(1000);
+    s.press(Key::DownArrow);
+    assert!(s.tv_on("More ways"), "on {:?}", s.focused());
+    s.press(Key::RightArrow);
+    assert!(s.tv_on("Manage"), "on {:?}", s.focused());
+    s.press(Key::UpArrow);
+    assert!(s.tv_on("Update"), "on {:?}", s.focused());
 }
 
 #[test]
@@ -638,6 +861,116 @@ fn on_a_tv_the_remote_signs_in_to_epic_through_the_browser_and_out_again() {
     s.press(Key::Return);
     assert!(!s.store().get_epic_signed_in());
     assert!(!s.dirs.config.join("secrets.json").exists(), "nothing of the sign-in is left");
+}
+
+/// A game's page on a TV: beside its main button, the way to sign in to its store, which
+/// brings up the codes over the page, and there OK signs in on the TV itself. The page is
+/// then looked up again, with the remote on what installs the game.
+#[cfg(target_os = "linux")]
+#[test]
+fn on_a_tv_a_games_page_signs_in_to_its_store_with_the_remote() {
+    let seed = r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#;
+    let s = start_with("linux-x64-debian+windows", Shell::Tv, Some(seed));
+    if !crate::accounts::legendary_for(&s.dirs) {
+        return;
+    }
+    let id = "epic:d1f00000000000000000000000000001";
+    s.app.open(&s.ui, id);
+    settle();
+    let main = s.store().get_options().row_data(0).expect("Epic's page").verb;
+    s.press(Key::RightArrow);
+    assert!(s.tv_on("Own it on Epic? Sign in"), "on {:?}", s.focused());
+    // (The codes, here at once: nobody scans them.)
+    s.store().set_epic_state(3);
+    settle();
+    assert!(s.has("Sign in on this TV") && s.store().get_details_open());
+    s.press(Key::Return);
+    let (_, args) = s.web_opened.lock().unwrap().last().cloned().expect("Crumpet Browser was started");
+    assert!(args.starts_with("--hand-back=epic-sign-in --hand-back-to="), "{args}");
+    assert!(s.store().get_epic_signed_in(), "{}", s.store().get_toast());
+    settle();
+    assert_eq!(s.store().get_app().id, id);
+    assert!(!s.store().get_handoff_only() && !s.has("Own it on Epic? Sign in"));
+    let now = s.store().get_options().row_data(0).expect("its installer").verb;
+    assert_ne!(now, main);
+    assert!(s.tv_on(&now), "on {:?}, not {now}", s.focused());
+    // Signing in installs nothing by itself.
+    assert!(s.saved().shared.installed(id).is_none() && s.store().get_install_state() == 0);
+}
+
+/// OK on each of the places a TV's page offers a sign-in at is a press of it: the button
+/// beside the main one and, where a log to read has its place, the row among what can be
+/// done with the game.
+#[test]
+fn ok_on_a_tvs_sign_in_on_a_games_page_presses_it() {
+    let seed = r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#;
+    let s = start_with("linux-x64-debian+windows", Shell::Tv, Some(seed));
+    let pressed = std::rc::Rc::new(std::cell::Cell::new(0));
+    let seen = pressed.clone();
+    s.store().on_page_sign_in_press(move || seen.set(seen.get() + 1));
+    s.app.open(&s.ui, "epic:d1f00000000000000000000000000002");
+    settle();
+    s.press(Key::RightArrow);
+    assert!(s.tv_on("Own it on Epic? Sign in"), "on {:?}", s.focused());
+    s.press(Key::Return);
+    assert_eq!(pressed.get(), 1);
+    // Signed in, and the game is not theirs: the button goes, and the OK that comes just
+    // then is not for what came into its place.
+    let opened = s.opened.lock().unwrap().len();
+    s.store().set_page_sign_in(0);
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(20));
+    s.press(Key::Return);
+    assert_eq!((pressed.get(), s.opened.lock().unwrap().len()), (1, opened));
+    // An install went wrong, and its log is what the button beside the main one shows.
+    s.store().set_page_sign_in(5);
+    s.store().set_install_log("It went wrong.".into());
+    s.store().set_install_state(3);
+    settle();
+    assert!(!s.has("Own it on Epic? Sign in"));
+    s.tv_down_to("Sign in to Epic");
+    s.press(Key::Return);
+    assert_eq!(pressed.get(), 2);
+}
+
+/// Steam's own code, from the page of a game that costs money, with the remote alone.
+#[test]
+fn on_a_tv_a_steam_games_page_signs_in_with_steams_code() {
+    let library = temp_root().join("steamapps");
+    std::fs::create_dir_all(&library).unwrap();
+    STEAM_LIBRARY.with(|libraries| *libraries.borrow_mut() = Some(vec![library]));
+    let seed = r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#;
+    let s = start_with("linux-x64-arch", Shell::Tv, Some(seed));
+    STEAM_LIBRARY.with(|libraries| *libraries.borrow_mut() = None);
+    s.app.open(&s.ui, "steam:4100010");
+    settle();
+    s.press(Key::RightArrow);
+    assert!(s.tv_on("Own it on Steam? Sign in"), "on {:?}", s.focused());
+    // (The demo's Steam says yes to the code at once.)
+    s.press(Key::Return);
+    assert!(s.store().get_steam_signed_in(), "{}", s.store().get_toast());
+    assert!(s.store().get_details_open() && s.store().get_app().id == "steam:4100010");
+    assert_eq!(s.store().get_page_sign_in(), 0, "looked up again");
+}
+
+/// The button's own press brings up that store's codes, for another device to sign in with.
+#[test]
+fn the_button_on_a_games_page_on_a_tv_is_answered_by_a_phone() {
+    let here = crumpet_fetch_accounts::handoff::own_address();
+    if !here.is_some_and(|ip| matches!(ip, std::net::IpAddr::V4(v4) if v4.is_private())) {
+        return eprintln!("not tried: this machine is on no home network");
+    }
+    let code = "0123456789abcdef0123456789abcdef";
+    for (page, name, words) in [(4, "gog", "one-time-code-1"), (5, "epic", code)] {
+        let (ui, address) = from_a_phone(false, words, |store| {
+            store.set_page_sign_in(page);
+            store.invoke_page_sign_in_press();
+        });
+        assert!(address.contains(&format!("&s={name}&")), "{address}");
+        // (Epic's library is read by a program that may not be here.)
+        let store = ui.global::<Store>();
+        assert!(page != 4 || store.get_gog_signed_in(), "{}", store.get_toast());
+        assert!(!store.get_toast().contains("phone"), "{}", store.get_toast());
+    }
 }
 
 thread_local! {
@@ -914,16 +1247,6 @@ fn a_tv_app_page_is_sections_to_move_down_through_and_open() {
         s.store().get_install_state() != 0 || s.store().get_in_library() || s.store().get_can_open(),
         "OK presses the main button again"
     );
-}
-
-#[test]
-fn links_in_a_description_are_found_for_the_remote() {
-    let text = "Docs at https://example.org/docs. Chat (https://chat.example.org/room), again https://example.org/docs and http://old.example.net; not a link: https://nodot or ftp://x.y";
-    assert_eq!(
-        crumpet_market::links_in(text),
-        ["https://example.org/docs", "https://chat.example.org/room", "http://old.example.net"]
-    );
-    assert!(crumpet_market::links_in("nothing here").is_empty());
 }
 
 /// On a TV only OK changes a setting: Right, pressed on the way somewhere, leaves it
@@ -1280,9 +1603,12 @@ fn a_tv_chooses_a_run_recipe_and_says_whether_it_worked() {
     .unwrap();
     s.store().invoke_open("github:winspect/winspect".into());
     assert_eq!(s.store().get_vote_state(), 1);
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
     s.activate("Manage");
-    s.press(Key::DownArrow);
-    // First in the list: which recipe it is set up with, then whether it worked.
+    // (The menu's own pause after it opens begins with the next look at the clock.)
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(500));
+    // First in the menu: which recipe it is set up with, then whether it worked.
     assert!(s.has("Set up with: Winspect") && s.has("It worked") && s.has("It did not") && s.has("Keep this version"));
     s.press(Key::Return);
     assert!(s.store().get_recipes_open());
@@ -1292,10 +1618,15 @@ fn a_tv_chooses_a_run_recipe_and_says_whether_it_worked() {
     assert!(!s.store().get_recipes_open());
     assert_eq!(s.store().get_recipe_name(), "Winspect on GE-Proton");
     assert!(std::fs::read_to_string(folder.join("recipe")).unwrap().contains("GE-Proton"));
-    // "It worked": leave is asked of GitHub, and given, the answer is sent.
+    // "It worked": leave is asked of GitHub, with what it is for, and given, the answer is
+    // sent. (The recipes had the page to themselves: the remote is on Manage again.)
+    assert!(s.tv_on("Manage"), "on {:?}", s.focused());
+    s.press(Key::Return);
     s.press(Key::DownArrow);
+    assert!(s.tv_on("It worked"), "on {:?}", s.focused());
     s.press(Key::Return);
     assert_eq!(s.store().get_vote_state(), 2);
+    assert!(s.has("To post it for you, Crumpet Market needs your permission at GitHub, once. GitHub calls it access to public repositories: it is what writing an issue takes. Crumpet Market uses it only to send what you ask it to send."));
     assert!(s.has("Allow at GitHub"));
     s.press(Key::Return);
     assert_eq!(s.store().get_vote_state(), 4, "{}", s.store().get_toast());
@@ -2326,43 +2657,316 @@ fn a_tv_says_what_removing_a_package_takes_while_it_asks() {
     assert_eq!(s.store().get_install_state(), 2, "{}", s.store().get_install_message());
     assert_eq!(s.saved().shared.library[0].package, "apt:lumen", "its first file here is the .deb");
     s.app.open(&s.ui, "github:lumen-labs/lumen");
-    s.activate("Manage");
     let short = "This also removes its system settings.";
     assert!(!s.has(short), "said with the question, not before");
-    for _ in 0..8 {
-        s.press(Key::DownArrow);
-    }
+    s.press(Key::RightArrow);
+    assert!(s.tv_on("Manage"), "on {:?}", s.focused());
+    s.press(Key::Return);
+    s.tv_down_to("Remove");
     s.press(Key::Return);
     assert!(s.has("Press OK again to remove Lumen from this TV"));
-    assert!(s.has(short));
-    assert!(s.has("Crumpet Market installed it from a package file, so apt removes it together with the settings it keeps on the system, such as a software source it set up. Your own files stay."));
+    let long = "Crumpet Market installed it from a package file, so apt removes it together with the settings it keeps on the system, such as a software source it set up. Your own files stay.";
+    assert!(s.has(&format!("{short} {long}")), "in the menu, under the question");
 }
 
-/// On a TV, a Flatpak installed from its page is removed from its Manage tab with
-/// the remote: OK asks, OK again has Flatpak uninstall it.
+/// On a TV, Remove on an Android app says, as it asks to be pressed again, that what was saved
+/// in it goes too: in the menu, and to a screen reader, which is told only of the row.
+#[test]
+#[cfg(target_os = "linux")]
+fn a_tv_says_that_what_was_saved_in_an_android_app_goes_too() {
+    let seed = r#"{"settings":{"welcomed":true},"library":[
+      {"id":"github:tidewave/tidewave","name":"Tidewave","version":"v3.3.0","store_managed":true,
+       "path":"{root}/Applications/PLACE/run","installed_at":1700000000}]}"#;
+    let says = "This uninstalls it from this device, with everything you saved in it.";
+    for (place, takes) in [("Android/org.example.tidewave", true), ("Tidewave", false)] {
+        let s = start_with("linux-x64-arch+android", Shell::Tv, Some(&seed.replace("PLACE", place)));
+        s.app.open(&s.ui, "github:tidewave/tidewave");
+        while !s.tv_on("Manage") {
+            let before = s.focused();
+            s.press(Key::RightArrow);
+            assert_ne!(s.focused(), before, "Manage is beside the main button");
+        }
+        s.press(Key::Return);
+        s.tv_down_to("Remove");
+        assert!(!s.has(says), "said with the question, not before");
+        s.press(Key::Return);
+        let asks = "Press OK again to remove Tidewave from this TV";
+        assert!(s.tv_on(asks), "on {:?}", s.focused());
+        assert_eq!(s.has(says), takes, "{place}");
+        let told: Vec<_> = s.labelled(asks).iter().filter_map(|row| row.accessible_description()).collect();
+        assert_eq!(told.iter().any(|told| told == says), takes, "{place}: {told:?}");
+        // While something of its is coming down, Remove is under a tab, and says the same.
+        s.press(Key::Escape);
+        s.store().set_install_state(1);
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(1000));
+        s.activate("Manage");
+        s.tv_down_to("Remove");
+        assert!(!s.has(says));
+        s.press(Key::Return);
+        assert!(s.tv_on(asks), "on {:?}", s.focused());
+        assert_eq!(s.has(says), takes, "{place}, under the tab");
+        let told: Vec<_> = s.labelled(asks).iter().filter_map(|row| row.accessible_description()).collect();
+        assert_eq!(told.iter().any(|told| told.ends_with(says)), takes, "{place}: {told:?}");
+    }
+}
+
+/// On a TV, a Flatpak installed from its page is removed from the menu of Manage, beside
+/// the main button: OK asks, OK again has Flatpak uninstall it.
 #[test]
 #[cfg(unix)]
-fn a_tv_removes_a_flatpak_from_its_manage_tab_with_the_remote() {
+fn a_tv_removes_a_flatpak_from_the_menu_of_manage() {
     let s = start("linux-tv", Shell::Tv);
     let log = fake_flatpak(&s);
     s.app.open(&s.ui, "flathub:io.quillpad.Quillpad");
     s.store().invoke_install(0);
     assert_eq!(s.store().get_install_state(), 2, "{}", s.store().get_install_message());
     s.app.open(&s.ui, "flathub:io.quillpad.Quillpad");
-    s.activate("Manage");
-    // Down to the last of its rows, which is Remove.
-    for _ in 0..8 {
-        s.press(Key::DownArrow);
-    }
-    assert!(s.has("Remove"), "offered");
+    s.press(Key::RightArrow);
+    assert!(s.tv_on("Manage"), "on {:?}", s.focused());
+    s.press(Key::Return);
+    s.tv_down_to("Remove");
     s.press(Key::Return);
     assert!(s.has("Press OK again to remove Quillpad from this TV"), "asked first");
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(500));
     s.press(Key::Return);
     let ran = std::fs::read_to_string(log).unwrap();
     assert!(
         ran.lines().any(|call| call == "uninstall --noninteractive --assumeyes io.quillpad.Quillpad"),
         "Flatpak is asked to uninstall it: {ran}"
     );
+}
+
+/// On a TV, an app with an update waiting has Update, Open and Manage side by side, in that
+/// order, and no tab for Manage as well. Its menu has the remote to itself: Back, Left or a
+/// press beside it is out of it again, on its button, and a question asked in it is asked no
+/// more.
+#[test]
+fn a_tv_has_update_open_and_manage_side_by_side() {
+    let seed = r#"{"settings":{"welcomed":true},"library":[{"id":"github:tidewave/tidewave","name":"Tidewave",
+      "version":"v3.3.0","file":"Tidewave-3.3.0-x86_64.AppImage","path":"{root}/Applications/Tidewave.AppImage","store_managed":true,"installed_at":1700000000}]}"#;
+    let s = start_with("linux-tv", Shell::Tv, Some(seed));
+    std::fs::create_dir_all(&s.dirs.applications).unwrap();
+    std::fs::write(s.dirs.applications.join("Tidewave.AppImage"), "x").unwrap();
+    s.app.open(&s.ui, "github:tidewave/tidewave");
+    assert!(s.store().get_can_open(), "it can be opened");
+    let manage = |s: &Session| s.labelled("Manage").len();
+    s.press(Key::RightArrow);
+    s.press(Key::LeftArrow);
+    assert!(s.tv_on("Update"), "on {:?}", s.focused());
+    s.press(Key::RightArrow);
+    assert!(s.tv_on("Open"), "on {:?}", s.focused());
+    s.press(Key::RightArrow);
+    assert!(s.tv_on("Manage"), "on {:?}", s.focused());
+    let one = manage(&s);
+    assert!(!s.has("Remove") && !s.has("Keep this version"), "in its menu, not on the page");
+    for out in [Some(Key::Escape), Some(Key::LeftArrow), None] {
+        s.press(Key::Return);
+        assert!(s.tv_on("Keep this version"), "its first row, on {:?}", s.focused());
+        s.press(Key::Return);
+        assert!(!s.store().get_held(), "the second press of a double one is not for it");
+        s.press(Key::UpArrow);
+        assert!(s.tv_on("Keep this version"), "Up does not leave it");
+        s.tv_down_to("Remove");
+        s.press(Key::Return);
+        assert!(s.tv_on("Press OK again to remove Tidewave from this TV"));
+        match out {
+            Some(key) => s.press(key),
+            None => {
+                let (position, button) = (slint::LogicalPosition::new(20.0, 20.0), PointerEventButton::Left);
+                s.ui.window().dispatch_event(WindowEvent::PointerPressed { position, button });
+                s.ui.window().dispatch_event(WindowEvent::PointerReleased { position, button });
+            }
+        }
+        assert!(s.tv_on("Manage") && !s.has("Remove"), "on {:?}", s.focused());
+        assert!(!s.has("Press OK again to remove Tidewave from this TV"));
+        assert!(s.store().get_details_open(), "and not off the page");
+    }
+    s.press(Key::Return);
+    s.tv_down_to("Remove");
+    s.press(Key::Return);
+    assert_eq!(s.saved().shared.library.len(), 1, "asked from the start");
+    s.press(Key::Escape);
+    // While something of its is coming down the buttons are that download's, and there is
+    // a tab for it meanwhile.
+    s.store().set_install_state(1);
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(1000));
+    assert!(s.has("Pause") && s.has("Cancel"));
+    assert_eq!(manage(&s), one, "one of them");
+    s.activate("Manage");
+    assert!(s.has("Keep this version") && s.has("Remove") && s.has("Overview"), "under the tab");
+}
+
+/// What only changes something leaves the menu of Manage open, the remote on its row,
+/// also where that takes the update away and with it a button from beside Manage.
+#[test]
+fn a_tv_keeps_a_version_in_the_menu_of_manage_and_sees_it_kept() {
+    let seed = r#"{"settings":{"welcomed":true},"library":[{"id":"github:tidewave/tidewave","name":"Tidewave",
+      "version":"v3.3.0","file":"Tidewave-3.3.0-x86_64.AppImage","path":"{root}/Applications/Tidewave.AppImage","store_managed":true,"installed_at":1700000000}]}"#;
+    let s = start_with("linux-tv", Shell::Tv, Some(seed));
+    std::fs::create_dir_all(&s.dirs.applications).unwrap();
+    std::fs::write(s.dirs.applications.join("Tidewave.AppImage"), "x").unwrap();
+    s.app.open(&s.ui, "github:tidewave/tidewave");
+    s.press(Key::RightArrow);
+    s.press(Key::RightArrow);
+    s.press(Key::Return);
+    assert!(s.tv_on("Keep this version"), "on {:?}", s.focused());
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(500));
+    s.press(Key::Return);
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
+    assert!(s.store().get_held());
+    assert!(s.tv_on("Get updates again"), "on {:?}", s.focused());
+    // As an update that ends does it: Open is the main button, and Manage beside it.
+    s.store().set_installed_version(s.store().get_app().version);
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(1000));
+    assert!(s.tv_on("Get updates again"), "on {:?}", s.focused());
+    s.press(Key::Return);
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
+    assert!(!s.store().get_held() && s.tv_on("Keep this version"), "on {:?}", s.focused());
+    s.press(Key::Escape);
+    assert!(s.tv_on("Manage"), "on {:?}", s.focused());
+}
+
+/// On a TV, what changes by itself never puts Remove under the remote, nor takes an OK
+/// meant for something else: rows that come and go in the menu of Manage, an update that
+/// ends with the remote on Open, a download that ends with it on the Remove under its tab.
+#[test]
+fn a_tv_never_puts_remove_under_the_remote_by_itself() {
+    let seed = r#"{"settings":{"welcomed":true},"library":[{"id":"github:tidewave/tidewave","name":"Tidewave",
+      "version":"v3.3.0","file":"Tidewave-3.3.0-x86_64.AppImage","path":"{root}/Applications/Tidewave.AppImage","store_managed":true,"installed_at":1700000000}]}"#;
+    let s = start_with("linux-tv", Shell::Tv, Some(seed));
+    std::fs::create_dir_all(&s.dirs.applications).unwrap();
+    std::fs::write(s.dirs.applications.join("Tidewave.AppImage"), "x").unwrap();
+    s.app.open(&s.ui, "github:tidewave/tidewave");
+    s.press(Key::RightArrow);
+    assert!(s.tv_on("Open"), "on {:?}", s.focused());
+    // The update is over, brought by something else: this version is the newest.
+    s.store().set_installed_version(s.store().get_app().version);
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
+    assert!(s.tv_on("Open"), "the main button, on {:?}", s.focused());
+    assert!(s.has("Manage") && !s.has("Update"));
+    s.press(Key::RightArrow);
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(1000));
+    // In the menu, on the log of the last install, above Remove: it goes.
+    s.store().set_install_log("Done".into());
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
+    s.press(Key::Return);
+    s.tv_down_to("The last install's log");
+    s.store().set_install_log(Default::default());
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
+    s.press(Key::Return);
+    assert!(!s.has("Press OK again to remove Tidewave from this TV"), "an OK meant for the log asks nothing");
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(1000));
+    // Remove asks, and a row comes above it: the remote is on Remove still, and it asks still.
+    s.tv_down_to("Remove");
+    s.press(Key::Return);
+    s.store().set_install_log("Done".into());
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
+    assert!(s.tv_on("Press OK again to remove Tidewave from this TV"), "on {:?}", s.focused());
+    // Something starts coming down: the menu goes with its button, and a press is for neither.
+    s.store().set_install_state(1);
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(500));
+    s.press(Key::Return);
+    assert_eq!(s.saved().shared.library.len(), 1);
+    assert!(!s.has("Press OK again to remove Tidewave from this TV"));
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(1000));
+    // Remove is under the tab meanwhile. The download ends with the remote on it: the tab
+    // goes, the remote is on the tabs, and an OK on its way removes nothing.
+    s.activate("Manage");
+    s.tv_down_to("Remove");
+    s.press(Key::Return);
+    s.store().set_install_state(0);
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(500));
+    assert!(s.tv_on("Overview"), "on {:?}", s.focused());
+    s.press(Key::Return);
+    assert_eq!(s.saved().shared.library.len(), 1);
+    assert!(s.store().get_details_open() && !s.has("Remove"));
+    // The next download does not take the page back to that tab.
+    s.store().set_install_state(1);
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(1000));
+    assert!(s.has("Manage") && !s.has("Remove"), "Overview still");
+}
+
+/// An update found, or a download begun, while the remote is on Manage: the remote goes with
+/// Manage where it goes, and an OK already on its way is not for Open or for Pause.
+#[test]
+fn a_tv_keeps_the_remote_on_manage_when_an_update_turns_up() {
+    let seed = r#"{"settings":{"welcomed":true},"library":[{"id":"github:tidewave/tidewave","name":"Tidewave",
+      "version":"v3.4.0","file":"Tidewave-3.4.0-x86_64.AppImage","path":"{root}/Applications/Tidewave.AppImage","store_managed":true,"installed_at":1700000000}]}"#;
+    let s = start_with("linux-tv", Shell::Tv, Some(seed));
+    std::fs::create_dir_all(&s.dirs.applications).unwrap();
+    std::fs::write(s.dirs.applications.join("Tidewave.AppImage"), "x").unwrap();
+    s.app.open(&s.ui, "github:tidewave/tidewave");
+    s.press(Key::RightArrow);
+    assert!(s.tv_on("Manage") && !s.has("Update"), "on {:?}", s.focused());
+    s.store().set_installed_version("v3.3.0".into());
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
+    assert!(s.has("Update"));
+    assert!(s.tv_on("Manage"), "on {:?}", s.focused());
+    let paused = std::rc::Rc::new(std::cell::Cell::new(0));
+    let seen = paused.clone();
+    s.store().on_pause_install(move || seen.set(seen.get() + 1));
+    s.store().set_install_state(1);
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
+    assert!(s.has("Pause") && !s.tv_on("Manage"));
+    s.press(Key::Return);
+    assert_eq!(paused.get(), 0, "an OK meant for Manage");
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(1000));
+    s.press(Key::Return);
+    assert_eq!(paused.get(), 1, "and then OK works again, on {:?}", s.focused());
+}
+
+/// By finger, pointer or a screen reader's press, Remove asks at the first press as well, and
+/// a second one at once does not answer.
+#[test]
+fn a_tv_asks_before_removing_when_its_menu_is_touched() {
+    let seed = r#"{"settings":{"welcomed":true},"library":[{"id":"github:tidewave/tidewave","name":"Tidewave",
+      "version":"v3.3.0","file":"Tidewave-3.3.0-x86_64.AppImage","path":"{root}/Applications/Tidewave.AppImage","store_managed":true,"installed_at":1700000000}]}"#;
+    let s = start_with("linux-tv", Shell::Tv, Some(seed));
+    std::fs::create_dir_all(&s.dirs.applications).unwrap();
+    std::fs::write(s.dirs.applications.join("Tidewave.AppImage"), "x").unwrap();
+    s.app.open(&s.ui, "github:tidewave/tidewave");
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
+    s.activate("Manage");
+    s.activate("Remove");
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
+    assert!(s.tv_on("Press OK again to remove Tidewave from this TV"), "on {:?}", s.focused());
+    s.activate("Press OK again to remove Tidewave from this TV");
+    assert_eq!(s.saved().shared.library.len(), 1, "too soon to be an answer");
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(500));
+    s.activate("Press OK again to remove Tidewave from this TV");
+    assert!(s.saved().shared.library.is_empty());
+}
+
+/// What Remove asked under its tab is not answered by the first touch after another tab was
+/// open. ("Sign out", under the tab "Plugin", asks in the same way: a touch meant for the one
+/// was the answer to the other.)
+#[test]
+fn a_tv_asks_again_after_another_tab_was_touched() {
+    let seed = r#"{"settings":{"welcomed":true},"library":[{"id":"github:tidewave/tidewave","name":"Tidewave",
+      "version":"v3.3.0","file":"Tidewave-3.3.0-x86_64.AppImage","path":"{root}/Applications/Tidewave.AppImage","store_managed":true,"installed_at":1700000000}]}"#;
+    let s = start_with("linux-tv", Shell::Tv, Some(seed));
+    std::fs::create_dir_all(&s.dirs.applications).unwrap();
+    std::fs::write(s.dirs.applications.join("Tidewave.AppImage"), "x").unwrap();
+    s.app.open(&s.ui, "github:tidewave/tidewave");
+    // Something is coming down: Remove is under a tab of its own meanwhile.
+    s.store().set_install_state(1);
+    let a_while = || i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(500));
+    let asks = "Press OK again to remove Tidewave from this TV";
+    a_while();
+    s.activate("Manage");
+    a_while();
+    s.activate("Remove");
+    a_while();
+    assert!(s.has(asks), "on {:?}", s.focused());
+    s.activate("Overview");
+    a_while();
+    s.activate("Manage");
+    a_while();
+    assert!(!s.has(asks));
+    s.activate("Remove");
+    a_while();
+    assert_eq!(s.saved().shared.library.len(), 1, "it has only asked");
+    assert!(s.has(asks));
 }
 
 /// The words for what kind of thing an app is, over the rows: those that fit are shown
@@ -2723,6 +3327,72 @@ fn the_boxes_at_the_top_of_home_never_say_what_it_costs() {
         }
     }
     assert!(sold > 0, "nothing here is sold: this tries nothing");
+}
+
+/// Whether the computer is strong enough for a game is known a while after its page opened,
+/// and goes in by how much it matters: the remote stays on the line it was on, and so does
+/// what is being read.
+#[test]
+fn the_remote_stays_on_what_it_was_on_as_more_becomes_known() {
+    use crumpet_fetch::computer::Computer;
+    use crumpet_fetch::platform::{Os, Platform};
+    let s = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
+    s.app.open(&s.ui, "steam:4100020");
+    let store = s.store();
+    let id = store.get_app().id.to_string();
+    // (Too little memory: among the first things to know.)
+    let list = "<ul><li>Memory: 64 GB RAM</li></ul>";
+    let here = Computer { memory: Some(8 << 30), ..Computer::unknown(&Platform::preset("linux-x64-arch").unwrap()) };
+    let answer = crumpet_fetch::needs::read(Os::Linux, list, "").unwrap().on(&here);
+    let show = |answer| {
+        s.app.show_can_run(&store, &id, answer);
+        settle();
+        store.get_glance_all().iter().map(|check| check.title.to_string()).collect::<Vec<_>>()
+    };
+    let new = "This computer is not enough for it";
+    let before = show(None);
+    let last = before.last().unwrap().clone();
+    let after = show(Some(answer.clone()));
+    let (was, now) = (before.len() - 1, after.len() - 1);
+    assert!(before.len() > 1 && now == was + 1 && after.last() == Some(&last), "{before:?} {after:?}");
+    show(None);
+
+    let on = |title: &str| s.focused().is_some_and(|name| name.contains(title));
+    s.activate("Safety");
+    for _ in 0..12 {
+        if on(&last) {
+            break;
+        }
+        s.press(Key::DownArrow);
+    }
+    assert!(on(&last), "on the last one: {last}");
+    show(Some(answer.clone()));
+    assert!(on(&last), "still on it, one place further down");
+    // Being read, too, as it moves up and down again.
+    s.press(Key::Return);
+    let row = store.get_glance_all().row_data(now).unwrap();
+    // (In the list it is "Good: ...", so its bare title begins only what is being read.)
+    assert_eq!(row.mark, 0, "{row:?}");
+    let whole = format!("{last}. {}", if row.more.is_empty() { &row.note } else { &row.more });
+    let read = |whole: &str| s.has("OK or Back to close.") && s.has(whole);
+    assert!(read(&whole), "{whole}");
+    show(None);
+    assert!(read(&whole), "{whole}");
+    show(Some(answer));
+    assert!(read(&whole), "{whole}");
+    s.press(Key::Escape);
+    // The line itself is taken away while it is read: nothing else is opened in its stead.
+    for _ in 0..12 {
+        if on(new) {
+            break;
+        }
+        s.press(Key::UpArrow);
+    }
+    assert!(on(new));
+    s.press(Key::Return);
+    assert!(s.has("OK or Back to close."));
+    show(None);
+    assert!(!s.has("OK or Back to close."));
 }
 
 /// No ratings are shown of an app on Google Play, so its Reviews tab has only the box to write

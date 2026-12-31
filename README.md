@@ -164,12 +164,15 @@ Each release lists a `SHA256SUMS` file to check a download against, and
   Microsoft Store on Windows, Homebrew and the Mac App Store on a Mac, Flathub, the Snap Store and your
   distribution's repositories on Linux (tens of thousands of packages on a typical
   system), plus Steam and every project with releases on GitHub and GitLab.
-- Or browse the home page. It opens with the apps and sites nearly everyone looks for
-  (a browser, a video player, the big names), each in the version for your device
-  and chosen for the kind of device it is: things to watch and play on a TV, a
-  browser and the usual first installs on a computer. It is a list of about 140,
-  chosen by people, which you can switch off in Settings. Below it are
+- Or browse the home page. It opens with the apps and sites people use most, each in the
+  version for your device and in the order that suits the kind of device it is: things to
+  watch and play on a TV, a browser and the usual first installs on a computer. Nobody
+  picks them by hand: your device works them out from public numbers (the installs Flathub and
+  Homebrew count, how much websites are visited, and in how many languages Wikipedia tells
+  of an app), and you can switch it off in Settings. Below it are
   web apps by purpose and, on Linux, what is popular and trending on Flathub.
+- Five picks a day, each saying why it is there: much used, on the rise, because of an app
+  you have, or rated very well and known to few.
 - One app is one result, even when several sources have it. Its page shows which
   source the button uses and lets you switch.
 - Different ways to use the same service are gathered on one page: for YouTube,
@@ -376,15 +379,18 @@ from other people's, since few people use it.
 
 | When you | Crumpet Market contacts | It learns |
 |---|---|---|
-| Search or open an app, or let a TV's remote rest on one | Every source switched on for your device (a search), or that app's source (opening it, or resting on it for a moment, which fills the space at the top of a TV's Home; a source you switched off is not asked, nor GitHub while nobody is signed in to it) | What you searched for, opened or rested on, and your network address, as with any website |
+| Search or open an app, or let a TV's remote rest on one | Every source switched on for your device (a search), or that app's source (opening it, or resting on it for a moment, which fills the space at the top of a TV's Home; opening a game also asks Steam, where Steam has it too, what it needs of a computer; a source you switched off is not asked, nor GitHub while nobody is signed in to it) | What you searched for, opened or rested on, and your network address, as with any website |
 | Search | The Internet Archive, unless switched off (Plugins › Torrents); and the search plugins, Prowlarr, Jackett or qBittorrent you added, which pass it on to the sites they search | What you searched for |
 | See prices | The stores that sell (Steam, GOG, Epic, Microsoft, Apple) | The country prices are asked for: the one chosen in Settings, or this device's |
 | Keep a Steam, GOG or Epic game among your favourites | Steam, GOG or Epic, a minute after Crumpet Market opens and then about every six hours while it is open | Which of its games are asked about (the store's own numbers for them, up to fifty in one request) and the country prices are asked for, so that Crumpet Market can tell you when one goes on sale. No sign-in is sent with it, and a game you already have is not asked about |
-| Open an app's page | Wikidata and Wikipedia (what it is, and where else it is found), OSV.dev and OpenSSF Scorecard (its security), Repology and endoflife.date (how current it is), GitLab (F-Droid's notes on it), as far as each has something to say of it; SteamGridDB and IsThereAnyDeal only with a key of your own | Which app: its store's id, the address of its code or website, its name and version, and your language. What they answered is kept on your device, from a day to a month. An app from a list you added yourself is never asked about. Each has a switch of its own under Plugins |
+| Open an app's page | Wikidata and Wikipedia (what it is, and where else it is found), OSV.dev and OpenSSF Scorecard (its security), Repology and endoflife.date (how current it is), GitLab (F-Droid's notes on it), GitHub (where its makers take donations), Wikimedia (how often its Wikipedia article is read; by Wikipedia's switch), as far as each has something to say of it; on a Mac with one of Apple's chips GitHub as well (Does It ARM's list of what runs on them, without saying which app); SteamGridDB and IsThereAnyDeal only with a key of your own | Which app: its store's id, the address of its code or website, its name and version, and your language. What they answered is kept on your device, from a day to a month. An app from a list you added yourself is never asked about. Each has a switch of its own under Plugins |
+| Open a system package's page, or see one among the home page's picks or similar apps | Your distribution's own picture server (`appstream.debian.org`, `appstream.ubuntu.com`) or GitHub, for the app's pictures where the distribution's catalog names them there. What the catalog says of the app is read from your device. The places in the row above are asked about it as about any other app | Which app's pictures were fetched. Can be switched off: "Pictures of system packages", under Plugins |
 | Open a Steam game on Linux, or see its tile | ProtonDB, besides Steam | Which game (its Steam number), to say how well it runs on Linux. The tiles are covered by the same switch, ProtonDB's under Plugins |
 | Open Crumpet Market, or check for updates | The sources of the apps in your library, and GitHub for Crumpet Market's own releases | Which apps were checked for updates. Can be switched off for start-up |
 | Use Crumpet Market | GitHub (AreWeAntiCheatYet's list of games their anti-cheat keeps off Linux, the list of which apps Crumpet's testers tried, the shared lists of recipes, and the list of launchers' games), and Microsoft for winget's index where Windows apps are offered | That someone fetched those lists: the anti-cheat list and the testers' once a day, the others when the copy kept on your device is old. The anti-cheat list and the testers' are not fetched with their plugins off (Plugins, "Are We Anti-Cheat Yet?" and "Crumpet's own tests") |
 | Open Crumpet Market | The stores switched on that keep lists of their own (Flathub, Steam, F-Droid, the Microsoft Store, itch.io, FreeToGame), for what is popular, new or on sale | That someone fetched those lists. Nothing about you or your device |
+| Open Crumpet Market | Flathub (once a day) and Homebrew (once a week), for how many install each of their most used apps, unless "Recommend the most used apps" or that store is switched off. On every system | That someone fetched those lists, the same ones for everyone (Flathub's in your language). What you have installed is compared on your device |
+| Have Crumpet Market open | Epic, Steam and itch.io, where they are switched on, for the games they give away for a while: when it opens, then about once an hour, and when one of them ends | The country prices are asked for: the one chosen in Settings, or this device's. Not which games you have |
 | Look at games from itch.io, or open the page of one | itch.io, which keeps the pictures too (`img.itch.zone`) | Which games' prices, tags and pictures were asked for: those in a list you have come to, before they are shown (a list does not say which are for adults), and the one whose page you open |
 | Open the page of a game from FreeToGame | FreeToGame (`www.freetogame.com`) | Which game, for its description and pictures. Its list of all games is fetched whole, and says nothing of what you look for in it |
 | See the home page | Steam, for news of up to five of your games, and the code hosts, for that of up to five projects you installed; the ratings service GNOME and KDE use, or the app's own store, for a review of up to ten of the apps shown | Which apps were asked about. The news follows the switch for looking for updates at start-up, and is not asked for in Family mode; the review follows the one for ratings |
@@ -396,10 +402,10 @@ from other people's, since few people use it.
 | Use Family mode with an age | Steam and Flathub | Steam: the country its age ratings are asked for (the same as for prices), and, for a game your country does not rate, that Germany's rating was asked for. Flathub: which of its apps would be shown, since only an app's own page there tells its age |
 | Type on a phone for a TV | Nobody outside your home: the TV answers a page to phones on your own network, at an address with a long random part, while its keyboard is open | Anyone on your home network who could watch its traffic could read what is typed, which is why passwords and keys are never offered this way |
 | Keep your list in a synced folder | Nobody: Crumpet Market only writes a file into the folder you chose | Whoever can read that folder (a sync service, the other people it is shared with) can read which apps you have and your favourites |
-| See a web app's tile | That website, and wherever it keeps its icon | That someone fetched its front page and icon, once; the icon is then kept on your device |
+| See a web app's tile, or open a category that lists it | That website, and wherever it keeps its icon | That someone fetched its front page and icon, once; the icon is then kept on your device |
 | Have a well-known app from Google Play in a list | Flathub (`dl.flathub.org`, `flathub.org`) where it has the same app, else the app's own website and wherever it keeps its icon. Not Google Play | That someone fetched the icon, which is then kept on your device. Flathub is asked again after a week whether it has changed. A website is asked when a row the app is in comes into view on the home page, when the app is one of the day's picks or in your library or favourites, and when its page, or that of an app like it, is open; and again another day where it gave no icon |
 | Play a store's trailer for the first time | Cisco | That this device fetched Cisco's OpenH264, the video decoder Crumpet Market plays trailers with: Cisco's licence for it covers only a copy fetched from Cisco. Once; it is then kept on your device. Can be switched off in Settings › Privacy, and trailers then open in another player |
-| Have the music on, the first time | GitHub, where Crumpet Market keeps it (the repository `Crumpet-Music`) | That this device fetched it. Once, 8 MB; it is then kept on your device. On a TV the music is on from the start, so this happens soon after Crumpet Market is first opened there; on a computer or a phone, only if you switch it on |
+| Have the music on, the first time | GitHub, where Crumpet Market keeps it (the repository `Crumpet-BGM`) | That this device fetched it. Once, 8 MB; it is then kept on your device. On a TV the music is on from the start, so this happens soon after Crumpet Market is first opened there; on a computer or a phone, only if you switch it on |
 | Download a torrent | Everyone sharing that torrent, the trackers it names, and the network of torrent clients that finds them (the DHT) | **Your network address, and which torrent you are fetching: in public, to anyone who looks**, which is what copyright holders watch for. Crumpet Market tells the others it is "Crumpet Market" and its version. It never waits for others to connect, tells the local network nothing, and stops sharing when the download ends, unless you choose to keep sharing |
 | Have ratings switched on | The ratings service GNOME and KDE use | That *someone* downloaded the full list of ratings, once a day |
 | Open an app that has reviews | The same service | Which app's reviews were asked for. No user id is sent |
@@ -498,7 +504,7 @@ is written and tested but not yet tried on a real machine. Plainly:
 | **System updates** | A real update of over a hundred packages was installed through the app on Arch. Finds updates correctly on Debian. On openSUSE Tumbleweed the one update waiting was installed for real inside a container, and Ubuntu's notice of a newer release was seen in one. Fedora's have not been installed through the app. Firmware updates were run against fwupd's own test device, never on real firmware |
 | **Restarting apps updated while open** | On Linux only. Tried for real on Ubuntu 24.04, in a container with a stand-in for the password prompt: a Flatpak and a package were each updated while open, one at a time and together, then closed and opened again in the new version. An open AppImage (Crumpet Browser) was updated through Crumpet Market and restarted in the new version, in a container too, not on a real desktop. pacman, dnf, zypper and apk are tested only against stand-ins. Windows programs run through Proton or Wine are not covered |
 | **TV** | Works with arrow keys, OK and Back. Used on a Linux TV with a physical remote by the project's owner, whose reports shaped the layout; not tried on other TVs or remotes |
-| **Music on a TV** | New. Recorded from the running app on Linux, where the music, an install's bells and its chime came as they should. In an emulator of Android 17 it plays, stops when the app is left and goes on when it is back. Not yet heard through a real TV's speakers, nor on Windows or macOS |
+| **Music on a TV** | New. Recorded from the running app on Linux, where the music, an install's bells and its chime came as they should. In an emulator of Android 17 it plays, stops when the app is left and goes on when it is back. Heard on one real TV, where what was left of it after five minutes alone sounded wrong; it is silent then now, which has not been tried on a TV yet. Not yet heard on Windows or macOS |
 
 Crumpet's testers try apps, and an app they tried says so: "Tested on Fedora
 Linux", or "Did not work in our test", with the version, the system, the day and whether
@@ -535,7 +541,7 @@ only as trustworthy as whoever published it.
   a phone until you switch it on. While something installs, bells join in, and a chime
   says how it ended. While you type or read a long text, only its ambience stays. It is silent
   during a video or behind another window, thins out after a minute without a key
-  press, and stops after ten. Settings
+  press, and stops after five. Settings
   has three levels and Off.
 - **Your preferred kind of app.** Where an app comes more than one way on Linux
   (a Flatpak, an AppImage, a system package), Crumpet Market offers first what suits the
@@ -604,7 +610,7 @@ version, it must be under the same licence. It comes with no warranty.
 
 That licence covers Crumpet Market itself. The music it plays on a TV is not part of it:
 Crumpet Market downloads it from
-[Crumpet-Music](https://github.com/OnCrumpet/Crumpet-Music), where all rights are
+[Crumpet-BGM](https://github.com/OnCrumpet/Crumpet-BGM), where all rights are
 reserved, with permission for Crumpet's apps to play it. The apps it lists are not part
 of Crumpet Market and have whatever licences their publishers chose, including paid and
 closed-source ones.

@@ -125,7 +125,7 @@ cargo run -p crumpet-market -- --demo --as android-tv --ui tv --size 1920x1080 \
   and `until:found` (the search is over),
   one step every quarter second.
 - `--report` writes what ended up on screen as `key=value` lines.
-- `--page discover|search|library|settings|system|tips|plugins` and `--open <app id>` start
+- `--page discover|search|library|settings|system|tips|plugins|categories` and `--open <app id>` start
   somewhere other than the home page.
 - Without a display, run it under `xvfb-run` with `SLINT_BACKEND=winit-software`.
   `scripts/try.sh out.png --demo ...` does that with a throw-away home, so nothing of
@@ -186,8 +186,10 @@ and says how to point Cargo at a copy beside this one to work on both).
 crates/app      crumpet-market, the window
   ui/types.slint                `Store`: everything the layouts show and can ask for
   ui/desktop.slint, mobile.slint, tv.slint    the three layouts
+  ui/tv-banners.slint           the banners among the rows of a TV's home page
   ui/lists.slint, details.slint, library.slint, games.slint, settings.slint,
-  ui/settings-page.slint, overlays.slint      what the desktop and phone layouts share
+  ui/settings-page.slint, dropdown.slint, overlays.slint    what the desktop and phone
+                                layouts share
   ui/theme.slint, widgets.slint names of what comes from Crumpet Kit (its own repository,
                                 shared with Crumpet Games): colours, buttons, fields, marks
   src/lib.rs                    `App`, the controller, and what it holds while running

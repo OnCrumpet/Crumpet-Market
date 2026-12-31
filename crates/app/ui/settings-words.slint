@@ -33,7 +33,7 @@ export global SettingsWords {
     out property <string> archive: @tr("Someone's uploads on the Internet Archive. Crumpet Market doesn't host them.");
     out property <string> no-rights: @tr("Also show what its uploader stated no rights for. Each is marked \"Uploader stated no rights\": much of it is somebody's property, kept by the Archive as a library keeps things.");
     out property <string> indexers: @tr("If you run Prowlarr or Jackett, a search can also ask it, and with it every torrent site you set up there. Give its address and the API key from its own settings. Which sites are searched is decided there: Crumpet Market adds none. The key is kept in Crumpet Market's settings file on this device.");
-    out property <string> well-known: @tr("Crumpet Market keeps a short list, chosen by people, of the apps and websites nearly everyone looks for: a browser, a video player, the big names. On, the home page starts with them in the version for this device, and they are placed a little higher in a search. Off, you get only what the sources' own figures say.");
+    out property <string> well-known: @tr("Crumpet Market works out on this device which apps and websites are used most, from public numbers: the installs Flathub and Homebrew count, how much websites are visited, and in how many languages Wikipedia tells of an app. On, the home page starts with them in the version for this device, and the apps people look for by name are placed a little higher in a search. Off, you get only the sources' own lists.");
     out property <string> other-devices: @tr("Off, a search finds only what can be installed here. On, it also finds apps made for other devices and systems: marked “Not for this device”, listed last, and not installable here. The home page keeps to what runs here.");
     out property <string> pre-releases: @tr("Offer betas and release candidates as soon as they are published. They may be unstable.");
     out property <string> country: @tr("Stores are asked for this country's prices, in its own money.");
@@ -42,9 +42,10 @@ export global SettingsWords {
     out property <string> information-sent: @tr("When you open an app's page, it may be told which app it is, and some also its version or your language. Like any website it sees this device's network address. Switched off, it is not asked, and nothing from it is shown.");
     out property <string> information-list: @tr("Crumpet Market fetches a list that is the same for everyone, from GitHub. Which app you are looking at is not told. Switched off, the list is not fetched, and nothing from it is shown.");
     out property <string> information-key: @tr("Once you give Crumpet Market your key for it: the game, that key and, for prices, your country. Switched off, it is not asked, and nothing from it is shown.");
+    out property <string> information-pictures: @tr("When a system package's page opens, or it is shown among others, its pictures are fetched from your distribution's picture server or GitHub, which can tell from them which app it is. Like any website, they see this device's network address. Switched off, these pictures are not fetched.");
     // What one of those plugins is sent, by its id.
     public pure function sent-to(id: string) -> string {
-        id == "info:ratings" ? self.ratings : id == "info:tests" ? self.own-tests : id == "info:anticheat" ? self.information-list : id == "info:steamgriddb" || id == "info:isthereanydeal" ? self.information-key : self.information-sent
+        id == "info:ratings" ? self.ratings : id == "info:tests" ? self.own-tests : id == "info:anticheat" || id == "info:doesitarm" ? self.information-list : id == "info:package-pictures" ? self.information-pictures : id == "info:steamgriddb" || id == "info:isthereanydeal" ? self.information-key : self.information-sent
     }
     out property <string> licences: @tr("None yet. When an install accepts a licence for you (winget, or a Windows program set up through Proton), Crumpet Market shows it first and asks, then lists it here to read again.");
     out property <string> trailers: @tr("Their pictures are decoded by OpenH264, which Crumpet Market fetches from Cisco the first time a trailer plays, as Cisco's licence for it asks. Cisco learns that this device fetched it. Switched off, trailers open in another player.");
@@ -63,7 +64,8 @@ export global SettingsWords {
     out property <string> own-tests: @tr("Crumpet's testers, people and AI, try apps on real devices and virtual machines, and say how it went, also when it did not work. Nobody can pay for a test. On, an app that worked on a device like yours is placed a little higher in a search, and a version that did not work there lower. Off, the tests are not shown, not counted and not fetched.");
     out property <string> leaves-lists: @tr("GitHub: how to set apps up, which websites suit a TV and, if you added a plugin from Community, which plugins were reported. Which app you are looking at is not told.")
         + (Store.asks-tests ? "\n" + @tr("GitHub, for which apps Crumpet's testers tried") : "")
-        + (Store.asks-anticheat ? "\n" + @tr("GitHub, for which games' anti-cheat stops them on Linux") : "");
+        + (Store.asks-anticheat ? "\n" + @tr("GitHub, for which games' anti-cheat stops them on Linux") : "")
+        + (Store.asks-apples-chips ? "\n" + @tr("GitHub, for which apps run on Apple's chips") : "");
     out property <string> leaves-torrents: @tr("The sites and programs you added, and the Internet Archive until you switch it off. A torrent that is downloading also reaches its trackers and the people who share it.");
     out property <string> leaves-umu: @tr("The database of umu, which runs Windows games: the game's number at its store")
         + (Store.windows-possible ? "\n" + root.proton-sent : "")

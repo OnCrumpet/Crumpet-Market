@@ -7,18 +7,23 @@ use crate::cards::tint_for;
 use crate::i18n::{self, tr};
 use crate::state::Settings;
 use crate::text::{initials, l};
-use crate::{App, AppWindow, PluginRow, Store};
+use crate::{not_yet, App, AppWindow, PluginRow, Store};
 use crumpet_fetch::anticheat;
 use crumpet_fetch::meta::Section;
 use crumpet_fetch::model::{AppId, SourceKind};
-use crumpet_fetch::platform::{Os, Platform};
+use crumpet_fetch::platform::{Arch, Os, Platform};
 use slint::{ComponentHandle, ModelRc, VecModel};
 use std::sync::Arc;
 
 /// What tells their rows from the sources', whose id is their short name.
 pub(crate) const INFORMATION: &str = "info:"; // (not shown)
 
-pub(crate) use crumpet_fetch::switches::{ANTICHEAT, ISTHEREANYDEAL, OWN_TESTS, PROTONDB, RATINGS, STEAMGRIDDB};
+pub(crate) use crumpet_fetch::switches::{
+    ANTICHEAT, DOES_IT_ARM, FUNDING, ISTHEREANYDEAL, OWN_TESTS, PROTONDB, RATINGS, STEAMGRIDDB,
+};
+
+/// Where a system package's own pictures are: its distribution's server, or GitHub.
+pub(crate) const PACKAGE_PICTURES: &str = "package-pictures"; // (not shown)
 
 struct Place {
     id: &'static str,
@@ -37,7 +42,7 @@ const fn place(id: &'static str, name: &'static str, about: &'static str, page: 
 }
 
 /// Of the app, then of its safety, then of games, then of what people say.
-const PLACES: [Place; 13] = [
+const PLACES: [Place; 16] = [
     Place {
         section: Some(Section::Identity),
         ..place(
@@ -48,13 +53,34 @@ const PLACES: [Place; 13] = [
         )
     },
     Place {
+        // (And how often its article is read, which the foundation behind it counts.)
         section: Some(Section::About),
-        ..place("wikipedia", "Wikipedia", "A few lines about an app", "https://www.wikipedia.org/")
+        asked: "Wikipedia, Wikimedia",
+        ..place(
+            "wikipedia", // (not shown)
+            "Wikipedia",
+            "A few lines about an app, and how often people read about it",
+            "https://www.wikipedia.org/",
+        )
+    },
+    Place {
+        section: Some(Section::AppleChips),
+        ..place(DOES_IT_ARM, "Does It ARM", "How apps and games run on Apple's chips", "https://doesitarm.com/")
     },
     Place {
         section: Some(Section::Security),
         asked: "OSV.dev, GitHub",
         ..place("osv", "OSV.dev", "Known security holes in an app", "https://osv.dev/")
+    },
+    Place {
+        section: Some(Section::Funding),
+        asked: "GitHub",
+        ..place(
+            FUNDING,
+            "Donation links",
+            "Where an app's makers take donations, as they say at GitHub",
+            "https://docs.github.com/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/displaying-a-sponsor-button-in-your-repository",
+        )
     },
     Place {
         section: Some(Section::Scorecard),
@@ -106,6 +132,15 @@ const PLACES: [Place; 13] = [
             "https://isthereanydeal.com/",
         )
     },
+    Place {
+        asked: "your distribution's picture server",
+        ..place(
+            PACKAGE_PICTURES,
+            "Pictures of system packages",
+            "From your distribution's picture server, or GitHub",
+            "https://www.freedesktop.org/software/appstream/docs/",
+        )
+    },
     place(
         RATINGS,
         "Open Desktop Ratings",
@@ -132,20 +167,35 @@ impl Settings {
         self.set_switches(&switches);
     }
 
-    /// The parts of an app's facts that are not asked for.
+    /// The parts of an app's facts that are not asked for: those whose place is switched off,
+    /// and those nothing here shows yet.
     pub(crate) fn left_out(&self) -> Vec<Section> {
-        self.switches().left_out()
+        let mut out = self.switches().left_out();
+        out.extend(not_yet::PLACES.into_iter().filter(|part| !out.contains(part)).collect::<Vec<_>>());
+        out
     }
 }
 
 impl App {
+    /// Is this a Mac with one of Apple's chips? On any other device, how apps run on them
+    /// is neither asked nor shown.
+    pub(crate) fn on_apples_chips(&self) -> bool {
+        let platform = self.platform.read().unwrap();
+        platform.os == Os::MacOs && platform.arch == Arch::Aarch64
+    }
+
     /// Those that have something to say on this device.
     fn places_here(&self) -> Vec<&'static Place> {
         let linux = self.platform.read().unwrap().os == Os::Linux;
-        let fdroid = self.sources_here().contains(&SourceKind::FDroid);
+        let apples_chips = self.on_apples_chips();
+        let sources = self.sources_here();
+        let fdroid = sources.contains(&SourceKind::FDroid);
+        let packages = sources.into_iter().any(crate::pictures::are_the_systems);
         let here = |place: &&Place| match (place.id, place.section) {
             (PROTONDB | ANTICHEAT, _) => linux,
+            (PACKAGE_PICTURES, _) => packages,
             (_, Some(Section::AntiFeatures)) => fdroid,
+            (_, Some(Section::AppleChips)) => apples_chips,
             _ => true,
         };
         PLACES.iter().filter(here).collect()
@@ -156,16 +206,35 @@ impl App {
     pub(crate) fn information_rows(&self, store: &Store) -> Vec<PluginRow> {
         let settings = self.state().settings;
         let places = self.places_here();
-        let asked: Vec<String> = places
+        let mut asked: Vec<String> = places
             .iter()
-            .filter(|place| place.section.is_some_and(|section| !matches!(section, Section::Art | Section::Prices)))
+            .filter(|place| match place.section {
+                // (Does It ARM's is a list, the same for everyone: it is named with those.)
+                Some(section) => !matches!(section, Section::Art | Section::Prices | Section::AppleChips),
+                None => place.id == PACKAGE_PICTURES,
+            })
             .filter(|place| settings.asks(place.id))
-            .map(|place| tr(place.asked))
-            .collect();
+            .flat_map(|place| place.asked.split(", ").map(tr))
+            .fold(Vec::new(), |mut names: Vec<String>, name| {
+                // (Two of them may ask at one place.)
+                if !names.contains(&name) {
+                    names.push(name);
+                }
+                names
+            });
+        // (Some of a distribution's pictures are there.)
+        let github = "GitHub"; // (not shown)
+        if settings.asks(PACKAGE_PICTURES)
+            && places.iter().any(|place| place.id == PACKAGE_PICTURES)
+            && !asked.iter().any(|name| name.contains(github))
+        {
+            asked.push(github.to_string());
+        }
         store.set_places_asked(asked.join(", ").into());
         store.set_asks_protondb(settings.asks(PROTONDB));
         store.set_asks_anticheat(settings.asks(ANTICHEAT));
         store.set_asks_tests(settings.asks(OWN_TESTS));
+        store.set_asks_apples_chips(self.on_apples_chips() && settings.asks(DOES_IT_ARM));
         let keys = places.iter().filter(|place| [STEAMGRIDDB, ISTHEREANYDEAL].contains(&place.id));
         let keys: Vec<&str> = keys.filter(|place| settings.asks(place.id)).map(|place| place.name).collect();
         store.set_keys_asked(keys.join(", ").into());
@@ -243,6 +312,7 @@ impl App {
                 self.rebuild_catalog();
                 self.load_own_tests();
             }
+            PACKAGE_PICTURES => crate::pictures::look_again(),
             ANTICHEAT | PROTONDB => {
                 self.rebuild_catalog();
                 self.load_anticheat(ui);
@@ -280,7 +350,7 @@ mod tests {
         assert!(settings.asks(RATINGS) && settings.asks(OWN_TESTS) && settings.asks(ANTICHEAT), "those never were");
         settings.set_asks("wikipedia", true);
         assert!(settings.asks("wikipedia") && !settings.asks("wikidata"));
-        assert_eq!(settings.left_out().len(), Section::ALL.len() - 1);
+        assert_eq!(settings.left_out().len(), Section::ALL.len() - 2, "its lines, and how often it is read");
         assert!(settings.no_look_ups, "an older Crumpet Market asks none of them");
         // One by one, and each once.
         settings.set_asks("wikidata", false);
@@ -288,12 +358,37 @@ mod tests {
         for place in &PLACES {
             settings.set_asks(place.id, true);
         }
-        assert!(settings.not_asked.is_empty() && settings.left_out().is_empty() && !settings.no_look_ups);
+        // What there is no row for yet stays as it was, off.
+        let to_come = |settings: &Settings| settings.not_asked.iter().all(|id| PLACES.iter().all(|p| p.id != id));
+        assert!(to_come(&settings) && settings.left_out().len() == not_yet::PLACES.len());
+
+        let mut settings = Settings::default();
+        assert_eq!(settings.left_out(), not_yet::PLACES, "nothing here shows those yet");
         settings.set_asks(ANTICHEAT, false);
-        assert!(!settings.asks(ANTICHEAT) && !settings.no_look_ups && settings.left_out().is_empty());
+        assert!(!settings.asks(ANTICHEAT) && !settings.no_look_ups);
+        assert_eq!(settings.left_out(), not_yet::PLACES);
         settings.set_asks(ANTICHEAT, true);
         settings.set_asks(RATINGS, false);
         settings.set_asks(OWN_TESTS, false);
         assert!(settings.hide_ratings && settings.hide_own_tests && settings.not_asked.is_empty());
+    }
+
+    /// One place switched off says nothing of the pictures of system packages, which have a
+    /// switch of their own; all of them off at once, as it was before each had one, does.
+    #[test]
+    fn the_pictures_of_system_packages_go_by_their_own_switch() {
+        let mut settings = Settings::default();
+        settings.set_asks(STEAMGRIDDB, false);
+        assert!(settings.no_look_ups && settings.asks(PACKAGE_PICTURES));
+        let mut settings = Settings { no_look_ups: true, ..Settings::default() };
+        assert!(!settings.asks(PACKAGE_PICTURES));
+        settings.set_asks(PACKAGE_PICTURES, true);
+        assert!(settings.asks(PACKAGE_PICTURES) && !settings.asks("wikidata"));
+    }
+
+    /// What is switched on here is asked: no row stands for what nothing shows yet.
+    #[test]
+    fn no_place_has_a_row_and_is_left_out_as_well() {
+        assert!(PLACES.iter().all(|place| place.section.is_none_or(|part| !not_yet::PLACES.contains(&part))));
     }
 }

@@ -315,7 +315,7 @@ fn without_a_name_at_itch_nothing_offers_to_sign_in() {
             }
             s.app.open(&s.ui, "itch:tarnlight/marrowmere");
             settle();
-            assert_eq!(s.store().get_itch_unsigned(), offered, "{shell:?}");
+            assert_eq!(s.store().get_page_sign_in() == 6, offered, "{shell:?}");
             assert_eq!(s.has("Sign in to itch.io"), offered, "its page, {shell:?}");
         }
     }
@@ -382,13 +382,13 @@ fn a_game_of_itchs_is_installed_with_the_sign_in() {
         }
         let s = with(Some(person), preset, shell);
         s.app.open(&s.ui, OWNED);
-        assert!(s.store().get_itch_unsigned(), "{shell:?}");
+        assert!(s.store().get_page_sign_in() == 6, "{shell:?}");
         match shell {
             Shell::Tv => s.store().invoke_itch_signin_phone(),
             _ => s.store().invoke_itch_signin(),
         }
         // The page that is open says so by itself.
-        assert!(!s.store().get_itch_unsigned(), "{shell:?}: {}", s.store().get_toast());
+        assert!(s.store().get_page_sign_in() != 6, "{shell:?}: {}", s.store().get_toast());
         assert!(s.app.owns(&AppId::parse(OWNED).unwrap()));
         s.store().invoke_install(0);
         // Nobody checks what is put there: said once, before the first.

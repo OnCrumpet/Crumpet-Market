@@ -9,7 +9,7 @@ use crate::{App, AppCard, AppWindow, Elsewhere, Section, Store};
 use crumpet_fetch::model::{AppId, SourceKind};
 use crumpet_fetch::source::in_a_browser;
 use crumpet_fetch::Error;
-use crumpet_fetch_install::install;
+use crumpet_fetch_install::{install, winrun};
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::Ordering;
@@ -25,6 +25,11 @@ pub(crate) fn flatpak_of(id: &str) -> Option<&str> {
 /// The Flatpak stores the person added, as Crumpet Fetch takes them.
 fn flatpak_stores(state: &State) -> Vec<crumpet_fetch::source::flatpaks::Added> {
     state.settings.flatpak_stores.iter().map(crate::state::FlatpakStore::for_fetch).collect()
+}
+
+/// Said of an app that took the place of its own Android version (see `App::took_androids_place`).
+fn its_android_version_goes() -> SharedString {
+    l("The Android version it replaced will be removed, with everything you saved in that one.")
 }
 
 /// An app that is being put on the device is not taken off at the same time.
@@ -194,6 +199,7 @@ impl App {
             },
             |app, ui, (found, aur, gone)| {
                 *app.elsewhere.write().unwrap() = found;
+                app.looked_through.store(true, Ordering::SeqCst);
                 *app.aur.lock().unwrap() = aur;
                 if !gone.is_empty() {
                     app.update_state(ui, |state| {
@@ -676,22 +682,41 @@ impl App {
         }
     }
 
-    /// What is said on the open app's Manage tab of one installed from a package file:
-    /// beside Uninstall, that on apt it is purged and its settings on the system (a
-    /// software source its package set up) go with it; and, in place of the choice of
-    /// updating by itself, that its maker's source updates it with the system. Said on every
-    /// road to a page, with whether there is a choice of updates at all: what the page before
-    /// said must not stay.
+    /// What the Library says before an app in it is removed.
+    pub(crate) fn removal_said(&self, entry: &InstalledApp) -> SharedString {
+        let own = self.removal_with_saves(entry);
+        let android = if self.took_androids_place(entry) { its_android_version_goes() } else { SharedString::new() };
+        joined(&[&own, &android, &l(not_again(&entry.id))])
+    }
+
+    /// What is said on the open app's page beside Uninstall, and on a TV as Remove asks to
+    /// be pressed again, of what goes with the app: what was saved in it, with an Android app on
+    /// a Linux (also with one that this app took the place of) and with one that has a folder of
+    /// its own; with one installed from a package file, on apt, its settings on the system (a
+    /// software source its package set up). And, in place of the choice of updating by itself,
+    /// that its maker's source updates it with the system. Said on every road to a page, with
+    /// whether there is a choice of updates at all: what the page before said must not stay.
     pub(crate) fn show_uninstall_note(&self, store: &Store, entry: Option<&InstalledApp>) {
-        let purged = entry.is_some_and(|entry| entry.package.starts_with("apt:")); // (not shown)
-        let (note, more) = match purged {
-            true => (
-                l("This also removes its system settings."),
-                l("Crumpet Market installed it from a package file, so apt removes it together with the settings it keeps on the system, such as a software source it set up. Your own files stay."),
-            ),
-            false => (l(entry.map_or("", |entry| not_again(&entry.id))), SharedString::new()),
-        };
-        store.set_uninstall_note(note);
+        let mut own = SharedString::new();
+        let mut more = SharedString::new();
+        let mut android = SharedString::new();
+        let mut again = SharedString::new();
+        if let Some(entry) = entry {
+            let purged = entry.package.starts_with("apt:"); // (not shown)
+            if self.is_android_app(entry) || (!purged && self.has_its_own_folder(entry)) {
+                own = self.removal_with_saves(entry);
+            } else if purged {
+                own = l("This also removes its system settings.");
+                more = l("Crumpet Market installed it from a package file, so apt removes it together with the settings it keeps on the system, such as a software source it set up. Your own files stay.");
+            }
+            if self.took_androids_place(entry) {
+                android = its_android_version_goes();
+            }
+            again = l(not_again(&entry.id));
+        }
+        store.set_uninstall_note(joined(&[&own, &android, &again]));
+        // (The reason speaks of the app itself, so it follows what it is the reason for.)
+        store.set_uninstall_note_whole(joined(&[&own, &more, &android, &again]));
         store.set_uninstall_note_more(more);
         // Its maker's own source brings its updates with the system's: nothing here to choose.
         let source = entry.map(|entry| entry.source.as_str()).filter(|source| !source.is_empty());
@@ -1260,7 +1285,7 @@ impl App {
         prices: Vec<crumpet_fetch_accounts::price_watch::Price>,
         new: Vec<crumpet_fetch_accounts::price_watch::Price>,
     ) {
-        // Kept, one a day, for a game's Prices tab: the lowest the person has seen it.
+        // Kept, one a day, for a game's comparison: the lowest the person has seen it.
         let record = crumpet_fetch::meta::price_record_file(&self.dirs.config);
         let now = crate::state::now_unix();
         for price in &prices {
@@ -1270,7 +1295,10 @@ impl App {
         self.refresh(ui);
         let said = match new.as_slice() {
             [] => return,
-            [one] => format!("{} is on sale: −{}%, now {}.", one.name, one.cut(), one.price),
+            [one] => {
+                let was = one.discount.as_ref().map(|cut| cut.was.as_str()).unwrap_or_default();
+                format!("{} is on sale: −{}%, now {} instead of {}.", one.name, one.cut(), one.price, was)
+            }
             many => crate::i18n::trn(
                 "{n} of your favourites is on sale.",
                 "{n} of your favourites are on sale.",
@@ -1693,7 +1721,10 @@ impl App {
                         return None;
                     }
                     let found = catalog.similar(&seed, &[], BESIDE);
-                    (!found.guessed && found.apps.len() >= 2).then_some((seed, found))
+                    // Nor any from a list that is to be credited where its picks are
+                    // shown, licence and all: a row of Home has no place for that.
+                    let ours = !found.guessed && found.credits.is_empty();
+                    (ours && found.apps.len() >= 2).then_some((seed, found))
                 })
             },
             // (After this, the pictures are asked for, which asks about the next few
@@ -1828,19 +1859,19 @@ impl App {
         );
     }
 
-    /// "News from apps you have" on Home: the posts for the panel, and a row of the
-    /// apps they are from, each card titled with its post (a TV shows the row).
+    /// "News from apps you have" on Home: the posts for the panel, and the apps they are
+    /// from, each card titled with its post (what a TV's remote goes along).
     pub(crate) fn home_news_row(&self, ui: &AppWindow) -> Option<Section> {
         let found = self.home_news.lock().unwrap().clone();
         let now = crate::state::now_unix();
         let posts: Vec<crate::HomeNews> = found
             .iter()
             .map(|(app, news, picture)| {
-                let age = crumpet_fetch::model::age_label(&news.date, now);
+                let ago = crate::l(crumpet_fetch::model::age_label(&news.date, now));
                 crate::HomeNews {
                     app: self.card(app),
                     title: news.title.clone().into(),
-                    meta: [crate::l(age).to_string(), news.by.clone()]
+                    meta: [ago.to_string(), news.by.clone()]
                         .into_iter()
                         .filter(|part| !part.is_empty())
                         .collect::<Vec<_>>()
@@ -1849,6 +1880,7 @@ impl App {
                     // The start of it: a card says what the post is about, and the
                     // whole of it is under the app's News tab, where the card leads.
                     text: opening_lines(&news.text).into(),
+                    ago,
                     pictured: picture.is_some(),
                     video: picture.is_some() && !news.video_url.is_empty(),
                     picture: picture.clone().map(slint::Image::from_rgba8).unwrap_or_default(),
@@ -1856,8 +1888,15 @@ impl App {
             })
             .filter(|post| !post.app.adult)
             .collect();
-        ui.global::<Store>().set_home_news(ModelRc::new(VecModel::from(posts.clone())));
-        let cards: Vec<AppCard> = posts.into_iter().map(|post| AppCard { summary: post.title, ..post.app }).collect();
+        let store = ui.global::<Store>();
+        if let Some(made) = crate::models::put(store.get_home_news(), posts.clone()) {
+            store.set_home_news(made);
+        }
+        let cards: Vec<AppCard> = posts
+            .into_iter()
+            // (Of a post named "Version 3.4", the tile says that once.)
+            .map(|post| AppCard { summary: post.title.clone(), ..crate::cards::under(post.app, &post.title) })
+            .collect();
         (!cards.is_empty()).then(|| Section {
             title: crate::l("News from apps you have"),
             note: crate::l("Written by their makers"),
@@ -1871,8 +1910,9 @@ impl App {
     /// Home's rows), the first with a review worth putting forward. The services give their reviews
     /// most helpful first [as they say; not checked for each], and the first is taken
     /// that is of four or five stars and came whole, short enough to show whole: a
-    /// review is never cut here, where cutting could change what it says. Its app's
-    /// average stands beside it. Not where ratings are hidden.
+    /// review is never cut here, where cutting could change what it says. (On a TV with
+    /// its text drawn larger a longer one is its title alone, so one without a title has
+    /// to be shorter: see `room_for_a_review`.) Its app's average stands beside it. Not where ratings are hidden.
     pub(crate) fn load_home_review(self: &Arc<Self>, ui: &AppWindow) {
         const FROM_PICKS: usize = 3;
         const AT_ONCE: usize = 6;
@@ -1928,6 +1968,7 @@ impl App {
                             && !review.cut
                             && !review.text.trim().is_empty()
                             && review.text.chars().count() <= LONGEST
+                            && (!review.title.trim().is_empty() || room_for_a_review(&review.text))
                     })?;
                     let summary = catalog.source_summary(&id).ok()?;
                     Some((summary, review))
@@ -1946,7 +1987,7 @@ impl App {
     }
 
     /// "What people say" on Home, once a review was found: the review for the panel,
-    /// and a row of its app's card with the review's words (a TV shows the row).
+    /// and its app's card with the review's words.
     pub(crate) fn home_review_row(&self, ui: &AppWindow) -> Option<Section> {
         if self.state().settings.hide_ratings {
             return None;
@@ -2094,20 +2135,20 @@ impl App {
         self.job(
             move |app| {
                 let roots = &app.dirs.flatpak_roots;
-                let free = crate::room::free_space(&app.dirs.cache)
-                    .or_else(|| app.dirs.cache.parent().and_then(crate::room::free_space));
+                let disk = crate::room::disk_space(&app.dirs.cache)
+                    .or_else(|| app.dirs.cache.parent().and_then(crate::room::disk_space));
                 let games = crate::room::steam_game_sizes(&libraries);
-                let mut sizes: Vec<(String, String, u64)> = Vec::new();
+                let mut sizes: Vec<(String, String, u64, bool)> = Vec::new();
                 for (id, name, flatpak, path) in mine {
                     if sizes.iter().any(|(seen, ..)| seen.eq_ignore_ascii_case(&id)) {
                         continue;
                     }
                     let parsed = AppId::parse(&id);
-                    let bytes = match parsed.as_ref().map(|id| id.source) {
+                    let found = match parsed.as_ref().map(|id| id.source) {
                         Some(SourceKind::Steam) => games
                             .iter()
-                            .find(|(number, _)| parsed.as_ref().is_some_and(|id| id.key == *number))
-                            .map(|(_, bytes)| *bytes),
+                            .find(|(number, ..)| parsed.as_ref().is_some_and(|id| id.key == *number))
+                            .map(|(_, bytes, library)| (*bytes, library.clone())),
                         Some(SourceKind::Flathub | SourceKind::FlatpakStore) => {
                             let key = if flatpak.is_empty() {
                                 flatpak_of(&id).unwrap_or_default().to_string()
@@ -2123,14 +2164,14 @@ impl App {
                             .as_deref()
                             .map(Path::new)
                             .filter(|path| crumpet_fetch_install::teacake::folder_of(&app.dirs, path).is_none())
-                            .map(crate::room::size_on_disk),
+                            .map(|path| (crate::room::size_on_disk(path), path.to_path_buf())),
                     };
-                    if let Some(bytes) = bytes.filter(|bytes| *bytes > 0) {
-                        sizes.push((id, name, bytes));
+                    if let Some((bytes, place)) = found.filter(|(bytes, _)| *bytes > 0) {
+                        sizes.push((id, name, bytes, crate::room::on_disk(disk, &place)));
                     }
                 }
-                sizes.sort_by_key(|(.., bytes)| std::cmp::Reverse(*bytes));
-                (free, sizes)
+                sizes.sort_by_key(|(_, _, bytes, _)| std::cmp::Reverse(*bytes));
+                (disk, sizes)
             },
             |app, ui, measured| {
                 *app.room.lock().unwrap() = Some(measured);
@@ -2141,30 +2182,37 @@ impl App {
 
     /// "Room on this device" on Home: how much is free and what the person's apps
     /// take, then the largest of them, each a way to its page (where it is removed).
-    pub(crate) fn room_row(&self) -> Option<Section> {
+    /// And what share of all the room each of those is, for a TV's bar of it.
+    pub(crate) fn room_row(&self, ui: &AppWindow) -> Option<Section> {
         const SHOWN: usize = 5;
-        let (free, sizes) = self.room.lock().unwrap().clone()?;
+        let (disk, sizes) = self.room.lock().unwrap().clone()?;
         if sizes.is_empty() {
             return None;
         }
-        let total: u64 = sizes.iter().map(|(.., bytes)| bytes).sum();
+        let total: u64 = sizes.iter().map(|(_, _, bytes, _)| bytes).sum();
         let take = crate::l(format!("Your apps take {}", crumpet_fetch::model::human_size(total)));
-        let note = match free {
-            Some(free) => {
+        let note = match disk {
+            Some((free, _)) => {
                 format!("{}  ·  {take}", crate::l(format!("{} free", crumpet_fetch::model::human_size(free))))
             }
             None => take.to_string(),
         };
-        let cards: Vec<AppCard> = sizes
+        let (cards, taken): (Vec<AppCard>, Vec<(u64, bool)>) = sizes
             .into_iter()
             .take(SHOWN)
-            .filter_map(|(id, name, bytes)| {
+            .filter_map(|(id, name, bytes, here)| {
                 let mut app = crumpet_fetch::model::AppSummary::new(AppId::parse(&id)?, name);
                 app.installed_size = Some(bytes);
-                Some(self.card(&app))
+                Some((self.card(&app), (bytes, here)))
             })
-            .filter(|card| !card.adult)
-            .collect();
+            .filter(|(card, _)| !card.adult)
+            .unzip();
+        let (shares, left) = crate::room::shares(disk, total, &taken);
+        let store = ui.global::<Store>();
+        store.set_home_room_free(left);
+        if let Some(made) = crate::models::put(store.get_home_room_shares(), shares) {
+            store.set_home_room_shares(made);
+        }
         (!cards.is_empty()).then(|| Section {
             title: crate::l("Room on this device"),
             note: note.into(),
@@ -2425,9 +2473,10 @@ impl App {
         if let Some(entry) = teacakes {
             return self.uninstall_by_teacake(ui, entry);
         }
-        // A game of itch.io's stays until it is gone, and is not taken off while it is on its way.
-        if let Some(entry) = self.state().installed(id).filter(|_| id.starts_with("itch:")).cloned() {
-            return self.uninstall_from_itch(ui, entry);
+        // A store's game stays until it is gone, and is not taken off while it is on its way.
+        let game = self.state().installed(id).cloned().filter(|entry| self.is_a_stores_game(entry));
+        if let Some(entry) = game {
+            return self.uninstall_game(ui, entry);
         }
         // Installed from a package file: its package manager takes it off first.
         let from_file = self.state().installed(id).map(|entry| (entry.package.clone(), entry.name.clone()));
@@ -2466,6 +2515,47 @@ impl App {
         self.forget_entry(ui, id, false)
     }
 
+    /// Is this a game from a store whose files Crumpet Market put here itself, and are here?
+    /// (Of itch.io's also one that was only unpacked, which nothing starts.)
+    fn is_a_stores_game(&self, entry: &InstalledApp) -> bool {
+        match AppId::parse(&entry.id).map(|id| id.source) {
+            Some(SourceKind::Itch) => true,
+            Some(SourceKind::Gog | SourceKind::Epic | SourceKind::Amazon) => {
+                entry.store_managed && self.is_placed(entry)
+            }
+            _ => false,
+        }
+    }
+
+    /// Is what this entry starts there, in the folder where Crumpet Market puts things?
+    fn is_placed(&self, entry: &InstalledApp) -> bool {
+        let path = entry.path.as_deref().map(Path::new);
+        path.is_some_and(|path| path.starts_with(&self.dirs.applications) && path.exists())
+    }
+
+    /// Take a store's game off the device. It leaves the library once it is gone: while it is
+    /// being installed or updated, by another Crumpet app too, nothing of it is removed, and
+    /// without its entry nothing would lead to it any more.
+    fn uninstall_game(self: &Arc<Self>, ui: &AppWindow, entry: InstalledApp) {
+        if self.is_on_its_way(ui, &entry.id) {
+            return self.toast(ui, &wait_to_remove(&entry.name), true);
+        }
+        let removed = entry.clone();
+        self.job(
+            move |app| {
+                let gone = install::remove_app(&app.dirs, &app.state(), &removed);
+                let itchs = removed.id.starts_with("itch:");
+                let here =
+                    if itchs { install::itch::is_still_here(&app.dirs, &removed) } else { app.is_placed(&removed) };
+                (gone, !gone && here)
+            },
+            move |app, ui, (gone, still_here)| match still_here {
+                true => app.toast(ui, &format!("{} could not be uninstalled.", entry.name), true),
+                false => app.forget_entry(ui, &entry.id, gone),
+            },
+        );
+    }
+
     /// Is an install or an update of this app under way, or being looked up?
     pub(crate) fn is_on_its_way(&self, ui: &AppWindow, id: &str) -> bool {
         self.installing_is(id) || ui.global::<Store>().get_updating_id().as_str().eq_ignore_ascii_case(id)
@@ -2474,10 +2564,70 @@ impl App {
     /// Is this an Android app that was set up on this Linux through Teacake, or one that was
     /// until a version for Linux took its place (which Teacake then removes with it)?
     pub(crate) fn is_teacakes(&self, entry: &InstalledApp) -> bool {
-        let placed = entry.path.iter().filter(|_| entry.store_managed);
-        placed
-            .chain(&entry.left_behind)
-            .any(|path| crumpet_fetch_install::teacake::folder_of(&self.dirs, Path::new(path)).is_some())
+        self.is_android_app(entry) || self.took_androids_place(entry)
+    }
+
+    /// Is this itself an Android app that was set up on this Linux through Teacake?
+    fn is_android_app(&self, entry: &InstalledApp) -> bool {
+        entry.store_managed && entry.path.as_ref().is_some_and(|path| self.is_in_teacakes_care(path))
+    }
+
+    /// Was this an Android app here until a version for Linux took its place? (That one is
+    /// still here, and goes when this does.)
+    fn took_androids_place(&self, entry: &InstalledApp) -> bool {
+        entry.left_behind.iter().any(|path| self.is_in_teacakes_care(path))
+    }
+
+    fn is_in_teacakes_care(&self, path: &str) -> bool {
+        crumpet_fetch_install::teacake::folder_of(&self.dirs, Path::new(path)).is_some()
+    }
+
+    /// Is it in a folder of its own that is removed whole: a program that came as an archive, a
+    /// Windows program with all of its Windows, a game from GOG, Epic or Amazon? Or is such a
+    /// folder of an earlier version here still? It is kept for what was saved in it, and goes
+    /// when the app does (`install::remove_app`).
+    fn has_its_own_folder(&self, entry: &InstalledApp) -> bool {
+        // (Both kinds of folder are named after the app in the same way.)
+        let windows = winrun::launcher_of(&winrun::folder_for_app(&self.dirs, &entry.id, None));
+        let unpacked = windows.strip_prefix(winrun::root(&self.dirs)).ok();
+        let folder = "Unpacked"; // (not shown)
+        let unpacked = unpacked.map(|rest| self.dirs.applications.join(folder).join(rest));
+        let left = entry.left_behind.iter().map(PathBuf::from);
+        let mut left = left.filter(|left| {
+            winrun::folder_of(&self.dirs, left).is_some() || install::unpacked::folder_of(&self.dirs, left).is_some()
+        });
+        // (Also where a Flatpak came after it. What the system's package manager removes leaves
+        // those folders alone.)
+        if AppId::parse(&entry.package).is_none()
+            && (left.any(|left| left.is_file()) || windows.is_file() || unpacked.is_some_and(|run| run.is_file()))
+        {
+            return true;
+        }
+        let placed = entry.path.as_ref().filter(|_| entry.store_managed && !self.is_the_systems(entry));
+        let inside = placed.and_then(|path| Path::new(path).strip_prefix(&self.dirs.applications).ok());
+        inside.is_some_and(|rest| rest.components().count() > 1)
+    }
+
+    /// `removal_of`, on its way to the screen. Of a store's game Crumpet Fetch says it: also
+    /// where else something that was saved in it is, which goes with it.
+    fn removal_with_saves(&self, entry: &InstalledApp) -> SharedString {
+        match install::saves_go_too(&self.dirs, entry) {
+            Some(said) => crate::i18n::tr_sentences(&said).into(),
+            None => l(self.removal_of(entry)),
+        }
+    }
+
+    /// What removing this app does (see `pages::removal`), less what goes with it of an Android
+    /// app it took the place of (`removal_said` has both).
+    pub(crate) fn removal_of(&self, entry: &InstalledApp) -> &'static str {
+        if self.is_android_app(entry) {
+            // (Its app takes its folder with it.)
+            "This uninstalls it from this device, with everything you saved in it."
+        } else if self.has_its_own_folder(entry) {
+            "This deletes the app's folder, with anything it saved in there."
+        } else {
+            crate::pages::removal(&entry.id, Some(entry))
+        }
     }
 
     /// Did a package file or a Flatpak become this app, which the system or Flatpak removes?
@@ -2823,6 +2973,17 @@ pub(crate) fn opening_lines(text: &str) -> String {
     format!("{cut}…")
 }
 
+/// Is a review without a title short enough to stand whole in a TV's banner, where the
+/// person has text drawn as large as it goes? About four lines of 55 letters, a letter of
+/// Chinese, Japanese or Korean as wide as two.
+fn room_for_a_review(text: &str) -> bool {
+    const LINES: usize = 4;
+    const LETTERS: usize = 55;
+    let wide = |letter: char| if ('\u{1100}'..'\u{1200}').contains(&letter) || letter >= '\u{2E80}' { 2 } else { 1 };
+    let lines = |line: &str| line.chars().map(wide).sum::<usize>().div_ceil(LETTERS).max(1);
+    text.trim().lines().map(lines).sum::<usize>() <= LINES
+}
+
 /// What is said of the updates of an app that has none here (`InstalledApp::without_updates`):
 /// a game that Crumpet installed from Amazon Games is told of. One in the cloud is a link.
 pub(crate) fn no_more_updates(entry: &InstalledApp) -> &'static str {
@@ -2830,6 +2991,12 @@ pub(crate) fn no_more_updates(entry: &InstalledApp) -> &'static str {
         Some(SourceKind::Amazon) => crumpet_fetch::source::theirs::NO_MORE_UPDATES,
         _ => "",
     }
+}
+
+/// What there is to say of these, one after the other.
+fn joined(said: &[&SharedString]) -> SharedString {
+    let said: Vec<&str> = said.iter().map(|said| said.as_str()).filter(|said| !said.is_empty()).collect();
+    said.join(" ").into()
 }
 
 /// What is said before an app is removed that cannot be had here again: a game that Crumpet
@@ -2844,6 +3011,14 @@ pub(crate) fn not_again(id: &str) -> &'static str {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_review_without_a_title_is_short_enough_for_a_tv() {
+        assert!(room_for_a_review("Works well enough. I moved everything over in an evening."));
+        assert!(!room_for_a_review(&"It does all of it. ".repeat(20)));
+        assert!(!room_for_a_review("One\nfew\nwords\na\nline"), "each on a line of its own");
+        assert!(room_for_a_review(&"動".repeat(100)) && !room_for_a_review(&"動".repeat(120)));
+    }
 
     #[test]
     fn a_shortcut_in_the_start_menu_is_started_by_the_system() {

@@ -12,6 +12,8 @@ use std::sync::Mutex;
 struct Room {
     /// Everything that was heard, left and right in turn.
     heard: Vec<f32>,
+    /// The sounds of moving about, as they were played.
+    pressed: Vec<Vec<f32>>,
     /// What waited in the last device still when it was let go of.
     left: Option<Vec<f32>>,
     /// Pulled out: it takes nothing more, and there is no other.
@@ -38,7 +40,9 @@ impl Listens for Slow {
         Took::It
     }
 
-    fn press(&self, _: &Arc<[f32]>, _: f32) {}
+    fn press(&self, sound: &Arc<[f32]>) {
+        self.room.lock().unwrap().pressed.push(sound.to_vec());
+    }
 }
 
 impl Drop for Slow {
@@ -57,8 +61,12 @@ struct Playing {
 
 impl Playing {
     fn at(level: u8) -> Playing {
+        Playing::from(tones(), level)
+    }
+
+    fn from(folder: PathBuf, level: u8) -> Playing {
         let (say, told) = std::sync::mpsc::channel();
-        let (room, playing, folder) = (Arc::<Mutex<Room>>::default(), Arc::<AtomicBool>::default(), tones());
+        let (room, playing) = (Arc::<Mutex<Room>>::default(), Arc::<AtomicBool>::default());
         let (plays, there) = (playing.clone(), room.clone());
         let open = move || {
             let gone = there.lock().unwrap().gone;
@@ -171,6 +179,40 @@ fn what_it_is_told_is_heard() {
     // (It passes: it is looked for in all that was heard since.)
     waits_for("its chime", || chimed(&music.room.lock().unwrap().heard[from..]).then_some(()));
     music.until("and the music again", &[(PADS, near(-4.5)), (BEATS, SILENT)]);
+}
+
+/// The sounds of moving about answer the person: they are the same, as they were made,
+/// however loud the music is and whatever it does.
+#[test]
+fn moving_about_sounds_the_same_whatever_the_music_does() {
+    // (A soundtrack says where it fades by itself: this one does so nearly all the time.)
+    let folder = tones();
+    let track = std::fs::read_to_string(folder.join("track.json")).unwrap();
+    let fades = r#""breaths": [{"down": 0, "low": 0, "up": 95000, "back": 95999, "depth_db": 30.0}]"#;
+    assert!(track.contains(r#""breaths": []"#));
+    std::fs::write(folder.join("track.json"), track.replace(r#""breaths": []"#, fades)).unwrap();
+    let music = Playing::from(folder, 1);
+    let kept = super::super::track::Track::read(&music.folder).unwrap();
+    let made = kept.sound(&music.folder, "select").unwrap();
+    assert!(made.iter().any(|sample| sample.abs() > 0.01));
+    let press = |when: &str| {
+        music.say(Say::Press(Sound::Select));
+        let heard = waits_for(when, || music.room.lock().unwrap().pressed.pop());
+        assert!(heard == made, "{when}: it is not as it was made");
+    };
+    music.until("low", &[(PADS, near(-4.5))]);
+    press("low");
+    music.say(Say::Level(3));
+    music.until("high", &[(PADS, near(5.5))]);
+    press("high");
+    music.say(Say::Level(1));
+    music.say(Say::Started);
+    music.until("an install", &[(PADS, near(-9.5)), (BEATS, near(9.5))]);
+    press("under an install's bells");
+    music.say(Say::Ended(End::Stopped));
+    music.say(Say::Busy(true));
+    music.until("somebody reads", &[(PADS, SILENT), (MELODY, SILENT)]);
+    press("beside the ambience alone");
 }
 
 /// The sound device is let go of only once the end of the fade has been heard; and

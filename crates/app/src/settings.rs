@@ -52,7 +52,7 @@ pub enum Change {
     /// The Internet Archive's torrents searched, and those with no rights stated.
     ArchiveSearch(bool, bool),
     /// Flatpak or snapd installed, and with it the apps of Flathub or the Snap Store.
-    SetUp(crumpet_fetch::told::Helper),
+    SetUp(crumpet_fetch::told::Helper, String),
     /// The country whose prices, and whose age ratings, the stores are asked for.
     Country(String),
     /// winget put in on this Windows, and with it the apps it has.
@@ -183,6 +183,7 @@ pub(crate) fn make_catalog(
     catalog.include_prereleases = settings.include_prereleases;
     catalog.show_everything = settings.show_everything;
     catalog.disabled = settings.disabled_sources.iter().filter_map(|name| source_named(name)).collect();
+    catalog.disabled.extend(crate::not_yet::sources(platform.os));
     // Android apps switched off while some are on this Linux: their sources as one that is
     // switched off is, not looked in and still asked about what is installed from it. And
     // projects' own Android apps are updated where they are here, and not offered anew.
@@ -240,7 +241,7 @@ impl App {
             },
             |app, ui, done| {
                 app.setting_up_winget.store(false, Ordering::SeqCst);
-                let waited = std::mem::take(&mut *app.after_winget.lock().unwrap());
+                let waited = app.waited_for_winget();
                 if let Err(e) = done {
                     let told = e.told("winget"); // (not shown)
                     app.winget_not_set_up(ui, &told);
@@ -249,6 +250,7 @@ impl App {
                 app.winget_missing.store(false, Ordering::SeqCst);
                 app.rebuild_catalog();
                 app.collections.lock().unwrap().clear();
+                app.giveaways.lock().unwrap().clear();
                 app.load_collections(ui);
                 app.refresh_settings(ui);
                 app.refresh(ui);
@@ -297,10 +299,11 @@ impl App {
         if first.any.is_empty() {
             return self.toast(ui, &format!("{name} isn't in this device's sources."), true);
         }
-        self.ask_first(ui, first, String::new(), crate::first::Then::Do(Box::new(turn_on)));
-        if ui.global::<Store>().get_gate() == 0 && !self.has_program_of(helper) {
+        let settings = self.state().settings;
+        if !settings.pin_for_installs || settings.pin_hash.is_empty() {
             self.toast(ui, &format!("Setting up {name}…"), false);
         }
+        self.ask_first(ui, first, String::new(), crate::first::Then::Do(Box::new(turn_on)));
     }
 
     /// Is the program of one of these on this device?
@@ -626,6 +629,7 @@ impl App {
         self.rebuild_catalog();
         // (Sources have rows of their own on the home page, and theirs come and go too.)
         self.collections.lock().unwrap().clear();
+        self.giveaways.lock().unwrap().clear();
         self.load_collections(ui);
         self.refresh_settings(ui);
         self.refresh(ui);
@@ -684,6 +688,8 @@ impl App {
     /// where they are switched off, though those already here are still looked after.
     pub(crate) fn sources_here(&self) -> Vec<SourceKind> {
         let mut kinds = self.catalog().available_sources();
+        let os = self.platform.read().unwrap().os;
+        kinds.retain(|kind| !crate::not_yet::is(*kind, os));
         if self.platform.read().unwrap().runs_android() && !self.android_offered.load(Ordering::SeqCst) {
             kinds.retain(|kind| !ANDROIDS_OWN.contains(kind));
         }
@@ -798,13 +804,13 @@ impl App {
         let theme = self.theme_override.clone().unwrap_or_else(|| self.state().settings.theme);
         light_or_dark(ui, form == FormFactor::Tv, &theme);
         store.set_page(0);
-        store.set_details_open(false);
-        store.set_game_open(false);
+        self.close_details(ui);
         if changed {
             // What suits a TV differs (TV builds first, websites on Linux), so the lists
             // are fetched again for the new shape.
             self.rebuild_catalog();
             self.collections.lock().unwrap().clear();
+            self.giveaways.lock().unwrap().clear();
             self.load_collections(ui);
             let platform = self.platform.read().unwrap().clone();
             store.set_platform_title(l(platform.title()));
@@ -845,6 +851,9 @@ impl App {
         store.set_platform_title(l(platform.title()));
         store.set_device_name(l(platform.friendly()));
         self.refresh_settings(ui);
+        // ("Your system's browser", in the list of them.)
+        #[cfg(not(target_os = "android"))]
+        self.show_browsers(&store);
         self.show_system(ui, 0, "");
         self.load_collections(ui);
         self.refresh(ui);
@@ -1316,7 +1325,7 @@ impl App {
             }
             // Another country's board may rate a game for younger children.
             Change::Country(_) => !(settings.family_mode && settings.family_age.is_some()),
-            Change::SetUp(_)
+            Change::SetUp(..)
             | Change::SetUpWinget
             | Change::SetPin
             | Change::RemovePin
@@ -1329,6 +1338,15 @@ impl App {
             | Change::ConnectIndexers(..) => false,
         };
         if to_change_settings(has_pin, stricter) == Gate::Pin {
+            // (What goes in is named: it may have been asked for on an app's page.)
+            let goes_in = match &change {
+                Change::SetUp(helper, _) => Some(self.first_for(*helper).name),
+                Change::SetUpWinget => Some("winget".to_string()), // (not shown)
+                _ => None,
+            };
+            if let Some(name) = goes_in {
+                return self.ask_for_a_source(ui, &name, Guarded::Setting(change));
+            }
             self.ask(ui, 2, "Enter the PIN", "The PIN guards these settings.", Guarded::Setting(change));
             return;
         }
@@ -1394,6 +1412,7 @@ impl App {
         // What is listed depends on it: build the catalog again and redraw.
         self.rebuild_catalog();
         self.collections.lock().unwrap().clear();
+        self.giveaways.lock().unwrap().clear();
         self.load_collections(ui);
         self.refresh(ui);
         self.refresh_settings(ui);
@@ -1406,6 +1425,23 @@ impl App {
             true => self.platform.read().unwrap().could_run_windows(),
             false => self.windows_stand_in,
         }
+    }
+
+    /// Offer Windows programs where Python was all they lacked and it is here by now: it
+    /// may have gone in for something else. True where that is so.
+    pub(crate) fn offer_windows_now(self: &Arc<Self>, ui: &AppWindow) -> bool {
+        if !self.lacked_python || self.state().settings.hide_windows_apps {
+            return false;
+        }
+        {
+            let mut platform = self.platform.write().unwrap();
+            if platform.runs_windows() || !platform.could_run_windows() {
+                return false;
+            }
+            platform.offer_windows(true);
+        }
+        self.offers_changed(ui);
+        true
     }
 
     /// Offer Windows programs on this Linux, or stop.
@@ -1445,7 +1481,7 @@ impl App {
             Change::Source(name, on) => return self.set_source(ui, &name, on),
             Change::AndroidApps(on) => return self.set_android_apps(ui, on),
             Change::ArchiveSearch(on, unstated) => return self.set_archive_search(ui, on, unstated),
-            Change::SetUp(helper) => return self.set_up(ui, helper),
+            Change::SetUp(helper, page) => return self.set_up(ui, helper, page),
             Change::SetUpWinget => return self.set_up_winget(ui),
             Change::Country(code) => return self.country_chosen(ui, &code),
             Change::WindowsApps(on) => return self.set_windows_apps(ui, on),
@@ -1515,6 +1551,7 @@ impl App {
     pub(crate) fn show_what_may_be_shown(self: &Arc<Self>, ui: &AppWindow) {
         self.rebuild_catalog();
         self.collections.lock().unwrap().clear();
+        self.giveaways.lock().unwrap().clear();
         self.load_collections(ui);
         self.refresh_settings(ui);
         self.refresh(ui);

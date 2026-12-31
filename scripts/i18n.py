@@ -34,13 +34,54 @@ APP = os.path.join(ROOT, "crates/app")
 PUT_TOGETHER = [
     # The source of apps fetched from their makers' own websites.
     "Direct",
-    # The first row of Home and its chip, which Crumpet Fetch names in one word
-    # (`essentials::rows`): it stood in English in every language.
-    "Essentials",
+    # The first row of Home and its chip, which Crumpet Fetch names in one place
+    # (`essentials::MOST_POPULAR`): it stood in English in every language.
+    "Most popular",
     # A maker's own torrent's badge in the Torrents list.
     "Official · {}",
     # ProtonDB's tiers, as its pages write them (see `meta::protondb::tier_label`).
     "Platinum", "Gold", "Silver", "Bronze", "Borked", "ProtonDB: {}",
+    # How a game is played (see `meta::wikidata::MODES`).
+    "Single-player", "Multiplayer", "Co-op", "Ways to play", "Genre", "Critics' score",
+    # What Steam marks a game with (Crumpet Fetch's `marks`), and over each kind of them.
+    "Accessibility", "Sound", "Sharing", "Controllers", "Picture",
+    "Text size can be changed",
+    "Subtitles can be adjusted",
+    "Captions for speech and sounds",
+    "Does not rely on color alone",
+    "Contrast can be changed",
+    "Camera shake and motion can be reduced",
+    "Difficulty can be changed",
+    "Can be played without timed button presses",
+    "Play at your own pace",
+    "Save at any time",
+    "Can be played without sight",
+    "Menus are read aloud",
+    "Can be played with the keyboard alone",
+    "Can be played with the mouse alone",
+    "Can be played by touch alone",
+    "Voice chat is shown as text",
+    "Text chat is read aloud",
+    "Separate volume controls",
+    "Stereo sound",
+    "Surround sound",
+    "Extra high-quality sound",
+    "Can be shared with your Steam family",
+    "Friends can join over the internet without owning it",
+    "Best with a controller",
+    "PlayStation 4 controller (DualShock)",
+    "PlayStation 5 controller (DualSense)",
+    "Brighter picture on screens with HDR",
+    # The parts of a computer a game asks for, and whether they are here (`needs`).
+    "System version", "64-bit system", "Processor", "Memory", "Graphics card", "Graphics memory", "Free disk space",
+    "Solid-state drive (SSD)", "Hard disk",
+    "Strong enough to run it well", "Strong enough to run it", "This computer is not enough for it",
+    "Not enough free disk space for it", "Cannot tell if this computer is strong enough",
+    # What an installed game's files hold (`made`), and an app on Apple's chips (`meta::arm`).
+    "Game engine", "Upscaling and frame generation", "Anti-cheat",
+    "Made for Apple's chips", "Runs on Apple's chips through Rosetta 2",
+    "Was reported not to run on Apple's chips. The report may be old.",
+    "Players", "Trailer", "On Apple's chips",
     # Under the two figures beside an app's main button, and where a log was saved.
     "reviews on {}", "stars on {}", "votes on {}", "installs a month", "downloads", "recommend it",
     "sharing it", "downloading it", "Saved to {}", "Made for this system",
@@ -117,7 +158,7 @@ NAMES_OF_FETCH = (os.path.join("retro", "emulators.rs"), os.path.join("retro", "
 # What the gathering takes for words, and nobody is shown: how a line of pacman's own
 # output starts and what Flatpak and a French winget say, which Crumpet Fetch looks for, what it
 # writes in its own notes, and what a test in the middle of its `window.rs` writes in a file.
-NOT_FOR_PEOPLE = {":: unable to satisfy", "requires the runtime", "ID de l’Editeur", "Took {} back: {}", "Steam App ", "PRIMARY KEY", "invalid key"} | {"Kept from the version before: {}", "files {}"} | {"signed in", "someone else"}
+NOT_FOR_PEOPLE = {":: unable to satisfy", "requires the runtime", "ID de l’Editeur", "Took {} back: {}", "Steam App ", "PRIMARY KEY", "invalid key"} | {"Kept from the version before: {}", "files {}"} | {"signed in", "someone else", "hip hop"}
 # Parts of the app whose text nobody is shown: they talk to the system, not the person.
 NOT_SHOWN = {"main.rs", "askpass.rs", "instance.rs", "i18n.rs"}
 
@@ -136,10 +177,11 @@ def rust_paths():
     paths += sorted(os.path.join(app, name) for name in os.listdir(app) if name.endswith(".rs") and name not in NOT_SHOWN)
     # recipe.rs and themes.rs speak to whoever writes a recipe or a theme, at a terminal; categories/map.rs
     # holds other stores' names for kinds of app, and handheld.rs makers' names for
-    # their machines: compared and never shown. The demo's words are invented.
-    passed_over = ("demo.rs", "i18n.rs", "tests.rs", "recipe.rs", "themes.rs", "handheld.rs", os.path.join("categories", "map.rs"), os.path.join("demo", "games.rs"))
-    in_tests = os.sep + "tests" + os.sep
-    return [path for path in paths if in_tests not in path and not path.endswith(passed_over + NAMES_OF_FETCH)]
+    # their machines: compared and never shown.
+    passed_over = ("demo.rs", "i18n.rs", "tests.rs", "recipe.rs", "themes.rs", "handheld.rs", os.path.join("categories", "map.rs"))
+    # (Crumpet Fetch's demo folder is what made-up services say.)
+    made_up = (os.sep + "tests" + os.sep, os.sep + "demo" + os.sep)
+    return [path for path in paths if not any(folder in path for folder in made_up) and not path.endswith(passed_over + NAMES_OF_FETCH)]
 
 
 def rust_strings():

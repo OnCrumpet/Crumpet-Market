@@ -164,6 +164,10 @@ msgctxt "SettingsWords"
 msgid "Accepted for installs, each with where to read it."
 msgstr "설치를 위해 동의한 것들, 각각 읽을 수 있는 곳과 함께."
 
+msgctxt "PickPanel"
+msgid "Access"
+msgstr "접근"
+
 msgctxt "SafetyRows"
 msgid "Access"
 msgstr "접근"
@@ -338,6 +342,10 @@ msgctxt "TvShell"
 msgid "Adult content uncovered (off in Family mode)"
 msgstr "성인 콘텐츠를 가리지 않음(가족 모드에서는 꺼짐)"
 
+msgctxt "VideosAsk"
+msgid "Agree and show videos"
+msgstr "동의하고 동영상 보기"
+
 msgctxt "DesktopShell"
 msgid "All"
 msgstr "전체"
@@ -382,6 +390,14 @@ msgctxt "TvShell"
 msgid "Allow at GitHub"
 msgstr "GitHub에서 허용"
 
+msgctxt "SignInNotice"
+msgid "Already own it on {}? Sign in to see if you can install it here."
+msgstr "{}에서 이미 보유하고 있나요? 로그인하면 여기서 설치할 수 있는지 확인할 수 있습니다."
+
+msgctxt "TvShell"
+msgid "Already own it on {}? Sign in to see if you can install it here."
+msgstr "{}에서 이미 보유하고 있나요? 로그인하면 여기서 설치할 수 있는지 확인할 수 있습니다."
+
 msgctxt "SettingsCards"
 msgid "Also show apps that do not run on this device"
 msgstr "이 기기에서 실행되지 않는 앱도 표시"
@@ -393,6 +409,10 @@ msgstr "이 기기에서 실행되지 않는 앱도 표시"
 msgctxt "SettingsWords"
 msgid "Also show what its uploader stated no rights for. Each is marked \"Uploader stated no rights\": much of it is somebody's property, kept by the Archive as a library keeps things."
 msgstr "올린 사람이 권리를 밝히지 않은 것도 표시합니다. 각각 \"올린 사람이 권리를 밝히지 않음\"으로 표시됩니다. 상당수는 누군가의 재산이며, Archive가 도서관처럼 보관하는 것입니다."
+
+msgctxt "ComparePanel"
+msgid "Also sold at"
+msgstr "다른 판매처"
 
 msgctxt "DetailsBody"
 msgid "Always"
@@ -558,6 +578,14 @@ msgctxt "TvShell"
 msgid "Asking GitHub what people have shared…"
 msgstr "사람들이 공유한 것을 GitHub에 묻는 중…"
 
+msgctxt "ComparePanel"
+msgid "Asking it…"
+msgstr "묻는 중…"
+
+msgctxt "TvCompareFact"
+msgid "Asking it…"
+msgstr "묻는 중…"
+
 msgctxt "SettingsWords"
 msgid "Asks the system for its full speed while a Windows app runs."
 msgstr "Windows 앱이 실행되는 동안 시스템에 최대 속도를 요청합니다."
@@ -618,6 +646,14 @@ msgctxt "BackLink"
 msgid "Back to {}"
 msgstr "{}(으)로 돌아가기"
 
+msgctxt "PlayerBar"
+msgid "Back {} seconds"
+msgstr "{}초 뒤로"
+
+msgctxt "PlayerKeys"
+msgid "Back {} seconds"
+msgstr "{}초 뒤로"
+
 msgctxt "PluginsBody"
 msgid "Before you add it"
 msgstr "추가하기 전에"
@@ -634,11 +670,19 @@ msgctxt "OptionCard"
 msgid "Best for this device"
 msgstr "이 기기에 가장 적합"
 
+msgctxt "ComparePanel"
+msgid "Best here"
+msgstr "여기서 최적"
+
 msgctxt "SettingsCards"
 msgid "Best here"
 msgstr "여기서 최적"
 
 msgctxt "SourceTabs"
+msgid "Best here"
+msgstr "여기서 최적"
+
+msgctxt "SourceWords"
 msgid "Best here"
 msgstr "여기서 최적"
 
@@ -674,6 +718,10 @@ msgctxt "DesktopShell"
 msgid "Browse by kind"
 msgstr "종류별로 둘러보기"
 
+msgctxt "MobileShell"
+msgid "Browse by kind"
+msgstr "종류별로 둘러보기"
+
 msgctxt "SourceBrowser"
 msgid "Browse one source"
 msgstr "출처 하나만 둘러보기"
@@ -682,11 +730,7 @@ msgctxt "TvShell"
 msgid "Browse one source"
 msgstr "출처 하나만 둘러보기"
 
-msgctxt "DesktopShell"
-msgid "Browse {}"
-msgstr "{} 둘러보기"
-
-msgctxt "MobileShell"
+msgctxt "CategoryTile"
 msgid "Browse {}"
 msgstr "{} 둘러보기"
 
@@ -814,7 +858,19 @@ msgctxt "DetailsBody"
 msgid "Cancel {}"
 msgstr "{} 취소"
 
+msgctxt "CategoryGrid"
+msgid "Categories"
+msgstr "카테고리"
+
+msgctxt "DesktopShell"
+msgid "Categories"
+msgstr "카테고리"
+
 msgctxt "KindFilter"
+msgid "Categories"
+msgstr "카테고리"
+
+msgctxt "MobileShell"
 msgid "Categories"
 msgstr "카테고리"
 
@@ -1042,6 +1098,10 @@ msgctxt "BrowserPicker"
 msgid "Close"
 msgstr "닫기"
 
+msgctxt "ComparePanel"
+msgid "Close"
+msgstr "닫기"
+
 msgctxt "DetailsBody"
 msgid "Close"
 msgstr "닫기"
@@ -1070,7 +1130,7 @@ msgctxt "VideoOverlay"
 msgid "Close"
 msgstr "닫기"
 
-msgctxt "DetailsBody"
+msgctxt "ComparePanel"
 msgid "Close the list of sources"
 msgstr "출처 목록 닫기"
 
@@ -1081,6 +1141,10 @@ msgstr "로그 닫기"
 msgctxt "TvShell"
 msgid "Code to scan with a phone on the same network"
 msgstr "같은 네트워크의 휴대폰으로 스캔할 코드"
+
+msgctxt "TvShell"
+msgid "Comes from"
+msgstr "출처"
 
 msgctxt "SourceTabs"
 msgid "Comes from {}"
@@ -1114,7 +1178,11 @@ msgctxt "TvShell"
 msgid "Community"
 msgstr "커뮤니티"
 
-msgctxt "SourceTabs"
+msgctxt "SourceEnd"
+msgid "Compare"
+msgstr "비교"
+
+msgctxt "SourceFit"
 msgid "Compare"
 msgstr "비교"
 
@@ -1238,6 +1306,14 @@ msgctxt "DetailsBody"
 msgid "Connect your Steam account to review this game."
 msgstr "이 게임을 리뷰하려면 Steam 계정을 연결하세요."
 
+msgctxt "BarWords"
+msgid "Connecting…"
+msgstr "연결 중…"
+
+msgctxt "SoundNow"
+msgid "Connecting…"
+msgstr "연결 중…"
+
 msgctxt "CommandBox"
 msgid "Copied"
 msgstr "복사됨"
@@ -1297,6 +1373,10 @@ msgstr "Copyright © Crumpet Market 기여자. Crumpet Market는 자유 소프�
 msgctxt "DetailsBody"
 msgid "Couldn't load this app"
 msgstr "이 앱을 불러올 수 없습니다"
+
+msgctxt "DropdownList"
+msgid "Country for prices"
+msgstr "가격 기준 국가"
 
 msgctxt "SettingsCards"
 msgid "Country for prices"
@@ -1386,10 +1466,6 @@ msgctxt "SteamAccount"
 msgid "Crumpet Market keeps a Steam Web API key for your account, to keep your hours and library up to date and show your achievements."
 msgstr "Crumpet Market는 계정의 Steam 웹 API 키를 보관해 플레이 시간과 라이브러리를 최신으로 유지하고 도전 과제를 보여 줍니다."
 
-msgctxt "SettingsWords"
-msgid "Crumpet Market keeps a short list, chosen by people, of the apps and websites nearly everyone looks for: a browser, a video player, the big names. On, the home page starts with them in the version for this device, and they are placed a little higher in a search. Off, you get only what the sources' own figures say."
-msgstr "Crumpet Market에는 브라우저, 동영상 플레이어, 유명 서비스처럼 거의 모든 사람이 찾는 앱과 웹사이트를 사람이 직접 고른 짧은 목록이 있습니다. 켜면 홈 화면이 이 기기에 맞는 버전의 추천 앱으로 시작하고, 검색에서도 조금 더 위에 표시됩니다. 끄면 소스 자체의 수치에 따른 결과만 표시됩니다."
-
 msgctxt "GameFolders"
 msgid "Crumpet Market looks for games of older consoles in these folders. It moves and changes nothing in them."
 msgstr "Crumpet Market은 이 폴더들에서 옛 게임기의 게임을 찾습니다. 안에 있는 것을 옮기거나 바꾸지 않습니다."
@@ -1425,6 +1501,10 @@ msgstr "Crumpet Market은 이 시스템의 패키지 관리자로 설치되었�
 msgctxt "SettingsWords"
 msgid "Crumpet Market was installed with Scoop, which also updates it: scoop update crumpet-market"
 msgstr "Crumpet Market은 Scoop으로 설치되었으며 업데이트도 Scoop으로 합니다: scoop update crumpet-market"
+
+msgctxt "SettingsWords"
+msgid "Crumpet Market works out on this device which apps and websites are used most, from public numbers: the installs Flathub and Homebrew count, how much websites are visited, and in how many languages Wikipedia tells of an app. On, the home page starts with them in the version for this device, and the apps people look for by name are placed a little higher in a search. Off, you get only the sources' own lists."
+msgstr "Crumpet Market는 공개된 수치(Flathub와 Homebrew가 집계한 설치 수, 웹사이트 방문 규모, 위키백과가 앱을 다루는 언어 수)로 어떤 앱과 웹사이트가 가장 많이 쓰이는지 이 기기에서 직접 계산합니다. 켜면 홈이 이 기기에 맞는 버전의 인기 앱으로 시작하고, 이름으로 찾는 앱은 검색에서 조금 더 위에 나옵니다. 끄면 각 소스의 자체 목록만 나옵니다."
 
 msgctxt "SettingsCards"
 msgid "Crumpet Market {0} is available. You have {1}."
@@ -1582,6 +1662,10 @@ msgctxt "TvShell"
 msgid "Download anyway: {}"
 msgstr "그래도 다운로드: {}"
 
+msgctxt "PickPanel"
+msgid "Download check"
+msgstr "다운로드 확인"
+
 msgctxt "SafetyRows"
 msgid "Download check"
 msgstr "다운로드 확인"
@@ -1634,6 +1718,22 @@ msgctxt "GameKeys"
 msgid "Each is optional, free from its site, and kept on this device with your other sign-ins."
 msgstr "모두 선택 사항이며 각 사이트에서 무료로 받을 수 있고, 다른 로그인과 함께 이 기기에 보관됩니다."
 
+msgctxt "TvVideosHead"
+msgid "Each opens on YouTube."
+msgstr "각 동영상은 YouTube에서 열립니다."
+
+msgctxt "VideosHead"
+msgid "Each opens on YouTube."
+msgstr "각 동영상은 YouTube에서 열립니다."
+
+msgctxt "StreamsHead"
+msgid "Each opens where it is streamed. Nobody at Crumpet chooses or checks them."
+msgstr "각 방송은 방송 중인 곳에서 열립니다. Crumpet에서 고르거나 확인한 것이 아닙니다."
+
+msgctxt "TvStreamsHead"
+msgid "Each opens where it is streamed. Nobody at Crumpet chooses or checks them."
+msgstr "각 방송은 방송 중인 곳에서 열립니다. Crumpet에서 고르거나 확인한 것이 아닙니다."
+
 msgctxt "SystemBody"
 msgid "Earlier logs"
 msgstr "이전 로그"
@@ -1641,6 +1741,20 @@ msgstr "이전 로그"
 msgctxt "SystemLogPanel"
 msgid "Earlier logs"
 msgstr "이전 로그"
+
+msgctxt "Said"
+msgid "Ends in {n} day"
+msgid_plural "Ends in {n} days"
+msgstr[0] "{n}일 남음"
+
+msgctxt "Said"
+msgid "Ends in {n} hour"
+msgid_plural "Ends in {n} hours"
+msgstr[0] "{n}시간 남음"
+
+msgctxt "Said"
+msgid "Ends within the hour"
+msgstr "한 시간 안에 종료"
 
 msgctxt "EpicAccount"
 msgid "Epic Games"
@@ -1774,6 +1888,10 @@ msgctxt "TvShell"
 msgid "Fetching what people wrote…"
 msgstr "사람들이 쓴 글을 가져오는 중…"
 
+msgctxt "PlayerBar"
+msgid "Fewer buttons"
+msgstr "버튼 줄이기"
+
 msgctxt "DetailsBody"
 msgid "Files and versions"
 msgstr "파일 및 버전"
@@ -1850,6 +1968,10 @@ msgctxt "TvShell"
 msgid "For ages: what is rated for older children is left out too"
 msgstr "연령: 더 나이 많은 아이용으로 등급이 매겨진 것도 제외됩니다"
 
+msgctxt "TvShell"
+msgid "For example"
+msgstr "예를 들면"
+
 msgctxt "SettingsWords"
 msgid "For the first Android app, GitHub and Flathub: that this device fetched what runs it"
 msgstr "첫 Android 앱의 경우 GitHub와 Flathub: 이 기기가 앱을 실행하는 데 필요한 것을 받았다는 사실"
@@ -1890,6 +2012,14 @@ msgctxt "GameKeys"
 msgid "Forget {}"
 msgstr "{} 잊기"
 
+msgctxt "PlayerBar"
+msgid "Forward {} seconds"
+msgstr "{}초 앞으로"
+
+msgctxt "PlayerKeys"
+msgid "Forward {} seconds"
+msgstr "{}초 앞으로"
+
 msgctxt "SimilarPanel"
 msgid "Found by what they say they do. Not all of them may be alternatives."
 msgstr "앱이 스스로 밝힌 기능으로 찾았습니다. 모두가 대안은 아닐 수 있습니다."
@@ -1906,13 +2036,29 @@ msgctxt "SettingsWords"
 msgid "Frames a second and temperatures, drawn over the app by MangoHud."
 msgstr "MangoHud가 앱 위에 초당 프레임 수와 온도를 표시합니다."
 
+msgctxt "Cost"
+msgid "Free"
+msgstr "무료"
+
 msgctxt "DetailsBody"
+msgid "Free"
+msgstr "무료"
+
+msgctxt "Said"
 msgid "Free"
 msgstr "무료"
 
 msgctxt "TvShell"
 msgid "Free"
 msgstr "무료"
+
+msgctxt "GiveawayBanner"
+msgid "Free for a limited time"
+msgstr "기간 한정 무료"
+
+msgctxt "TvGiveawayBanner"
+msgid "Free for a limited time"
+msgstr "기간 한정 무료"
 
 msgctxt "ResultOrder"
 msgid "Free only"
@@ -1923,6 +2069,10 @@ msgid "From"
 msgstr "제공"
 
 msgctxt "SimilarPanel"
+msgid "From"
+msgstr "제공"
+
+msgctxt "TvBesideBanner"
 msgid "From"
 msgstr "제공"
 
@@ -1941,6 +2091,14 @@ msgstr "제작자 소식"
 msgctxt "TvShell"
 msgid "From its makers"
 msgstr "제작자 소식"
+
+msgctxt "TvVideosHead"
+msgid "From the channel {}. Each opens on YouTube."
+msgstr "채널: {}. 각 동영상은 YouTube에서 열립니다."
+
+msgctxt "VideosHead"
+msgid "From the channel {}. Each opens on YouTube."
+msgstr "채널: {}. 각 동영상은 YouTube에서 열립니다."
 
 msgctxt "CreditMark"
 msgid "From {0}: {1}. Open it there"
@@ -1991,8 +2149,8 @@ msgid "Game controller"
 msgstr "게임 컨트롤러"
 
 msgctxt "SettingsCards"
-msgid "Game controller: its D-pad or stick moves about, its lower button is OK and its right one Back. Switch this off if every press counts twice, which happens where something else (Steam, for one) already turns the controller into key presses."
-msgstr "게임 컨트롤러: 방향 패드나 스틱으로 이동하고, 아래 버튼은 확인, 오른쪽 버튼은 뒤로입니다. 누를 때마다 두 번씩 입력되면 끄세요. 다른 것(예: Steam)이 이미 컨트롤러를 키 입력으로 바꾸고 있을 때 생깁니다."
+msgid "Game controller: use it to move around Crumpet Market. If every press counts twice, another app such as Steam is handling it too, so switch this off here."
+msgstr "게임 컨트롤러: Crumpet Market에서 이동할 때 사용합니다. 누를 때마다 두 번씩 입력되면 Steam 같은 다른 앱도 컨트롤러를 사용하고 있는 것이니 여기서 끄세요."
 
 msgctxt "SettingsWords"
 msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown, except from GitHub, GitLab and Codeberg, where anyone can publish: from there, only what people picked is offered."
@@ -2051,6 +2209,10 @@ msgid "GitHub, for which apps Crumpet's testers tried"
 msgstr "GitHub: Crumpet의 테스터가 사용해 본 앱"
 
 msgctxt "SettingsWords"
+msgid "GitHub, for which apps run on Apple's chips"
+msgstr "GitHub: Apple 칩에서 실행되는 앱"
+
+msgctxt "SettingsWords"
 msgid "GitHub, for which games' anti-cheat stops them on Linux"
 msgstr "GitHub: 안티치트 때문에 Linux에서 실행되지 않는 게임"
 
@@ -2097,6 +2259,14 @@ msgstr "음악을 켤 때"
 msgctxt "TvShell"
 msgid "Having the music on"
 msgstr "음악을 켤 때"
+
+msgctxt "SoundRow"
+msgid "Heard"
+msgstr "들음"
+
+msgctxt "SoundRow"
+msgid "Heard: press if it was not"
+msgstr "들음: 아니라면 누르세요"
 
 msgctxt "VerdictLine"
 msgid "Hide security details"
@@ -2150,6 +2320,14 @@ msgstr "홈"
 msgctxt "ProtonCards"
 msgid "How Windows apps run"
 msgstr "Windows 앱 실행 방식"
+
+msgctxt "SoundLine"
+msgid "How far along it is"
+msgstr "재생 위치"
+
+msgctxt "PickPanel"
+msgid "How it is built"
+msgstr "빌드 방식"
 
 msgctxt "SafetyRows"
 msgid "How it is built"
@@ -2248,10 +2426,6 @@ msgid "Information"
 msgstr "정보"
 
 msgctxt "TvShell"
-msgid "Information"
-msgstr "정보"
-
-msgctxt "TvShell"
 msgid "Information about apps"
 msgstr "앱에 관한 정보"
 
@@ -2315,6 +2489,10 @@ msgctxt "CardSaid"
 msgid "Installed"
 msgstr "설치됨"
 
+msgctxt "ComparePanel"
+msgid "Installed"
+msgstr "설치됨"
+
 msgctxt "CornerPill"
 msgid "Installed"
 msgstr "설치됨"
@@ -2323,7 +2501,7 @@ msgctxt "DetailsBody"
 msgid "Installed"
 msgstr "설치됨"
 
-msgctxt "SimilarPanel"
+msgctxt "TvBesideBanner"
 msgid "Installed"
 msgstr "설치됨"
 
@@ -2346,6 +2524,10 @@ msgstr "{}에서 설치됨"
 msgctxt "SettingsWords"
 msgid "Installers and other files Crumpet Market downloads are saved here. Apps that run as one file (AppImages) are then moved to the Applications folder in your home folder; packages, Flatpaks and store apps go where your system puts them."
 msgstr "Crumpet Market가 다운로드하는 설치 파일과 기타 파일이 여기에 저장됩니다. 파일 하나로 실행되는 앱(AppImage)은 이후 홈 폴더의 Applications 폴더로 옮겨지고, 패키지, Flatpak, 스토어 앱은 시스템이 정한 위치에 설치됩니다."
+
+msgctxt "ComparePanel"
+msgid "Installing from {}"
+msgstr "{}에서 설치 중"
 
 msgctxt "SourceTabs"
 msgid "Installing from {}"
@@ -2463,6 +2645,14 @@ msgctxt "SettingsCards"
 msgid "Its privacy page"
 msgstr "해당 개인정보 페이지"
 
+msgctxt "ComparePanel"
+msgid "Its source did not answer"
+msgstr "출처가 응답하지 않음"
+
+msgctxt "TvShell"
+msgid "Its source did not answer"
+msgstr "출처가 응답하지 않음"
+
 msgctxt "BorrowedSafety"
 msgid "Its weakest checks"
 msgstr "가장 약한 검사"
@@ -2558,6 +2748,10 @@ msgstr "파일 종류"
 msgctxt "GameKinds"
 msgid "Kinds of game"
 msgstr "게임 종류"
+
+msgctxt "DropdownList"
+msgid "Language"
+msgstr "언어"
 
 msgctxt "SettingsCards"
 msgid "Language"
@@ -2703,6 +2897,22 @@ msgstr "모두에게 똑같은 목록"
 msgctxt "TvShell"
 msgid "Lists that are the same for everyone"
 msgstr "모두에게 똑같은 목록"
+
+msgctxt "StreamsHead"
+msgid "Live now on {}"
+msgstr "지금 {}에서 방송 중"
+
+msgctxt "TvStreamsHead"
+msgid "Live now on {}"
+msgstr "지금 {}에서 방송 중"
+
+msgctxt "StreamsHead"
+msgid "Live now on {} and {}"
+msgstr "지금 {} 및 {}에서 방송 중"
+
+msgctxt "TvStreamsHead"
+msgid "Live now on {} and {}"
+msgstr "지금 {} 및 {}에서 방송 중"
 
 msgctxt "TvShell"
 msgid "Loading the video…"
@@ -2852,6 +3062,10 @@ msgctxt "SettingsWords"
 msgid "Many apps come more than one way. Choose which Crumpet Market offers first when there is a choice. Automatic picks what suits this system: its own packages on most, Flatpak on a read-only system such as Fedora Kinoite. You can always pick another on an app's page."
 msgstr "많은 앱이 여러 형태로 제공됩니다. 선택할 수 있을 때 Crumpet Market가 무엇을 먼저 제안할지 고르세요. 자동은 이 시스템에 맞는 것을 고릅니다. 대부분은 시스템 자체 패키지를, Fedora Kinoite 같은 읽기 전용 시스템에서는 Flatpak을 고릅니다. 앱 페이지에서 언제든지 다른 것을 고를 수 있습니다."
 
+msgctxt "SoundRow"
+msgid "Mark as heard"
+msgstr "들은 것으로 표시"
+
 msgctxt "SettingsCards"
 msgid "Match system"
 msgstr "시스템 설정 따르기"
@@ -2900,6 +3114,10 @@ msgctxt "TvShell"
 msgid "More about {}"
 msgstr "{}에 대해 더 보기"
 
+msgctxt "PlayerBar"
+msgid "More buttons"
+msgstr "버튼 더 보기"
+
 msgctxt "DetailsBody"
 msgid "More info"
 msgstr "자세히"
@@ -2924,9 +3142,13 @@ msgctxt "PluginPanel"
 msgid "More repositories ({})"
 msgstr "저장소 더 보기({})"
 
+msgctxt "TvShell"
+msgid "More ways"
+msgstr "다른 방법"
+
 msgctxt "ResultOrder"
 msgid "Most popular"
-msgstr "인기순"
+msgstr "인기"
 
 msgctxt "TorrentsPanel"
 msgid "Most shared"
@@ -2997,6 +3219,10 @@ msgid "Never"
 msgstr "안 함"
 
 msgctxt "CornerPill"
+msgid "New version"
+msgstr "새 버전"
+
+msgctxt "TvBesideBanner"
 msgid "New version"
 msgstr "새 버전"
 
@@ -3248,6 +3474,14 @@ msgctxt "TvShell"
 msgid "Nothing: trailers open in another player"
 msgstr "없음: 예고편은 다른 플레이어에서 열립니다"
 
+msgctxt "PlayerBar"
+msgid "Now playing: {}"
+msgstr "지금 재생 중: {}"
+
+msgctxt "SoundNow"
+msgid "Now playing: {}"
+msgstr "지금 재생 중: {}"
+
 msgctxt "ChartEntry"
 msgid "Number {0}: {1}"
 msgstr "{0}위: {1}"
@@ -3344,6 +3578,10 @@ msgctxt "FamilyRow"
 msgid "Official"
 msgstr "공식"
 
+msgctxt "TvShell"
+msgid "Official"
+msgstr "공식"
+
 msgctxt "ProtonCards"
 msgid "On"
 msgstr "켬"
@@ -3360,10 +3598,6 @@ msgctxt "PluginsBody"
 msgid "On GitHub since"
 msgstr "GitHub에 올라온 때"
 
-msgctxt "GameKeys"
-msgid "On a game's Prices tab, every authorised store's price and the lowest it has been."
-msgstr "게임의 가격 탭에 공식 판매처별 가격과 역대 최저가를 보여 줍니다."
-
 msgctxt "SaleBanner"
 msgid "On sale now"
 msgstr "지금 할인 중"
@@ -3371,6 +3605,14 @@ msgstr "지금 할인 중"
 msgctxt "TvSaleBanner"
 msgid "On sale now"
 msgstr "지금 할인 중"
+
+msgctxt "BarWords"
+msgid "On the air"
+msgstr "방송 중"
+
+msgctxt "SoundNow"
+msgid "On the air"
+msgstr "방송 중"
 
 msgctxt "GitHubAccount"
 msgid "On this or any other device, open github.com/login/device and enter this code:"
@@ -3383,6 +3625,10 @@ msgstr "이 기기나 다른 기기에서 github.com/login/device를 열고 이 
 msgctxt "TvShell"
 msgid "On this or any other device, open github.com/login/device and enter this code:"
 msgstr "이 기기나 다른 기기에서 github.com/login/device를 열고 이 코드를 입력하세요:"
+
+msgctxt "ComparePanel"
+msgid "On this page"
+msgstr "현재 페이지"
 
 msgctxt "TvShell"
 msgid "On your phone"
@@ -3459,6 +3705,14 @@ msgstr "다운로드 폴더 열기"
 msgctxt "SettingsCards"
 msgid "Open folder"
 msgstr "폴더 열기"
+
+msgctxt "PlayerBar"
+msgid "Open in another player"
+msgstr "다른 플레이어에서 열기"
+
+msgctxt "PlayerKeys"
+msgid "Open in another player"
+msgstr "다른 플레이어에서 열기"
 
 msgctxt "ProtonCards"
 msgid "Open its folder"
@@ -3548,6 +3802,10 @@ msgctxt "AddOnsPanel"
 msgid "Open {}"
 msgstr "{} 열기"
 
+msgctxt "ArtCard"
+msgid "Open {}"
+msgstr "{} 열기"
+
 msgctxt "CreditsPanel"
 msgid "Open {}"
 msgstr "{} 열기"
@@ -3565,10 +3823,6 @@ msgid "Open {}"
 msgstr "{} 열기"
 
 msgctxt "NotOffered"
-msgid "Open {}"
-msgstr "{} 열기"
-
-msgctxt "SimilarPanel"
 msgid "Open {}"
 msgstr "{} 열기"
 
@@ -3652,10 +3906,6 @@ msgctxt "TvShell"
 msgid "Other stores"
 msgstr "다른 스토어"
 
-msgctxt "TvShell"
-msgid "Other ways"
-msgstr "다른 방법"
-
 msgctxt "FamilyPanel"
 msgid "Other ways to use {}"
 msgstr "{}을(를) 사용하는 다른 방법"
@@ -3679,6 +3929,10 @@ msgstr "개요"
 msgctxt "TvShell"
 msgid "Overview"
 msgstr "개요"
+
+msgctxt "TvShell"
+msgid "Own it on {}? Sign in"
+msgstr "{}에서 보유 중? 로그인"
 
 msgctxt "DetailsBody"
 msgid "PHONE APP"
@@ -3737,6 +3991,14 @@ msgid "Pause"
 msgstr "일시정지"
 
 msgctxt "DetailsBody"
+msgid "Pause"
+msgstr "일시정지"
+
+msgctxt "PlayButton"
+msgid "Pause"
+msgstr "일시정지"
+
+msgctxt "PlayerKeys"
 msgid "Pause"
 msgstr "일시정지"
 
@@ -3820,6 +4082,14 @@ msgctxt "TvShell"
 msgid "Picture {0} of {1}, large"
 msgstr "사진 {0}/{1}, 크게 보기"
 
+msgctxt "PlayButton"
+msgid "Play"
+msgstr "재생"
+
+msgctxt "PlayerKeys"
+msgid "Play"
+msgstr "재생"
+
 msgctxt "VideoControls"
 msgid "Play"
 msgstr "재생"
@@ -3851,6 +4121,14 @@ msgstr "동영상 재생: {}"
 msgctxt "TvShell"
 msgid "Play video: {}"
 msgstr "동영상 재생: {}"
+
+msgctxt "SoundRow"
+msgid "Playing"
+msgstr "지금 재생 중"
+
+msgctxt "SoundTile"
+msgid "Playing"
+msgstr "지금 재생 중"
 
 msgctxt "SettingsCards"
 msgid "Playing a trailer the first time"
@@ -4004,6 +4282,10 @@ msgctxt "SimilarPanel"
 msgid "Price"
 msgstr "가격"
 
+msgctxt "TvBesideBanner"
+msgid "Price"
+msgstr "가격"
+
 msgctxt "TvFacts"
 msgid "Price"
 msgstr "가격"
@@ -4012,11 +4294,7 @@ msgctxt "TvShell"
 msgid "Price"
 msgstr "가격"
 
-msgctxt "DetailsBody"
-msgid "Prices"
-msgstr "가격"
-
-msgctxt "PricesPanel"
+msgctxt "SourceEnd"
 msgid "Prices"
 msgstr "가격"
 
@@ -4105,6 +4383,10 @@ msgid "Rating"
 msgstr "평점"
 
 msgctxt "SimilarPanel"
+msgid "Rating"
+msgstr "평점"
+
+msgctxt "TvBesideBanner"
 msgid "Rating"
 msgstr "평점"
 
@@ -4221,12 +4503,12 @@ msgid "Recently updated"
 msgstr "최근 업데이트순"
 
 msgctxt "SettingsCards"
-msgid "Recommend the apps everyone knows"
-msgstr "누구나 아는 앱 추천"
+msgid "Recommend the most used apps"
+msgstr "가장 많이 쓰는 앱 추천"
 
 msgctxt "TvShell"
-msgid "Recommend the apps everyone knows, on Home and in searches"
-msgstr "홈과 검색에서 누구나 아는 앱 추천"
+msgid "Recommend the most used apps, on Home and in searches"
+msgstr "홈과 검색에서 가장 많이 쓰는 앱 추천"
 
 msgctxt "SettingsCards"
 msgid "Recommendations"
@@ -4464,6 +4746,10 @@ msgctxt "TvShell"
 msgid "Review"
 msgstr "리뷰"
 
+msgctxt "PickPanel"
+msgid "Review process"
+msgstr "검토 절차"
+
 msgctxt "SafetyRows"
 msgid "Review process"
 msgstr "검토 절차"
@@ -4552,6 +4838,14 @@ msgctxt "GitHubAccount"
 msgid "Save"
 msgstr "저장"
 
+msgctxt "KeepButton"
+msgid "Save it"
+msgstr "보관하기"
+
+msgctxt "PlayerKeys"
+msgid "Save it"
+msgstr "보관하기"
+
 msgctxt "SettingsCards"
 msgid "Save my list"
 msgstr "내 목록 저장"
@@ -4583,6 +4877,18 @@ msgstr "{} 저장"
 msgctxt "GitHubAccount"
 msgid "Saved"
 msgstr "저장됨"
+
+msgctxt "SoundTile"
+msgid "Saved"
+msgstr "저장됨"
+
+msgctxt "KeepButton"
+msgid "Saved: press to let go of it"
+msgstr "보관됨: 누르면 해제됩니다"
+
+msgctxt "PlayerKeys"
+msgid "Saved: press to let go of it"
+msgstr "보관됨: 누르면 해제됩니다"
 
 msgctxt "TvShell"
 msgid "Saves in GOG's cloud"
@@ -4627,6 +4933,14 @@ msgstr "스캔했습니다. Steam 앱에서 승인하세요."
 msgctxt "TvSignIn"
 msgid "Scanned. Approve it in the Steam app."
 msgstr "스캔했습니다. Steam 앱에서 승인하세요."
+
+msgctxt "Strip"
+msgid "Scroll left"
+msgstr "왼쪽으로 스크롤"
+
+msgctxt "Strip"
+msgid "Scroll right"
+msgstr "오른쪽으로 스크롤"
 
 msgctxt "DesktopShell"
 msgid "Search"
@@ -4779,6 +5093,10 @@ msgstr "모두 보기"
 msgctxt "SaleBanner"
 msgid "See all {0} in {1}"
 msgstr "{1}의 {0}개 모두 보기"
+
+msgctxt "GiveawayBanner"
+msgid "See all {}"
+msgstr "{}개 모두 보기"
 
 msgctxt "DetailsBody"
 msgid "See it on {}"
@@ -5258,15 +5576,15 @@ msgctxt "TvShell"
 msgid "Shown: torrent {}"
 msgstr "표시 중: 토렌트 {}"
 
-msgctxt "DetailsBody"
-msgid "Sign in"
-msgstr "로그인"
-
 msgctxt "PluginCard"
 msgid "Sign in"
 msgstr "로그인"
 
 msgctxt "PluginPanel"
+msgid "Sign in"
+msgstr "로그인"
+
+msgctxt "SignInNotice"
 msgid "Sign in"
 msgstr "로그인"
 
@@ -5286,7 +5604,15 @@ msgctxt "EpicAccount"
 msgid "Sign in on Epic's page in the window that opened. Close it to stop."
 msgstr "열린 창의 Epic 페이지에서 로그인하세요. 중지하려면 창을 닫으세요."
 
+msgctxt "SignInNotice"
+msgid "Sign in on Epic's page in the window that opened. Close it to stop."
+msgstr "열린 창의 Epic 페이지에서 로그인하세요. 중지하려면 창을 닫으세요."
+
 msgctxt "GogAccount"
+msgid "Sign in on GOG's page in the window that opened. Close it to stop."
+msgstr "열린 창의 GOG 페이지에서 로그인하세요. 중지하려면 창을 닫으세요."
+
+msgctxt "SignInNotice"
 msgid "Sign in on GOG's page in the window that opened. Close it to stop."
 msgstr "열린 창의 GOG 페이지에서 로그인하세요. 중지하려면 창을 닫으세요."
 
@@ -5302,11 +5628,11 @@ msgctxt "SteamAccount"
 msgid "Sign in on Steam's page in the window that opened. Close it to stop."
 msgstr "열린 창의 Steam 페이지에서 로그인하세요. 중지하려면 창을 닫으세요."
 
-msgctxt "DetailsBody"
+msgctxt "ItchAccount"
 msgid "Sign in on itch.io's page in your browser. This page updates by itself."
 msgstr "브라우저의 itch.io 페이지에서 로그인하세요. 이 페이지는 자동으로 업데이트됩니다."
 
-msgctxt "ItchAccount"
+msgctxt "SignInNotice"
 msgid "Sign in on itch.io's page in your browser. This page updates by itself."
 msgstr "브라우저의 itch.io 페이지에서 로그인하세요. 이 페이지는 자동으로 업데이트됩니다."
 
@@ -5346,22 +5672,6 @@ msgctxt "TvShell"
 msgid "Sign in to GitHub for more searches an hour"
 msgstr "GitHub에 로그인해 시간당 검색 횟수 늘리기"
 
-msgctxt "DetailsBody"
-msgid "Sign in to Steam"
-msgstr "Steam에 로그인"
-
-msgctxt "TvShell"
-msgid "Sign in to Steam"
-msgstr "Steam에 로그인"
-
-msgctxt "DetailsBody"
-msgid "Sign in to Steam in Settings to see what you own."
-msgstr "가지고 있는 게임을 보려면 설정에서 Steam에 로그인하세요."
-
-msgctxt "TvShell"
-msgid "Sign in to Steam in Settings to see what you own."
-msgstr "가지고 있는 게임을 보려면 설정에서 Steam에 로그인하세요."
-
 msgctxt "SteamAccount"
 msgid "Sign in to Steam in a browser"
 msgstr "브라우저에서 Steam에 로그인"
@@ -5378,10 +5688,6 @@ msgctxt "SettingsWords"
 msgid "Sign in to install games from itch.io here and see the ones you own. itch.io's own sign-in page opens, and your password goes to itch.io alone. Your sign-in is kept in the same place as your others; signing out removes it."
 msgstr "로그인하면 itch.io 게임을 여기서 설치하고 보유한 게임을 볼 수 있습니다. itch.io의 로그인 페이지가 열리며, 비밀번호는 itch.io에만 전달됩니다. 로그인 정보는 다른 로그인과 같은 곳에 보관되고, 로그아웃하면 삭제됩니다."
 
-msgctxt "DetailsBody"
-msgid "Sign in to itch.io"
-msgstr "itch.io에 로그인"
-
 msgctxt "ItchAccount"
 msgid "Sign in to itch.io"
 msgstr "itch.io에 로그인"
@@ -5390,7 +5696,7 @@ msgctxt "TvShell"
 msgid "Sign in to itch.io"
 msgstr "itch.io에 로그인"
 
-msgctxt "DetailsBody"
+msgctxt "SignInNotice"
 msgid "Sign in to itch.io to install its games here."
 msgstr "itch.io 게임을 여기서 설치하려면 itch.io에 로그인하세요."
 
@@ -5419,6 +5725,10 @@ msgid "Sign in to {}"
 msgstr "{}에 로그인"
 
 msgctxt "PluginPanel"
+msgid "Sign in to {}"
+msgstr "{}에 로그인"
+
+msgctxt "SignInNotice"
 msgid "Sign in to {}"
 msgstr "{}에 로그인"
 
@@ -5598,6 +5908,10 @@ msgctxt "SideBySide"
 msgid "Size"
 msgstr "크기"
 
+msgctxt "TvBesideBanner"
+msgid "Size"
+msgstr "크기"
+
 msgctxt "DetailsBody"
 msgid "Size once installed"
 msgstr "설치 후 크기"
@@ -5754,6 +6068,14 @@ msgctxt "ActivityBox"
 msgid "Stop"
 msgstr "중지"
 
+msgctxt "PlayerBar"
+msgid "Stop"
+msgstr "중지"
+
+msgctxt "PlayerKeys"
+msgid "Stop"
+msgstr "중지"
+
 msgctxt "SettingsCards"
 msgid "Stop"
 msgstr "중지"
@@ -5770,10 +6092,6 @@ msgctxt "SettingsCards"
 msgid "Stop keeping your list in that folder"
 msgstr "그 폴더에 목록 보관 중지"
 
-msgctxt "DetailsBody"
-msgid "Stop waiting"
-msgstr "기다리지 않기"
-
 msgctxt "EpicAccount"
 msgid "Stop waiting"
 msgstr "기다리지 않기"
@@ -5783,6 +6101,10 @@ msgid "Stop waiting"
 msgstr "기다리지 않기"
 
 msgctxt "ItchAccount"
+msgid "Stop waiting"
+msgstr "기다리지 않기"
+
+msgctxt "SignInNotice"
 msgid "Stop waiting"
 msgstr "기다리지 않기"
 
@@ -5798,7 +6120,15 @@ msgctxt "EpicAccount"
 msgid "Stop waiting for Epic"
 msgstr "Epic 기다리지 않기"
 
+msgctxt "SignInNotice"
+msgid "Stop waiting for Epic"
+msgstr "Epic 기다리지 않기"
+
 msgctxt "GogAccount"
+msgid "Stop waiting for GOG"
+msgstr "GOG 기다리지 않기"
+
+msgctxt "SignInNotice"
 msgid "Stop waiting for GOG"
 msgstr "GOG 기다리지 않기"
 
@@ -5806,11 +6136,11 @@ msgctxt "SteamAccount"
 msgid "Stop waiting for Steam"
 msgstr "Steam 기다리지 않기"
 
-msgctxt "DetailsBody"
+msgctxt "ItchAccount"
 msgid "Stop waiting for itch.io"
 msgstr "itch.io 기다리지 않기"
 
-msgctxt "ItchAccount"
+msgctxt "SignInNotice"
 msgid "Stop waiting for itch.io"
 msgstr "itch.io 기다리지 않기"
 
@@ -5857,6 +6187,10 @@ msgstr "전환"
 msgctxt "SettingsWords"
 msgid "Switch off any place you do not want apps from. It is then left out of searches and the home page; an app from it can still be opened by its link."
 msgstr "앱을 받고 싶지 않은 곳은 끄세요. 그러면 검색과 홈 화면에서 제외됩니다. 그곳의 앱은 링크로는 여전히 열 수 있습니다."
+
+msgctxt "ComparePanel"
+msgid "Switch to {}"
+msgstr "{}(으)로 전환"
 
 msgctxt "SourceTabs"
 msgid "Switch to {}"
@@ -6022,6 +6356,14 @@ msgctxt "TvShell"
 msgid "The name to show next to it"
 msgstr "옆에 표시할 이름"
 
+msgctxt "TvVideosAsk"
+msgid "The newest videos of whoever makes this can be shown here. Crumpet's server asks YouTube for them, and their pictures come from YouTube, which then learns this device's network address. By going on you agree to YouTube's terms of service. You can take that back below the videos."
+msgstr "제작자의 최신 동영상을 여기에 표시할 수 있습니다. Crumpet 서버가 YouTube에 요청하고, 이미지는 YouTube에서 가져오므로 YouTube가 이 기기의 네트워크 주소를 알게 됩니다. 계속하면 YouTube 서비스 약관에 동의하게 됩니다. 동의는 동영상 아래에서 철회할 수 있습니다."
+
+msgctxt "VideosAsk"
+msgid "The newest videos of whoever makes this can be shown here. Crumpet's server asks YouTube for them, and their pictures come from YouTube, which then learns this device's network address. By going on you agree to YouTube's terms of service. You can take that back below the videos."
+msgstr "제작자의 최신 동영상을 여기에 표시할 수 있습니다. Crumpet 서버가 YouTube에 요청하고, 이미지는 YouTube에서 가져오므로 YouTube가 이 기기의 네트워크 주소를 알게 됩니다. 계속하면 YouTube 서비스 약관에 동의하게 됩니다. 동의는 동영상 아래에서 철회할 수 있습니다."
+
 msgctxt "SettingsCards"
 msgid "The ratings service knows the reviews written here by a number made on this device. To have them removed, give it this number; its privacy page says how."
 msgstr "평가 서비스는 이 기기에서 만든 번호로 여기서 쓴 리뷰를 구분합니다. 삭제를 원하면 이 번호를 알려 주세요. 방법은 해당 개인정보 페이지에 있습니다."
@@ -6029,6 +6371,14 @@ msgstr "평가 서비스는 이 기기에서 만든 번호로 여기서 쓴 리�
 msgctxt "TvShell"
 msgid "The ratings service knows the reviews written here by this number: {}. To have them removed, give it the number; odrs.gnome.org/privacy says how."
 msgstr "평가 서비스는 이 번호로 여기서 쓴 리뷰를 구분합니다: {}. 삭제를 원하면 번호를 알려 주세요. 방법은 odrs.gnome.org/privacy에 있습니다."
+
+msgctxt "ComparePanel"
+msgid "The same at each:"
+msgstr "모두 같음:"
+
+msgctxt "TvShell"
+msgid "The same at each:"
+msgstr "모두 같음:"
 
 msgctxt "SettingsCards"
 msgid "The service GNOME and KDE use"
@@ -6170,11 +6520,7 @@ msgctxt "SettingsWords"
 msgid "To search for torrents, add search plugins made for qBittorrent: each is a small program for one site, written by somebody else. A plugin runs on this device when you search. Add only ones you trust."
 msgstr "토렌트를 검색하려면 qBittorrent용으로 만든 검색 플러그인을 추가하세요. 각 플러그인은 다른 사람이 작성한, 사이트 하나를 위한 작은 프로그램입니다. 검색할 때 플러그인이 이 기기에서 실행됩니다. 신뢰하는 것만 추가하세요."
 
-msgctxt "OnePick"
-msgid "Today’s picks"
-msgstr "오늘의 추천"
-
-msgctxt "Picks"
+msgctxt "PickWords"
 msgid "Today’s picks"
 msgstr "오늘의 추천"
 
@@ -6347,6 +6693,10 @@ msgid "Unofficial"
 msgstr "비공식"
 
 msgctxt "TvShell"
+msgid "Unofficial"
+msgstr "비공식"
+
+msgctxt "TvShell"
 msgid "Up and Down move through the list. OK changes the highlighted setting. Left is the list of sections."
 msgstr "위와 아래로 목록을 이동합니다. 확인은 강조된 설정을 바꿉니다. 왼쪽은 섹션 목록입니다."
 
@@ -6506,6 +6856,10 @@ msgctxt "TvFacts"
 msgid "Updated"
 msgstr "업데이트"
 
+msgctxt "PickPanel"
+msgid "Updates"
+msgstr "업데이트"
+
 msgctxt "SafetyRows"
 msgid "Updates"
 msgstr "업데이트"
@@ -6578,6 +6932,10 @@ msgctxt "TvShell"
 msgid "Use the usual folder"
 msgstr "기본 폴더 사용"
 
+msgctxt "ComparePanel"
+msgid "Use this one"
+msgstr "이것 사용"
+
 msgctxt "OtherSource"
 msgid "Use this source"
 msgstr "이 출처 사용"
@@ -6614,23 +6972,35 @@ msgctxt "SettingsWords"
 msgid "Uses one request per app in your library, and the home page asks for news of some of them. Off, neither is asked for. Turn it off if GitHub's allowance is tight; you can still check from the Library page."
 msgstr "라이브러리의 앱 하나당 요청을 한 번 사용하고, 홈에서는 일부 앱의 소식도 가져옵니다. 끄면 둘 다 요청하지 않습니다. GitHub 허용량이 부족하면 끄세요. 라이브러리 페이지에서 직접 확인할 수 있습니다."
 
+msgctxt "GiveawayBanner"
+msgid "Usually paid, and yours to keep once you have them"
+msgstr "평소에는 유료이며, 받아 두면 내 것"
+
+msgctxt "Store"
+msgid "Usually paid, and yours to keep once you have them"
+msgstr "평소에는 유료이며, 받아 두면 내 것"
+
+msgctxt "TvGiveawayBanner"
+msgid "Usually paid, and yours to keep once you have them"
+msgstr "평소에는 유료이며, 받아 두면 내 것"
+
+msgctxt "Store"
+msgid "Usually paid. Whether you keep one is said on its store's page."
+msgstr "평소에는 유료입니다. 계속 가질 수 있는지는 해당 스토어 페이지에 나와 있습니다."
+
 msgctxt "CardSaid"
 msgid "Usually {}"
 msgstr "정가 {}"
 
-msgctxt "PickPrice"
-msgid "Usually {}"
-msgstr "정가 {}"
-
-msgctxt "Price"
-msgid "Usually {}"
-msgstr "정가 {}"
-
-msgctxt "SourceTabs"
+msgctxt "Said"
 msgid "Usually {}"
 msgstr "정가 {}"
 
 msgctxt "TvShell"
+msgid "Usually {}"
+msgstr "정가 {}"
+
+msgctxt "UsualPrice"
 msgid "Usually {}"
 msgstr "정가 {}"
 
@@ -6661,6 +7031,18 @@ msgstr "동영상"
 msgctxt "VideoOverlay"
 msgid "Video"
 msgstr "동영상"
+
+msgctxt "TvVideosHead"
+msgid "Videos on YouTube"
+msgstr "YouTube 동영상"
+
+msgctxt "VideosAsk"
+msgid "Videos on YouTube"
+msgstr "YouTube 동영상"
+
+msgctxt "VideosHead"
+msgid "Videos on YouTube"
+msgstr "YouTube 동영상"
 
 msgctxt "TvPicksBanner"
 msgid "View"
@@ -6754,7 +7136,23 @@ msgctxt "DetailsBody"
 msgid "Watch the video of {} on YouTube"
 msgstr "YouTube에서 {} 영상 보기"
 
+msgctxt "StreamCards"
+msgid "Watch {} on {}"
+msgstr "{1}에서 {0} 보기"
+
+msgctxt "TvStreamCards"
+msgid "Watch {} on {}"
+msgstr "{1}에서 {0} 보기"
+
+msgctxt "TvShell"
+msgid "Ways to use {}"
+msgstr "{}을(를) 사용하는 방법"
+
 msgctxt "BrowserPicker"
+msgid "Web apps open in"
+msgstr "웹 앱을 여는 브라우저"
+
+msgctxt "DropdownList"
 msgid "Web apps open in"
 msgstr "웹 앱을 여는 브라우저"
 
@@ -6821,10 +7219,6 @@ msgstr "내려받은 내용"
 msgctxt "PluginsBody"
 msgid "What it can do"
 msgstr "할 수 있는 일"
-
-msgctxt "PricesPanel"
-msgid "What it costs at each store that sells it."
-msgstr "판매하는 각 스토어에서의 가격."
 
 msgctxt "TvShell"
 msgid "What it did, step by step"
@@ -6919,6 +7313,10 @@ msgid "When a GOG game you started from Crumpet Market ends, Crumpet Market tell
 msgstr "Crumpet Market에서 시작한 GOG 게임이 끝나면, Crumpet Market는 GOG Galaxy처럼 언제 몇 분 동안 플레이했는지 GOG에 알려 그 시간이 GOG 계정에 표시되게 합니다. GOG에 연결할 수 없으면 다음에 연결될 때 알립니다. 게임에 대한 다른 정보는 보내지 않습니다."
 
 msgctxt "SettingsWords"
+msgid "When a system package's page opens, or it is shown among others, its pictures are fetched from your distribution's picture server or GitHub, which can tell from them which app it is. Like any website, they see this device's network address. Switched off, these pictures are not fetched."
+msgstr "시스템 패키지의 페이지를 열거나 다른 앱과 함께 표시될 때 배포판의 그림 서버 또는 GitHub에서 그림을 가져오며, 이를 통해 어떤 앱인지 알 수 있습니다. 다른 웹사이트처럼 이 기기의 네트워크 주소도 봅니다. 끄면 이 그림을 가져오지 않습니다."
+
+msgctxt "SettingsWords"
 msgid "When its page opens: {}. Each is told which app it is (some its version, or your language), and not who you are."
 msgstr "앱 페이지를 열 때: {}. 각각 어떤 앱인지(일부는 앱 버전이나 사용 언어도) 알게 되지만 누구인지는 알지 못합니다."
 
@@ -6958,13 +7356,17 @@ msgctxt "VideoControls"
 msgid "Where the video is"
 msgstr "동영상 위치"
 
-msgctxt "DetailsBody"
+msgctxt "ComparePanel"
 msgid "Where to get {}"
 msgstr "{}을(를) 받을 수 있는 곳"
 
 msgctxt "TvShell"
 msgid "Where to get {}"
 msgstr "{}을(를) 받을 수 있는 곳"
+
+msgctxt "GameKeys"
+msgid "Where you compare a game's stores: every authorised store's price, and the lowest it has been."
+msgstr "게임의 스토어를 비교하는 곳에 모든 공식 판매처의 가격과 역대 최저가를 표시합니다."
 
 msgctxt "FactsPanel"
 msgid "Which of these is it?"
@@ -7006,7 +7408,7 @@ msgctxt "SettingsCards"
 msgid "Wishlists"
 msgstr "찜 목록"
 
-msgctxt "PricesPanel"
+msgctxt "ComparePanel"
 msgid "With your own IsThereAnyDeal key, in Settings › Accounts, every authorised store's price and the lowest it has been are shown here too."
 msgstr "설정 › 계정에 자신의 IsThereAnyDeal 키를 넣으면 공식 판매처별 가격과 역대 최저가도 여기에 표시됩니다."
 
@@ -7077,6 +7479,10 @@ msgstr "예, 만 18세 이상입니다"
 msgctxt "TvShell"
 msgid "You added this to the system."
 msgstr "직접 시스템에 추가한 항목입니다."
+
+msgctxt "TvShell"
+msgid "You are here"
+msgstr "현재 위치"
 
 msgctxt "GitHubAccount"
 msgid "You are signed in. GitHub allows 5,000 requests an hour."
@@ -7202,6 +7608,10 @@ msgctxt "SettingsWords"
 msgid "Your system's keyring is locked or did not answer. Sign-ins kept there are not in use until Crumpet Market is started again with it unlocked, and one made meanwhile is kept in a private file that only you can read."
 msgstr "시스템 키링이 잠겨 있거나 응답하지 않았습니다. 키링을 잠금 해제한 상태로 Crumpet Market를 다시 시작할 때까지 그곳에 보관된 로그인 정보는 사용되지 않으며, 그동안 한 로그인은 본인만 읽을 수 있는 비공개 파일에 보관됩니다."
 
+msgctxt "ComparePanel"
+msgid "Yours"
+msgstr "보유 중"
+
 msgctxt "ExtrasPanel"
 msgid "Yours with the game on GOG. Each is saved to your downloads folder."
 msgstr "GOG에서 게임과 함께 받은 것입니다. 각각 다운로드 폴더에 저장됩니다."
@@ -7245,6 +7655,14 @@ msgstr "라이선스"
 msgctxt "TvShell"
 msgid "newest"
 msgstr "최신"
+
+msgctxt "ComparePanel"
+msgid "not known"
+msgstr "알 수 없음"
+
+msgctxt "TvCompareFact"
+msgid "not known"
+msgstr "알 수 없음"
 
 msgctxt "DetailsBody"
 msgid "not on this device yet"
@@ -7301,26 +7719,6 @@ msgstr "확인됨"
 msgctxt "TvShell"
 msgid "verified"
 msgstr "확인됨"
-
-msgctxt "Figures"
-msgid "was {}"
-msgstr "정가 {}"
-
-msgctxt "PricesPanel"
-msgid "was {}"
-msgstr "정가 {}"
-
-msgctxt "SourceTabs"
-msgid "was {}"
-msgstr "정가 {}"
-
-msgctxt "TvFacts"
-msgid "was {}"
-msgstr "정가 {}"
-
-msgctxt "TvShell"
-msgid "was {}"
-msgstr "정가 {}"
 
 msgctxt "WhatsNew"
 msgid "what is new"
@@ -7500,7 +7898,11 @@ msgctxt "TvShell"
 msgid "{} keeps no ratings or download counts."
 msgstr "{}에는 평점이나 다운로드 수가 없습니다."
 
-msgctxt "SourceTabs"
+msgctxt "SourceEnd"
+msgid "{} more"
+msgstr "{}개 더"
+
+msgctxt "SourceFit"
 msgid "{} more"
 msgstr "{}개 더"
 
@@ -7529,6 +7931,10 @@ msgid "{} stars out of 5"
 msgstr "별 5개 중 {}개"
 
 msgctxt "StarsSaid"
+msgid "{} stars out of 5"
+msgstr "별 5개 중 {}개"
+
+msgctxt "TvReviewBanner"
 msgid "{} stars out of 5"
 msgstr "별 5개 중 {}개"
 

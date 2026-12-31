@@ -44,6 +44,166 @@ fn the_system_s_updates_are_in_the_library_and_on_their_own_page() {
     assert!(!s.has("Update system") && s.has("Up to date"));
 }
 
+/// "Fedora Linux 45.20261229.0 (Kinoite)" was one long title, cut short on a TV. Its name
+/// stands alone now, with version and edition beside it, and nothing says "Installed" of
+/// what the device runs on. The same on a desk, a phone and a TV.
+#[test]
+fn the_systems_name_stands_apart_from_its_version() {
+    let platform = Platform::preset("linux-x64-fedora").unwrap();
+    let release = "NAME=\"Fedora Linux\"\nID=fedora\nVERSION=\"45.20261229.0 (Kinoite)\"\nPRETTY_NAME=\"Fedora Linux 45.20261229.0 (Kinoite)\"\n";
+    let seed = Some(r#"{"settings":{"welcomed":true}}"#);
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let host = crumpet_fetch_install::os::demo_host(&platform).file("/etc/os-release", release);
+        let s = start_on("linux-x64-fedora", shell, seed, Some(Arc::new(host)));
+        s.app.check_system(&s.ui, false);
+        assert_eq!(s.store().get_system_name(), "Fedora Linux", "{shell:?}");
+        s.store().set_page(4);
+        if shell == Shell::Mobile {
+            // (Only what is on the screen is found: one tall enough for all of the page.)
+            s.ui.window().set_size(slint::LogicalSize::new(412.0, 3000.0));
+        }
+        for said in ["Fedora Linux", "Version 45", "Kinoite"] {
+            assert!(s.has(said), "{shell:?}: {said}");
+        }
+        assert!(!s.has("Fedora Linux 45.20261229.0 (Kinoite)"), "{shell:?}: not in one line again");
+        // All of it is still there for whoever has to tell somebody.
+        assert!(s.has("Version: 45.20261229.0 (Kinoite)"), "{shell:?}");
+        let facts = s.store().get_system_facts();
+        assert!(facts.iter().any(|fact| fact.name == "Version" && fact.value == "45.20261229.0 (Kinoite)"));
+        if shell == Shell::Tv {
+            s.store().set_page(2);
+            // (The top of the page follows the highlight a moment later.)
+            i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(1));
+            let chips: Vec<String> = s.store().get_preview_chips().iter().map(|chip| chip.text.to_string()).collect();
+            let headline = s.store().get_system_headline().to_string();
+            assert_eq!(chips, [headline.as_str(), "Version 45", "Kinoite"], "what it is and how it is, once each");
+            // Other apps' pictures arriving leave the system's own sign on its card: every
+            // picture that came took it off again, and two letters stood there.
+            // (Opening an app's page is what brings them here.)
+            s.app.open(&s.ui, "flathub:io.quillpad.Quillpad");
+            let card = s.store().get_tv_library_rows().row_data(0).unwrap().apps.row_data(0).unwrap();
+            assert_eq!((card.name.as_str(), card.author.as_str()), ("Fedora Linux", "Version 45 · Kinoite"));
+            assert!(card.icon.size().width > 0 && !card.installed, "a sign of its own, and no word of \"Installed\"");
+        }
+    }
+}
+
+/// With the remote on the system's card in a TV's Library, what it says there and at the
+/// top of the page is what the last check found, with nothing else having to be drawn anew.
+#[test]
+fn the_systems_card_says_how_it_is_doing_now() {
+    let s = start("linux-x64-fedora", Shell::Tv);
+    s.store().set_page(2);
+    let card = || {
+        let rows = s.store().get_tv_library_rows();
+        rows.iter().find_map(|row| row.apps.row_data(0).filter(|card| card.id == "crumpet:this-device")).unwrap()
+    };
+    assert!(card().summary.starts_with(s.store().get_system_headline().as_str()) && !card().has_update);
+    s.app.check_system(&s.ui, false);
+    let found = s.store().get_system_headline();
+    assert!(found.ends_with("updates available"), "{found}");
+    assert!(card().summary.starts_with(found.as_str()) && card().has_update, "{}", card().summary);
+    // (At the top: `head-app` changed, and asked anew.)
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(1));
+    assert_eq!(s.store().get_preview_for(), "crumpet:this-device");
+    assert_eq!(s.store().get_preview_chips().row_data(0).unwrap().text, found);
+}
+
+/// Where words are drawn large, what there is to say of a TV runs on below its edge: Down
+/// brings up the last of what is waiting, then the last of what is known, and Up goes back.
+/// With a sentence over the buttons too, which pushes them down. (In German: `german.rs`.)
+#[test]
+fn all_there_is_to_say_of_a_tv_can_be_read_with_large_words() {
+    let s = start("linux-x64-fedora", Shell::Tv);
+    s.app.check_system(&s.ui, false);
+    s.store().set_page(4);
+    // (The largest there is to choose.)
+    s.store().set_text_size(1.3);
+    s.store().set_system_detail("The list of updates was fetched within the last hour. ".repeat(3).into());
+    let height = s.ui.window().size().height as f32 / s.ui.window().scale_factor();
+    let facts: Vec<String> = s.store().get_system_facts().iter().map(|f| format!("{}: {}", f.name, f.value)).collect();
+    let updates: Vec<_> = s.store().get_system_updates().iter().collect();
+    assert!(updates.len() > 6, "a long list");
+    let last_update = updates.last().map(|update| format!("{}   {}", update.name, update.change)).unwrap();
+    let last_fact = facts.last().unwrap();
+    // Where it ends, if any of it is on the screen, and whether all of it is.
+    let bottom = |label: &str| {
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+        s.labelled(label).first().map(|shown| shown.absolute_position().y + shown.size().height)
+    };
+    let whole = |label: &str| bottom(label).is_some_and(|bottom| bottom <= height);
+    let start = bottom(&facts[1]);
+    assert!(whole(&facts[1]) && !whole(last_fact), "there is more than fits");
+    // (More presses than there are lines: it stops at the end.)
+    let presses = updates.len() + facts.len();
+    for _ in 0..presses {
+        s.press(Key::DownArrow);
+    }
+    assert!(whole(&last_update), "the last of what is waiting");
+    assert!(whole(last_fact), "the last of what is known");
+    for _ in 0..presses {
+        if bottom(&facts[1]) != start {
+            s.press(Key::UpArrow);
+        }
+    }
+    assert_eq!(bottom(&facts[1]), start);
+}
+
+/// Long sentences over the buttons push them down: the one that is lit is on the screen
+/// all the same, the last as well as the first. It was lit below the edge.
+#[test]
+fn the_lit_button_of_a_tvs_system_is_on_the_screen_with_large_words() {
+    let s = start("linux-x64-fedora", Shell::Tv);
+    s.app.check_system(&s.ui, false);
+    s.store().set_page(4);
+    s.store().set_text_size(1.3);
+    let height = s.ui.window().size().height as f32 / s.ui.window().scale_factor();
+    let whole = |label: &str| {
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+        let shown = s.labelled(label);
+        shown.first().is_some_and(|shown| shown.absolute_position().y + shown.size().height <= height)
+    };
+    // (As many as it takes: on a Mac, whose letters are narrower, eight still fitted.)
+    let sentence = "The list of updates was fetched within the last hour. ";
+    let more_than_fits = (1..=40).any(|times| {
+        s.store().set_system_detail(sentence.repeat(times).into());
+        !whole("Desktop layout")
+    });
+    assert!(more_than_fits, "more than fits");
+    assert!(whole("Update system"), "the first button");
+    for _ in 0..3 {
+        s.press(Key::RightArrow);
+    }
+    assert!(whole("Desktop layout"), "the last button");
+    for _ in 0..3 {
+        s.press(Key::LeftArrow);
+    }
+    assert!(whole("Update system"), "the first again");
+}
+
+/// A fact too long for even a whole line moves along; where nothing may move, its box has
+/// a second line for it, and what is under it makes room.
+#[test]
+fn a_long_fact_has_a_second_line_where_nothing_may_move() {
+    let s = start("linux-x64-fedora", Shell::Tv);
+    s.store().set_page(4);
+    let fact = |name: &str, value: String| crumpet_market::Fact { name: name.into(), value: value.into() };
+    let long = "Processor with a long name ".repeat(4);
+    let facts = vec![fact("Processor", long.clone()), fact("Memory", "16 GB".into())];
+    s.store().set_system_facts(slint::ModelRc::new(slint::VecModel::from(facts)));
+    let place = |label: &str| {
+        let found = s.labelled(label);
+        let shown = found.first().unwrap();
+        (shown.absolute_position().y, shown.size().height)
+    };
+    let labels = [format!("Processor: {long}"), "Memory: 16 GB".to_string()];
+    let (still, under) = (place(&labels[0]), place(&labels[1]));
+    s.ui.global::<Theme>().set_reduce_motion(true);
+    let (tall, moved) = (place(&labels[0]), place(&labels[1]));
+    assert!(tall.1 > still.1 * 1.2, "a line more: {} and {}", still.1, tall.1);
+    assert!((moved.0 - under.0 - (tall.1 - still.1)).abs() < 0.5 && moved.1 == under.1, "the next makes room");
+}
+
 /// A system update that fails opens its log by itself, with what went wrong over it,
 /// on a desk, a phone and a TV. All of it is kept in a file with the settings, less a
 /// password an address carried; the log can be shown again from the Library and

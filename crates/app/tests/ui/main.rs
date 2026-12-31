@@ -28,6 +28,7 @@ mod details;
 mod device;
 mod dialogs;
 mod discover;
+mod dropdowns;
 mod family;
 #[cfg(target_os = "linux")]
 mod first;
@@ -48,9 +49,12 @@ mod remote;
 #[cfg(target_os = "linux")]
 mod reopening;
 mod reviews;
+mod sales;
 mod search;
 mod settings;
+mod sideways;
 mod spoken;
+mod switching;
 mod tested;
 mod tips;
 mod tv;
@@ -79,6 +83,9 @@ struct Session {
 /// run, filled the temporary folder of the machine the tests are written on.
 impl Drop for Session {
     fn drop(&mut self) {
+        // (A window that is shown keeps itself, and with it all of its store: some 20 MB for
+        // each of the hundreds of tests here, more than a 16 GB machine had by the end.)
+        let _ = self.ui.hide();
         let root = self.dirs.downloads.parent().map(std::path::Path::to_path_buf);
         let ours =
             |root: &PathBuf| root.file_name().is_some_and(|name| name.to_string_lossy().starts_with("bilby-ui-"));
@@ -379,6 +386,7 @@ fn start_on(
             let asked = awake.clone();
             Arc::new(move |on| asked.lock().unwrap().push(on))
         }),
+        catalog_factory: CATALOG.with(|made| made.borrow().clone()),
         ..Default::default()
     };
     let (ui, app) = build(&options).unwrap();
@@ -399,6 +407,9 @@ thread_local! {
     /// Steam's libraries for the next store this test starts: its own stand-in folder,
     /// where it writes Steam's manifests. (Unset: wherever Steam keeps them here.)
     static STEAM_LIBRARY: std::cell::RefCell<Option<Vec<PathBuf>>> = const { std::cell::RefCell::new(None) };
+    /// What makes the catalog of the next store this test starts, where the made-up one is
+    /// not enough. (Unset: the made-up one.)
+    static CATALOG: std::cell::RefCell<Option<crumpet_market::CatalogFactory>> = const { std::cell::RefCell::new(None) };
 }
 
 thread_local! {
@@ -434,6 +445,11 @@ fn no_tips() -> String {
     let ids = "github updates tv steam gog epic flatpak flathub kernel keyring browser community multilib android sync family music";
     let away: Vec<String> = ids.split(' ').map(|id| format!(r#"{{"tip":"{id}","since":1,"times":2}}"#)).collect();
     format!(r#"{{"settings":{{"welcomed":true,"tips_away":[{}]}}}}"#, away.join(","))
+}
+
+/// The button that opens the first of the day's picks.
+fn view_first_pick(s: &Session) -> String {
+    format!("View {}", s.store().get_picks().row_data(0).expect("a pick").name)
 }
 
 impl Session {
@@ -703,10 +719,7 @@ fn assert_fits(s: &Session, what: &str) {
             if s.store().get_page() == 6 && parts.contains(&label.as_str()) {
                 continue;
             }
-            // And the languages and the row of Settings' sections.
-            if s.store().get_languages().iter().any(|choice| choice.label == label) {
-                continue;
-            }
+            // And the row of Settings' sections.
             let sections = ["General", "What is shown", "Privacy", "Accounts", "Family", "Updates", "Storage"];
             if s.store().get_page() >= 3 && (sections.contains(&label.as_str()) || label.starts_with("This device: ")) {
                 continue;

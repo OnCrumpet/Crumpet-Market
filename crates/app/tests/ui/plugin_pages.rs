@@ -42,7 +42,7 @@ fn each_place_asked_about_apps_is_a_plugin_with_a_switch_of_its_own() {
         assert!(s.saved().settings.not_asked.is_empty());
         assert_eq!(row(&s, "info:wikipedia").status, "");
         // Its page: what it is sent, and its website.
-        s.click_further_down("Wikipedia. A few lines about an app");
+        s.click_further_down("Wikipedia. A few lines about an app, and how often people read about it");
         assert_eq!((s.store().get_plugins_view(), s.store().get_plugin().id.as_str()), (2, "info:wikipedia"));
         assert!(s.has("What it is sent") && !s.has("How safe is it?"));
         assert_eq!(s.store().get_plugin_site(), "https://www.wikipedia.org/");
@@ -53,6 +53,91 @@ fn each_place_asked_about_apps_is_a_plugin_with_a_switch_of_its_own() {
     let s = start("windows-x64", Shell::Desktop);
     s.click("Plugins");
     assert!(rows(&s, PLACES).iter().all(|row| row.id != "info:protondb" && row.id != "info:anticheat"));
+}
+
+/// How apps run on Apple's chips is a question on a Mac with one, and nowhere else: only there
+/// it has a row, and is named among the lists that are the same for everyone.
+#[test]
+fn does_it_arm_is_a_plugin_on_a_mac_with_apples_chips() {
+    const LIST_SENT: &str = "Crumpet Market fetches a list that is the same for everyone, from GitHub. Which app you are looking at is not told. Switched off, the list is not fetched, and nothing from it is shown.";
+    let s = start("macos-arm64", Shell::Desktop);
+    s.click("Plugins");
+    assert_eq!(row(&s, "info:doesitarm").name, "Does It ARM");
+    assert!(row(&s, "info:doesitarm").on && s.store().get_asks_apples_chips());
+    // (Those named there are told which app it is. This one is not.)
+    assert!(!s.store().get_places_asked().contains("ARM"), "{}", s.store().get_places_asked());
+    s.open_plugin("info:doesitarm");
+    assert!(s.has("What it is sent") && !s.labelled(LIST_SENT).is_empty());
+    assert_eq!(s.store().get_plugin_site(), "https://doesitarm.com/");
+    s.click("Use Does It ARM");
+    assert_eq!(s.saved().settings.not_asked, ["doesitarm"]);
+    assert!(!row(&s, "info:doesitarm").on && !s.store().get_asks_apples_chips());
+    // What leaves this device says so, as long as it is asked.
+    const LISTS: &str = "GitHub: how to set apps up, which websites suit a TV and, if you added a plugin from Community, which plugins were reported. Which app you are looking at is not told.\nGitHub, for which apps Crumpet's testers tried\nGitHub, for which games' anti-cheat stops them on Linux";
+    let with_it = format!("{LISTS}\nGitHub, for which apps run on Apple's chips");
+    tall(&s);
+    s.click("Settings");
+    assert!(s.has(LISTS) && !s.has(&with_it));
+    s.store().invoke_switch_plugin("info:doesitarm".into(), true);
+    assert!(s.has(&with_it) && !s.has(LISTS));
+
+    for device in ["macos-x64", "linux-arm64-debian", "windows-arm64"] {
+        let s = start(device, Shell::Desktop);
+        s.click("Plugins");
+        assert!(rows(&s, PLACES).iter().all(|row| row.id != "info:doesitarm"), "{device}");
+        assert!(!s.store().get_asks_apples_chips(), "{device}");
+    }
+}
+
+/// The pictures of a distribution's packages are fetched from a place of their own: it has a
+/// switch, is named among what leaves this device, and says what it is sent.
+#[test]
+fn the_pictures_of_system_packages_are_a_plugin_where_there_are_such_packages() {
+    const PICTURES_SENT: &str = "When a system package's page opens, or it is shown among others, its pictures are fetched from your distribution's picture server or GitHub, which can tell from them which app it is. Like any website, they see this device's network address. Switched off, these pictures are not fetched.";
+    let s = start("linux-x64-arch", Shell::Desktop);
+    s.click("Plugins");
+    let server = "your distribution's picture server";
+    for place in rows(&s, PLACES).iter().filter(|row| row.id != "info:package-pictures") {
+        s.store().invoke_switch_plugin(place.id.clone(), false);
+    }
+    assert_eq!(s.store().get_places_asked(), format!("{server}, GitHub"), "the only one that is still asked");
+    s.open_plugin("info:package-pictures");
+    assert!(s.has("What it is sent") && !s.labelled(PICTURES_SENT).is_empty());
+    s.store().invoke_switch_plugin("info:package-pictures".into(), false);
+    assert_eq!(s.store().get_places_asked(), "");
+    assert!(s.saved().settings.not_asked.iter().any(|id| id == "package-pictures"));
+
+    let s = start("windows-x64", Shell::Desktop);
+    s.click("Plugins");
+    assert!(rows(&s, PLACES).iter().all(|row| row.id != "info:package-pictures"));
+    assert!(!s.store().get_places_asked().contains(server));
+}
+
+/// Where makers take donations is asked of GitHub, and how often an article is read of
+/// Wikimedia: each is named among what leaves this device, once, for as long as it is asked.
+#[test]
+fn donation_links_have_a_switch_and_github_is_named_once() {
+    use crumpet_fetch::meta::Section;
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = start("linux-x64-arch", shell);
+        let place = row(&s, "info:funding");
+        assert!(place.on && place.name == "Donation links", "{shell:?}");
+        let named = |name: &str| s.store().get_places_asked().split(", ").filter(|asked| *asked == name).count();
+        let switch = |id: &str, on: bool| s.store().invoke_switch_plugin(id.into(), on);
+        assert_eq!((named("GitHub"), named("Wikimedia")), (1, 1), "{shell:?}");
+        // (These two may ask it as well.)
+        switch("info:osv", false);
+        switch("info:package-pictures", false);
+        assert_eq!(named("GitHub"), 1, "{shell:?}: for the donations alone");
+        switch("info:funding", false);
+        assert_eq!(named("GitHub"), 0, "{shell:?}");
+        assert!(s.saved().settings.not_asked.iter().any(|id| id == "funding"), "{shell:?}");
+        let left_out = || s.saved().settings.switches().left_out();
+        assert!(left_out().contains(&Section::Funding) && !left_out().contains(&Section::Views), "{shell:?}");
+        switch("info:wikipedia", false);
+        assert_eq!(named("Wikimedia"), 0, "{shell:?}");
+        assert!(left_out().contains(&Section::Views), "{shell:?}: the readers go with the article");
+    }
 }
 
 #[test]

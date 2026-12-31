@@ -1,11 +1,13 @@
 // Desktop: sidebar navigation, a search field that is always visible, and a card grid
 // that reflows with the window. Built for a pointer and a keyboard:
 // Ctrl+K or Ctrl+F jumps to search, Escape goes back, Tab walks through everything.
+import { GiveawayBanner } from "@CrumpetKit";
 import { GameBody } from "games.slint";
 import { Theme, SourceHues } from "theme.slint";
 import { AppCard, Section, Store } from "types.slint";
 import { AppIcon, Button, Busy, Chip, ChipRow, ChoiceChip, EmptyState, ProgressBar, SearchField, Appear, FadeIn, Press, LimitBanner, InstallCorner } from "widgets.slint";
-import { CardLook, ActivityStrip, OnePick, AppTile, NotOffered, ResultRow, GameKinds, KindFilter, ResultOrder, SourceBrowser, SourceFilter, Picks, SaleBanner, NewVersionBanner, SideBySide, NewsPanel, ReviewPanel, SourcesPanel, RoomPanel, TopChart, UpdatesBanner, Welcome } from "lists.slint";
+import { CardLook, ActivityStrip, OnePick, AppTile, NotOffered, ResultRow, KindFilter, ResultOrder, SourceBrowser, SourceFilter, Picks, SaleBanner, NewVersionBanner, SideBySide, NewsPanel, ReviewPanel, SourcesPanel, RoomPanel, TopChart, UpdatesBanner, Welcome } from "lists.slint";
+import { CategoryBanner, CategoryGrid, CategoryMark, GameKinds } from "categories.slint";
 import { DetailsBody } from "details.slint";
 import { LibraryBody } from "library.slint";
 import { SettingsBody } from "settings-page.slint";
@@ -132,6 +134,9 @@ export component DesktopShell inherits Rectangle {
             Store.page = Store.system-from;
         } else if (Store.page == 6) {
             Store.plugins-back();
+        } else if (Store.page == 1 && Store.browsed.id != "") {
+            // From one of the categories, to all of them.
+            Store.show-categories();
         } else if (Store.page == 1 && Store.from-plugins) {
             // One source, chosen in Plugins.
             Store.leave-search();
@@ -144,6 +149,10 @@ export component DesktopShell inherits Rectangle {
         if (page == 0) {
             // Home is Home: a search that was open is put away.
             Store.leave-search();
+            return;
+        }
+        if (page == 7) {
+            Store.show-categories();
             return;
         }
         Store.close-details();
@@ -267,11 +276,21 @@ export component DesktopShell inherits Rectangle {
                     NavItem {
                         label: @tr("Search");
                         icon: @image-url("icons/search.svg");
-                        active: Store.page == 1 && !Store.details-open;
+                        active: Store.page == 1 && Store.browsed.id == "" && !Store.details-open;
                         clicked => {
+                            // (A category being browsed has its page: Search starts empty.)
+                            if (Store.browsed.id != "") {
+                                Store.leave-search();
+                            }
                             root.go(1);
                             search.grab-focus();
                         }
+                    }
+                    NavItem {
+                        label: @tr("Categories");
+                        icon: @image-url("icons/categories.svg");
+                        active: (Store.page == 7 || (Store.page == 1 && Store.browsed.id != "")) && !Store.details-open;
+                        clicked => { root.go(7); }
                     }
                     NavItem {
                         label: @tr("Library");
@@ -483,6 +502,17 @@ export component DesktopShell inherits Rectangle {
                                         // A row that comes into view says so: a website's icon is fetched
                                         // from the site itself, so only for rows the person has seen.
                                         changed in-view => { if (self.in-view) { Store.row-seen(section.title); } }
+                                    // What usually costs money and is free for a while.
+                                    if Store.category == "" && section.look == 15 : VerticalLayout {
+                                        padding-bottom: 28px;
+                                        GiveawayBanner {
+                                            games: Store.home-giveaways;
+                                            note: Store.giveaways-note;
+                                            art(one, large) => { large ? Store.picture-at(one.id, one.picture, 5, Store.pictures-tick) : one.picture }
+                                            chosen(id) => { Store.open(id); }
+                                            all => { Store.category = section.title; Store.browse-category(section.title); }
+                                        }
+                                    }
                                     // What is on sale, as a banner of its own while every row is shown.
                                     if Store.category == "" && section.look == 1 : VerticalLayout {
                                         padding-bottom: 28px;
@@ -536,9 +566,9 @@ export component DesktopShell inherits Rectangle {
                                     // Apps that do the same job as one the person has, as a table.
                                     if Store.category == "" && section.look == 5 : VerticalLayout {
                                         padding-bottom: 28px;
-                                        SideBySide { section: section; }
+                                        SideBySide { section: section; narrow: root.width < 1060px; }
                                     }
-                                    if section.look != 4 && section.look != 14 && ((Store.category == "" && section.look != 1 && section.look != 2 && section.look != 5 && section.look != 6 && section.look != 7 && section.look != 8 && section.look != 9 && section.look != 10 && section.look != 13) || Store.category == section.title) : VerticalLayout {
+                                    if section.look != 4 && section.look != 14 && ((Store.category == "" && section.look != 1 && section.look != 2 && section.look != 5 && section.look != 6 && section.look != 7 && section.look != 8 && section.look != 9 && section.look != 10 && section.look != 13 && section.look != 15) || Store.category == section.title) : VerticalLayout {
                                         spacing: 14px;
                                         padding-bottom: 28px;
                                         HorizontalLayout {
@@ -553,6 +583,7 @@ export component DesktopShell inherits Rectangle {
                                                     background: SourceHues.of(section.apps[0].source-hue);
                                                 }
                                             }
+                                            if section.kind != "" : CategoryMark { kind: section.kind; size: 40px; }
                                             VerticalLayout {
                                                 alignment: center;
                                                 spacing: 2px;
@@ -645,7 +676,8 @@ export component DesktopShell inherits Rectangle {
                                 padding-top: 14px;
                                 spacing: 14px;
                                 alignment: start;
-                                Heading {
+                                if Store.browsed.id != "" && Store.page == 1 : CategoryBanner { }
+                                if Store.browsed.id == "" : Heading {
                                     text: Store.searching ? @tr("Searching…") : Store.searched && Store.query != "" ? @tr("Results for “{}”", Store.query) : Store.searched ? @tr("Results") : @tr("Search");
                                     accessible-live-region: AccessibleLiveness.polite;
                                 }
@@ -659,7 +691,7 @@ export component DesktopShell inherits Rectangle {
                                     wrap: word-wrap;
                                 }
                                 if Store.browse-sources.length > 1 && !Store.searching && (!Store.searched || Store.pinned-source != "") : SourceBrowser { }
-                                if Store.game-kinds.length > 0 && !Store.searching : GameKinds { }
+                                if Store.game-kinds.length > 0 && Store.page == 1 : GameKinds { }
                                 if Store.result-sources.length > 1 && !Store.searching && Store.pinned-source == "" : SourceFilter { }
                                 if Store.result-kinds.length > 1 && !Store.searching : KindFilter { }
                                 if Store.results-found > 1 && !Store.searching : ResultOrder { }
@@ -687,22 +719,7 @@ export component DesktopShell inherits Rectangle {
                                         wrap: word-wrap;
                                     }
                                 }
-                                // Every kind of app, for whoever would sooner look than type:
-                                // before a search, and after one that found nothing.
-                                if Store.tv-categories.length > 0 && !Store.searching && Store.results.length == 0 : VerticalLayout {
-                                    spacing: 8px;
-                                    Text { text: @tr("Browse by kind"); color: Theme.text-dim; font-size: Theme.text-small; font-weight: 700; }
-                                    ChipRow {
-                                        height: 32px;
-                                        for kind in Store.tv-categories : ChoiceChip {
-                                            text: kind.name;
-                                            accessible-label: @tr("Browse {}", kind.name);
-                                            accessible-item-selectable: false;
-                                            clicked => { Store.open(kind.id); }
-                                        }
-                                    }
-                                }
-                                if Store.recent.length > 0 && !Store.searching : ChipRow {
+                                if Store.recent.length > 0 && !Store.searching && Store.browsed.id == "" : ChipRow {
                                     height: 32px;
                                     VerticalLayout {
                                         alignment: center;
@@ -718,13 +735,20 @@ export component DesktopShell inherits Rectangle {
                                         }
                                     }
                                 }
+                                // Every kind of app, for whoever would sooner look than type:
+                                // before a search, and after one that found nothing.
+                                if Store.tv-categories.length > 0 && !Store.searching && Store.results.length == 0 && Store.page == 1 : VerticalLayout {
+                                    spacing: 10px;
+                                    Text { text: @tr("Browse by kind"); color: Theme.text-dim; font-size: Theme.text-small; font-weight: 700; }
+                                    CategoryGrid { }
+                                }
                                 // A search's results one to a line, each saying why it was
                                 // found; a kind or a source browsed in full stays a grid.
                                 if Store.results.length > 0 && Store.results[0].matched != "" : VerticalLayout {
                                     spacing: 10px;
                                     for app in Store.results : ResultRow {
                                         app: app;
-                                        short-mark: root.width < 1080px;
+                                        narrow: root.width < 1080px;
                                         pointed => { Store.results-held = true; }
                                         clicked => { if (!Store.results-just-moved) { Store.open(app.id); } }
                                     }
@@ -734,6 +758,30 @@ export component DesktopShell inherits Rectangle {
                                     title: @tr("No apps for this device");
                                     body: @tr("Try a different name, or check the spelling. Projects without a file for {} are left out.", Store.platform-title);
                                 }
+                            }
+                        }
+                    }
+
+                    // Every category, each with its picture.
+                    Appear {
+                        shown: !Store.details-open && Store.page == 7;
+                        Flickable {
+                            property <int> turn-tick: Store.turn-tick;
+                            changed turn-tick => {
+                                if (Store.page == 7 && !Store.details-open) {
+                                    self.content-y = Store.turned(self.content-y, self.height, self.content-height);
+                                }
+                            }
+                            property <length> side: max(32px, (self.width - min(1240px, self.width * 0.9)) / 2);
+                            VerticalLayout {
+                                padding: 32px;
+                                padding-left: parent.side;
+                                padding-right: parent.side;
+                                padding-top: 14px;
+                                spacing: 14px;
+                                alignment: start;
+                                Heading { text: @tr("Categories"); }
+                                if Store.page == 7 : CategoryGrid { }
                             }
                         }
                     }

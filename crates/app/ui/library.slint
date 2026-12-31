@@ -7,6 +7,7 @@ import { AppCard, LibraryRow, Store } from "types.slint";
 import { AppIcon, Button, Busy, ConfirmButton, ProgressBar, EmptyState, Press, Toggle } from "widgets.slint";
 import { AppRow } from "lists.slint";
 import { InfoRow } from "details.slint";
+import { SystemBoxes, SystemHero, SystemLook, SystemMark } from "system.slint";
 
 component LibraryItem inherits Rectangle {
     in property <LibraryRow> entry;
@@ -132,10 +133,9 @@ component LibraryItem inherits Rectangle {
     }
 }
 
-// The colour that goes with the system's state: calm when fine, loud when not.
 component SystemHeadline inherits Text {
     text: Store.system-headline;
-    color: Store.system-state == 2 && !Store.system-restart ? Theme.ok : Store.system-state == 5 ? Theme.bad : Store.system-state == 3 || Store.system-restart ? Theme.warn : Theme.text;
+    color: SystemLook.tone;
     font-weight: 700;
     overflow: elide;
 }
@@ -155,10 +155,19 @@ export component SystemCard inherits Rectangle {
         HorizontalLayout {
             spacing: 12px;
             VerticalLayout {
+                alignment: center;
+                AppIcon { icon: Store.picture-at("crumpet:this-device", Store.system-logo, 0, Store.pictures-tick); size: 44px; }
+            }
+            VerticalLayout {
                 horizontal-stretch: 1;
                 alignment: center;
                 spacing: 3px;
-                Text { text: Store.system-name; color: Theme.text; font-size: Theme.text-field; font-weight: 700; overflow: elide; }
+                HorizontalLayout {
+                    spacing: 8px;
+                    alignment: start;
+                    Text { min-width: 0px; text: Store.system-name; color: Theme.text; font-size: Theme.text-field; font-weight: 700; overflow: elide; }
+                    if Store.system-version != "" : Text { text: Store.system-version; color: Theme.text-dim; font-size: Theme.text-field; }
+                }
                 SystemHeadline { font-size: Theme.text-body; }
             }
             if !compact && Store.system-state == 3 && Store.system-packages > 0 : VerticalLayout {
@@ -228,6 +237,9 @@ export component SystemBody inherits Rectangle {
     // How wide what is on the page may be. The page itself fills the window, so the
     // wheel scrolls it wherever the pointer is, also beside what it shows.
     in property <length> widest: 100000px;
+    // How far the wheel was turned beside the page, in all (settings-page.slint): the
+    // page follows it.
+    in property <length> wheeled;
     in property <bool> compact;
     property <bool> all-updates: false;
     property <int> shown: root.all-updates ? Store.system-updates.length : min(Store.system-updates.length, 8);
@@ -238,6 +250,13 @@ export component SystemBody inherits Rectangle {
                 self.content-y = Store.turned(self.content-y, self.height, self.content-height);
             }
         }
+        property <length> followed;
+        property <length> wheeled: root.wheeled;
+        init => { self.followed = root.wheeled; }
+        changed wheeled => {
+            self.content-y = clamp(self.content-y + self.wheeled - self.followed, min(0px, self.height - self.content-height), 0px);
+            self.followed = self.wheeled;
+        }
         VerticalLayout {
             padding: compact ? 16px : 32px;
             padding-right: (compact ? 16px : 32px) + max(0px, root.width - root.widest);
@@ -245,11 +264,7 @@ export component SystemBody inherits Rectangle {
             spacing: 16px;
             alignment: start;
 
-            VerticalLayout {
-                spacing: 4px;
-                Text { text: Store.system-name; color: Theme.text; font-size: compact ? 22px : 28px; font-weight: 700; wrap: word-wrap; }
-                Text { text: Store.system-tagline; color: Theme.text-dim; font-size: Theme.text-body; overflow: elide; }
-            }
+            SystemHero { logo: compact ? 60px : 84px; name: compact ? 22px : 30px; small: compact ? 12px : 13px; pad: compact ? 14px : 18px; }
 
             // The answer at a glance, and the one thing to do about it.
             Rectangle {
@@ -262,7 +277,11 @@ export component SystemBody inherits Rectangle {
                     width: parent.width;
                     padding: 16px;
                     spacing: 12px;
-                    if Store.system-supported : SystemHeadline { font-size: compact ? 18px : 22px; accessible-role: text; }
+                    if Store.system-supported : HorizontalLayout {
+                        spacing: 12px;
+                        SystemMark { size: compact ? 32px : 38px; }
+                        SystemHeadline { horizontal-stretch: 1; min-width: 0px; font-size: compact ? 18px : 22px; vertical-alignment: center; accessible-role: text; }
+                    }
                     if Store.system-detail != "" : Text { text: Store.system-detail; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; }
                     if Store.system-restart : Text {
                         text: Store.restart-updates ? @tr("Restart this device to finish: something that was updated is still running in its old version.") : Store.restart-title;
@@ -381,8 +400,11 @@ export component SystemBody inherits Rectangle {
             VerticalLayout {
                 spacing: 0px;
                 Text { text: @tr("Information"); color: Theme.text; font-size: Theme.text-heading; font-weight: 700; }
-                Rectangle { height: 6px; }
-                for fact in Store.system-facts : InfoRow { name: fact.name; value: fact.value; }
+                Rectangle { height: compact ? 6px : 10px; }
+                if !compact : SystemBoxes { }
+                if !compact : Rectangle { height: 6px; }
+                // (One to a line, and without the whole name in one line, as on the wider layouts.)
+                for fact in compact ? Store.system-tiles(0, Store.system-facts, Store.system-taken) : [] : InfoRow { name: fact.name; value: fact.value; }
                 InfoRow { name: "Crumpet Market"; value: Store.app-version; }
             }
 
@@ -584,7 +606,10 @@ export component LibraryBody inherits Rectangle {
         }
         VerticalLayout {
             padding: compact ? 16px : 32px;
-            padding-right: (compact ? 16px : 32px) + max(0px, root.width - root.widest);
+            // In the middle of a wide screen, as an app's page is.
+            property <length> side: (compact ? 16px : 32px) + max(0px, (root.width - root.widest) / 2);
+            padding-left: self.side;
+            padding-right: self.side;
             padding-top: compact ? 8px : 14px;
             spacing: 12px;
             alignment: start;

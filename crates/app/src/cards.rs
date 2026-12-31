@@ -5,10 +5,36 @@ use crate::state::{Favourite, InstalledApp};
 use crate::text::{counted, initials, l, ratings_text};
 use crate::{i18n, App, AppCard, AppWindow, OptionRow, Store};
 use crumpet_fetch::catalog::UpdateStatus;
-use crumpet_fetch::model::{human_size, AppId, AppSummary, InstallOption, SourceKind};
+use crumpet_fetch::model::{human_size, AppId, AppSummary, Discount, InstallOption, SourceKind};
 use crumpet_fetch_install::install::{self, Action};
 use slint::{Model, ModelRc, SharedString, VecModel};
 use std::sync::Arc;
+
+/// What a source said of an app when it was last on a card: what it costs, or its version
+/// where it costs nothing; and on sale, the usual price and how much is off ("−50%").
+#[derive(Clone, Default)]
+pub(crate) struct SourceFact {
+    pub(crate) fact: String,
+    pub(crate) was: String,
+    pub(crate) off: String,
+}
+
+/// How much is off, as it is said beside every price on sale: "−50%". Worked out from the
+/// two prices where the store gave the old one and no figure; empty where that cannot be.
+pub(crate) fn cut_said(cut: &Discount, price: &str) -> String {
+    let cents = crumpet_fetch::safety::price_cents;
+    let percent = match cut.percent {
+        0 => cents(&cut.was)
+            .zip(cents(price))
+            .filter(|(was, now)| now < was)
+            .map_or(0, |(was, now)| (u128::from(was - now) * 100 + u128::from(was / 2)) / u128::from(was)),
+        said => said.into(),
+    };
+    if percent == 0 {
+        return String::new();
+    }
+    format!("−{percent}%")
+}
 
 /// How a listing shows something for adults: the card as it is, but for its logo,
 /// which is covered, and what it says about itself, which gives way to a warning
@@ -20,6 +46,9 @@ pub(crate) fn covered(card: AppCard) -> AppCard {
         tint: slint::Color::from_rgb_u8(0x55, 0x5b, 0x68),
         icon: Default::default(),
         adult: true,
+        byline: card.author.clone(),
+        foot: SharedString::new(),
+        more: SharedString::new(),
         ..card
     }
 }
@@ -71,6 +100,17 @@ pub(crate) fn source_hue(kind: SourceKind) -> i32 {
         SourceKind::FreeToGame => 25,
         // The person's own console games, and what other launchers installed: no store's.
         SourceKind::Retro | SourceKind::Elsewhere => 0,
+        // (Not offered yet: see `not_yet`.)
+        SourceKind::AddOns
+        | SourceKind::Extensions
+        | SourceKind::Server
+        | SourceKind::HuggingFace
+        | SourceKind::Scoop
+        | SourceKind::AppImageHub
+        | SourceKind::DebGet
+        | SourceKind::Obtainium
+        | SourceKind::Fonts
+        | SourceKind::Sparkle => 0,
     }
 }
 
@@ -111,6 +151,106 @@ pub(crate) fn summary_source_name(app: &AppSummary) -> String {
         (SourceKind::Repo, Some(origin)) if !origin.trim().is_empty() => origin.to_string(),
         _ => app.id.source.label().to_string(),
     }
+}
+
+/// What a tile says besides its name, its description and its figures: the line under
+/// the name, what stands in the figures' place where there are none, and what goes in the
+/// lines a short description leaves free. Whatever an app has nothing to say of (many
+/// have no maker, no rating or a description of three words), its tile fills with
+/// something else that is known, and nothing is said twice.
+#[derive(Debug, Default, PartialEq)]
+pub(crate) struct Fillers {
+    pub byline: String,
+    pub foot: String,
+    pub more: String,
+}
+
+/// `figures`: a rating or a count stands on the tile's last line. `used`: how many use it,
+/// where the rating has the place that would have been in.
+pub(crate) fn fillers(app: &AppSummary, figures: bool, used: &str) -> Fillers {
+    const MOST: usize = 2;
+    let web = app.id.source == SourceKind::Web;
+    // What the card's chip says already: a store's list that names no maker gives the
+    // store's name in their place, and a website's chip may be its address. (And some makers
+    // are named as their app is.)
+    // (A torrent's says only that it is one: where it was found is worth the line.)
+    let chip = match app.id.source {
+        SourceKind::Torrent => "Torrent",
+        source => app.origin.as_deref().unwrap_or(source.label()),
+    };
+    let said = |name: &str| [chip, app.id.source.label(), app.name.trim()].contains(&name);
+    let maker = Some(app.author.trim()).filter(|maker| !said(maker)).unwrap_or_default();
+    // (A website's address, which a list kept by hand gives no maker for.)
+    let host = if web { app.id.key.trim_start_matches("www.") } else { "" };
+    let host = if said(host) { "" } else { host };
+    let game = app.game_kind.and_then(|key| crumpet_fetch::categories::GAME_KINDS.iter().find(|kind| kind.key == key));
+    // (Of what is only sold at a store of games, "Games" says nothing.)
+    let filed = app.categories.first().filter(|key| !(**key == "games" && app.id.source.has_only_games()));
+    let filed = filed.and_then(|key| crumpet_fetch::categories::by_key(key));
+    let mut kind = game.map(|kind| kind.title).or(filed.map(|kind| kind.title)).map(i18n::tr).unwrap_or_default();
+    let byline = match (maker.is_empty(), host.is_empty()) {
+        (false, _) => maker.to_string(),
+        (true, false) => host.to_string(),
+        (true, true) => std::mem::take(&mut kind),
+    };
+    // (Of what the system has, some say only that it is "installed".)
+    let version = app.version.as_deref().map(str::trim).filter(|said| said.contains(|c: char| c.is_ascii_digit()));
+    let version =
+        version.map(|version| i18n::tr("Version {}").replacen("{}", version.trim_start_matches(['v', 'V']), 1));
+    // (Which browser is on its page: with its name the line was too long for a TV's tile in
+    // most languages.)
+    let opens = if web { i18n::tr("Opens in a browser") } else { String::new() };
+    let licence = i18n::tr(crumpet_fetch::advice::licence_kind(app.license.as_deref().unwrap_or_default()));
+    // The most telling first.
+    let mut known: Vec<String> = [opens, kind, licence, used.to_string(), version.unwrap_or_default()]
+        .into_iter()
+        .filter(|said| !said.is_empty())
+        .collect();
+    let foot = if figures || known.is_empty() { String::new() } else { known.remove(0) };
+    known.truncate(MOST);
+    Fillers { byline, foot, more: known.join(BETWEEN) }
+}
+
+/// Between two of the things a tile says on one line.
+const BETWEEN: &str = "  ·  ";
+
+/// A card in a row of this name: it does not say the row's own name again ("Web browsers"
+/// on every tile under "Web browsers"). Nor, in a search, the word it was found by.
+pub(crate) fn under(card: AppCard, heading: &str) -> AppCard {
+    let mut said: std::collections::VecDeque<&str> =
+        card.more.split(BETWEEN).filter(|said| !said.is_empty() && *said != heading).collect();
+    let foot = match card.foot == heading && !heading.is_empty() {
+        true => said.pop_front().unwrap_or_default().into(),
+        false => card.foot.clone(),
+    };
+    let more = Vec::from(said).join(BETWEEN).into();
+    let byline = if card.byline == heading { SharedString::new() } else { card.byline.clone() };
+    AppCard { byline, foot, more, ..card }
+}
+
+/// The same for an app known by little more than its name: one in the library, or a favourite.
+pub(crate) fn fillers_of(id: &str, name: &str, author: &str, version: &str) -> Fillers {
+    let Some(id) = AppId::parse(id) else { return Fillers { byline: author.to_string(), ..Default::default() } };
+    let mut app = AppSummary::new(id, name);
+    app.author = author.to_string();
+    app.version = Some(version.to_string());
+    fillers(&app, false, "")
+}
+
+/// What a source's own list says of an app that Crumpet Market's hand-kept rows name with
+/// little more than its name: its maker, its licence, how many use it. The list is on the
+/// device already, but its entry gives way to the row's, and what it said went with it.
+pub(crate) fn filled_from(app: &mut AppSummary, listed: &AppSummary) {
+    if app.author.trim().is_empty() {
+        app.author = listed.author.clone();
+    }
+    app.license = app.license.take().or_else(|| listed.license.clone());
+    app.version = app.version.take().or_else(|| listed.version.clone());
+    app.popularity = app.popularity.or(listed.popularity);
+    app.downloads = app.downloads.or(listed.downloads);
+    app.space = app.space.or(listed.space);
+    app.game_kind = app.game_kind.or(listed.game_kind);
+    app.verified |= listed.verified;
 }
 
 /// The colour of the source an app id names, or 0 where it names none.
@@ -205,43 +345,6 @@ pub(crate) fn option_row(o: &InstallOption) -> OptionRow {
     }
 }
 
-/// A card for the top of a page: the same app, with its picture at that size.
-/// The app of a day (days counted from 1970): each not yet on the device in turn, one a
-/// day; when all of them are, each of them in turn. `None` when there are none.
-pub(crate) fn of_the_day(cards: &[AppCard], day: u64) -> Option<AppCard> {
-    let new: Vec<&AppCard> = cards.iter().filter(|card| !card.installed).collect();
-    let from: Vec<&AppCard> = if new.is_empty() { cards.iter().collect() } else { new };
-    if from.is_empty() {
-        return None;
-    }
-    // Stepped through by a stride that shares no factor with the count: each comes up
-    // once in so many days, but neighbours in a row are not picked on neighbouring days.
-    let n = from.len() as u64;
-    let stride = [7u64, 5, 3, 1].into_iter().find(|s| !n.is_multiple_of(*s) || *s == 1).unwrap_or(1);
-    Some(from[((day % n) * stride % n) as usize].clone())
-}
-
-/// The day's picks: the app of that day first, then those of the days after it, so
-/// that each comes to the front in its turn and no two are the same. Fewer than `how_many`
-/// when there are not so many to choose from.
-pub(crate) fn picks_of_the_day(cards: &[AppCard], day: u64, how_many: usize) -> Vec<AppCard> {
-    let mut picks: Vec<AppCard> = Vec::new();
-    for next in day..day + cards.len() as u64 {
-        if picks.len() == how_many {
-            break;
-        }
-        match of_the_day(cards, next) {
-            Some(card) if !picks.iter().any(|p| p.id == card.id) => picks.push(card),
-            _ => {}
-        }
-    }
-    // What is installed is a pick only when there is nothing else at all.
-    if picks.iter().any(|p| !p.installed) {
-        picks.retain(|p| !p.installed);
-    }
-    picks
-}
-
 /// Why a search found an app, for its card: what kind of match it was, in a word
 /// ("Tag"), and what matched ("notes").
 pub(crate) fn matched_text(why: &crumpet_fetch::rank::Matched, app: &AppSummary) -> (SharedString, SharedString) {
@@ -266,6 +369,7 @@ pub(crate) fn drawn_large(section: &crate::Section) -> bool {
     matches!(section.look, 2 | 4)
 }
 
+/// A card for the top of a page: the same app, with its picture at that size.
 pub(crate) fn at_the_top(card: AppCard) -> AppCard {
     let large = large_picture_for(&card.id);
     if large.size().width > 0 {
@@ -283,6 +387,7 @@ pub(crate) fn find_card(store: &Store, id: &str) -> Option<AppCard> {
         .or_else(|| store.get_favourites().iter().find(|c| c.id == id))
         .or_else(|| store.get_your_games().iter().find(|c| c.id == id))
         .or_else(|| store.get_similar().iter().find(|c| c.id == id))
+        .or_else(|| store.get_tv_ways().iter().map(|way| way.card).find(|c| c.id == id))
 }
 
 /// The id of the Library's card for the device itself, which opens its page.
@@ -474,7 +579,7 @@ impl App {
         };
         // On sale, unless it is already the person's: how much is off, and the usual price.
         let sale = app.discount.as_ref().filter(|_| !self.owns(&app.id));
-        let discount = sale.filter(|d| d.percent > 0).map(|d| format!("−{}%", d.percent)).unwrap_or_default();
+        let discount = sale.map(|d| cut_said(d, &price)).unwrap_or_default();
         let was = sale.map(|d| d.was.clone()).unwrap_or_default();
         // The store itself and Crumpet Browser are made to be driven from the sofa.
         let made_for_it = crate::updates::is_own(self.store_app.as_ref(), &app.id.to_string())
@@ -503,7 +608,10 @@ impl App {
         let version = version_known(&app.id, app.version.as_deref().unwrap_or_default());
         let fact = if price.is_empty() { version.to_string() } else { i18n::tr(&price) };
         if !fact.is_empty() {
-            self.source_facts.lock().unwrap().insert(id.to_lowercase(), (fact, was.to_string()));
+            self.source_facts
+                .lock()
+                .unwrap()
+                .insert(id.to_lowercase(), SourceFact { fact, was: was.clone(), off: discount.clone() });
         }
         if !price.is_empty() {
             self.priced.lock().unwrap().insert(id.to_lowercase());
@@ -583,8 +691,12 @@ impl App {
             }
         }
         figures.truncate(2);
+        // Under a rating nothing says how many use it: that is one of the things to add.
+        let used = if rating.is_some() { headline.as_str() } else { "" };
+        let filled = fillers(app, rating.is_some() || !headline.is_empty() || not_here, used);
         let figure = |n: usize| figures.get(n).cloned().unwrap_or_default();
         AppCard {
+            picked_for: SharedString::new(),
             proton: SharedString::new(),
             tested: SharedString::new(),
             tested_short: SharedString::new(),
@@ -616,7 +728,10 @@ impl App {
             // As its page's button will say: a file that is only fetched is downloaded.
             download_only: app.id.source == SourceKind::Torrent
                 || app.categories.contains(&"systems")
-                || app.install_label.as_deref().is_some_and(install::only_downloaded),
+                || app
+                    .install_label
+                    .as_deref()
+                    .is_some_and(|label| install::only_downloaded(label, self.catalog().platform.os)),
             badge: l(app.install_label.clone().unwrap_or_default()),
             version: version_known(&app.id, app.version.as_deref().unwrap_or_default()).into(),
             popularity: l(popularity),
@@ -648,9 +763,14 @@ impl App {
             size: app.installed_size.or(app.space).map(crumpet_fetch::model::human_size).unwrap_or_default().into(),
             more_sources: 0,
             cheaper: SharedString::new(),
+            cheaper_was: SharedString::new(),
+            cheaper_off: SharedString::new(),
             source_hue: source_hue(app.id.source),
             more_hues: ModelRc::default(),
             recent: false,
+            byline: filled.byline.into(),
+            foot: filled.foot.into(),
+            more: filled.more.into(),
             matched: SharedString::default(),
             matched_what: SharedString::default(),
             has_update: installed && has_update,
@@ -659,6 +779,11 @@ impl App {
 
     pub(crate) fn cards(&self, apps: &[AppSummary]) -> ModelRc<AppCard> {
         ModelRc::new(VecModel::from(apps.iter().map(|a| self.card(a)).collect::<Vec<_>>()))
+    }
+
+    /// The same for a row with this name over it.
+    pub(crate) fn cards_under(&self, heading: &str, apps: &[AppSummary]) -> ModelRc<AppCard> {
+        ModelRc::new(VecModel::from(apps.iter().map(|a| under(self.card(a), heading)).collect::<Vec<_>>()))
     }
 
     /// What players think of a game known from the library alone, where its store has
@@ -683,7 +808,9 @@ impl App {
             _ => (app.version_to_show().to_string(), false),
         };
         let source = source_name(&app.id, &self.state.lock().unwrap().settings);
+        let filled = fillers_of(&app.id, &app.name, &app.author, &version);
         AppCard {
+            picked_for: SharedString::new(),
             proton: SharedString::new(),
             tested: SharedString::new(),
             tested_short: SharedString::new(),
@@ -736,9 +863,14 @@ impl App {
             stat: SharedString::new(),
             more_sources: 0,
             cheaper: SharedString::new(),
+            cheaper_was: SharedString::new(),
+            cheaper_off: SharedString::new(),
             source_hue: hue_of(&app.id),
             more_hues: ModelRc::default(),
             recent: false,
+            byline: filled.byline.into(),
+            foot: filled.foot.into(),
+            more: filled.more.into(),
             matched: SharedString::default(),
             matched_what: SharedString::default(),
             has_update,
@@ -751,13 +883,16 @@ impl App {
         let priced = self.fav_prices.lock().unwrap().get(&favourite.id).cloned();
         let price = priced.as_ref().map(|priced| priced.price.clone()).unwrap_or_default();
         let sale = priced.as_ref().and_then(|priced| priced.discount.clone()).filter(|cut| cut.percent > 0);
-        let discount = sale.as_ref().map(|cut| format!("−{}%", cut.percent)).unwrap_or_default();
+        let discount = sale.as_ref().map(|cut| cut_said(cut, &price)).unwrap_or_default();
         let was = sale.as_ref().map(|cut| cut.was.clone()).unwrap_or_default();
         let stat = if discount.is_empty() { price.clone() } else { format!("{discount}  {price}") };
         let state = self.state.lock().unwrap();
         let installed = state.installed(&favourite.id);
         let missing = self.is_missing(&state, &favourite.id);
+        let version = installed.map(|app| app.version.clone()).unwrap_or_default();
+        let filled = fillers_of(&favourite.id, &favourite.name, &favourite.author, &version);
         AppCard {
+            picked_for: SharedString::new(),
             proton: SharedString::new(),
             tested: SharedString::new(),
             tested_short: SharedString::new(),
@@ -773,7 +908,7 @@ impl App {
             source: l(source_name(&favourite.id, &state.settings)),
             download_only: false,
             badge: SharedString::new(),
-            version: installed.map(|a| a.version.clone()).unwrap_or_default().into(),
+            version: version.into(),
             popularity: SharedString::new(),
             fig1: SharedString::new(),
             fig1_note: SharedString::new(),
@@ -804,9 +939,14 @@ impl App {
             stat: l(stat),
             more_sources: 0,
             cheaper: SharedString::new(),
+            cheaper_was: SharedString::new(),
+            cheaper_off: SharedString::new(),
             source_hue: hue_of(&favourite.id),
             more_hues: ModelRc::default(),
             recent: false,
+            byline: filled.byline.into(),
+            foot: filled.foot.into(),
+            more: filled.more.into(),
             matched: SharedString::default(),
             matched_what: SharedString::default(),
             has_update: false,
@@ -925,44 +1065,95 @@ mod tests {
     }
 
     #[test]
-    fn the_pick_of_the_day_goes_round_what_is_not_installed() {
-        let card = |id: &str, installed: bool| AppCard { id: id.into(), installed, ..Default::default() };
-        let cards: Vec<AppCard> = (0..10).map(|n| card(&format!("app:{n}"), n == 3)).collect();
-        let picks: Vec<String> = (0..9).map(|day| of_the_day(&cards, day).unwrap().id.to_string()).collect();
-        let mut each = picks.clone();
-        each.sort();
-        each.dedup();
-        assert_eq!(each.len(), 9, "every one not installed, once in nine days: {picks:?}");
-        assert!(!picks.contains(&"app:3".to_string()));
-        assert_eq!(of_the_day(&cards, 9).unwrap().id, of_the_day(&cards, 0).unwrap().id, "then round again");
-        assert_ne!(picks[1], "app:1", "the next day is not simply the next in the row");
-        // When everything is installed, one of them all the same; with nothing, none.
-        let all: Vec<AppCard> = (0..3).map(|n| card(&format!("app:{n}"), true)).collect();
-        assert!(of_the_day(&all, 5).is_some());
-        assert!(of_the_day(&[], 5).is_none());
-    }
-
-    #[test]
-    fn the_days_picks_are_different_apps_led_by_the_app_of_the_day() {
-        let card = |id: &str, installed: bool| AppCard { id: id.into(), installed, ..Default::default() };
-        let cards: Vec<AppCard> = (0..10).map(|n| card(&format!("app:{n}"), n == 3)).collect();
-        for day in 0..12 {
-            let picks = picks_of_the_day(&cards, day, 5);
-            assert_eq!(picks.len(), 5);
-            assert_eq!(picks[0].id, of_the_day(&cards, day).unwrap().id, "the app of the day comes first");
-            let mut ids: Vec<String> = picks.iter().map(|p| p.id.to_string()).collect();
-            ids.sort();
-            ids.dedup();
-            assert_eq!(ids.len(), 5, "day {day}: {ids:?}");
-            assert!(picks.iter().all(|p| !p.installed));
-        }
-        // Fewer to choose from than asked for: each of them once.
-        assert_eq!(picks_of_the_day(&cards[..3], 4, 5).len(), 3);
-        assert!(picks_of_the_day(&[], 4, 5).is_empty());
+    fn how_much_is_off_is_the_stores_figure_or_worked_out() {
+        let cut = |percent: u8, was: &str| Discount { percent, was: was.into() };
+        assert_eq!(cut_said(&cut(70, "$59.99"), "$17.99"), "−70%");
+        assert_eq!(cut_said(&cut(0, "19,99 €"), "9,99 €"), "−50%");
+        assert_eq!(cut_said(&cut(0, "$2.99"), "$1.00"), "−67%");
+        // (A price of no store: longer than what is worked out has room for.)
+        assert_eq!(cut_said(&cut(0, "$99999999999999999"), "$1.00"), "−100%");
+        assert_eq!(cut_said(&cut(0, "$19.99"), "Free"), "−100%");
+        // Not a cut, or not a price: nothing is made up.
+        assert_eq!(cut_said(&cut(0, "$9.99"), "$9.99"), "");
+        assert_eq!(cut_said(&cut(0, "$9.99"), "Included"), "");
     }
 
     #[test]
     fn an_app_keeps_its_tint() {
         assert_eq!(tint_for("github:a/b"), tint_for("github:a/b"));
+    }
+
+    #[test]
+    fn a_tile_fills_with_what_is_known_and_says_nothing_twice() {
+        let said = |app: &AppSummary, figures, used: &str| {
+            let Fillers { byline, foot, more } = fillers(app, figures, used);
+            (byline, foot, more)
+        };
+        let texts = |a: &str, b: &str, c: &str| (a.to_string(), b.to_string(), c.to_string());
+        // A website of the hand-kept rows: its address for its maker, and where it opens.
+        let mut web = AppSummary::new(AppId::new(SourceKind::Web, "www.netflix.com"), "Netflix");
+        assert_eq!(said(&web, false, ""), texts("netflix.com", "Opens in a browser", ""));
+        web.author = "Netflix, Inc.".into();
+        assert_eq!(said(&web, false, "").0, "Netflix, Inc.");
+        // Its address is on its chip: the kind of thing it is takes that line.
+        web.author = "netflix.com".into();
+        web.origin = Some("netflix.com".into());
+        web.categories = vec!["video"];
+        assert_eq!(said(&web, false, ""), texts("Video", "Opens in a browser", ""));
+        // Nothing known but its version. (Some say only that it is "installed".)
+        let mut app = AppSummary::new(AppId::new(SourceKind::GitHub, "a/b"), "B");
+        app.version = Some("v2.1".into());
+        assert_eq!(said(&app, false, ""), texts("", "Version 2.1", ""));
+        app.version = Some("installed".into());
+        assert_eq!(said(&app, false, ""), texts("", "", ""));
+        // Rated: how many use it is said in the free lines, with the rest.
+        app.author = "Ann".into();
+        app.license = Some("MIT".into());
+        app.version = Some("2.1".into());
+        assert_eq!(said(&app, true, "3k installs"), texts("Ann", "", "Open source  ·  3k installs"));
+        // Not rated: the first of them takes the figures' place, and is not said again.
+        assert_eq!(said(&app, false, ""), texts("Ann", "Open source", "Version 2.1"));
+        // A maker named as the app is.
+        app.author = "B".into();
+        assert_eq!(said(&app, false, "").0, "");
+        app.categories = vec!["games"];
+        assert_eq!(said(&app, true, ""), texts("Games", "", "Open source  ·  Version 2.1"));
+        // A store's list with no maker gives the store's name for one: the chip says it.
+        // "Games", of what a store of games sells, says nothing either.
+        let mut game = AppSummary::new(AppId::new(SourceKind::Steam, "620"), "Portal 2");
+        game.author = SourceKind::Steam.label().into();
+        game.categories = vec!["games"];
+        assert_eq!(said(&game, false, ""), texts("", "", ""));
+    }
+
+    #[test]
+    fn a_tile_does_not_say_its_rows_name_again() {
+        let card = |foot: &str, more: &str| AppCard { foot: foot.into(), more: more.into(), ..Default::default() };
+        let said = |card: AppCard| {
+            let card = under(card, "Web browsers");
+            (card.foot.to_string(), card.more.to_string())
+        };
+        let texts = |a: &str, b: &str| (a.to_string(), b.to_string());
+        assert_eq!(said(card("", "Web browsers  ·  Open source")), texts("", "Open source"));
+        assert_eq!(said(card("Web browsers", "Open source  ·  Version 2")), texts("Open source", "Version 2"));
+        assert_eq!(said(card("Web browsers", "")), texts("", ""));
+        assert_eq!(said(card("Office", "Open source")), texts("Office", "Open source"));
+    }
+
+    #[test]
+    fn a_hand_kept_row_says_what_the_sources_list_knows() {
+        let mut kept = AppSummary::new(AppId::new(SourceKind::Flathub, "org.videolan.VLC"), "VLC");
+        kept.summary = "Plays anything".into();
+        let mut listed = kept.clone();
+        listed.author = "VideoLAN".into();
+        listed.summary = "VLC media player, the open source multimedia player".into();
+        listed.license = Some("GPL-2.0".into());
+        filled_from(&mut kept, &listed);
+        assert_eq!((kept.author.as_str(), kept.license.as_deref()), ("VideoLAN", Some("GPL-2.0")));
+        assert_eq!(kept.summary, "Plays anything", "the row's own words stay");
+        // What the row says itself stays too.
+        listed.author = "Somebody".into();
+        filled_from(&mut kept, &listed);
+        assert_eq!(kept.author, "VideoLAN");
     }
 }

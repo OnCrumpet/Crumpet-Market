@@ -100,6 +100,8 @@ const LOOKS: &[Look] = &[
     look("freetogame", From::Letters, "https://www.freetogame.com/", ""),           // (not shown)
     look("launcher", From::Mark(5), "", ""),                                        // (not shown)
     look("epic", From::At("https://github.com/EpicGames.png"), "https://store.epicgames.com/", "Q59510068"), // (not shown)
+    look("amazon", From::Site("www.amazon.com"), "", ""), // (not shown)
+    look("xcloud", From::Site("www.xbox.com"), "https://www.xbox.com/play", "Q64487188"), // (not shown)
     look(
         "run:teacake",                                // (not shown)
         From::At("https://github.com/OnCrumpet.png"), // (not shown)
@@ -114,7 +116,9 @@ const LOOKS: &[Look] = &[
     ),
     look("info:wikidata", From::Site("www.wikidata.org"), "", "Q2013"), // (not shown)
     look("info:wikipedia", From::Site("www.wikipedia.org"), "", "Q52"), // (not shown)
+    look("info:doesitarm", From::At("https://doesitarm.com/images/mark.png"), "", ""), // (not shown)
     look("info:osv", From::Site("osv.dev"), "", ""),                    // (not shown)
+    look("info:funding", From::Site("github.com"), "", ""),             // (not shown)
     look("info:endoflife", From::Site("endoflife.date"), "", ""),       // (not shown)
     look("info:fdroid", From::Site("f-droid.org"), "", "Q1386210"),     // (not shown)
     look("info:scorecard", From::At("https://github.com/ossf.png"), "", ""), // (not shown)
@@ -122,6 +126,7 @@ const LOOKS: &[Look] = &[
     look("info:protondb", From::Site("www.protondb.com"), "", "Q111496408"), // (not shown)
     look("info:steamgriddb", From::Site("www.steamgriddb.com"), "", "Q125001208"), // (not shown)
     look("info:isthereanydeal", From::Site("isthereanydeal.com"), "", "Q125180978"), // (not shown)
+    look("info:package-pictures", From::System, "", ""),                // (not shown)
     look("info:ratings", From::Site("www.gnome.org"), "", ""),          // (not shown)
     look("info:tests", From::Own, "", ""),                              // (not shown)
 ];
@@ -444,6 +449,7 @@ impl App {
             price_record: PathBuf::new(),
             steamgriddb_key: None,
             itad_key: None,
+            apple_chips: false,
             leave_out,
         };
         let id = id.to_string();
@@ -538,9 +544,11 @@ mod tests {
     #[test]
     fn every_source_has_a_look_and_each_once() {
         for kind in SourceKind::ALL {
-            // (The last two are only what was installed before: no plugin to look at.)
+            // (Amazon and Game Pass are only what was installed before: no plugin to look at.
+            // What Market has no page for yet needs one when it gets there.)
             use SourceKind::{Amazon, FlatpakStore, Own, XboxCloud};
-            let none = matches!(kind, Own | FlatpakStore | Amazon | XboxCloud);
+            let none = matches!(kind, Own | FlatpakStore | Amazon | XboxCloud)
+                || crate::not_yet::is(kind, crumpet_fetch::platform::Os::MacOs);
             assert!(none || look_of(kind.prefix()).is_some(), "{}", kind.prefix());
         }
         for (n, look) in LOOKS.iter().enumerate() {

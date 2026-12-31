@@ -4,7 +4,7 @@ use crate::cards::{at_the_top, find_card, option_row, tint_for, CATEGORY_CARD, S
 use crate::gate::Guarded;
 use crate::pictures::{decode_picture, decode_screenshot, picture_for, picture_sizes, PICTURES};
 use crate::state::{now_unix, Favourite};
-use crate::text::{initials, l, links_in, plain_about, plain_licence, plain_notes};
+use crate::text::{initials, l, links_beside, plain_about, plain_licence, plain_notes};
 use crate::{App, AppCard, AppWindow, Current, Detail, HiddenRow, NewsRow, PageLink, Store, VideoRow, Weighed};
 use crumpet_fetch::advice;
 use crumpet_fetch::model::{age_label, AppDetails, AppId, AppSummary, SourceKind};
@@ -44,6 +44,15 @@ fn decode_hero(path: &std::path::Path, width: u32) -> Option<slint::SharedPixelB
     Some(slint::SharedPixelBuffer::clone_from_slice(sized.as_raw(), w, h))
 }
 
+/// How long another source of the open app may take to answer before its page says that
+/// it is being asked: less, and the word came and went like a flicker.
+const SLOW_SWITCH: std::time::Duration = std::time::Duration::from_millis(350);
+
+/// Does this source say what adds to an app or a game (its add-ons)?
+fn has_add_ons(source: SourceKind) -> bool {
+    matches!(source, SourceKind::Steam | SourceKind::Gog | SourceKind::Flathub)
+}
+
 fn h_of(picture: &image::RgbaImage) -> u32 {
     picture.height()
 }
@@ -63,23 +72,6 @@ fn backdrop_of(
     let soft = image::imageops::resize(&soft, 960, height, image::imageops::FilterType::Triangle);
     let (w, h) = soft.dimensions();
     Some(slint::SharedPixelBuffer::clone_from_slice(soft.as_raw(), w, h))
-}
-
-/// Put the links of what is being shown where a remote can pick them.
-pub(crate) fn show_links(store: &Store) {
-    // The project's own page and the other pages its makers name come first: on a
-    // TV this list is the way to them.
-    let named: Vec<String> = std::iter::once(store.get_homepage().to_string())
-        .chain(store.get_links().iter().map(|link| link.url.to_string()))
-        .collect();
-    // (And a page its technical details name: the recipe it is fetched by.)
-    let named: Vec<String> = named
-        .into_iter()
-        .chain(store.get_technical().iter().map(|detail| detail.url.to_string()).filter(|url| !url.is_empty()))
-        .collect();
-    let text = format!("{}\n{}\n{}", named.join("\n"), store.get_about(), store.get_notes());
-    let links: Vec<SharedString> = links_in(&text).into_iter().map(SharedString::from).collect();
-    store.set_about_links(ModelRc::new(VecModel::from(links)));
 }
 
 /// The posts as the page shows them: what sort each is, who said it and when, and
@@ -161,6 +153,23 @@ impl App {
         self.choose_source(ui, id);
     }
 
+    /// Open what Crumpet Market was started with, or told by a second start: a `.torrent`
+    /// file, a link or an app's id. What there is no page for yet is searched for, as it is
+    /// where it is typed.
+    pub fn open_target(self: &Arc<Self>, ui: &AppWindow, target: &str) {
+        if crate::torrents::names_a_file(target) {
+            return self.open_torrent_file(ui, target);
+        }
+        match AppId::from_user_input(target) {
+            Some(id) if crate::not_yet::is(id.source, self.platform.read().unwrap().os) => {
+                ui.global::<Store>().set_query(target.into());
+                self.search(ui, target);
+            }
+            Some(id) => self.open_named(ui, &id.to_string()),
+            None => self.open_named(ui, target),
+        }
+    }
+
     fn remember_page_left(&self, ui: &AppWindow, id: &str) {
         // Opened from another app's page: Back comes back to that one.
         let store = ui.global::<Store>();
@@ -180,7 +189,15 @@ impl App {
         if self.open_game(ui, id) {
             return;
         }
-        ui.global::<Store>().set_opened_at_for(SharedString::new());
+        let store = ui.global::<Store>();
+        store.set_opened_at_for(SharedString::new());
+        // The page shown again (something of it was installed or taken off) while it is
+        // on its way to another of its sources: that one is asked now anyway, and stays
+        // the one the person chose.
+        let on_its_way = !store.get_switching_to().is_empty() && store.get_app().id.eq_ignore_ascii_case(id);
+        if on_its_way && self.install_when_loaded.lock().unwrap().is_none() {
+            return;
+        }
         let lead = self.lead_of(id);
         // The store chose this source, not the person: if it turns out to have
         // nothing for this device, the page moves on to one that has. (Said before
@@ -244,8 +261,7 @@ impl App {
             return if tip.is_empty() { self.open_tips(ui) } else { self.take_tip(ui, tip) };
         }
         if id == SYSTEM_CARD {
-            store.set_details_open(false);
-            store.set_game_open(false);
+            self.close_details(ui);
             // The device page is listed in Settings.
             store.set_system_from(3);
             store.set_page(4);
@@ -324,8 +340,292 @@ impl App {
             }
         }
         let generation = self.details_generation.fetch_add(1, Ordering::SeqCst) + 1;
+        // Another source of the app whose page is open: that page stays as it is, all of
+        // it still the old source's, until the new one has answered, and is then changed
+        // in one go. It was emptied first, and came back a piece at a time.
+        let switching = self.stays_open_for(&store, id);
+        if switching {
+            self.switch_generation.store(generation, Ordering::SeqCst);
+            store.set_switch_slow(false);
+            store.set_switching_to(id.into());
+            crate::safety::mark_switch(&store);
+        } else {
+            self.begin_page(ui, id, false);
+        }
+        let Some(app_id) = AppId::parse(id) else {
+            store.set_details_loading(false);
+            store.set_details_error(l(format!("“{id}” is not an app id.")));
+            return;
+        };
+        store.set_details_loading(!switching);
+        if switching && !self.inline {
+            // Most answer at once, from what was kept: only a slow one is said.
+            let (me, weak) = (self.clone(), ui.as_weak());
+            slint::Timer::single_shot(SLOW_SWITCH, move || {
+                let Some(ui) = weak.upgrade() else { return };
+                if me.is_switch(generation) && !ui.global::<Store>().get_switching_to().is_empty() {
+                    ui.global::<Store>().set_switch_slow(true);
+                }
+            });
+        }
+        let about_id = app_id.clone();
+        // Of a project that publishes several apps, the one that is installed, though the
+        // library may have it by another of the project's ids.
+        let here = self.state().of_project(&app_id);
+        // Taken now, so it applies to this opening only and never to a later visit.
+        let auto_install = self.install_when_loaded.lock().unwrap().take();
+        self.job(
+            move |app| {
+                let catalog = app.catalog();
+                app.ask_whether_bought(&app_id);
+                // (Asked of Windows here, once: its page is drawn by the answer.)
+                crumpet_fetch::platform::windows_on_arm(&app.platform.read().unwrap().clone());
+                let (details, known) = catalog.details_here(&app_id, &here).map_err(|e| e.to_string())?;
+                // Who publishes it and what its build does, now: kept at an install,
+                // and set against what was kept at the last one.
+                let seen = catalog.seen_now(&details.summary);
+                Ok::<_, String>((details, seen, known))
+            },
+            move |app, ui, result| {
+                // (A PIN given for that is for this reading of the page, and no later one.)
+                let cleared = auto_install
+                    .as_ref()
+                    .map(|id| format!("install:{id}"))
+                    .filter(|it| app.take_answer(&app.install_cleared, it));
+                // It was to be updated from the AUR as soon as its page was here.
+                let for_aur = auto_install.as_deref().filter(|id| id.starts_with("aur:")).map(str::to_string);
+                if app.details_generation.load(Ordering::SeqCst) != generation {
+                    // The person has gone elsewhere: they are not taken back.
+                    if for_aur.is_some() {
+                        app.stop_aur_updates(ui);
+                        app.when_idle(ui);
+                    } else if auto_install.is_some() {
+                        app.update_next(ui);
+                    }
+                    return;
+                }
+                // The answer is here: the page changes to this source now, in one go.
+                // (Where it could not be had, nothing of the last one is left either.)
+                if switching {
+                    app.begin_page(ui, &about_id.to_string(), result.is_ok());
+                }
+                match result {
+                    Ok((details, seen, known)) => {
+                        let id = details.summary.id.to_string();
+                        // Opened under a name its project no longer has: what the
+                        // library knows of it is known of this page too.
+                        let from = known.as_ref().unwrap_or(&about_id);
+                        let renamed = app.follow_rename(ui, from, &details.summary.id);
+                        let moved = renamed || !details.summary.id.same(&about_id);
+                        let before = app.state().installed(&id).and_then(|installed| installed.seen.clone());
+                        let changes = before
+                            .map(|before| crumpet_fetch::guard::changes(details.summary.id.source, &before, &seen))
+                            .unwrap_or_default();
+                        *app.guard.lock().unwrap() = Some((id.clone(), seen, changes));
+                        app.show_details(ui, details);
+                        if moved {
+                            // (Said for the id that was asked for when the page opened.)
+                            let store = ui.global::<Store>();
+                            store.set_installed_version(version_on_page(app.state().installed(&id)));
+                            store.set_played(app.played_text(&id));
+                            app.refresh(ui);
+                        }
+                        // Nothing here for this device, where another source may have it.
+                        app.lead_elsewhere_if_better(ui);
+                        // For a Windows program here: which run recipe it is set up with.
+                        app.load_recipes(ui);
+                        // For a game from one store: the other stores that have it.
+                        app.load_elsewhere(ui);
+                        // For an Arch package: what else it brings, and their size.
+                        app.ask_what_pacman_brings(ui);
+                        // For one from Flathub: the same, of the parts it shares.
+                        app.ask_what_flatpak_brings(ui);
+                        // And what is sold to add to it, or the game it adds to.
+                        app.load_add_ons(ui);
+                        // A torrent the chosen client already has: how far it has got.
+                        // (Its own page, or a project's that offers one Crumpet Market is fetching.)
+                        let fetching = app.torrents.as_ref().is_some_and(|client| client.progress(&id).is_some());
+                        if id.starts_with("torrent:") || fetching {
+                            app.watch_torrent(ui, &id);
+                        }
+                        // Whether it is shared, with the switch for it.
+                        app.show_sharing(ui);
+                        app.load_safety(about_id.clone(), generation);
+                        app.load_similar(generation);
+                        app.load_news(generation);
+                        app.load_art(about_id.clone(), generation, ui.window().size().width);
+                        app.load_tags(about_id.clone(), generation);
+                        app.load_borrowed(about_id.clone(), generation);
+                        app.load_needs(about_id.clone(), generation);
+                        app.load_made(about_id.clone(), generation);
+                        app.load_about(about_id, generation);
+                        // Asked for from a list: carry on to the install.
+                        let direct = {
+                            let current = app.current.lock().unwrap();
+                            current
+                                .release()
+                                .and_then(|r| r.options.first())
+                                .is_some_and(|o| o.plan.action != Action::ShowCommand)
+                        };
+                        if auto_install.as_deref() == Some(id.as_str()) && direct {
+                            // (A question of its own waits for the one on screen.)
+                            let page = app.current.lock().unwrap().id.clone();
+                            app.when_answered(ui, move |app, ui| {
+                                let still_open = app.current.lock().unwrap().id == page;
+                                if still_open {
+                                    if cleared.is_some() {
+                                        *app.install_cleared.lock().unwrap() = cleared;
+                                    }
+                                    app.install(ui, 0);
+                                }
+                            });
+                        } else if let Some(id) = for_aur {
+                            // Nothing there to build: on to the next, if there is one.
+                            if !app.aur_queue.lock().unwrap().is_empty() {
+                                let store = ui.global::<Store>();
+                                let (name, why) = (store.get_app().name, store.get_unavailable());
+                                app.aur_update_failed(ui, &id, &name, crumpet_fetch::told::Told::new(why.as_str()));
+                            }
+                            app.update_next_aur(ui);
+                            app.when_idle(ui);
+                        } else if auto_install.is_some() {
+                            app.update_next(ui);
+                        }
+                    }
+                    Err(message) => {
+                        let store = ui.global::<Store>();
+                        store.set_details_loading(false);
+                        store.set_details_error(l(message.as_str()));
+                        app.show_glance(&store);
+                        app.show_compare(&store);
+                        // Short because a store said to stop asking: said so, with until when.
+                        app.limit_row(ui);
+                        // One of several updates from the AUR: said, and the next begun.
+                        if let Some(id) = for_aur {
+                            let name = store.get_app().name.to_string();
+                            if !app.aur_queue.lock().unwrap().is_empty() {
+                                app.aur_update_failed(ui, &id, &name, crumpet_fetch::told::Told::new(message));
+                            }
+                            app.update_next_aur(ui);
+                            app.when_idle(ui);
+                        } else if auto_install.is_some() {
+                            app.update_next(ui);
+                        }
+                    }
+                }
+            },
+        );
+    }
+
+    /// Put the links of what is being shown where a remote can pick them. `lent`: the donation
+    /// address found for the app, if one was (see `App::lent_donate`).
+    pub(crate) fn show_links(&self, store: &Store, lent: &str) {
+        // The project's own page and the other pages its makers name come first: on a
+        // TV this list is the way to them.
+        let named: Vec<String> = std::iter::once(store.get_homepage().to_string())
+            .chain(store.get_links().iter().map(|link| link.url.to_string()).filter(|url| url != lent))
+            .collect();
+        // (And a page its technical details name: the recipe it is fetched by.)
+        let named: Vec<String> = named
+            .into_iter()
+            .chain(store.get_technical().iter().map(|detail| detail.url.to_string()).filter(|url| !url.is_empty()))
+            .collect();
+        // (Not those of a description that stands only until this source's own is here: gone
+        // then, they would move the ones after them under a remote's highlight.)
+        let about = match self.about_left.load(Ordering::SeqCst) {
+            true => SharedString::new(),
+            false => store.get_about(),
+        };
+        let text = format!("{}\n{about}\n{}", named.join("\n"), store.get_notes());
+        let now: Vec<String> = store.get_about_links().iter().map(|link| link.to_string()).collect();
+        let links = links_beside(&now, &text, lent);
+        if links != now {
+            let links: Vec<SharedString> = links.into_iter().map(SharedString::from).collect();
+            store.set_about_links(ModelRc::new(VecModel::from(links)));
+        }
+    }
+
+    /// Is this another source of the app whose page is open, so that the page need not
+    /// be taken down for it? Not while a page is still being fetched, or could not be:
+    /// there is nothing there worth keeping.
+    fn stays_open_for(&self, store: &Store, id: &str) -> bool {
+        let here = store.get_app().id.to_string();
+        let under_way = !store.get_switching_to().is_empty();
+        store.get_details_open()
+            && !store.get_details_loading()
+            && store.get_details_error().is_empty()
+            && AppId::parse(id).is_some()
+            && self.current.lock().unwrap().details.is_some()
+            && (under_way || !here.eq_ignore_ascii_case(id))
+            && self.sources_of(&here).iter().any(|(member, _)| member.eq_ignore_ascii_case(id))
+    }
+
+    /// Was the page's present source reached by a switch from another of its sources
+    /// (see `stays_open_for`), and is it still the one asked for?
+    pub(crate) fn is_switch(&self, generation: u64) -> bool {
+        self.switch_generation.load(Ordering::SeqCst) == generation
+            && self.details_generation.load(Ordering::SeqCst) == generation
+    }
+
+    /// Put the page of `id` up, with what is known of it before its source has answered:
+    /// nothing is left of the last one. Where only the source changes (`switching`), what
+    /// is the app's own (its pictures, what it is about, its news, what people wrote)
+    /// stays until each part of the new source's has come.
+    fn begin_page(self: &Arc<Self>, ui: &AppWindow, id: &str, switching: bool) {
+        let store = ui.global::<Store>();
+        store.set_switching_to(SharedString::new());
+        store.set_switch_slow(false);
         // Show what the list already knew while the releases load.
         let known = find_card(&store, id);
+        let before = store.get_app();
+        self.carry_game_facts(id, switching);
+        if !switching {
+            // (By the source it was opened on: come back to, a page is on the tab it was
+            // left on, as long as no other page's was chosen meanwhile.)
+            let same = before.id.eq_ignore_ascii_case(id) && !store.get_page_key().is_empty();
+            if !same {
+                let key = self.page_keys.lock().unwrap().get(&id.to_lowercase()).cloned();
+                store.set_page_key(key.unwrap_or_else(|| id.to_lowercase()).into());
+            }
+            if same && store.get_details_open() {
+                // (Its sources may be on screen side by side: what they said still holds.)
+                self.ask_silent_again();
+            } else {
+                self.clear_compare();
+            }
+            self.ask_prices_again();
+            store.set_about(SharedString::new());
+            store.set_about_lead(SharedString::new());
+            crate::borrowed::clear(&store);
+            store.set_hero(slint::Image::default());
+            store.set_hero_backdrop(slint::Image::default());
+            store.set_poster(slint::Image::default());
+            store.set_screenshots(ModelRc::default());
+            store.set_app_tags(ModelRc::default());
+            *self.tags_from.lock().unwrap() = None;
+            store.set_videos(ModelRc::default());
+            self.videos.lock().unwrap().clear();
+            store.set_news(ModelRc::default());
+            store.set_review_stores(ModelRc::default());
+            store.set_review_word(SharedString::new());
+            store.set_review_share(-1.0);
+            store.set_review_spread(ModelRc::default());
+            store.set_reviews_from(SharedString::new());
+            store.set_reviews(ModelRc::default());
+            store.set_similar(ModelRc::default());
+            store.set_similar_pictures(ModelRc::default());
+            store.set_similar_kind(SharedString::new());
+            store.set_similar_guessed(false);
+            self.similar_from.lock().unwrap().clear();
+            store.set_weighed(ModelRc::default());
+        } else {
+            self.page_keys.lock().unwrap().insert(id.to_lowercase(), store.get_page_key().to_string());
+        }
+        // (Only these sources say what adds to an app: from any other, none.)
+        let adds = AppId::parse(id).is_some_and(|id| has_add_ons(id.source));
+        if !(switching && adds) {
+            store.set_add_ons(ModelRc::default());
+        }
         store.set_is_favourite(self.state().is_favourite(id));
         let name = known.as_ref().map(|card| card.name.to_string()).unwrap_or_default();
         store.set_can_open(self.to_start(id, &name).is_some());
@@ -343,21 +643,11 @@ impl App {
         *self.page_reason.lock().unwrap() = None;
         store.set_warning(SharedString::new());
         store.set_notes(SharedString::new());
-        show_links(&store);
-        store.set_about(SharedString::new());
-        store.set_about_lead(SharedString::new());
-        store.set_hero(slint::Image::default());
-        store.set_hero_backdrop(slint::Image::default());
-        store.set_poster(slint::Image::default());
-        show_links(&store);
-        store.set_screenshots(ModelRc::default());
-        store.set_app_tags(ModelRc::default());
-        *self.tags_from.lock().unwrap() = None;
-        store.set_videos(ModelRc::default());
-        self.videos.lock().unwrap().clear();
+        // (Its links are the next app's or source's from here on: see `show_links`.)
+        store.set_about_links(ModelRc::default());
+        self.about_left.store(switching, Ordering::SeqCst);
         store.set_is_steam(id.starts_with("steam:"));
-        store.set_steam_owned_unknown(false);
-        store.set_itch_unsigned(false);
+        store.set_page_sign_in(0);
         // Taken off in Steam itself since it was last looked for: no longer marked
         // installed beside its other sources ("Steam · Installed" stood beside
         // "Install with Steam").
@@ -405,32 +695,21 @@ impl App {
         store.set_runs_state(0);
         store.set_license_kind(SharedString::new());
         store.set_technical(ModelRc::default());
-        store.set_news(ModelRc::default());
-        store.set_review_stores(ModelRc::default());
-        store.set_review_word(SharedString::new());
-        store.set_review_share(-1.0);
-        store.set_review_spread(ModelRc::default());
         store.set_reviews_more(false);
-        store.set_add_ons(ModelRc::default());
         store.set_add_ons_free(false);
-        store.set_reviews_from(SharedString::new());
         store.set_add_on_to(AppCard::default());
         self.clear_same(ui);
         self.clear_recipes(ui);
-        store.set_similar(ModelRc::default());
-        store.set_similar_kind(SharedString::new());
-        store.set_similar_guessed(false);
-        store.set_weighed(ModelRc::default());
         store.set_other_sources(ModelRc::default());
         self.safety_own.lock().unwrap().clear();
         store.set_picture(-1);
-        store.set_reviews(ModelRc::default());
         self.show_review_places(ui, Vec::new());
         store.set_release_date(SharedString::new());
         store.set_release_age(SharedString::new());
         store.set_license(SharedString::new());
         store.set_homepage(SharedString::new());
         store.set_links(ModelRc::default());
+        self.lent_donate.lock().unwrap().clear();
         store.set_source_page(SharedString::new());
         store.set_options(ModelRc::default());
         store.set_handoff_only(false);
@@ -492,6 +771,10 @@ impl App {
         // Library cards carry "old → new" as their version; the page shows the release's.
         card.version = SharedString::new();
         self.as_its_app(&mut card);
+        if switching && card.icon.size().width == 0 {
+            // (The app's own, until this source's is here.)
+            card.icon = before.icon;
+        }
         store.set_app(at_the_top(card));
         self.show_page_plugin(&store, id);
         // (Only now: a question that waited behind it looks at whose page is open.)
@@ -514,141 +797,6 @@ impl App {
         store.set_can_uninstall(self.can_uninstall(&self.state(), &store));
         self.show_outside_update(&store);
         self.show_app_sources(ui);
-        let Some(app_id) = AppId::parse(id) else {
-            store.set_details_loading(false);
-            store.set_details_error(l(format!("“{id}” is not an app id.")));
-            return;
-        };
-        store.set_details_loading(true);
-        let about_id = app_id.clone();
-        // Of a project that publishes several apps, the one that is installed, though the
-        // library may have it by another of the project's ids.
-        let here = self.state().of_project(&app_id);
-        // Taken now, so it applies to this opening only and never to a later visit.
-        let auto_install = self.install_when_loaded.lock().unwrap().take();
-        self.job(
-            move |app| {
-                let catalog = app.catalog();
-                app.ask_whether_bought(&app_id);
-                let (details, known) = catalog.details_here(&app_id, &here).map_err(|e| e.to_string())?;
-                // Who publishes it and what its build does, now: kept at an install,
-                // and set against what was kept at the last one.
-                let seen = catalog.seen_now(&details.summary);
-                Ok::<_, String>((details, seen, known))
-            },
-            move |app, ui, result| {
-                // It was to be updated from the AUR as soon as its page was here.
-                let for_aur = auto_install.as_deref().filter(|id| id.starts_with("aur:")).map(str::to_string);
-                if app.details_generation.load(Ordering::SeqCst) != generation {
-                    // The person has gone elsewhere: they are not taken back.
-                    if for_aur.is_some() {
-                        app.stop_aur_updates(ui);
-                        app.when_idle(ui);
-                    } else if auto_install.is_some() {
-                        app.update_next(ui);
-                    }
-                    return;
-                }
-                match result {
-                    Ok((details, seen, known)) => {
-                        let id = details.summary.id.to_string();
-                        // Opened under a name its project no longer has: what the
-                        // library knows of it is known of this page too.
-                        let from = known.as_ref().unwrap_or(&about_id);
-                        let renamed = app.follow_rename(ui, from, &details.summary.id);
-                        let moved = renamed || !details.summary.id.same(&about_id);
-                        let before = app.state().installed(&id).and_then(|installed| installed.seen.clone());
-                        let changes = before
-                            .map(|before| crumpet_fetch::guard::changes(details.summary.id.source, &before, &seen))
-                            .unwrap_or_default();
-                        *app.guard.lock().unwrap() = Some((id.clone(), seen, changes));
-                        app.show_details(ui, details);
-                        if moved {
-                            // (Said for the id that was asked for when the page opened.)
-                            let store = ui.global::<Store>();
-                            store.set_installed_version(version_on_page(app.state().installed(&id)));
-                            store.set_played(app.played_text(&id));
-                            app.refresh(ui);
-                        }
-                        // Nothing here for this device, where another source may have it.
-                        app.lead_elsewhere_if_better(ui);
-                        // For a Windows program here: which run recipe it is set up with.
-                        app.load_recipes(ui);
-                        // For a game from one store: the other stores that have it.
-                        app.load_elsewhere(ui);
-                        // For an Arch package: what else it brings, and their size.
-                        app.ask_what_pacman_brings(ui);
-                        // For one from Flathub: the same, of the parts it shares.
-                        app.ask_what_flatpak_brings(ui);
-                        // And what is sold to add to it, or the game it adds to.
-                        app.load_add_ons(ui);
-                        // A torrent the chosen client already has: how far it has got.
-                        // (Its own page, or a project's that offers one Crumpet Market is fetching.)
-                        let fetching = app.torrents.as_ref().is_some_and(|client| client.progress(&id).is_some());
-                        if id.starts_with("torrent:") || fetching {
-                            app.watch_torrent(ui, &id);
-                        }
-                        // Whether it is shared, with the switch for it.
-                        app.show_sharing(ui);
-                        app.load_safety(about_id.clone(), generation);
-                        app.load_similar(generation);
-                        app.load_news(generation);
-                        app.load_art(about_id.clone(), generation, ui.window().size().width);
-                        app.load_tags(about_id.clone(), generation);
-                        app.load_borrowed(about_id.clone(), generation);
-                        app.load_about(about_id, generation);
-                        // Asked for from a list: carry on to the install.
-                        let direct = {
-                            let current = app.current.lock().unwrap();
-                            current
-                                .release()
-                                .and_then(|r| r.options.first())
-                                .is_some_and(|o| o.plan.action != Action::ShowCommand)
-                        };
-                        if auto_install.as_deref() == Some(id.as_str()) && direct {
-                            // (A question of its own waits for the one on screen.)
-                            let page = app.current.lock().unwrap().id.clone();
-                            app.when_answered(ui, move |app, ui| {
-                                let still_open = app.current.lock().unwrap().id == page;
-                                if still_open {
-                                    app.install(ui, 0);
-                                }
-                            });
-                        } else if let Some(id) = for_aur {
-                            // Nothing there to build: on to the next, if there is one.
-                            if !app.aur_queue.lock().unwrap().is_empty() {
-                                let store = ui.global::<Store>();
-                                let (name, why) = (store.get_app().name, store.get_unavailable());
-                                app.aur_update_failed(ui, &id, &name, crumpet_fetch::told::Told::new(why.as_str()));
-                            }
-                            app.update_next_aur(ui);
-                            app.when_idle(ui);
-                        } else if auto_install.is_some() {
-                            app.update_next(ui);
-                        }
-                    }
-                    Err(message) => {
-                        let store = ui.global::<Store>();
-                        store.set_details_loading(false);
-                        store.set_details_error(l(message.as_str()));
-                        app.show_glance(&store);
-                        // Short because a store said to stop asking: said so, with until when.
-                        app.limit_row(ui);
-                        // One of several updates from the AUR: said, and the next begun.
-                        if let Some(id) = for_aur {
-                            let name = store.get_app().name.to_string();
-                            if !app.aur_queue.lock().unwrap().is_empty() {
-                                app.aur_update_failed(ui, &id, &name, crumpet_fetch::told::Told::new(message));
-                            }
-                            app.update_next_aur(ui);
-                            app.when_idle(ui);
-                        } else if auto_install.is_some() {
-                            app.update_next(ui);
-                        }
-                    }
-                }
-            },
-        );
     }
 
     /// Fetch the project's own description once the page is usable. It is extra: if it
@@ -671,7 +819,7 @@ impl App {
                 }
                 // Pictures are fetched and decoded here, off the interface's thread. The
                 // source's own screenshots first (Flathub has them), else the README's.
-                let mut urls = catalog.pictures(&id);
+                let mut urls = crate::pictures::of_app(app, &catalog, &id);
                 if urls.is_empty() {
                     urls = crumpet_fetch::screenshots::from_readme(&readme, &id);
                 }
@@ -745,25 +893,30 @@ impl App {
                     let about = crate::text::without_summary(&about, &store.get_app().summary);
                     store.set_about_lead(crate::text::about_lead(&about).into());
                     store.set_about(about.into());
-                    show_links(&store);
+                    app.about_left.store(false, Ordering::SeqCst);
+                    app.show_links(&store, &app.lent_donate.lock().unwrap().clone());
                     // A backdrop for the top of the page where its store has no artwork:
                     // the first wide picture, blurred and dimmed to colour and mood (its
                     // detail, a busy window, was a mess behind the name).
                     let wide = pictures.iter().find(|p| p.width() as f32 > p.height() as f32 * 1.3);
-                    store.set_hero_backdrop(
-                        wide.and_then(backdrop_of).map(slint::Image::from_rgba8).unwrap_or_default(),
-                    );
+                    let backdrop = wide.and_then(backdrop_of).map(slint::Image::from_rgba8).unwrap_or_default();
                     let images: Vec<slint::Image> = pictures.into_iter().map(slint::Image::from_rgba8).collect();
-                    store.set_screenshots(ModelRc::new(VecModel::from(images)));
-                    *app.videos.lock().unwrap() = videos.iter().map(|(video, _)| video.url.clone()).collect();
-                    let rows: Vec<VideoRow> = videos
-                        .into_iter()
-                        .map(|(video, still)| VideoRow {
-                            thumb: slint::Image::from_rgba8(still),
-                            name: video.name.into(),
-                        })
-                        .collect();
-                    store.set_videos(ModelRc::new(VecModel::from(rows)));
+                    // A source that has no pictures of an app shows those another of its
+                    // sources gave, where the person came from there.
+                    let none = images.is_empty() && videos.is_empty();
+                    if !(none && app.is_switch(generation)) {
+                        store.set_hero_backdrop(backdrop);
+                        store.set_screenshots(ModelRc::new(VecModel::from(images)));
+                        *app.videos.lock().unwrap() = videos.iter().map(|(video, _)| video.url.clone()).collect();
+                        let rows: Vec<VideoRow> = videos
+                            .into_iter()
+                            .map(|(video, still)| VideoRow {
+                                thumb: slint::Image::from_rgba8(still),
+                                name: video.name.into(),
+                            })
+                            .collect();
+                        store.set_videos(ModelRc::new(VecModel::from(rows)));
+                    }
                     let rows = app.review_rows(&reviews);
                     store.set_reviews(ModelRc::new(VecModel::from(rows)));
                     // As they were written, for translating and for going back.
@@ -781,8 +934,11 @@ impl App {
                     store.set_reviews_fetching(false);
                     app.load_review_stores(generation);
                     let mut card = store.get_app();
-                    card.icon = picture_for(&card.id);
-                    store.set_app(at_the_top(card));
+                    let icon = picture_for(&card.id);
+                    if icon.size().width > 0 || !app.is_switch(generation) {
+                        card.icon = icon;
+                        store.set_app(at_the_top(card));
+                    }
                 }
             },
         );
@@ -831,6 +987,9 @@ impl App {
         }
         let mut card = self.card_open(&details.summary);
         let shown = store.get_app();
+        if card.icon.size().width == 0 && shown.id == card.id {
+            card.icon = shown.icon.clone();
+        }
         if shown.id == card.id && !shown.name.is_empty() && !shown.author.is_empty() && !shown.adult {
             card.name = shown.name;
             card.initials = shown.initials;
@@ -884,6 +1043,7 @@ impl App {
         }
         *self.also_needs.lock().unwrap() = needs.map(|needs| (details.summary.id.to_string(), needs));
         store.set_links(ModelRc::new(VecModel::from(links)));
+        self.lent_donate.lock().unwrap().clear();
         // The app's own page where it is downloaded from, always a press away.
         let distro = self.platform.read().unwrap().linux.as_ref().map(|linux| linux.distro.clone()).unwrap_or_default();
         let source_page = crumpet_fetch::model::source_page(&details.summary.id, &distro).or_else(|| {
@@ -930,27 +1090,11 @@ impl App {
         if !store.get_can_open() {
             store.set_can_open(self.to_start(&details.summary.id.to_string(), &details.summary.name).is_some());
         }
-        // Whether the person owns a paid Steam game is known only through the sign-in
-        // here: with Steam on the device and no sign-in, "See it in Steam · $8.99"
-        // could be a game they have played for years. Said, with the way to sign in.
-        let paid = details.summary.price.as_deref().is_some_and(|price| price.chars().any(|c| c.is_ascii_digit()));
-        let unknown = details.summary.id.source == SourceKind::Steam
-            && paid
-            && !self.lacks_steam()
-            && self.steam.read().unwrap().is_none()
-            && details.summary.installed_version.is_none();
-        store.set_steam_owned_unknown(unknown);
-        // itch.io gives a game's files to nobody who is not signed in there, a free one's either.
-        store.set_itch_unsigned(
-            details.summary.id.source == SourceKind::Itch
-                && self.itch.client.is_some()
-                && self.itch_account().is_none()
-                && details.summary.installed_version.is_none(),
-        );
         // What the system's package manager has, when the store's own library has nothing.
         if store.get_installed_version().is_empty() {
             store.set_installed_version(details.summary.installed_version.clone().unwrap_or_default().into());
         }
+        store.set_page_sign_in(self.sign_in_for(&store, &details));
         self.show_aur_installed(&store);
         store.set_can_uninstall(self.can_uninstall(&self.state(), &store));
         self.show_outside_update(&store);
@@ -961,23 +1105,19 @@ impl App {
         // installs here, nothing installed): put after the sources that have, and
         // never the one a page opens on when another has it.
         let shown_id = details.summary.id.to_string().to_lowercase();
-        // (Not one that a source set up with one button would give, Flathub without
-        // Flatpak: it still comes before a Windows build run through Proton, which
-        // otherwise was Best here on Arch, A19.)
-        let fixable = details.unavailable_reason.as_deref().and_then(crumpet_fetch::compat::fix_for).is_some();
-        let nothing = details.release.as_ref().is_none_or(|release| release.options.is_empty())
-            && !fixable
-            && store.get_installed_version().is_empty()
-            && self.state().installed(&details.summary.id.to_string()).is_none();
+        let nothing = self.has_nothing_here(&details, &store.get_installed_version());
         match nothing {
-            true => self.unusable.lock().unwrap().insert(shown_id),
+            true => self.unusable.lock().unwrap().insert(shown_id.clone()),
             false => self.unusable.lock().unwrap().remove(&shown_id),
         };
         // Is it an Android app, to run here through Teacake? (On a Linux.)
-        let first = details.release.as_ref().and_then(|release| release.options.first());
-        let mut offered = details.summary.clone();
-        offered.install_label = first.map(|option| option.label());
-        self.note_android_apps(&[offered]);
+        self.note_android_page(&details);
+        // (Known by the name its source gives it too, which may not be the one it was asked
+        // for by: a project that has been renamed.)
+        let key = store.get_page_key().to_string();
+        if shown_id != key {
+            self.page_keys.lock().unwrap().insert(shown_id, key);
+        }
         {
             let mut current = self.current.lock().unwrap();
             current.details = Some(details);
@@ -1315,8 +1455,6 @@ impl App {
                 store.set_app(card);
             }
         }
-        // Now that the kind of file is known: does this system have what it needs?
-        self.show_app_sources(ui);
         store.set_hidden(ModelRc::new(VecModel::from(
             hidden
                 .iter()
@@ -1324,7 +1462,7 @@ impl App {
                 .collect::<Vec<_>>(),
         )));
         store.set_notes(notes.into());
-        show_links(&store);
+        self.show_links(&store, &self.lent_donate.lock().unwrap().clone());
         // Things worth knowing before installing, most important first.
         let age = age_label(&date, now_unix());
         // "Will it run here?" has a line of its own, in the colour of its answer:
@@ -1412,16 +1550,7 @@ impl App {
         store.set_warning(warnings.join("\n").into());
         // A shop says when a game came out, which is not when it last changed:
         // the day is shown, and nothing is said of how long ago it was "updated".
-        let a_shop = matches!(
-            details.summary.id.source,
-            SourceKind::Gog
-                | SourceKind::Steam
-                | SourceKind::Epic
-                | SourceKind::Amazon
-                | SourceKind::Launchers
-                | SourceKind::XboxCloud
-                | SourceKind::FreeToGame
-        );
+        let a_shop = crate::compare::is_shop(details.summary.id.source);
         store.set_release_age(if a_shop { SharedString::new() } else { l(age) });
         // Elsewhere the date is the newest version's, not when the app came out: said
         // so. A torrent's own date is in its row in the list, not the app's.
@@ -1429,6 +1558,10 @@ impl App {
         store.set_release_date_ahead(a_shop && crate::text::is_ahead(&date));
         store.set_release_date(if torrent { SharedString::new() } else { date.into() });
         store.set_release_date_latest(!a_shop);
+        // Now that the kind of file is known: does this system have what it needs? (Last,
+        // with the lock let go: setting the sources side by side looks at the page's own.)
+        drop(current);
+        self.show_app_sources(ui);
     }
 
     /// Fetch what the app's makers have written lately for the people who use it,
@@ -1556,7 +1689,7 @@ impl App {
     /// answer the page has neither.
     pub(crate) fn load_add_ons(self: &Arc<Self>, ui: &AppWindow) {
         let Some(id) = self.current.lock().unwrap().details.as_ref().map(|d| d.summary.id.clone()) else { return };
-        if !matches!(id.source, SourceKind::Steam | SourceKind::Gog | SourceKind::Flathub) {
+        if !has_add_ons(id.source) {
             return;
         }
         // Flathub's are not sold, and are for apps as much as for games: the page
@@ -1692,9 +1825,16 @@ impl App {
                     return;
                 }
                 let store = ui.global::<Store>();
-                store.set_hero(hero.map(slint::Image::from_rgba8).unwrap_or_default());
-                store.set_hero_behind(behind);
-                store.set_poster(poster.map(slint::Image::from_rgba8).unwrap_or_default());
+                // (The same app from another source: its picture and its cover stay, and
+                // only what was missing is put in.)
+                let kept = |shown: slint::Image| app.is_switch(generation) && shown.size().width > 0;
+                if !kept(store.get_hero()) {
+                    store.set_hero(hero.map(slint::Image::from_rgba8).unwrap_or_default());
+                    store.set_hero_behind(behind);
+                }
+                if !kept(store.get_poster()) {
+                    store.set_poster(poster.map(slint::Image::from_rgba8).unwrap_or_default());
+                }
             },
         );
     }
@@ -1813,6 +1953,10 @@ impl App {
                     // Another source found, where the one shown has nothing here.
                     app.lead_elsewhere_if_better(ui);
                     app.show_app_sources(ui);
+                    // A game now known to be on Steam too: what its page there asks of a computer.
+                    if others.iter().any(|other| other.id.source == SourceKind::Steam) {
+                        app.load_needs(summary.id.clone(), app.details_generation.load(Ordering::SeqCst));
+                    }
                     // Cards of it on the pages behind say so too.
                     app.refresh(ui);
                 }
@@ -1847,9 +1991,10 @@ impl App {
                 this.name = store.get_app().name;
                 let weighed: Vec<Weighed> =
                     std::iter::once(this).chain(found.apps.iter().map(|other| app.weighed(other, &system))).collect();
-                store.set_similar(app.cards(&found.apps));
-                store.set_similar_kind(l(found.group.as_str()));
+                crate::pictures::show_similar(&store, app.cards(&found.apps));
+                store.set_similar_kind(similar_kind(&found));
                 store.set_similar_guessed(found.guessed);
+                app.credit_similar(&store, &found.credits);
                 store.set_weighed(ModelRc::new(VecModel::from(if found.apps.is_empty() {
                     Vec::new()
                 } else {
@@ -1862,7 +2007,7 @@ impl App {
     }
 
     /// The few facts one app is weighed against another by, in words.
-    fn weighed(&self, app: &AppSummary, system: &str) -> Weighed {
+    pub(crate) fn weighed(&self, app: &AppSummary, system: &str) -> Weighed {
         let card = self.card_open(app);
         let facts = crumpet_fetch::safety::of_app(app, None, Vec::new(), system);
         let safety: Vec<String> = advice::verdict(&facts, app.id.source, &crumpet_fetch::safety::reviewer(app, system))
@@ -1877,7 +2022,9 @@ impl App {
         let safety = safety.join(", ");
         // Under its name in the list: what people think of it, what it costs, and
         // what sets its source apart.
-        let line = [rating.as_str(), card.price.as_str(), licence.as_str(), safety.as_str()]
+        // (A price on sale is drawn beside it, with the usual one struck through.)
+        let price = if card.was.is_empty() { card.price.as_str() } else { "" };
+        let line = [rating.as_str(), price, licence.as_str(), safety.as_str()]
             .iter()
             .filter(|part| !part.is_empty())
             .cloned()
@@ -1888,6 +2035,8 @@ impl App {
             name: card.name.clone(),
             rating,
             price: price_to_weigh(app, &card.price),
+            was: card.was.clone(),
+            off: card.discount.clone(),
             licence,
             safety: safety.into(),
             source: card.source.clone(),
@@ -1923,6 +2072,8 @@ impl App {
         self.page_back.lock().unwrap().clear();
         // Invalidate any details request still in flight.
         self.details_generation.fetch_add(1, Ordering::SeqCst);
+        ui.global::<Store>().set_switching_to(SharedString::new());
+        ui.global::<Store>().set_switch_slow(false);
         ui.global::<Store>().set_details_open(false);
         ui.global::<Store>().set_game_open(false);
         self.stop_video(ui);
@@ -2102,8 +2253,18 @@ fn technical(
     rows
 }
 
+/// The line over the apps like this one: the kind of app they all are, or whose lists
+/// they were picked with.
+fn similar_kind(found: &crumpet_fetch::similar::Similar) -> SharedString {
+    let names: Vec<&str> = found.credits.iter().map(|credit| credit.source.as_str()).collect();
+    match names.is_empty() {
+        true => l(found.group.as_str()),
+        false => crate::i18n::tr("With picks from {}").replacen("{}", &names.join(", "), 1).into(),
+    }
+}
+
 /// Do these two addresses lead to one page? (A last slash, "www." and ".git" aside.)
-fn same_page(a: &str, b: &str) -> bool {
+pub(crate) fn same_page(a: &str, b: &str) -> bool {
     let bare = |url: &str| {
         let url = url.trim().to_ascii_lowercase();
         let url = url.strip_prefix("https://").or(url.strip_prefix("http://")).unwrap_or(&url);

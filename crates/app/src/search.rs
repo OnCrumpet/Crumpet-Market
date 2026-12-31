@@ -26,12 +26,15 @@ impl App {
             *self.browsing.lock().unwrap() = None;
             return self.refresh(ui);
         };
-        if self.browsing.lock().unwrap().as_ref().is_some_and(|(now, _)| *now == title) && !as_page {
+        let had_a_page = self.browsing_page.swap(as_page, Ordering::SeqCst);
+        if self.browsing.lock().unwrap().as_ref().is_some_and(|(now, _)| *now == title) && !as_page && !had_a_page {
             return;
         }
         *self.browsing.lock().unwrap() = Some((title.clone(), Vec::new()));
         self.browsing_lists.lock().unwrap().clear();
         if as_page {
+            // A search still under way has nowhere to show its answer any more.
+            self.search_generation.fetch_add(1, Ordering::SeqCst);
             self.close_details(ui);
             *self.results.lock().unwrap() = (String::new(), Vec::new());
             store.set_query(SharedString::new());
@@ -165,6 +168,9 @@ impl App {
         }
         if page == crate::tips::PAGE {
             return self.open_tips(ui);
+        }
+        if page == crate::categories::PAGE {
+            return self.show_categories(ui);
         }
         self.close_details(ui);
         // As pressed in the bar: Settings opens on General, and the way back from the
@@ -321,7 +327,9 @@ impl App {
         }
         if let Some(id) = AppId::from_user_input(&query) {
             // A link opens even when its source is switched off: the person asked for it.
-            if self.catalog().available_sources().contains(&id.source) {
+            // (Not where there is no page for what it has yet.)
+            let not_yet = crate::not_yet::is(id.source, self.platform.read().unwrap().os);
+            if !not_yet && self.catalog().available_sources().contains(&id.source) {
                 self.open(ui, &id.to_string());
                 return;
             }
@@ -344,6 +352,10 @@ impl App {
     /// the search page.
     fn look_for(self: &Arc<Self>, ui: &AppWindow, query: String) {
         let store = ui.global::<Store>();
+        // What is found is not the category's whose page this was: its picture goes at once.
+        self.browsing_page.store(false, Ordering::SeqCst);
+        store.set_browsed(crate::AppCard::default());
+        store.set_game_kinds(ModelRc::default());
         store.set_searching(true);
         // What was on screen before (the home page's rows) goes now: the search page
         // waits, with its own animation, until the results come.
