@@ -82,7 +82,9 @@ from other people's. The
   GitLab, GitHub, ToS;DR and, for an Android app, Codeberg, and SteamGridDB and
   IsThereAnyDeal only with a key of your own. They learn which app it was (ToS;DR, its
   website). Apps from lists you added yourself are never asked about, and each place has
-  a switch of its own (Plugins, Information about apps);
+  a switch of its own (Plugins, Information about apps). On a Mac with one of Apple's
+  chips, Does It ARM's list is fetched from GitHub as well, which is not told which app you
+  look at;
 - CISA, Have I Been Pwned, 2FA Directory and, at GitHub, JustDeleteMe, for their whole
   lists, about once a day, each with a switch there too. The lists are searched on your
   device, so none of them learns which app you looked at. Who signed a Windows program and

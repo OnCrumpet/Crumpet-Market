@@ -2181,6 +2181,10 @@ msgid "GitHub, for which apps Crumpet's testers tried"
 msgstr "GitHub: какие приложения попробовали тестировщики Crumpet"
 
 msgctxt "SettingsWords"
+msgid "GitHub, for which apps run on Apple's chips"
+msgstr "GitHub: какие приложения работают на чипах Apple"
+
+msgctxt "SettingsWords"
 msgid "GitHub, for which games' anti-cheat stops them on Linux"
 msgstr "GitHub: каким играм античит не даёт работать в Linux"
 

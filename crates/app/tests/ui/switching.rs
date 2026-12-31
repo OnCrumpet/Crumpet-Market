@@ -137,6 +137,100 @@ fn with_two_step() -> Meta {
     Meta { two_step: Some(two_step), ..Meta::default() }
 }
 
+/// Whether this computer is enough for a game is as true of the game's next source: the
+/// line stays when only the source is changed, and is gone from another app's page.
+#[test]
+fn what_is_said_of_this_computer_stays_when_the_source_is_changed() {
+    use crumpet_fetch::computer::Computer;
+    let here = crumpet_fetch::Platform::preset("linux-x64-arch").unwrap();
+    let list = "<ul><li>Memory: 8 GB RAM</li></ul>";
+    let needs = crumpet_fetch::needs::read(crumpet_fetch::platform::Os::Linux, list, list).unwrap();
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = roomy(shell);
+        let other = relay(&s);
+        let said = || s.store().get_glance_all().iter().any(|row| row.more.contains("its page at Steam asks for"));
+        let answer = needs.on(&Computer { memory: Some(4 << 30), ..Computer::unknown(&here) });
+        s.app.show_can_run(&s.store(), &s.store().get_app().id, Some(answer));
+        assert!(said(), "{shell:?}");
+        s.app.open(&s.ui, &other);
+        assert_eq!(s.store().get_app().id, other.as_str());
+        assert!(said(), "{shell:?}: it went with the source");
+        s.app.open(&s.ui, "github:lumen-labs/lumen");
+        assert!(!said(), "{shell:?}: it is said of another app");
+    }
+}
+
+/// What other places say of a game, and what its files here say it is made with, stay while
+/// the next source is asked about: they went, and came back when everybody had answered. A
+/// version's known holes are the last source's own, and go with it.
+#[test]
+fn what_others_say_of_a_game_stays_while_its_next_source_is_asked() {
+    use crumpet_fetch::made::{Kind, Made, Part};
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = watched(shell);
+        let other = lumen(&s);
+        let here = s.store().get_app().id.to_string();
+        let mut found = crumpet_fetch::meta::Meta::default();
+        let credit = crumpet_fetch::meta::Credit {
+            source: "Does It ARM".into(),
+            link: String::new(),
+            licence: "CC BY 4.0".into(),
+            licence_link: String::new(),
+            matched: crumpet_fetch::meta::Matched::Repository,
+            by: String::new(),
+        };
+        let hole = crumpet_fetch::meta::security::Advisory {
+            id: "GHSA-test-0001".into(),
+            aliases: Vec::new(),
+            summary: "A crafted file can crash it.".into(),
+            severity: "high".into(),
+            fixed: "2.1.1".into(),
+            credit: credit.clone(),
+        };
+        found.security = Some(crumpet_fetch::meta::security::Security {
+            version: "2.1.0".into(),
+            asked: Vec::new(),
+            advisories: vec![hole],
+            credit: credit.clone(),
+        });
+        found.apple_chips = Some(crumpet_fetch::meta::arm::Report {
+            runs: crumpet_fetch::meta::arm::Runs::Native,
+            since: String::new(),
+            said: String::new(),
+            credit,
+        });
+        s.app.show_borrowed(&s.store(), &here, &found, None);
+        let part = Part { kind: Kind::Upscaling, name: "NVIDIA DLSS", id: "SDK.NVIDIA_DLSS", deduced: false };
+        s.app.show_made(&s.store(), &here, Some(Made { parts: vec![part], whole: true }));
+        let told = |ui: &AppWindow| {
+            let store = ui.global::<Store>();
+            let made = store.get_borrowed_facts().iter().any(|fact| fact.value == "NVIDIA DLSS");
+            let glance: Vec<String> = store.get_glance_all().iter().map(|row| row.title.to_string()).collect();
+            let has = |title: &str| glance.iter().any(|one| one == title);
+            (made, has("On Apple's chips"), has("1 known vulnerability"))
+        };
+        assert_eq!(told(&s.ui), (true, true, true), "{shell:?}: to begin with");
+        // Looked at as Wikidata is asked, once the page is the other source's.
+        let during: Rc<std::cell::RefCell<Vec<(bool, bool, bool)>>> = Rc::default();
+        let (seen, ui, to) = (during.clone(), s.ui.as_weak(), other.clone());
+        LOOK.with(|look| {
+            *look.borrow_mut() = Some(Rc::new(move |url| {
+                let ui = ui.unwrap();
+                if url.contains("wikidata.org") && ui.global::<Store>().get_app().id == to.as_str() {
+                    seen.borrow_mut().push(told(&ui));
+                }
+            }))
+        });
+        s.store().invoke_switch_source(other.as_str().into());
+        LOOK.with(|look| *look.borrow_mut() = None);
+        let first = *during.borrow().first().expect("Wikidata is asked about the other source");
+        assert_eq!(first, (true, true, false), "{shell:?}: as the other source is asked about");
+        // (Nothing is installed: once its files have been looked for, nothing is said of them.)
+        let made = s.store().get_borrowed_facts().iter().any(|fact| fact.value == "NVIDIA DLSS");
+        assert!(!made, "{shell:?}: what is not there any more is taken away");
+    }
+}
+
 /// A source that does not answer once it has been chosen: the page says so, with nothing on
 /// it of the source before; Compare says which did not answer, and asks it again later.
 #[test]

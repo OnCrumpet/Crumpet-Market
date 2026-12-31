@@ -1,9 +1,7 @@
-//! What Crumpet Fetch can find or ask and Crumpet Market has no page, button or switch for
-//! yet. It stays off, so that nothing is offered that cannot be installed from here, and no
-//! place is asked that Plugins does not name. Whoever builds the interface for one takes its
-//! line out.
+//! What Crumpet Fetch can find and Crumpet Market has no page, button or switch for yet. It
+//! stays off, so that nothing is offered that cannot be installed from here. Whoever builds
+//! the interface for one takes its line out.
 
-use crumpet_fetch::meta::Section;
 use crumpet_fetch::model::SourceKind;
 use crumpet_fetch::platform::Os;
 
@@ -36,12 +34,6 @@ pub(crate) fn sources(os: Os) -> Vec<SourceKind> {
 pub(crate) fn is(kind: SourceKind, os: Os) -> bool {
     sources(os).contains(&kind)
 }
-
-/// What is not asked about an app: nothing here shows what these say.
-pub(crate) const PLACES: [Section; 1] = [
-    // How it runs on Macs with Apple's chips.
-    Section::AppleChips,
-];
 
 #[cfg(test)]
 mod tests {

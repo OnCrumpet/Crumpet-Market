@@ -1,13 +1,17 @@
 //! What other places say of the app on the page, each said with where it is from:
 //! Wikipedia's few lines about it, Wikidata's publisher, series and age ratings, and
-//! its store's word on cloud saves. Crumpet Fetch's `meta` gathers them; this shows
-//! them, in About, with a credit beside each and a list of every place at its end.
+//! its store's word on cloud saves, accessibility and controllers. Crumpet Fetch's `meta`
+//! gathers them; this shows them, in About, with a credit beside each and a list of every
+//! place at its end. What the files of an installed game say it is made with stands there too.
 //! Nothing here decides anything: not whether it is safe, not which source is best.
 
 use crate::app_safety as known;
 use crate::i18n::{tr, trn};
 use crate::text::counted;
 use crate::{App, AppWindow, Credit, CreditedNote, FactRow, MatchChoice, PageLink, PriceRow, Shell, Store};
+use crumpet_fetch::made::{Kind, Made};
+use crumpet_fetch::marks::{Group, Mark};
+use crumpet_fetch::meta::arm::Runs as OnApples;
 use crumpet_fetch::meta::{self, Ask, Choice, Known, Meta};
 use crumpet_fetch::model::{AppId, AppSummary, SourceKind};
 use crumpet_fetch::platform::Platform;
@@ -15,6 +19,9 @@ use crumpet_fetch::windows_arm::{self, Runs};
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
+
+/// The title of the line on how an app runs on a Mac with one of Apple's chips.
+pub(crate) const ON_APPLES_CHIPS: &str = "On Apple's chips";
 
 impl App {
     /// Ask other places about the app on the page, once it has opened: what was found
@@ -58,10 +65,11 @@ impl App {
             country: self.country(),
             choices: meta::choices_file(&self.dirs.config),
             price_record: meta::price_record_file(&self.dirs.config),
+            // (On a Mac with one of them, where alone it matters.)
+            apple_chips: self.on_apples_chips(),
             // The person's own keys, where they gave them: without, neither is asked.
             steamgriddb_key: Some(self.state().sign_ins.steamgriddb_key.clone()).filter(|key| !key.trim().is_empty()),
             itad_key: Some(self.state().sign_ins.itad_key.clone()).filter(|key| !key.trim().is_empty()),
-            apple_chips: false,
             // The places switched off in Plugins.
             leave_out: self.state().settings.left_out(),
         };
@@ -75,18 +83,18 @@ impl App {
             self.show_borrowed(&store, &known.app, &Meta { looked, ..Meta::default() }, None);
             return;
         }
-        match kept {
-            Some(mut kept) => {
-                kept.leave_out(&ask.leave_out);
-                clear(&store);
-                self.show_borrowed(&store, &known.app, &kept, cloud);
+        let mut before = match kept {
+            // (Nobody has said anything of this source: what its last source's page said of the
+            // app still holds.)
+            kept if switching && kept.as_ref().is_none_or(nobody_said) => {
+                let own = kept.unwrap_or_default();
+                Meta { looked: own.looked, recommended: own.recommended, ..self.said_at_its_last_source(&id) }
             }
-            None if switching => {}
-            None => {
-                clear(&store);
-                self.show_borrowed(&store, &known.app, &Meta::default(), cloud);
-            }
-        }
+            kept => kept.unwrap_or_default(),
+        };
+        before.leave_out(&ask.leave_out);
+        clear(&store);
+        self.show_borrowed(&store, &known.app, &before, cloud);
         let me = self.clone();
         let inline = self.inline;
         let app_key = known.app.clone();
@@ -145,6 +153,25 @@ impl App {
         }
     }
 
+    /// What was found of the app whose page has just gone over to `id`, another of its
+    /// sources: as true there, until what is asked for that one has come. Not what was said of
+    /// the last source's own version of it; nor where it takes donations, whose link would
+    /// stand among this source's own, and move those after it if it went again.
+    fn said_at_its_last_source(&self, id: &AppId) -> Meta {
+        use meta::Section::{AntiFeatures, Attacked, Funding, Newest, Rebuilt, Scorecard, Security, Support, Trackers};
+        // (The person has said of this one that it is none of those.)
+        if meta::chosen(&meta::choices_file(&self.dirs.config), &id.to_string()) == Some(Choice::None) {
+            return Meta::default();
+        }
+        let (of, mut found) = self.borrowed.lock().unwrap().clone();
+        // (Nothing was asked for some sources, a torrent's: that is of an earlier page.)
+        if !self.sources_of(&id.to_string()).iter().any(|(member, _)| member.eq_ignore_ascii_case(&of)) {
+            return Meta::default();
+        }
+        found.leave_out(&[Security, Scorecard, Support, Newest, AntiFeatures, Attacked, Rebuilt, Trackers, Funding]);
+        found
+    }
+
     /// Put what was found of `app` on the page: Wikipedia's words, the facts, the
     /// credits, and what it might be where nothing was sure. `cloud` is the store that
     /// says its saves are kept in its cloud, where one does.
@@ -160,7 +187,19 @@ impl App {
         let maker = store.get_app().author.to_string();
         let released = store.get_release_date().to_string();
         let page = store.get_source_page().to_string();
-        let mut facts = facts_of(found, &maker, &released, cloud.map(|kind| (kind, page)));
+        let mut facts = facts_of(found, &maker, &released, cloud.map(|kind| (kind, page.clone())));
+        let marks = {
+            let current = self.current.lock().unwrap();
+            let details = current.details.as_ref().filter(|details| details.summary.id.to_string() == app);
+            details.map(|details| (details.summary.id.source, details.marks.clone()))
+        };
+        if let Some((kind, marks)) = marks {
+            facts.extend(marks_of(&marks, kind, &page));
+        }
+        if let Some((_, made)) = self.made.lock().unwrap().as_ref().filter(|(of, _)| of == app) {
+            let engine_known = found.identity.as_ref().is_some_and(|identity| !identity.engines.is_empty());
+            facts.extend(made_of(made, engine_known));
+        }
         let arm = self.arm_fact();
         let credits = self.with_lists_credited(credits_of(&self.of_chosen(found)), arm.as_ref());
         facts.extend(arm);
@@ -179,6 +218,51 @@ impl App {
         *self.borrowed.lock().unwrap() = (app.to_string(), found.clone());
         self.keep_proton(app, found);
         self.show_glance(store);
+    }
+
+    /// Read what an installed game is made with from the names of its files: its engine,
+    /// what enlarges its picture, what watches for cheating. Nothing is asked of anyone.
+    pub(crate) fn load_made(self: &Arc<Self>, id: AppId, generation: u64) {
+        let shown = id.to_string();
+        // (A game several stores have is the one that is installed.)
+        let mut places = vec![id];
+        places.extend(self.sources_of(&shown).iter().filter_map(|(member, _)| AppId::parse(member)));
+        let state = self.state();
+        let program = |id: &AppId| state.installed(&id.to_string()).and_then(|app| app.path.clone());
+        let places: Vec<_> = places.into_iter().map(|id| (program(&id), id)).collect();
+        drop(state);
+        self.job(
+            move |app| {
+                let libraries = app.libraries_of_steam();
+                let folder = places.iter().find_map(|(program, id)| {
+                    let program = program.as_ref().map(std::path::Path::new);
+                    crumpet_fetch_install::install::game_folder(&app.dirs, &libraries, id, program)
+                })?;
+                Some(crumpet_fetch::made::of_folder(&folder)).filter(|made| !made.is_empty())
+            },
+            move |app, ui, made| {
+                if app.details_generation.load(Ordering::SeqCst) != generation {
+                    return;
+                }
+                // (Nothing now, where the page's last source had something: taken away.)
+                if made.is_some() || app.made.lock().unwrap().is_some() {
+                    app.show_made(&ui.global::<Store>(), &shown, made);
+                }
+            },
+        );
+    }
+
+    /// Put it among the facts of the page of `id`, beside what is there.
+    pub fn show_made(&self, store: &Store, id: &str, made: Option<Made>) {
+        *self.made.lock().unwrap() = made.map(|made| (id.to_string(), made));
+        let kept = self.borrowed.lock().unwrap().clone();
+        let found = if kept.0 == id { kept.1 } else { Meta::default() };
+        let cloud = {
+            let current = self.current.lock().unwrap();
+            let details = current.details.as_ref().filter(|details| details.summary.id.to_string() == id);
+            details.filter(|details| details.summary.cloud_saves).map(|details| details.summary.id.source)
+        };
+        self.show_borrowed(store, id, &found, cloud);
     }
 
     /// The pages where the app's makers take money, by their own file at GitHub: the
@@ -498,6 +582,19 @@ impl App {
             let note = tr("In version {}").replacen("{}", &security.version, 1);
             said.push((2, title, note, vulnerable_line(security)));
         }
+        // How it runs on Apple's chips (asked on a Mac with one).
+        if let Some(report) = &found.apple_chips {
+            let mark = match report.runs {
+                OnApples::Native => 0,
+                OnApples::Rosetta | OnApples::ReportedNot => 1,
+            };
+            let mut whole = tr(report.runs.describe());
+            if !report.said.is_empty() {
+                whole += &format!("\n{}", report.said);
+            }
+            whole += &format!("\n{}  ·  {}", report.credit.source, report.credit.licence);
+            said.push((mark, tr(ON_APPLES_CHIPS), tr(report.runs.describe()), whole));
+        }
         // (Said here only, with where it is from: not again under Safety.)
         if let Some(support) = found.support.as_ref().filter(|support| support.ended) {
             let whole = format!("{}  ·  {}", support_of(support), support.credit.source);
@@ -556,6 +653,12 @@ fn private(id: &AppId) -> bool {
 fn same_store(one: &str, other: &str) -> bool {
     let first = |name: &str| name.split_whitespace().next().unwrap_or_default().to_lowercase();
     first(one) == first(other)
+}
+
+/// Is there nothing in `kept` but what this device knows by itself: what was seen in the
+/// app's file, and the list that comes with Crumpet Fetch?
+pub(crate) fn nobody_said(kept: &Meta) -> bool {
+    Meta { looked: None, recommended: None, ..kept.clone() } == Meta::default()
 }
 
 /// Nothing borrowed shown: a page opening, or one there is nothing to ask about.
@@ -797,9 +900,9 @@ pub(crate) fn credit_of(credit: &meta::Credit) -> Credit {
 
 /// The facts About lists, in the order a person asks them: who made it (only where
 /// that is not what its store says, which the page already shows), who sold it, its
-/// series, when it first came out (where that is older than the page's own date),
-/// what each rating board says, how long it takes, whether its saves follow the
-/// person, and how many people read about it.
+/// series, a game's genres and how it is played, when it first came out (where that is
+/// older than the page's own date), what critics gave it, what each rating board says, how
+/// long it takes, whether its saves follow the person, and how many people read about it.
 pub(crate) fn facts_of(found: &Meta, maker: &str, released: &str, cloud: Option<(SourceKind, String)>) -> Vec<FactRow> {
     let mut facts = Vec::new();
     if let Some(identity) = &found.identity {
@@ -822,6 +925,17 @@ pub(crate) fn facts_of(found: &Meta, maker: &str, released: &str, cloud: Option<
         if !identity.series.is_empty() {
             facts.push(fact(tr("Series"), identity.series.join(", "), ""));
         }
+        if !identity.genres.is_empty() {
+            // (Wikidata writes them as in the middle of a sentence.)
+            let genres = identity.genres.join(", ");
+            let mut letters = genres.chars();
+            let first: String = letters.next().into_iter().flat_map(char::to_uppercase).collect();
+            facts.push(fact(tr("Genre"), first + letters.as_str(), ""));
+        }
+        if !identity.modes.is_empty() {
+            let modes: Vec<String> = identity.modes.iter().map(|mode| tr(mode)).collect();
+            facts.push(fact(tr("Ways to play"), modes.join(", "), ""));
+        }
         // When it first came out, where that is older than the date the page gives
         // (often its newest version's: VLC's "2026-09-17"), or the page gives none.
         let year = |date: &str| date.get(..4).and_then(|year| year.parse::<u16>().ok());
@@ -833,6 +947,35 @@ pub(crate) fn facts_of(found: &Meta, maker: &str, released: &str, cloud: Option<
         if older {
             facts.push(fact(tr("First released"), identity.released.clone(), ""));
         }
+        if let Some(score) = &identity.score {
+            // (Two sites' numbers are not one scale: whose it is stands beside it.)
+            let mut said = format!("{}/100  ·  {}", score.score, score.by);
+            if let Some(reviews) = score.reviews {
+                said += &format!("  ·  {}", trn("{n} review", "{n} reviews", reviews as usize));
+            }
+            facts.push(fact(tr("Critics' score"), said, ""));
+        }
+        if let Some(players) = &identity.players {
+            let most = players.most.to_string();
+            let said = match players.fewest {
+                Some(fewest) if fewest != players.most => format!("{fewest} – {most}"),
+                Some(_) => most,
+                None if players.most == 1 => most,
+                None => trn("Up to {n} player", "Up to {n} players", players.most as usize),
+            };
+            facts.push(fact(tr("Players"), said, ""));
+        }
+        if !identity.engines.is_empty() {
+            facts.push(fact(tr("Game engine"), identity.engines.join(", "), ""));
+        }
+        if !identity.composers.is_empty() {
+            facts.push(fact(tr("Music by"), identity.composers.join(", "), ""));
+        }
+        if !identity.trailer.is_empty() {
+            // (Opened in the browser, and nothing asked of it before: its own name, which
+            // is not translated.)
+            facts.push(fact(tr("Trailer"), "YouTube".to_string(), &identity.trailer));
+        }
         for rating in &identity.ratings {
             facts.push(fact(rating.board.clone(), rating.rating.clone(), ""));
         }
@@ -842,18 +985,8 @@ pub(crate) fn facts_of(found: &Meta, maker: &str, released: &str, cloud: Option<
         }
     }
     if let Some((kind, page)) = cloud {
-        // (Its store's own word, not borrowed: credited to the store, under no licence.)
-        facts.push(FactRow {
-            name: tr("Cloud saves").into(),
-            value: tr("Kept on {}").replacen("{}", kind.label(), 1).into(),
-            link: SharedString::new(),
-            credit: Credit {
-                source: kind.label().into(),
-                link: page.into(),
-                how: tr("From its own entry there").into(),
-                ..Credit::default()
-            },
-        });
+        let kept = tr("Kept on {}").replacen("{}", kind.label(), 1);
+        facts.push(by_its_store(tr("Cloud saves"), kept, kind, &page));
     }
     if let Some(views) = &found.views {
         // (Of one article, in one language: it says which.)
@@ -867,6 +1000,56 @@ pub(crate) fn facts_of(found: &Meta, maker: &str, released: &str, cloud: Option<
         });
     }
     facts
+}
+
+/// Its store's own word, not borrowed: credited to the store, under no licence.
+fn by_its_store(name: String, value: String, kind: SourceKind, page: &str) -> FactRow {
+    FactRow {
+        name: name.into(),
+        value: value.into(),
+        link: SharedString::new(),
+        credit: Credit {
+            source: kind.label().into(),
+            link: page.into(),
+            how: tr("From its own entry there").into(),
+            ..Credit::default()
+        },
+    }
+}
+
+/// What its store marks a game with, a line for each kind: what makes it easier to see,
+/// hear and play, the controllers it knows, who may borrow it.
+pub(crate) fn marks_of(marks: &[Mark], kind: SourceKind, page: &str) -> Vec<FactRow> {
+    let mut groups: Vec<(Group, Vec<String>)> = Vec::new();
+    for mark in marks {
+        let said = tr(mark.label());
+        match groups.iter_mut().find(|(group, _)| *group == mark.group()) {
+            Some((_, all)) => all.push(said),
+            None => groups.push((mark.group(), vec![said])),
+        }
+    }
+    groups.into_iter().map(|(group, all)| by_its_store(tr(group.label()), all.join("  ·  "), kind, page)).collect()
+}
+
+/// What the files of an installed game say of it, a line for each kind a person may choose
+/// by. (Never that something is not there: it may be under a name nobody knows.) Its engine
+/// only where nobody has named it: a file knows "Unreal", Wikidata which one.
+pub(crate) fn made_of(made: &Made, engine_known: bool) -> Vec<FactRow> {
+    let told = made.groups().into_iter().filter(|(kind, _)| !kind.is_technical());
+    told.filter(|(kind, _)| !(engine_known && *kind == Kind::Engine))
+        .map(|(kind, names)| FactRow {
+            name: tr(kind.label()).into(),
+            value: names.join(", ").into(),
+            link: SharedString::new(),
+            credit: Credit {
+                source: tr("Its own files").into(),
+                link: "https://github.com/SteamDatabase/FileDetectionRuleSets".into(),
+                licence: "MIT".into(),
+                licence_link: "https://github.com/SteamDatabase/FileDetectionRuleSets/blob/main/LICENSE".into(),
+                how: tr("Told by the names of its files, by SteamDB's rules").into(),
+            },
+        })
+        .collect()
 }
 
 /// An amount in a currency's own sign where it has a common one ("$19.99",
@@ -970,6 +1153,9 @@ pub(crate) fn credits_of(found: &Meta) -> Vec<Credit> {
     }
     if let Some(recommended) = &found.recommended {
         add(&recommended.credit);
+    }
+    if let Some(chips) = &found.apple_chips {
+        add(&chips.credit);
     }
     // Where what players report (ProtonDB), the prices (IsThereAnyDeal) and the
     // artwork (SteamGridDB) are from.

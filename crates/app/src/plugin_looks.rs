@@ -111,6 +111,7 @@ const LOOKS: &[Look] = &[
     ),
     look("info:wikidata", From::Site("www.wikidata.org"), "", "Q2013"), // (not shown)
     look("info:wikipedia", From::Site("www.wikipedia.org"), "", "Q52"), // (not shown)
+    look("info:doesitarm", From::At("https://doesitarm.com/images/mark.png"), "", ""), // (not shown)
     look("info:osv", From::Site("osv.dev"), "", ""),                    // (not shown)
     look("info:funding", From::Site("github.com"), "", ""),             // (not shown)
     look("info:endoflife", From::Site("endoflife.date"), "", ""),       // (not shown)

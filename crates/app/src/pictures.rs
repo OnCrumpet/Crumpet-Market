@@ -89,6 +89,9 @@ thread_local! {
 /// for again at every repaint, so it is never among them.
 const LARGE_KEPT: usize = 128;
 
+/// The stores that say where an app's picture is only when asked for it.
+const ART_FROM: [SourceKind; 4] = [SourceKind::Steam, SourceKind::Gog, SourceKind::OpenStore, SourceKind::Launchers];
+
 thread_local! {
     /// The larger pictures kept, least recently asked for first.
     static LARGE_ORDER: RefCell<std::collections::VecDeque<(String, u32)>> = const { RefCell::new(std::collections::VecDeque::new()) };
@@ -1485,7 +1488,7 @@ impl App {
                     }
                     None if requested.contains(&own) => {}
                     None => {
-                        if matches!(id.source, SourceKind::Steam | SourceKind::Gog | SourceKind::OpenStore) {
+                        if ART_FROM.contains(&id.source) {
                             unpictured.push(id.clone());
                         }
                         let kept = crumpet_fetch::icons::cached(&icons, &own);
@@ -1770,7 +1773,7 @@ impl App {
     /// store would have given, and the picture is then fetched like any other (and
     /// takes the place of a smaller one kept from before).
     fn ask_for_art(self: &Arc<Self>, apps: Vec<AppId>) {
-        for source in [SourceKind::Steam, SourceKind::Gog, SourceKind::OpenStore] {
+        for source in ART_FROM {
             self.ask_for_art_of(source, apps.iter().filter(|app| app.source == source).cloned().collect());
         }
     }

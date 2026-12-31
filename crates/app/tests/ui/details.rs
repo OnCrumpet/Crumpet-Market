@@ -1109,7 +1109,7 @@ fn a_videos_controls_fade_while_it_plays_and_come_back_at_a_touch() {
 /// and offers "Which of these is it?", on a desk, a phone and a TV.
 #[test]
 fn borrowed_facts_are_credited_and_a_match_by_name_can_be_undone() {
-    use crumpet_fetch::meta::wikidata::{AgeRating, Identity, OtherIds};
+    use crumpet_fetch::meta::wikidata::{AgeRating, Identity, OtherIds, Score};
     use crumpet_fetch::meta::wikipedia::About;
     use crumpet_fetch::meta::{Credit, Matched, Meta};
     let credit = |source: &str, licence: &str, matched: Matched| Credit {
@@ -1131,17 +1131,17 @@ fn borrowed_facts_are_credited_and_a_match_by_name_can_be_undone() {
             series: Vec::new(),
             website: String::new(),
             ratings: vec![AgeRating { board: "PEGI".to_string(), rating: "PEGI 3".to_string(), age: Some(3) }],
-            how_long_to_beat: String::new(),
-            ids: OtherIds::default(),
-            wikipedia: Default::default(),
-            game: false,
-            genres: Vec::new(),
-            modes: Vec::new(),
-            score: None,
+            genres: vec!["puzzle game".to_string()],
+            modes: vec!["Single-player".to_string(), "Co-op".to_string()],
+            score: Some(Score { score: 81, by: "OpenCritic".to_string(), reviews: Some(12) }),
             engines: Vec::new(),
             composers: Vec::new(),
             players: None,
             trailer: String::new(),
+            how_long_to_beat: String::new(),
+            ids: OtherIds::default(),
+            wikipedia: Default::default(),
+            game: false,
             channels_unsure: false,
             credit: credit("Wikidata", "CC0 1.0", Matched::NameAndDeveloper),
         }),
@@ -1159,7 +1159,14 @@ fn borrowed_facts_are_credited_and_a_match_by_name_can_be_undone() {
         s.app.show_borrowed(&s.store(), "github:lumen-labs/lumen", &found, None);
         let facts: Vec<String> =
             s.store().get_borrowed_facts().iter().map(|f| format!("{}: {}", f.name, f.value)).collect();
-        assert_eq!(facts, ["Publisher: Lumen Press", "PEGI: PEGI 3"], "{shell:?}");
+        let every = [
+            "Publisher: Lumen Press",
+            "Genre: Puzzle game",
+            "Ways to play: Single-player, Co-op",
+            "Critics' score: 81/100  ·  OpenCritic  ·  12 reviews",
+            "PEGI: PEGI 3",
+        ];
+        assert_eq!(facts, every, "{shell:?}");
         let credits: Vec<String> = s.store().get_credits().iter().map(|c| c.source.to_string()).collect();
         assert_eq!(credits, ["Wikipedia", "Wikidata"], "{shell:?}");
         assert_eq!(s.store().get_matched_by(), "By its name and developer", "{shell:?}");
@@ -1167,6 +1174,17 @@ fn borrowed_facts_are_credited_and_a_match_by_name_can_be_undone() {
         if shell == Shell::Tv {
             continue;
         }
+        // Under Overview only where its store says nothing of what it is, pictures or not.
+        assert!(!s.has("Genre: Puzzle game"), "{shell:?}: its store's own words are there");
+        let said = s.store().get_about();
+        s.store().set_about(Default::default());
+        assert!(s.store().get_screenshots().row_count() > 0, "{shell:?}: the made-up app has pictures");
+        // (A phone's page is longer than its screen: here the screen is as long as the page.)
+        let now = s.ui.window().size();
+        s.ui.window().set_size(slint::PhysicalSize::new(now.width, now.height * 4));
+        assert!(s.has("Genre: Puzzle game") && s.has("From Wikipedia"), "{shell:?}: in place of its store's");
+        s.ui.window().set_size(now);
+        s.store().set_about(said);
         // (A phone's tab row slides; About is out of sight beyond its edge.)
         if shell == Shell::Desktop {
             s.activate("About");
@@ -1454,6 +1472,72 @@ fn protondb_says_how_a_windows_game_runs_through_proton_on_linux() {
     s.app.load_pictures(&s.ui);
     let card = s.store().get_results().iter().find(|card| card.id == "steam:4100010").expect("found");
     assert_eq!(card.proton, "", "made for Linux");
+}
+
+/// Whether this computer is strong enough for a game is said beside the button, with every
+/// part compared: enough, too little, or that it cannot be told. What Steam marks the game
+/// with is among its facts. On a desk, a phone and a TV, and only on that game's page.
+#[test]
+fn a_games_page_says_whether_this_computer_is_enough_for_it() {
+    use crumpet_fetch::computer::{Computer, Graphics};
+    use crumpet_fetch::platform::Os;
+    const GB: u64 = 1 << 30;
+    let list = |memory: u32| {
+        format!(
+            "<ul><li>Processor: Dual core at 2.0 GHz</li><li>Graphics: GTX 1060 6GB</li>\
+             <li>Memory: {memory} GB RAM</li><li>Storage: 10 GB available space</li></ul>"
+        )
+    };
+    let needs = crumpet_fetch::needs::read(Os::Linux, &list(8), &list(16)).unwrap();
+    let here = crumpet_fetch::Platform::preset("linux-x64-arch").unwrap();
+    let on = |memory: Option<u64>, free: Option<u64>| {
+        needs.on(&Computer {
+            memory,
+            free,
+            processor: "AMD Ryzen 7 5800X 8-Core Processor".into(),
+            cores: Some(8),
+            mhz: Some(4_850),
+            graphics: vec![Graphics { name: "NVIDIA GeForce RTX 3070".into(), memory: Some(8 * GB) }],
+            ..Computer::unknown(&here)
+        })
+    };
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = start("linux-x64-arch", shell);
+        s.app.open(&s.ui, "steam:4100020");
+        let id = s.store().get_app().id.to_string();
+        let told = |answer| {
+            s.app.show_can_run(&s.store(), &id, answer);
+            let all = s.store().get_glance_all();
+            let row = all.iter().find(|row| row.more.contains("its page at Steam asks for"));
+            row.map(|row| (row.mark, row.title.to_string(), row.note.to_string(), row.more.to_string()))
+        };
+        assert!(told(None).is_none(), "{shell:?}");
+        let (mark, title, _, more) = told(Some(on(Some(32 * GB), Some(100 * GB)))).expect("said");
+        assert_eq!((mark, title.as_str()), (0, "Strong enough to run it well"), "{shell:?}");
+        assert!(more.contains("Memory: asks for 16 GB. Here: 32 GB, enough"), "{shell:?}: {more}");
+        let (mark, title, note, more) = told(Some(on(Some(4 * GB), Some(100 * GB)))).expect("said");
+        assert_eq!((mark, title.as_str()), (2, "This computer is not enough for it"), "{shell:?}");
+        assert!(note.contains("Memory"), "{shell:?}: {note}");
+        assert!(more.contains("Memory: asks for 8 GB. Here: 4 GB, not enough"), "{shell:?}: {more}");
+        let (mark, title, ..) = told(Some(on(None, None))).expect("said");
+        assert_eq!((mark, title.as_str()), (1, "Cannot tell if this computer is strong enough"), "{shell:?}");
+        let facts: Vec<String> =
+            s.store().get_borrowed_facts().iter().map(|f| format!("{}: {}", f.name, f.value)).collect();
+        assert!(facts.contains(&"Sharing: Can be shared with your Steam family".to_string()), "{shell:?}: {facts:?}");
+
+        // Beside "Will not run here", only what falls short is said.
+        s.store().set_runs("Its anti-cheat does not support Proton.".into());
+        s.store().set_runs_state(3);
+        assert!(told(Some(on(Some(32 * GB), Some(100 * GB)))).is_none(), "{shell:?}");
+        assert!(told(Some(on(Some(32 * GB), Some(GB)))).is_none(), "{shell:?}: no room to be made for it");
+        assert!(told(Some(on(Some(4 * GB), Some(100 * GB)))).is_some(), "{shell:?}");
+
+        // Nothing of it on the next page.
+        s.app.open(&s.ui, "github:lumen-labs/lumen");
+        assert!(s.store().get_glance_all().iter().all(|row| !row.more.contains("its page at Steam asks for")));
+        let marks = ["Sharing", "Accessibility", "Controllers"];
+        assert!(s.store().get_borrowed_facts().iter().all(|fact| !marks.contains(&fact.name.as_str())), "{shell:?}");
+    }
 }
 
 /// What a paid game costs elsewhere, under Compare: each store that sells it at its price,

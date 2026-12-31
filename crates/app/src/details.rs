@@ -450,6 +450,8 @@ impl App {
                         app.load_art(about_id.clone(), generation, ui.window().size().width);
                         app.load_tags(about_id.clone(), generation);
                         app.load_borrowed(about_id.clone(), generation);
+                        app.load_needs(about_id.clone(), generation);
+                        app.load_made(about_id.clone(), generation);
                         app.load_about(about_id, generation);
                         // Asked for from a list: carry on to the install.
                         let direct = {
@@ -570,6 +572,7 @@ impl App {
         // Show what the list already knew while the releases load.
         let known = find_card(&store, id);
         let before = store.get_app();
+        self.carry_game_facts(id, switching);
         if !switching {
             // (By the source it was opened on: come back to, a page is on the tab it was
             // left on, as long as no other page's was chosen meanwhile.)
@@ -1939,6 +1942,10 @@ impl App {
                     // Another source found, where the one shown has nothing here.
                     app.lead_elsewhere_if_better(ui);
                     app.show_app_sources(ui);
+                    // A game now known to be on Steam too: what its page there asks of a computer.
+                    if others.iter().any(|other| other.id.source == SourceKind::Steam) {
+                        app.load_needs(summary.id.clone(), app.details_generation.load(Ordering::SeqCst));
+                    }
                     // Cards of it on the pages behind say so too.
                     app.refresh(ui);
                 }

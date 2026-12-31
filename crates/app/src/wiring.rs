@@ -459,6 +459,8 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         reviews: Mutex::new(Vec::new()),
         spoken_names: Mutex::new(HashMap::new()),
         also_needs: Mutex::new(None),
+        can_run: Mutex::new(None),
+        made: Mutex::new(None),
         in_tray: std::sync::atomic::AtomicBool::new(false),
         offered: std::sync::atomic::AtomicBool::new(false),
         notified: Mutex::new(String::new()),
