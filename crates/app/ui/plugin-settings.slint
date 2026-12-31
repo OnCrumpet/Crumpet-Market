@@ -19,11 +19,27 @@ export global Letters {
     }
 }
 
-// Crumpet Market's own drawings, for the plugins that are no one place or whose picture is not
-// to be used (`From::Mark` in src/plugin_looks.rs).
+// Crumpet Market's own drawings, for the plugins that are no one place (`From::Mark` in
+// src/plugin_looks.rs).
 global Marks {
     pure public function of(drawing: int) -> image {
-        return drawing == 1 ? @image-url("icons/link.svg") : drawing == 2 ? @image-url("icons/download.svg") : drawing == 3 ? @image-url("icons/archive.svg") : drawing == 4 ? @image-url("icons/library.svg") : drawing == 6 ? @image-url("icons/device.svg") : @image-url("icons/play.svg");
+        return drawing == 1 ? @image-url("icons/link.svg") : drawing == 2 ? @image-url("icons/download.svg") : drawing == 3 ? @image-url("icons/archive.svg") : drawing == 4 ? @image-url("icons/library.svg") : @image-url("icons/play.svg");
+    }
+}
+
+// Plex's logo, as Plex asks for it to be shown (icons/plex/README.md): its own file for the
+// ground it stands on, whole, with a quarter of its height left clear on every side. The ground
+// is its own, and not a theme's, which may be any colour.
+component PlexLogo inherits Rectangle {
+    in property <length> size;
+    border-radius: root.size * 0.26;
+    background: Theme.dark ? #1d1d1f : #f5f5f7;
+    Image {
+        width: root.size * 0.8;
+        height: self.width * 187 / 400;
+        source: Theme.dark ? @image-url("icons/plex/plex-logo-dark-background.svg") : @image-url("icons/plex/plex-logo-light-background.svg");
+        image-fit: contain;
+        accessible-role: none;
     }
 }
 
@@ -33,13 +49,14 @@ export component PluginIcon inherits Rectangle {
     in property <length> size: 40px;
     width: root.size;
     height: root.size;
-    AppIcon {
+    if root.plugin.drawing == 6 : PlexLogo { size: root.size; }
+    if root.plugin.drawing != 6 : AppIcon {
         size: root.size;
         initials: root.plugin.drawing > 0 ? "" : root.plugin.letters;
         tint: Letters.ground(root.plugin);
         icon: root.plugin.icon;
     }
-    if root.plugin.drawing > 0 : Image {
+    if root.plugin.drawing > 0 && root.plugin.drawing != 6 : Image {
         source: Marks.of(root.plugin.drawing);
         colorize: white;
         width: root.size * 0.52;
@@ -224,6 +241,7 @@ component WatchServers inherits VerticalLayout {
         if Watch.busy : Busy { }
         if Watch.said != "" : Callout { tone: Theme.warn; text: Watch.said; }
     }
+    if root.by-code : Text { text: SettingsWords.plex-marks; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
     function sign-in(address: string, name: string, password: string) {
         if (address != "" && !Watch.busy) {
             Watch.sign-in-server(Store.plugin.id, address, name, password);

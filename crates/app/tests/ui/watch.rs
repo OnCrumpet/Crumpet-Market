@@ -812,3 +812,31 @@ fn a_code_page_at_home_is_opened_on_the_desk_and_on_a_tv() {
         }
     }
 }
+
+/// Plex lets its logo be shown where it says whose it is, and that Crumpet Market only works
+/// with it: on every layout.
+#[test]
+fn beside_plexs_logo_stands_whose_it_is() {
+    let whose = "Plex and the Plex logo are trademarks of Plex and used under a license.";
+    for (preset, shell) in [("linux-x64-arch", Shell::Desktop), ("android-arm64", Shell::Mobile)] {
+        let s = start_with(preset, shell, Some(HERE));
+        s.plugin_page("server:plex");
+        assert!(s.store().get_plugin().drawing == 6 && s.store().get_plugin().about.starts_with("Works with Plex"));
+        assert!(s.has(whose), "{shell:?}");
+        s.plugin_page("server:emby");
+        assert!(!s.has(whose), "{shell:?}");
+    }
+    let s = start_with("linux-tv", Shell::Tv, Some(HERE));
+    s.tv_tab("Plugins");
+    for _ in 0..80 {
+        if s.focused().is_some_and(|on| on.starts_with("Plex")) {
+            break;
+        }
+        s.press(Key::DownArrow);
+    }
+    // (In what is said of the row, which a screen reader reads out with it. The words on
+    // the row and beside it have the same name, and nothing said of them.)
+    let on = s.focused().unwrap_or_default();
+    let said = s.labelled(&on).iter().filter_map(|e| e.accessible_description()).collect::<Vec<_>>();
+    assert!(on == "Plex" && said.iter().any(|said| said.contains(whose)), "{on}: {said:?}");
+}

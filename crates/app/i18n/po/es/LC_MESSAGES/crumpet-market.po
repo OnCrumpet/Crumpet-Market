@@ -3948,6 +3948,10 @@ msgctxt "TvShell"
 msgid "Playing a trailer the first time"
 msgstr "Reproducir un tráiler por primera vez"
 
+msgctxt "SettingsWords"
+msgid "Plex and the Plex logo are trademarks of Plex and used under a license."
+msgstr "Plex y el logotipo de Plex son marcas comerciales de Plex y se usan bajo licencia."
+
 msgctxt "DetailsBody"
 msgid "Plugin"
 msgstr "Plugin"

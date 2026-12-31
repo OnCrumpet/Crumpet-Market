@@ -6395,7 +6395,7 @@ export component TvShell inherits Rectangle {
                         u: root.u;
                         plugin: source;
                         label: source.kind == 7 ? (source.account == 2 ? @tr("Your key for movies and TV is saved") : @tr("Add your key for movies and TV")) : source.account == 2 ? @tr("Signed in to {}", source.name) : @tr("Sign in to {}", source.name);
-                        explain: source.kind >= 7 ? source.about : source.id == "github" ? SettingsWords.github : source.id == "steam" ? SettingsWords.steam-phone : source.id == "gog" ? SettingsWords.gog : source.id == "epic" ? SettingsWords.epic : SettingsWords.amazon;
+                        explain: source.drawing == 6 ? source.about + "\n" + SettingsWords.plex-marks : source.kind >= 7 ? source.about : source.id == "github" ? SettingsWords.github : source.id == "steam" ? SettingsWords.steam-phone : source.id == "gog" ? SettingsWords.gog : source.id == "epic" ? SettingsWords.epic : SettingsWords.amazon;
                         note: (source.mark == 2 ? source.status + "\n" : "") + (source.account == 2 ? "" : root.ways) + root.keys-note;
                         wrong: Store.keys-trouble;
                         waiting: root.armed == root.r-accounts + i;
@@ -6519,7 +6519,7 @@ export component TvShell inherits Rectangle {
                             lift: watch-list.y;
                             plugin: service;
                             label: service.name;
-                            explain: service.about + "\n" + (service.kind == 8 ? SettingsWords.server-sent : SettingsWords.streaming-sent);
+                            explain: service.about + "\n" + (service.kind == 8 ? SettingsWords.server-sent : SettingsWords.streaming-sent) + (service.drawing == 6 ? "\n" + SettingsWords.plex-marks : "");
                             note: service.status;
                             on: service.on;
                             focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-watch + i;

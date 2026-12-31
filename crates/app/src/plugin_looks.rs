@@ -44,10 +44,15 @@ enum From {
     System,
     /// Crumpet Market's.
     Own,
-    /// No one place, or one whose picture is not to be used: a drawing (`Marks` in
-    /// ui/plugin-settings.slint).
+    /// No one place: a drawing (`Marks` in ui/plugin-settings.slint).
     Mark(i32),
+    /// Plex's logo, which is shown as Plex asks for it (`PlexLogo` there), and not whatever its
+    /// website has as its icon.
+    Plex,
 }
+
+/// The number of Plex's logo among the drawings of the interface.
+const PLEX: i32 = 6;
 
 struct Look {
     /// A source's short name, or `info:` and a place's.
@@ -109,12 +114,11 @@ const LOOKS: &[Look] = &[
     look("watch:key", From::Site("www.movieofthenight.com"), "", ""), // (not shown)
     look("server:jellyfin", From::Site("jellyfin.org"), "", ""), // (not shown)
     look("server:emby", From::Site("emby.media"), "", ""), // (not shown)
-    // (Plex wants to be asked before its logo is used, and has not been yet.)
-    look("server:plex", From::Mark(6), "", ""), // (not shown)
+    look("server:plex", From::Plex, "", ""),              // (not shown)
     look("info:steamgriddb", From::Site("www.steamgriddb.com"), "", "Q125001208"), // (not shown)
     look("info:isthereanydeal", From::Site("isthereanydeal.com"), "", "Q125180978"), // (not shown)
     look("info:ratings", From::Site("www.gnome.org"), "", ""), // (not shown)
-    look("info:tests", From::Own, "", ""),      // (not shown)
+    look("info:tests", From::Own, "", ""),                // (not shown)
 ];
 
 fn look_of(id: &str) -> Option<&'static Look> {
@@ -277,7 +281,7 @@ impl App {
             From::Site(host) => Some(Picture::Site(host.to_string())),
             From::At(url) => Some(Picture::At(url.to_string())),
             From::System => Some(Picture::System),
-            From::Own | From::Mark(_) => None,
+            From::Own | From::Mark(_) | From::Plex => None,
         }
     }
 
@@ -287,6 +291,7 @@ impl App {
         match look_of(&row.id).map(|look| look.from) {
             Some(From::Own) => row.icon = own_icon(),
             Some(From::Mark(mark)) => row.drawing = mark,
+            Some(From::Plex) => row.drawing = PLEX,
             _ => row.icon = self.plugin_picture(&row.id),
         }
     }
@@ -507,6 +512,7 @@ fn installed_from(id: &str, kind: SourceKind) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use sha2::Digest;
 
     #[test]
     fn a_system_says_what_its_logo_is_and_where_it_lives() {
@@ -535,10 +541,16 @@ mod tests {
         }
     }
 
-    /// Its terms ask for written permission first.
+    /// Plex allows its logo only as it is in its own kit (ui/icons/plex/README.md).
     #[test]
-    fn plexs_logo_is_not_used() {
-        assert!(matches!(look_of("server:plex").unwrap().from, From::Mark(_)));
+    fn plexs_logo_is_plexs_own_file() {
+        assert!(matches!(look_of("server:plex").unwrap().from, From::Plex));
+        let hash =
+            |file: &[u8]| sha2::Sha256::digest(file).iter().map(|byte| format!("{byte:02x}")).collect::<String>();
+        let light = include_bytes!("../ui/icons/plex/plex-logo-light-background.svg");
+        let dark = include_bytes!("../ui/icons/plex/plex-logo-dark-background.svg");
+        assert_eq!(hash(light), "2402a0e70b2ca14be604df66bb2278937fac90b383dea0ae2d5fb2f52f8ce963");
+        assert_eq!(hash(dark), "8f95043aa084fbb5ead5a7718db245f4fa6c3666a797573278c663af1528fe91");
     }
 
     #[test]

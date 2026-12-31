@@ -64,7 +64,8 @@ fn software_of(id: &str) -> Option<Software> {
 fn about(software: Software) -> &'static str {
     match software {
         Software::Jellyfin | Software::Emby => "Movies and TV shows on your own server",
-        Software::Plex => "Movies and TV shows on your Plex servers",
+        // (The first words as Plex's trademark guidelines have them, beside its logo.)
+        Software::Plex => "Works with Plex: the movies and TV shows on your servers",
     }
 }
 

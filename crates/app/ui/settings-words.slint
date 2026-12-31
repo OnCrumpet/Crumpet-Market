@@ -59,6 +59,8 @@ export global SettingsWords {
     out property <string> leaves-known: Store.places-asked == "" ? @tr("Nothing: it is switched off") : @tr("When its page opens: {}. Each is told which app it is (some its version, or your language), and not who you are.", Store.places-asked);
     out property <string> leaves-proton: Store.asks-protondb ? @tr("ProtonDB too, for how well it runs") : @tr("Only Steam");
     out property <string> leaves-keys: Store.keys-asked == "" ? @tr("Nothing: they are switched off") : @tr("{}, only once you give Crumpet Market your key: the game, that key and, for prices, your country", Store.keys-asked);
+    // (Where Plex's logo is, and as its trademark guidelines word it.)
+    out property <string> plex-marks: @tr("Plex and the Plex logo are trademarks of Plex and used under a license.");
     out property <string> leaves-watch: @tr("Wikidata, TVmaze and Wikipedia, and with a key of yours Movie of the Night: the lists, titles and words you ask for. Wikimedia Commons and Blender Studio for their free films. Your own server gives its list and its pictures.");
     out property <string> own-tests: @tr("Crumpet's testers, people and AI, try apps on real devices and virtual machines, and say how it went, also when it did not work. Nobody can pay for a test. On, an app that worked on a device like yours is placed a little higher in a search, and a version that did not work there lower. Off, the tests are not shown, not counted and not fetched.");
     out property <string> leaves-lists: @tr("GitHub: how to set apps up, which websites suit a TV and, if you added a plugin from Community, which plugins were reported. Which app you are looking at is not told.")

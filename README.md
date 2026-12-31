@@ -600,7 +600,8 @@ version, it must be under the same licence. It comes with no warranty.
 That licence covers Crumpet Market itself. The music it plays on a TV is not part of it:
 Crumpet Market downloads it from
 [Crumpet-Music](https://github.com/OnCrumpet/Crumpet-Music), where all rights are
-reserved, with permission for Crumpet's apps to play it. The apps it lists are not part
+reserved, with permission for Crumpet's apps to play it. Nor is
+[Plex's logo](crates/app/ui/icons/plex/README.md), which is Plex's trademark. The apps it lists are not part
 of Crumpet Market and have whatever licences their publishers chose, including paid and
 closed-source ones.
 
