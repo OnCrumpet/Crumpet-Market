@@ -2440,12 +2440,6 @@ export component TvShell inherits Rectangle {
     property <int> c-epic: Store.epic-available ? 1 : 0;
     property <int> r-epic: root.r-time + root.c-time;
     property <int> r-keys: root.r-epic + root.c-epic;
-    property <int> win-row: Store.windows-possible ? root.r-keys + root.c-keys : -1;
-    property <int> proton-row: Store.windows-possible && Store.windows-apps ? root.win-row + 1 : -1;
-    property <int> c-win: Store.windows-possible && Store.windows-apps ? 1 : 0;
-    property <int> r-gm: root.r-keys + root.c-keys + (Store.windows-possible ? 1 : 0) + root.c-win;
-    property <int> r-wa: root.r-gm + 2 * root.c-win;
-    property <int> n-wa: root.c-win * Store.windows-installed.length;
     // Family and adult content: six rows.
     property <int> r-fam: root.r-keys + root.c-keys;
     // Updates: checking when Crumpet Market opens, updating by itself, finding apps already
