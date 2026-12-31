@@ -164,6 +164,20 @@ fn what_others_say_of_a_game_stays_while_its_next_source_is_asked() {
             matched: crumpet_fetch::meta::Matched::Repository,
             by: String::new(),
         };
+        let hole = crumpet_fetch::meta::security::Advisory {
+            id: "GHSA-test-0001".into(),
+            aliases: Vec::new(),
+            summary: "A crafted file can crash it.".into(),
+            severity: "high".into(),
+            fixed: "2.1.1".into(),
+            credit: credit.clone(),
+        };
+        found.security = Some(crumpet_fetch::meta::security::Security {
+            version: "2.1.0".into(),
+            asked: Vec::new(),
+            advisories: vec![hole],
+            credit: credit.clone(),
+        });
         found.apple_chips = Some(crumpet_fetch::meta::arm::Report {
             runs: crumpet_fetch::meta::arm::Runs::Native,
             since: String::new(),
@@ -176,11 +190,13 @@ fn what_others_say_of_a_game_stays_while_its_next_source_is_asked() {
         let told = |ui: &AppWindow| {
             let store = ui.global::<Store>();
             let made = store.get_borrowed_facts().iter().any(|fact| fact.value == "NVIDIA DLSS");
-            (made, store.get_glance_all().iter().any(|row| row.title == "On Apple's chips"))
+            let glance: Vec<String> = store.get_glance_all().iter().map(|row| row.title.to_string()).collect();
+            let has = |title: &str| glance.iter().any(|one| one == title);
+            (made, has("On Apple's chips"), has("1 known vulnerability"))
         };
-        assert_eq!(told(&s.ui), (true, true), "{shell:?}: to begin with");
+        assert_eq!(told(&s.ui), (true, true, true), "{shell:?}: to begin with");
         // Looked at as Wikidata is asked, once the page is the other source's.
-        let during: Rc<std::cell::RefCell<Vec<(bool, bool)>>> = Rc::default();
+        let during: Rc<std::cell::RefCell<Vec<(bool, bool, bool)>>> = Rc::default();
         let (seen, ui, to) = (during.clone(), s.ui.as_weak(), other.clone());
         LOOK.with(|look| {
             *look.borrow_mut() = Some(Rc::new(move |url| {
@@ -193,7 +209,7 @@ fn what_others_say_of_a_game_stays_while_its_next_source_is_asked() {
         s.store().invoke_switch_source(other.as_str().into());
         LOOK.with(|look| *look.borrow_mut() = None);
         let first = *during.borrow().first().expect("Wikidata is asked about the other source");
-        assert_eq!(first, (true, true), "{shell:?}: it went while the other source was asked about");
+        assert_eq!(first, (true, true, false), "{shell:?}: as the other source is asked about");
         // (Nothing is installed: once its files have been looked for, nothing is said of them.)
         let made = s.store().get_borrowed_facts().iter().any(|fact| fact.value == "NVIDIA DLSS");
         assert!(!made, "{shell:?}: what is not there any more is taken away");

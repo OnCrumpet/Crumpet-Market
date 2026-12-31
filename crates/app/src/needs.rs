@@ -50,7 +50,9 @@ impl App {
                 Some(needs.on(&here))
             },
             move |app, ui, answer| {
-                if app.details_generation.load(Ordering::SeqCst) == generation {
+                // (By then the page may be on another of the game's sources, which asks for itself.)
+                let here = ui.global::<Store>().get_app().id.eq_ignore_ascii_case(&shown);
+                if here && app.details_generation.load(Ordering::SeqCst) == generation {
                     app.show_can_run(&ui.global::<Store>(), &shown, answer);
                 }
             },

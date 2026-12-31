@@ -74,19 +74,20 @@ impl App {
             leave_out: self.state().settings.left_out(),
         };
         // What was found before is shown straight away; nothing is asked for it.
-        match meta::kept(&dir, &known) {
-            Some(mut kept) => {
-                kept.leave_out(&ask.leave_out);
-                clear(&store);
-                self.show_borrowed(&store, &known.app, &kept, cloud);
+        let kept = meta::kept(&dir, &known);
+        let mut before = match kept {
+            // (Kept with nothing of what it is, as when nobody could be reached: what its last
+            // source's page said still holds.)
+            kept if switching && kept.as_ref().is_none_or(|kept| kept.identity.is_none() && kept.about.is_none()) => {
+                let recommended = kept.and_then(|kept| kept.recommended);
+                let last = self.said_at_its_last_source(&id);
+                Meta { recommended: recommended.or(last.recommended.clone()), ..last }
             }
-            None => {
-                let mut of_the_app = if switching { self.said_at_its_last_source(&id) } else { Meta::default() };
-                of_the_app.leave_out(&ask.leave_out);
-                clear(&store);
-                self.show_borrowed(&store, &known.app, &of_the_app, cloud);
-            }
-        }
+            kept => kept.unwrap_or_default(),
+        };
+        before.leave_out(&ask.leave_out);
+        clear(&store);
+        self.show_borrowed(&store, &known.app, &before, cloud);
         let me = self.clone();
         let inline = self.inline;
         let app_key = known.app.clone();
@@ -123,15 +124,16 @@ impl App {
 
     /// What was found of the app whose page has just gone over to `id`, another of its
     /// sources: as true there, until what is asked for that one has come. Not what was said of
-    /// the last source's own version of it.
+    /// the last source's own version of it; nor where it takes donations, whose link would
+    /// stand among this source's own, and move those after it if it went again.
     fn said_at_its_last_source(&self, id: &AppId) -> Meta {
-        use meta::Section::{AntiFeatures, Newest, Scorecard, Security, Support};
+        use meta::Section::{AntiFeatures, Funding, Newest, Scorecard, Security, Support};
         let (of, mut found) = self.borrowed.lock().unwrap().clone();
         // (Nothing was asked for some sources, a torrent's: that is of an earlier page.)
         if !self.sources_of(&id.to_string()).iter().any(|(member, _)| member.eq_ignore_ascii_case(&of)) {
             return Meta::default();
         }
-        found.leave_out(&[Security, Scorecard, Support, Newest, AntiFeatures]);
+        found.leave_out(&[Security, Scorecard, Support, Newest, AntiFeatures, Funding]);
         found
     }
 
