@@ -423,7 +423,7 @@ thread_local! {
     static PICTURES_AGAIN: slint::Timer = slint::Timer::default();
 }
 
-/// Decode a cached PNG or JPEG at `edge` pixels across, as it is drawn. The drawing code
+/// Decode a cached picture at `edge` pixels across, as it is drawn. The drawing code
 /// scales a picture by picking pixels, which leaves a 128-pixel icon shown at 44 jagged;
 /// scaled here, with care, it is drawn as it is. Absurd sizes are refused before they
 /// are decoded: they would only cost memory. Pixels only, so that any thread can do
@@ -1431,6 +1431,11 @@ impl App {
         on_a_page.extend(store.get_similar().iter().map(|c| c.id.to_string()));
         on_a_page.extend(ways);
         shown.extend(store.get_results().iter().map(|c| c.id.to_string()));
+        // (And a category's page, whose websites are Crumpet Market's own list. A search's
+        // results are not such a page: anyone's address can be among them.)
+        if self.browsing_page.load(Ordering::SeqCst) && self.browsing.lock().unwrap().is_some() {
+            on_a_page.extend(store.get_results().iter().map(|c| c.id.to_string()));
+        }
         // What the person has just opened or searched for.
         let mut opened: HashSet<String> = HashSet::new();
         for card in store.get_results().iter().chain(store.get_similar().iter()).chain([store.get_app()]) {

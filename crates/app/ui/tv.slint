@@ -2,6 +2,7 @@
 // and Back (Escape). One thing has focus at a time and it is always obvious which.
 // Every size is a multiple of `u` so the layout looks the same on a 540dp Android TV
 // surface and a 1080p or 4K desktop window.
+import { CategoryFace, CategoryMark } from "categories.slint";
 import { Sounds } from "@CrumpetKit";
 import { Theme } from "theme.slint";
 import { AppCard, NewsRow, PickLook, PluginRow, ReviewStore, Section, SourceTile, Store, PreviewChip, TvWay, CompareCell, CompareSource, SourceTab } from "types.slint";
@@ -531,7 +532,8 @@ component TvPicksBanner inherits Rectangle {
     }
 }
 
-// A category on the page of categories: its name, and a stripe of its own colour.
+// A category on the page of categories, or a kind of game above the games: its picture on
+// its own colour, and its name.
 component TvKind inherits Rectangle {
     in property <AppCard> kind;
     in property <bool> focused;
@@ -539,43 +541,40 @@ component TvKind inherits Rectangle {
     callback clicked;
     accessible-role: button;
     accessible-label: kind.name;
+    accessible-description: kind.summary;
     accessible-item-index: root.focused ? TvTold.page : -1;
     accessible-action-default => { root.clicked(); }
+    // The ring stands clear of the tile, so that it shows on one of any colour.
     Rectangle {
-        x: focused ? -5 * u : 0;
-        y: focused ? -3 * u : 0;
-        width: parent.width + (focused ? 10 * u : 0);
-        height: parent.height + (focused ? 6 * u : 0);
-        border-radius: 10 * u;
-        background: focused ? Theme.surface-2 : Theme.surface;
-        border-width: focused ? 2 * u : 0.5 * u;
-        border-color: focused ? Theme.focus : Theme.stroke;
-        opacity: focused || Theme.high-contrast ? 1 : 0.82;
-        clip: true;
-        animate x, y, width, height, border-width, opacity, background { duration: Theme.quick; easing: ease-out; }
-        TouchArea {
-            clicked => { root.clicked(); }
-        }
-        Rectangle {
-            x: 14 * u;
-            y: (parent.height - self.height) / 2;
-            width: 4 * u;
-            height: 26 * u;
-            border-radius: 2 * u;
-            background: kind.tint;
-        }
-        Text {
-            x: 30 * u;
-            width: parent.width - 42 * u;
-            height: parent.height;
-            text: kind.name;
-            color: Theme.text;
-            font-size: 14 * u;
-            font-weight: 700;
-            wrap: word-wrap;
-            overflow: elide;
-            vertical-alignment: center;
-        }
+        x: -4 * u;
+        y: -4 * u;
+        width: root.width + 8 * u;
+        height: root.height + 8 * u;
+        border-radius: 14 * u;
+        border-width: 2 * u;
+        border-color: Theme.focus;
+        opacity: focused ? 1 : 0;
+        animate opacity { duration: Theme.quick; }
+    }
+    CategoryFace {
+        width: 100%;
+        height: 100%;
+        border-radius: 11 * u;
+        border-width: Theme.high-contrast ? 1 * u : 0px;
+        border-color: Theme.stroke;
+        kind: root.kind;
+        words: 14 * u;
+        pad: 12 * u;
+    }
+    // What the remote is not on stands back a little.
+    Rectangle {
+        border-radius: 11 * u;
+        background: Theme.bg;
+        opacity: focused || Theme.high-contrast ? 0 : 0.16;
+        animate opacity { duration: Theme.quick; }
+    }
+    TouchArea {
+        clicked => { root.clicked(); }
     }
 }
 
@@ -675,8 +674,9 @@ component TvSetting inherits Rectangle {
         TvSeen.plugin = self.plugin;
     }
     changed plugin => { if (self.focused) { self.tell(); } }
-    changed y => { if (self.focused) { TvSeen.y = self.y + self.lift; TvSeen.height = self.height; } }
-    changed lift => { if (self.focused) { TvSeen.y = self.y + self.lift; TvSeen.height = self.height; } }
+    // (A new row above may have been the highlighted one for a moment, and said what it is.)
+    changed y => { if (self.focused) { TvSeen.y = self.y + self.lift; TvSeen.height = self.height; self.tell(); } }
+    changed lift => { if (self.focused) { TvSeen.y = self.y + self.lift; TvSeen.height = self.height; self.tell(); } }
     // For a row inside a group of rows: how far down the list its group starts.
     in property <length> lift;
     // What the setting is and does, in the desk's own words: shown beside the list
@@ -1597,8 +1597,14 @@ export component TvShell inherits Rectangle {
     property <bool> cats-open: false;
     property <bool> has-cats: Store.tv-categories.length > 1;
     property <bool> on-cats: root.cats-open && root.has-cats && Store.page == 0 && !Store.details-open;
-    // The category the remote points at there, counted along the rows of four.
+    // The category the remote points at there, counted along the rows, and how many a row
+    // has. What is said of it stands on the right, where there is room beside the tiles.
     property <int> cat-at: 0;
+    property <int> cat-cols: 3;
+    property <length> cat-side: root.tight ? 0px : 250 * u;
+    property <length> cat-w: (root.width - 2 * root.margin - (root.cat-side > 0 ? root.cat-side + 30 * u : 0px) - (root.cat-cols - 1) * 14 * u) / root.cat-cols;
+    property <length> cat-h: 96 * u;
+    property <length> cat-step: root.cat-h + 14 * u;
     changed has-cats => { root.cat-at = 0; }
     // The on-screen keyboard is up, typing into the search bar.
     property <bool> osk: false;
@@ -1691,9 +1697,12 @@ export component TvShell inherits Rectangle {
     // The row of suggestions is lower than the others: small banners, not apps.
     property <int> tips-row: Store.page == 2 ? -1 : Store.tv-tips-row;
     property <length> tips-h: 108 * u;
+    // So is the row of the kinds of game, which heads the Games page.
+    property <length> kinds-h: root.cat-h + 44 * u;
+    property <length> kinds-lead: rows.length > 0 && rows[0].look == 16 ? root.row-h - root.kinds-h : 0px;
     // Where a row starts, counted from the top of the rows.
     pure function row-y(r: int) -> length {
-        r * row-h - (r > 0 ? root.picks-lead : 0) - (root.tips-row >= 0 && r > root.tips-row ? root.row-h - root.tips-h : 0)
+        r * row-h - (r > 0 ? root.picks-lead + root.kinds-lead : 0) - (root.tips-row >= 0 && r > root.tips-row ? root.row-h - root.tips-h : 0)
     }
     // On the picks, the column is which of them is shown.
     function settle() {
@@ -1873,7 +1882,8 @@ export component TvShell inherits Rectangle {
                     root.cur-col = Store.tv-app-place(root.cur-row, root.pointed-was);
                 } else {
                     root.cur-col = max(0, min(root.cur-col, rows[root.cur-row].apps.length - 1));
-                    root.just-moved = true;
+                    // (The categories are over Home: nothing there has moved.)
+                    root.just-moved = root.just-moved || !root.on-cats;
                 }
             } else if (root.pointed-at != "") {
                 root.just-moved = true;
@@ -1909,7 +1919,7 @@ export component TvShell inherits Rectangle {
                 if (Store.tv-gifts-place() != root.under-gifts) {
                     root.cur-row = Store.tv-row-place(root.under-was);
                 }
-            } else if (!Store.details-open) {
+            } else if (!Store.details-open && !root.on-cats) {
                 root.just-moved = true;
             }
         }
@@ -2029,7 +2039,7 @@ export component TvShell inherits Rectangle {
         root.ways-open = false;
         root.log-up = false;
         root.cred-open = false;
-        root.point-tab(Store.sent-to == 0 ? 0 : Store.sent-to == 1 ? 2 : Store.sent-to == 2 ? 1 : Store.sent-to == 3 ? 3 : Store.sent-to == 5 ? 6 : Store.sent-to == 6 ? 7 : 4);
+        root.point-tab(Store.sent-to == 0 ? 0 : Store.sent-to == 1 ? 2 : Store.sent-to == 2 ? 1 : Store.sent-to == 3 ? 3 : Store.sent-to == 5 ? 6 : Store.sent-to == 6 ? 7 : Store.sent-to == 7 ? 5 : 4);
     }
     // Go where the focused entry of the top bar leads.
     function activate-tab() {
@@ -4932,25 +4942,25 @@ export component TvShell inherits Rectangle {
                 return accept;
             }
             if (root.on-cats) {
-                // The page of categories: four to a row, OK opens the one pointed at.
+                // The page of categories: a few to a row, OK opens the one pointed at.
                 if (event.text == Key.RightArrow) {
-                    if (Math.mod(root.cat-at, 4) < 3 && root.cat-at + 1 < Store.tv-categories.length) {
+                    if (Math.mod(root.cat-at, root.cat-cols) < root.cat-cols - 1 && root.cat-at + 1 < Store.tv-categories.length) {
                         root.cat-at += 1;
                     }
                 } else if (event.text == Key.LeftArrow) {
-                    if (Math.mod(root.cat-at, 4) > 0) {
+                    if (Math.mod(root.cat-at, root.cat-cols) > 0) {
                         root.cat-at -= 1;
                     }
                 } else if (event.text == Key.DownArrow) {
-                    if (root.cat-at + 4 < Store.tv-categories.length) {
-                        root.cat-at += 4;
-                    } else if (floor(root.cat-at / 4) < floor((Store.tv-categories.length - 1) / 4)) {
+                    if (root.cat-at + root.cat-cols < Store.tv-categories.length) {
+                        root.cat-at += root.cat-cols;
+                    } else if (floor(root.cat-at / root.cat-cols) < floor((Store.tv-categories.length - 1) / root.cat-cols)) {
                         // The last row is a short one: its last category is the nearest.
                         root.cat-at = Store.tv-categories.length - 1;
                     }
                 } else if (event.text == Key.UpArrow) {
-                    if (root.cat-at >= 4) {
-                        root.cat-at -= 4;
+                    if (root.cat-at >= root.cat-cols) {
+                        root.cat-at -= root.cat-cols;
                     } else {
                         root.enter-bar();
                     }
@@ -7786,23 +7796,73 @@ export component TvShell inherits Rectangle {
                 font-size: 30 * u;
                 font-weight: 800;
             }
-            Rectangle {
-                y: 122 * u;
+            cats-view := Rectangle {
+                x: 0;
+                y: 116 * u;
+                width: root.cat-side > 0 ? parent.width - margin - root.cat-side - 18 * u : parent.width;
                 height: parent.height - self.y - root.bottom;
                 clip: true;
+                // Rows further down push the page up, so that the one pointed at is on screen
+                // whole, and some of the next one with it.
+                property <int> rows-in-view: max(1, floor((self.height - 8 * u) / root.cat-step));
                 Rectangle {
-                    // Rows below the fifth push the page up, so the one pointed at is on screen.
-                    y: 8 * u - max(0, floor(root.cat-at / 4) - 4) * 74 * u;
+                    x: 0;
+                    y: 8 * u - max(0, floor(root.cat-at / root.cat-cols) - (cats-view.rows-in-view - 1)) * root.cat-step;
                     animate y { duration: Theme.smooth; easing: ease-out; }
                     for kind[i] in Store.tv-categories : TvKind {
-                        x: margin + Math.mod(i, 4) * (tile-w + tile-gap);
-                        y: floor(i / 4) * 74 * u;
-                        width: tile-w;
-                        height: 58 * u;
+                        x: margin + Math.mod(i, root.cat-cols) * (root.cat-w + 14 * u);
+                        y: floor(i / root.cat-cols) * root.cat-step;
+                        width: root.cat-w;
+                        height: root.cat-h;
                         u: root.u;
                         kind: kind;
                         focused: root.zone == 0 && i == root.cat-at;
                         clicked => { root.open-category(i); }
+                    }
+                }
+            }
+            // What is said of the one pointed at: its picture large, what is in it, a few of
+            // the apps there and where they come from.
+            if root.cat-side > 0 : Rectangle {
+                x: parent.width - margin - root.cat-side;
+                y: 124 * u;
+                width: root.cat-side;
+                height: parent.height - self.y - root.bottom - 8 * u;
+                border-radius: 16 * u;
+                background: Theme.surface;
+                border-width: Theme.high-contrast ? 1 * u : 0px;
+                border-color: Theme.stroke;
+                clip: true;
+                property <AppCard> kind: Store.tv-categories[root.cat-at];
+                property <[string]> facts: Store.category-facts(self.kind.id);
+                VerticalLayout {
+                    alignment: start;
+                    Rectangle {
+                        height: 146 * u;
+                        background: Theme.high-contrast ? Theme.surface : Theme.plain ? kind.tint : @linear-gradient(140deg, kind.tint 0%, kind.tint.darker(0.9) 100%);
+                        Image {
+                            width: 128 * u;
+                            height: 128 * u;
+                            source: Store.category-art(kind.id, true, Store.pictures-tick);
+                            accessible-role: none;
+                        }
+                    }
+                    VerticalLayout {
+                        padding: 18 * u;
+                        padding-top: 14 * u;
+                        spacing: 6 * u;
+                        Text { text: kind.name; color: Theme.text; font-size: 20 * u; font-weight: 800; wrap: word-wrap; }
+                        Text { text: kind.summary; color: Theme.text; font-size: 13 * u; wrap: word-wrap; }
+                        if facts[0] != "" : VerticalLayout {
+                            padding-top: 6 * u;
+                            Text { text: @tr("For example"); color: Theme.text-dim; font-size: 11 * u; font-weight: 700; }
+                            Text { text: facts[0]; color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; max-height: 48 * u; overflow: elide; }
+                        }
+                        if facts[1] != "" : VerticalLayout {
+                            padding-top: 4 * u;
+                            Text { text: @tr("Comes from"); color: Theme.text-dim; font-size: 11 * u; font-weight: 700; }
+                            Text { text: facts[1]; color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; max-height: 48 * u; overflow: elide; }
+                        }
                     }
                 }
             }
@@ -7865,6 +7925,8 @@ export component TvShell inherits Rectangle {
             // (A suggestion has neither picture nor figures: its words have the whole width.
             // Nor is room kept for boxes that nothing is known for.)
             property <bool> plain: rows.length > root.cur-row && rows[root.cur-row].look == 14;
+            // (A kind of game is headed by its own picture.)
+            property <bool> of-kinds: rows.length > root.cur-row && rows[root.cur-row].look == 16;
             property <length> slot-w: self.head-app.id == "" || self.plain ? 0 : self.slot-h * 1.78;
             property <length> figs-w: self.head-app.id == "" || root.tight || self.plain || (!Store.preview-asking && Store.preview-figures.length == 0) ? 0 : 320 * u;
             // (Also as the page comes up with it: that is no change, and the Library was headed
@@ -7881,9 +7943,15 @@ export component TvShell inherits Rectangle {
                 opacity: head-seen;
                 // A game's wide art fills it; a square icon sits at its own size on a
                 // plate of its colour, never stretched.
-                background: head-wide > 1.3 ? Theme.surface : head-app.tint.darker(0.6);
+                background: head-wide > 1.3 ? Theme.surface : of-kinds ? @linear-gradient(140deg, head-app.tint 0%, head-app.tint.darker(0.9) 100%) : head-app.tint.darker(0.6);
+                if of-kinds : Image {
+                    width: parent.height * 0.86;
+                    height: parent.height * 0.86;
+                    source: Store.category-art(head-app.id, true, Store.pictures-tick);
+                    accessible-role: none;
+                }
                 if head-wide > 1.3 : Whole { picture: head-shown; }
-                if head-wide <= 1.3 : AppIcon {
+                if head-wide <= 1.3 && !of-kinds : AppIcon {
                     x: (parent.width - self.size) / 2;
                     y: (parent.height - self.size) / 2;
                     initials: head-app.initials;
@@ -8229,7 +8297,7 @@ export component TvShell inherits Rectangle {
                         // Keep the focused tile in view: scroll once it passes the third column.
                         property <int> shift: r == root.cur-row && section.look != 3 ? max(0, root.cur-col - 2) : 0;
                         y: root.row-y(r);
-                        height: section.look == 3 ? root.picks-h : section.look == 14 ? root.tips-h : row-h;
+                        height: section.look == 3 ? root.picks-h : section.look == 14 ? root.tips-h : section.look == 16 ? root.kinds-h : row-h;
                         // Only the rows on the screen, and the one just left above it
                         // while it fades, are drawn at all.
                         property <bool> drawn: r >= root.view-row - 1 && r <= root.view-row + 3;
@@ -8272,6 +8340,7 @@ export component TvShell inherits Rectangle {
                                     background: Theme.source-hues[section.apps[0].source-hue];
                                 }
                             }
+                            if section.kind != "" : CategoryMark { kind: section.kind; size: 20 * u; }
                             Text {
                                 text: section.title;
                                 color: r == root.cur-row ? Theme.text : Theme.text-dim;
@@ -8412,7 +8481,21 @@ export component TvShell inherits Rectangle {
                                         Store.open(app.id);
                                     }
                                 }
-                                if section.look != 11 && section.look != 14 : TvTile {
+                                if section.look == 16 : TvKind {
+                                    y: 0;
+                                    height: root.cat-h;
+                                    u: root.u;
+                                    kind: app;
+                                    focused: parent.on;
+                                    clicked => {
+                                        root.cur-row = r;
+                                        root.cur-col = c;
+                                        root.zone = 0;
+                                        scope.focus();
+                                        Store.open(app.id);
+                                    }
+                                }
+                                if section.look != 11 && section.look != 14 && section.look != 16 : TvTile {
                                     u: root.u;
                                     app: app;
                                     near: parent.near && drawn;

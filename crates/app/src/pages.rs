@@ -1,11 +1,13 @@
 //! Filling the pages from the catalog and the saved state: home, the library and the
 //! lists that load after the window is up.
 
-use crate::cards::{at_the_top, spread_shares, tint_for, CATEGORY_CARD};
+use crate::cards::{at_the_top, spread_shares, tint_for};
 use crate::pictures::picture_for;
 use crate::state::now_unix;
 use crate::text::{counted, initials, kind_of, l, ratings_text};
-use crate::{i18n, App, AppCard, AppWindow, LibraryRow, Section, Shell, SourceChoice, Store, TvWay, VersionChoice};
+use crate::{
+    categories, i18n, App, AppCard, AppWindow, LibraryRow, Section, Shell, SourceChoice, Store, TvWay, VersionChoice,
+};
 use crumpet_fetch::catalog::UpdateStatus;
 use crumpet_fetch::index::Section as CoreSection;
 use crumpet_fetch::model::{age_label, date_from_unix, AppId, AppSummary, SourceKind};
@@ -311,7 +313,8 @@ impl App {
             list.iter()
                 .map(|s| {
                     let title = row_title(&s.title);
-                    Section { apps: self.cards_under(&title, &s.apps), title, ..Default::default() }
+                    let kind = categories::row_kind(&s.title);
+                    Section { apps: self.cards_under(&title, &s.apps), title, kind, ..Default::default() }
                 })
                 .collect()
         };
@@ -1040,32 +1043,28 @@ impl App {
             store.set_tv_library_rows(made);
         }
         // On the Games page and each kind's: the kinds of game, each a way to narrow it.
-        let narrowing = browsing.as_ref().map(|(title, _)| game_kinds(title)).unwrap_or_default();
+        let on_its_page = browsing.as_ref().filter(|_| self.browsing_page.load(Ordering::SeqCst));
+        let narrowing = on_its_page.map(|(title, _)| game_kinds(title)).unwrap_or_default();
         store.set_game_kinds(ModelRc::new(VecModel::from(
-            narrowing
-                .into_iter()
-                .map(|(label, opens, on)| SourceChoice { id: opens.into(), label: l(label), on, count: 0 })
-                .collect::<Vec<_>>(),
+            narrowing.iter().map(|(label, opens)| kind_card(label, opens)).collect::<Vec<_>>(),
         )));
+        // The category or kind of game whose page this is, for what heads it.
+        let shown = on_its_page.filter(|(title, _)| !categories::row_kind(title).is_empty());
+        store.set_browsed(shown.map(|(title, _)| categories::card_of(title)).unwrap_or_default());
         // The kinds of app there are, each one a way in to all of that kind. They have a
         // page of their own, behind a button at the top: they are not a row among the rows.
-        let kinds: Vec<AppCard> = self
-            .catalog()
-            .categories()
-            .iter()
-            .map(|title| {
-                let id = format!("{CATEGORY_CARD}{title}");
-                AppCard { name: l(title), tint: tint_for(&id), id: id.into(), ..Default::default() }
-            })
-            .collect();
+        let kinds: Vec<AppCard> = self.catalog().categories().iter().map(|title| categories::card_of(title)).collect();
         if store.get_tv_categories().iter().ne(kinds.iter().cloned()) {
+            self.decode_ahead(&kinds);
             store.set_tv_categories(ModelRc::new(VecModel::from(kinds)));
         }
         // TV home: search results, then the store.
         // TV: a search is the whole page. The likeliest few first, then the rest by
         // kind, so a game is not buried under packages or the other way round.
         let mut tv = Vec::new();
-        let browsed = browsing.filter(|_| store.get_page() == 1 && found.is_empty());
+        // (Not under a search begun there that found nothing: Home's rows stand under that.)
+        let its_page = self.browsing_page.load(Ordering::SeqCst) && store.get_page() == 1;
+        let browsed = browsing.filter(|_| its_page && found.is_empty());
         if store.get_searching() && found.is_empty() {
             // A search is under way: the page waits for it, empty, however often the
             // rest of the store is redrawn meanwhile (a picture arriving does that).
@@ -1077,16 +1076,11 @@ impl App {
             // under the category's name.
             let kinds = game_kinds(&title);
             if !kinds.is_empty() {
-                let tiles: Vec<AppCard> = kinds
-                    .iter()
-                    .map(|(label, opens, _)| {
-                        let id = format!("{CATEGORY_CARD}{opens}");
-                        AppCard { name: l(*label), tint: tint_for(&id), id: id.into(), ..Default::default() }
-                    })
-                    .collect();
+                let tiles: Vec<AppCard> = kinds.iter().map(|(label, opens)| kind_card(label, opens)).collect();
                 tv.push(Section {
                     title: l("Kinds of game"),
                     apps: ModelRc::new(VecModel::from(tiles)),
+                    look: 16,
                     ..Default::default()
                 });
             }
@@ -1098,14 +1092,16 @@ impl App {
                 for (n, row) in all.chunks(8).enumerate() {
                     tv.push(Section {
                         title: if n == 0 { l(&title) } else { SharedString::new() },
+                        kind: if n == 0 { categories::row_kind(&title) } else { SharedString::new() },
                         apps: ModelRc::new(VecModel::from(row.to_vec())),
                         ..Default::default()
                     });
                 }
             }
-            let kind = l(&title);
+            let heading = l(&title);
             for (n, list) in lists.iter().enumerate() {
                 let order = l(&list.title);
+                let kind = if n == 0 { categories::row_kind(&title) } else { SharedString::new() };
                 // Crumpet Market's own picks are simply the category's; a source's list says whose
                 // it is and in what order.
                 let title = match n {
@@ -1113,7 +1109,7 @@ impl App {
                     0 => format!("{} · {order}", l(&title)).into(),
                     _ => order,
                 };
-                tv.push(Section { title, apps: self.cards_under(&kind, &list.apps), ..Default::default() });
+                tv.push(Section { title, kind, apps: self.cards_under(&heading, &list.apps), ..Default::default() });
             }
         } else if found.is_empty() {
             // The day's picks above everything, turning on their own; the remote starts on
@@ -2038,18 +2034,22 @@ impl App {
     }
 }
 
-/// The kinds of game to narrow the Games page by: what each is called, the page it
-/// opens, and whether it is the one shown. All of them first, then each kind.
-/// Nothing for any other page.
-fn game_kinds(title: &str) -> Vec<(&'static str, &'static str, bool)> {
+/// The kinds of game to narrow the Games page by: what each is called and the page it
+/// opens. All of them first, then each kind. Nothing for any other page.
+fn game_kinds(title: &str) -> Vec<(&'static str, &'static str)> {
     use crumpet_fetch::categories::GAME_KINDS;
     let games = crumpet_fetch::categories::by_key("games").map(|c| c.title).unwrap_or("Games");
     if title != games && !GAME_KINDS.iter().any(|kind| kind.title == title) {
         return Vec::new();
     }
-    let mut kinds = vec![("All games", games, title == games)];
-    kinds.extend(GAME_KINDS.iter().map(|kind| (kind.title, kind.title, kind.title == title)));
+    let mut kinds = vec![("All games", games)];
+    kinds.extend(GAME_KINDS.iter().map(|kind| (kind.title, kind.title)));
     kinds
+}
+
+/// The tile of one of them.
+fn kind_card(label: &str, opens: &str) -> AppCard {
+    AppCard { name: l(label), ..categories::card_of(opens) }
 }
 
 /// An app's own word on updating with nobody asked, as the interface counts it: 0 as

@@ -720,6 +720,10 @@ msgctxt "DesktopShell"
 msgid "Browse by kind"
 msgstr "Explorar por tipo"
 
+msgctxt "MobileShell"
+msgid "Browse by kind"
+msgstr "Explorar por tipo"
+
 msgctxt "SourceBrowser"
 msgid "Browse one source"
 msgstr "Explorar una fuente"
@@ -728,11 +732,7 @@ msgctxt "TvShell"
 msgid "Browse one source"
 msgstr "Explorar una fuente"
 
-msgctxt "DesktopShell"
-msgid "Browse {}"
-msgstr "Explorar {}"
-
-msgctxt "MobileShell"
+msgctxt "CategoryTile"
 msgid "Browse {}"
 msgstr "Explorar {}"
 
@@ -860,7 +860,19 @@ msgctxt "DetailsBody"
 msgid "Cancel {}"
 msgstr "Cancelar {}"
 
+msgctxt "CategoryGrid"
+msgid "Categories"
+msgstr "Categorías"
+
+msgctxt "DesktopShell"
+msgid "Categories"
+msgstr "Categorías"
+
 msgctxt "KindFilter"
+msgid "Categories"
+msgstr "Categorías"
+
+msgctxt "MobileShell"
 msgid "Categories"
 msgstr "Categorías"
 
@@ -1115,6 +1127,10 @@ msgstr "Cerrar el registro"
 msgctxt "TvShell"
 msgid "Code to scan with a phone on the same network"
 msgstr "Código para escanear con un teléfono en la misma red"
+
+msgctxt "TvShell"
+msgid "Comes from"
+msgstr "Procede de"
 
 msgctxt "SourceTabs"
 msgid "Comes from {}"
@@ -1911,6 +1927,10 @@ msgstr "Para edades (en el modo familiar)"
 msgctxt "TvShell"
 msgid "For ages: what is rated for older children is left out too"
 msgstr "Para edades: también se deja fuera lo clasificado para niños mayores"
+
+msgctxt "TvShell"
+msgid "For example"
+msgstr "Por ejemplo"
 
 msgctxt "SettingsWords"
 msgid "For the first Android app, GitHub and Flathub: that this device fetched what runs it"

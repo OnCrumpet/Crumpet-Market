@@ -4,7 +4,8 @@ import { GiveawayBanner } from "@CrumpetKit";
 import { Theme } from "theme.slint";
 import { Store } from "types.slint";
 import { Busy, ChipRow, ChoiceChip, EmptyState, SearchField, Appear, FadeIn, Press, InstallCorner, LimitBanner } from "widgets.slint";
-import { ActivityStrip, OnePick, AppRow, NotOffered, RowPanel, GameKinds, KindFilter, ResultOrder, SourceBrowser, SourceFilter, Picks, SaleBanner, NewVersionBanner, SideBySide, NewsPanel, ReviewPanel, SourcesPanel, RoomPanel, TopChart, UpdatesBanner, Welcome } from "lists.slint";
+import { ActivityStrip, OnePick, AppRow, NotOffered, RowPanel, KindFilter, ResultOrder, SourceBrowser, SourceFilter, Picks, SaleBanner, NewVersionBanner, SideBySide, NewsPanel, ReviewPanel, SourcesPanel, RoomPanel, TopChart, UpdatesBanner, Welcome } from "lists.slint";
+import { CategoryBanner, CategoryGrid, CategoryMark, GameKinds } from "categories.slint";
 import { DetailsBody } from "details.slint";
 import { LibraryBody } from "library.slint";
 import { SettingsBody } from "settings-page.slint";
@@ -119,6 +120,11 @@ export component MobileShell inherits Rectangle {
                 Store.plugins-back();
                 return accept;
             }
+            // And one of the categories, back to all of them.
+            if ((event.text == Key.Escape || event.text == Key.Back) && Store.page == 1 && Store.browsed.id != "") {
+                Store.show-categories();
+                return accept;
+            }
             // And a search, back to the front page; one source chosen in Plugins, back there.
             if ((event.text == Key.Escape || event.text == Key.Back) && Store.page == 1 && Store.from-plugins) {
                 Store.leave-search();
@@ -196,8 +202,18 @@ export component MobileShell inherits Rectangle {
                         }
                         Image { x: 0; source: @image-url("icons/back.svg"); colorize: Theme.text; width: 22px; height: 22px; accessible-role: none; }
                     }
+                    if Store.page == 1 && Store.browsed.id != "" : Rectangle {
+                        width: 44px;
+                        accessible-role: button;
+                        accessible-label: @tr("Back");
+                        accessible-action-default => { Store.show-categories(); }
+                        Press {
+                            clicked => { Store.show-categories(); }
+                        }
+                        Image { x: 0; source: @image-url("icons/back.svg"); colorize: Theme.text; width: 22px; height: 22px; accessible-role: none; }
+                    }
                     Text {
-                        text: Store.page == 5 ? TipsWords.title : Store.page == 6 ? (Store.plugins-view == 3 ? @tr("Community") : @tr("Plugins")) : Store.page == 0 ? @tr("Discover") : Store.page == 1 ? @tr("Search") : Store.page == 2 ? @tr("Library") : @tr("Settings");
+                        text: Store.page == 1 && Store.browsed.id != "" ? @tr("Categories") : Store.page == 5 ? TipsWords.title : Store.page == 6 ? (Store.plugins-view == 3 ? @tr("Community") : @tr("Plugins")) : Store.page == 0 ? @tr("Discover") : Store.page == 1 ? @tr("Search") : Store.page == 2 ? @tr("Library") : @tr("Settings");
                         color: Theme.text;
                         font-size: 26px;
                         font-weight: 700;
@@ -377,7 +393,9 @@ export component MobileShell inherits Rectangle {
                                                     background: Theme.source-hues[section.apps[0].source-hue];
                                                 }
                                             }
+                                            if section.kind != "" : CategoryMark { kind: section.kind; size: 28px; }
                                             VerticalLayout {
+                                                alignment: center;
                                                 spacing: 1px;
                                                 Text {
                                                     text: section.title;
@@ -474,6 +492,12 @@ export component MobileShell inherits Rectangle {
                                 padding: 16px;
                                 Busy { }
                             }
+                            if Store.browsed.id != "" && Store.page == 1 : HorizontalLayout {
+                                padding-left: 16px;
+                                padding-right: 16px;
+                                padding-top: 8px;
+                                CategoryBanner { compact: true; }
+                            }
                             if Store.absent-title != "" && !Store.searching : HorizontalLayout {
                                 padding: 16px;
                                 padding-top: 8px;
@@ -497,10 +521,9 @@ export component MobileShell inherits Rectangle {
                                 padding-right: 16px;
                                 SourceBrowser { }
                             }
-                            if Store.game-kinds.length > 0 && !Store.searching : HorizontalLayout {
-                                padding-left: 16px;
-                                padding-right: 16px;
-                                GameKinds { }
+                            if Store.game-kinds.length > 0 && Store.page == 1 : HorizontalLayout {
+                                padding-bottom: 8px;
+                                GameKinds { inset-left: 16px; inset-right: 16px; }
                             }
                             if Store.result-sources.length > 1 && !Store.searching && Store.pinned-source == "" : HorizontalLayout {
                                 padding-left: 16px;
@@ -524,19 +547,6 @@ export component MobileShell inherits Rectangle {
                                 padding-bottom: 8px;
                                 Text { text: Store.search-error; color: Theme.bad; font-size: Theme.text-body; wrap: word-wrap; accessible-live-region: AccessibleLiveness.assertive; }
                             }
-                            // Every kind of app, for whoever would sooner look than type.
-                            if Store.tv-categories.length > 0 && !Store.searching && Store.results.length == 0 : ChipRow {
-                                height: 44px;
-                                inset-left: 16px;
-                                inset-right: 16px;
-                                inset-bottom: 12px;
-                                for kind in Store.tv-categories : ChoiceChip {
-                                    text: kind.name;
-                                    accessible-label: @tr("Browse {}", kind.name);
-                                    accessible-item-selectable: false;
-                                    clicked => { Store.open(kind.id); }
-                                }
-                            }
                             if Store.recent.length > 0 && !Store.searching && Store.results.length == 0 : ChipRow {
                                 height: 44px;
                                 inset-left: 16px;
@@ -551,6 +561,16 @@ export component MobileShell inherits Rectangle {
                                         Store.search(q);
                                     }
                                 }
+                            }
+                            // Every kind of app, for whoever would sooner look than type.
+                            if Store.tv-categories.length > 0 && !Store.searching && Store.results.length == 0 && Store.page == 1 : VerticalLayout {
+                                padding-left: 16px;
+                                padding-right: 16px;
+                                padding-top: 16px;
+                                padding-bottom: 8px;
+                                spacing: 10px;
+                                Text { text: @tr("Browse by kind"); color: Theme.text-dim; font-size: Theme.text-body; font-weight: 700; }
+                                CategoryGrid { compact: true; }
                             }
                             if Store.results.length > 0 : HorizontalLayout {
                                 padding-left: 12px;

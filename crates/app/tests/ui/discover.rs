@@ -66,14 +66,16 @@ fn category_chips_filter_discover() {
 fn the_games_page_is_narrowed_by_its_kinds() {
     let s = start("linux-x64-arch", Shell::Desktop);
     let kinds = |s: &Session| -> Vec<(String, bool)> {
-        s.store().get_game_kinds().iter().map(|kind| (kind.id.to_string(), kind.on)).collect()
+        let shown = s.store().get_browsed().id;
+        let kinds = s.store().get_game_kinds();
+        kinds.iter().map(|kind| (kind.id.trim_start_matches("category:").to_string(), kind.id == shown)).collect()
     };
     assert!(kinds(&s).is_empty(), "only on the Games page");
     s.store().invoke_open("category:Games".into());
     let all = kinds(&s);
     assert_eq!(all.first(), Some(&("Games".to_string(), true)), "all of them first, and chosen");
     assert!(all.iter().any(|(kind, on)| kind == "Strategy" && !on), "{all:?}");
-    assert!(!s.labelled("All games").is_empty(), "shown as chips");
+    assert!(!s.labelled("All games").is_empty(), "shown as tiles");
     s.store().invoke_open("category:Strategy".into());
     let chosen: Vec<String> = kinds(&s).into_iter().filter(|(_, on)| *on).map(|(kind, _)| kind).collect();
     assert_eq!(chosen, ["Strategy"]);
@@ -122,10 +124,11 @@ fn a_category_can_be_chosen_and_browsed_in_full() {
     // With the remote: Up to the search bar, Up to the top bar, along to Categories.
     let first = s.store().get_tv_categories().row_data(0).unwrap();
     // A category's tile is a button with its name; a row's heading is only text.
-    let tiles = |s: &Session| {
+    let tiles_of = |s: &Session, name: &str| {
         let button = Some(slint::private_unstable_api::re_exports::AccessibleRole::Button);
-        s.labelled(&first.name).iter().filter(|e| e.accessible_role() == button).count()
+        s.labelled(name).iter().filter(|e| e.accessible_role() == button).count()
     };
+    let tiles = |s: &Session| tiles_of(s, &first.name);
     assert_eq!(tiles(&s), 0);
     // Up past the picks to the search bar, up to the tabs, across to Categories.
     for key in [Key::UpArrow, Key::UpArrow, Key::UpArrow, Key::RightArrow, Key::RightArrow, Key::Return] {
@@ -133,11 +136,11 @@ fn a_category_can_be_chosen_and_browsed_in_full() {
     }
     assert_eq!(tiles(&s), 1, "the page of categories is up");
     assert_eq!(s.store().get_page(), 0);
-    // Four to a row: Down and Right to the one wanted, and OK opens it in full.
-    for _ in 0..at / 4 {
+    // Three to a row: Down and Right to the one wanted, and OK opens it in full.
+    for _ in 0..at / 3 {
         s.press(Key::DownArrow);
     }
-    for _ in 0..at % 4 {
+    for _ in 0..at % 3 {
         s.press(Key::RightArrow);
     }
     s.press(Key::Return);
@@ -145,8 +148,9 @@ fn a_category_can_be_chosen_and_browsed_in_full() {
     assert_eq!(rows(&s)[0].0, title);
     // Back returns to the categories, with the same one still pointed at.
     s.press(Key::Escape);
+    // (The first of them may be out of sight above it.)
     assert_eq!(s.store().get_page(), 0);
-    assert_eq!(tiles(&s), 1);
+    assert_eq!(tiles_of(&s, &title), 1);
     s.press(Key::Return);
     assert_eq!(s.store().get_page(), 1);
     assert_eq!(rows(&s)[0].0, title);
@@ -166,6 +170,144 @@ fn a_category_can_be_chosen_and_browsed_in_full() {
     assert!(section.apps.row_count() > 0);
     s.store().invoke_browse_category("".into());
     assert!(s.store().get_sections().row_count() > 1);
+}
+
+/// On a computer the categories have an entry in the sidebar and a page of their own, each
+/// a tile; one of them is headed by its picture, and the way back is to all of them.
+#[test]
+fn the_categories_have_a_page_on_a_computer() {
+    let s = start("linux-x64-arch", Shell::Desktop);
+    s.click("Categories");
+    assert_eq!(s.store().get_page(), 7);
+    assert!(s.has("Browse Video") && s.has("Browse Games"));
+    s.store().invoke_open("category:Utilities".into());
+    let browsed = s.store().get_browsed();
+    assert_eq!((s.store().get_page(), browsed.name.as_str()), (1, "Utilities"));
+    assert!(!browsed.summary.is_empty() && s.has(&browsed.summary), "what is in it is said at the top");
+    s.press(Key::Escape);
+    assert_eq!((s.store().get_page(), s.store().get_browsed().id.as_str()), (7, ""));
+    // A list that is no category has no such heading, and goes back to Home.
+    s.store().invoke_open("category:On sale".into());
+    assert_eq!((s.store().get_page(), s.store().get_browsed().id.as_str()), (1, ""));
+    s.press(Key::Escape);
+    assert_eq!(s.store().get_page(), 0);
+    // And from the search page's own entry, a category is put away.
+    s.store().invoke_open("category:Utilities".into());
+    s.click("Search");
+    assert_eq!((s.store().get_page(), s.store().get_browsed().id.as_str()), (1, ""));
+
+    // A phone has them on its search page, and Back from one leads there.
+    let phone = start("android-arm64", Shell::Mobile);
+    phone.store().set_page(1);
+    phone.store().invoke_open("category:Games".into());
+    assert_eq!(phone.store().get_browsed().name, "Games");
+    phone.press(Key::Escape);
+    assert_eq!((phone.store().get_page(), phone.store().get_browsed().id.as_str()), (1, ""));
+    assert!(!phone.store().get_searched());
+}
+
+/// Every category is drawn: a picture, and a line on what is in it, in both sizes.
+#[test]
+fn every_category_has_its_picture_and_its_line() {
+    let s = start("linux-x64-arch", Shell::Desktop);
+    let kinds: Vec<_> = s.store().get_tv_categories().iter().collect();
+    assert!(kinds.len() > 20, "{}", kinds.len());
+    for kind in &kinds {
+        assert!(!kind.summary.is_empty(), "{}", kind.name);
+        for (large, across) in [(false, 240), (true, 480)] {
+            let art = s.store().invoke_category_art(kind.id.clone(), large, 0);
+            assert_eq!(art.size().width, across, "{}", kind.name);
+        }
+    }
+    assert_eq!(s.store().invoke_category_art("category:On sale".into(), false, 0).size().width, 0);
+}
+
+/// What a TV says beside its categories comes from what is known already: a few apps by
+/// name, and the sources that have a list of the category.
+#[test]
+fn a_tv_says_what_the_category_pointed_at_holds() {
+    let s = start("linux-tv", Shell::Tv);
+    let facts = |id: &str| -> Vec<String> {
+        s.store().invoke_category_facts(id.into()).iter().map(|fact| fact.to_string()).collect()
+    };
+    // (The made-up catalogue names no apps everyone knows: only who lists the category.)
+    assert_eq!(facts("category:Utilities"), ["", "Flathub"]);
+    assert_eq!(facts("category:Nothing of the kind"), ["", ""]);
+    // Up past the picks and the search bar to the tabs, and across.
+    for key in [Key::UpArrow, Key::UpArrow, Key::UpArrow, Key::RightArrow, Key::RightArrow, Key::Return] {
+        s.press(key);
+    }
+    let kinds: Vec<_> = s.store().get_tv_categories().iter().take(2).collect();
+    assert!(s.has(&kinds[0].summary) && !s.has(&kinds[1].summary) && s.has("Comes from"));
+    s.press(Key::RightArrow);
+    assert!(s.has(&kinds[1].summary) && !s.has(&kinds[0].summary), "it follows the remote");
+    // On the page of Games its kinds are the first row, and one of them opens.
+    let at = s.store().get_tv_categories().iter().position(|kind| kind.id == "category:Games").unwrap();
+    for _ in 1..at {
+        s.press(Key::RightArrow);
+    }
+    s.press(Key::Return);
+    let first = s.store().get_tv_rows().row_data(0).unwrap();
+    assert_eq!((first.look, first.apps.row_data(0).unwrap().name.as_str()), (16, "All games"));
+    s.press(Key::RightArrow);
+    s.press(Key::Return);
+    assert_eq!(s.store().get_browsed().id, first.apps.row_data(1).unwrap().id);
+}
+
+/// A search is headed by what was searched for, wherever it was begun, and not by the
+/// category that was on the page before it.
+#[test]
+fn a_search_from_a_category_is_no_page_of_it() {
+    let s = start("linux-x64-arch", Shell::Desktop);
+    s.store().invoke_open("category:Games".into());
+    assert!(s.store().get_browsed().id == "category:Games" && s.store().get_game_kinds().row_count() > 0);
+    s.store().set_query("relay".into());
+    s.store().invoke_search("relay".into());
+    assert_eq!((s.store().get_page(), s.store().get_browsed().id.as_str()), (1, ""));
+    assert_eq!(s.store().get_game_kinds().row_count(), 0);
+    assert!(s.has("Results for “relay”"));
+    s.press(Key::Escape);
+    assert_eq!(s.store().get_page(), 0, "back from a search is Home");
+
+    // Nor is the search page headed by what Home was narrowed to.
+    let phone = start("android-arm64", Shell::Mobile);
+    phone.store().invoke_browse_category("Utilities".into());
+    phone.click("Search");
+    assert_eq!((phone.store().get_page(), phone.store().get_browsed().id.as_str()), (1, ""));
+    // (The made-up catalogue has few categories on a phone; Games is one.)
+    assert!(phone.has("Browse Games"));
+
+    // On a TV, what stands under "nothing found" is Home's, not the category's.
+    let tv = start("linux-tv", Shell::Tv);
+    let first = |tv: &Session| tv.store().get_tv_rows().row_data(0).map(|row| row.look);
+    tv.store().invoke_open("category:Games".into());
+    assert_eq!(first(&tv), Some(16));
+    tv.store().invoke_search("zzqqxx".into());
+    assert!(tv.store().get_searched() && tv.store().get_results().row_count() == 0);
+    assert!(first(&tv).is_some_and(|look| look != 16));
+}
+
+/// A computer's window narrow enough for the phone's layout has the categories where a
+/// phone has them: on the way back from one, and when it is made narrow with them open.
+#[test]
+fn a_narrow_window_has_the_categories_where_a_phone_does() {
+    let (ui, _app, _) = start_unforced("linux-x64-arch", r#"{"settings":{"welcomed":true}}"#, false);
+    let store = ui.global::<Store>();
+    let size = |width: f32| {
+        ui.window().set_size(slint::LogicalSize::new(width, 800.0));
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
+    };
+    size(420.0);
+    store.set_page(1);
+    store.invoke_open("category:Utilities".into());
+    assert_eq!(store.get_browsed().id, "category:Utilities");
+    store.invoke_show_categories();
+    assert_eq!(store.get_page(), 1);
+    size(1200.0);
+    store.invoke_show_categories();
+    assert_eq!(store.get_page(), 7);
+    size(420.0);
+    assert_eq!(store.get_page(), 1);
 }
 
 #[test]
@@ -612,6 +754,31 @@ fn the_last_of_the_giveaways_gone_hands_its_press_to_no_other() {
     soon(1_000);
     tv.press(Key::Return);
     assert_eq!(tv.store().get_app().name, "Ferry Nights", "and then what is lit opens");
+}
+
+/// The categories are a page over Home: what comes or goes there meanwhile holds back no press.
+#[test]
+fn a_row_of_home_that_goes_under_the_categories_holds_back_no_press_there() {
+    let soon = |ms| i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(ms));
+    let tv = start("linux-tv", Shell::Tv);
+    let first_goes = || {
+        let rows = tv.store().get_tv_rows();
+        rows.as_any().downcast_ref::<VecModel<crumpet_market::Section>>().expect("a list to take from").remove(0);
+        soon(50);
+    };
+    tv.tv_tab("Categories");
+    // (As where Home has no picks of the day: its first row is one that can go.)
+    while tv.store().get_tv_rows().row_data(0).is_some_and(|row| row.look == 3) {
+        first_goes();
+    }
+    soon(2_000);
+    let first = tv.store().get_tv_rows().row_data(0).expect("rows under the picks");
+    assert_ne!(first.look, 3);
+    first_goes();
+    assert_ne!(tv.store().get_tv_rows().row_data(0).expect("more rows").title, first.title);
+    assert_eq!(tv.store().get_page(), 0);
+    tv.press(Key::Return);
+    assert_eq!(tv.store().get_page(), 1, "the category pointed at opens: on {:?}", tv.focused());
 }
 
 /// Home gets longer above its last rows as more of it arrives. The remote on the last one goes

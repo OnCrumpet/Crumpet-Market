@@ -356,6 +356,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         },
         update_queue: Mutex::new(std::collections::VecDeque::new()),
         browsing: Mutex::new(None),
+        browsing_page: std::sync::atomic::AtomicBool::new(false),
         browsing_lists: Mutex::new(Vec::new()),
         seen_rows: Mutex::new(Default::default()),
         kind_filter: Mutex::new(None),
@@ -795,6 +796,10 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         ModelRc::new(VecModel::from(laid))
     });
     ui.global::<Store>().on_picture_at(|id, given, size, _| crate::pictures::picture_drawn(&id, given, size));
+    let drawing = app.clone();
+    ui.global::<Store>().on_category_art(move |id, large, _| drawing.category_art(&id, large));
+    let telling = app.clone();
+    ui.global::<Store>().on_category_facts(move |id| telling.category_facts(&id));
     // Larger pictures are decoded off this thread, where there is another to do it on.
     if !app.inline {
         let (decoding, weak) = (app.clone(), ui.as_weak());
@@ -1218,6 +1223,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         app.choose_on_close(ui, on);
     });
     on!(on_browse_category, |app, ui, name| { app.browse_category(ui, &name, false) });
+    on!(on_show_categories, |app, ui| { app.show_categories(ui) });
     on!(on_row_seen, |app, ui, title| {
         if app.seen_rows.lock().unwrap().insert(title.to_string()) {
             app.load_pictures(ui);
@@ -1418,6 +1424,15 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
 
     match options.page {
         Some(crate::tips::PAGE) => app.open_tips(&ui),
+        // (Once the window is up: a TV's page goes there itself, when it hears of it.)
+        Some(crate::categories::PAGE) => {
+            let (app, weak) = (app.clone(), ui.as_weak());
+            slint::Timer::single_shot(std::time::Duration::ZERO, move || {
+                if let Some(ui) = weak.upgrade() {
+                    app.go_to_page(&ui, crate::categories::PAGE);
+                }
+            });
+        }
         Some(page) => store.set_page(page),
         None => {}
     }

@@ -720,6 +720,10 @@ msgctxt "DesktopShell"
 msgid "Browse by kind"
 msgstr "प्रकार के अनुसार देखें"
 
+msgctxt "MobileShell"
+msgid "Browse by kind"
+msgstr "प्रकार के अनुसार देखें"
+
 msgctxt "SourceBrowser"
 msgid "Browse one source"
 msgstr "एक स्रोत ब्राउज़ करें"
@@ -728,11 +732,7 @@ msgctxt "TvShell"
 msgid "Browse one source"
 msgstr "एक स्रोत ब्राउज़ करें"
 
-msgctxt "DesktopShell"
-msgid "Browse {}"
-msgstr "{} देखें"
-
-msgctxt "MobileShell"
+msgctxt "CategoryTile"
 msgid "Browse {}"
 msgstr "{} देखें"
 
@@ -860,7 +860,19 @@ msgctxt "DetailsBody"
 msgid "Cancel {}"
 msgstr "{} रद्द करें"
 
+msgctxt "CategoryGrid"
+msgid "Categories"
+msgstr "श्रेणियाँ"
+
+msgctxt "DesktopShell"
+msgid "Categories"
+msgstr "श्रेणियाँ"
+
 msgctxt "KindFilter"
+msgid "Categories"
+msgstr "श्रेणियाँ"
+
+msgctxt "MobileShell"
 msgid "Categories"
 msgstr "श्रेणियाँ"
 
@@ -1115,6 +1127,10 @@ msgstr "लॉग बंद करें"
 msgctxt "TvShell"
 msgid "Code to scan with a phone on the same network"
 msgstr "उसी नेटवर्क पर फ़ोन से स्कैन करने का कोड"
+
+msgctxt "TvShell"
+msgid "Comes from"
+msgstr "कहाँ से आता है"
 
 msgctxt "SourceTabs"
 msgid "Comes from {}"
@@ -1911,6 +1927,10 @@ msgstr "उम्र के लिए (फ़ैमिली मोड में
 msgctxt "TvShell"
 msgid "For ages: what is rated for older children is left out too"
 msgstr "किस उम्र के लिए: बड़े बच्चों के लिए रेटेड चीज़ें भी नहीं दिखाई जातीं"
+
+msgctxt "TvShell"
+msgid "For example"
+msgstr "उदाहरण के लिए"
 
 msgctxt "SettingsWords"
 msgid "For the first Android app, GitHub and Flathub: that this device fetched what runs it"

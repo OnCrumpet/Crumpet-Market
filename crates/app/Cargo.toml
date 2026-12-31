@@ -54,9 +54,10 @@ symphonia-core = "0.6"
 symphonia-format-ogg = "0.6"
 symphonia-codec-vorbis = "0.6"
 tar = { version = "0.4", default-features = false }
-# App pictures are PNGs or JPEGs. Slint's own "image-default-formats" would pull in every
-# format the image crate knows (AVIF, EXR, WebP, ...); two decoders are enough.
-image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+# App pictures are PNGs or JPEGs, and the categories' own (art/) are WebP. Slint's own
+# "image-default-formats" would pull in every format the image crate knows (AVIF, EXR,
+# TIFF, ...); three decoders are enough.
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
 
 # Remote controls send keys Slint does not pass on (Back, above all); this gives access
 # to the window system's own events so they can be translated.

@@ -445,7 +445,11 @@ impl App {
         if card.id.starts_with(crate::cards::CATEGORY_CARD) {
             store.set_preview_chips(ModelRc::new(VecModel::from(Vec::<PreviewChip>::new())));
             store.set_preview_figures(ModelRc::new(VecModel::from(Vec::<PreviewFigure>::new())));
-            store.set_preview_line(l("Everything in this list, one press away"));
+            // (Of a category or a kind of game, what is in it.)
+            store.set_preview_line(match card.summary.is_empty() {
+                true => l("Everything in this list, one press away"),
+                false => card.summary.clone(),
+            });
             return;
         }
         let fit = match card.fit {

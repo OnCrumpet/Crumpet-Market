@@ -125,7 +125,7 @@ cargo run -p crumpet-market -- --demo --as android-tv --ui tv --size 1920x1080 \
   and `until:found` (the search is over),
   one step every quarter second.
 - `--report` writes what ended up on screen as `key=value` lines.
-- `--page discover|search|library|settings|system|tips|plugins` and `--open <app id>` start
+- `--page discover|search|library|settings|system|tips|plugins|categories` and `--open <app id>` start
   somewhere other than the home page.
 - Without a display, run it under `xvfb-run` with `SLINT_BACKEND=winit-software`.
   `scripts/try.sh out.png --demo ...` does that with a throw-away home, so nothing of

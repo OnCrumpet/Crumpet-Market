@@ -718,6 +718,10 @@ msgctxt "DesktopShell"
 msgid "Browse by kind"
 msgstr "按类别浏览"
 
+msgctxt "MobileShell"
+msgid "Browse by kind"
+msgstr "按类别浏览"
+
 msgctxt "SourceBrowser"
 msgid "Browse one source"
 msgstr "浏览单个来源"
@@ -726,11 +730,7 @@ msgctxt "TvShell"
 msgid "Browse one source"
 msgstr "浏览单个来源"
 
-msgctxt "DesktopShell"
-msgid "Browse {}"
-msgstr "浏览{}"
-
-msgctxt "MobileShell"
+msgctxt "CategoryTile"
 msgid "Browse {}"
 msgstr "浏览{}"
 
@@ -858,7 +858,19 @@ msgctxt "DetailsBody"
 msgid "Cancel {}"
 msgstr "取消 {}"
 
+msgctxt "CategoryGrid"
+msgid "Categories"
+msgstr "分类"
+
+msgctxt "DesktopShell"
+msgid "Categories"
+msgstr "分类"
+
 msgctxt "KindFilter"
+msgid "Categories"
+msgstr "分类"
+
+msgctxt "MobileShell"
 msgid "Categories"
 msgstr "分类"
 
@@ -1113,6 +1125,10 @@ msgstr "关闭日志"
 msgctxt "TvShell"
 msgid "Code to scan with a phone on the same network"
 msgstr "用同一网络中的手机扫描的二维码"
+
+msgctxt "TvShell"
+msgid "Comes from"
+msgstr "来源"
 
 msgctxt "SourceTabs"
 msgid "Comes from {}"
@@ -1907,6 +1923,10 @@ msgstr "适用年龄（家庭模式下）"
 msgctxt "TvShell"
 msgid "For ages: what is rated for older children is left out too"
 msgstr "适用年龄：为较大儿童评级的内容也会被排除"
+
+msgctxt "TvShell"
+msgid "For example"
+msgstr "例如"
 
 msgctxt "SettingsWords"
 msgid "For the first Android app, GitHub and Flathub: that this device fetched what runs it"

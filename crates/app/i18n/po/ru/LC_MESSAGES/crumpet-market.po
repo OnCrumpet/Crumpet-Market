@@ -722,6 +722,10 @@ msgctxt "DesktopShell"
 msgid "Browse by kind"
 msgstr "Обзор по видам"
 
+msgctxt "MobileShell"
+msgid "Browse by kind"
+msgstr "Обзор по видам"
+
 msgctxt "SourceBrowser"
 msgid "Browse one source"
 msgstr "Просмотреть один источник"
@@ -730,11 +734,7 @@ msgctxt "TvShell"
 msgid "Browse one source"
 msgstr "Просмотреть один источник"
 
-msgctxt "DesktopShell"
-msgid "Browse {}"
-msgstr "Обзор: {}"
-
-msgctxt "MobileShell"
+msgctxt "CategoryTile"
 msgid "Browse {}"
 msgstr "Обзор: {}"
 
@@ -862,7 +862,19 @@ msgctxt "DetailsBody"
 msgid "Cancel {}"
 msgstr "Отменить {}"
 
+msgctxt "CategoryGrid"
+msgid "Categories"
+msgstr "Категории"
+
+msgctxt "DesktopShell"
+msgid "Categories"
+msgstr "Категории"
+
 msgctxt "KindFilter"
+msgid "Categories"
+msgstr "Категории"
+
+msgctxt "MobileShell"
 msgid "Categories"
 msgstr "Категории"
 
@@ -1117,6 +1129,10 @@ msgstr "Закрыть журнал"
 msgctxt "TvShell"
 msgid "Code to scan with a phone on the same network"
 msgstr "Код для сканирования телефоном в той же сети"
+
+msgctxt "TvShell"
+msgid "Comes from"
+msgstr "Откуда"
 
 msgctxt "SourceTabs"
 msgid "Comes from {}"
@@ -1915,6 +1931,10 @@ msgstr "Для возраста (в семейном режиме)"
 msgctxt "TvShell"
 msgid "For ages: what is rated for older children is left out too"
 msgstr "Для возраста: то, что рассчитано на детей постарше, тоже скрыто"
+
+msgctxt "TvShell"
+msgid "For example"
+msgstr "Например"
 
 msgctxt "SettingsWords"
 msgid "For the first Android app, GitHub and Flathub: that this device fetched what runs it"

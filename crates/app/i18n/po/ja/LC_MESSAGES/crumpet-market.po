@@ -718,6 +718,10 @@ msgctxt "DesktopShell"
 msgid "Browse by kind"
 msgstr "種類で探す"
 
+msgctxt "MobileShell"
+msgid "Browse by kind"
+msgstr "種類で探す"
+
 msgctxt "SourceBrowser"
 msgid "Browse one source"
 msgstr "提供元を 1 つ選んで見る"
@@ -726,11 +730,7 @@ msgctxt "TvShell"
 msgid "Browse one source"
 msgstr "提供元を 1 つ選んで見る"
 
-msgctxt "DesktopShell"
-msgid "Browse {}"
-msgstr "{}を見る"
-
-msgctxt "MobileShell"
+msgctxt "CategoryTile"
 msgid "Browse {}"
 msgstr "{}を見る"
 
@@ -858,7 +858,19 @@ msgctxt "DetailsBody"
 msgid "Cancel {}"
 msgstr "{} をキャンセル"
 
+msgctxt "CategoryGrid"
+msgid "Categories"
+msgstr "カテゴリ"
+
+msgctxt "DesktopShell"
+msgid "Categories"
+msgstr "カテゴリ"
+
 msgctxt "KindFilter"
+msgid "Categories"
+msgstr "カテゴリ"
+
+msgctxt "MobileShell"
 msgid "Categories"
 msgstr "カテゴリ"
 
@@ -1113,6 +1125,10 @@ msgstr "ログを閉じる"
 msgctxt "TvShell"
 msgid "Code to scan with a phone on the same network"
 msgstr "同じネットワークのスマートフォンで読み取るコード"
+
+msgctxt "TvShell"
+msgid "Comes from"
+msgstr "入手元"
 
 msgctxt "SourceTabs"
 msgid "Comes from {}"
@@ -1907,6 +1923,10 @@ msgstr "対象年齢（ファミリーモードで）"
 msgctxt "TvShell"
 msgid "For ages: what is rated for older children is left out too"
 msgstr "対象年齢：年上の子ども向けに区分されたものも除外します"
+
+msgctxt "TvShell"
+msgid "For example"
+msgstr "たとえば"
 
 msgctxt "SettingsWords"
 msgid "For the first Android app, GitHub and Flathub: that this device fetched what runs it"
