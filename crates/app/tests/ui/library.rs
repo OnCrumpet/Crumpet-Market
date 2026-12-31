@@ -1393,6 +1393,35 @@ fn removing_a_game_says_where_else_its_saves_are() {
     assert_eq!(said(), format!("{plain} So is what is left in {}.", aside.display()));
 }
 
+/// While a game is installed or updated it is not taken off, nor out of the library: also where
+/// another Crumpet app is at it, which has the turn at its folder.
+#[test]
+fn a_game_that_is_being_updated_is_not_removed() {
+    let seed = r#"{"settings":{"welcomed":true},"library":[
+      {"id":"gog:7","name":"Tidewater","version":"1","file":"tidewater_1.sh","store_managed":true,
+       "path":"{root}/Applications/GOG/7/start.sh"}]}"#;
+    let s = start_with("linux-x64-debian", Shell::Desktop, Some(seed));
+    let game = s.dirs.applications.join("GOG").join("7");
+    std::fs::create_dir_all(&game).unwrap();
+    std::fs::write(game.join("start.sh"), "").unwrap();
+    std::fs::write(game.join("save.dat"), "forty hours").unwrap();
+    let refused = || {
+        s.app.remove_from_library(&s.ui, "gog:7");
+        assert_eq!(s.store().get_toast(), "Tidewater is being installed or updated. Remove it when that has finished.");
+        assert!(s.app.state().installed("gog:7").is_some() && game.join("save.dat").is_file());
+        s.store().set_toast("".into());
+    };
+    let theirs = crumpet_fetch::turn::Turn::now(&game).unwrap();
+    refused();
+    drop(theirs);
+    s.store().set_updating_id("gog:7".into());
+    refused();
+    s.store().set_updating_id("".into());
+    s.app.remove_from_library(&s.ui, "gog:7");
+    assert_eq!(s.store().get_toast(), "Tidewater uninstalled");
+    assert!(s.app.state().installed("gog:7").is_none() && !game.exists());
+}
+
 /// Not all of what is here is looked at, so it is not all said to be up to date; and where
 /// there is nothing to look at, a press on the button is answered all the same.
 #[test]

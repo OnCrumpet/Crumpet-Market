@@ -2514,6 +2514,11 @@ impl App {
         if let Some(entry) = teacakes {
             return self.uninstall_by_teacake(ui, entry);
         }
+        // Nor is a store's game taken off, with what was saved in it, while it is installed or
+        // updated: here, or by another Crumpet app.
+        if let Some(game) = self.state().installed(id).filter(|game| self.is_game_on_its_way(ui, game)) {
+            return self.toast(ui, &wait_to_remove(&game.name), true);
+        }
         // Installed from a package file: its package manager takes it off first.
         let from_file = self.state().installed(id).map(|entry| (entry.package.clone(), entry.name.clone()));
         if let Some((package, name)) = from_file.filter(|(package, _)| !package.is_empty()) {
@@ -2554,6 +2559,18 @@ impl App {
     /// Is an install or an update of this app under way, or being looked up?
     fn is_on_its_way(&self, ui: &AppWindow, id: &str) -> bool {
         self.installing_is(id) || ui.global::<Store>().get_updating_id().as_str().eq_ignore_ascii_case(id)
+    }
+
+    /// The same of a game of a store's that Crumpet Fetch keeps in a folder of its own. (A GOG
+    /// game's has a turn, which whichever app is at it has: `install::remove_app` leaves it then.)
+    fn is_game_on_its_way(&self, ui: &AppWindow, game: &InstalledApp) -> bool {
+        if install::saves_go_too(&self.dirs, game).is_none() {
+            return false;
+        }
+        let gog = AppId::parse(&game.id).filter(|id| id.source == SourceKind::Gog);
+        let folder = gog.map(|id| self.dirs.applications.join("GOG").join(id.key)).filter(|folder| folder.is_dir());
+        self.is_on_its_way(ui, &game.id)
+            || folder.is_some_and(|folder| crumpet_fetch::turn::Turn::now(&folder).is_none())
     }
 
     /// Is this an Android app that was set up on this Linux through Teacake, or one that was
