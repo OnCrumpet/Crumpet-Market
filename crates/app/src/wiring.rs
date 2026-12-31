@@ -464,6 +464,8 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         reviews: Mutex::new(Vec::new()),
         spoken_names: Mutex::new(HashMap::new()),
         also_needs: Mutex::new(None),
+        can_run: Mutex::new(None),
+        made: Mutex::new(None),
         in_tray: std::sync::atomic::AtomicBool::new(false),
         offered: std::sync::atomic::AtomicBool::new(false),
         notified: Mutex::new(String::new()),
@@ -788,6 +790,17 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     ui.global::<Store>().on_tv_row_place(move |title| {
         let rows = weak.upgrade().map(|ui| ui.global::<Store>().get_tv_rows());
         rows.and_then(|rows| rows.iter().position(|row| row.title == title)).map_or(-1, |at| at as i32)
+    });
+    let weak = ui.as_weak();
+    ui.global::<Store>().on_glance_place(move |title, was| {
+        let Some(all) = weak.upgrade().map(|ui| ui.global::<Store>().get_glance_all()) else { return -1 };
+        // (Where two are called the same, the one that has not moved.)
+        let still = all.row_data(was.max(0) as usize).is_some_and(|check| check.title == title);
+        if still {
+            was
+        } else {
+            all.iter().position(|check| check.title == title).map_or(-1, |at| at as i32)
+        }
     });
     let weak = ui.as_weak();
     ui.global::<Store>().on_tv_gifts_place(move || {
