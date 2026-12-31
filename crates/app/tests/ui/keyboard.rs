@@ -144,8 +144,7 @@ fn page_keys_move_a_page_along() {
     s.press(Key::Home);
     assert_eq!(top(heading), Some(before));
     s.press(Key::PageDown);
-    let after = top(heading);
-    assert!(after.is_none_or(|after| after < before), "Page Down moves the page: {before} to {after:?}");
+    assert!(top(heading).is_none_or(|now| now < before));
     s.press(Key::PageUp);
     assert_eq!(top(heading), Some(before));
     // And an app's page, from wherever the keyboard is on it.

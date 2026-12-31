@@ -50,7 +50,9 @@ jobs:
       # The page a phone signs in on: the addresses it must refuse (ways a public
       # address can be dressed up as a home one) and that its sealing is unchanged.
       - run: node site/signin/check.mjs
-      - run: cargo clippy --workspace --all-targets -- -D warnings
+      # (The app first, then its tests one thing at a time: see oldest-rust.)
+      - run: cargo clippy --workspace --test contrast -- -D warnings
+      - run: cargo clippy --workspace --all-targets -j 1 -- -D warnings
       # The documentation builds, and its links lead somewhere.
       - run: cargo doc --workspace --no-deps --document-private-items
         env:
@@ -119,7 +121,13 @@ jobs:
           toolchain: ${{ steps.msrv.outputs.version }}
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - run: sudo apt-get update && sudo apt-get install -y $LINUX_PACKAGES
-      - run: cargo check --workspace --all-targets --locked
+      # The app first, with what it is built on, then its tests one thing at a time: checking
+      # the app and the app as its own tests side by side takes some 9 GB each, which is more
+      # than the runner has. It was lost there, with no word in the log of what was wrong.
+      # (With one small test, or the second step would check the app over again: the tests
+      # ask more of what it is built on.)
+      - run: cargo check --workspace --test contrast --locked
+      - run: cargo check --workspace --all-targets --locked -j 1
 
   # The Android app has code no other system compiles (its entry point above all), so
   # it is built here too, the same way a release builds it but unsigned: for 64-bit ARM,

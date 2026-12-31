@@ -26,12 +26,15 @@ impl App {
             *self.browsing.lock().unwrap() = None;
             return self.refresh(ui);
         };
-        if self.browsing.lock().unwrap().as_ref().is_some_and(|(now, _)| *now == title) && !as_page {
+        let had_a_page = self.browsing_page.swap(as_page, Ordering::SeqCst);
+        if self.browsing.lock().unwrap().as_ref().is_some_and(|(now, _)| *now == title) && !as_page && !had_a_page {
             return;
         }
         *self.browsing.lock().unwrap() = Some((title.clone(), Vec::new()));
         self.browsing_lists.lock().unwrap().clear();
         if as_page {
+            // A search still under way has nowhere to show its answer any more.
+            self.search_generation.fetch_add(1, Ordering::SeqCst);
             self.close_details(ui);
             *self.results.lock().unwrap() = (String::new(), Vec::new());
             store.set_query(SharedString::new());
@@ -99,6 +102,8 @@ impl App {
         store.set_search_note(SharedString::new());
         store.set_page(1);
         let Some(kind) = kind else {
+            // (All of them again: what is searched for next is no longer Plugins' one source.)
+            store.set_from_plugins(false);
             store.set_searched(false);
             store.set_searching(false);
             return self.refresh(ui);
@@ -136,7 +141,7 @@ impl App {
     /// Go to one of the store's own pages from wherever it is: a later start asked for it
     /// (`--page`, as from a TV's home screen). Not while a question is being asked or the
     /// system's password typed: that is answered first, and the window is shown with it.
-    pub fn go_to_page(&self, ui: &AppWindow, page: i32) {
+    pub fn go_to_page(self: &Arc<Self>, ui: &AppWindow, page: i32) {
         let store = ui.global::<Store>();
         if store.get_gate() != 0 || store.get_password_ask() {
             return;
@@ -157,19 +162,23 @@ impl App {
         if page == crate::tips::PAGE {
             return self.open_tips(ui);
         }
+        if page == crate::categories::PAGE {
+            return self.show_categories(ui);
+        }
         self.close_details(ui);
         // As pressed in the bar: Settings opens on General, and the way back from the
         // device's page is to Settings, which lists it.
         match page {
             3 => store.set_settings_section(0),
+            crate::plugins::PAGE => self.show_plugins_view(ui, crate::plugins::view::YOURS),
             4 => store.set_system_from(3),
             _ => {}
         }
         store.set_page(page);
     }
 
-    pub fn leave_search(&self, ui: &AppWindow) {
-        let store = ui.global::<Store>();
+    /// What was searched for, or the source that was looked through, is put away.
+    pub(crate) fn forget_search(&self, store: &Store) {
         *self.browsing.lock().unwrap() = None;
         *self.pinned.lock().unwrap() = None;
         // A search still under way has nowhere to show its answer.
@@ -183,6 +192,12 @@ impl App {
         store.set_search_note(SharedString::new());
         store.set_search_error(SharedString::new());
         store.set_results(ModelRc::default());
+        store.set_from_plugins(false);
+    }
+
+    pub fn leave_search(&self, ui: &AppWindow) {
+        let store = ui.global::<Store>();
+        self.forget_search(&store);
         self.close_details(ui);
         store.set_page(0);
         self.refresh(ui);
@@ -249,6 +264,8 @@ impl App {
             return self.refresh(ui);
         }
         let Some(apps) = found else {
+            // (Plugins, where they may be by now, has let go of the source.)
+            let pinned = pinned.filter(|_| store.get_page() != crate::plugins::PAGE);
             *self.pinned.lock().unwrap() = pinned;
             // A search goes to its own page, and closes what is open. Somebody who has gone
             // on to something else meanwhile is left there, and finds the results later.
@@ -303,7 +320,9 @@ impl App {
         }
         if let Some(id) = AppId::from_user_input(&query) {
             // A link opens even when its source is switched off: the person asked for it.
-            if self.catalog().available_sources().contains(&id.source) {
+            // (Not where there is no page for what it has yet.)
+            let not_yet = crate::not_yet::is(id.source, self.platform.read().unwrap().os);
+            if !not_yet && self.catalog().available_sources().contains(&id.source) {
                 self.open(ui, &id.to_string());
                 return;
             }
@@ -326,6 +345,10 @@ impl App {
     /// the search page.
     fn look_for(self: &Arc<Self>, ui: &AppWindow, query: String) {
         let store = ui.global::<Store>();
+        // What is found is not the category's whose page this was: its picture goes at once.
+        self.browsing_page.store(false, Ordering::SeqCst);
+        store.set_browsed(crate::AppCard::default());
+        store.set_game_kinds(ModelRc::default());
         store.set_searching(true);
         // What was on screen before (the home page's rows) goes now: the search page
         // waits, with its own animation, until the results come.

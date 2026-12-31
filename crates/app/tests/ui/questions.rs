@@ -53,8 +53,34 @@ fn what_a_page_needs_first_asks_for_the_pin_too() {
     s.store().invoke_install_helper();
     s.store().invoke_gate_pin("2468".into());
     assert!(here(&s), "{}", s.store().get_toast());
-    s.store().invoke_install(0);
-    assert_eq!(s.store().get_gate(), 2, "the page's own app asks for it again");
+    let own = s.saved().library.iter().any(|app| app.id == "github:tidewave/tidewave");
+    assert!(own, "one PIN is for both: they were asked for by one press");
+    assert_eq!(s.store().get_gate(), 0);
+}
+
+/// winget brings a whole new source of apps: the PIN guards it as it does Flatpak.
+#[test]
+fn setting_up_winget_asks_for_the_pin() {
+    init_backend();
+    let options = Options {
+        demo: true,
+        inline: true,
+        platform: Platform::preset("windows-x64"),
+        shell: Some(Shell::Desktop),
+        dirs: Some(dirs_in(&temp_root())),
+        winget_missing: true,
+        ..Default::default()
+    };
+    let (ui, _app) = build(&options).unwrap();
+    let store = ui.global::<Store>();
+    store.invoke_set_pin();
+    store.invoke_gate_pin("2468".into());
+    store.invoke_gate_pin("2468".into());
+    store.invoke_set_up("winget".into());
+    assert_eq!(store.get_gate(), 2);
+    assert!(store.get_can_set_up_winget(), "nothing is done before the PIN");
+    store.invoke_gate_pin("2468".into());
+    assert!(!store.get_can_set_up_winget(), "{}", store.get_toast());
 }
 
 /// Turning on a place apps come from is a setting the PIN guards, whether or not

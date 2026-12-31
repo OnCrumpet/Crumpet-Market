@@ -35,6 +35,8 @@ in files only you can read:
   torrents you brought, the licences you accepted, and, if you signed in to Steam, GOG,
   Epic or Amazon, the list of what you own there. Every Crumpet program on the device reads this
   one file, so the `crumpet-fetch` command sees the same library as the store.
+- **What you switched on and off in Plugins**, in `switches.json`: other Crumpet apps on the
+  device go by it too, so a place you do not want asked is asked by none of them.
 
 If you signed in to Epic, what Epic says of the games you own is also kept by Legendary, the
 program that speaks to Epic for you, in the folder `Epic` where the programs Crumpet Market
@@ -72,22 +74,33 @@ Few people use it, so together with your network address that can tell your requ
 from other people's. The
 [README](README.md#your-privacy) lists every one, when, and what it learns; in short:
 
-- the stores and sources switched on in Settings, when you search, open, install or
+- the stores and sources switched on in Plugins, when you search, open, install or
   update an app;
 - the Internet Archive, with every search, unless switched off;
 - when you open an app's page, places that know more about it: Wikidata, Wikipedia,
   OSV.dev, OpenSSF Scorecard, Repology, endoflife.date, GitLab, ToS;DR and, for an
   Android app, Codeberg, and SteamGridDB and IsThereAnyDeal only with a key of your
   own. They learn which app it was (ToS;DR, its website). Apps from lists you added
-  yourself are never asked about, and one switch turns all of it off (Settings,
-  Privacy);
-- with the same switch, CISA, Have I Been Pwned, 2FA Directory and JustDeleteMe, for
-  their whole lists, at most once a day. The lists are searched on your device, so none
-  of them learns which app you looked at. Who signed a Windows program and the trackers
-  in an Android app are also looked for on your device, and sent to nobody;
+  yourself are never asked about, and each place has a switch of its own (Plugins,
+  Information about apps);
+- CISA, Have I Been Pwned, 2FA Directory and, at GitHub, JustDeleteMe, for their whole
+  lists, at most once a day, each with a switch there too. The lists are searched on your
+  device, so none of them learns which app you looked at. Who signed a Windows program and
+  the trackers in an Android app are also looked for on your device, and sent to nobody
+  (for the trackers, a small part of the app's file is fetched from its own source);
+- when you open Plugins, the website of each plugin that is switched on (GitHub, for a
+  few and for those people share there), for its icon, which is then kept; and when you
+  open the page of one, Wikidata and Wikipedia, for what it is, unless they are switched
+  off;
+- when you open a system package's page, your distribution's own picture server or GitHub,
+  for the app's pictures, and for those of one shown on the home page or among similar
+  apps, unless "Pictures of system packages" is switched off in Plugins;
 - for the home page, the stores and code hosts of a few of your games and apps, for
   their news, unless looking for updates at start-up is switched off, and the ratings
   services, for a review, unless ratings are;
+- Epic and Steam, where they are switched on, while Crumpet Market is open, about once an
+  hour, for the games they give away for a while. They learn the country prices are asked
+  for;
 - YouTube, for the still picture of a video in a Steam news post you see;
 - when you update your system: whatever its own updater contacts, its makers' news,
   Fedora's list of releases, or the place a system's image is kept;
@@ -95,8 +108,8 @@ from other people's. The
   archlinux.org, which learns the words you typed;
 - a Linux distribution's own list of torrents, when a search names it;
 - GitHub, on a TV, for the site profiles of Crumpet Browser, once a day;
-- GitHub, for the list of which apps Crumpet's testers tried, once a day, unless "Show
-  Crumpet's own tests" is switched off;
+- GitHub, for the list of which apps Crumpet's testers tried, once a day, unless
+  "Crumpet's own tests" is switched off in Plugins;
 - ProtonDB, the ratings service GNOME and KDE use, and Cisco (once, for the trailer
   decoder), as described there;
 - GitHub, for a language pack, the first time you ask for a review to be translated
@@ -132,6 +145,12 @@ from other people's. The
 - the umu database (Open Wine Components), when a Windows game from your GOG, Epic or Amazon
   library is installed or updated on Linux: asked, with GOG's or Amazon's number or
   Epic's name for the game, whether it knows that game;
+- GitHub and Valve, when a Windows app is installed or started on Linux: that this device
+  fetched umu, Proton and the Steam Runtime, which run it, and each time whether there is a
+  newer Proton or Steam Runtime; not which app it is for. Where you chose Proton-CachyOS,
+  GitHub is asked for it then, and for a newer one at each check for updates;
+- Microsoft and its PowerShell Gallery, when you have Crumpet Market set up winget on a
+  Windows without it: that this device fetched it;
 - GitHub and Flathub, when the first Android app is installed on Linux, which is off
   until you switch it on: that this device fetched the engine such apps run in,
   and again when there is a newer one;
@@ -154,7 +173,8 @@ from other people's. The
 
 A review written in Crumpet Market for an app the GNOME and KDE ratings service covers goes to
 that service, with the name you chose and a random number made on your device. To have
-your reviews removed, give the service that number (Settings › Privacy shows it), as
+your reviews removed, give the service that number (Settings › Privacy shows it,
+and on a TV Plugins, under Open Desktop Ratings), as
 [its privacy page](https://odrs.gnome.org/privacy) describes. A review posted on Steam
 or GOG is under your account there, and is removed there.
 

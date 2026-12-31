@@ -231,9 +231,18 @@ on it.
 source, not as long as all of them added together, and the results are merged in a
 fixed order so the list comes out the same every time.
 
-**Switching sources off.** Settings lists every source this device has, each with a
+**Switching sources off.** Plugins lists every source this device has, each with a
 switch. Results can also be narrowed to one source with the chips under the search
 box.
+
+**Everything Market is made of is a plugin** (`plugins.rs`, `information.rs`). Not only
+the sources: each place that tells about apps (Wikidata, OSV.dev, ProtonDB, the ratings
+service) has a card and a switch of its own, and what is switched off is not asked at all.
+A plugin that is an app itself, as Steam is, has no second page: its switch, sign-in and
+settings are the "Plugin" tab of the app's page. Which plugin is which app is one table,
+in `plugin_looks.rs`, with where each one's picture comes from. Pictures are fetched from
+the plugin's own site when Plugins is opened, and never shipped: they belong to their
+owners.
 
 **One app, several sources** (`merge.rs`). The same app in a repository, on Flathub
 and on its release page is one result, marked with how many sources carry it. Its
@@ -250,7 +259,8 @@ device. The relationship is curated in one file: a family per service, its membe
 order of preference, each with the systems and devices it runs on and a label that
 tells it apart ("Plex website", "Plex for desktop", "Plex HTPC"). Searching for the
 service lists its members first, each as itself; a member's page lists the others
-under "Other ways to use" the service. That list is kept apart from "other places to
+under "Other ways to use" the service, or, on a TV, behind the button "More ways", with
+itself first. That list is kept apart from "other places to
 get" the same app, so the two choices are never confused. Every entry was checked to
 exist at its source.
 
@@ -280,7 +290,7 @@ with, on a device like the one it was done on: there a pass is a mark on the til
 half a year, and a failure one against that very version. In a search a pass is worth
 0.03, about twice the installs on Flathub, and a failure takes 0.10 away: enough to
 settle a close race. It is no list of approved apps: an app without a test is neither
-hidden nor marked, and a test has no word for payment. One switch in Settings turns it
+hidden nor marked, and a test has no word for payment. One switch in Plugins turns it
 off, and nothing is fetched then.
 
 ### The home page
@@ -524,7 +534,7 @@ five ratings shows none.
 Written reviews come from the same service, for apps it knows, up to eight, best
 first. A request for reviews names the app, so Crumpet Market sends as little as it can with
 it: no user id, a system name of "unknown" and no app version, where other stores
-send a hash of the user and machine. The Settings switch covers ratings and reviews
+send a hash of the user and machine. The switch in Plugins covers ratings and reviews
 together, says this in its description, and stops both.
 
 ### Signs of how much an app is used
@@ -643,13 +653,13 @@ All three are Slint components in one program, chosen when it starts
 split-screen tablet and a narrow desktop window all get the phone layout. The
 screenshots in `docs/screenshots/` are made by the real program, driven by a script.
 
-- **Desktop**: a sidebar (Discover, Search, Library, Settings), an always-visible
-  search box, a spotlight and category chips, and a grid of cards that reflows with
+- **Desktop**: a sidebar (Discover, Search, Categories, Library, Plugins, Settings), an
+  always-visible search box, a spotlight and category chips, and a grid of cards that reflows with
   the window. Fully usable from the keyboard: Ctrl+K or `/` to search, Escape or
   Alt+Left to go back, Tab through every control with a visible focus ring. Browse
   pages keep their place while an app's page is open.
-- **Phone**: one column, four tabs along the bottom, full-screen app pages. Android's
-  Back button leaves an app's page. Safe-area insets are respected.
+- **Phone**: one column, five tabs along the bottom (the categories are on Search, under
+  its bar), full-screen app pages. Android's Back button leaves an app's page. Safe-area insets are respected.
 - **TV**: no pointer (but a gaming handheld's desktop shows this layout too, so all that
   OK does a press does as well). Exactly one focused element, with a thick white outline; what is
   off screen scrolls to keep it in view; every size is a fraction of the screen's
@@ -688,6 +698,24 @@ words ("This Linux computer"). Every tile has an Install or Update button that o
 the app's page and starts the right file, so the install can be watched and stopped;
 a website's says Add.
 
+### The categories and their pictures (`app/src/categories.rs`, `ui/categories.slint`)
+
+Which categories there are, and what each source files under them, is Fetch's
+(`categories.rs` there). How they look is Market's: each has a colour, dark enough for
+white letters (a test measures it), and a picture that says what it is before its name
+is read. The same tile stands on all three layouts, a category's page opens with its
+picture and one line on what is in it, and rows on the home page carry it beside their
+title. Who asked for strong contrast gets the name on the page's own ground instead.
+
+On a TV the tiles are on the left; on the right stands what the one pointed at is: its
+picture, what is in it, a few of its apps by name, and which sources list it.
+
+The pictures (`crates/app/art/`) are the project's own work, drawn by the scripts in
+`scripts/art/` with [Blender](https://www.blender.org/): `scenes.py` has the shapes of
+each, so that a new category's picture is made in the same light and from the same side
+as the others. They are WebP, about 20 KB each, and are read off the drawing thread as
+they come on the screen.
+
 ### Motion
 
 Things move for a reason, briefly, and the same way everywhere, as Android's Material
@@ -724,11 +752,14 @@ fetched once from a repository of its own, at one exact commit, checked against 
   drops very quiet sound, so each layer is packed loud and played at its own level. A
   little of the loop is packed again before and after it, so that its two ends meet
   without a seam.
-- It is mixed on a thread of its own, which lets go of the sound device while there is
-  nothing to hear. A device without sound stays silent.
+- It is mixed on a thread of its own, which lets go of the sound device under a video,
+  behind another window and ten minutes after the last key press. A device without sound stays silent.
 - It follows Crumpet's music guide: at most 4 dB over the music of Crumpet OS's home screen,
-  and only the ambience while somebody types, reads a long text or has been away for five
-  minutes. In the tune that layer is nearly silent, so there it is brought up.
+  and only the ambience while somebody types or reads a long text. In the tune that layer is
+  nearly silent, so there it is brought up. After five minutes without a key press
+  only an install is still heard, and after ten only one that was under way by then.
+- The sounds of moving about are always equally loud, with music or without, however loud
+  the music is set and whatever it does: they answer the person, and are not part of the tune.
 - The person's to decide: on, at its quietest, only on a TV; never over a video; never
   behind another window.
 
@@ -818,10 +849,11 @@ The TV interface follows Android TV's published guidance, and tvOS's where they 
 | Text readable from 3 m | [Design for TV](https://developer.android.com/design/ui/tv/guides/foundations/design-for-tv) | Body text 12 to 14dp |
 | Four cards fill a row | [Cards](https://developer.android.com/design/ui/tv/guides/components/cards) | Four tiles a row, 20dp apart |
 
-**Getting around.** Tabs along the top (Home, Library, Settings and the device's own
-page), a wide search bar under them, then rows of apps with the focused one described
-in large type. Up from the apps reaches search, then the tabs; Left and Right move
-along; OK or Down goes in. Back closes the list of files, then the app's page, then
+**Getting around.** Tabs along the top (Home, Library, Categories, Plugins, Make
+Crumpet better, Settings and the device's own page), a wide search bar under them, then
+rows of apps with the focused one described in large type. Up from the apps reaches
+search, then the tabs; Left and Right move along; OK or Down goes in. Back closes the
+list of files, then the app's page, then
 goes up to the bar, then Home. The search bar stays in place on a page of results, so
 the next search is one press away, and typing with it highlighted goes straight in.
 

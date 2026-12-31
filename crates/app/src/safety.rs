@@ -47,6 +47,14 @@ impl App {
         self.found_for_android.lock().unwrap().remove(&id.to_lowercase());
     }
 
+    /// The same of the one whose page this is, by the file it would install.
+    pub(crate) fn note_android_page(&self, details: &crumpet_fetch::model::AppDetails) {
+        let first = details.release.as_ref().and_then(|release| release.options.first());
+        let mut offered = details.summary.clone();
+        offered.install_label = first.map(|option| option.label());
+        self.note_android_apps(&[offered]);
+    }
+
     /// Keep which of these are Android apps to run here through Teacake, and which are not.
     pub(crate) fn note_android_apps(&self, apps: &[AppSummary]) {
         if !self.platform.read().unwrap().runs_android() {
@@ -163,8 +171,38 @@ fn origin_fact(summary: &AppSummary) -> Option<SafetyFact> {
 }
 
 /// The repository a pacman tab names ("pacman · chaotic-aur"; see `merge::source_label`).
-fn repo_of(label: &str) -> Option<&str> {
+pub(crate) fn repo_of(label: &str) -> Option<&str> {
     label.strip_prefix("pacman · ") // (not shown)
+}
+
+/// Show the source the page is changing to (`Store.switching-to`) as the one chosen, in
+/// the switch and in the list, while the rest of the page is still the last one's.
+pub(crate) fn mark_switch(store: &Store) {
+    let to = store.get_switching_to();
+    if to.is_empty() {
+        return;
+    }
+    let is_it = |tab: &crate::SourceTab| {
+        (tab.torrents > 0 && to.starts_with("torrent:")) || tab.id.eq_ignore_ascii_case(&to)
+        // (not shown)
+    };
+    let list = store.get_source_list();
+    if !list.iter().any(|tab| is_it(&tab)) {
+        return;
+    }
+    let mark = |tabs: &ModelRc<crate::SourceTab>| {
+        for at in 0..tabs.row_count() {
+            let Some(tab) = tabs.row_data(at) else { continue };
+            let on = is_it(&tab);
+            if tab.on != on {
+                tabs.set_row_data(at, crate::SourceTab { on, ..tab });
+            }
+        }
+    };
+    let tabs = store.get_source_tabs();
+    mark(&tabs);
+    mark(&list);
+    store.set_source_at(tabs.iter().position(|tab| tab.on).unwrap_or(0) as i32);
 }
 
 /// The five things said of a source, under its name.
@@ -249,6 +287,7 @@ impl App {
                 if app.details_generation.load(Ordering::SeqCst) == generation && !own.is_empty() {
                     *app.safety_own.lock().unwrap() = own;
                     app.show_safety(ui);
+                    app.show_compare(&ui.global::<Store>());
                 }
             },
         );
@@ -622,7 +661,8 @@ impl App {
         let helper = store.get_helper_label().to_string();
         // Only Flatpak or snapd is missing, and the button sets it up: not a "no",
         // but what it needs first (see below).
-        let set_up = helper == tr("Set up Flatpak") || helper == tr("Set up snapd");
+        let helper_name = store.get_helper_name().to_string();
+        let set_up = !helper.is_empty() && matches!(helper_name.as_str(), "Flatpak" | "snapd");
         if !unavailable.is_empty() && !installed_here && !set_up {
             said.push((3, 0, tr("Not available here"), brief(&unavailable), unavailable.clone()));
         }
@@ -631,23 +671,15 @@ impl App {
             needs = unavailable.clone();
         }
         let warned = store.get_warning().to_string();
-        let mut warnings: Vec<&str> = warned.split('\n').filter(|line| !line.trim().is_empty()).collect();
+        let warnings: Vec<&str> = warned.split('\n').filter(|line| !line.trim().is_empty()).collect();
         // What it needs first, and the page's word on why, are one thing to know.
-        if !helper.is_empty() && needs.is_empty() && !warnings.is_empty() {
-            needs = warnings.remove(0).to_string();
+        if helper_name == "Steam" && needs.is_empty() {
+            needs = tr(crate::pages::NO_STEAM);
         }
         if !helper.is_empty() {
-            // ("Install Steam" is the button; what is to be known is that it needs it.)
-            let title = if helper == tr("Install Steam") {
-                tr("Needs Steam")
-            } else if helper == tr("Install Chromium") {
-                tr("Needs Chromium")
-            } else if helper == tr("Set up Flatpak") {
-                tr("Needs Flatpak")
-            } else if helper == tr("Set up snapd") {
-                tr("Needs snapd")
-            } else {
-                tr("Needed first")
+            let title = match helper_name.as_str() {
+                "" | "Flathub" | "multilib" => tr("Needed first"),
+                name => tr(&format!("Needs {name}")),
             };
             let line = if set_up { tr("This sets it up first") } else { tr("This installs it first") };
             said.push((2, 0, title, line, needs));
@@ -771,8 +803,8 @@ impl App {
             }
             store.set_source_tabs(ModelRc::default());
             store.set_source_list(ModelRc::default());
+            self.show_compare(store);
             store.set_installed_elsewhere(Default::default());
-            store.set_source_more(0);
             store.set_source_pick(false);
             self.show_glance(store);
             return;
@@ -780,6 +812,16 @@ impl App {
         let system = self.platform.read().unwrap().os_name.clone();
         let versions = self.alternate_versions.lock().unwrap().clone();
         let kept = self.source_facts.lock().unwrap().clone();
+        let priced = self.priced.lock().unwrap().clone();
+        // (Does any of them ask money for it, or sell things and has not said?)
+        let sold = sources.iter().any(|source| {
+            let key = source.id.to_lowercase();
+            let price = kept.get(&key).filter(|_| priced.contains(&key));
+            crate::compare::asks_money(
+                AppId::parse(&source.id).map(|id| id.source),
+                price.map(|kept| kept.fact.as_str()),
+            )
+        });
         let picks = self.lead_why.lock().unwrap().clone();
         let entry = |id: &str| -> Option<AppSummary> {
             let mut app = AppSummary::new(AppId::parse(id)?, "");
@@ -839,7 +881,7 @@ impl App {
                     unusable: unusable(&id, kind),
                     through_proton: borrowed(parsed.as_ref()).is_some(),
                     picked: picks.contains_key(&id),
-                    price: kept.get(&id.to_lowercase()).map(|(price, _)| price.clone()).unwrap_or_default(),
+                    price: kept.get(&id.to_lowercase()).map(|kept| kept.fact.clone()).unwrap_or_default(),
                     official: id
                         .strip_prefix("torrent:")
                         .and_then(crumpet_fetch::torrent::remembered)
@@ -907,31 +949,30 @@ impl App {
                 let owned = parsed.as_ref().is_some_and(|id| self.owns(id));
                 let pick = best.as_ref().filter(|(best, _)| *best == id).map(|(_, why)| *why);
                 let nothing_here = unusable(&id, kind);
-                let (price, was) = kept.get(&id.to_lowercase()).cloned().unwrap_or_default();
+                let crate::cards::SourceFact { fact: price, was, off } =
+                    kept.get(&id.to_lowercase()).cloned().unwrap_or_default();
                 let version = if source.on && !shown.is_empty() {
                     shown.clone()
                 } else {
                     versions.get(&id).cloned().unwrap_or_default()
                 };
-                // A price is what differs between shops; between places that give
-                // it away, the version.
-                let priced =
-                    matches!(kind, Some(SourceKind::Steam | SourceKind::Gog | SourceKind::Epic)) && !price.is_empty();
-                let (fact, was) = if installed {
-                    (crate::i18n::tr("Installed"), String::new())
-                } else if owned {
-                    (crate::i18n::tr("Yours"), String::new())
-                } else if priced {
-                    (price, was)
-                } else if kind == Some(SourceKind::Web) {
-                    // A website has no version ("web" was what stood here); its
-                    // address is under its name already.
-                    (String::new(), String::new())
-                } else if !version.is_empty() {
-                    (version, String::new())
-                } else {
-                    (price, was)
+                // What it costs, whichever source the page is on; and its version beside
+                // that, where there is room. (A website has neither.)
+                let (price, was) = match priced.contains(&id.to_lowercase()) {
+                    true => (price, was),
+                    false => (String::new(), String::new()),
                 };
+                let price = if owned { String::new() } else { crate::compare::price_said(kind, &price, sold) };
+                let was = if price.is_empty() { String::new() } else { was };
+                let version = if kind == Some(SourceKind::Web) { String::new() } else { version };
+                let fact = if installed {
+                    crate::i18n::tr("Installed")
+                } else if owned {
+                    crate::i18n::tr("Yours")
+                } else {
+                    price.clone()
+                };
+                let state = if installed { 1 } else { i32::from(owned) * 2 };
                 // What sets it apart: why it is first; else how it differs from the
                 // one on the page; else what kind of place it is.
                 let differs = match (&chosen_app, entry(&id), kind) {
@@ -975,8 +1016,12 @@ impl App {
                     label: source.label.clone(),
                     hue: kind.map(crate::cards::source_hue).unwrap_or(0),
                     fact: fact.into(),
-                    was: was.into(),
                     on: source.on,
+                    price: price.into(),
+                    version: version.into(),
+                    state,
+                    off: if was.is_empty() { Default::default() } else { off.into() },
+                    was: was.into(),
                     why: why.into(),
                     why_mark: mark,
                     torrents: 0,
@@ -1002,13 +1047,13 @@ impl App {
                 label: crate::i18n::tr("Torrents").into(),
                 hue: crate::cards::source_hue(SourceKind::Torrent),
                 fact: choices.len().to_string().into(),
-                was: Default::default(),
                 on,
                 // (Said as plainly as any other's fact: what a torrent is, is said
                 // inside its tab.)
                 why: crate::i18n::tr("Not checked by any store").into(),
                 why_mark: 0,
                 torrents: choices.len() as i32,
+                ..Default::default()
             };
             all.push(tab);
         } else {
@@ -1017,51 +1062,22 @@ impl App {
             store.set_on_torrent(false);
         }
         store.set_source_pick(all.iter().any(|tab| tab.on && tab.why_mark == 1));
-        // The switch has room for four; the one the page is on is always among them.
-        // Where their names run long (another language's, or a repository's own),
-        // it shows three, then two, before any name is cut short: the rest are one
-        // press away under "N more". Measured in letters, a little generously: what
-        // each tab adds to its words is about seven letters' room.
-        let room_for = |tabs: &[crate::SourceTab]| -> usize {
-            tabs.iter()
-                .map(|tab| {
-                    let best = if tab.why_mark == 1 { 12 } else { 0 };
-                    tab.label.chars().count() + tab.fact.chars().count() + tab.was.chars().count() + best + 7
-                })
-                .sum()
-        };
-        const LETTERS: usize = 78;
-        let fitted = |room: usize| -> Vec<crate::SourceTab> {
-            let mut shown: Vec<crate::SourceTab> = all.iter().take(room).cloned().collect();
-            if let Some(on) = all.iter().position(|tab| tab.on).filter(|at| *at >= room) {
-                shown[room - 1] = all[on].clone();
+        // Each says what it costs. Its version too, with two of them; with more, only the one
+        // the page is on: four versions in a row are no longer read. (How many of them have
+        // room is measured on the page: `SourceFit` in ui/lists.slint.)
+        let mut shown_tabs = all.clone();
+        if all.len() > 2 {
+            for tab in shown_tabs.iter_mut().filter(|tab| !tab.on) {
+                tab.version = Default::default();
             }
-            // With three or more, only the one shown says its fact: four prices or
-            // versions in a row are no longer read, and would not fit.
-            if all.len() > 2 {
-                // (But the Torrents tab's count, which is what it says.)
-                for tab in shown.iter_mut().filter(|tab| !tab.on && tab.torrents == 0) {
-                    tab.fact = Default::default();
-                    tab.was = Default::default();
-                }
-            }
-            shown
-        };
-        let mut room = all.len().min(4);
-        let mut shown_tabs = fitted(room);
-        while room > 2 && room_for(&shown_tabs) > LETTERS {
-            room -= 1;
-            shown_tabs = fitted(room);
         }
         // The page is on a source it is not installed from, and another has it: said,
         // so that nobody installs a second copy without meaning to. (Each tab offers
         // only what its own source can do: this one says Install.)
-        let installed = crate::i18n::tr("Installed");
-        let here = all.iter().any(|tab| tab.on && tab.fact == installed.as_str());
-        let elsewhere = all.iter().find(|tab| !tab.on && tab.fact == installed.as_str()).filter(|_| !here);
+        let here = all.iter().any(|tab| tab.on && tab.state == 1);
+        let elsewhere = all.iter().find(|tab| !tab.on && tab.state == 1).filter(|_| !here);
         store.set_installed_elsewhere(elsewhere.map(|tab| tab.label.clone()).unwrap_or_default());
         store.set_source_at(shown_tabs.iter().position(|tab| tab.on).unwrap_or(0) as i32);
-        store.set_source_more(all.len().saturating_sub(room) as i32);
         store.set_source_tabs(ModelRc::new(VecModel::from(shown_tabs)));
         // (In the list of them all, the Torrents row has nothing in the column of
         // prices: its tab's count is no price.)
@@ -1073,7 +1089,10 @@ impl App {
             })
             .collect();
         store.set_source_list(ModelRc::new(VecModel::from(listed)));
-        self.show_prices_tab(store, None);
+        mark_switch(store);
+        self.show_tab_prices(store, None);
+        self.ask_to_compare(store);
+        self.show_compare(store);
         self.show_glance(store);
         self.ask_source_prices(store);
     }
@@ -1262,6 +1281,13 @@ impl App {
         self.show_source_tabs(store);
     }
 
+    /// A store that gave no price when it was asked (it could not be reached, or does not
+    /// sell it now) is asked again on the next page that needs it.
+    pub(crate) fn ask_prices_again(&self) {
+        let priced = self.priced.lock().unwrap();
+        self.source_prices_asked.lock().unwrap().retain(|id| priced.contains(id));
+    }
+
     /// What a page's stores charge, where no list has said it yet: opened from GOG,
     /// Cyberpunk 2077's tabs said "GOG 2.51" and "Steam" and its button no price,
     /// which a search had filled when it was opened from Steam. Asked once for each
@@ -1314,12 +1340,13 @@ impl App {
                     let sale = discount.filter(|_| !mine);
                     let was = sale.as_ref().map(|d| d.was.clone()).unwrap_or_default();
                     let shown_price = crate::i18n::tr(&price);
-                    app.source_facts.lock().unwrap().insert(key.clone(), (shown_price.clone(), was.clone()));
+                    let off = sale.as_ref().map(|d| crate::cards::cut_said(d, &price)).unwrap_or_default();
+                    let fact =
+                        crate::cards::SourceFact { fact: shown_price.clone(), was: was.clone(), off: off.clone() };
+                    app.source_facts.lock().unwrap().insert(key.clone(), fact);
                     app.priced.lock().unwrap().insert(key);
                     // The page's own source: its button says it too.
                     if shown.id.eq_ignore_ascii_case(&id.to_string()) && shown.price.is_empty() {
-                        let off =
-                            sale.filter(|d| d.percent > 0).map(|d| format!("−{}%", d.percent)).unwrap_or_default();
                         store.set_app(crate::AppCard {
                             price: shown_price.into(),
                             was: was.into(),

@@ -52,7 +52,7 @@ fn install_an_appimage_end_to_end() {
     // Back on Discover the tile now says so.
     s.click("Back");
     assert!(!s.store().get_details_open());
-    let media = s.store().get_sections().row_data(0).unwrap();
+    let media = s.store().get_sections().iter().find(|row| row.look != 15).unwrap();
     assert!(media.apps.row_data(0).unwrap().installed);
 
     // Remove it again from the library page: asks first, then deletes the file.
@@ -273,8 +273,8 @@ fn a_tile_opens_its_page_and_the_page_installs() {
     assert_eq!(s.store().get_install_state(), 0, "opening a page never installs anything by itself");
     assert!(s.saved().shared.library.is_empty());
 
-    // (Its file here is an archive, only fetched: the page says so.)
-    s.click("Download");
+    // (Its file here is an archive, unpacked into a place of its own.)
+    s.click("Install");
     assert_eq!(s.store().get_install_state(), 2, "{}", s.store().get_install_message());
     assert_eq!(s.saved().shared.library[0].id, "github:kestrel-sh/kestrel");
 }
@@ -624,21 +624,20 @@ fn the_safety_lines_follow_the_file_and_the_source_is_a_press_away() {
     let options: Vec<crumpet_market::OptionRow> = s.store().get_options().iter().collect();
     assert!(said(options[0].safety.clone()).is_empty());
     assert_eq!(said(options[1].safety.clone()), ["Not sandboxed. It can access your files and anything else you can."]);
-    assert_eq!(
-        said(options[2].safety.clone()),
-        [
-            "Not sandboxed. It can access your files and anything else you can.",
-            "Crumpet Market downloads new versions. You unpack and run them yourself."
-        ]
-    );
+    // (An archive is unpacked and kept up to date here like the AppImage.)
+    assert_eq!(said(options[2].safety.clone()), said(options[1].safety.clone()));
 
     // The word before a first install ends on the word of the button that was pressed.
-    s.store().invoke_install(2);
-    assert_eq!((s.store().get_gate(), s.store().get_gate_yes().as_str()), (1, "Download"));
-    s.store().invoke_gate_answer(false);
     s.store().invoke_install(0);
-    assert_eq!(s.store().get_gate_yes(), "Install");
+    assert_eq!((s.store().get_gate(), s.store().get_gate_yes().as_str()), (1, "Install"));
     s.store().invoke_gate_answer(false);
+    // (On Windows an archive is still only fetched.)
+    let windows = start_with("windows-x64", Shell::Desktop, unwarned);
+    windows.app.open(&windows.ui, "github:kestrel-sh/kestrel");
+    assert!(windows.option_labels()[0].starts_with("Portable archive"), "{:?}", windows.option_labels());
+    windows.store().invoke_install(0);
+    assert_eq!(windows.store().get_gate_yes(), "Download");
+    windows.store().invoke_gate_answer(false);
 
     // Its page at the source opens in the person's browser.
     s.click("Safety");
@@ -1136,6 +1135,14 @@ fn borrowed_facts_are_credited_and_a_match_by_name_can_be_undone() {
             ids: OtherIds::default(),
             wikipedia: Default::default(),
             game: false,
+            genres: Vec::new(),
+            modes: Vec::new(),
+            score: None,
+            engines: Vec::new(),
+            composers: Vec::new(),
+            players: None,
+            trailer: String::new(),
+            channels_unsure: false,
             credit: credit("Wikidata", "CC0 1.0", Matched::NameAndDeveloper),
         }),
         about: Some(About {
@@ -1335,6 +1342,16 @@ fn protondb_says_how_a_windows_game_runs_through_proton_on_linux() {
             s.store().get_source_list().iter().map(|tab| format!("{}={}", tab.id, tab.why_mark)).collect();
         assert_eq!(tabs, after, "{shell:?}: best here is as it was");
     }
+    // Each window keeps its own: what another one opens takes nothing off this page. (Tests
+    // run beside each other in one program, and one that opened a page took it off here.)
+    let s = start("linux-x64-arch", Shell::Desktop);
+    s.app.open(&s.ui, "steam:4100020");
+    s.app.show_borrowed(&s.store(), "steam:4100020", &found, None);
+    let other = start("linux-x64-arch", Shell::Desktop);
+    other.app.open(&other.ui, "steam:4100010");
+    other.app.show_borrowed(&other.store(), "steam:4100010", &Meta::default(), None);
+    s.app.show_glance(&s.store());
+    assert!(s.store().get_glance_all().iter().any(|check| check.credit.source == "ProtonDB"), "still its own");
     // Not on Windows, where it runs as it is; nor for a game made for Linux.
     let s = start("windows-x64", Shell::Desktop);
     s.store().invoke_search("copper road".into());
@@ -1351,12 +1368,13 @@ fn protondb_says_how_a_windows_game_runs_through_proton_on_linux() {
     assert_eq!(card.proton, "", "made for Linux");
 }
 
-/// A paid game's Prices tab: each store that sells it at its price, never a torrent;
+/// What a paid game costs elsewhere, under Compare: each store that sells it at its price,
+/// never a torrent;
 /// with the person's own IsThereAnyDeal key, every authorised store's price and the
 /// lowest it has been, credited; without one, a word on what a key would add. The
 /// keys are kept with the other sign-ins, and forgotten when emptied.
 #[test]
-fn a_paid_games_prices_tab_compares_stores_only() {
+fn a_paid_games_prices_compare_stores_only() {
     use crumpet_fetch::meta::prices::{Deal, Low, Money, Prices};
     use crumpet_fetch::meta::{Credit, Matched, Meta};
     let usd = |hundredths| Money { hundredths, currency: "USD".to_string() };
@@ -1394,14 +1412,26 @@ fn a_paid_games_prices_tab_compares_stores_only() {
         s.app.show_borrowed(&s.store(), "steam:4100020", &found, None);
         let rows: Vec<crumpet_market::PriceRow> = s.store().get_price_rows().iter().collect();
         let shop = rows.iter().find(|row| row.store == "Made-up Shop").expect("IsThereAnyDeal's row");
-        assert_eq!((shop.price.as_str(), shop.was.as_str()), ("$9.99", "$19.99"));
+        assert_eq!((shop.price.as_str(), shop.was.as_str(), shop.off.as_str()), ("$9.99", "$19.99", "−50%"));
         assert_eq!(shop.note, "Lowest there: $7.99");
         assert_eq!(shop.link, "https://isthereanydeal.example/deal");
         assert_eq!(s.store().get_price_lowest(), "Lowest it has been: $5.99");
         assert_eq!(s.store().get_price_credit().source, "IsThereAnyDeal");
         assert!(!s.store().get_price_ask_key());
+        if shell != Shell::Tv {
+            // No tab of its own: beside the sources, one press from them.
+            assert!(s.store().get_price_elsewhere(), "{shell:?}");
+            assert!(!s.has("Also sold at"), "{shell:?}");
+            s.activate(if s.store().get_source_tabs().row_count() > 1 { "Compare" } else { "Prices" });
+            assert!(s.has("Also sold at") && s.has("Lowest it has been: $5.99"), "{shell:?}");
+            let shop = s.ui.root_element();
+            let shop = shop
+                .query_descendants()
+                .match_predicate(|one| one.accessible_label().is_some_and(|label| label.starts_with("Made-up Shop: ")));
+            assert!(shop.find_first().is_some(), "{shell:?}: the other shop is there to press");
+        }
     }
-    // A free app has no Prices tab.
+    // A free app has no prices to compare.
     let s = start("linux-x64-arch", Shell::Desktop);
     s.app.open(&s.ui, "github:lumen-labs/lumen");
     s.app.show_borrowed(&s.store(), "github:lumen-labs/lumen", &crumpet_fetch::meta::Meta::default(), None);
@@ -1461,9 +1491,8 @@ fn an_app_the_store_installed_is_uninstalled_from_its_page() {
     assert!(!s.has("Manage"), "nothing left to manage");
 }
 
-/// What a page needs first is installed from that page, which stays open and is
-/// shown again once it is in. (Here a demo app stands in for Steam, which the demo
-/// catalog does not have.)
+/// What a page needs first is installed from that page, which stays open, and the page's
+/// own app after it. (Here a demo app stands in for one the page needs.)
 #[test]
 fn what_a_page_needs_first_is_installed_without_leaving_it() {
     let s = start("linux-x64-fedora", Shell::Desktop);
@@ -1474,7 +1503,7 @@ fn what_a_page_needs_first_is_installed_without_leaving_it() {
     assert!(s.store().get_details_open());
     assert!(!s.store().get_helper_going(), "done");
     assert!(s.saved().library.iter().any(|app| app.id == "github:relay-app/relay"), "it is installed");
-    assert_eq!(s.store().get_install_state(), 0, "the page's own app is not said to be installing");
+    assert!(s.saved().library.iter().any(|app| app.id == "github:tidewave/tidewave"), "and then the page's own app");
 }
 
 /// Where every choice hands over to another store (a Steam game with Steam here),
@@ -1531,10 +1560,10 @@ fn a_page_opens_on_the_copy_that_is_installed_whoever_installed_it() {
 }
 
 /// A game played through its maker's own launcher (see `crumpet_fetch::launchers`): its
-/// button opens the launcher on it, or leads to the launcher's page where it is not here.
+/// button opens the launcher on it.
 #[test]
 #[cfg(target_os = "linux")]
-fn a_game_is_opened_in_its_makers_launcher_which_is_asked_for_first() {
+fn a_game_is_opened_in_its_makers_launcher() {
     use std::os::unix::fs::PermissionsExt;
     for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
         let s = start("linux-x64-debian+windows", shell);
@@ -1545,11 +1574,11 @@ fn a_game_is_opened_in_its_makers_launcher_which_is_asked_for_first() {
         s.app.open(&s.ui, id);
         assert_eq!(s.store().get_app().name, "Copper Tides");
         assert!(s.store().get_handoff_only(), "{shell:?}: nothing to choose between");
-        assert_eq!(s.store().get_options().row_data(0).unwrap().label, "Open in Marlin Launcher");
+        assert_eq!(s.store().get_options().row_data(0).unwrap().label, "Install with Marlin Launcher");
         s.app.install(&s.ui, 0);
         let problem = s.store().get_install_problem();
-        assert_eq!(problem.summary, "Install Marlin Launcher first.", "{shell:?}: {}", s.store().get_toast());
-        assert!(!problem.action_label.is_empty(), "{shell:?}: no way to its page");
+        // (No made-up source has the launcher: that it is put in is tested in `first`.)
+        assert_eq!(problem.summary, "Marlin Launcher could not be installed.", "{shell:?}");
 
         // Set up through Proton: it is started, and the game is not taken for installed.
         let own = s.dirs.applications.join("Windows").join("somewhere-setup");

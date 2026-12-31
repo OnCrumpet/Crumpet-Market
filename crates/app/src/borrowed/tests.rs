@@ -33,6 +33,14 @@ fn hades(matched: Matched) -> Identity {
         ids: OtherIds::default(),
         wikipedia: Default::default(),
         game: true,
+        genres: Vec::new(),
+        modes: Vec::new(),
+        score: None,
+        engines: Vec::new(),
+        composers: Vec::new(),
+        players: None,
+        trailer: String::new(),
+        channels_unsure: false,
         credit: credit("Wikidata", "https://www.wikidata.org/wiki/Q57711434", matched),
     }
 }
