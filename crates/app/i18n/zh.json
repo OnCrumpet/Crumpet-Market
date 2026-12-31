@@ -2984,7 +2984,7 @@
  "Searching…": "正在搜索…",
  "Security": "安全",
  "Security details": "安全详情",
- "Security holes that attackers are known to use": "已知被攻击者利用的安全漏洞",
+ "Security holes that attackers are known to have used": "已知曾被攻击者利用的安全漏洞",
  "Security review": "安全审查",
  "See all": "查看全部",
  "See all {0} in {1}": "查看 {1} 中的全部 {0} 项",

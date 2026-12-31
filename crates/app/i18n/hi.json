@@ -2993,7 +2993,7 @@
  "Searching…": "खोज हो रही है…",
  "Security": "सुरक्षा",
  "Security details": "सुरक्षा विवरण",
- "Security holes that attackers are known to use": "सुरक्षा की वे कमियाँ जिनका हमलावर इस्तेमाल करते हैं, जैसा कि मालूम है",
+ "Security holes that attackers are known to have used": "सुरक्षा की वे कमियाँ जिनका हमलावर फ़ायदा उठा चुके हैं, जैसा कि मालूम है",
  "Security review": "सुरक्षा समीक्षा",
  "See all": "सभी देखें",
  "See all {0} in {1}": "{1} में सभी {0} देखें",

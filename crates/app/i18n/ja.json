@@ -2984,7 +2984,7 @@
  "Searching…": "検索中…",
  "Security": "セキュリティ",
  "Security details": "セキュリティの詳細",
- "Security holes that attackers are known to use": "攻撃者による悪用が知られているセキュリティの欠陥",
+ "Security holes that attackers are known to have used": "攻撃に使われたことが知られているセキュリティの欠陥",
  "Security review": "セキュリティの確認結果",
  "See all": "すべて表示",
  "See all {0} in {1}": "{1} の {0} 件をすべて表示",

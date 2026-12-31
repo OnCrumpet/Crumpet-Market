@@ -314,6 +314,10 @@ fn what_is_known_of_its_service_is_said_with_its_date_and_its_place() {
     found.two_step.as_mut().unwrap().methods = vec!["carrier-pigeon".to_string()];
     let rows = said(known::of_its_service(&found, NOW));
     assert_eq!((rows[1].1.as_str(), rows[1].2.as_str()), ("Two-step sign-in at lumen.example", ""));
+    // What a list says can't be done is said as the list's word.
+    found.leaving.as_mut().unwrap().difficulty = meta::leaving::Difficulty::Impossible;
+    let rows = said(known::of_its_service(&found, NOW));
+    assert_eq!((rows[3].0, rows[3].2.as_str()), (2, "Listed as not possible."));
     // Nothing known is nothing said: least of all that it is safe.
     assert!(
         known::of_its_service(&Meta::default(), NOW).is_empty() && known::of_this_file(&Meta::default()).is_empty()
@@ -333,6 +337,12 @@ fn what_is_known_of_the_file_says_no_more_than_was_seen() {
     assert_eq!(titles, ["Attackers have used a flaw in this app", "Matches its published code", "2 known trackers"]);
     assert_eq!(rows[2].2, "Example Ads, Example Analytics. There may be more that show only once it is downloaded.");
     assert!(known::attacked_now(&found).is_none());
+
+    // A rebuild that came out different is told as that, and as no risk.
+    found.rebuilt.as_mut().unwrap().same = false;
+    let differs = &said(known::of_this_file(&found))[1];
+    assert_eq!((differs.0, differs.1.as_str()), (1, "A rebuild from its code came out different"));
+    found.rebuilt.as_mut().unwrap().same = true;
 
     let flaw = found.attacked.take().unwrap().before.unwrap();
     let flaw_credit = flaw.credit.clone();

@@ -115,7 +115,7 @@ const PLACES: [Place; 23] = [
         ..place(
             ATTACKED,
             "CISA",
-            "Security holes that attackers are known to use",
+            "Security holes that attackers are known to have used",
             "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
         )
     },

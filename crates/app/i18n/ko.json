@@ -2984,7 +2984,7 @@
  "Searching…": "검색 중…",
  "Security": "보안",
  "Security details": "보안 세부 정보",
- "Security holes that attackers are known to use": "공격자가 이용하는 것으로 알려진 보안 허점",
+ "Security holes that attackers are known to have used": "공격자가 이용한 적이 있다고 알려진 보안 허점",
  "Security review": "보안 검토",
  "See all": "모두 보기",
  "See all {0} in {1}": "{1}의 {0}개 모두 보기",

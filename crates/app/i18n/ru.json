@@ -3002,7 +3002,7 @@
  "Searching…": "Поиск…",
  "Security": "Безопасность",
  "Security details": "Сведения о безопасности",
- "Security holes that attackers are known to use": "Уязвимости, которыми, как известно, пользуются злоумышленники",
+ "Security holes that attackers are known to have used": "Уязвимости, которые, как известно, использовали злоумышленники",
  "Security review": "Проверка безопасности",
  "See all": "Показать все",
  "See all {0} in {1}": "Показать все ({0}) в разделе «{1}»",

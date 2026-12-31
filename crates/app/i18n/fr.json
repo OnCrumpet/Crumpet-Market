@@ -2993,7 +2993,7 @@
  "Searching…": "Recherche…",
  "Security": "Sécurité",
  "Security details": "Détails de sécurité",
- "Security holes that attackers are known to use": "Failles de sécurité que des attaquants exploitent, à ce que l’on sait",
+ "Security holes that attackers are known to have used": "Failles de sécurité dont on sait que des pirates les ont exploitées",
  "Security review": "Examen de sécurité",
  "See all": "Tout voir",
  "See all {0} in {1}": "Tout voir ({0}) dans {1}",
