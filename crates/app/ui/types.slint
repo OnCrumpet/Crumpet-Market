@@ -127,6 +127,8 @@ export struct AppCard {
     // and what matched ("notes"). Empty everywhere else.
     matched: string,
     matched-what: string,
+    // Why it is one of the day's picks ("Because you have GIMP"). Empty everywhere else.
+    picked-for: string,
     // The one figure a tile always shows: rating, or how many use it, with the price.
     stat: string,
     // For adults: in a listing this card is a cover, with nothing of the app on it.
@@ -1886,7 +1888,7 @@ export global Store {
     in property <[SourceChoice]> sources;
     // Family mode: nothing for adults anywhere. Adult things on the home page only
     // where asked for. A PIN, where set, guards these and adult content.
-    // Recommend the hand-kept list of apps nearly everyone expects.
+    // Put forward the apps and sites used most.
     // The quiet sounds of moving about.
     in property <bool> sounds;
     // The music: 0 off, or how loud, from 1 to 3. How much of it has been fetched, in

@@ -74,18 +74,19 @@ fn the_number_is_what_is_new_since_the_page_was_open() {
 fn not_now_puts_one_away_and_it_can_be_had_back() {
     let s = start_with("linux-x64-arch", Shell::Desktop, Some(GAMES));
     s.click("Make Crumpet better, 3 new suggestions");
-    s.click("Not now: Sign in to Steam");
-    assert_eq!(ids(&s), ["gog", "github"]);
-    // The second half of a double press lands on the one that took its place.
+    // The second half of a double press lands on the one that took its place. (Pressed at
+    // once, the first half too: looking at the screen in between takes a busy computer longer
+    // than a double press does.)
+    s.store().invoke_put_tip_away("steam".into());
     s.store().invoke_put_tip_away("gog".into());
     s.store().invoke_take_tip("gog".into());
     assert_eq!((ids(&s), s.store().get_page()), (vec!["gog".to_string(), "github".to_string()], 5));
     later();
     s.click("Not now: Sign in to GOG");
     later();
-    s.click("Not now: Sign in to GitHub");
-    // The button that has them back came up where the last one was. (Pressed at once: looking
-    // at the screen first takes a busy computer longer than a double press does.)
+    // The button that has them back came up where the last one was.
+    assert!(s.has("Not now: Sign in to GitHub"));
+    s.store().invoke_put_tip_away("github".into());
     s.store().invoke_bring_tips_back();
     assert!(ids(&s).is_empty());
     assert!(!s.has("Crumpet Market is set up well for you."), "they were only put away");

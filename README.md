@@ -164,12 +164,15 @@ Each release lists a `SHA256SUMS` file to check a download against, and
   Microsoft Store on Windows, Homebrew and the Mac App Store on a Mac, Flathub, the Snap Store and your
   distribution's repositories on Linux (tens of thousands of packages on a typical
   system), plus Steam and every project with releases on GitHub and GitLab.
-- Or browse the home page. It opens with the apps and sites nearly everyone looks for
-  (a browser, a video player, the big names), each in the version for your device
-  and chosen for the kind of device it is: things to watch and play on a TV, a
-  browser and the usual first installs on a computer. It is a list of about 140,
-  chosen by people, which you can switch off in Settings. Below it are
+- Or browse the home page. It opens with the apps and sites people use most, each in the
+  version for your device and in the order that suits the kind of device it is: things to
+  watch and play on a TV, a browser and the usual first installs on a computer. Nobody
+  picks them by hand: your device works them out from public numbers (the installs Flathub and
+  Homebrew count, how much websites are visited, and in how many languages Wikipedia tells
+  of an app), and you can switch it off in Settings. Below it are
   web apps by purpose and, on Linux, what is popular and trending on Flathub.
+- Five picks a day, each saying why it is there: much used, on the rise, because of an app
+  you have, or rated very well and known to few.
 - One app is one result, even when several sources have it. Its page shows which
   source the button uses and lets you switch.
 - Different ways to use the same service are gathered on one page: for YouTube,
@@ -388,6 +391,7 @@ from other people's, since few people use it.
 | Open Crumpet Market, or check for updates | The sources of the apps in your library, and GitHub for Crumpet Market's own releases | Which apps were checked for updates. Can be switched off for start-up |
 | Use Crumpet Market | GitHub (AreWeAntiCheatYet's list of games their anti-cheat keeps off Linux, the list of which apps Crumpet's testers tried, the shared lists of recipes, and the list of launchers' games), and Microsoft for winget's index where Windows apps are offered | That someone fetched those lists: the anti-cheat list and the testers' once a day, the others when the copy kept on your device is old. The anti-cheat list and the testers' are not fetched with their plugins off (Plugins, "Are We Anti-Cheat Yet?" and "Crumpet's own tests") |
 | Open Crumpet Market | The stores switched on that keep lists of their own (Flathub, Steam, F-Droid, the Microsoft Store, Xbox Cloud Gaming), for what is popular, new or on sale | That someone fetched those lists. Nothing about you or your device |
+| Open Crumpet Market | Flathub (once a day) and Homebrew (once a week), for how many install each of their most used apps, unless "Recommend the most used apps" or that store is switched off. On every system | That someone fetched those lists, the same ones for everyone (Flathub's in your language). What you have installed is compared on your device |
 | Have Crumpet Market open | Epic and Steam, where they are switched on, for the games they give away for a while: when it opens, then about once an hour, and when one of them ends | The country prices are asked for: the one chosen in Settings, or this device's. Not which games you have |
 | See the home page | Steam, for news of up to five of your games, and the code hosts, for that of up to five projects you installed; the ratings service GNOME and KDE use, or the app's own store, for a review of up to ten of the apps shown | Which apps were asked about. The news follows the switch for looking for updates at start-up, and is not asked for in Family mode; the review follows the one for ratings |
 | See a Steam news post with a video in it | YouTube (i.ytimg.com) | Which video's still picture was fetched |

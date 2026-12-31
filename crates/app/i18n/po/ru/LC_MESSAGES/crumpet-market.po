@@ -1454,10 +1454,6 @@ msgctxt "SteamAccount"
 msgid "Crumpet Market keeps a Steam Web API key for your account, to keep your hours and library up to date and show your achievements."
 msgstr "Crumpet Market хранит ключ Steam Web API для вашего аккаунта, чтобы обновлять ваши часы и библиотеку и показывать ваши достижения."
 
-msgctxt "SettingsWords"
-msgid "Crumpet Market keeps a short list, chosen by people, of the apps and websites nearly everyone looks for: a browser, a video player, the big names. On, the home page starts with them in the version for this device, and they are placed a little higher in a search. Off, you get only what the sources' own figures say."
-msgstr "Crumpet Market ведёт короткий список, составленный людьми: приложения и сайты, которые ищут почти все — браузер, видеоплеер, известные имена. Если включено, главная страница начинается с них в версии для этого устройства, а в поиске они стоят чуть выше. Если выключено, вы видите только то, что следует из данных самих источников."
-
 msgctxt "SamePanel"
 msgid "Crumpet Market posts this on GitHub for you, as an issue under your GitHub name that anyone can read. Only the two listings are in it."
 msgstr "Crumpet Market опубликует это на GitHub за вас — как обращение от вашего имени на GitHub, которое может прочитать любой. В нём только эти две записи."
@@ -1485,6 +1481,10 @@ msgstr "Crumpet Market установлен менеджером пакетов 
 msgctxt "SettingsWords"
 msgid "Crumpet Market was installed with Scoop, which also updates it: scoop update crumpet-market"
 msgstr "Crumpet Market установлен через Scoop, он же его и обновляет: scoop update crumpet-market"
+
+msgctxt "SettingsWords"
+msgid "Crumpet Market works out on this device which apps and websites are used most, from public numbers: the installs Flathub and Homebrew count, how much websites are visited, and in how many languages Wikipedia tells of an app. On, the home page starts with them in the version for this device, and the apps people look for by name are placed a little higher in a search. Off, you get only the sources' own lists."
+msgstr "Crumpet Market прямо на этом устройстве вычисляет, какими приложениями и сайтами пользуются чаще всего, по открытым данным: сколько установок насчитали Flathub и Homebrew, насколько посещаемы сайты и на скольких языках о приложении рассказывает Википедия. Если включено, главная страница начинается с них в версии для этого устройства, а приложения, которые ищут по названию, стоят в поиске чуть выше. Если выключено, вы видите только собственные списки источников."
 
 msgctxt "SettingsCards"
 msgid "Crumpet Market {0} is available. You have {1}."
@@ -3108,7 +3108,7 @@ msgstr "Другие способы"
 
 msgctxt "ResultOrder"
 msgid "Most popular"
-msgstr "Самые популярные"
+msgstr "Самое популярное"
 
 msgctxt "TorrentsPanel"
 msgid "Most shared"
@@ -4431,12 +4431,12 @@ msgid "Recently updated"
 msgstr "Недавно обновлённые"
 
 msgctxt "SettingsCards"
-msgid "Recommend the apps everyone knows"
-msgstr "Рекомендовать приложения, которые знают все"
+msgid "Recommend the most used apps"
+msgstr "Рекомендовать самые используемые приложения"
 
 msgctxt "TvShell"
-msgid "Recommend the apps everyone knows, on Home and in searches"
-msgstr "Рекомендовать приложения, которые знают все, на главной и в поиске"
+msgid "Recommend the most used apps, on Home and in searches"
+msgstr "Рекомендовать самые используемые приложения на главной и в поиске"
 
 msgctxt "SettingsCards"
 msgid "Recommendations"
@@ -6424,11 +6424,7 @@ msgctxt "SettingsWords"
 msgid "To search for torrents, add search plugins made for qBittorrent: each is a small program for one site, written by somebody else. A plugin runs on this device when you search. Add only ones you trust."
 msgstr "Чтобы искать торренты, добавьте поисковые плагины, созданные для qBittorrent: каждый — небольшая программа для одного сайта, написанная кем-то другим. Плагин запускается на этом устройстве, когда вы ищете. Добавляйте только те, которым доверяете."
 
-msgctxt "OnePick"
-msgid "Today’s picks"
-msgstr "Выбор дня"
-
-msgctxt "Picks"
+msgctxt "PickWords"
 msgid "Today’s picks"
 msgstr "Выбор дня"
 
