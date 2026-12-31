@@ -6,6 +6,7 @@ import { Theme } from "theme.slint";
 import { AppCard, Section, Store } from "types.slint";
 import { AppIcon, Button, Busy, Chip, ChipRow, ChoiceChip, EmptyState, ProgressBar, SearchField, Appear, FadeIn, Press, LimitBanner, InstallCorner } from "widgets.slint";
 import { CardLook, ActivityStrip, OnePick, AppTile, NotOffered, ResultRow, KindFilter, ResultOrder, SourceBrowser, SourceFilter, Picks, SaleBanner, NewVersionBanner, SideBySide, NewsPanel, ReviewPanel, SourcesPanel, RoomPanel, TopChart, UpdatesBanner, Welcome } from "lists.slint";
+import { HomeTabs } from "home-tabs.slint";
 import { CategoryBanner, CategoryGrid, CategoryMark, GameKinds } from "categories.slint";
 import { DetailsBody } from "details.slint";
 import { LibraryBody } from "library.slint";
@@ -125,6 +126,9 @@ export component DesktopShell inherits Rectangle {
         Store.page = 4;
     }
 
+    // One of the home page's rows is shown in full.
+    property <bool> row-open: Store.page == 0 && Store.category != "" && !Store.details-open;
+
     // One step back: out of an app's page, or from the device page to where it was opened.
     function back() {
         if (Store.details-open) {
@@ -142,12 +146,19 @@ export component DesktopShell inherits Rectangle {
             Store.page = 6;
         } else if (Store.page == 1) {
             Store.leave-search();
+        } else if (root.row-open) {
+            Store.category = "";
+            Store.browse-category("");
         }
     }
     function go(page: int) {
         if (page == 0) {
             // Home is Home: a search that was open is put away.
             Store.leave-search();
+            // All of it: no tab, and no row shown in full.
+            if (Store.home-tab != 0 || Store.category != "") {
+                Store.show-home-tab(0);
+            }
             return;
         }
         if (page == 7) {
@@ -221,8 +232,18 @@ export component DesktopShell inherits Rectangle {
                     root.back();
                     return accept;
                 }
+                if (root.row-open) {
+                    keys.focus();
+                    root.back();
+                    return accept;
+                }
+                // From one of the tabs, to everything.
+                if (Store.page == 0 && Store.home-tab != 0) {
+                    Store.show-home-tab(0);
+                    return accept;
+                }
             }
-            if (event.modifiers.alt && event.text == Key.LeftArrow && (Store.details-open || Store.page == 4 || Store.page == 1 || (Store.page == 6 && Store.plugins-view > 1))) {
+            if (event.modifiers.alt && event.text == Key.LeftArrow && (Store.details-open || Store.page == 4 || Store.page == 1 || root.row-open || (Store.page == 6 && Store.plugins-view > 1))) {
                 root.back();
                 return accept;
             }
@@ -271,19 +292,6 @@ export component DesktopShell inherits Rectangle {
                         icon: @image-url("icons/discover.svg");
                         active: Store.page == 0 && !Store.details-open;
                         clicked => { root.go(0); }
-                    }
-                    NavItem {
-                        label: @tr("Search");
-                        icon: @image-url("icons/search.svg");
-                        active: Store.page == 1 && Store.browsed.id == "" && !Store.details-open;
-                        clicked => {
-                            // (A category being browsed has its page: Search starts empty.)
-                            if (Store.browsed.id != "") {
-                                Store.leave-search();
-                            }
-                            root.go(1);
-                            search.grab-focus();
-                        }
                     }
                     NavItem {
                         label: @tr("Categories");
@@ -404,13 +412,18 @@ export component DesktopShell inherits Rectangle {
             // ---- content ----
             VerticalLayout {
                 horizontal-stretch: 1;
-                HorizontalLayout {
-                    padding-left: 32px;
-                    padding-right: 32px;
-                    padding-top: 18px;
-                    padding-bottom: 10px;
-                    spacing: 14px;
-                    if Store.details-open || Store.page == 1 : Rectangle {
+                // The tabs of the home page (or the way back) at the left, the search at the
+                // right, on every page in the same place. They stay however far down the page
+                // goes. Where the window is too narrow for both, the search has a line to
+                // itself, above the tabs.
+                top := Rectangle {
+                    property <length> room: self.width - 64px;
+                    property <bool> tabs-shown: Store.page == 0 && !Store.details-open && !root.row-open;
+                    property <bool> two-lines: tabs.whole > 0px && tabs.whole + 24px + 280px > self.room;
+                    height: self.two-lines ? 122px : 70px;
+                    if Store.details-open || Store.page == 1 || root.row-open : Rectangle {
+                        x: 32px;
+                        y: 18px;
                         width: 42px;
                         height: 42px;
                         border-radius: 21px;
@@ -426,33 +439,32 @@ export component DesktopShell inherits Rectangle {
                         }
                         Image { source: @image-url("icons/back.svg"); colorize: Theme.text; width: 18px; height: 18px; }
                     }
+                    tabs := HomeTabs {
+                        shown: top.tabs-shown;
+                        x: 32px;
+                        y: top.two-lines ? 70px : 18px;
+                        width: min(self.whole, top.room);
+                    }
                     search := SearchField {
-                        // (All the room there is, up to what it needs.)
-                        horizontal-stretch: 1000;
-                        max-width: 560px;
+                        x: parent.width - 32px - self.width;
+                        y: 18px;
+                        width: top.two-lines ? top.room : min(400px, top.room - max(56px, tabs.whole + 24px));
                         text <=> Store.query;
                         // Without its keys where they would be cut in the middle.
                         placeholder: hint.preferred-width <= self.width - 52px ? hint.text : @tr("Search, or paste a project link");
-                        accepted(text) => { Store.search(text); }
-                        edited => { Store.typed(); }
-                    }
-                    Rectangle { horizontal-stretch: 1; }
-                }
-
-                // The kinds stay under the search field however far down the page goes,
-                // so the person can change kind from anywhere on it.
-                if Store.page == 0 && !Store.details-open && Store.categories.length > 1 : HorizontalLayout {
-                    padding-left: 32px;
-                    padding-right: 32px;
-                    padding-bottom: 8px;
-                    ChipRow {
-                        height: 32px;
-                        ChoiceChip { text: @tr("All"); selected: Store.category == ""; clicked => { Store.category = ""; Store.browse-category(""); } }
-                        for name in Store.categories : ChoiceChip {
-                            text: name;
-                            selected: Store.category == name;
-                            clicked => { Store.category = name; Store.browse-category(name); }
+                        accepted(text) => {
+                            if (text != "") {
+                                Store.search(text);
+                                return;
+                            }
+                            // With nothing typed: the search page, with the last searches and
+                            // the sources. (A category being browsed is put away first.)
+                            if (Store.browsed.id != "") {
+                                Store.leave-search();
+                            }
+                            root.go(1);
                         }
+                        edited => { Store.typed(); }
                     }
                 }
                 Rectangle {
@@ -469,7 +481,22 @@ export component DesktopShell inherits Rectangle {
                         home-flick := Flickable {
                             // "Refresh" at the end of the page starts it again from the top.
                             property <int> top-tick: Store.home-top-tick;
-                            changed top-tick => { self.content-y = 0; }
+                            changed top-tick => {
+                                self.from = 0;
+                                self.content-y = 0;
+                            }
+                            // A row shown in full starts at its top; back from it, the page is
+                            // where it was left.
+                            // (Kept while every row is shown: once one is open, the page is shorter,
+                            // and is pulled up to its end before anything here is told.)
+                            property <length> from;
+                            changed content-y => {
+                                if (Store.category == "") {
+                                    self.from = self.content-y;
+                                }
+                            }
+                            property <string> opened: Store.category;
+                            changed opened => { self.content-y = self.opened != "" ? 0 : self.from; }
                             property <int> turn-tick: Store.turn-tick;
                             changed turn-tick => {
                                 if (Store.page == 0 && !Store.details-open) {
@@ -491,13 +518,19 @@ export component DesktopShell inherits Rectangle {
                                 // around each of a dozen hidden ones adds up to a hole.
                                 VerticalLayout {
                                     spacing: 0px;
-                                    for section in Store.sections : VerticalLayout {
+                                    for section[at] in Store.sections : VerticalLayout {
                                         property <bool> in-view: Store.page == 0 && !Store.details-open && self.height > 0
                                             && self.absolute-position.y < home-flick.absolute-position.y + home-flick.height
                                             && self.absolute-position.y + self.height > home-flick.absolute-position.y;
                                         // A row that comes into view says so: a website's icon is fetched
                                         // from the site itself, so only for rows the person has seen.
                                         changed in-view => { if (self.in-view) { Store.row-seen(section.title); } }
+                                        // So does another put in its place (one of the tabs was pressed), and one that
+                                        // has become the last: that is what brings the rows after it.
+                                        property <string> row-title: section.title;
+                                        changed row-title => { if (self.in-view) { Store.row-seen(section.title); } }
+                                        property <bool> last-in-view: self.in-view && at == Store.sections.length - 1;
+                                        changed last-in-view => { if (self.last-in-view) { Store.row-seen(section.title); } }
                                     // What usually costs money and is free for a while.
                                     if Store.category == "" && section.look == 15 : VerticalLayout {
                                         padding-bottom: 28px;

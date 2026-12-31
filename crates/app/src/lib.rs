@@ -78,6 +78,7 @@ mod extras;
 mod first;
 mod focus;
 mod giveaways;
+mod home_tabs;
 mod information;
 mod models;
 pub mod music;
@@ -461,6 +462,8 @@ pub struct App {
     /// That category has a page to itself, which its picture heads. It has none where it is
     /// what the home page was narrowed to, nor once something is searched for.
     browsing_page: std::sync::atomic::AtomicBool,
+    /// How often a category has been asked for: only the last answer counts.
+    browsing_asked: AtomicU64,
     /// The same apps as each source listed them, under what its order is: a TV shows
     /// a row for each.
     browsing_lists: Mutex<Vec<crumpet_fetch::index::Section>>,
@@ -598,6 +601,8 @@ pub struct App {
     /// its name and a few words. `None` while it is being asked, or when it could
     /// not be had.
     yours_listed: Mutex<HashMap<String, Option<crumpet_fetch::model::AppSummary>>>,
+    /// Those of them that could not be had, and when that was found out.
+    yours_failed: Mutex<HashMap<String, std::time::Instant>>,
     /// Home's "Side by side": an app the person has, and the apps its sources file
     /// with it, once they are found. Looked for once there is something installed
     /// to start from.

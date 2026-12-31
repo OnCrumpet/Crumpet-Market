@@ -342,14 +342,6 @@ msgctxt "VideosAsk"
 msgid "Agree and show videos"
 msgstr "同意并显示视频"
 
-msgctxt "DesktopShell"
-msgid "All"
-msgstr "全部"
-
-msgctxt "MobileShell"
-msgid "All"
-msgstr "全部"
-
 msgctxt "SourceFilter"
 msgid "All"
 msgstr "全部"

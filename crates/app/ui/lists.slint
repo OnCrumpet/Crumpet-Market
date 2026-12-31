@@ -873,6 +873,15 @@ export component Picks inherits Rectangle {
     // The pointer is on the list of them: turned now, another would be under it.
     property <bool> in-list;
     changed picks => { root.at = 0; }
+    // (Others are put in the same list: another tab of Home has its own, from the first.)
+    property <int> tab: Store.home-tab;
+    changed tab => { root.at = 0; }
+    property <int> how-many: picks.length;
+    changed how-many => {
+        if (root.at >= root.how-many) {
+            root.at = 0;
+        }
+    }
     function turn(by: int) {
         root.held = true;
         root.at = Math.mod(root.at + by + root.picks.length, root.picks.length);

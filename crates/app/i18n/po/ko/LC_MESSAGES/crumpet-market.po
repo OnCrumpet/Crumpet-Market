@@ -342,14 +342,6 @@ msgctxt "VideosAsk"
 msgid "Agree and show videos"
 msgstr "동의하고 동영상 보기"
 
-msgctxt "DesktopShell"
-msgid "All"
-msgstr "전체"
-
-msgctxt "MobileShell"
-msgid "All"
-msgstr "전체"
-
 msgctxt "SourceFilter"
 msgid "All"
 msgstr "전체"

@@ -169,6 +169,12 @@ export struct PickLook {
     told: [SafetyFact],
 }
 
+// One of the tabs at the top of the home page (`Store.home-tabs`).
+export struct HomeTabChoice {
+    id: int,
+    name: string,
+}
+
 export struct Section {
     title: string,
     apps: [AppCard],
@@ -968,8 +974,12 @@ export global Store {
 
     // --- browse -----------------------------------------------------------------
     in property <[Section]> sections;
-    in property <[string]> categories;
-    // "" shows every category.
+    // The tabs at the top of the home page, those that have something to show; and the one
+    // it is on: 0 none of them (everything), 1 apps, 2 games. Kept for later: 3 movies and
+    // TV, 4 music. A TV has none: its bar and its categories lead to the same.
+    in property <[HomeTabChoice]> home-tabs;
+    in-out property <int> home-tab;
+    // The row of the home page that is shown in full, by its title; "" while it shows them all.
     in-out property <string> category;
     // Today's picks, at the top of the home page: a few apps worth knowing, shown one at
     // a time and turning on their own.
@@ -2188,6 +2198,8 @@ export global Store {
     callback switch-source(string);
     // Fetch everything in the category of this name ("" for none in particular).
     callback browse-category(string);
+    // Turn the home page to one of its tabs; to the one it is on, or 0: back to everything.
+    callback show-home-tab(int);
     // To all the categories: from the bar, and back from one of them.
     callback show-categories();
     // This one of the similar apps has come into view: a picture of it may be fetched.

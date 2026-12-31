@@ -344,14 +344,6 @@ msgctxt "VideosAsk"
 msgid "Agree and show videos"
 msgstr "सहमत हों और वीडियो दिखाएँ"
 
-msgctxt "DesktopShell"
-msgid "All"
-msgstr "सभी"
-
-msgctxt "MobileShell"
-msgid "All"
-msgstr "सभी"
-
 msgctxt "SourceFilter"
 msgid "All"
 msgstr "सभी"

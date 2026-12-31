@@ -14,15 +14,14 @@ fn escape_leaves_the_app_page_on_desktop() {
 #[test]
 fn desktop_works_without_a_mouse() {
     let s = start("linux-x64-debian", Shell::Desktop);
-    // Tab walks the sidebar: Discover, Search, Categories, Library, Plugins, Settings.
-    s.press(Key::Tab);
+    // Tab walks the sidebar: Discover, Categories, Library, Plugins, Settings.
     s.press(Key::Tab);
     s.press(Key::Tab);
     s.press(Key::Return);
-    assert_eq!(s.store().get_page(), 7, "third Tab stop is Categories");
+    assert_eq!(s.store().get_page(), 7, "second Tab stop is Categories");
     s.press(Key::Tab);
     s.press(Key::Return);
-    assert_eq!(s.store().get_page(), 2, "and the fourth Library");
+    assert_eq!(s.store().get_page(), 2, "and the third Library");
     s.press(Key::Tab);
     s.press(" ");
     assert_eq!(s.store().get_page(), 6, "Space activates like Enter");
@@ -30,23 +29,18 @@ fn desktop_works_without_a_mouse() {
     s.press(Key::Return);
     assert_eq!(s.store().get_page(), 3, "and Settings is the last");
 
-    // Keep tabbing from the sidebar into the page until an app opens with Enter.
+    // Keep tabbing from the sidebar into the page, to the first of the day's picks, which
+    // opens with Enter. (Told by its name: how many stops come before it depends on the
+    // tabs, and one too many is a tag of the pick, which searches.)
     let s = start("linux-x64-debian", Shell::Desktop);
-    let mut opened = false;
-    for _ in 0..12 {
+    let pick = view_first_pick(&s);
+    let reached = (0..24).any(|_| {
         s.press(Key::Tab);
-        if s.labelled(&view_first_pick(&s)).is_empty() {
-            break;
-        }
-    }
-    for _ in 0..12 {
-        s.press(Key::Return);
-        if s.store().get_details_open() {
-            opened = true;
-            break;
-        }
-        s.press(Key::Tab);
-    }
+        s.focused().as_deref() == Some(pick.as_str())
+    });
+    assert!(reached, "Tab reaches the first pick");
+    s.press(Key::Return);
+    let opened = s.store().get_details_open();
     assert!(opened, "an app can be opened with Tab and Enter alone");
     s.press(Key::Escape);
     assert!(!s.store().get_details_open());
@@ -164,17 +158,16 @@ fn tab_reaches_everything_that_can_be_pressed() {
 #[test]
 fn a_finger_need_not_land_exactly_on_a_small_chip() {
     for (preset, shell, takes) in [("android-arm64", Shell::Mobile, true), ("linux-x64-arch", Shell::Desktop, false)] {
-        let s = start(preset, shell);
-        let chip = s.labelled("Utilities").into_iter().next().expect("the Utilities chip");
+        let s = start_with(preset, shell, Some(r#"{"settings":{"welcomed":true},"recent_searches":["relay"]}"#));
+        s.store().set_page(1);
+        let chip = s.labelled("relay").into_iter().next().expect("the chip of an earlier search");
         let (at, size) = (chip.absolute_position(), chip.size());
         assert!(size.height < 44.0, "{preset}: the chip is drawn smaller than a fingertip");
-        // Just under its bottom edge, where a finger aiming at it often lands. (Not
-        // above: the chips are the top of a scrolling row, which cuts off presses
-        // beyond its own edge.)
+        // Just under its bottom edge, where a finger aiming at it often lands.
         let position = slint::LogicalPosition::new(at.x + size.width / 2.0, at.y + size.height + 4.0);
         s.ui.window().dispatch_event(WindowEvent::PointerPressed { position, button: PointerEventButton::Left });
         s.ui.window().dispatch_event(WindowEvent::PointerReleased { position, button: PointerEventButton::Left });
-        assert_eq!(s.store().get_category() == "Utilities", takes, "{preset}");
+        assert_eq!(s.store().get_query() == "relay", takes, "{preset}");
     }
 }
 
