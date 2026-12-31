@@ -32,9 +32,11 @@ struct Cheaper {
 /// How many picks the top of the home page turns through in a day.
 const PICKS: usize = 5;
 
-/// Why an app is one of the day's picks, in a few words for its banner.
-fn picked_for(why: &Why) -> SharedString {
+/// Why an app is one of the day's picks, in a few words for its banner. (Nothing of ratings
+/// where the person has switched those off since it was chosen.)
+fn picked_for(why: &Why, no_ratings: bool) -> SharedString {
     match why {
+        Why::Updated | Why::Gem if no_ratings => SharedString::new(),
         Why::Popular => l("Among the most used"),
         Why::Rising(store) => l(format!("On the rise at {store}")),
         Why::Because(name) => l(format!("Because you have {name}")),
@@ -42,6 +44,41 @@ fn picked_for(why: &Why) -> SharedString {
         Why::Gem => l("Known to few, rated very highly"),
         Why::Any => SharedString::new(),
     }
+}
+
+/// A pick with all that today's lists say of it. Of a day's picks only what they are is kept
+/// (not how many use one, nor its price), so without this a figure would be on the banner
+/// when they are chosen and gone when Home is put up again. Its words are in the language of
+/// the lists, too, where that was changed since.
+fn told_in_full(pick: &AppSummary, own_rows: &[CoreSection], lists: &[CoreSection]) -> AppSummary {
+    let mut listed = own_rows.iter().chain(lists).flat_map(|row| &row.apps).filter(|app| app.id == pick.id);
+    let Some(mut app) = listed.next().cloned() else { return pick.clone() };
+    for other in listed.chain([pick]) {
+        crate::cards::filled_from(&mut app, other);
+        priced_from(&mut app, other);
+        app.adult |= other.adult;
+        app.restricted |= other.restricted;
+        if app.summary.trim().is_empty() {
+            app.summary = other.summary.clone();
+        }
+        app.icon_url = app.icon_url.take().or_else(|| other.icon_url.clone());
+        app.min_age = app.min_age.or(other.min_age);
+        if app.categories.is_empty() {
+            app.categories = other.categories.clone();
+        }
+        app.controls.join(other.controls);
+    }
+    app
+}
+
+/// What another entry of the same app says it costs, and what people think of it, where this
+/// one says neither. (The price and what it was before belong together.)
+fn priced_from(app: &mut AppSummary, other: &AppSummary) {
+    if app.price.is_none() {
+        app.price = other.price.clone();
+        app.discount = other.discount.clone();
+    }
+    app.rating = app.rating.or(other.rating);
 }
 
 /// How one of Crumpet Market's own rows was made, for the line under its title.
@@ -245,11 +282,20 @@ impl App {
         // (The made-up catalog has nothing to say of the days: its apps are not the device's.)
         let kept = (self.real_device && !demo).then_some(self.dirs.cache.as_path());
         let picks = self.catalog().picks_of_the_day(kept, from);
+        let no_ratings = self.state.lock().unwrap().settings.hide_ratings;
         picks
             .iter()
-            .map(|pick| AppCard {
-                picked_for: picked_for(&pick.why),
-                ..self.filled_pick(at_the_top(self.card(&pick.app)))
+            .map(|pick| {
+                let mut app = told_in_full(&pick.app, own_rows, &lists);
+                // (What its own page said stays, too, when the lists come after it.)
+                if let Some(page) = self.pick_listed(&app.id.to_string()) {
+                    crate::cards::filled_from(&mut app, &page);
+                    priced_from(&mut app, &page);
+                }
+                AppCard {
+                    picked_for: picked_for(&pick.why, no_ratings),
+                    ..self.filled_pick(at_the_top(self.card(&app)))
+                }
             })
             // (On the device after all, by what only a card finds out.)
             .filter(|card| !card.installed)
@@ -2074,14 +2120,14 @@ impl App {
                 // (The day's picks go by them, and are settled once they have come, or have not.)
                 let first = !app.ratings_in.swap(true, Ordering::SeqCst);
                 let hidden = app.state().settings.hide_ratings;
-                if first && (hidden || !loaded) {
-                    app.refresh(ui);
-                }
                 if hidden {
                     // Switched off while they were on their way.
                     app.catalog().drop_ratings();
-                } else if loaded {
+                }
+                if first || (loaded && !hidden) {
                     app.refresh(ui);
+                }
+                if loaded && !hidden {
                     let store = ui.global::<Store>();
                     // Only where the ratings service knows the app: a rating its own
                     // store gave it (Steam's, the Microsoft Store's) is left as it is.
@@ -2142,5 +2188,69 @@ mod tests {
         assert!(said(true, "github:harbor/harbor").starts_with("This only forgets the app here."));
         assert_eq!(said(true, "web:example.org"), "This removes it from your apps.");
         assert!(said(false, "github:harbor/harbor").starts_with("This only forgets the app here."));
+    }
+
+    /// What the banner says of a pick is the same when the day's picks are read back as when
+    /// they were chosen, though only what they are is kept.
+    #[test]
+    fn a_picks_figures_stay_when_home_is_put_up_again() {
+        use crumpet_fetch::{model::Discount, Catalog, Platform};
+        let app = |key: &str, name: &str| AppSummary::new(AppId::new(SourceKind::Flathub, key), name);
+        let row = |title: &str, apps| CoreSection { title: title.into(), apps };
+        // One of our own rows, which knows little more than names, and a store's list.
+        let rows = [row("Most popular", vec![app("org.example.Quill", "Quill"), app("org.example.Harbor", "Harbor")])];
+        let mut quill = app("org.example.Quill", "Quill");
+        (quill.popularity, quill.author, quill.summary) = (Some(120_000), "Ann".into(), "Schreiben".into());
+        let mut lantern = app("org.example.Lantern", "Lantern");
+        (lantern.price, lantern.discount) = (Some("$4.99".into()), Some(Discount { percent: 50, was: "$9.99".into() }));
+        lantern.popularity = Some(9_000);
+        let lists = [row("Trending on Flathub", vec![quill, lantern])];
+        let dir = std::env::temp_dir().join(format!("crumpet-picks-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let platform = Platform::preset("linux-x64-debian").unwrap();
+        let picks = || {
+            // (A Market started anew each time: what it knows of the day is what was kept.)
+            let from = crumpet_fetch::picks::From {
+                rows: &rows,
+                lists: &lists,
+                all_in: true,
+                have: &[],
+                all_here: true,
+                day: 20_000,
+                how_many: PICKS,
+            };
+            Catalog::demo(platform.clone()).picks_of_the_day(Some(&dir), from)
+        };
+        let told = |picks: Vec<crumpet_fetch::picks::Pick>| -> Vec<_> {
+            let all = picks.iter().map(|pick| told_in_full(&pick.app, &rows, &lists));
+            all.map(|app| (app.name, app.author, app.summary, app.popularity, app.price, app.discount)).collect()
+        };
+        let (chosen, read_back) = (picks(), picks());
+        for name in ["Quill", "Lantern"] {
+            assert!(chosen.iter().any(|pick| pick.app.name == name), "{name}: {chosen:?}");
+        }
+        assert!(read_back.iter().all(|pick| pick.app.popularity.is_none()), "only what it is, is kept");
+        let chosen = told(chosen);
+        assert_eq!(chosen, told(read_back));
+        let quill = chosen.iter().find(|app| app.0 == "Quill").unwrap();
+        assert_eq!((quill.1.as_str(), quill.2.as_str(), quill.3), ("Ann", "Schreiben", Some(120_000)));
+        let _ = std::fs::remove_dir_all(&dir);
+        // One in no list any more is told of by what was kept.
+        let gone = app("org.example.Gone", "Gone");
+        assert_eq!(told_in_full(&gone, &rows, &lists).name, "Gone");
+        // The price and what it was come together, also from a list after one without them.
+        let bare = app("org.example.Lantern", "Lantern");
+        let lantern = told_in_full(&bare, &[row("Most popular", vec![bare.clone()])], &lists);
+        assert_eq!((lantern.price.as_deref(), lantern.discount.map(|cut| cut.percent)), (Some("$4.99"), Some(50)));
+    }
+
+    /// With ratings switched off, no pick says that it is there for them.
+    #[test]
+    fn a_pick_says_nothing_of_ratings_that_are_switched_off() {
+        for why in [Why::Gem, Why::Updated] {
+            assert!(!picked_for(&why, false).is_empty());
+            assert!(picked_for(&why, true).is_empty());
+        }
+        assert!(!picked_for(&Why::Popular, true).is_empty());
     }
 }
