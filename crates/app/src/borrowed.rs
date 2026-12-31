@@ -32,6 +32,7 @@ impl App {
     pub(crate) fn load_borrowed(self: &Arc<Self>, id: AppId, generation: u64) {
         let Some(ui) = self.ui.upgrade() else { return };
         let store = ui.global::<Store>();
+        let catalog = self.catalog();
         // (Where only the source changed, what is known of the app stays until the answer:
         // but not what was said of the last source's version of it.)
         let switching = self.is_switch(generation);
@@ -43,7 +44,7 @@ impl App {
         let mut known =
             Known::of(&shown.clone().unwrap_or_else(|| AppSummary::new(id.clone(), store.get_app().name.to_string())));
         for (member, _) in self.sources_of(&id.to_string()) {
-            if let Some(other) = AppId::parse(&member).filter(|other| *other != id && !private(other)) {
+            if let Some(other) = AppId::parse(&member).filter(|other| *other != id && !private(&catalog, other)) {
                 known.also(&AppSummary::new(other, known.name.clone()));
             }
         }
@@ -70,7 +71,7 @@ impl App {
         };
         // What was found before is shown straight away; nothing is asked for it.
         let kept = meta::kept(&dir, &known);
-        if private(&id) {
+        if private(&catalog, &id) {
             // Nobody is asked. What was seen here in its file is nobody else's word, and what
             // comes with the store itself is said all the same.
             clear(&store);
@@ -620,10 +621,12 @@ impl App {
 
 /// Is this an app nobody is asked about? A torrent by itself is: nothing ties it to
 /// anything. So is one from a list, a store or a repository the person added, whose name
-/// may be nobody else's to know.
-pub(crate) fn private(id: &AppId) -> bool {
+/// may be nobody else's to know, or by a recipe of their own.
+pub(crate) fn private(catalog: &Catalog, id: &AppId) -> bool {
     match id.source {
         SourceKind::Torrent | SourceKind::Own | SourceKind::FlatpakStore => true,
+        // (A shared recipe has a page where it is written. One's own has none.)
+        SourceKind::Recipe => catalog.recipe_page(id).is_none(),
         SourceKind::Repo => {
             let repository = id.key.split('/').next().unwrap_or_default();
             // (With none added, those that come with Crumpet Fetch are left.)
@@ -637,7 +640,7 @@ pub(crate) fn private(id: &AppId) -> bool {
 /// The same app at the other stores in use (see [`Catalog::elsewhere`]), which are asked for
 /// it by its name: so none is where that name may be nobody else's to know.
 pub(crate) fn same_elsewhere(catalog: &Catalog, app: &AppSummary) -> Vec<AppSummary> {
-    match private(&app.id) {
+    match private(catalog, &app.id) {
         true => Vec::new(),
         false => catalog.elsewhere(app),
     }
@@ -646,7 +649,7 @@ pub(crate) fn same_elsewhere(catalog: &Catalog, app: &AppSummary) -> Vec<AppSumm
 /// Apps that do the same job (see [`Catalog::similar`]). The stores may be asked for them by
 /// words of what the app says of itself: so none is for an app such as those.
 pub(crate) fn similar_to(catalog: &Catalog, app: &AppSummary, also: &[AppId], limit: usize) -> Similar {
-    match private(&app.id) {
+    match private(catalog, &app.id) {
         true => Similar::default(),
         false => catalog.similar(app, also, limit),
     }

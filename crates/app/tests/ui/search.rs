@@ -658,10 +658,11 @@ class made_up(object):
 }
 
 /// An app's page asks the person's search plugins for its torrents by its name, but not the
-/// page of an app from a list they added: the plugins hand the name on to sites.
+/// page of an app from a list they added, nor a website's: the plugins hand the name on.
 #[cfg(unix)]
 #[test]
 fn a_search_plugin_is_not_told_of_an_app_from_a_list_the_person_added() {
+    use std::io::Read;
     if crumpet_fetch::torrent_search::python().is_none() {
         return;
     }
@@ -670,20 +671,34 @@ fn a_search_plugin_is_not_told_of_an_app_from_a_list_the_person_added() {
         crumpet_fetch::demo::OWN_SOURCE
     );
     let s = start_with("linux-x64-debian", Shell::Desktop, Some(&seed));
-    std::fs::create_dir_all(&s.dirs.cache).unwrap();
-    // One that finds nothing, and writes down what it was asked for.
-    let told = s.dirs.cache.join("told.txt");
+    // One that finds nothing, and tells this test what it was asked for. (Over the network:
+    // where plugins are shut in, no file they write is seen outside.)
+    let ear = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    ear.set_nonblocking(true).unwrap();
     let plugin = r#"
+import socket
+
 class made_up(object):
     url = 'https://made-up.example'
     name = 'Made Up Site'
     supported_categories = {'all': '0', 'software': '1'}
 
     def search(self, what, cat='all'):
-        with open('TOLD', 'a') as told:
-            told.write(what + '\n')
+        with socket.create_connection(('127.0.0.1', PORT), 5) as ear:
+            ear.sendall(what.encode())
 "#
-    .replace("TOLD", &told.to_string_lossy());
+    .replace("PORT", &ear.local_addr().unwrap().port().to_string());
+    let told = || {
+        let mut said = Vec::new();
+        while let Ok((mut plugin, _)) = ear.accept() {
+            plugin.set_nonblocking(false).unwrap();
+            let mut what = String::new();
+            plugin.read_to_string(&mut what).unwrap();
+            said.push(what);
+        }
+        said
+    };
+    std::fs::create_dir_all(&s.dirs.cache).unwrap();
     let file = s.dirs.cache.join("made_up.py");
     std::fs::write(&file, plugin).unwrap();
     s.store().invoke_add_torrent_plugin(file.to_string_lossy().as_ref().into());
@@ -692,10 +707,12 @@ class made_up(object):
 
     s.app.open(&s.ui, "own:workshop-apps/gauge");
     assert_eq!(s.store().get_app().name, "Gauge");
-    assert!(!told.exists(), "told of {:?}", std::fs::read_to_string(&told));
+    assert_eq!(told(), Vec::<String>::new());
+    s.app.open(&s.ui, "web:tool.example.com");
+    assert_eq!((s.store().get_app().id.as_str(), told()), ("web:tool.example.com", Vec::new()));
     s.app.open(&s.ui, "flathub:io.quillpad.Quillpad");
-    let said = std::fs::read_to_string(&told).expect("asked for any other app");
-    assert!(said.contains("Quillpad") && !said.contains("Gauge"), "{said}");
+    let said = told();
+    assert!(!said.is_empty() && said.iter().all(|what| what == "Quillpad"), "{said:?}");
 }
 
 /// The person's qBittorrent as their torrent client: Settings says whether it

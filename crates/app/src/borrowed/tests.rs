@@ -391,14 +391,17 @@ fn what_is_known_of_the_file_says_no_more_than_was_seen() {
 /// The name of an app in a repository, a list or a store the person added is told to nobody.
 #[test]
 fn an_app_from_what_the_person_added_is_asked_of_nobody() {
+    let catalog = Catalog::demo(Platform::preset("linux-x64-arch").unwrap());
     for (id, asked) in [
+        ("recipe:discord", true),
+        ("recipe:our-tool", false),
         ("repo:izzyondroid/org.example.app", true),
         ("repo:ourcompany/org.example.app", false),
         ("own:list/app", false),
         ("fdroid:org.example.app", true),
         ("github:a/b", true),
     ] {
-        assert_eq!(!private(&AppId::parse(id).unwrap()), asked, "{id}");
+        assert_eq!(!private(&catalog, &AppId::parse(id).unwrap()), asked, "{id}");
     }
 }
 
@@ -421,6 +424,10 @@ fn an_app_from_what_the_person_added_is_looked_for_at_no_other_store() {
     assert!(known.0 > 0 && known.1 > 0, "{known:?}");
     for id in ["repo:ourcompany/org.example.quillpad", "own:ours/quillpad", "flatpak:ours/org.example.Quillpad"] {
         assert_eq!(found(id), (0, 0), "{id}");
+    }
+    // And no page asks the catalog past these two.
+    for page in [include_str!("../details.rs"), include_str!("../library.rs")] {
+        assert!(!page.contains(".elsewhere(&") && !page.contains(".similar(&"));
     }
 }
 

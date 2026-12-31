@@ -456,6 +456,10 @@ msgctxt "SettingsWords"
 msgid "An app that comes from more than one place marks one of them Best here: usually the one that does most to keep you safe, the cheaper of two alike. With this on, it is the cheapest of those that work on this device. One you already own or installed still comes first, and a Windows version never comes before one made for this system."
 msgstr "التطبيق المتوفر في أكثر من مكان يُعلِّم أحدها بأنه الأفضل هنا: عادةً الذي يفعل أكثر لحمايتك، والأرخص بين اثنين متكافئين. مع تشغيل هذا، يكون الأرخص بين ما يعمل على هذا الجهاز. ما تملكه بالفعل أو ثبّتّه منه يأتي أولًا دائمًا، ولا يأتي إصدار Windows أبدًا قبل إصدار مصنوع لهذا النظام."
 
+msgctxt "SettingsWords"
+msgid "An app's page asks those you added for torrents of it, by its name."
+msgstr "تسأل صفحة التطبيق ما أضفته عن تورنتات له، باسمه."
+
 msgctxt "DetailsBody"
 msgid "And {} more in the folder."
 msgstr "و{} أخرى في المجلد."

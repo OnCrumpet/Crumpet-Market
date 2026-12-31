@@ -448,6 +448,10 @@ msgctxt "SettingsWords"
 msgid "An app that comes from more than one place marks one of them Best here: usually the one that does most to keep you safe, the cheaper of two alike. With this on, it is the cheapest of those that work on this device. One you already own or installed still comes first, and a Windows version never comes before one made for this system."
 msgstr "जो ऐप एक से ज़्यादा जगह से मिलता है, उनमें से एक को यहाँ सबसे अच्छा बताया जाता है: आमतौर पर वह जो आपकी सुरक्षा के लिए सबसे ज़्यादा करता है, और दो बराबर हों तो सस्ता वाला। इसे चालू करने पर, यह इस डिवाइस पर चलने वालों में सबसे सस्ता होता है। जहाँ यह पहले से आपका है या जहाँ से इंस्टॉल किया, वह अब भी पहले आता है, और Windows संस्करण कभी इस सिस्टम के लिए बने संस्करण से पहले नहीं आता।"
 
+msgctxt "SettingsWords"
+msgid "An app's page asks those you added for torrents of it, by its name."
+msgstr "किसी ऐप का पेज आपके जोड़े हुओं से उसके नाम से उसके टॉरेंट पूछता है।"
+
 msgctxt "DetailsBody"
 msgid "And {} more in the folder."
 msgstr "और {} फ़ोल्डर में हैं।"

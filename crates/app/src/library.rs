@@ -1692,6 +1692,7 @@ impl App {
         };
         let by_bilby: Vec<(String, String)> =
             state.library.iter().filter(|app| !app.adult).map(|app| (app.id.clone(), app.name.clone())).collect();
+        let catalog = self.catalog();
         let mut seeds: Vec<(AppId, String)> = Vec::new();
         for (apps, packages) in [(&by_bilby, false), (&elsewhere, false), (&elsewhere, true)] {
             let mut these: Vec<(AppId, String)> = apps
@@ -1700,7 +1701,7 @@ impl App {
                 .filter(|(id, _)| !crumpet_fetch::model::is_itself(id))
                 // A torrent or a website says nothing of what it is like, and nobody is asked
                 // about an app from a place the person added.
-                .filter(|(id, _)| !private(id) && id.source != SourceKind::Web && system(id) == packages)
+                .filter(|(id, _)| !private(&catalog, id) && id.source != SourceKind::Web && system(id) == packages)
                 .filter(|(id, _)| !seeds.iter().any(|(seen, _)| seen == id))
                 .collect();
             these.sort_by_key(|(id, _)| id.to_string());

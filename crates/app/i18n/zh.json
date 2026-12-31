@@ -296,6 +296,7 @@
  "An app for Android. Install it only if you trust where it came from.": "Android 应用。只有信任其来源时才安装。",
  "An app of the same name, signed by someone else, is already installed.": "已安装一个同名但由他人签名的应用。",
  "An app that comes from more than one place marks one of them Best here: usually the one that does most to keep you safe, the cheaper of two alike. With this on, it is the cheapest of those that work on this device. One you already own or installed still comes first, and a Windows version never comes before one made for this system.": "一个应用来自多个地方时，会把其中一个标为“此处最佳”：通常是最能保护你安全的那个，两个相当时选更便宜的。开启后，它是能在此设备上运行的来源中最便宜的。你已拥有或已从中安装的来源仍然排在最前，Windows 版本也永远不会排在为此系统制作的版本之前。",
+ "An app's page asks those you added for torrents of it, by its name.": "打开应用的页面时，会用应用名称向你添加的网站和程序查询它的种子。",
  "An archive. Unpack it to see what is inside.": "压缩包。解压后可查看内容。",
  "An earlier change to this game's add-ons did not finish, and can't be taken back yet.": "之前对此游戏附加组件的一项更改没有完成，目前还无法撤销。",
  "An earlier update did not finish": "之前的更新未完成",

@@ -1132,8 +1132,11 @@ impl App {
         let store = ui.global::<Store>();
         let Some(summary) = self.current.lock().unwrap().details.as_ref().map(|d| d.summary.clone()) else { return };
         let id = summary.id.to_string();
-        // (Nor is an app looked for whose name may be nobody else's to know.)
-        if private(&summary.id) || summary.name.trim().chars().count() < 3 {
+        // (Nor is an app looked for whose name may be nobody else's to know, nor what no
+        // torrent is ever taken to be: a website's name is its address.)
+        use SourceKind::{AddOns, Extensions, Fonts, HuggingFace, Web};
+        let never = matches!(summary.id.source, Web | AddOns | Extensions | Fonts | HuggingFace);
+        if never || private(&self.catalog(), &summary.id) || summary.name.trim().chars().count() < 3 {
             return;
         }
         // (A search gave it its torrents already.)
