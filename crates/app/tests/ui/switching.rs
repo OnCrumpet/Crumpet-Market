@@ -361,6 +361,26 @@ fn on_a_tv_nothing_of_the_last_source_stays_open() {
     wait(400);
     let on = s.focused().unwrap_or_default();
     assert!(things[..2].iter().any(|thing| on.contains(thing.title.as_str())), "on one that is there: {on:?}");
+    // Nor do its credits, which the next source's may stand in another order than.
+    let back = tabs(&s).iter().find(|tab| !tab.on && tab.torrents == 0).unwrap().id.clone();
+    let credit = crumpet_market::Credit { source: "A place".into(), ..Default::default() };
+    s.store().set_credits(slint::ModelRc::new(slint::VecModel::from(vec![credit])));
+    s.activate("About");
+    wait(400);
+    for _ in 0..40 {
+        if s.tv_on("Credits") {
+            break;
+        }
+        s.press(Key::DownArrow);
+        wait(400);
+    }
+    s.press(Key::Return);
+    wait(400);
+    const HOW: &str = "Up and Down to choose. OK opens its page, Back closes.";
+    assert!(s.has(HOW), "the credits are open");
+    s.store().invoke_switch_source(back);
+    wait(1000);
+    assert!(!s.has(HOW), "and are not once the page is another source's");
 }
 
 /// Closed and opened again on a TV, a page has the remote on its main button: also where its

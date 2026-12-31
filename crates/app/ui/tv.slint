@@ -4536,6 +4536,8 @@ export component TvShell inherits Rectangle {
             root.about-scroll = 0;
             root.link = 0;
             root.post-open = false;
+            root.cred-open = false;
+            root.cred-at = 0;
             if (root.sec != 0 && root.sec != 7 && !root.sec-exists(root.sec)) { root.sec-go(7); }
             return;
         }
