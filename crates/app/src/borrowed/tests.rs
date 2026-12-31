@@ -275,7 +275,7 @@ fn what_is_known_of_its_service_is_said_with_its_date_and_its_place() {
     assert_eq!(
         titles,
         [
-            "lumen.example leaked accounts in 2024",
+            "Accounts at lumen.example leaked in 2024",
             "Two-step sign-in at lumen.example",
             "Terms of Lumen: grade D",
             "Deleting an account at lumen.example",
@@ -287,7 +287,7 @@ fn what_is_known_of_its_service_is_said_with_its_date_and_its_place() {
         "1.4M accounts: passwords, email addresses, names. If you had one then, change its password."
     );
     assert_eq!(rows[1].2, "With a code from an app, a security key, a text message.");
-    assert!(rows[2].2.contains("last on 2026-06-17: 15 points for, 28 against."), "{}", rows[2].2);
+    assert!(rows[2].2.contains("E: 15 points for, 28 against. The entry last changed on 2026-06-17."), "{}", rows[2].2);
     assert_eq!(rows.iter().map(|row| row.0).collect::<Vec<_>>(), [1, 0, 1, 1, 0]);
     let named: Vec<String> = credits_of(&found).iter().map(|c| c.source.to_string()).collect();
     assert_eq!(
@@ -309,7 +309,11 @@ fn what_is_known_of_its_service_is_said_with_its_date_and_its_place() {
     found.two_step.as_mut().unwrap().methods.clear();
     let rows = said(known::of_its_service(&found, NOW));
     assert_eq!(rows[0].0, 2);
-    assert_eq!((rows[1].0, rows[1].1.as_str()), (1, "No two-step sign-in at lumen.example"));
+    assert_eq!((rows[1].0, rows[1].1.as_str()), (1, "No two-step sign-in listed for lumen.example"));
+    // A second step of a kind that has no words here is said without them.
+    found.two_step.as_mut().unwrap().methods = vec!["carrier-pigeon".to_string()];
+    let rows = said(known::of_its_service(&found, NOW));
+    assert_eq!((rows[1].1.as_str(), rows[1].2.as_str()), ("Two-step sign-in at lumen.example", ""));
     // Nothing known is nothing said: least of all that it is safe.
     assert!(
         known::of_its_service(&Meta::default(), NOW).is_empty() && known::of_this_file(&Meta::default()).is_empty()
@@ -340,7 +344,7 @@ fn what_is_known_of_the_file_says_no_more_than_was_seen() {
         credit: flaw_credit,
     });
     let now = known::attacked_now(&found).unwrap();
-    assert_eq!((now.mark, now.title.as_str()), (2, "Attackers are using a flaw in version 1.4.2"));
+    assert_eq!((now.mark, now.title.as_str()), (2, "Version 1.4.2 has a flaw attackers have used"));
     assert!(now.text.contains("CVE-0000-0001") && now.text.contains("since 2026-11-20"));
 
     let trackers =

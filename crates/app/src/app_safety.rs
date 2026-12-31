@@ -63,7 +63,7 @@ pub(crate) fn attacked_now(found: &Meta) -> Option<CreditedNote> {
     let version = &found.security.as_ref()?.version;
     Some(note(
         RISK,
-        tr("Attackers are using a flaw in version {}").replacen("{}", &part(version), 1),
+        tr("Version {} has a flaw attackers have used").replacen("{}", &part(version), 1),
         flaw_line(flaw),
         &flaw.credit.link,
         credit_of(&flaw.credit),
@@ -71,7 +71,7 @@ pub(crate) fn attacked_now(found: &Meta) -> Option<CreditedNote> {
 }
 
 fn flaw_line(flaw: &attacked::Flaw) -> String {
-    let mut line = tr("{} is on CISA's list of flaws used in attacks since {}.")
+    let mut line = tr("{} has been on CISA's list of flaws used in attacks since {}.")
         .replacen("{}", &part(&flaw.id), 1)
         .replacen("{}", &part(&flaw.since), 1);
     if flaw.ransom {
@@ -103,7 +103,7 @@ pub(crate) fn of_this_file(found: &Meta) -> Vec<CreditedNote> {
             ),
             false => (
                 NOTE,
-                tr("Differs from its published code"),
+                tr("A rebuild from its code came out different"),
                 tr("IzzyOnDroid built version {} from its code and got a different file. The reason can be harmless."),
             ),
         };
@@ -172,9 +172,16 @@ pub(crate) fn of_its_service(found: &Meta, now: u64) -> Vec<CreditedNote> {
     }
     if let Some(two_step) = &found.two_step {
         let methods: Vec<String> = two_step.methods.iter().filter_map(|method| method_words(method)).collect();
+        // (Of a kind that has no words here yet, only that there is one.)
+        let with = match methods.is_empty() {
+            true => String::new(),
+            false => tr("With {}.").replacen("{}", &part(&listed(&methods)), 1),
+        };
         let (mark, title, text) = match two_step.methods.is_empty() {
-            true => (NOTE, tr("No two-step sign-in at {}"), tr("Use a password there that you use nowhere else.")),
-            false => (GOOD, tr("Two-step sign-in at {}"), tr("With {}.").replacen("{}", &part(&listed(&methods)), 1)),
+            true => {
+                (NOTE, tr("No two-step sign-in listed for {}"), tr("Use a password there that you use nowhere else."))
+            }
+            false => (GOOD, tr("Two-step sign-in at {}"), with),
         };
         notes.push(note(
             mark,
@@ -195,10 +202,11 @@ pub(crate) fn of_its_service(found: &Meta, now: u64) -> Vec<CreditedNote> {
             &part(&terms.grade.to_string()),
             1,
         );
-        let mut text = tr("Volunteers graded them from A (best) to E, last on {}: {} points for, {} against.")
-            .replacen("{}", &part(&terms.date), 1)
-            .replacen("{}", &part(&terms.good.to_string()), 1)
-            .replacen("{}", &part(&terms.bad.to_string()), 1);
+        let mut text =
+            tr("Volunteers graded them from A (best) to E: {} points for, {} against. The entry last changed on {}.")
+                .replacen("{}", &part(&terms.good.to_string()), 1)
+                .replacen("{}", &part(&terms.bad.to_string()), 1)
+                .replacen("{}", &part(&terms.date), 1);
         // (ToS;DR's own words are English only, so what leads to them is too.)
         if let Some(worst) = terms.worst.first().filter(|_| mark != GOOD && crate::i18n::language() == "en") {
             let worst = worst.trim_end_matches('.');
@@ -212,7 +220,7 @@ pub(crate) fn of_its_service(found: &Meta, now: u64) -> Vec<CreditedNote> {
             Difficulty::Medium => (NOTE, tr("Takes a few extra steps.")),
             Difficulty::Hard => (NOTE, tr("You have to ask its support.")),
             Difficulty::Limited => (NOTE, tr("Only possible in some places.")),
-            Difficulty::Impossible => (RISK, tr("Not possible.")),
+            Difficulty::Impossible => (RISK, tr("Listed as not possible.")),
         };
         let title = tr("Deleting an account at {}").replacen("{}", &part(&leaving.site), 1);
         notes.push(note(mark, title, text, &leaving.link, credit_of(&leaving.credit)));
@@ -229,7 +237,7 @@ pub(crate) fn of_its_service(found: &Meta, now: u64) -> Vec<CreditedNote> {
 /// is worth knowing.
 fn leaked(breach: &Breach, now: u64) -> CreditedNote {
     let lately = days_since(&breach.date, now).is_some_and(|days| days < 365);
-    let title = tr("{} leaked accounts in {}").replacen("{}", &part(&breach.site), 1).replacen(
+    let title = tr("Accounts at {} leaked in {}").replacen("{}", &part(&breach.site), 1).replacen(
         "{}",
         &part(breach.date.get(..4).unwrap_or("")),
         1,

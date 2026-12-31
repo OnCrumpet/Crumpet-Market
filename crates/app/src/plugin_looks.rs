@@ -44,6 +44,9 @@ enum From {
     System,
     /// Crumpet Market's.
     Own,
+    /// None, and its letters stand for it: CISA's list is anyone's to use, and its logo and
+    /// its department's seal are not.
+    Letters,
     /// No one place: a drawing (`Marks` in ui/plugin-settings.slint).
     Mark(i32),
 }
@@ -117,7 +120,7 @@ const LOOKS: &[Look] = &[
     look("info:endoflife", From::Site("endoflife.date"), "", ""),       // (not shown)
     look("info:fdroid", From::Site("f-droid.org"), "", "Q1386210"),     // (not shown)
     look("info:scorecard", From::At("https://github.com/ossf.png"), "", ""), // (not shown)
-    look("info:cisa", From::At("https://github.com/cisagov.png"), "", "Q5205058"), // (not shown)
+    look("info:cisa", From::Letters, "", "Q5205058"),                   // (not shown)
     look("info:izzyondroid-rebuilt", From::Site("izzyondroid.org"), "", "Q114865093"), // (not shown)
     look("info:trackers", From::At("https://github.com/Exodus-Privacy.png"), "", "Q60348651"), // (not shown)
     look("info:haveibeenpwned", From::Site("haveibeenpwned.com"), "", "Q23214788"), // (not shown)
@@ -292,7 +295,7 @@ impl App {
             From::Site(host) => Some(Picture::Site(host.to_string())),
             From::At(url) => Some(Picture::At(url.to_string())),
             From::System => Some(Picture::System),
-            From::Own | From::Mark(_) => None,
+            From::Own | From::Letters | From::Mark(_) => None,
         }
     }
 
@@ -555,6 +558,12 @@ mod tests {
             assert!(LOOKS[..n].iter().all(|other| other.id != look.id), "{}", look.id);
             assert!(look.item.is_empty() || meta::wikidata::is_item(look.item), "{}", look.item);
         }
+    }
+
+    /// CISA lets anyone use its list, and nobody its logo: no picture is fetched for it.
+    #[test]
+    fn cisa_goes_by_its_letters() {
+        assert!(matches!(look_of("info:cisa").unwrap().from, From::Letters));
     }
 
     #[test]
