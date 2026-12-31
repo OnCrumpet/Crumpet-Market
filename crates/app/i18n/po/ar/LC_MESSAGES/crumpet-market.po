@@ -1456,10 +1456,6 @@ msgctxt "SteamAccount"
 msgid "Crumpet Market keeps a Steam Web API key for your account, to keep your hours and library up to date and show your achievements."
 msgstr "يحتفظ Crumpet Market بمفتاح Steam Web API لحسابك، ليبقي ساعات لعبك ومكتبتك محدَّثة ويعرض إنجازاتك."
 
-msgctxt "SettingsWords"
-msgid "Crumpet Market keeps a short list, chosen by people, of the apps and websites nearly everyone looks for: a browser, a video player, the big names. On, the home page starts with them in the version for this device, and they are placed a little higher in a search. Off, you get only what the sources' own figures say."
-msgstr "يحتفظ Crumpet Market بقائمة قصيرة، اختارها أشخاص، للتطبيقات والمواقع التي يبحث عنها الجميع تقريبًا: متصفح، مشغّل فيديو، الأسماء الكبيرة. عند التشغيل، تبدأ الصفحة الرئيسية بها في النسخة المناسبة لهذا الجهاز، وتُرفع قليلًا في نتائج البحث. عند الإيقاف، ترى فقط ما تقوله أرقام المصادر نفسها."
-
 msgctxt "SamePanel"
 msgid "Crumpet Market posts this on GitHub for you, as an issue under your GitHub name that anyone can read. Only the two listings are in it."
 msgstr "ينشر Crumpet Market هذا على GitHub نيابةً عنك، كبلاغ باسمك على GitHub يمكن لأي شخص قراءته. لا يحتوي إلا على الإدراجين."
@@ -1487,6 +1483,10 @@ msgstr "ثبّت مدير الحزم في هذا النظام Crumpet Market، �
 msgctxt "SettingsWords"
 msgid "Crumpet Market was installed with Scoop, which also updates it: scoop update crumpet-market"
 msgstr "ثُبّت Crumpet Market باستخدام Scoop، وهو يحدّثه أيضًا: scoop update crumpet-market"
+
+msgctxt "SettingsWords"
+msgid "Crumpet Market works out on this device which apps and websites are used most, from public numbers: the installs Flathub and Homebrew count, how much websites are visited, and in how many languages Wikipedia tells of an app. On, the home page starts with them in the version for this device, and the apps people look for by name are placed a little higher in a search. Off, you get only the sources' own lists."
+msgstr "يحسب Crumpet Market على هذا الجهاز أي التطبيقات والمواقع أكثر استخدامًا، من أرقام متاحة للجميع: عمليات التثبيت التي تحصيها Flathub وHomebrew، وعدد زيارات المواقع، وعدد اللغات التي تتحدث بها ويكيبيديا عن التطبيق. عند التشغيل، تبدأ الصفحة الرئيسية بها في الإصدار المناسب لهذا الجهاز، وتظهر التطبيقات التي يبحث عنها الناس بالاسم أعلى قليلًا في البحث. عند الإيقاف، لا ترى سوى قوائم المصادر نفسها."
 
 msgctxt "SettingsCards"
 msgid "Crumpet Market {0} is available. You have {1}."
@@ -3122,7 +3122,7 @@ msgstr "طرق أخرى"
 
 msgctxt "ResultOrder"
 msgid "Most popular"
-msgstr "الأكثر شعبية"
+msgstr "الأكثر رواجًا"
 
 msgctxt "TorrentsPanel"
 msgid "Most shared"
@@ -4445,12 +4445,12 @@ msgid "Recently updated"
 msgstr "المحدَّثة مؤخرًا"
 
 msgctxt "SettingsCards"
-msgid "Recommend the apps everyone knows"
-msgstr "التوصية بالتطبيقات التي يعرفها الجميع"
+msgid "Recommend the most used apps"
+msgstr "التوصية بالتطبيقات الأكثر استخدامًا"
 
 msgctxt "TvShell"
-msgid "Recommend the apps everyone knows, on Home and in searches"
-msgstr "التوصية بالتطبيقات التي يعرفها الجميع، في الرئيسية وفي البحث"
+msgid "Recommend the most used apps, on Home and in searches"
+msgstr "التوصية بالتطبيقات الأكثر استخدامًا، في الصفحة الرئيسية وفي البحث"
 
 msgctxt "SettingsCards"
 msgid "Recommendations"
@@ -6444,11 +6444,7 @@ msgctxt "SettingsWords"
 msgid "To search for torrents, add search plugins made for qBittorrent: each is a small program for one site, written by somebody else. A plugin runs on this device when you search. Add only ones you trust."
 msgstr "للبحث عن التورنت، أضف إضافات بحث مصنوعة لـ qBittorrent: كل واحدة برنامج صغير لموقع واحد كتبه شخص آخر. تعمل الإضافة على هذا الجهاز عندما تبحث. أضف فقط ما تثق به."
 
-msgctxt "OnePick"
-msgid "Today’s picks"
-msgstr "اختيارات اليوم"
-
-msgctxt "Picks"
+msgctxt "PickWords"
 msgid "Today’s picks"
 msgstr "اختيارات اليوم"
 

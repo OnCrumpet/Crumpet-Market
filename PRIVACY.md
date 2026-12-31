@@ -103,6 +103,10 @@ from other people's. The
 - when you look for one of Arch Linux's packages to add to Crumpet OS (in Settings):
   archlinux.org, which learns the words you typed;
 - a Linux distribution's own list of torrents, when a search names it;
+- Flathub and Homebrew, for how many install each of their most used apps, once a day and
+  once a week, unless "Recommend the most used apps" or that store is switched off. Every
+  device asks for the same lists (Flathub's in its language); which app is put forward
+  because of one you have is worked out on yours;
 - GitHub, on a TV, for the site profiles of Crumpet Browser, once a day;
 - GitHub, for the list of which apps Crumpet's testers tried, once a day, unless
   "Crumpet's own tests" is switched off in Plugins;

@@ -865,6 +865,14 @@ pub struct App {
     /// then the home page is a few rows whose last is on screen without anyone
     /// having gone to it: not the end of the page, and nothing is fetched for it.
     collections_in: AtomicBool,
+    /// How often they have been asked for: only the last answer counts.
+    collections_asked: AtomicU64,
+    /// So have the stores' numbers, and the ratings, and the device has been looked through
+    /// for what is on it: the day's picks are settled once all of these have (see
+    /// `App::picks_can_settle`).
+    charts_in: AtomicBool,
+    ratings_in: AtomicBool,
+    looked_through: AtomicBool,
     /// The person has come to the end of the home page at some point: after the lists
     /// are made anew (a setting changed), these are fetched again without waiting for
     /// the last row to leave the screen and come back.
@@ -1387,11 +1395,18 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
         let (app, weak) = (app.clone(), ui.as_weak());
         let last = std::cell::Cell::new(std::time::Instant::now());
         let tests_asked = std::cell::Cell::new(std::time::Instant::now());
+        let charts_asked = std::cell::Cell::new(std::time::Instant::now());
         again.start(slint::TimerMode::Repeated, std::time::Duration::from_secs(15 * 60), move || {
             let Some(ui) = weak.upgrade() else { return };
             app.refresh_steam_quietly(&ui);
             app.check_prices();
             app.check_gog_wishlist();
+            // (Which asks nobody while the copy kept is new. Hourly, as there may have been no
+            // network at the start.)
+            if charts_asked.get().elapsed() >= std::time::Duration::from_secs(60 * 60) {
+                charts_asked.set(std::time::Instant::now());
+                app.load_charts(&ui);
+            }
             // (Once a day, also while it cannot be had; and an hour, or the copy kept
             // would be just too new to fetch another.)
             if tests_asked.get().elapsed() >= std::time::Duration::from_secs(25 * 60 * 60) {

@@ -275,6 +275,11 @@ fn home_sets_apps_that_do_the_same_job_beside_one_the_person_has() {
         assert!(cards[0].installed, "{shell:?}");
         assert!(cards[1..].iter().all(|card| card.id != cards[0].id), "{shell:?}: listed against itself");
     }
+    // What is alike by a list that asks to be credited is left to the app's own page, where
+    // there is room for its licence.
+    let chrome = seed.replace("org.mozilla.firefox", "com.google.Chrome").replace("Firefox", "Google Chrome");
+    let s = start_with("linux-x64-debian", Shell::Desktop, Some(&chrome));
+    assert!(s.store().get_sections().iter().all(|row| row.look != 5));
     // On a TV only something to watch or play is set beside others: not a browser.
     let s = start_with("linux-x64-debian", Shell::Tv, Some(seed));
     assert!(s.store().get_tv_rows().iter().all(|row| row.look != 5));

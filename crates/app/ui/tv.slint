@@ -7,7 +7,7 @@ import { Sounds } from "@CrumpetKit";
 import { Theme } from "theme.slint";
 import { AppCard, NewsRow, PickLook, PluginRow, ReviewStore, Section, SourceTile, Store, PreviewChip, TvWay, CompareCell, CompareSource, SourceTab } from "types.slint";
 import { Whole, AppIcon, Busy, FadeIn, InstallCorner, Marquee, ProgressBar, SafetyRows, SecondRing, SummaryLines } from "widgets.slint";
-import { AppArtCard, CardFace, CardLook, CardSaid, CheckSaid, CornerPill, StarsSaid, OriginMark, Price, PriceTag, SourceChip, TagChips, TorrentChip, SourceFit, SourceWords } from "lists.slint";
+import { AppArtCard, CardFace, CardLook, CardSaid, CheckSaid, CornerPill, StarsSaid, OriginMark, PickWords, Price, PriceTag, SourceChip, TagChips, TorrentChip, SourceFit, SourceWords } from "lists.slint";
 import { SettingsWords } from "settings-words.slint";
 import { TipsWords, TipPicture } from "tips.slint";
 import { VideoControls } from "overlays.slint";
@@ -429,7 +429,7 @@ component TvPicksBanner inherits Rectangle {
         height: 222 * u;
         spacing: 5 * u;
         alignment: start;
-        Text { text: @tr("Today’s picks"); color: Theme.high-contrast ? white : #ffffffc8; font-size: 12 * u; font-weight: 700; overflow: elide; }
+        Text { text: PickWords.label(app); color: Theme.high-contrast ? white : #ffffffc8; font-size: 12 * u; font-weight: 700; overflow: elide; }
         Text { text: app.name; color: white; font-size: 33 * u; font-weight: 800; overflow: elide; }
         // (Two lines at most, by its height: with only a greatest height a long one took
         // four, and pushed the button out of sight.)
@@ -7270,7 +7270,7 @@ export component TvShell inherits Rectangle {
                     }
                     TvSetting {
                         u: root.u;
-                        label: @tr("Recommend the apps everyone knows, on Home and in searches");
+                        label: @tr("Recommend the most used apps, on Home and in searches");
                         explain: SettingsWords.well-known;
                         on: Store.show-essentials;
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-recs;
