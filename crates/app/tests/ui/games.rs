@@ -26,6 +26,19 @@ fn later() {
     i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(600));
 }
 
+thread_local! {
+    /// What comes of the system's dialog for a folder in the next session of this test.
+    static PICKED: std::cell::RefCell<Option<crumpet_market::Picked>> = const { std::cell::RefCell::new(None) };
+}
+
+pub(super) fn picker() -> Option<crumpet_market::Picker> {
+    let picked = Mutex::new(PICKED.take()?);
+    // (Once: after that there is no dialog.)
+    Some(Arc::new(move |_: &std::path::Path, _: &str| {
+        std::mem::replace(&mut *picked.lock().unwrap(), crumpet_market::Picked::NoDialog)
+    }))
+}
+
 /// To the Library, as each layout goes there.
 fn library(s: &Session, shell: Shell) {
     match shell {
@@ -105,6 +118,11 @@ fn every_game_is_in_the_library_once_and_can_be_narrowed_by_where_it_is() {
         s.store().invoke_gog_signout();
         assert_eq!(s.store().get_your_games_place(), 0);
         assert_eq!(s.store().get_your_games_total() as usize, all.len() - 2);
+        s.app.gog_signin(&s.ui);
+        assert_eq!(s.store().get_your_games_place(), 0, "and does not come back with it");
+        // One folder is on a drive that is not there.
+        let notes: Vec<String> = s.store().get_your_games_notes().iter().map(String::from).collect();
+        assert_eq!(notes, ["/run/media/ada/Drive is not there now. Is its drive plugged in?"]);
     }
 }
 
@@ -121,6 +139,8 @@ fn a_tvs_library_has_a_row_for_each_place_games_are_in() {
     assert_eq!(own[5], "Folders and programs");
     let theirs: Vec<String> = s.shelf("From other launchers").iter().map(|card| card.name.to_string()).collect();
     assert_eq!(theirs, ["Windmill Line", "Night Post", "Copperfin"]);
+    let first = s.store().get_tv_library_rows().iter().find(|row| row.title == "Your console games").unwrap();
+    assert!(first.note.contains("/run/media/ada/Drive is not there now"), "{}", first.note);
 }
 
 #[test]
@@ -142,6 +162,10 @@ fn a_long_list_shows_a_few_and_all_when_asked() {
         assert_eq!(s.store().get_your_games().row_count() as i32, total);
         s.click_further_down("Show fewer of your games");
         assert_eq!(s.store().get_your_games().row_count(), 12);
+        // Asked for all of one place, another begins with a few again.
+        s.click_further_down("Show all of your games");
+        s.store().invoke_show_your_games(1);
+        assert!(!s.store().get_your_games_all() && s.store().get_your_games().row_count() <= 12);
     }
 }
 
@@ -159,6 +183,11 @@ fn a_console_game_has_a_page_with_what_is_known_of_it_and_is_played_from_there()
         assert!(started(&s).is_empty(), "opening its page starts nothing");
         press(&s, shell, "Play now");
         assert_eq!(started(&s), ["true"], "{shell:?}");
+        let words = s.web_opened.lock().unwrap()[0].1.clone();
+        assert_eq!(words.contains("fullscreen"), shell == Shell::Tv, "{shell:?}: {words:?}");
+        // Two quick presses are one.
+        s.app.press_game(&s.ui, 0);
+        assert_eq!(started(&s).len(), 1, "{shell:?}: it started twice");
         // Back is the way to the Library.
         s.press(Key::Escape);
         assert!(!s.store().get_details_open() && !s.store().get_game_open());
@@ -247,6 +276,10 @@ fn several_files_that_could_start_a_game_are_a_list_to_choose_from() {
         let file = s.dirs.config.join("demo-own-games.json");
         let kept = std::fs::read_to_string(&file).unwrap_or_else(|e| panic!("{}: {e}", file.display()));
         assert!(kept.contains("CELLAR.EXE"), "{kept}");
+        // Chosen anew: the choice before is forgotten.
+        s.app.press_game(&s.ui, 5);
+        let kept = std::fs::read_to_string(&file).unwrap();
+        assert!(!kept.contains("CELLAR.EXE"), "{shell:?}: {kept}");
     }
 }
 
@@ -371,5 +404,142 @@ fn a_phone_and_an_android_tv_offer_no_folder() {
         library(&s, shell);
         assert!(!s.store().get_own_games_here(), "{preset}");
         assert!(s.shelf("Your console games").is_empty());
+    }
+}
+
+/// The list of folders and programs that cannot be read is no word that nothing was chosen:
+/// it is said, and what is chosen next that cannot be written down is said as well.
+#[test]
+fn a_choice_that_was_lost_or_is_not_saved_is_said() {
+    BESIDE.set(vec![("config/demo-own-games.json", "{\"folders\": [".into())]);
+    let s = start("linux-x64-debian", Shell::Desktop);
+    let said = "The folders with your own games could not be read. Choose them again in Plugins.";
+    assert_eq!(s.store().get_toast(), said);
+
+    let s = start("linux-x64-debian", Shell::Desktop);
+    let file = s.dirs.config.join("demo-own-games.json");
+    let _ = std::fs::remove_file(&file);
+    std::fs::create_dir_all(&file).unwrap();
+    open_game(&s, Shell::Desktop, "Cellar of Clocks");
+    press(&s, Shell::Desktop, "Choose what starts it");
+    s.app.press_game(&s.ui, 5);
+    assert!(s.store().get_toast().starts_with("Your choice could not be saved:"), "{}", s.store().get_toast());
+}
+
+/// What another Crumpet app chose meanwhile is there once something is chosen here.
+#[test]
+fn a_folder_another_app_added_is_looked_in_too() {
+    BESIDE.set(vec![("config/demo-own-games.json", r#"{"folders":["/home/ada/Games"]}"#.into())]);
+    let s = start("linux-x64-debian", Shell::Desktop);
+    let folders = || s.store().get_game_folders().iter().map(|one| one.path.to_string()).collect::<Vec<_>>();
+    s.open_plugin("retro");
+    assert_eq!(folders(), ["/home/ada/Games"]);
+    let file = s.dirs.config.join("demo-own-games.json");
+    std::fs::write(file, r#"{"folders":["/home/ada/Games","/home/ada/Music"]}"#).unwrap();
+    s.store().invoke_remove_game_folder("/home/ada/Games".into());
+    assert_eq!(folders(), ["/home/ada/Music"]);
+}
+
+/// The system's own dialog gives the folder; where there is none, the folders are listed here.
+#[test]
+fn a_folder_is_chosen_in_the_systems_dialog_where_there_is_one() {
+    PICKED.set(Some(crumpet_market::Picked::Folder("/home/ada/Music".into())));
+    let s = start("linux-x64-debian", Shell::Desktop);
+    s.open_plugin("retro");
+    s.store().invoke_add_game_folder();
+    assert!(!s.store().get_list_open());
+    assert_eq!(s.store().get_game_folders().row_count(), 3);
+    s.store().invoke_add_game_folder();
+    assert!(s.store().get_list_open() && s.store().get_list_title() == "Choose a folder with games");
+}
+
+/// A name that is no proper text is said, and no folder of a similar name is taken instead.
+#[cfg(target_os = "linux")]
+#[test]
+fn a_folder_whose_name_cannot_be_written_down_is_not_taken() {
+    use std::os::unix::ffi::OsStrExt;
+    let odd = std::ffi::OsStr::from_bytes(b"/home/ada/Spiel\xe9");
+    PICKED.set(Some(crumpet_market::Picked::Folder(odd.into())));
+    let s = start("linux-x64-debian", Shell::Desktop);
+    s.open_plugin("retro");
+    s.store().invoke_add_game_folder();
+    let said = "That folder's name can't be written down. Rename it, or choose another.";
+    assert_eq!(s.store().get_toast(), said);
+    assert_eq!(s.store().get_game_folders().row_count(), 2);
+}
+
+/// Of what is only owned at Steam, GOG and Epic nobody says for whom it is: in Family mode none
+/// of it is shown, on any layout. What is installed stays, and what itch.io's own pages say is
+/// for everyone.
+#[test]
+fn family_mode_shows_nothing_that_is_only_owned() {
+    for family in [false, true] {
+        for shell in SHELLS {
+            let seed = serde_json::json!({
+                "settings": { "welcomed": true, "family_mode": family },
+                "steam": serde_json::from_str::<serde_json::Value>(&many_at_steam(2)).unwrap(),
+                "gog": { "user": "1", "owned": [1207658924, 1495134320] },
+                "epic": { "name": "Ada", "owned": [{ "app": "Fern", "namespace": "0a1b", "title": "Fernlight" }] },
+                "itch": crumpet_fetch::demo::games::itch_account(),
+                "library": [{ "id": "gog:77", "name": "Cobble Row", "version": "1", "path": "{root}" }],
+            });
+            let s = start_with("linux-x64-debian", shell, Some(&seed.to_string()));
+            library(&s, shell);
+            s.store().invoke_show_all_your_games(true);
+            let all = names(s.store().get_your_games());
+            for owned in ["Quarry 880001", "Starfall Tactics", "Fernlight"] {
+                assert_eq!(all.contains(&owned.to_string()), !family, "{shell:?}: {owned} in {all:?}");
+            }
+            for there in ["Cobble Row", "The Ninth Ferry", "Lantern Reach"] {
+                assert!(all.contains(&there.to_string()), "{shell:?}, {family}: {there} in {all:?}");
+            }
+            if shell == Shell::Tv {
+                for row in ["Yours on Steam", "Yours on GOG", "Yours on Epic"] {
+                    assert_eq!(s.shelf(row).is_empty(), family, "{row}");
+                }
+                assert_eq!(s.shelf("Yours on itch.io").len(), 1, "{family}: every layout has the same games");
+            }
+        }
+    }
+}
+
+/// The pictures of a large account do not come all at once: on a desk those that are shown,
+/// and on a TV as far as the remote has come along the row, and some more.
+#[test]
+fn the_pictures_of_a_large_account_come_as_they_are_looked_at() {
+    for shell in SHELLS {
+        let account = many_at_steam(100);
+        let seed = format!(r#"{{"settings":{{"welcomed":true}},"steam":{account}}}"#);
+        let s = start_with("linux-x64-debian", shell, Some(&seed));
+        let pictures = || {
+            let kept = std::fs::read_dir(s.dirs.cache.join("icons")).into_iter().flatten().flatten();
+            // (Of each there is a small one and a large one.)
+            let of = |name: &str| name.strip_prefix("app-steam-").map(|name| name[..6].to_string());
+            let games = kept.filter_map(|file| of(&file.file_name().to_string_lossy()));
+            games.filter(|game| game.starts_with("880")).collect::<std::collections::HashSet<_>>().len()
+        };
+        assert_eq!(s.store().get_your_games_total(), 108, "{shell:?}");
+        let on_home = pictures();
+        assert!(on_home <= 12, "{shell:?}: {on_home} with the Library never opened");
+        library(&s, shell);
+        if shell != Shell::Tv {
+            assert!(pictures() <= 12, "{shell:?}: {}", pictures());
+            s.store().invoke_show_all_your_games(true);
+            assert_eq!(pictures(), 100, "{shell:?}: all are shown now");
+            continue;
+        }
+        let rows: Vec<String> = s.store().get_tv_library_rows().iter().map(|row| row.title.to_string()).collect();
+        for _ in 0..rows.iter().position(|title| title == "Yours on Steam").unwrap() {
+            s.press(Key::DownArrow);
+            later();
+        }
+        let first = pictures();
+        assert!((8..=24).contains(&first), "{first} of the row that is in view");
+        for _ in 0..20 {
+            s.press(Key::RightArrow);
+            later();
+        }
+        let then = pictures();
+        assert!(then > 20 + 6 && then <= 20 + 24, "{then} once the remote is on the 21st");
     }
 }

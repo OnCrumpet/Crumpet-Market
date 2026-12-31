@@ -152,6 +152,11 @@ fn start_on(
         let folder = root.display().to_string().replace('\\', "\\\\");
         std::fs::write(&state_file, json.replace("{root}", &folder)).unwrap();
     }
+    for (name, text) in BESIDE.take() {
+        let file = root.join(name);
+        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+        std::fs::write(file, text).unwrap();
+    }
     // The word before a first install from GitHub, the AUR and the like has been had,
     // so that tests about installing are about installing. A test of that word seeds
     // `warned_sources` itself.
@@ -353,6 +358,9 @@ fn start_on(
         })),
         host,
         itch_client: itch::client(),
+        catalog_factory: itch::catalog(),
+        vault: itch::vault(),
+        picker: games::picker(),
         scanned: itch::scanned(),
         steam_libraries: STEAM_LIBRARY.with(|libraries| {
             let given = libraries.borrow().clone();
@@ -391,6 +399,28 @@ thread_local! {
     /// Steam's libraries for the next store this test starts: its own stand-in folder,
     /// where it writes Steam's manifests. (Unset: wherever Steam keeps them here.)
     static STEAM_LIBRARY: std::cell::RefCell<Option<Vec<PathBuf>>> = const { std::cell::RefCell::new(None) };
+}
+
+thread_local! {
+    /// Files that are there before the next store this test starts, by their name in its
+    /// folder: a cache, or what another Crumpet app wrote.
+    static BESIDE: std::cell::RefCell<Vec<(&'static str, String)>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// An account at Steam with this many games, whose names are known already.
+fn many_at_steam(games: u32) -> String {
+    let all: Vec<u32> = (880_001..=880_000 + games).collect();
+    let titles: Vec<serde_json::Value> = all
+        .iter()
+        .map(|id| {
+            let cover = format!("https://shared.akamai.steamstatic.com/{id}/docs/screenshot-1.png");
+            serde_json::json!({ "id": id, "title": format!("Quarry {id}"), "kind": "game", "cover": cover })
+        })
+        .collect();
+    BESIDE.with_borrow_mut(|files| {
+        files.push(("cache/steam-owned.json", serde_json::Value::from(titles).to_string()));
+    });
+    serde_json::json!({ "steamid": "76561198000000001", "owned": all }).to_string()
 }
 
 /// A store that has been opened before (the first-run welcome is out of the way).

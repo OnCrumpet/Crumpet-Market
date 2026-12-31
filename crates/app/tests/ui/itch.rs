@@ -79,6 +79,151 @@ pub(super) fn scanned() -> Option<Arc<dyn Fn(&str) + Send + Sync>> {
     }
 }
 
+/// A stand-in for itch.io's own answers to an app: the key for a code, whose it is and what
+/// they own, and being told to forget a key. What it is not asked for, the demo answers.
+#[derive(Default)]
+struct AtItch {
+    /// How it takes being told to forget one: 0 as it should, 1 not reached, else that number.
+    refuses: AtomicU32,
+    /// Everything it was asked, addresses and forms.
+    asked: Mutex<Vec<String>>,
+    /// The person goes back or signs out just before the last answer about the account.
+    meanwhile: AtomicU32,
+}
+
+const GOES_BACK: u32 = 1;
+const SIGNS_OUT: u32 = 2;
+const KEY: &str = "key-for-ada";
+
+impl crumpet_fetch::http::Http for AtItch {
+    fn get(&self, url: &str) -> crumpet_fetch::Result<String> {
+        self.asked.lock().unwrap().push(url.to_string());
+        crumpet_fetch::demo::DemoHttp.get(url)
+    }
+    fn download(
+        &self,
+        url: &str,
+        to: &std::path::Path,
+        on: &mut dyn FnMut(u64, Option<u64>) -> bool,
+    ) -> crumpet_fetch::Result<String> {
+        crumpet_fetch::demo::DemoHttp.download(url, to, on)
+    }
+    fn ask_form(&self, url: &str, _: &str) -> crumpet_fetch::Result<String> {
+        assert_eq!(url, "https://api.itch.io/oauth/token");
+        Ok(format!(r#"{{"access_token":"{KEY}"}}"#))
+    }
+    fn post_form(&self, url: &str, form: &str) -> crumpet_fetch::Result<String> {
+        assert_eq!(url, "https://api.itch.io/oauth/revoke");
+        self.asked.lock().unwrap().push(form.to_string());
+        match self.refuses.load(Ordering::SeqCst) {
+            0 => Ok("{}".into()),
+            1 => Err(crumpet_fetch::Error::Network("No connection.".into())),
+            code => Err(crumpet_fetch::Error::Status { code: code as u16, url: url.into() }),
+        }
+    }
+    fn get_signed(&self, url: &str, key: &str) -> crumpet_fetch::Result<String> {
+        assert_eq!(key, format!("Bearer {KEY}"));
+        self.asked.lock().unwrap().push(url.to_string());
+        if url.ends_with("/profile") {
+            return Ok(r#"{"user":{"username":"ada","display_name":"Ada"}}"#.into());
+        }
+        if url.contains("page=1&") {
+            return Ok(r#"{"owned_keys":[{"id":77,"game":{"id":900003,"title":"The Ninth Ferry",
+                "url":"https://hollowreed.itch.io/the-ninth-ferry","classification":"game"}}]}"#
+                .into());
+        }
+        let ui = ON_SCREEN.with(|ui| ui.borrow().as_ref().and_then(slint::Weak::upgrade)).unwrap();
+        match self.meanwhile.swap(0, Ordering::SeqCst) {
+            GOES_BACK => ui.global::<Store>().invoke_itch_cancel(),
+            SIGNS_OUT => ui.global::<Store>().invoke_itch_signout(),
+            _ => {}
+        }
+        Ok(r#"{"owned_keys":{}}"#.into())
+    }
+}
+
+impl AtItch {
+    /// How often it was told to forget the key.
+    fn told(&self) -> usize {
+        let asked = self.asked.lock().unwrap();
+        asked.iter().filter(|form| *form == &format!("token={KEY}&client_id=app-1")).count()
+    }
+    fn asked(&self, words: &str) -> bool {
+        self.asked.lock().unwrap().iter().any(|url| url.contains(words))
+    }
+}
+
+/// A system's keyring that can be locked, or refuse what it is given.
+#[derive(Default)]
+struct Ring {
+    held: Mutex<std::collections::BTreeMap<String, String>>,
+    locked: std::sync::atomic::AtomicBool,
+    full: std::sync::atomic::AtomicBool,
+}
+
+impl Ring {
+    fn open(&self) -> crumpet_fetch::Result<()> {
+        match self.locked.load(Ordering::SeqCst) {
+            true => Err(crumpet_fetch::Error::Unsupported("Locked.".into())),
+            false => Ok(()),
+        }
+    }
+}
+
+impl crumpet_fetch_accounts::secrets::Vault for Ring {
+    fn place(&self) -> crumpet_fetch_accounts::secrets::Place {
+        crumpet_fetch_accounts::secrets::Place::Keyring
+    }
+    fn get(&self, name: &str) -> crumpet_fetch::Result<Option<String>> {
+        self.open()?;
+        Ok(self.held.lock().unwrap().get(name).cloned())
+    }
+    fn set(&self, name: &str, value: &str) -> crumpet_fetch::Result<()> {
+        self.open()?;
+        if self.full.load(Ordering::SeqCst) {
+            return Err(crumpet_fetch::Error::Unsupported("The keyring is full.".into()));
+        }
+        self.held.lock().unwrap().insert(name.into(), value.into());
+        Ok(())
+    }
+    fn forget(&self, name: &str) -> crumpet_fetch::Result<()> {
+        self.open()?;
+        self.held.lock().unwrap().remove(name);
+        Ok(())
+    }
+}
+
+thread_local! {
+    static AT_ITCH: RefCell<Option<(Arc<AtItch>, Arc<Ring>)>> = const { RefCell::new(None) };
+}
+
+pub(super) fn catalog() -> Option<crumpet_market::CatalogFactory> {
+    let itch = AT_ITCH.with_borrow(|at| at.as_ref().map(|(itch, _)| itch.clone()))?;
+    Some(Arc::new(move |platform, _, _, _| {
+        let index = crumpet_fetch::demo::index();
+        Arc::new(crumpet_fetch::Catalog::new(platform.clone(), itch.clone(), index))
+    }))
+}
+
+pub(super) fn vault() -> Option<Arc<dyn crumpet_fetch_accounts::secrets::Vault>> {
+    AT_ITCH.with_borrow(|at| at.as_ref().map(|(_, ring)| ring.clone() as _))
+}
+
+/// A desk whose itch.io is the stand-in, and whose keyring is one: signed in already, or not.
+fn at_itch(signed_in: bool) -> (Session, Arc<AtItch>, Arc<Ring>) {
+    PERSON.set(Some(Person::Yes));
+    let (itch, ring) = (Arc::new(AtItch::default()), Arc::new(Ring::default()));
+    let mut seed = serde_json::json!({ "settings": { "welcomed": true } });
+    if signed_in {
+        seed["itch"] = serde_json::json!({ "name": "Ada", "owned": [] });
+        ring.held.lock().unwrap().insert("itch".into(), KEY.into());
+    }
+    AT_ITCH.set(Some((itch.clone(), ring.clone())));
+    let s = start_with("linux-x64-debian", Shell::Desktop, Some(&seed.to_string()));
+    AT_ITCH.set(None);
+    (s, itch, ring)
+}
+
 fn with(person: Option<Person>, preset: &str, shell: Shell) -> Session {
     PERSON.set(person);
     start_with(preset, shell, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#))
@@ -269,6 +414,147 @@ fn an_installed_game_of_itchs_stays_when_its_account_goes() {
     assert!(!s.store().get_itch_signed_in() && s.saved().shared.installed(OWNED).is_some());
 }
 
+/// Signed out here, the key is no longer good at itch.io either; and what was kept of the
+/// account goes.
+#[test]
+fn signing_out_has_itch_forget_the_key() {
+    let (s, itch, ring) = at_itch(false);
+    s.store().invoke_itch_signin();
+    assert!(s.store().get_itch_signed_in(), "{}", s.store().get_toast());
+    assert_eq!(ring.held.lock().unwrap().get("itch").map(String::as_str), Some(KEY));
+    let cache = s.dirs.cache.join("itch-for-adults.json");
+    std::fs::write(&cache, r#"{"hollowreed/the-ninth-ferry":false}"#).unwrap();
+    assert_eq!(itch.told(), 0);
+    s.store().invoke_itch_signout();
+    assert_eq!(itch.told(), 1);
+    assert_eq!(s.store().get_toast(), "Signed out of itch.io on this device");
+    assert!(ring.held.lock().unwrap().is_empty() && !cache.exists());
+    s.app.settle_itch_sign_out();
+    assert_eq!(itch.told(), 1, "there is nothing left to tell");
+}
+
+/// Where itch.io cannot be told, that is said, and it is told at a later start; what cannot be
+/// mended here is said with the place where the person can.
+#[test]
+fn a_sign_out_itch_could_not_be_told_of_is_said_and_tried_again() {
+    let mine = "remove Crumpet Market under API keys in your settings on itch.io";
+    let (s, itch, ring) = at_itch(true);
+    itch.refuses.store(1, Ordering::SeqCst);
+    s.store().invoke_itch_signout();
+    assert!(!s.store().get_itch_signed_in());
+    let said = s.store().get_toast().to_string();
+    assert!(said.contains("could not be told") && said.contains("tried again when"), "{said}");
+    // Kept is the key alone, where sign-ins are, and not as a sign-in.
+    let kept = ring.held.lock().unwrap().clone();
+    assert_eq!(kept.keys().collect::<Vec<_>>(), ["itch-to-forget"]);
+    let marker = s.dirs.config.join("itch-sign-out");
+    assert_eq!(std::fs::read_to_string(&marker).unwrap(), "", "no key in it");
+    s.store().set_toast("".into());
+    s.app.settle_itch_sign_out();
+    assert_eq!((itch.told(), s.store().get_toast().as_str()), (2, ""), "it stays owed, with no word");
+    // A locked keyring says nothing: it stays owed.
+    ring.locked.store(true, Ordering::SeqCst);
+    s.app.settle_itch_sign_out();
+    assert!(itch.told() == 2 && marker.exists() && s.store().get_toast().is_empty());
+    ring.locked.store(false, Ordering::SeqCst);
+    itch.refuses.store(0, Ordering::SeqCst);
+    s.app.settle_itch_sign_out();
+    assert_eq!((itch.told(), marker.exists(), ring.held.lock().unwrap().len()), (3, false, 0));
+
+    // After a week it is enough, and the person is told what is left to do.
+    std::fs::write(&marker, "").unwrap();
+    let long_ago = crumpet_fetch::library::now_unix() - 8 * 24 * 60 * 60;
+    ring.held.lock().unwrap().insert("itch-to-forget".into(), format!("{long_ago} {KEY}"));
+    itch.refuses.store(1, Ordering::SeqCst);
+    s.app.settle_itch_sign_out();
+    assert!(s.store().get_toast().contains(mine), "{}", s.store().get_toast());
+    assert!(!marker.exists() && ring.held.lock().unwrap().is_empty());
+
+    // Said at once where itch.io does not take it, and where the keyring did not give the key.
+    let (s, itch, _) = at_itch(true);
+    itch.refuses.store(400, Ordering::SeqCst);
+    s.store().invoke_itch_signout();
+    assert!(s.store().get_toast().contains(mine), "{}", s.store().get_toast());
+}
+
+/// A key that came too late, or could not be kept, signs nobody in and is not left good.
+#[test]
+fn a_key_that_is_not_used_is_given_back() {
+    let (s, itch, ring) = at_itch(false);
+    itch.meanwhile.store(GOES_BACK, Ordering::SeqCst);
+    s.store().invoke_itch_signin();
+    assert!(!s.store().get_itch_signed_in() && s.saved().shared.itch.is_none(), "called off");
+    assert_eq!((itch.told(), ring.held.lock().unwrap().len()), (1, 0));
+
+    ring.full.store(true, Ordering::SeqCst);
+    s.store().invoke_itch_signin();
+    assert!(!s.store().get_itch_signed_in() && s.saved().shared.itch.is_none(), "it was not kept");
+    assert!(s.store().get_toast().starts_with("Could not sign in to itch.io:"), "{}", s.store().get_toast());
+    assert_eq!(itch.told(), 2);
+}
+
+/// What is owned is asked for a few times a day. An answer that comes after a sign-out signs
+/// nobody in again; and one that comes shows what was bought since.
+#[test]
+fn what_itch_says_after_a_sign_out_is_not_taken() {
+    let (s, itch, _) = at_itch(true);
+    itch.meanwhile.store(SIGNS_OUT, Ordering::SeqCst);
+    s.app.refresh_itch_quietly();
+    assert_eq!(itch.told(), 1, "signed out while it was asked");
+    assert!(!s.store().get_itch_signed_in() && s.saved().shared.itch.is_none());
+    let (s, _, _) = at_itch(true);
+    s.app.refresh_itch_quietly();
+    assert_eq!(s.saved().shared.itch.unwrap().owned.len(), 1);
+}
+
+/// A keyring that does not answer is no reason to sign in again, and none to say so.
+#[test]
+fn a_keyring_that_does_not_answer_is_not_a_missing_sign_in() {
+    let (s, itch, ring) = at_itch(true);
+    ring.locked.store(true, Ordering::SeqCst);
+    s.app.refresh_itch_quietly();
+    assert_eq!(s.store().get_toast(), "");
+    assert!(s.store().get_itch_signed_in());
+    // The key that was read before is used meanwhile, also to sign out with.
+    assert_eq!(s.saved().shared.itch.unwrap().owned.len(), 1);
+    s.store().invoke_itch_signout();
+    assert_eq!(itch.told(), 1);
+    // Taken away on itch.io's side, that is said.
+    let (s, _, ring) = at_itch(true);
+    ring.held.lock().unwrap().clear();
+    s.app.refresh_itch_quietly();
+    assert_eq!(s.store().get_toast(), "Sign in to itch.io again to see your games there.");
+}
+
+/// The prices of favourites are watched at itch.io as at the other shops.
+#[test]
+fn a_favourite_of_itchs_says_what_it_costs() {
+    PERSON.set(None);
+    let seed = r#"{"settings":{"welcomed":true},
+        "favourites":[{"id":"itch:quincewood/paper-lighthouse","name":"Paper Lighthouse"}]}"#;
+    let s = start_with("linux-x64-debian", Shell::Desktop, Some(seed));
+    s.app.check_prices();
+    let card = s.store().get_favourites().row_data(0).unwrap();
+    assert_eq!((card.price.as_str(), card.was.as_str(), card.discount.as_str()), ("$3.00", "$5.00", "\u{2212}40%"));
+}
+
+/// Not taken off while it is itself being updated.
+#[test]
+fn a_game_that_crumpet_market_updates_is_not_uninstalled() {
+    PERSON.set(None);
+    let seed = r#"{"settings":{"welcomed":true},"library":[{"id":"itch:hollowreed/the-ninth-ferry",
+        "name":"The Ninth Ferry","version":"1.0","installed_at":1700000000}]}"#;
+    let s = start_with("linux-x64-debian", Shell::Desktop, Some(seed));
+    s.store().set_updating_id(OWNED.into());
+    s.app.remove_from_library(&s.ui, OWNED);
+    assert!(s.saved().shared.installed(OWNED).is_some());
+    let said = "The Ninth Ferry is being installed or updated. Remove it when that has finished.";
+    assert_eq!(s.store().get_toast(), said);
+    s.store().set_updating_id("".into());
+    s.app.remove_from_library(&s.ui, OWNED);
+    assert!(s.saved().shared.installed(OWNED).is_none());
+}
+
 /// While another Crumpet app installs or updates the game nothing of it is removed, and its
 /// entry stays: nothing else would lead to it.
 #[cfg(target_os = "linux")]
@@ -389,4 +675,40 @@ fn every_source_of_games_has_its_switch() {
     phone.store().set_page(6);
     let ids: Vec<String> = crate::plugin_pages::all(&phone).iter().map(|row| row.id.to_string()).collect();
     assert!(!ids.contains(&"elsewhere".to_string()) && ids.contains(&"retro".to_string()), "{ids:?}");
+}
+
+/// Whoever was signed in when the app was closed is so at the next start: what they own offers
+/// its files.
+#[test]
+fn the_sign_in_is_there_at_the_next_start() {
+    PERSON.set(Some(Person::Yes));
+    for signed_in in [false, true] {
+        let mut seed = serde_json::json!({ "settings": { "welcomed": true } });
+        if signed_in {
+            seed["itch"] = serde_json::to_value(crumpet_fetch::demo::games::itch_account()).unwrap();
+        }
+        let s = start_with("linux-x64-debian", Shell::Desktop, Some(&seed.to_string()));
+        assert_eq!(s.store().get_itch_signed_in(), signed_in);
+        s.app.open(&s.ui, OWNED);
+        settle();
+        // (Signed out there is but the way to its page on itch.io.)
+        assert_eq!(s.store().get_handoff_only(), !signed_in, "{}", s.store().get_details_error());
+    }
+}
+
+/// Steam learns which games are owned when their names are asked for: only while the Library,
+/// which shows them, is open.
+#[test]
+fn a_store_is_asked_for_names_only_while_the_library_is_open() {
+    PERSON.set(None);
+    let itch = Arc::new(AtItch::default());
+    AT_ITCH.set(Some((itch.clone(), Arc::default())));
+    let seed = r#"{"settings":{"welcomed":true},"steam":{"steamid":"76561198000000001","owned":[880001]}}"#;
+    let s = start_with("linux-x64-debian", Shell::Desktop, Some(seed));
+    AT_ITCH.set(None);
+    settle();
+    assert!(!itch.asked("880001"), "{:?}", itch.asked.lock().unwrap());
+    s.store().set_page(2);
+    settle();
+    assert!(itch.asked("880001"), "{:?}", itch.asked.lock().unwrap());
 }
