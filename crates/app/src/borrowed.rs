@@ -72,10 +72,11 @@ impl App {
                 clear(&store);
                 self.show_borrowed(&store, &known.app, &kept, cloud);
             }
-            None if switching => {}
             None => {
+                let mut of_the_app = if switching { self.said_at_its_last_source(&id) } else { Meta::default() };
+                of_the_app.leave_out(&ask.leave_out);
                 clear(&store);
-                self.show_borrowed(&store, &known.app, &Meta::default(), cloud);
+                self.show_borrowed(&store, &known.app, &of_the_app, cloud);
             }
         }
         let me = self.clone();
@@ -110,6 +111,20 @@ impl App {
                 app.show_borrowed(&ui.global::<Store>(), &shown_key, &found, cloud);
             },
         );
+    }
+
+    /// What was found of the app whose page has just gone over to `id`, another of its
+    /// sources: as true there, until what is asked for that one has come. Not what was said of
+    /// the last source's own version of it.
+    fn said_at_its_last_source(&self, id: &AppId) -> Meta {
+        use meta::Section::{AntiFeatures, Newest, Scorecard, Security, Support};
+        let (of, mut found) = self.borrowed.lock().unwrap().clone();
+        // (Nothing was asked for some sources, a torrent's: that is of an earlier page.)
+        if !self.sources_of(&id.to_string()).iter().any(|(member, _)| member.eq_ignore_ascii_case(&of)) {
+            return Meta::default();
+        }
+        found.leave_out(&[Security, Scorecard, Support, Newest, AntiFeatures]);
+        found
     }
 
     /// Put what was found of `app` on the page: Wikipedia's words, the facts, the

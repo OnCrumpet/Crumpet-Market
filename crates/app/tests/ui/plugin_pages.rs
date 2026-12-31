@@ -69,6 +69,14 @@ fn does_it_arm_is_a_plugin_on_a_mac_with_apples_chips() {
     s.click("Use Does It ARM");
     assert_eq!(s.saved().settings.not_asked, ["doesitarm"]);
     assert!(!row(&s, "info:doesitarm").on && !s.store().get_asks_apples_chips());
+    // What leaves this device says so, as long as it is asked.
+    const LISTS: &str = "GitHub: how to set apps up, which websites suit a TV and, if you added a plugin from Community, which plugins were reported. Which app you are looking at is not told.\nGitHub, for which apps Crumpet's testers tried\nGitHub, for which games' anti-cheat stops them on Linux";
+    let with_it = format!("{LISTS}\nGitHub, for which apps run on Apple's chips");
+    tall(&s);
+    s.click("Settings");
+    assert!(s.has(LISTS) && !s.has(&with_it));
+    s.store().invoke_switch_plugin("info:doesitarm".into(), true);
+    assert!(s.has(&with_it) && !s.has(LISTS));
 
     for device in ["macos-x64", "linux-arm64-debian", "windows-arm64"] {
         let s = start(device, Shell::Desktop);

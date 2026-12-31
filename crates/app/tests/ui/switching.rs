@@ -145,6 +145,61 @@ fn what_is_said_of_this_computer_stays_when_the_source_is_changed() {
     }
 }
 
+/// What other places say of a game, and what its files here say it is made with, stay while
+/// the next source is asked about: they went, and came back when everybody had answered. A
+/// version's known holes are the last source's own, and go with it.
+#[test]
+fn what_others_say_of_a_game_stays_while_its_next_source_is_asked() {
+    use crumpet_fetch::made::{Kind, Made, Part};
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = watched(shell);
+        let other = lumen(&s);
+        let here = s.store().get_app().id.to_string();
+        let mut found = crumpet_fetch::meta::Meta::default();
+        let credit = crumpet_fetch::meta::Credit {
+            source: "Does It ARM".into(),
+            link: String::new(),
+            licence: "CC BY 4.0".into(),
+            licence_link: String::new(),
+            matched: crumpet_fetch::meta::Matched::Repository,
+            by: String::new(),
+        };
+        found.apple_chips = Some(crumpet_fetch::meta::arm::Report {
+            runs: crumpet_fetch::meta::arm::Runs::Native,
+            since: String::new(),
+            said: String::new(),
+            credit,
+        });
+        s.app.show_borrowed(&s.store(), &here, &found, None);
+        let part = Part { kind: Kind::Upscaling, name: "NVIDIA DLSS", id: "SDK.NVIDIA_DLSS", deduced: false };
+        s.app.show_made(&s.store(), &here, Some(Made { parts: vec![part], whole: true }));
+        let told = |ui: &AppWindow| {
+            let store = ui.global::<Store>();
+            let made = store.get_borrowed_facts().iter().any(|fact| fact.value == "NVIDIA DLSS");
+            (made, store.get_glance_all().iter().any(|row| row.title == "On Apple's chips"))
+        };
+        assert_eq!(told(&s.ui), (true, true), "{shell:?}: to begin with");
+        // Looked at whenever something is asked once the page is the other source's.
+        let during: Rc<std::cell::RefCell<Vec<(bool, bool)>>> = Rc::default();
+        let (seen, ui, to) = (during.clone(), s.ui.as_weak(), other.clone());
+        LOOK.with(|look| {
+            *look.borrow_mut() = Some(Rc::new(move |_| {
+                let ui = ui.unwrap();
+                if ui.global::<Store>().get_app().id == to.as_str() {
+                    seen.borrow_mut().push(told(&ui));
+                }
+            }))
+        });
+        s.store().invoke_switch_source(other.as_str().into());
+        LOOK.with(|look| *look.borrow_mut() = None);
+        let first = *during.borrow().first().expect("something is asked for the other source");
+        assert_eq!(first, (true, true), "{shell:?}: it went while the other source was asked about");
+        // (Nothing is installed: once its files have been looked for, nothing is said of them.)
+        let made = s.store().get_borrowed_facts().iter().any(|fact| fact.value == "NVIDIA DLSS");
+        assert!(!made, "{shell:?}: what is not there any more is taken away");
+    }
+}
+
 /// A source that does not answer once it has been chosen: the page says so, with nothing on
 /// it of the source before; Compare says which did not answer, and asks it again later.
 #[test]

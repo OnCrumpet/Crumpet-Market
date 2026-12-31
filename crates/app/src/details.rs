@@ -1922,6 +1922,10 @@ impl App {
                     // Another source found, where the one shown has nothing here.
                     app.lead_elsewhere_if_better(ui);
                     app.show_app_sources(ui);
+                    // A game now known to be on Steam too: what its page there asks of a computer.
+                    if others.iter().any(|other| other.id.source == SourceKind::Steam) {
+                        app.load_needs(summary.id.clone(), app.details_generation.load(Ordering::SeqCst));
+                    }
                     // Cards of it on the pages behind say so too.
                     app.refresh(ui);
                 }
