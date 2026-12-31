@@ -77,11 +77,11 @@ from other people's. The
 - the stores and sources switched on in Plugins, when you search, open, install or
   update an app;
 - the Internet Archive, with every search, unless switched off;
-- when you open an app's page, places that know more about it: Wikidata, Wikipedia,
-  OSV.dev, OpenSSF Scorecard, Repology, endoflife.date and GitLab, and SteamGridDB
-  and IsThereAnyDeal only with a key of your own. They learn which app it was. Apps
-  from lists you added yourself are never asked about, and each place has a switch of
-  its own (Plugins, Information about apps);
+- when you open an app's page, places that know more about it: Wikidata, Wikipedia
+  (and Wikimedia behind it), OSV.dev, OpenSSF Scorecard, Repology, endoflife.date,
+  GitLab and GitHub, and SteamGridDB and IsThereAnyDeal only with a key of your own.
+  They learn which app it was. Apps from lists you added yourself are never asked about,
+  and each place has a switch of its own (Plugins, Information about apps);
 - when you open Plugins, the website of each plugin that is switched on (GitHub, for a
   few and for those people share there), for its icon, which is then kept; and when you
   open the page of one, Wikidata and Wikipedia, for what it is, unless they are switched

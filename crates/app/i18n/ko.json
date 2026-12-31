@@ -57,7 +57,7 @@
  "A disc image. Write it to a USB stick, or open it in a virtual machine.": "디스크 이미지입니다. USB 메모리에 쓰거나 가상 머신에서 여세요.",
  "A fast code editor.": "빠른 코드 편집기.",
  "A fast text and code editor.": "빠른 텍스트 및 코드 편집기.",
- "A few lines about an app": "앱에 관한 짧은 설명",
+ "A few lines about an app, and how often people read about it": "앱에 관한 짧은 설명과 문서가 읽힌 횟수",
  "A file could not be read or written.": "파일을 읽거나 쓸 수 없습니다.",
  "A folder chooser opens before each file is fetched. Backing out of it cancels the download.": "파일을 받기 전에 매번 폴더 선택 창이 열립니다. 창을 닫으면 다운로드가 취소됩니다.",
  "A folder of the game leads somewhere else, so nothing was changed.": "게임의 폴더 하나가 다른 곳으로 연결되어 있어 아무것도 바뀌지 않았습니다.",
@@ -417,6 +417,7 @@
  "AreWeAntiCheatYet reports that it does not work on Linux because its anti-cheat does not support Proton.": "AreWeAntiCheatYet에 따르면 안티치트가 Proton을 지원하지 않아 Linux에서 작동하지 않습니다.",
  "AreWeAntiCheatYet reports that it does not work on Linux because its makers have set its anti-cheat ({}) to refuse Proton.": "AreWeAntiCheatYet에 따르면 제작사가 안티치트({})를 Proton을 거부하도록 설정해 Linux에서 작동하지 않습니다.",
  "AreWeAntiCheatYet reports that it does not work on Linux because its makers have set its anti-cheat to refuse Proton.": "AreWeAntiCheatYet에 따르면 제작사가 안티치트를 Proton을 거부하도록 설정해 Linux에서 작동하지 않습니다.",
+ "Arm processor": "Arm 프로세서",
  "Arrange windows with the keyboard, for Mac.": "Mac에서 키보드로 창을 정렬합니다.",
  "Art and design": "예술 및 디자인",
  "Artwork": "아트워크",
@@ -927,9 +928,11 @@
  "Documents, spreadsheets, slides and PDFs.": "문서, 스프레드시트, 슬라이드, PDF.",
  "Does not rely on color alone": "색상에만 의존하지 않음",
  "Does not run on Linux, players say. It is made for Windows, and Steam's Proton does not manage it.": "플레이어들에 따르면 Linux에서 실행되지 않습니다. Windows용으로 만들어졌으며 Steam의 Proton으로도 실행되지 않습니다.",
+ "Does not run on it": "실행되지 않음",
  "Doesn't match the published checksum: don't open it": "공개된 체크섬과 일치하지 않습니다. 열지 마세요",
  "Don't share": "공유하지 않기",
  "Donate": "후원",
+ "Donation links": "후원 링크",
  "Done": "완료",
  "Done. (Nothing was changed: this is the demo.)": "완료했습니다. (데모이므로 아무것도 바뀌지 않았습니다.)",
  "Download": "다운로드",
@@ -1951,6 +1954,7 @@
  "Made for a remote control and a big screen. Everything works from the sofa.": "리모컨과 큰 화면용입니다. 모든 것을 소파에서 할 수 있습니다.",
  "Made for a touch screen held in the hand.": "손에 든 터치 화면용입니다.",
  "Made for an Android too old for {} to install": "너무 오래된 Android용이라 {}에서 설치할 수 없음",
+ "Made for it": "이 프로세서용으로 제작됨",
  "Made for phones": "휴대폰용으로 만들어짐",
  "Made for this system": "이 시스템용으로 만들어졌습니다",
  "Made to be used on a TV, the most used first": "TV에서 쓰도록 만든 앱, 많이 쓰는 순",
@@ -2675,6 +2679,7 @@
  "Read and sign PDFs.": "PDF를 읽고 서명합니다.",
  "Read it": "읽기",
  "Read it there": "그곳에서 읽기",
+ "Read on Wikipedia": "위키백과에서 읽힌 횟수",
  "Read the books of your Kindle library.": "Kindle 라이브러리의 책을 읽습니다.",
  "Read the full review": "리뷰 전체 읽기",
  "Read the full review {}": "리뷰 {} 전체 읽기",
@@ -2846,6 +2851,7 @@
  "Runs through Windows' {} emulation": "Windows의 {} 에뮬레이션으로 실행됩니다",
  "Runs well here": "여기서 잘 작동함",
  "Runs well on Linux, players say. It is made for Windows, and Steam runs it through Proton.": "플레이어들에 따르면 Linux에서 잘 실행됩니다. Windows용으로 만들어졌으며 Steam이 Proton으로 실행합니다.",
+ "Runs, but slower than an app made for it": "실행되지만 이 프로세서용 앱보다 느림",
  "Safety": "안전",
  "Safety of its build automation": "빌드 자동화의 안전성",
  "Same as the others": "다른 앱과 동일",
@@ -4301,6 +4307,7 @@
  "When two listings are one app, Crumpet Market should show them as one. Find the other listing and Crumpet Market tells its makers for you.": "두 항목이 같은 앱이라면 Crumpet Market는 하나로 보여 줘야 합니다. 다른 항목을 찾으면 Crumpet Market가 대신 제작자에게 알립니다.",
  "When you close this window": "이 창을 닫을 때",
  "When you open an app's page, it may be told which app it is, and some also its version or your language. Like any website it sees this device's network address. Switched off, it is not asked, and nothing from it is shown.": "앱 페이지를 열면 이 서비스가 어떤 앱인지(일부는 앱 버전이나 사용 언어도) 알게 될 수 있습니다. 다른 웹사이트처럼 이 기기의 네트워크 주소도 봅니다. 끄면 물어보지 않고 그곳의 내용도 표시하지 않습니다.",
+ "Where an app's makers take donations, as they say at GitHub": "앱을 만든 사람들이 GitHub에 밝힌 후원 받는 곳",
  "Where it came from": "출처",
  "Where should downloads go?": "다운로드를 어디에 저장할까요?",
  "Where sign-ins are kept": "로그인 정보가 보관되는 곳",
@@ -4351,6 +4358,7 @@
  "Windows' installer finished, but no program appeared. The log of what it said is in the app's folder.": "Windows 설치 프로그램이 끝났지만 프로그램이 나타나지 않았습니다. 설치 프로그램이 남긴 기록은 앱 폴더에 있습니다.",
  "Wishlists": "찜 목록",
  "With a large library that can take a while. Try again when it is running.": "라이브러리가 크면 시간이 걸릴 수 있습니다. 실행된 뒤에 다시 시도하세요.",
+ "With picks from {}": "{}의 추천 포함",
  "With your changes": "변경 사항 포함",
  "With your own IsThereAnyDeal key, in Settings › Accounts, every authorised store's price and the lowest it has been are shown here too.": "설정 › 계정에 자신의 IsThereAnyDeal 키를 넣으면 공식 판매처별 가격과 역대 최저가도 여기에 표시됩니다.",
  "With your system": "시스템과 함께",
@@ -4811,6 +4819,9 @@
  ],
  "{n} thing about it": [
   "이에 관한 {n}가지 모두"
+ ],
+ "{n} time a month": [
+  "한 달에 {n}회"
  ],
  "{n} update": [
   "업데이트 {n}개"

@@ -39,7 +39,7 @@ fn each_place_asked_about_apps_is_a_plugin_with_a_switch_of_its_own() {
         assert!(s.saved().settings.not_asked.is_empty());
         assert_eq!(row(&s, "info:wikipedia").status, "");
         // Its page: what it is sent, and its website.
-        s.click_further_down("Wikipedia. A few lines about an app");
+        s.click_further_down("Wikipedia. A few lines about an app, and how often people read about it");
         assert_eq!((s.store().get_plugins_view(), s.store().get_plugin().id.as_str()), (2, "info:wikipedia"));
         assert!(s.has("What it is sent") && !s.has("How safe is it?"));
         assert_eq!(s.store().get_plugin_site(), "https://www.wikipedia.org/");
@@ -74,6 +74,33 @@ fn the_pictures_of_system_packages_are_a_plugin_where_there_are_such_packages() 
     s.click("Plugins");
     assert!(rows(&s, PLACES).iter().all(|row| row.id != "info:package-pictures"));
     assert!(!s.store().get_places_asked().contains(server));
+}
+
+/// Where makers take donations is asked of GitHub, and how often an article is read of
+/// Wikimedia: each is named among what leaves this device, once, for as long as it is asked.
+#[test]
+fn donation_links_have_a_switch_and_github_is_named_once() {
+    use crumpet_fetch::meta::Section;
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = start("linux-x64-arch", shell);
+        let place = row(&s, "info:funding");
+        assert!(place.on && place.name == "Donation links", "{shell:?}");
+        let named = |name: &str| s.store().get_places_asked().split(", ").filter(|asked| *asked == name).count();
+        let switch = |id: &str, on: bool| s.store().invoke_switch_plugin(id.into(), on);
+        assert_eq!((named("GitHub"), named("Wikimedia")), (1, 1), "{shell:?}");
+        // (These two may ask it as well.)
+        switch("info:osv", false);
+        switch("info:package-pictures", false);
+        assert_eq!(named("GitHub"), 1, "{shell:?}: for the donations alone");
+        switch("info:funding", false);
+        assert_eq!(named("GitHub"), 0, "{shell:?}");
+        assert!(s.saved().settings.not_asked.iter().any(|id| id == "funding"), "{shell:?}");
+        let left_out = || s.saved().settings.switches().left_out();
+        assert!(left_out().contains(&Section::Funding) && !left_out().contains(&Section::Views), "{shell:?}");
+        switch("info:wikipedia", false);
+        assert_eq!(named("Wikimedia"), 0, "{shell:?}");
+        assert!(left_out().contains(&Section::Views), "{shell:?}: the readers go with the article");
+    }
 }
 
 #[test]

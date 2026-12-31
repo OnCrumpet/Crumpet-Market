@@ -1796,7 +1796,10 @@ impl App {
                         return None;
                     }
                     let found = catalog.similar(&seed, &[], BESIDE);
-                    (!found.guessed && found.apps.len() >= 2).then_some((seed, found))
+                    // Nor any from a list that is to be credited where its picks are
+                    // shown, licence and all: a row of Home has no place for that.
+                    let ours = !found.guessed && found.credits.is_empty();
+                    (ours && found.apps.len() >= 2).then_some((seed, found))
                 })
             },
             // (After this, the pictures are asked for, which asks about the next few
