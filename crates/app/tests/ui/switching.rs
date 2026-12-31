@@ -179,20 +179,20 @@ fn what_others_say_of_a_game_stays_while_its_next_source_is_asked() {
             (made, store.get_glance_all().iter().any(|row| row.title == "On Apple's chips"))
         };
         assert_eq!(told(&s.ui), (true, true), "{shell:?}: to begin with");
-        // Looked at whenever something is asked once the page is the other source's.
+        // Looked at as Wikidata is asked, once the page is the other source's.
         let during: Rc<std::cell::RefCell<Vec<(bool, bool)>>> = Rc::default();
         let (seen, ui, to) = (during.clone(), s.ui.as_weak(), other.clone());
         LOOK.with(|look| {
-            *look.borrow_mut() = Some(Rc::new(move |_| {
+            *look.borrow_mut() = Some(Rc::new(move |url| {
                 let ui = ui.unwrap();
-                if ui.global::<Store>().get_app().id == to.as_str() {
+                if url.contains("wikidata.org") && ui.global::<Store>().get_app().id == to.as_str() {
                     seen.borrow_mut().push(told(&ui));
                 }
             }))
         });
         s.store().invoke_switch_source(other.as_str().into());
         LOOK.with(|look| *look.borrow_mut() = None);
-        let first = *during.borrow().first().expect("something is asked for the other source");
+        let first = *during.borrow().first().expect("Wikidata is asked about the other source");
         assert_eq!(first, (true, true), "{shell:?}: it went while the other source was asked about");
         // (Nothing is installed: once its files have been looked for, nothing is said of them.)
         let made = s.store().get_borrowed_facts().iter().any(|fact| fact.value == "NVIDIA DLSS");
