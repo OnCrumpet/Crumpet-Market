@@ -436,6 +436,11 @@ fn a_folder_another_app_added_is_looked_in_too() {
     assert_eq!(folders(), ["/home/ada/Games"]);
     let file = s.dirs.config.join("demo-own-games.json");
     std::fs::write(file, r#"{"folders":["/home/ada/Games","/home/ada/Music"]}"#).unwrap();
+    open_game(&s, Shell::Desktop, "Cellar of Clocks");
+    press(&s, Shell::Desktop, "Choose what starts it");
+    later();
+    s.press(Key::Return);
+    assert_eq!(folders(), ["/home/ada/Games", "/home/ada/Music"]);
     s.store().invoke_remove_game_folder("/home/ada/Games".into());
     assert_eq!(folders(), ["/home/ada/Music"]);
 }
