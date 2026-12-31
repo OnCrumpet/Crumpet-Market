@@ -1368,6 +1368,48 @@ fn remove_says_what_it_does_to_each_kind_of_app() {
     assert!(said("github:a/known").starts_with("This only forgets the app here."));
 }
 
+/// Google Play's own pages are not read, so its well-known apps have their pictures from the
+/// same software on Flathub or from their makers' websites. The rest show their initials.
+#[test]
+fn an_app_on_google_play_has_its_icon_from_its_makers() {
+    let seed = r#"{"settings":{"welcomed":true},"favourites":[
+        {"id":"play:org.mozilla.firefox","name":"Firefox"},{"id":"play:com.netflix.mediaclient","name":"Netflix"},
+        {"id":"play:org.nowhere.nothing","name":"Nothing"}]}"#;
+    let s = start_with("android-arm64", Shell::Mobile, Some(seed));
+    let has_icon = |id: &str| {
+        let row = s.store().get_favourites().iter().find(|card| card.id == id).expect("in the list");
+        row.icon.size().width > 0
+    };
+    assert!(has_icon("play:org.mozilla.firefox"), "from Flathub");
+    assert!(has_icon("play:com.netflix.mediaclient"), "from its website");
+    assert!(!has_icon("play:org.nowhere.nothing"));
+}
+
+/// A website learns that its picture was fetched, so it is asked for one of these apps only
+/// once the app's row has been in view, as for a web app.
+#[test]
+fn a_website_is_not_asked_for_an_app_in_a_row_nobody_has_seen() {
+    let s = start("android-arm64", Shell::Mobile);
+    s.store().set_page(1);
+    let card = |id: &str| AppCard { id: id.into(), name: id.into(), ..Default::default() };
+    let section = crumpet_market::Section {
+        title: "Far down".into(),
+        apps: slint::ModelRc::new(slint::VecModel::from(vec![
+            card("play:com.netflix.mediaclient"),
+            card("play:org.mozilla.firefox"),
+        ])),
+        ..Default::default()
+    };
+    s.store().set_sections(slint::ModelRc::new(slint::VecModel::from(vec![section])));
+    let has_icon =
+        |at: usize| s.store().get_sections().row_data(0).unwrap().apps.row_data(at).unwrap().icon.size().width > 0;
+    s.app.load_pictures(&s.ui);
+    assert!(!has_icon(0), "netflix.com was asked");
+    assert!(has_icon(1), "Flathub is asked for any");
+    s.store().invoke_row_seen("Far down".into());
+    assert!(has_icon(0));
+}
+
 /// An Android app on a Linux takes what was saved in it with it, whichever source it is from.
 #[test]
 #[cfg(target_os = "linux")]

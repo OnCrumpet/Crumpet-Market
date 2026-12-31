@@ -97,6 +97,9 @@ from other people's. The
 - Epic and Steam, where they are switched on, while Crumpet Market is open, about once an
   hour, for the games they give away for a while. They learn the country prices are asked
   for;
+- for the icon of a well-known app from Google Play in the rows you have come to, the
+  day's picks, your library, your favourites or beside an open app: Flathub, or that app's
+  own website, which learns that someone fetched it. It is then kept on your device;
 - YouTube, for the still picture of a video in a Steam news post you see;
 - when you update your system: whatever its own updater contacts, its makers' news,
   Fedora's list of releases, or the place a system's image is kept;
