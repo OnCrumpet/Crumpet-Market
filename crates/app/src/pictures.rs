@@ -1022,14 +1022,12 @@ impl App {
         }
     }
 
-    /// The cards of a TV's Library whose pictures are wanted now; none on a desk or a phone,
-    /// which don't show those rows. Of the rows with all that an account owns, only as far as
-    /// the remote has come and some more: with a few thousand games each picture that arrived
-    /// was put beside all the others, on the interface's thread, for minutes.
+    /// The cards of a TV's Library whose pictures are wanted now. (A desk and a phone show the
+    /// same apps in lists of their own, and this says for them too that the person has them:
+    /// a favourite's website is asked for its icon.) Of the rows with all that an account
+    /// owns, only as far as the remote has come and some more: with a few thousand games each
+    /// picture that arrived was put beside all the others, on the interface's thread, for minutes.
     fn library_rows_near(&self, store: &Store, seen: &HashSet<String>) -> Vec<String> {
-        if store.get_shell() != Shell::Tv {
-            return Vec::new();
-        }
         let long: Vec<slint::SharedString> = crate::games::OWNED_ROWS.iter().map(crate::text::l).collect();
         let reached = self.rows_reached.lock().unwrap();
         let near = |row: &crate::Section| match long.contains(&row.title) {
