@@ -295,9 +295,8 @@ impl App {
     pub(crate) fn category_facts(&self, id: &str) -> ModelRc<SharedString> {
         let Some(title) = id.strip_prefix(CATEGORY_CARD) else { return ModelRc::default() };
         if title == LISTENING {
-            let from = crate::listen::PLUGINS.iter().filter_map(|id| crumpet_fetch::listen::credits(id));
-            let from: Vec<&str> = from.map(|(words, _)| words).collect();
-            return ModelRc::new(VecModel::from(vec![SharedString::new(), from.join(", ").into()]));
+            // (Names, which are the same in every language.)
+            return ModelRc::new(VecModel::from(vec![SharedString::new(), self.listening_from().into()]));
         }
         let catalog = self.catalog();
         let known: Vec<String> = catalog.known_in(title, 5).into_iter().map(|app| app.name).collect();

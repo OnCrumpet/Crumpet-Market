@@ -319,29 +319,26 @@ fn each_is_a_plugin() {
 
     let tv = start("linux-tv", Shell::Tv);
     tv.tv_tab("Plugins");
-    tv.press(Key::DownArrow);
-    let to_section = |name: &str| {
-        tv.press(Key::LeftArrow);
-        (0..12).for_each(|_| tv.press(Key::UpArrow));
-        for _ in 0..12 {
-            if tv.tv_on(name) {
-                break;
-            }
-            tv.press(Key::DownArrow);
-        }
-        assert!(tv.tv_on(name), "no section {name}: on {:?}", tv.focused());
-        tv.press(Key::RightArrow);
-    };
-    to_section("Radio and podcasts");
-    assert!(tv.tv_on("Radio"), "on {:?}", tv.focused());
+    tv.tv_down_to("Radio");
     tv.press(Key::Return);
     let is_on = |at| air(&tv).get_plugins().row_data(at).unwrap().on;
     assert!(!is_on(0) && is_on(1));
     tv.press(Key::DownArrow);
     assert!(tv.tv_on("Podcasts"), "on {:?}", tv.focused());
-    // Those after it still lead to what they are named for.
-    to_section("Information about apps");
+    // Along the sections: this one is where it should be, and those after it still lead to what
+    // they are named for.
+    tv.press(Key::LeftArrow);
+    for name in ["Radio and podcasts", "Other stores", "Community", "Information about apps"] {
+        assert!(tv.tv_on(name), "not {name}: on {:?}", tv.focused());
+        tv.press(Key::DownArrow);
+    }
+    tv.press(Key::UpArrow);
+    tv.press(Key::RightArrow);
     assert!(tv.tv_on("Wikidata"), "on {:?}", tv.focused());
+    tv.press(Key::LeftArrow);
+    (0..3).for_each(|_| tv.press(Key::UpArrow));
+    tv.press(Key::RightArrow);
+    assert!(tv.tv_on("Radio"), "on {:?}", tv.focused());
 }
 
 /// What another Crumpet app switches while this one is open is so here; and what is off is off
@@ -352,9 +349,11 @@ fn a_switch_holds_for_every_crumpet_app_and_after_a_restart() {
     let s = start("linux-x64-arch", Shell::Desktop);
     s.click("Music");
     play_first(&s);
+    // (The one off and on again, so that there is a file of what is kept.)
+    [false, true].map(|on| s.store().invoke_switch_plugin(RADIO.into(), on));
     asked(&s);
     assert_eq!(shown(&s), [true, true]);
-    let file = saved_in(s.dirs.config.parent().unwrap()).expect("how far it was heard is in a file");
+    let file = saved_in(s.dirs.config.parent().unwrap()).expect("what was switched is in a file");
     Kept::change(&file, |kept| kept.switch(PODCASTS, false)).unwrap();
     s.app.look_at_library(&s.ui);
     assert_eq!(shown(&s), [true, false]);
@@ -717,7 +716,10 @@ fn a_tv_shows_nothing_of_what_is_switched_off() {
     assert_eq!(air(&s).get_stations().row_count(), 0, "the page was never opened");
     open_on_a_tv(&s);
     assert!(s.has("Kettle FM") && s.has("The Long Kettle"));
+    let from = || s.store().invoke_category_facts(air(&s).get_tile()).row_data(1).unwrap();
+    assert_eq!(from(), "Radio Browser, Podcast Index");
     s.store().invoke_switch_plugin(RADIO.into(), false);
+    assert_eq!(from(), "Podcast Index");
     air(&s).invoke_tv_open(false);
     assert!(!s.has("Kettle FM") && !s.has("All stations") && s.has("The Long Kettle"));
 }

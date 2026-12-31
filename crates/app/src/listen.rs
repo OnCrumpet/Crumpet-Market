@@ -285,6 +285,13 @@ impl App {
         self.listening.is_on(RADIO) || self.listening.is_on(PODCASTS)
     }
 
+    /// Where what is under the tab comes from, by name.
+    pub(crate) fn listening_from(&self) -> String {
+        let places = [(RADIO, "Radio Browser"), (PODCASTS, "Podcast Index")]; // (not shown)
+        let on: Vec<&str> = places.iter().filter(|(id, _)| self.listening.is_on(id)).map(|(_, name)| *name).collect();
+        on.join(", ")
+    }
+
     fn listen_ask(&self) -> Ask {
         let settings = self.state.lock().unwrap().settings.clone();
         Ask {
