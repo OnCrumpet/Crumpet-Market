@@ -1256,6 +1256,46 @@ fn a_very_wide_banner_names_all_of_the_picks() {
     // It stays there: what a person has chosen does not turn on by itself.
     i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(60));
     assert!(s.has(&format!("View {}", names[2])));
+    // The last of them is looked at and goes from the list: the one before it takes its place,
+    // and is the one marked.
+    let last = names.len() - 1;
+    list.query_descendants()
+        .match_accessible_label(names[last].as_str())
+        .find_first()
+        .unwrap()
+        .invoke_accessible_default_action();
+    let marked = || {
+        let list = s.ui.root_element().query_descendants().match_inherits("PickList").find_first().unwrap();
+        let chosen = list.query_descendants().match_predicate(|one| one.accessible_item_selected() == Some(true));
+        chosen.find_all().iter().filter_map(|one| Some(one.accessible_label()?.to_string())).collect::<Vec<_>>()
+    };
+    assert_eq!(marked(), [names[last].as_str()]);
+    let picks = s.store().get_picks();
+    picks.as_any().downcast_ref::<VecModel<AppCard>>().expect("a list that can change").remove(last);
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+    assert_eq!(marked(), [names[last - 1].as_str()]);
+}
+
+/// What only its own page knows is for adults leaves the day's picks as soon as that page has
+/// answered, also one with figures of its own, and on every layout.
+#[test]
+fn a_pick_whose_page_says_it_is_for_adults_goes_at_once() {
+    // (Each time another: a page is asked for once.)
+    let cases = [Shell::Desktop, Shell::Mobile, Shell::Tv].into_iter().flat_map(|shell| [(shell, ""), (shell, "4.8")]);
+    for (n, (shell, rating)) in cases.enumerate() {
+        let s = start("linux-x64-fedora", shell);
+        let site = format!("web:n{n}.{}", adult_site().host);
+        let mut picks: Vec<AppCard> = s.store().get_picks().iter().collect();
+        let had = picks.len();
+        picks[0].id = site.as_str().into();
+        picks[0].rating = rating.into();
+        picks[0].headline = rating.into();
+        s.store().set_picks(ModelRc::new(VecModel::from(picks)));
+        s.app.load_pictures(&s.ui);
+        let now: Vec<AppCard> = s.store().get_picks().iter().collect();
+        assert_eq!(now.len(), had, "{shell:?}");
+        assert!(now.iter().all(|pick| pick.id != site.as_str()), "{shell:?}, rated {rating:?}");
+    }
 }
 
 /// Home is put up anew all the time, from lists that know only the names of the day's picks:
