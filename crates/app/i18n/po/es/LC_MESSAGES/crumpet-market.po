@@ -1401,8 +1401,8 @@ msgid "Crumpet Market fetches a list that is the same for everyone, from GitHub.
 msgstr "Crumpet Market descarga de GitHub una lista que es igual para todos. No se dice qué app estás mirando. Desactivado, la lista no se descarga y no se muestra nada de ella."
 
 msgctxt "SettingsWords"
-msgid "Crumpet Market fetches its whole list, at most once a day, and searches it on this device. Which app you are looking at is not told. Switched off, the list is not fetched, and nothing from it is shown."
-msgstr "Crumpet Market descarga la lista entera, como mucho una vez al día, y busca en ella en este dispositivo. No se comunica qué aplicación estás mirando. Si se desactiva, la lista no se descarga y no se muestra nada de ella."
+msgid "Crumpet Market fetches its whole list, about once a day, and searches it on this device. Which app you are looking at is not told. Switched off, the list is not fetched, and nothing from it is shown."
+msgstr "Crumpet Market descarga la lista entera, más o menos una vez al día, y busca en ella en este dispositivo. No se comunica qué aplicación estás mirando. Si se desactiva, la lista no se descarga y no se muestra nada de ella."
 
 msgctxt "SettingsCards"
 msgid "Crumpet Market goes by what its sources say: Steam's adult-only marks, an app's own age rating, and its list of well-known adult sites. A site it has never heard of is not recognised, and most sources say nothing about age at all."
@@ -7209,8 +7209,8 @@ msgid "When two listings are one app, Crumpet Market should show them as one. Fi
 msgstr "Cuando dos fichas son una misma aplicación, Crumpet Market debería mostrarlas como una. Busca la otra ficha y Crumpet Market avisa por ti a quienes lo hacen."
 
 msgctxt "SettingsWords"
-msgid "When you open an Android app's page, Crumpet Market fetches a small part of its file from where the app is downloaded, and looks in it for known trackers on this device. Nobody else is asked. Switched off, that part is not fetched. A file you download is still looked through, on this device."
-msgstr "Cuando abres la página de una aplicación de Android, Crumpet Market descarga una pequeña parte de su archivo desde donde se descarga la aplicación y busca en ella rastreadores conocidos en este dispositivo. No se pregunta a nadie más. Si se desactiva, esa parte no se descarga. Un archivo que descargues se sigue revisando, en este dispositivo."
+msgid "When you open an Android app's page, Crumpet Market fetches a small part of its file from where the app is downloaded, and looks in it for known trackers on this device. Nobody else is asked. Switched off, trackers are not looked for there, but that part may still be fetched to see which app it is or whether it suits a TV. A file you download is still looked through, on this device."
+msgstr "Cuando abres la página de una aplicación de Android, Crumpet Market descarga una pequeña parte de su archivo desde donde se descarga la aplicación y busca en ella rastreadores conocidos en este dispositivo. No se pregunta a nadie más. Si se desactiva, no se buscan rastreadores en ella, pero esa parte puede descargarse igualmente para saber de qué aplicación se trata o si sirve para un televisor. Un archivo que descargues se sigue revisando, en este dispositivo."
 
 msgctxt "SettingsWords"
 msgid "When you open an app's page, it may be told which app it is, and some also its version or your language. Like any website it sees this device's network address. Switched off, it is not asked, and nothing from it is shown."
@@ -7861,8 +7861,8 @@ msgid "{}: see it in full below"
 msgstr "{}: verlo entero más abajo"
 
 msgctxt "SettingsWords"
-msgid "{}: whole lists about safety and accounts, at most once a day. Which app you are looking at is not told."
-msgstr "{}: listas enteras sobre seguridad y cuentas, como mucho una vez al día. No se comunica qué aplicación estás mirando."
+msgid "{}: whole lists about safety and accounts, about once a day. Which app you are looking at is not told."
+msgstr "{}: listas enteras sobre seguridad y cuentas, más o menos una vez al día. No se comunica qué aplicación estás mirando."
 
 msgctxt "TvShell"
 msgid "★  In favourites"

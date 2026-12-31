@@ -1401,8 +1401,8 @@ msgid "Crumpet Market fetches a list that is the same for everyone, from GitHub.
 msgstr "Crumpet Market holt von GitHub eine Liste, die für alle gleich ist. Welche App du gerade ansiehst, wird nicht mitgeteilt. Ausgeschaltet wird die Liste nicht geholt und nichts daraus gezeigt."
 
 msgctxt "SettingsWords"
-msgid "Crumpet Market fetches its whole list, at most once a day, and searches it on this device. Which app you are looking at is not told. Switched off, the list is not fetched, and nothing from it is shown."
-msgstr "Crumpet Market lädt die ganze Liste höchstens einmal am Tag und durchsucht sie auf diesem Gerät. Welche App du dir ansiehst, wird nicht mitgeteilt. Ausgeschaltet wird die Liste nicht geladen und nichts daraus angezeigt."
+msgid "Crumpet Market fetches its whole list, about once a day, and searches it on this device. Which app you are looking at is not told. Switched off, the list is not fetched, and nothing from it is shown."
+msgstr "Crumpet Market lädt die ganze Liste etwa einmal am Tag und durchsucht sie auf diesem Gerät. Welche App du dir ansiehst, wird nicht mitgeteilt. Ausgeschaltet wird die Liste nicht geladen und nichts daraus angezeigt."
 
 msgctxt "SettingsCards"
 msgid "Crumpet Market goes by what its sources say: Steam's adult-only marks, an app's own age rating, and its list of well-known adult sites. A site it has never heard of is not recognised, and most sources say nothing about age at all."
@@ -7209,8 +7209,8 @@ msgid "When two listings are one app, Crumpet Market should show them as one. Fi
 msgstr "Wenn zwei Einträge dieselbe App sind, sollte Crumpet Market sie als einen zeigen. Such den anderen Eintrag, und Crumpet Market sagt es seinen Machern für dich."
 
 msgctxt "SettingsWords"
-msgid "When you open an Android app's page, Crumpet Market fetches a small part of its file from where the app is downloaded, and looks in it for known trackers on this device. Nobody else is asked. Switched off, that part is not fetched. A file you download is still looked through, on this device."
-msgstr "Wenn du die Seite einer Android-App öffnest, lädt Crumpet Market einen kleinen Teil ihrer Datei von dort, wo die App heruntergeladen wird, und sucht darin auf diesem Gerät nach bekannten Trackern. Sonst wird niemand gefragt. Ausgeschaltet wird dieser Teil nicht geladen. Eine Datei, die du herunterlädst, wird weiterhin auf diesem Gerät durchsucht."
+msgid "When you open an Android app's page, Crumpet Market fetches a small part of its file from where the app is downloaded, and looks in it for known trackers on this device. Nobody else is asked. Switched off, trackers are not looked for there, but that part may still be fetched to see which app it is or whether it suits a TV. A file you download is still looked through, on this device."
+msgstr "Wenn du die Seite einer Android-App öffnest, lädt Crumpet Market einen kleinen Teil ihrer Datei von dort, wo die App heruntergeladen wird, und sucht darin auf diesem Gerät nach bekannten Trackern. Sonst wird niemand gefragt. Ausgeschaltet wird dort nicht nach Trackern gesucht, dieser Teil aber womöglich trotzdem geladen, um zu sehen, welche App es ist oder ob sie sich für einen Fernseher eignet. Eine Datei, die du herunterlädst, wird weiterhin auf diesem Gerät durchsucht."
 
 msgctxt "SettingsWords"
 msgid "When you open an app's page, it may be told which app it is, and some also its version or your language. Like any website it sees this device's network address. Switched off, it is not asked, and nothing from it is shown."
@@ -7861,8 +7861,8 @@ msgid "{}: see it in full below"
 msgstr "{}: weiter unten ganz lesen"
 
 msgctxt "SettingsWords"
-msgid "{}: whole lists about safety and accounts, at most once a day. Which app you are looking at is not told."
-msgstr "{}: ganze Listen zu Sicherheit und Konten, höchstens einmal am Tag. Welche App du dir ansiehst, wird nicht mitgeteilt."
+msgid "{}: whole lists about safety and accounts, about once a day. Which app you are looking at is not told."
+msgstr "{}: ganze Listen zu Sicherheit und Konten, etwa einmal am Tag. Welche App du dir ansiehst, wird nicht mitgeteilt."
 
 msgctxt "TvShell"
 msgid "★  In favourites"

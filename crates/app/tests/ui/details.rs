@@ -1270,6 +1270,13 @@ fn what_is_known_of_its_service_is_under_safety_until_another_page_opens() {
         }
         s.app.open(&s.ui, "github:kestrel-sh/kestrel");
         assert_eq!(s.store().get_service_safety().row_count(), 0, "{shell:?}");
+        // Nor on the page of one that cannot be read.
+        let id = s.store().get_app().id.to_string();
+        s.app.show_borrowed(&s.store(), &id, &found, None);
+        assert_eq!(s.store().get_service_safety().row_count(), 1, "{shell:?}");
+        s.app.open(&s.ui, "github:nobody/nothing");
+        assert!(!s.store().get_details_error().is_empty(), "{shell:?}");
+        assert_eq!(s.store().get_service_safety().row_count(), 0, "{shell:?}");
     }
 }
 
@@ -1286,18 +1293,27 @@ fn what_is_known_of_a_file_is_not_said_of_another_version() {
         matched: Matched::File,
         by: String::new(),
     };
-    let rebuilt = Rebuilt { same: true, version: "1".into(), date: String::new(), credit: credit.clone() };
+    let rebuilt = Rebuilt {
+        same: true,
+        version: "1".into(),
+        date: String::new(),
+        credit: Credit { source: "rbtlog".into(), ..credit.clone() },
+    };
     let found = Meta { rebuilt: Some(rebuilt), recommended: Some(Recommended { credit }), ..Meta::default() };
     let s = start("linux-x64-arch", Shell::Desktop);
     s.app.open(&s.ui, "github:kestrel-sh/kestrel");
     let id = s.store().get_app().id.to_string();
     s.app.show_borrowed(&s.store(), &id, &found, None);
     let shown = || (s.store().get_borrowed_safety().row_count(), s.store().get_service_safety().row_count());
+    let credited = || s.store().get_credits().iter().any(|credit| credit.source == "rbtlog");
     assert_eq!(shown(), (1, 1));
+    assert!(credited());
     s.store().invoke_select_version(1);
     assert_eq!(shown(), (0, 1), "another version's file");
+    assert!(!credited(), "credit for what is not shown");
     s.store().invoke_select_version(0);
     assert_eq!(shown(), (1, 1));
+    assert!(credited());
 }
 
 /// A Windows game Steam runs through Proton, on Linux: ProtonDB's rating is inside

@@ -1401,8 +1401,8 @@ msgid "Crumpet Market fetches a list that is the same for everyone, from GitHub.
 msgstr "Crumpet Market, GitHub से एक सूची लाता है जो सबके लिए एक जैसी है। आप कौन-सा ऐप देख रहे हैं, यह नहीं बताया जाता। बंद करने पर सूची नहीं लाई जाती और उसमें से कुछ नहीं दिखाया जाता।"
 
 msgctxt "SettingsWords"
-msgid "Crumpet Market fetches its whole list, at most once a day, and searches it on this device. Which app you are looking at is not told. Switched off, the list is not fetched, and nothing from it is shown."
-msgstr "Crumpet Market इसकी पूरी सूची दिन में ज़्यादा से ज़्यादा एक बार लाता है और इसी डिवाइस पर उसमें खोजता है। आप कौन-सा ऐप देख रहे हैं, यह नहीं बताया जाता। बंद करने पर सूची नहीं लाई जाती और उसमें से कुछ नहीं दिखाया जाता।"
+msgid "Crumpet Market fetches its whole list, about once a day, and searches it on this device. Which app you are looking at is not told. Switched off, the list is not fetched, and nothing from it is shown."
+msgstr "Crumpet Market इसकी पूरी सूची दिन में लगभग एक बार लाता है और इसी डिवाइस पर उसमें खोजता है। आप कौन-सा ऐप देख रहे हैं, यह नहीं बताया जाता। बंद करने पर सूची नहीं लाई जाती और उसमें से कुछ नहीं दिखाया जाता।"
 
 msgctxt "SettingsCards"
 msgid "Crumpet Market goes by what its sources say: Steam's adult-only marks, an app's own age rating, and its list of well-known adult sites. A site it has never heard of is not recognised, and most sources say nothing about age at all."
@@ -7209,8 +7209,8 @@ msgid "When two listings are one app, Crumpet Market should show them as one. Fi
 msgstr "जब दो लिस्टिंग एक ही ऐप हों, तो Crumpet Market को उन्हें एक दिखाना चाहिए। दूसरी लिस्टिंग खोजें और Crumpet Market आपकी ओर से अपने निर्माताओं को बता देगा।"
 
 msgctxt "SettingsWords"
-msgid "When you open an Android app's page, Crumpet Market fetches a small part of its file from where the app is downloaded, and looks in it for known trackers on this device. Nobody else is asked. Switched off, that part is not fetched. A file you download is still looked through, on this device."
-msgstr "जब आप किसी Android ऐप का पेज खोलते हैं, तो Crumpet Market उसकी फ़ाइल का छोटा-सा हिस्सा वहीं से लाता है जहाँ से ऐप डाउनलोड होता है, और इसी डिवाइस पर उसमें जाने-पहचाने ट्रैकर खोजता है। और किसी से नहीं पूछा जाता। बंद करने पर वह हिस्सा नहीं लाया जाता। आपकी डाउनलोड की हुई फ़ाइल फिर भी इसी डिवाइस पर जाँची जाती है।"
+msgid "When you open an Android app's page, Crumpet Market fetches a small part of its file from where the app is downloaded, and looks in it for known trackers on this device. Nobody else is asked. Switched off, trackers are not looked for there, but that part may still be fetched to see which app it is or whether it suits a TV. A file you download is still looked through, on this device."
+msgstr "जब आप किसी Android ऐप का पेज खोलते हैं, तो Crumpet Market उसकी फ़ाइल का छोटा-सा हिस्सा वहीं से लाता है जहाँ से ऐप डाउनलोड होता है, और इसी डिवाइस पर उसमें जाने-पहचाने ट्रैकर खोजता है। और किसी से नहीं पूछा जाता। बंद करने पर उसमें ट्रैकर नहीं खोजे जाते, पर वह हिस्सा फिर भी लाया जा सकता है, यह जानने के लिए कि ऐप कौन-सा है या वह टीवी के लिए ठीक है या नहीं। आपकी डाउनलोड की हुई फ़ाइल फिर भी इसी डिवाइस पर जाँची जाती है।"
 
 msgctxt "SettingsWords"
 msgid "When you open an app's page, it may be told which app it is, and some also its version or your language. Like any website it sees this device's network address. Switched off, it is not asked, and nothing from it is shown."
@@ -7861,8 +7861,8 @@ msgid "{}: see it in full below"
 msgstr "{}: पूरा नीचे देखें"
 
 msgctxt "SettingsWords"
-msgid "{}: whole lists about safety and accounts, at most once a day. Which app you are looking at is not told."
-msgstr "{}: सुरक्षा और खातों की पूरी सूचियाँ, दिन में ज़्यादा से ज़्यादा एक बार। आप कौन-सा ऐप देख रहे हैं, यह नहीं बताया जाता।"
+msgid "{}: whole lists about safety and accounts, about once a day. Which app you are looking at is not told."
+msgstr "{}: सुरक्षा और खातों की पूरी सूचियाँ, दिन में लगभग एक बार। आप कौन-सा ऐप देख रहे हैं, यह नहीं बताया जाता।"
 
 msgctxt "TvShell"
 msgid "★  In favourites"

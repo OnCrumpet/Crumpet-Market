@@ -84,10 +84,11 @@ from other people's. The
   yourself are never asked about, and each place has a switch of its own (Plugins,
   Information about apps);
 - CISA, Have I Been Pwned, 2FA Directory and, at GitHub, JustDeleteMe, for their whole
-  lists, at most once a day, each with a switch there too. The lists are searched on your
+  lists, about once a day, each with a switch there too. The lists are searched on your
   device, so none of them learns which app you looked at. Who signed a Windows program and
-  the trackers in an Android app are also looked for on your device, and sent to nobody
-  (for the trackers, a small part of the app's file is fetched from its own source);
+  the trackers in an Android app are also looked for on your device, and sent to nobody.
+  A small part of an Android app's file is fetched from its own source, to see which app
+  it is, whether it suits a TV and which trackers it names;
 - when you open Plugins, the website of each plugin that is switched on (GitHub, for a
   few and for those people share there), for its icon, which is then kept; and when you
   open the page of one, Wikidata and Wikipedia, for what it is, unless they are switched

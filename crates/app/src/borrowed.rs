@@ -99,6 +99,9 @@ impl App {
                     let _ = slint::invoke_from_event_loop(move || {
                         if let Some(ui) = weak.upgrade() {
                             if me.details_generation.load(Ordering::SeqCst) == generation {
+                                // (One of them may have been switched off since.)
+                                let mut so_far = so_far;
+                                so_far.leave_out(&me.state().settings.left_out());
                                 me.show_borrowed(&ui.global::<Store>(), &key, &so_far, cloud);
                             }
                         }
@@ -110,7 +113,6 @@ impl App {
                 if app.details_generation.load(Ordering::SeqCst) != generation {
                     return;
                 }
-                // (One of them may have been switched off since.)
                 found.leave_out(&app.state().settings.left_out());
                 app.show_borrowed(&ui.global::<Store>(), &shown_key, &found, cloud);
             },
@@ -122,7 +124,9 @@ impl App {
     pub(crate) fn show_safety_of_version(&self, store: &Store) {
         let (app, found) = self.borrowed.lock().unwrap().clone();
         if app.eq_ignore_ascii_case(&store.get_app().id) {
-            show_safety(store, &self.of_chosen(&found));
+            let found = self.of_chosen(&found);
+            show_safety(store, &found);
+            store.set_credits(ModelRc::new(VecModel::from(credits_of(&found))));
         }
     }
 
@@ -154,7 +158,7 @@ impl App {
         let page = store.get_source_page().to_string();
         let facts = facts_of(found, &maker, &released, cloud.map(|kind| (kind, page)));
         store.set_borrowed_facts(ModelRc::new(VecModel::from(facts)));
-        store.set_credits(ModelRc::new(VecModel::from(credits_of(found))));
+        store.set_credits(ModelRc::new(VecModel::from(credits_of(&self.of_chosen(found)))));
         let by_name = found.identity.as_ref().map(|identity| identity.credit.matched).filter(|how| how.by_name());
         store.set_matched_by(by_name.map(|how| tr(how.describe())).unwrap_or_default().into());
         store.set_match_choices(ModelRc::new(VecModel::from(choices_of(found))));
@@ -464,7 +468,7 @@ fn same_store(one: &str, other: &str) -> bool {
 }
 
 /// Nothing borrowed shown: a page opening, or one there is nothing to ask about.
-fn clear(store: &Store) {
+pub(crate) fn clear(store: &Store) {
     store.set_borrowed_about(SharedString::new());
     store.set_borrowed_about_credit(Credit::default());
     store.set_borrowed_facts(ModelRc::default());

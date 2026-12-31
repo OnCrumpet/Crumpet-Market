@@ -238,9 +238,9 @@ fn a_plugin_that_is_off_is_asked_for_its_picture_once_it_is_on() {
 /// told which app is looked at.
 #[test]
 fn the_places_that_know_of_an_apps_safety_are_plugins_too() {
-    const LIST: &str = "Crumpet Market fetches its whole list, at most once a day, and searches it on this device. Which app you are looking at is not told. Switched off, the list is not fetched, and nothing from it is shown.";
+    const LIST: &str = "Crumpet Market fetches its whole list, about once a day, and searches it on this device. Which app you are looking at is not told. Switched off, the list is not fetched, and nothing from it is shown.";
     const SITE: &str = "When you open the page of an app that has a website, it is told that website. Like any website it sees this device's network address. Switched off, it is not asked, and nothing from it is shown.";
-    const FILE: &str = "When you open an Android app's page, Crumpet Market fetches a small part of its file from where the app is downloaded, and looks in it for known trackers on this device. Nobody else is asked. Switched off, that part is not fetched. A file you download is still looked through, on this device.";
+    const FILE: &str = "When you open an Android app's page, Crumpet Market fetches a small part of its file from where the app is downloaded, and looks in it for known trackers on this device. Nobody else is asked. Switched off, trackers are not looked for there, but that part may still be fetched to see which app it is or whether it suits a TV. A file you download is still looked through, on this device.";
     let android = ["info:izzyondroid-rebuilt", "info:trackers"];
     for shell in [Shell::Desktop, Shell::Mobile] {
         let s = start("linux-x64-arch", shell);
