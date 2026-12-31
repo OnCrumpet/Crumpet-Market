@@ -1218,11 +1218,16 @@ impl App {
         }
     }
 
+    /// What a pick's source said of it, where that was asked and has answered.
+    pub(crate) fn pick_listed(&self, id: &str) -> Option<AppSummary> {
+        PICK_LISTED.with(|kept| kept.borrow().get(&self.asked_as(id)).cloned())
+    }
+
     /// A pick's card with what its source said of it, where the list it is from knows only its
     /// name (which is what it is again whenever that list is put up anew).
     pub(crate) fn filled_pick(&self, old: AppCard) -> AppCard {
         let bare = old.rating.is_empty() && old.headline.is_empty();
-        let listed = PICK_LISTED.with(|kept| kept.borrow().get(&self.asked_as(&old.id)).filter(|_| bare).cloned());
+        let listed = self.pick_listed(&old.id).filter(|_| bare);
         let Some(listed) = &listed else { return old };
         let fresh = crate::cards::at_the_top(self.card(listed));
         AppCard {
@@ -1274,7 +1279,7 @@ impl App {
             }
             // What is for adults, and covered, shows nothing more than its card does.
             let page = found.as_ref().and_then(|found| found.page.as_ref());
-            let listed = PICK_LISTED.with(|kept| kept.borrow().get(&self.asked_as(&card.id)).cloned());
+            let listed = self.pick_listed(&card.id);
             let adult = listed.as_ref().is_some_and(|app| app.adult);
             let covered = !uncovered && (card.adult || adult || page.is_some_and(|(app, _)| app.adult));
             // Its description was asked for, and there is none.

@@ -35,7 +35,7 @@ fn desktop_works_without_a_mouse() {
     let mut opened = false;
     for _ in 0..12 {
         s.press(Key::Tab);
-        if s.labelled("View Tidewave").is_empty() {
+        if s.labelled(&view_first_pick(&s)).is_empty() {
             break;
         }
     }

@@ -10,11 +10,11 @@ fn first_run_explains_the_store_once() {
     let s = start_with("linux-x64-debian", Shell::Desktop, None);
     assert!(s.store().get_show_welcome());
     assert!(s.has("Welcome to Crumpet Market"));
-    assert!(!s.has("View Tidewave"), "the welcome takes the picks' place");
+    assert!(!s.has(&view_first_pick(&s)), "the welcome takes the picks' place");
     s.click("Got it");
     assert!(!s.store().get_show_welcome());
     assert!(!s.has("Welcome to Crumpet Market"));
-    assert!(s.has("View Tidewave"));
+    assert!(s.has(&view_first_pick(&s)));
     assert!(s.saved().settings.welcomed);
 
     let saved = std::fs::read_to_string(&s.state_file).unwrap();
@@ -56,7 +56,7 @@ fn category_chips_filter_discover() {
     assert_eq!(s.store().get_category(), "Developer tools");
     assert!(s.has("Lumen"));
     // Tidewave is a Media app; with the picks hidden too, it is gone from the page.
-    assert!(!s.has("Tidewave") && !s.has("View Tidewave"));
+    assert!(!s.has("Tidewave") && !s.has(&view_first_pick(&s)));
     s.click("All");
     assert!(s.has("Tidewave"));
 }
@@ -102,7 +102,7 @@ fn a_category_can_be_chosen_and_browsed_in_full() {
     for kind in ["Video", "Music", "Games"] {
         assert!(names.iter().any(|name| name == kind), "{kind} in {names:?}");
     }
-    for not_a_kind in ["Essentials", "Made for TV", "Web apps", "Developer tools"] {
+    for not_a_kind in ["Most popular", "Made for TV", "Web apps", "Developer tools"] {
         assert!(names.iter().all(|name| name != not_a_kind), "{not_a_kind} in {names:?}");
     }
     // The made-up Flathub files one app, under utilities.
@@ -414,23 +414,34 @@ fn todays_picks_are_in_every_layout() {
     assert_eq!((top.title.as_str(), top.look), ("Today’s picks", 3));
     let own: Vec<String> = tv.store().get_picks().iter().map(|p| p.id.to_string()).collect();
     assert_eq!(top.apps.iter().map(|p| p.id.to_string()).collect::<Vec<_>>(), own);
-    // (Fewer where the catalog has few such things: this made-up one has three.)
+    // (Fewer where the catalog has few such things.)
     assert!((1..=5).contains(&own.len()), "{own:?}");
-    // Each of them from a row of things to watch and play, or made for a TV: not an
-    // office suite on the screen across the room.
-    let tv_ones: Vec<String> = tv
-        .store()
-        .get_tv_rows()
-        .iter()
-        .filter(|row| ["Made for TV", "Essentials", "Music and video", "Games"].contains(&row.title.as_str()))
-        .flat_map(|row| row.apps.iter().map(|app| app.id.to_string()).collect::<Vec<_>>())
-        .collect();
-    assert!(own.iter().all(|id| tv_ones.contains(id)), "{own:?}");
+    // Each of them something to watch, hear or play, or made for a TV: none of what this
+    // catalog has for a desk is on the screen across the room.
+    let for_a_desk = ["relay-app/relay", "mapstack/mapstack", "driftnotes/drift", "kestrel-sh/kestrel"];
+    assert!(!own.iter().any(|id| for_a_desk.iter().any(|desk| id.ends_with(desk))), "{own:?}");
     // At the top of the page the picks are a picture across the top, with no app named
     // large above the rows; the remote starts on them.
     let first = tv.store().get_picks().row_data(0).unwrap().name;
     assert!(tv.has(&format!("Today’s picks: {first}")));
     assert!(tv.tv_on(&format!("Today’s picks: {first}")));
+}
+
+/// On every system the day's picks are settled once what they are chosen from has come. (They
+/// waited for a list that only Linux fetches, and changed all day everywhere else.)
+#[test]
+fn todays_picks_settle_on_every_system() {
+    for preset in ["linux-x64-debian", "windows-x64", "macos-arm64", "android-arm64", "android-tv"] {
+        let s = start(preset, Shell::Desktop);
+        assert!(!s.app.picks_can_settle(), "{preset}: the ratings are still to come");
+        s.app.load_ratings(&s.ui);
+        assert!(s.app.picks_can_settle(), "{preset}");
+        let picks = |s: &Session| s.store().get_picks().iter().map(|p| p.id.to_string()).collect::<Vec<_>>();
+        let settled = picks(&s);
+        assert!(!settled.is_empty(), "{preset}");
+        s.app.refresh(&s.ui);
+        assert_eq!(picks(&s), settled, "{preset}");
+    }
 }
 
 /// The picks turn: with the arrows on a desktop (and the keyboard, from the banner's
@@ -900,8 +911,9 @@ fn rows_say_how_they_were_made_and_picks_come_back_between_them() {
         // (A TV recommends no tools: its own row there is what was made for a TV.)
         let own_row = if shell == Shell::Tv { "Made for TV" } else { "Utilities" };
         let own = rows.iter().find(|row| row.title == own_row).expect("Crumpet Market's own row");
-        // Crumpet Market's own choice, with whichever source's list of the same kind joined it.
-        assert!(own.note.starts_with("Chosen by Crumpet Market, "), "{shell:?}: {}", own.note);
+        // By what is most used, with whichever source's list of the same kind joined it.
+        let how = if shell == Shell::Tv { "Made to be used on a TV" } else { "What people use most, " };
+        assert!(own.note.starts_with(how), "{shell:?}: {}", own.note);
         assert!(!own.marked);
 
         let again: Vec<&crumpet_market::Section> = rows.iter().filter(|row| row.look == 4).collect();
