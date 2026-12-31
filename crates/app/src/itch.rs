@@ -13,12 +13,10 @@
 use crate::i18n::trn;
 use crate::{App, AppCard, AppWindow, Shell, Store};
 use crumpet_fetch::account::{ItchAccount, ItchFiles};
-use crumpet_fetch::library::InstalledApp;
 use crumpet_fetch::model::{AppId, AppSummary, SourceKind};
 use crumpet_fetch::Error;
 use crumpet_fetch_accounts::itch_account::{self, Came, InBrowser, OnPhone, PhoneWords};
 use crumpet_fetch_accounts::secrets::ITCH;
-use crumpet_fetch_install::install;
 use slint::ComponentHandle;
 use std::collections::HashSet;
 use std::sync::atomic::Ordering;

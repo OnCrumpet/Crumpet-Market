@@ -89,8 +89,7 @@ impl App {
 
     /// The banner, and what it holds.
     pub(crate) fn giveaways_row(&self, ui: &AppWindow, given: Vec<(Given, AppCard)>) -> Option<Section> {
-        // (Said of all of them at once: one whose store does not say so is enough.)
-        let kept = given.iter().all(|(one, _)| one.keeps == Keeps::ForGood);
+        let kept = all_stay(given.iter().map(|(one, _)| one));
         let (cards, banner) = shown_as(given);
         let store = ui.global::<Store>();
         store.set_giveaways_kept(kept);
@@ -104,6 +103,12 @@ impl App {
             ..Default::default()
         })
     }
+}
+
+/// Is each of them the person's for good once they have it? It is said of all of them at once,
+/// so one whose store does not say so is enough for a no.
+fn all_stay<'a>(mut given: impl Iterator<Item = &'a Given>) -> bool {
+    given.all(|one| one.keeps == Keeps::ForGood)
 }
 
 /// The cards of what is given away, and what the banner says of each right now.
@@ -146,6 +151,16 @@ fn next_look(now: u64, ends: impl Iterator<Item = u64>) -> u64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn nobody_is_promised_to_keep_what_a_store_does_not_say_they_do() {
+        use crumpet_fetch::model::{AppId, AppSummary, SourceKind};
+        let one = |kind, keeps| Given { app: AppSummary::new(AppId::new(kind, "a"), "A"), until: None, keeps };
+        let epics = one(SourceKind::Epic, Keeps::ForGood);
+        for (itchs, all) in [(Keeps::Unsaid, false), (Keeps::WhileItLasts, false), (Keeps::ForGood, true)] {
+            assert_eq!(all_stay([&epics, &one(SourceKind::Itch, itchs)].into_iter()), all, "{itchs:?}");
+        }
+    }
 
     #[test]
     fn the_banner_is_drawn_anew_before_it_says_too_much() {

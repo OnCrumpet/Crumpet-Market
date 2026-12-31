@@ -1509,6 +1509,7 @@ mod tests {
     fn summary(id: &str) -> AppSummary {
         AppSummary {
             beside: None,
+            owned: false,
             adds_to: None,
             released: None,
             to_come: false,

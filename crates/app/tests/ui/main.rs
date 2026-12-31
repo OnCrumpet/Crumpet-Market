@@ -365,7 +365,6 @@ fn start_on(
         })),
         host,
         itch_client: itch::client(),
-        catalog_factory: itch::catalog(),
         vault: itch::vault(),
         picker: games::picker(),
         scanned: itch::scanned(),
@@ -386,7 +385,7 @@ fn start_on(
             let asked = awake.clone();
             Arc::new(move |on| asked.lock().unwrap().push(on))
         }),
-        catalog_factory: CATALOG.with(|made| made.borrow().clone()),
+        catalog_factory: CATALOG.with(|made| made.borrow().clone()).or_else(itch::catalog),
         ..Default::default()
     };
     let (ui, app) = build(&options).unwrap();

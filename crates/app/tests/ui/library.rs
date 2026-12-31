@@ -1369,6 +1369,33 @@ fn remove_says_what_it_does_to_each_kind_of_app() {
     assert!(said("github:a/known").starts_with("This only forgets the app here."));
 }
 
+/// A game from GOG is not removed while another Crumpet app installs or updates it, and stays in
+/// the library: without its entry nothing would lead to it.
+#[cfg(target_os = "linux")]
+#[test]
+fn a_game_from_gog_that_is_still_here_is_not_forgotten() {
+    let seed = r#"{"settings":{"welcomed":true},"library":[
+      {"id":"gog:7","name":"Tidewater","version":"1","file":"tidewater_1.sh","store_managed":true,
+       "path":"{root}/Applications/GOG/7/start.sh"}]}"#;
+    let s = start_with("linux-x64-debian", Shell::Desktop, Some(seed));
+    let game = s.dirs.applications.join("GOG").join("7");
+    std::fs::create_dir_all(&game).unwrap();
+    std::fs::write(game.join("start.sh"), "#!/bin/sh\n").unwrap();
+    let theirs = crumpet_fetch::turn::Turn::now(&game).unwrap();
+    assert!(theirs.is_held());
+    s.app.remove_from_library(&s.ui, "gog:7");
+    assert_eq!(s.store().get_toast(), "Tidewater could not be uninstalled.");
+    assert!(game.is_dir() && s.saved().shared.installed("gog:7").is_some(), "it is still there, and in the library");
+    drop(theirs);
+    s.app.remove_from_library(&s.ui, "gog:7");
+    assert_eq!(s.store().get_toast(), "Tidewater uninstalled");
+    assert!(!game.exists() && s.saved().shared.installed("gog:7").is_none());
+    // One whose files are gone already leaves the library: there is nothing to wait for.
+    let s = start_with("linux-x64-debian", Shell::Desktop, Some(seed));
+    s.app.remove_from_library(&s.ui, "gog:7");
+    assert!(s.saved().shared.installed("gog:7").is_none());
+}
+
 /// An update of a game from GOG can leave saves in a folder beside it, and says where. That one
 /// goes with the game too, so it is named before, in the library and on the game's page.
 #[test]
