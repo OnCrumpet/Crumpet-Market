@@ -1,0 +1,159 @@
+// The categories as they are drawn everywhere: each a tile of its own colour with its
+// picture on it (`Store.category-art`), its name along the foot. The pictures are
+// Crumpet's own (scripts/art), so a category looks the same whatever is in it.
+import { Theme } from "theme.slint";
+import { AppCard, Store } from "types.slint";
+import { ChipRow, Press } from "widgets.slint";
+
+// What a tile shows, for whatever is pressed to lie on: the TV's tiles are made of it too.
+export component CategoryFace inherits Rectangle {
+    in property <AppCard> kind;
+    in property <length> words: 15px;
+    in property <length> pad: 14px;
+    // How much of its height the picture may have.
+    in property <float> share: 0.7;
+    property <length> art: max(0px, min(root.height * root.share, root.height - name.height - root.pad * 1.4));
+    // (Somebody who asked for strong contrast gets words on the page's own ground.)
+    background: Theme.high-contrast ? Theme.surface : Theme.plain ? kind.tint : @linear-gradient(140deg, kind.tint 0%, kind.tint.darker(0.9) 100%);
+    Image {
+        x: root.width - self.width - root.pad * 0.6;
+        y: root.pad * 0.5;
+        width: root.art;
+        height: root.art;
+        source: Store.category-art(kind.id, false, Store.pictures-tick);
+        accessible-role: none;
+    }
+    name := Text {
+        x: root.pad;
+        y: root.height - self.height - root.pad * 0.75;
+        width: root.width - 2 * root.pad;
+        height: min(self.preferred-height, self.font-size * 3.1);
+        text: kind.name;
+        color: Theme.high-contrast ? Theme.text : white;
+        font-size: root.words;
+        font-weight: 700;
+        wrap: word-wrap;
+        overflow: elide;
+        accessible-role: none;
+    }
+}
+
+export component CategoryTile inherits Rectangle {
+    in property <AppCard> kind;
+    in property <length> words <=> face.words;
+    in property <length> pad <=> face.pad;
+    in property <bool> selectable;
+    in property <bool> selected;
+    accessible-role: button;
+    accessible-label: root.selectable ? kind.name : @tr("Browse {}", kind.name);
+    accessible-description: kind.summary;
+    accessible-item-selectable: root.selectable;
+    accessible-item-selected: root.selected;
+    accessible-action-default => { Store.open(kind.id); }
+    face := CategoryFace {
+        width: 100%;
+        height: 100%;
+        kind: root.kind;
+        border-radius: Theme.corner-large;
+        border-width: Theme.high-contrast ? 1px : 0px;
+        border-color: Theme.stroke;
+    }
+    // Pointed at, a little lighter.
+    Rectangle {
+        border-radius: Theme.corner-large;
+        background: Theme.high-contrast ? Theme.text : white;
+        opacity: press.pressed ? 0.16 : press.has-hover ? 0.09 : 0;
+        animate opacity { duration: Theme.quick; }
+    }
+    if root.selected : Rectangle {
+        border-radius: Theme.corner-large;
+        border-width: 3px;
+        border-color: Theme.high-contrast ? Theme.text : white;
+    }
+    press := Press {
+        ring-radius: Theme.corner-large;
+        clicked => { Store.open(kind.id); }
+    }
+}
+
+// All of them, as many to a line as there is room for.
+export component CategoryGrid inherits Rectangle {
+    in property <bool> compact;
+    property <length> gap: root.compact ? 10px : 14px;
+    property <length> least: root.compact ? 150px : 196px;
+    property <int> cols: max(root.compact ? 2 : 1, floor((self.width + gap) / (least + gap)));
+    property <length> tile-w: (self.width - (cols - 1) * gap) / cols;
+    property <length> tile-h: root.compact ? 104px : 128px;
+    height: max(0px, ceil(Store.tv-categories.length / cols) * (tile-h + gap) - gap);
+    accessible-role: groupbox;
+    accessible-label: @tr("Categories");
+    for kind[i] in Store.tv-categories : CategoryTile {
+        x: mod(i, cols) * (tile-w + gap);
+        y: floor(i / cols) * (tile-h + gap);
+        width: tile-w;
+        height: tile-h;
+        words: root.compact ? 14px : 15px;
+        pad: root.compact ? 12px : 14px;
+        kind: kind;
+    }
+}
+
+// At the top of a category's own page: which one it is, and what is in it.
+export component CategoryBanner inherits Rectangle {
+    in property <bool> compact;
+    property <AppCard> kind: Store.browsed;
+    property <length> art: root.compact ? 96px : 150px;
+    height: max(root.compact ? 112px : 160px, said.preferred-height);
+    border-radius: Theme.corner-large;
+    border-width: Theme.high-contrast ? 1px : 0px;
+    border-color: Theme.stroke;
+    background: Theme.high-contrast ? Theme.surface : Theme.plain ? kind.tint : @linear-gradient(100deg, kind.tint 0%, kind.tint.darker(0.9) 100%);
+    said := VerticalLayout {
+        x: 0;
+        width: root.width - root.art - (root.compact ? 14px : 40px);
+        height: 100%;
+        padding: root.compact ? 16px : 28px;
+        padding-right: 8px;
+        alignment: center;
+        spacing: 6px;
+        Text { text: kind.name; color: Theme.high-contrast ? Theme.text : white; font-size: root.compact ? 22px : 30px; font-weight: 800; wrap: word-wrap; accessible-live-region: AccessibleLiveness.polite; }
+        Text { text: kind.summary; color: Theme.high-contrast ? Theme.text-dim : white; font-size: root.compact ? Theme.text-body : Theme.text-field; wrap: word-wrap; }
+    }
+    Image {
+        x: root.width - self.width - (root.compact ? 8px : 24px);
+        y: (root.height - self.height) / 2;
+        width: root.art;
+        height: root.art;
+        source: Store.category-art(kind.id, true, Store.pictures-tick);
+        accessible-role: none;
+    }
+}
+
+// On the Games page: its kinds, each a page of its own.
+export component GameKinds inherits ChipRow {
+    accessible-role: groupbox;
+    accessible-label: @tr("Kinds of game");
+    height: 84px;
+    for kind in Store.game-kinds : CategoryTile {
+        width: 148px;
+        words: Theme.text-body;
+        pad: 10px;
+        kind: kind;
+        selectable: true;
+        selected: kind.id == Store.browsed.id;
+    }
+}
+
+// Beside the title of a row that is a category's.
+export component CategoryMark inherits Rectangle {
+    in property <string> kind;
+    in property <length> size;
+    width: root.size;
+    height: root.size;
+    Image {
+        width: 100%;
+        height: 100%;
+        source: Store.category-art(root.kind, false, Store.pictures-tick);
+        accessible-role: none;
+    }
+}
