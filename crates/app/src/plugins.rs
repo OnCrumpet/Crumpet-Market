@@ -283,7 +283,6 @@ impl App {
             SourceKind::Steam if store.get_steam_available() => store.get_steam_signed_in(),
             SourceKind::Gog if store.get_gog_available() => store.get_gog_signed_in(),
             SourceKind::Epic if store.get_epic_available() => store.get_epic_signed_in(),
-            SourceKind::Amazon if store.get_amazon_available() => store.get_amazon_signed_in(),
             SourceKind::GitHub => store.get_has_token(),
             SourceKind::Torrent => {
                 let n = store.get_torrent_plugins().row_count();
@@ -573,7 +572,6 @@ impl App {
             SourceKind::Steam => store.get_steam_state() != 0,
             SourceKind::Gog => store.get_gog_state() != 0,
             SourceKind::Epic => store.get_epic_state() != 0,
-            SourceKind::Amazon => store.get_amazon_state() != 0,
             _ => return,
         };
         match kind {
@@ -582,7 +580,6 @@ impl App {
             SourceKind::Steam if under_way => self.steam_cancel(ui),
             SourceKind::Gog if under_way => self.gog_cancel(ui),
             SourceKind::Epic if under_way => self.epic_cancel(ui),
-            SourceKind::Amazon if under_way => self.amazon_cancel(ui),
             // (Not by way of Settings, where its codes are shown elsewhere.)
             SourceKind::GitHub => self.github_signin(ui),
             // There are two ways to, both on its page.
@@ -598,7 +595,6 @@ impl App {
             Some(SourceKind::Steam) => self.steam_signout(ui),
             Some(SourceKind::Gog) => self.gog_signout(ui),
             Some(SourceKind::Epic) => self.epic_signout(ui),
-            Some(SourceKind::Amazon) => self.amazon_signout(ui),
             _ => {}
         }
     }

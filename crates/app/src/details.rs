@@ -418,9 +418,8 @@ impl App {
                         app.show_details(ui, details);
                         if moved {
                             // (Said for the id that was asked for when the page opened.)
-                            let version = app.state().installed(&id).map(|a| a.version.clone()).unwrap_or_default();
                             let store = ui.global::<Store>();
-                            store.set_installed_version(version.into());
+                            store.set_installed_version(version_on_page(app.state().installed(&id)));
                             store.set_played(app.played_text(&id));
                             app.refresh(ui);
                         }
@@ -705,6 +704,7 @@ impl App {
         store.set_source_page(SharedString::new());
         store.set_options(ModelRc::default());
         store.set_handoff_only(false);
+        store.set_handoff_to_page(false);
         store.set_hidden(ModelRc::default());
         // Still being downloaded from an earlier visit to this page: it shows.
         // Under way, or paused partway (4: its page offers to resume).
@@ -740,9 +740,7 @@ impl App {
             store.set_install_message(crate::text::l("Paused. Resume carries on from where it stopped."));
         }
         store.set_queued(self.is_queued(id));
-        store.set_installed_version(
-            self.state.lock().unwrap().installed(id).map(|a| a.version.clone()).unwrap_or_default().into(),
-        );
+        store.set_installed_version(version_on_page(self.state.lock().unwrap().installed(id)));
         store.set_played(self.played_text(id));
         store.set_versions(ModelRc::default());
         store.set_selected_version(0);
@@ -867,7 +865,12 @@ impl App {
                 // In the person's own language first, where the service can be asked.
                 let reviews = catalog.reviews_in(&id, crate::i18n::language());
                 let places = app.review_places_for(&catalog, &id);
-                (plain_about(&readme), pictures, videos, logo, reviews, places)
+                // (Crumpet's own words, where a source has none to give.)
+                let about = match id.source {
+                    SourceKind::GooglePlay | SourceKind::Amazon | SourceKind::XboxCloud => crate::i18n::tr(&readme),
+                    _ => plain_about(&readme),
+                };
+                (about, pictures, videos, logo, reviews, places)
             },
             move |app, ui, (about, pictures, videos, logo, reviews, places): PageExtras| {
                 if let Some(image) = logo.as_deref().and_then(|path| decode_picture(path, picture_sizes(ui))) {
@@ -1067,6 +1070,7 @@ impl App {
                 | SourceKind::Winget
         ));
         store.set_is_website(matches!(details.summary.id.source, SourceKind::Web | SourceKind::XboxCloud));
+        store.set_details_elsewhere(details_elsewhere(details.summary.id.source));
         store.set_is_steam(details.summary.id.source == SourceKind::Steam);
         // By its name too, now that it is known: opened by its id alone (from a link,
         // or a list whose card shows another source of it), the page had no name to
@@ -1364,14 +1368,8 @@ impl App {
         };
         store.set_selected_version(current.selected.unwrap_or(0) as i32);
         let mut card = store.get_app();
-        card.version = release.map(|r| r.version.as_str()).unwrap_or_default().into();
-        // A torrent has no version: the piece of its hash that stands in for one in
-        // the store's own records means nothing to anybody.
-        // (One whose name carries a real version shows that.)
-        let stand_in = details.summary.id.key.starts_with(card.version.as_str());
-        if details.summary.id.source == SourceKind::Torrent && stand_in {
-            card.version = SharedString::new();
-        }
+        let version = release.map(|r| r.version.as_str()).unwrap_or_default();
+        card.version = crate::cards::version_known(&details.summary.id, version).into();
         card.badge = options.first().map(|o| o.label()).unwrap_or_default().into();
         store.set_app(at_the_top(card));
         let shown = store.get_app().id.to_string();
@@ -1435,6 +1433,8 @@ impl App {
             matches!(o.plan.action, install::Action::OpenStore | install::Action::OpenLauncher)
         };
         store.set_handoff_only(!options.is_empty() && options.iter().all(handoffs));
+        let page = store.get_source_page();
+        store.set_handoff_to_page(options.first().is_some_and(|option| option.asset.url == page.as_str()));
         // A torrent is never "Free", a maker's own included: its button says its size.
         if options.first().is_some_and(|option| option.info.format == crumpet_fetch::asset::Format::Torrent) {
             let mut card = store.get_app();
@@ -2022,12 +2022,7 @@ impl App {
             line: line.into(),
             name: card.name.clone(),
             rating,
-            // No price at a source means nothing there costs anything. (A torrent has
-            // no price at all.)
-            price: match card.price.is_empty() && !card.id.starts_with("torrent:") {
-                true => l("Free"),
-                false => card.price.clone(),
-            },
+            price: price_to_weigh(app, &card.price),
             was: card.was.clone(),
             off: card.discount.clone(),
             licence,
@@ -2083,6 +2078,7 @@ impl App {
             author: card.author.to_string(),
             summary: card.summary.to_string(),
             brought: false,
+            adult: card.adult || self.known_adult.lock().unwrap().contains(card.id.as_str()),
         };
         let mut added = false;
         self.update_state(ui, |state| added = state.toggle_favourite(favourite));
@@ -2269,4 +2265,61 @@ pub(crate) fn same_page(a: &str, b: &str) -> bool {
 fn on_path(program: &str) -> Option<PathBuf> {
     let folders = std::env::var_os("PATH")?;
     std::env::split_paths(&folders).map(|folder| folder.join(program)).find(|path| path.is_file())
+}
+
+/// Are its ratings and the like on pages that are not read here (`Store.details-elsewhere`)?
+pub(crate) fn details_elsewhere(source: SourceKind) -> bool {
+    matches!(source, SourceKind::GooglePlay | SourceKind::Amazon | SourceKind::XboxCloud)
+}
+
+/// What an app costs, beside others: `shown` is what its card says. No price at a source that
+/// sells nothing means that it costs nothing. (A shop that names none has not said so: a game
+/// that comes only with a membership.)
+fn price_to_weigh(app: &AppSummary, shown: &SharedString) -> SharedString {
+    match shown.is_empty() && crumpet_fetch::refine::cost(app) == Some(0) {
+        true => l("Free"),
+        false => shown.clone(),
+    }
+}
+
+/// The version of an app that is in the library, for its page: "installed" where what was
+/// noted down is no version, and empty where it is not there.
+pub(crate) fn version_on_page(entry: Option<&crate::state::InstalledApp>) -> SharedString {
+    match entry {
+        Some(entry) if entry.without_updates() => "installed".into(), // (not shown)
+        Some(entry) => entry.version.as_str().into(),
+        None => SharedString::new(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_shop_that_names_no_price_is_not_said_to_give_the_app_away() {
+        let price = |id: &str, shown: &str| {
+            let mut app = AppSummary::new(AppId::parse(id).unwrap(), "Tidewater");
+            app.price = Some(shown.to_string()).filter(|shown| !shown.is_empty());
+            price_to_weigh(&app, &shown.into()).to_string()
+        };
+        // Microsoft's Store has some games for those with a membership only.
+        for shop in ["msstore:9AAAAAAAAAA1", "play:org.example.tide", "amazon:tide-1", "steam:1"] {
+            assert_eq!(price(shop, ""), "", "{shop}");
+        }
+        for given_away in ["flathub:org.example.Tide", "github:example/tide", "web:tide.example"] {
+            assert_eq!(price(given_away, ""), "Free", "{given_away}");
+        }
+        assert_eq!(price("msstore:9AAAAAAAAAA1", "$4.99"), "$4.99");
+    }
+
+    #[test]
+    fn what_stands_in_for_a_version_is_not_shown_as_one() {
+        let version = |id: &str, said: &str| crate::cards::version_known(&AppId::parse(id).unwrap(), said).to_string();
+        assert_eq!(version("play:org.example.tide", "latest"), "");
+        assert_eq!(version("github:example/tide", "v1.2"), "v1.2");
+        let torrent = "torrent:0123456789abcdef0123456789abcdef01234567";
+        assert_eq!(version(torrent, "01234567"), "");
+        assert_eq!(version(torrent, "1.2"), "1.2");
+    }
 }

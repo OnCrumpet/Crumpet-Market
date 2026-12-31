@@ -103,9 +103,6 @@ fn temp_root() -> PathBuf {
     root
 }
 
-/// What a sign-in to Amazon ends with, in the store's own window or in Crumpet Browser.
-const AMAZON_ANSWER: &str = r#"{"code":"ANabcdefgh","serial":"0A1B0A1B","verifier":"0a1b0a1b"}"#;
-
 fn dirs_in(root: &std::path::Path) -> Dirs {
     Dirs {
         downloads: root.join("downloads"),
@@ -274,13 +271,12 @@ fn start_on(
             web_record.lock().unwrap().push((program.to_path_buf(), args.join(" ")));
             // A Crumpet Browser asked to hand something back: it says at once that it knows
             // what was asked for, and the person agrees. A Steam library, or a
-            // sign-in to GOG, Epic or Amazon (the store's one-time code).
+            // sign-in to GOG or Epic (the store's one-time code).
             if let Some(to) = args.iter().find_map(|a| a.strip_prefix("--hand-back-to=")) {
                 std::fs::write(format!("{to}.asked"), b"").unwrap();
                 let answer = match args.iter().find_map(|a| a.strip_prefix("--hand-back=")) {
                     Some("gog-sign-in") => r#"{"code":"one-time-code-1"}"#,
                     Some("epic-sign-in") => r#"{"code":"0123456789abcdef0123456789abcdef"}"#,
-                    Some("amazon-sign-in") => AMAZON_ANSWER,
                     _ => r#"{"steamid":"76561198000000001","owned":[570,440]}"#,
                 };
                 std::fs::write(to, answer).unwrap();
@@ -355,7 +351,6 @@ fn start_on(
                 // GOG hands back a one-time code, which the store then asks GOG about.
                 "gog" => r#"{"code":"one-time-code-1"}"#.to_string(),
                 "epic" => r#"{"code":"0123456789abcdef0123456789abcdef"}"#.to_string(),
-                "amazon" => AMAZON_ANSWER.to_string(),
                 _ => r#"{"steamid":"76561198000000001","owned":[620,440,10]}"#.to_string(),
             }))
         })),
@@ -410,7 +405,7 @@ fn start(preset: &str, shell: Shell) -> Session {
 /// What a person who put every suggestion for Crumpet Market itself away for good has: Home
 /// without its row of them, for the tests of the rows around it.
 fn no_tips() -> String {
-    let ids = "github updates tv steam gog epic amazon flatpak flathub kernel keyring browser community multilib android sync family music";
+    let ids = "github updates tv steam gog epic flatpak flathub kernel keyring browser community multilib android sync family music";
     let away: Vec<String> = ids.split(' ').map(|id| format!(r#"{{"tip":"{id}","since":1,"times":2}}"#)).collect();
     format!(r#"{{"settings":{{"welcomed":true,"tips_away":[{}]}}}}"#, away.join(","))
 }

@@ -2346,7 +2346,7 @@ export component TvShell inherits Rectangle {
     }
     // Is a sign-in to this source under way?
     pure function signing-in(id: string) -> bool {
-        return id == "github" ? Store.signin-state != 0 : id == "steam" ? Store.steam-state != 0 : id == "gog" ? Store.gog-state != 0 : id == "epic" ? Store.epic-state != 0 : id == "amazon" ? Store.amazon-state != 0 : false;
+        return id == "github" ? Store.signin-state != 0 : id == "steam" ? Store.steam-state != 0 : id == "gog" ? Store.gog-state != 0 : id == "epic" ? Store.epic-state != 0 : false;
     }
     // The same for the places asked about an app: F-Droid's is there with F-Droid.
     property <int> info-here: Store.information.length;
@@ -2439,10 +2439,13 @@ export component TvShell inherits Rectangle {
     // Epic: one row, to sign in or out.
     property <int> c-epic: Store.epic-available ? 1 : 0;
     property <int> r-epic: root.r-time + root.c-time;
-    // Amazon: the same.
-    property <int> c-amazon: Store.amazon-available ? 1 : 0;
-    property <int> r-amazon: root.r-epic + root.c-epic;
-    property <int> r-keys: root.r-amazon + root.c-amazon;
+    property <int> r-keys: root.r-epic + root.c-epic;
+    property <int> win-row: Store.windows-possible ? root.r-keys + root.c-keys : -1;
+    property <int> proton-row: Store.windows-possible && Store.windows-apps ? root.win-row + 1 : -1;
+    property <int> c-win: Store.windows-possible && Store.windows-apps ? 1 : 0;
+    property <int> r-gm: root.r-keys + root.c-keys + (Store.windows-possible ? 1 : 0) + root.c-win;
+    property <int> r-wa: root.r-gm + 2 * root.c-win;
+    property <int> n-wa: root.c-win * Store.windows-installed.length;
     // Family and adult content: six rows.
     property <int> r-fam: root.r-keys + root.c-keys;
     // Updates: checking when Crumpet Market opens, updating by itself, finding apps already
@@ -2855,16 +2858,6 @@ export component TvShell inherits Rectangle {
             } else {
                 Store.epic-signin-phone();
             }
-        } else if (root.sys-row == root.r-amazon && root.c-amazon > 0) {
-            if (Store.amazon-state != 0) {
-                Store.amazon-cancel();
-            } else if (Store.amazon-signed-in) {
-                if (root.confirmed(root.r-amazon)) {
-                    Store.amazon-signout();
-                }
-            } else {
-                Store.amazon-signin-phone();
-            }
         } else if (root.sys-row == root.r-gog && root.c-gog > 0) {
             if (Store.gog-state != 0) {
                 Store.gog-cancel();
@@ -3243,7 +3236,7 @@ export component TvShell inherits Rectangle {
     property <bool> asks-sign-in: Store.page-sign-in != 0 && Store.details-error == "" && !Store.details-loading && !root.need-base;
     property <string> sign-in-name: Store.page-sign-in == 3 ? "Steam" : Store.page-sign-in == 4 ? "GOG" : "Epic";
     // The first that is neither of those two, and the button after it.
-    property <int> s-one: root.busy ? (root.locked ? 0 : Store.install-step == "" ? 2 : 3) : root.paused ? 7 : root.waiting ? 8 : root.main-helper || root.need-base ? (root.helper-on ? (Store.helper-locked ? 0 : 3) : root.need-base && root.main-action != "" ? 5 : 0) : root.failed && Store.install-log != "" ? 9 : (root.is-update || root.outside) && Store.can-open ? 1 : root.asks-sign-in && !root.main-off ? 12 : (root.main-off || (Store.handoff-only && !root.main-helper && !root.need-base)) && Store.source-page != "" ? 6 : 0;
+    property <int> s-one: root.busy ? (root.locked ? 0 : Store.install-step == "" ? 2 : 3) : root.paused ? 7 : root.waiting ? 8 : root.main-helper || root.need-base ? (root.helper-on ? (Store.helper-locked ? 0 : 3) : root.need-base && root.main-action != "" ? 5 : 0) : root.failed && Store.install-log != "" ? 9 : (root.is-update || root.outside) && Store.can-open ? 1 : root.asks-sign-in && !root.main-off ? 12 : (root.main-off || (Store.handoff-only && !Store.handoff-to-page && !root.main-helper && !root.need-base)) && Store.source-page != "" ? 6 : 0;
     property <int> s-two: root.busy && !root.locked && Store.install-step == "" ? 3 : root.paused ? 4 : 0;
     property <int> s1: root.s-one != 0 ? root.s-one : root.s-ways != 0 ? root.s-ways : root.s-own;
     property <int> s2: root.s-two != 0 ? root.s-two : root.s1 == 0 || root.s1 == 10 ? 0 : root.s1 != 11 && root.s-ways != 0 ? root.s-ways : root.s-own;
@@ -3595,7 +3588,7 @@ export component TvShell inherits Rectangle {
     // and not now; or, while its code is shown, cancel.
     property <int> c-vote: Store.vote-state == 1 ? 2 : Store.vote-state == 2 ? (Store.signin-state == 0 ? 2 : Store.signin-state == 2 ? 1 : 0) : 0;
     // Keep this version, and (unless it is kept) whether it updates by itself.
-    property <int> c-hold: Store.in-library && Store.installed-version != "" && !Store.is-website ? (Store.held ? 1 : 2) : 0;
+    property <int> c-hold: Store.in-library && Store.installed-version != "" && !Store.is-website ? (Store.held || Store.without-updates ? 1 : 2) : 0;
     property <int> c-same: Store.app.source != "" && !Store.is-website && !Store.details-loading ? 1 : 0;
     // A GOG game's saves in GOG's cloud: how they stand; where both sides changed,
     // which to keep.
@@ -3790,7 +3783,7 @@ export component TvShell inherits Rectangle {
         if (i == root.o-vote && root.c-vote > 0) { return Store.vote-state == 1 ? @tr("It worked") : Store.signin-state == 0 ? @tr("Allow at GitHub") : @tr("Cancel signing in"); }
         if (i == root.o-vote + 1 && root.c-vote > 1) { return Store.vote-state == 1 ? @tr("It did not") : @tr("Not now"); }
         if (i == root.o-pause && root.c-pause > 0) { return root.busy ? @tr("Pause the download") : @tr("Cancel the download"); }
-        if (i == root.o-hold && root.c-hold > 0) { return Store.held ? @tr("Get updates again") : @tr("Keep this version"); }
+        if (i == root.o-hold && root.c-hold > 0) { return Store.without-updates ? Store.package-updates : Store.held ? @tr("Get updates again") : @tr("Keep this version"); }
         if (i == root.o-hold + 1 && root.c-hold > 1) { return Store.package-updates != "" ? Store.package-updates : @tr("Updates by itself"); }
         if (i == root.o-cloud && root.c-cloud > 0) { return @tr("Saves in GOG's cloud"); }
         if (i == root.o-cloud + 1 && root.c-cloud > 1) { return @tr("Keep this device's saves"); }
@@ -3852,7 +3845,9 @@ export component TvShell inherits Rectangle {
                 Store.discard-paused(Store.app.id);
             }
         } else if (root.m == root.o-hold && root.c-hold > 0) {
-            Store.toggle-hold();
+            if (!Store.without-updates) {
+                Store.toggle-hold();
+            }
         } else if (root.m == root.o-hold + 1 && root.c-hold > 1 && Store.package-updates == "") {
             Store.set-app-auto-update(Math.mod(Store.app-auto-update + 1, 3));
         } else if (root.m == root.o-cloud && root.c-cloud > 0) {
@@ -4518,8 +4513,7 @@ export component TvShell inherits Rectangle {
         : Store.store-signin-state == 2 ? 2
         : Store.steam-state == 3 ? 3
         : Store.gog-state == 3 ? 4
-        : Store.epic-state == 3 ? 5
-        : Store.amazon-state == 3 ? 6 : 0;
+        : Store.epic-state == 3 ? 5 : 0;
     // Remove asks twice: the first OK only arms it, until the remote moves on.
     property <bool> remove-armed: false;
     // What is coming down has the remote on Pause, not on a bar that does nothing;
@@ -6905,7 +6899,7 @@ export component TvShell inherits Rectangle {
                         u: root.u;
                         plugin: source;
                         label: source.account == 2 ? @tr("Signed in to {}", source.name) : @tr("Sign in to {}", source.name);
-                        explain: source.id == "github" ? SettingsWords.github : source.id == "steam" ? SettingsWords.steam-phone : source.id == "gog" ? SettingsWords.gog : source.id == "epic" ? SettingsWords.epic : SettingsWords.amazon;
+                        explain: source.id == "github" ? SettingsWords.github : source.id == "steam" ? SettingsWords.steam-phone : source.id == "gog" ? SettingsWords.gog : SettingsWords.epic;
                         note: (source.mark == 2 ? source.status + "\n" : "") + (source.account == 2 ? "" : root.ways) + root.keys-note;
                         wrong: Store.keys-trouble;
                         waiting: root.armed == root.r-accounts + i;
@@ -7462,17 +7456,6 @@ export component TvShell inherits Rectangle {
                         wrong: Store.keys-trouble;
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-epic;
                         clicked => { root.sys-row = root.r-epic; root.extra-ok(); }
-                    }
-                    if root.c-amazon > 0 : TvSetting {
-                        u: root.u;
-                        label: Store.amazon-signed-in ? @tr("Signed in. Crumpet Market knows {} in your Amazon library and marks them Owned.", Store.amazon-summary) : @tr("Amazon Games");
-                        explain: SettingsWords.amazon;
-                        waiting: root.armed == root.r-amazon;
-                        value: Store.amazon-state != 0 ? @tr("Stop waiting") : Store.amazon-signed-in ? (root.armed == root.r-amazon ? @tr("Press OK again") : @tr("Sign out")) : @tr("Sign in to Amazon");
-                        note: (Store.amazon-signed-in ? "" : root.ways) + root.keys-note;
-                        wrong: Store.keys-trouble;
-                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-amazon;
-                        clicked => { root.sys-row = root.r-amazon; root.extra-ok(); }
                     }
                     // Where sign-ins are kept, when that is a file because no keyring
                     // answered: the keyrings to install are a press away.
@@ -8657,7 +8640,7 @@ export component TvShell inherits Rectangle {
                                 HorizontalLayout {
                                     alignment: start;
                                     spacing: 9 * u;
-                                    Text { text: Store.app.author + (Store.app.verified ? "  ✓ " + @tr("verified") : ""); color: Theme.text-dim; font-size: 12 * u; overflow: elide; vertical-alignment: center; }
+                                    if Store.app.author != "" || Store.app.verified : Text { text: Store.app.author + (Store.app.verified ? "  ✓ " + @tr("verified") : ""); color: Theme.text-dim; font-size: 12 * u; overflow: elide; vertical-alignment: center; }
                                     // How well it suits this device, in a word or two.
                                     // (Not of what will not run here at all: how well it would
                                     // suit the device is then beside the point.)
@@ -8994,7 +8977,7 @@ export component TvShell inherits Rectangle {
                                             if Store.app.fig2 != "" : TvStat { u: root.u; opacity: fig-room.whole ? 1 : 0; value: Store.app.fig2; caption: Store.app.fig2-note; }
                                             // A source that keeps no such figures says so: never
                                             // another source's in their place.
-                                            if !Store.details-loading && Store.app.fig1 == "" && Store.app.source != "" : HorizontalLayout {
+                                            if !Store.details-loading && !Store.details-elsewhere && Store.app.fig1 == "" && Store.app.source != "" : HorizontalLayout {
                                                 spacing: 8 * u;
                                                 opacity: fig-room.whole ? 1 : 0;
                                                 Rectangle { width: 1 * u; background: Theme.stroke.brighter(0.5); }
@@ -9586,7 +9569,9 @@ export component TvShell inherits Rectangle {
             // people wrote there, one under another for as long as there are more ----
             if (root.has-reviews || root.can-review || Store.review-stores.length > 0) && root.dtab == 3 : HorizontalLayout {
                 spacing: 14 * u;
-                VerticalLayout {
+                // (No store has any, as of an app on Google Play, whose ratings are only on its own
+                // pages: the box to write one in has the whole width, not an empty space beside it.)
+                if Store.review-stores.length > 0 || root.rv-connect || Store.review-share >= 0 || Store.review-spread.length == 5 : VerticalLayout {
                     width: 236 * u;
                     alignment: start;
                     spacing: 5 * u;
@@ -12213,7 +12198,7 @@ export component TvShell inherits Rectangle {
         height: parent.height;
         u: root.u;
         tight: root.tight;
-        store: root.signing == 1 ? "GitHub" : root.signing == 2 ? Store.store-signin-name : root.signing == 3 ? "Steam" : root.signing == 4 ? "GOG" : root.signing == 5 ? "Epic" : "Amazon";
+        store: root.signing == 1 ? "GitHub" : root.signing == 2 ? Store.store-signin-name : root.signing == 3 ? "Steam" : root.signing == 4 ? "GOG" : "Epic";
         ready: root.signing != 1 || Store.signin-state == 2;
         picture: root.signing == 1 ? Store.signin-picture : root.signing == 2 ? Store.store-signin-picture : root.signing == 3 ? Store.steam-qr : Store.phone-picture;
         code: root.signing == 1 ? Store.signin-code : root.signing == 2 ? Store.store-signin-code : Store.phone-code;

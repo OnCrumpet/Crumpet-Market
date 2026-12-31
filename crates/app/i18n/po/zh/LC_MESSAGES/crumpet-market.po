@@ -422,14 +422,6 @@ msgctxt "SettingsCards"
 msgid "Always pick the lowest price"
 msgstr "总是选择最低价格"
 
-msgctxt "AmazonAccount"
-msgid "Amazon Games"
-msgstr "Amazon Games"
-
-msgctxt "TvShell"
-msgid "Amazon Games"
-msgstr "Amazon Games"
-
 msgctxt "TvShell"
 msgid "An add-on for {}. It is of no use without it."
 msgstr "{} 的附加组件。没有它就毫无用处。"
@@ -1221,10 +1213,6 @@ msgstr "确认移除 {}"
 msgctxt "PluginPanel"
 msgid "Confirm removing {}"
 msgstr "确认移除 {}"
-
-msgctxt "AmazonAccount"
-msgid "Confirm signing out of Amazon"
-msgstr "确认退出 Amazon"
 
 msgctxt "EpicAccount"
 msgid "Confirm signing out of Epic"
@@ -3222,6 +3210,10 @@ msgctxt "PluginsBody"
 msgid "No one has shared a plugin that works on this device."
 msgstr "还没有人分享能在此设备上使用的插件。"
 
+msgctxt "LibraryBody"
+msgid "No updates found"
+msgstr "未发现更新"
+
 msgctxt "GateOverlay"
 msgid "No, I am not"
 msgstr "不，我不是"
@@ -4153,10 +4145,6 @@ msgstr "再按一次以移除"
 msgctxt "SettingsCards"
 msgid "Press again to remove them"
 msgstr "再按一次以删除它们"
-
-msgctxt "AmazonAccount"
-msgid "Press again to sign out"
-msgstr "再按一次以退出登录"
 
 msgctxt "EpicAccount"
 msgid "Press again to sign out"
@@ -5275,10 +5263,6 @@ msgid "Show all installed apps"
 msgstr "显示所有已安装的应用"
 
 msgctxt "LibraryBody"
-msgid "Show all of your Amazon games"
-msgstr "显示你的全部 Amazon 游戏"
-
-msgctxt "LibraryBody"
 msgid "Show all of your Epic games"
 msgstr "显示你的全部 Epic 游戏"
 
@@ -5337,10 +5321,6 @@ msgstr "显示更少"
 msgctxt "LibraryBody"
 msgid "Show fewer installed apps"
 msgstr "显示较少已安装的应用"
-
-msgctxt "LibraryBody"
-msgid "Show fewer of your Amazon games"
-msgstr "显示较少的 Amazon 游戏"
 
 msgctxt "LibraryBody"
 msgid "Show fewer of your Epic games"
@@ -5508,10 +5488,6 @@ msgctxt "SteamAccount"
 msgid "Sign in in a browser"
 msgstr "在浏览器中登录"
 
-msgctxt "AmazonAccount"
-msgid "Sign in on Amazon's page in the window that opened. Close it to stop."
-msgstr "在打开的窗口中的 Amazon 页面上登录。关闭窗口即可停止。"
-
 msgctxt "EpicAccount"
 msgid "Sign in on Epic's page in the window that opened. Close it to stop."
 msgstr "在打开的窗口中的 Epic 页面上登录。关闭窗口即可停止。"
@@ -5547,14 +5523,6 @@ msgstr "在这台电视上登录"
 msgctxt "TvSignIn"
 msgid "Sign in on this handheld"
 msgstr "在这台掌机上登录"
-
-msgctxt "AmazonAccount"
-msgid "Sign in to Amazon"
-msgstr "登录 Amazon"
-
-msgctxt "TvShell"
-msgid "Sign in to Amazon"
-msgstr "登录 Amazon"
 
 msgctxt "EpicAccount"
 msgid "Sign in to Epic"
@@ -5597,10 +5565,6 @@ msgid "Sign in to Steam, to see what you own"
 msgstr "登录 Steam，查看你拥有的内容"
 
 msgctxt "SettingsWords"
-msgid "Sign in to see the games you got from Amazon, with Prime for instance, install them and start them. Amazon's own sign-in page opens, and your password goes to Amazon alone. Amazon has no official way for other apps to do this: Crumpet Market uses Nile, an open program made for it, which is fetched when you first sign in. It can stop working when Amazon changes something. This device then shows as \"Amazon Games\" among the devices in your Amazon account. The key Amazon gives is one for your account, not for the games alone: it is kept in the same place as your other sign-ins and used for the games only; signing out ends it."
-msgstr "登录后即可查看、安装和启动你从 Amazon 获得的游戏，例如随 Prime 获得的游戏。会打开 Amazon 自己的登录页面，你的密码只会发送给 Amazon。Amazon 没有为其他应用提供官方方式：Crumpet Market 使用专为此制作的开放程序 Nile，在你首次登录时获取。当 Amazon 做出更改时，它可能会停止工作。之后，此设备会以 \"Amazon Games\" 的名称出现在你 Amazon 账户的设备列表中。Amazon 给出的密钥适用于你的整个账户，而不只是游戏：它与你的其他登录信息保存在同一位置，并且只用于游戏；退出登录后即失效。"
-
-msgctxt "SettingsWords"
 msgid "Sign in to see which GOG games you already own. Crumpet Market keeps the key GOG gives it, in the same place as your other sign-ins, so that it can fetch your games; signing out removes it."
 msgstr "登录以查看您已拥有哪些 GOG 游戏。Crumpet Market 会把 GOG 给它的密钥与您的其他登录信息保存在同一处，以便获取您的游戏；退出登录会将其删除。"
 
@@ -5640,10 +5604,6 @@ msgctxt "SteamAccount"
 msgid "Sign in with a QR code"
 msgstr "用二维码登录"
 
-msgctxt "AmazonAccount"
-msgid "Sign out"
-msgstr "退出登录"
-
 msgctxt "EpicAccount"
 msgid "Sign out"
 msgstr "退出登录"
@@ -5667,10 +5627,6 @@ msgstr "退出登录"
 msgctxt "TvShell"
 msgid "Sign out"
 msgstr "退出登录"
-
-msgctxt "AmazonAccount"
-msgid "Sign out of Amazon"
-msgstr "退出 Amazon"
 
 msgctxt "EpicAccount"
 msgid "Sign out of Epic"
@@ -5747,14 +5703,6 @@ msgstr "已以 {1} 登录 {0}"
 msgctxt "TvShell"
 msgid "Signed in to {}"
 msgstr "已登录 {}"
-
-msgctxt "AmazonAccount"
-msgid "Signed in. Crumpet Market knows {} in your Amazon library and marks them Owned."
-msgstr "已登录。Crumpet Market 已知你的 Amazon 库中有 {}，并将它们标记为“已拥有”。"
-
-msgctxt "TvShell"
-msgid "Signed in. Crumpet Market knows {} in your Amazon library and marks them Owned."
-msgstr "已登录。Crumpet Market 已知你的 Amazon 库中有 {}，并将它们标记为“已拥有”。"
 
 msgctxt "EpicAccount"
 msgid "Signed in. Crumpet Market knows {} in your Epic library and marks them Owned."
@@ -5984,10 +5932,6 @@ msgctxt "SettingsCards"
 msgid "Stop keeping your list in that folder"
 msgstr "停止将你的列表保存在该文件夹中"
 
-msgctxt "AmazonAccount"
-msgid "Stop waiting"
-msgstr "停止等待"
-
 msgctxt "EpicAccount"
 msgid "Stop waiting"
 msgstr "停止等待"
@@ -6007,10 +5951,6 @@ msgstr "停止等待"
 msgctxt "TvShell"
 msgid "Stop waiting"
 msgstr "停止等待"
-
-msgctxt "AmazonAccount"
-msgid "Stop waiting for Amazon"
-msgstr "停止等待 Amazon"
 
 msgctxt "EpicAccount"
 msgid "Stop waiting for Epic"
@@ -7471,10 +7411,6 @@ msgstr "系统的密钥环已锁定或没有响应。在密钥环解锁的情况
 msgctxt "ComparePanel"
 msgid "Yours"
 msgstr "已拥有"
-
-msgctxt "LibraryBody"
-msgid "Yours on Amazon"
-msgstr "你在 Amazon 上的游戏"
 
 msgctxt "LibraryBody"
 msgid "Yours on Epic"

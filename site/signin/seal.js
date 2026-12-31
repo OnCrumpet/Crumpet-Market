@@ -73,14 +73,15 @@ function asked(hash) {
   }
   if (!key || key.length !== 32) return null;
   const what = said.get('s');
-  if (what !== 'gog' && what !== 'epic' && what !== 'amazon') return null;
+  if (what !== 'gog' && what !== 'epic') return null;
   return { to, key, what, language: (said.get('l') || 'en').slice(0, 2) };
 }
 
 // The letters a typed code is made of (no I, L, O or U), and which sign-in and which kind
 // of home address its first ones say: Crumpet Fetch's `phone.rs` has the whole layout.
 const TYPED = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
-const SIGN_INS = ['gog', 'epic', 'amazon', 'steam'];
+// (The third was a store that is signed in to no more: its codes are not taken.)
+const SIGN_INS = ['gog', 'epic', null, 'steam'];
 
 const hex = (bytes) => Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
 const sha256 = async (bytes) => new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
@@ -136,40 +137,15 @@ async function named(name, key) {
 const STORES = {
   gog: { name: 'GOG', has: 'code=' },
   epic: { name: 'Epic', has: 'authorizationCode' },
-  amazon: { name: 'Amazon', has: 'authorization_code=' },
 };
 
-// What Amazon is told of the TV, and what its one-time code is good with: both worked out
-// from the key, so that the TV has them too. Amazon is told only the second's SHA-256.
-async function forAmazon(key) {
-  const serial = hex((await named('crumpet amazon serial\n', key)).slice(0, 16)).toUpperCase();
-  const verifier = hex(await named('crumpet amazon verifier\n', key));
-  return { serial, verifier };
-}
-
-// The store's own sign-in page. The same three addresses Crumpet Market opens in its own
+// The store's own sign-in page. The same two addresses Crumpet Market opens in its own
 // window on a computer, each in the name of that store's own app.
-async function opens(want) {
+function opens(want) {
   if (want.what === 'gog') {
     return 'https://auth.gog.com/auth?client_id=46899977096215655&redirect_uri=https%3A%2F%2Fembed.gog.com%2Fon_login_success%3Forigin%3Dclient&response_type=code&layout=client2';
   }
-  if (want.what === 'epic') {
-    return 'https://www.epicgames.com/id/login?redirectUrl=https%3A//www.epicgames.com/id/api/redirect%3FclientId%3D34a02cf8f4414e29b15921876da36f9a%26responseType%3Dcode';
-  }
-  const { serial, verifier } = await forAmazon(want.key);
-  const text = new TextEncoder();
-  const id = 'http%3A%2F%2Fspecs.openid.net%2Fauth%2F2.0';
-  return (
-    `https://www.amazon.com/ap/signin?openid.ns=${id}` +
-    `&openid.claimed_id=${id}%2Fidentifier_select&openid.identity=${id}%2Fidentifier_select` +
-    '&openid.mode=checkid_setup&openid.oa2.scope=device_auth_access' +
-    '&openid.ns.oa2=http%3A%2F%2Fwww.amazon.com%2Fap%2Fext%2Foauth%2F2' +
-    '&openid.oa2.response_type=code&openid.oa2.code_challenge_method=S256' +
-    `&openid.oa2.client_id=device%3A${hex(text.encode(`${serial}#A2UMVHOX7UP4V7`))}&language=en_US&marketPlaceId=ATVPDKIKX0DER` +
-    '&openid.return_to=https%3A%2F%2Fwww.amazon.com&openid.pape.max_auth_age=0' +
-    '&openid.assoc_handle=amzn_sonic_games_launcher&pageId=amzn_sonic_games_launcher' +
-    `&openid.oa2.code_challenge=${toLetters(await sha256(text.encode(verifier)))}`
-  );
+  return 'https://www.epicgames.com/id/login?redirectUrl=https%3A//www.epicgames.com/id/api/redirect%3FclientId%3D34a02cf8f4414e29b15921876da36f9a%26responseType%3Dcode';
 }
 
 // The one-time code in what the person pasted: the address the store's sign-in ended at
@@ -180,11 +156,6 @@ function codeIn(pasted, what) {
     const said = /"authorizationCode"\s*:\s*"([0-9a-fA-F]{32})"/.exec(text);
     if (said) return said[1];
     return /^[0-9a-fA-F]{32}$/.test(text) ? text : null;
-  }
-  if (what === 'amazon') {
-    const inAddress = /[?&]openid\.oa2\.authorization_code=([A-Za-z0-9][A-Za-z0-9._-]{7,399})(?:[&#]|$)/.exec(text);
-    if (inAddress) return inAddress[1];
-    return /^[A-Za-z0-9][A-Za-z0-9._-]{7,399}$/.test(text) && !/amazon/i.test(text) ? text : null;
   }
   const inAddress = /[?&]code=([A-Za-z0-9_-]{8,400})(?:[&#]|$)/.exec(text);
   if (inAddress) return inAddress[1];
@@ -208,4 +179,4 @@ function onward(to, sealed) {
   return `http://${to}?d=${sealed}`;
 }
 
-if (typeof module !== 'undefined') module.exports = { toLetters, fromLetters, onHomeNetwork, asked, askedFor, forAmazon, opens, codeIn, seal, onward };
+if (typeof module !== 'undefined') module.exports = { toLetters, fromLetters, onHomeNetwork, asked, askedFor, opens, codeIn, seal, onward };

@@ -951,14 +951,10 @@ impl App {
                             }
                             // So is one bought at a store the person added.
                             let _loan = app.lend_store_key(&work_option.asset.url)?;
-                            // One from their Epic or Amazon library likewise.
+                            // One from their Epic library likewise.
                             let from_epic = work_option.plan.action == install::Action::EpicGame;
                             if from_epic {
                                 app.lend_epic()?;
-                            }
-                            let from_amazon = work_option.plan.action == install::Action::AmazonGame;
-                            if from_amazon {
-                                app.lend_amazon()?;
                             }
                             // On the machine the store asks of its system updates: on a TV, a
                             // package file's password is asked for on screen; in the demo and
@@ -984,9 +980,6 @@ impl App {
                             }
                             if from_epic {
                                 crumpet_fetch_accounts::epic_account::take_back();
-                            }
-                            if from_amazon {
-                                crumpet_fetch_accounts::amazon_account::take_back();
                             }
                             done?
                         };
@@ -1301,7 +1294,7 @@ impl App {
                         app.clear_left_behind(ui);
                         app.updates.lock().unwrap().insert(id, finished.update.clone());
                         if on_page {
-                            store.set_installed_version(version.as_str().into());
+                            store.set_installed_version(crate::details::version_on_page(Some(&finished.entry)));
                         }
                         app.refresh(ui);
                         if updating_in_place {

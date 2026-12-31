@@ -422,14 +422,6 @@ msgctxt "SettingsCards"
 msgid "Always pick the lowest price"
 msgstr "常に最も安い価格を選ぶ"
 
-msgctxt "AmazonAccount"
-msgid "Amazon Games"
-msgstr "Amazon Games"
-
-msgctxt "TvShell"
-msgid "Amazon Games"
-msgstr "Amazon Games"
-
 msgctxt "TvShell"
 msgid "An add-on for {}. It is of no use without it."
 msgstr "{} 用のアドオンです。本体がなければ役に立ちません。"
@@ -1221,10 +1213,6 @@ msgstr "{} の削除を確認"
 msgctxt "PluginPanel"
 msgid "Confirm removing {}"
 msgstr "{} の削除を確認"
-
-msgctxt "AmazonAccount"
-msgid "Confirm signing out of Amazon"
-msgstr "Amazon からのサインアウトを確認"
 
 msgctxt "EpicAccount"
 msgid "Confirm signing out of Epic"
@@ -3222,6 +3210,10 @@ msgctxt "PluginsBody"
 msgid "No one has shared a plugin that works on this device."
 msgstr "このデバイスで使えるプラグインは、まだ共有されていません。"
 
+msgctxt "LibraryBody"
+msgid "No updates found"
+msgstr "アップデートは見つかりませんでした"
+
 msgctxt "GateOverlay"
 msgid "No, I am not"
 msgstr "いいえ、違います"
@@ -4153,10 +4145,6 @@ msgstr "もう一度押すと削除します"
 msgctxt "SettingsCards"
 msgid "Press again to remove them"
 msgstr "もう一度押すとまとめて削除します"
-
-msgctxt "AmazonAccount"
-msgid "Press again to sign out"
-msgstr "もう一度押すとサインアウトします"
 
 msgctxt "EpicAccount"
 msgid "Press again to sign out"
@@ -5275,10 +5263,6 @@ msgid "Show all installed apps"
 msgstr "インストール済みのアプリをすべて表示"
 
 msgctxt "LibraryBody"
-msgid "Show all of your Amazon games"
-msgstr "Amazon のゲームをすべて表示"
-
-msgctxt "LibraryBody"
 msgid "Show all of your Epic games"
 msgstr "Epic のゲームをすべて表示"
 
@@ -5337,10 +5321,6 @@ msgstr "表示を減らす"
 msgctxt "LibraryBody"
 msgid "Show fewer installed apps"
 msgstr "インストール済みのアプリの表示を減らす"
-
-msgctxt "LibraryBody"
-msgid "Show fewer of your Amazon games"
-msgstr "Amazon のゲームの表示を減らす"
 
 msgctxt "LibraryBody"
 msgid "Show fewer of your Epic games"
@@ -5508,10 +5488,6 @@ msgctxt "SteamAccount"
 msgid "Sign in in a browser"
 msgstr "ブラウザーでサインイン"
 
-msgctxt "AmazonAccount"
-msgid "Sign in on Amazon's page in the window that opened. Close it to stop."
-msgstr "開いたウィンドウで Amazon のページにサインインしてください。中止するにはウィンドウを閉じます。"
-
 msgctxt "EpicAccount"
 msgid "Sign in on Epic's page in the window that opened. Close it to stop."
 msgstr "開いたウィンドウで Epic のページにサインインしてください。中止するにはウィンドウを閉じます。"
@@ -5547,14 +5523,6 @@ msgstr "このテレビでサインイン"
 msgctxt "TvSignIn"
 msgid "Sign in on this handheld"
 msgstr "この携帯ゲーム機でサインイン"
-
-msgctxt "AmazonAccount"
-msgid "Sign in to Amazon"
-msgstr "Amazon にサインイン"
-
-msgctxt "TvShell"
-msgid "Sign in to Amazon"
-msgstr "Amazon にサインイン"
 
 msgctxt "EpicAccount"
 msgid "Sign in to Epic"
@@ -5597,10 +5565,6 @@ msgid "Sign in to Steam, to see what you own"
 msgstr "Steam にサインインして所有しているものを表示"
 
 msgctxt "SettingsWords"
-msgid "Sign in to see the games you got from Amazon, with Prime for instance, install them and start them. Amazon's own sign-in page opens, and your password goes to Amazon alone. Amazon has no official way for other apps to do this: Crumpet Market uses Nile, an open program made for it, which is fetched when you first sign in. It can stop working when Amazon changes something. This device then shows as \"Amazon Games\" among the devices in your Amazon account. The key Amazon gives is one for your account, not for the games alone: it is kept in the same place as your other sign-ins and used for the games only; signing out ends it."
-msgstr "サインインすると、Prime などで Amazon から入手したゲームを表示、インストール、起動できます。Amazon のサインインページが開き、パスワードは Amazon にだけ送られます。Amazon はほかのアプリ向けの公式な方法を用意していません。Crumpet Market は、そのために作られたオープンなプログラム Nile を使い、最初のサインイン時に取得します。Amazon が何かを変更すると、動かなくなることがあります。このデバイスは、Amazon アカウントのデバイス一覧に \"Amazon Games\" として表示されます。Amazon が渡すキーは、ゲームだけでなくアカウント全体のものです。ほかのサインイン情報と同じ場所に保存し、ゲームのためだけに使います。サインアウトすると無効になります。"
-
-msgctxt "SettingsWords"
 msgid "Sign in to see which GOG games you already own. Crumpet Market keeps the key GOG gives it, in the same place as your other sign-ins, so that it can fetch your games; signing out removes it."
 msgstr "サインインすると、すでに持っている GOG のゲームがわかります。Crumpet Market は GOG から受け取ったキーを、ほかのサインイン情報と同じ場所に保存し、あなたのゲームを取得できるようにします。サインアウトすると削除されます。"
 
@@ -5640,10 +5604,6 @@ msgctxt "SteamAccount"
 msgid "Sign in with a QR code"
 msgstr "QR コードでサインイン"
 
-msgctxt "AmazonAccount"
-msgid "Sign out"
-msgstr "サインアウト"
-
 msgctxt "EpicAccount"
 msgid "Sign out"
 msgstr "サインアウト"
@@ -5667,10 +5627,6 @@ msgstr "サインアウト"
 msgctxt "TvShell"
 msgid "Sign out"
 msgstr "サインアウト"
-
-msgctxt "AmazonAccount"
-msgid "Sign out of Amazon"
-msgstr "Amazon からサインアウト"
 
 msgctxt "EpicAccount"
 msgid "Sign out of Epic"
@@ -5747,14 +5703,6 @@ msgstr "{0} に {1} としてサインイン済み"
 msgctxt "TvShell"
 msgid "Signed in to {}"
 msgstr "{} にサインインしました"
-
-msgctxt "AmazonAccount"
-msgid "Signed in. Crumpet Market knows {} in your Amazon library and marks them Owned."
-msgstr "サインインしました。Crumpet Market は Amazon ライブラリの {} を認識し、「所有済み」と表示します。"
-
-msgctxt "TvShell"
-msgid "Signed in. Crumpet Market knows {} in your Amazon library and marks them Owned."
-msgstr "サインインしました。Crumpet Market は Amazon ライブラリの {} を認識し、「所有済み」と表示します。"
 
 msgctxt "EpicAccount"
 msgid "Signed in. Crumpet Market knows {} in your Epic library and marks them Owned."
@@ -5984,10 +5932,6 @@ msgctxt "SettingsCards"
 msgid "Stop keeping your list in that folder"
 msgstr "そのフォルダーへのリストの保存をやめる"
 
-msgctxt "AmazonAccount"
-msgid "Stop waiting"
-msgstr "待つのをやめる"
-
 msgctxt "EpicAccount"
 msgid "Stop waiting"
 msgstr "待つのをやめる"
@@ -6007,10 +5951,6 @@ msgstr "待つのをやめる"
 msgctxt "TvShell"
 msgid "Stop waiting"
 msgstr "待つのをやめる"
-
-msgctxt "AmazonAccount"
-msgid "Stop waiting for Amazon"
-msgstr "Amazon を待つのをやめる"
 
 msgctxt "EpicAccount"
 msgid "Stop waiting for Epic"
@@ -7471,10 +7411,6 @@ msgstr "システムのキーリングがロックされているか、応答し
 msgctxt "ComparePanel"
 msgid "Yours"
 msgstr "所有済み"
-
-msgctxt "LibraryBody"
-msgid "Yours on Amazon"
-msgstr "Amazon にあるあなたのゲーム"
 
 msgctxt "LibraryBody"
 msgid "Yours on Epic"

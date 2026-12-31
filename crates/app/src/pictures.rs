@@ -1394,7 +1394,7 @@ impl App {
         }
         // All that an account owns, which can be a thousand games, nearly all out of view.
         let mut owned: HashSet<String> = HashSet::new();
-        for cards in [store.get_owned(), store.get_owned_epic(), store.get_owned_amazon()] {
+        for cards in [store.get_owned(), store.get_owned_epic()] {
             shown.extend(cards.iter().map(|c| c.id.to_string()));
             owned.extend(cards.iter().map(|c| c.id.to_string()));
         }
@@ -1930,7 +1930,6 @@ impl App {
         }
         repaint(store.get_owned());
         repaint(store.get_owned_epic());
-        repaint(store.get_owned_amazon());
         repaint(store.get_favourites());
         repaint(store.get_add_ons());
         repaint(store.get_also_installed());
