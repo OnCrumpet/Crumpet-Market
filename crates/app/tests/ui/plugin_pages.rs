@@ -233,6 +233,45 @@ fn a_plugin_that_is_off_is_asked_for_its_picture_once_it_is_on() {
     assert_eq!(wide("flathub"), 64);
 }
 
+/// Where what is known of an app's safety and its service comes from: a row each, that says
+/// what the place learns. The ones whose whole list is fetched are not named among those
+/// told which app is looked at.
+#[test]
+fn the_places_that_know_of_an_apps_safety_are_plugins_too() {
+    const LIST: &str = "Crumpet Market fetches its whole list, at most once a day, and searches it on this device. Which app you are looking at is not told. Switched off, the list is not fetched, and nothing from it is shown.";
+    const SITE: &str = "When you open the page of an app that has a website, it is told that website. Like any website it sees this device's network address. Switched off, it is not asked, and nothing from it is shown.";
+    const FILE: &str = "When you open an Android app's page, Crumpet Market fetches a small part of its file from where the app is downloaded, and looks in it for known trackers on this device. Nobody else is asked. Switched off, that part is not fetched. A file you download is still looked through, on this device.";
+    let android = ["info:izzyondroid-rebuilt", "info:trackers"];
+    for shell in [Shell::Desktop, Shell::Mobile] {
+        let s = start("linux-x64-arch", shell);
+        s.click("Plugins");
+        assert!(rows(&s, PLACES).iter().all(|row| !android.contains(&row.id.as_str())), "{shell:?}: no Android apps");
+        let asked = s.store().get_places_asked();
+        assert!(asked.contains("ToS;DR") && !asked.contains("CISA") && !asked.contains("Pwned"), "{shell:?}: {asked}");
+        let lists = "CISA, Have I Been Pwned, 2FA Directory, JustDeleteMe's list at GitHub";
+        assert_eq!(s.store().get_lists_asked(), lists, "{shell:?}");
+        for id in ["cisa", "haveibeenpwned", "2fa-directory", "justdeleteme"] {
+            s.open_plugin(&format!("info:{id}"));
+            assert!(!s.labelled(LIST).is_empty(), "{shell:?}: {id}");
+            s.store().invoke_switch_plugin(format!("info:{id}").into(), false);
+        }
+        assert_eq!(s.store().get_lists_asked(), "", "{shell:?}");
+        s.open_plugin("info:tosdr");
+        assert!(!s.labelled(SITE).is_empty(), "{shell:?}");
+        s.store().invoke_switch_plugin("info:tosdr".into(), false);
+        assert!(!s.store().get_places_asked().contains("ToS;DR"), "{shell:?}");
+    }
+    let s = start("android-arm64", Shell::Mobile);
+    s.click("Plugins");
+    for id in android {
+        assert!(row(&s, id).on, "{id}");
+    }
+    let asked = s.store().get_places_asked();
+    assert!(asked.contains("IzzyOnDroid's records at Codeberg") && !asked.contains("Trackers"), "{asked}");
+    s.open_plugin("info:trackers");
+    assert!(!s.labelled(FILE).is_empty());
+}
+
 /// Switched off, what the ratings service said goes from Home as well.
 #[test]
 fn home_shows_no_review_once_the_ratings_service_is_off() {

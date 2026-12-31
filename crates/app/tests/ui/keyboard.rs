@@ -132,7 +132,7 @@ fn page_keys_move_a_page_along() {
     let top = |label: &str| s.labelled(label).last().map(|e| e.absolute_position().y);
     s.store().set_page(3);
     s.store().set_settings_section(3);
-    let heading = "Licences you accepted";
+    let heading = "Trailers";
     let before = top(heading).expect("the heading is on the page");
     s.press(Key::End);
     // (What is under it is longer than the window: its heading leaves at the top.)
