@@ -1515,6 +1515,11 @@ fn a_games_page_says_whether_this_computer_is_enough_for_it() {
         let (mark, title, _, more) = told(Some(on(Some(32 * GB), Some(100 * GB)))).expect("said");
         assert_eq!((mark, title.as_str()), (0, "Strong enough to run it well"), "{shell:?}");
         assert!(more.contains("Memory: asks for 16 GB. Here: 32 GB, enough"), "{shell:?}: {more}");
+        // As much as it asks for at least, and less than is recommended: held against the least.
+        let (mark, title, _, more) = told(Some(on(Some(8 * GB), Some(100 * GB)))).expect("said");
+        assert_eq!((mark, title.as_str()), (0, "Strong enough to run it"), "{shell:?}");
+        assert!(more.contains("Memory: asks for 8 GB. Here: 8 GB, enough"), "{shell:?}: {more}");
+        assert!(!more.contains("not enough"), "{shell:?}: {more}");
         let (mark, title, note, more) = told(Some(on(Some(4 * GB), Some(100 * GB)))).expect("said");
         assert_eq!((mark, title.as_str()), (2, "This computer is not enough for it"), "{shell:?}");
         assert!(note.contains("Memory"), "{shell:?}: {note}");

@@ -779,8 +779,13 @@ impl App {
         if let Some(made) = crate::models::put_by(store.get_glance(), first, same) {
             store.set_glance(made);
         }
+        let named = |list: slint::ModelRc<crate::Check>| list.iter().map(|check| check.title).collect::<Vec<_>>();
+        let before = named(store.get_glance_all());
         if let Some(made) = crate::models::put_by(store.get_glance_all(), all, same) {
             store.set_glance_all(made);
+        }
+        if named(store.get_glance_all()) != before {
+            store.set_glance_turn(store.get_glance_turn().wrapping_add(1));
         }
     }
 

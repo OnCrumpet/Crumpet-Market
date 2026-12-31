@@ -1110,6 +1110,10 @@ export global Store {
     in property <[Check]> glance;
     // The same, all of them, most important first: the three above stand for these.
     in property <[Check]> glance-all;
+    // Counts on whenever other entries stand in that list, or they stand in another order;
+    // and where the one of this title is now, which was at this place: -1 where it is gone.
+    in property <int> glance-turn;
+    pure callback glance-place(string, int) -> int;
     // In a few words, how it is known to run here ("Tested by Valve"); "" where
     // nothing is known. `runs` is the whole of it.
     in property <string> runs-brief;

@@ -6,11 +6,93 @@ use crate::i18n::tr;
 use crate::{App, Store};
 use crumpet_fetch::computer::Computer;
 use crumpet_fetch::model::{AppId, SourceKind};
-use crumpet_fetch::needs::{Answer, Overall, Verdict};
+use crumpet_fetch::needs::{Answer, Needs, Overall, Verdict};
 use slint::ComponentHandle;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
+
+/// The disk a game is on or would go to: its room and its kind are compared too.
+#[derive(Debug, PartialEq)]
+enum Disk {
+    /// The game is in this folder, and has its room.
+    Taken(PathBuf),
+    /// It would go to one of these: the one with the most room first.
+    Free(Vec<PathBuf>),
+    /// Its own launcher asks where to put it.
+    Asked,
+    /// It is here, and nobody says where.
+    Unknown,
+}
+
+/// Which disk that is, for a game of `source`: `found` is the folder it is in, `installed`
+/// whether it is here at all, `libraries` Steam's, and `own` the folder Crumpet Market puts games in.
+/// `room` measures a folder's disk ([`crate::room::disk_space`]).
+fn disk_of(
+    source: SourceKind,
+    found: Option<PathBuf>,
+    installed: bool,
+    libraries: Vec<PathBuf>,
+    own: PathBuf,
+    room: impl Fn(&Path) -> Option<(u64, u64)>,
+) -> Disk {
+    if let Some(folder) = found {
+        return Disk::Taken(folder);
+    }
+    if installed {
+        return Disk::Unknown;
+    }
+    if matches!(source, SourceKind::Launchers | SourceKind::MicrosoftStore) {
+        return Disk::Asked;
+    }
+    let libraries = if source == SourceKind::Steam { libraries } else { Vec::new() };
+    let mut measured: Vec<(Option<(u64, u64)>, PathBuf)> = Vec::new();
+    for folder in libraries.into_iter().filter(|folder| folder.is_dir()) {
+        // (Two libraries on one disk are one answer, and reading a computer takes a while.)
+        let disk = room(&folder);
+        if disk.is_none() || measured.iter().all(|(other, _)| *other != disk) {
+            measured.push((disk, folder));
+        }
+    }
+    measured.sort_by_key(|(disk, _)| std::cmp::Reverse(*disk));
+    match measured.is_empty() {
+        true => Disk::Free(vec![own]),
+        false => Disk::Free(measured.into_iter().map(|(_, folder)| folder).collect()),
+    }
+}
+
+/// Hold a game's needs against this computer, which `read` tells for a folder. Of several
+/// disks the one that serves the game best counts: the person picks it in Steam. (The one
+/// with the most room may be a hard disk, and the game need a solid-state drive.)
+fn compare(needs: Needs, disk: &Disk, read: impl Fn(&Path) -> Option<Computer>, own: &Path) -> Option<Answer> {
+    match disk {
+        // (On a hard disk where a solid-state drive is asked for, the disk is not enough, and
+        // the computer may be: a game can be moved.)
+        Disk::Taken(folder) => {
+            let mut here = read(folder)?;
+            here.ssd = here.ssd.filter(|ssd| *ssd);
+            Some(needs.once_installed().on(&here))
+        }
+        // (On this disk where that will do. Where it will not, there may be another.)
+        Disk::Asked => {
+            let mut here = read(own)?;
+            here.free = here.free.filter(|free| needs.minimum.space.is_none_or(|space| *free >= space));
+            here.ssd = here.ssd.filter(|ssd| *ssd);
+            Some(needs.on(&here))
+        }
+        Disk::Unknown => Some(needs.once_installed().on(&Computer { free: None, ssd: None, ..read(own)? })),
+        Disk::Free(folders) => {
+            let answers = folders.iter().filter_map(|folder| Some(needs.on(&read(folder)?)));
+            answers.min_by_key(|answer| match &answer.overall {
+                Overall::RunsWell => (0, 0),
+                Overall::ShouldRun => (1, 0),
+                Overall::CannotTell(parts) => (2, parts.len()),
+                Overall::NoRoom => (3, 0),
+                Overall::TooWeak(parts) => (4, parts.len()),
+            })
+        }
+    }
+}
 
 impl App {
     /// Ask what the open page's game needs, and compare. Nothing is said on a phone or a
@@ -41,13 +123,21 @@ impl App {
         let platform = self.platform.read().unwrap().clone();
         // (By Steam itself too, or any other way.)
         let installed = self.lead_is_here(&shown);
+        let copies = self.copies_of(&id);
         self.job(
             move |app| {
                 let needs = app.catalog().needs(&at_steam)?;
-                let here = Computer::here(&platform, &app.place_for(&id))?;
-                // (Its room is taken already.)
-                let needs = if installed { needs.once_installed() } else { needs };
-                Some(needs.on(&here))
+                let own = app.dirs.applications.clone();
+                let found = app.folder_of_game(&copies);
+                let disk = disk_of(
+                    id.source,
+                    found,
+                    installed,
+                    app.libraries_of_steam(),
+                    own.clone(),
+                    crate::room::disk_space,
+                );
+                compare(needs, &disk, |folder| Computer::here(&platform, folder), &own)
             },
             move |app, ui, answer| {
                 // (By then the page may be on another of the game's sources, which asks for itself.)
@@ -96,10 +186,10 @@ impl App {
             Overall::NoRoom => (2, 2, tr("Make room first")),
             Overall::CannotTell(unknown) => (1, 30, parts(unknown)),
         };
-        // Compared with what is recommended where there is that much to say, else with the
-        // least it asks for: one list, not two of nearly the same.
+        // Compared with the list that the title goes by: one, not two of nearly the same.
+        // (Under "Strong enough to run it", what is recommended read as too little of it.)
         let lines = match answer.overall {
-            Overall::RunsWell | Overall::ShouldRun if !answer.recommended.is_empty() => &answer.recommended,
+            Overall::RunsWell => &answer.recommended,
             _ => &answer.minimum,
         };
         let mut whole: Vec<String> = Vec::new();
@@ -133,14 +223,24 @@ impl App {
         copies.iter().any(|copy| state.installed(copy).is_some() || elsewhere.ids.contains(&copy.to_lowercase()))
     }
 
-    /// The folder a game would go to, for the room and the kind of its disk: Steam's library
-    /// with the most room for one of Steam's, the store's own for any other.
-    pub(crate) fn place_for(&self, id: &AppId) -> PathBuf {
-        let libraries = if id.source == SourceKind::Steam { self.libraries_of_steam() } else { Vec::new() };
-        let most =
-            libraries.into_iter().filter(|folder| folder.is_dir()).max_by_key(|folder| crate::room::disk_space(folder));
-        let folder = most.unwrap_or_else(|| self.dirs.applications.clone());
-        // (Not made before the first install: then the nearest folder that is there.)
-        folder.ancestors().find(|folder| folder.is_dir()).map(PathBuf::from).unwrap_or(folder)
+    /// Every copy of the game `id` there may be here, each with what starts it.
+    pub(crate) fn copies_of(&self, id: &AppId) -> Vec<(Option<String>, AppId)> {
+        let mut copies = vec![id.clone()];
+        copies.extend(self.sources_of(&id.to_string()).iter().filter_map(|(member, _)| AppId::parse(member)));
+        let state = self.state();
+        let program = |id: &AppId| state.installed(&id.to_string()).and_then(|app| app.path.clone());
+        copies.into_iter().map(|id| (program(&id), id)).collect()
+    }
+
+    /// The folder of the first of them that is installed, where it is known.
+    pub(crate) fn folder_of_game(&self, copies: &[(Option<String>, AppId)]) -> Option<PathBuf> {
+        let libraries = self.libraries_of_steam();
+        copies.iter().find_map(|(program, id)| {
+            let program = program.as_ref().map(Path::new);
+            crumpet_fetch_install::install::game_folder(&self.dirs, &libraries, id, program)
+        })
     }
 }
+
+#[cfg(test)]
+mod tests;

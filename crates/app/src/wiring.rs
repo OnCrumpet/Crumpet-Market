@@ -790,6 +790,17 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         rows.and_then(|rows| rows.iter().position(|row| row.title == title)).map_or(-1, |at| at as i32)
     });
     let weak = ui.as_weak();
+    ui.global::<Store>().on_glance_place(move |title, was| {
+        let Some(all) = weak.upgrade().map(|ui| ui.global::<Store>().get_glance_all()) else { return -1 };
+        // (Where two are called the same, the one that has not moved.)
+        let still = all.row_data(was.max(0) as usize).is_some_and(|check| check.title == title);
+        if still {
+            was
+        } else {
+            all.iter().position(|check| check.title == title).map_or(-1, |at| at as i32)
+        }
+    });
+    let weak = ui.as_weak();
     ui.global::<Store>().on_tv_gifts_place(move || {
         let rows = weak.upgrade().map(|ui| ui.global::<Store>().get_tv_rows());
         rows.and_then(|rows| rows.iter().position(|row| row.look == crate::giveaways::LOOK)).map_or(-1, |at| at as i32)
