@@ -135,7 +135,7 @@ fn what_is_said_of_this_computer_stays_when_the_source_is_changed() {
         let other = relay(&s);
         let said = || s.store().get_glance_all().iter().any(|row| row.more.contains("its page at Steam asks for"));
         let answer = needs.on(&Computer { memory: Some(4 << 30), ..Computer::unknown(&here) });
-        s.app.show_can_run(&s.store(), &s.store().get_app().id.to_string(), Some(answer));
+        s.app.show_can_run(&s.store(), &s.store().get_app().id, Some(answer));
         assert!(said(), "{shell:?}");
         s.app.open(&s.ui, &other);
         assert_eq!(s.store().get_app().id, other.as_str());
