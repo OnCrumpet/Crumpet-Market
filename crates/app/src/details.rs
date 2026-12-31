@@ -573,7 +573,7 @@ impl App {
             }
             self.ask_prices_again();
             // (A page whose source cannot be read shows nothing of the last one either.)
-            crate::borrowed::clear(&store);
+            self.forget_borrowed(&store);
             store.set_about(SharedString::new());
             store.set_about_lead(SharedString::new());
             store.set_hero(slint::Image::default());

@@ -193,6 +193,20 @@ impl App {
         Some((line, credit_of(&proton.credit)))
     }
 
+    /// A page opening, with nothing left of the last app: neither what was found about it
+    /// nor what it costs.
+    pub(crate) fn forget_borrowed(&self, store: &Store) {
+        *self.borrowed.lock().unwrap() = Default::default();
+        clear(store);
+        store.set_price_rows(ModelRc::default());
+        store.set_price_lowest(SharedString::new());
+        store.set_price_seen(SharedString::new());
+        store.set_price_credit(Credit::default());
+        store.set_price_more(false);
+        store.set_price_elsewhere(false);
+        store.set_price_ask_key(false);
+    }
+
     /// What the app costs at each store that sells it, then, with the person's own
     /// IsThereAnyDeal key, every authorised store's price and the lowest it has been; and
     /// the lowest the person has seen it themselves: for the comparison of its sources. Stores only:
@@ -468,7 +482,7 @@ fn same_store(one: &str, other: &str) -> bool {
 }
 
 /// Nothing borrowed shown: a page opening, or one there is nothing to ask about.
-pub(crate) fn clear(store: &Store) {
+fn clear(store: &Store) {
     store.set_borrowed_about(SharedString::new());
     store.set_borrowed_about_credit(Credit::default());
     store.set_borrowed_facts(ModelRc::default());

@@ -1446,6 +1446,11 @@ fn a_paid_games_prices_compare_stores_only() {
                 .match_predicate(|one| one.accessible_label().is_some_and(|label| label.starts_with("Made-up Shop: ")));
             assert!(shop.find_first().is_some(), "{shell:?}: the other shop is there to press");
         }
+        // The next page has none of them, not even one that cannot be read.
+        s.app.open(&s.ui, "github:nobody/nothing");
+        assert!(!s.store().get_details_error().is_empty(), "{shell:?}");
+        assert_eq!(s.store().get_price_rows().row_count(), 0, "{shell:?}");
+        assert_eq!((s.store().get_price_lowest().as_str(), s.store().get_price_more()), ("", false), "{shell:?}");
     }
     // A free app has no prices to compare.
     let s = start("linux-x64-arch", Shell::Desktop);
