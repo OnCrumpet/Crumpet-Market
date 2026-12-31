@@ -1348,9 +1348,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         app.update_state(ui, |state| state.settings.hide_essentials = !on);
         // What is recommended depends on it: build the catalog again and redraw.
         app.rebuild_catalog();
-        app.collections.lock().unwrap().clear();
-        app.giveaways.lock().unwrap().clear();
-        app.load_collections(ui);
+        app.lists_changed(ui);
         app.refresh_settings(ui);
         app.refresh(ui);
     });

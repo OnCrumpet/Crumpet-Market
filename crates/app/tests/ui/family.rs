@@ -324,6 +324,44 @@ fn family_mode_for_an_age_leaves_out_what_is_rated_older() {
     assert_eq!(s.saved().settings.family_age, Some(7));
 }
 
+/// A row of Home shown in full goes by it too: what is rated older is gone from it when an age
+/// is chosen, also on the way back from a search begun there.
+#[test]
+fn family_mode_for_an_age_goes_for_a_row_shown_in_full() {
+    for (shell, title) in [(Shell::Desktop, "Popular on Flathub"), (Shell::Mobile, "Utilities")] {
+        for searched in [true, false] {
+            let s = start("linux-x64-arch", shell);
+            let shown = || -> Vec<String> {
+                let row = s.store().get_sections().iter().find(|row| row.title == title);
+                row.map(|row| row.apps.iter().map(|card| card.id.to_string()).collect()).unwrap_or_default()
+            };
+            let show = |title: &str| {
+                s.store().set_category(title.into());
+                s.store().invoke_browse_category(title.into());
+            };
+            show(title);
+            let all = shown();
+            if searched {
+                s.store().invoke_search("relay".into());
+                assert_eq!(s.store().get_page(), 1);
+            }
+            s.store().invoke_set_family_mode(true);
+            s.store().invoke_set_family_age(12);
+            if searched {
+                s.press(Key::Escape);
+            }
+            assert_eq!((s.store().get_page(), s.store().get_category().as_str()), (0, title));
+            let now = shown();
+            // What somebody finds who opens the row only now.
+            show("");
+            show(title);
+            let allowed = shown();
+            assert!(!allowed.is_empty() && allowed.len() < all.len(), "{all:?} {allowed:?}");
+            assert_eq!(now, allowed, "{shell:?}, {title}, searched: {searched}");
+        }
+    }
+}
+
 /// GitHub says of nothing for whom it is: with an age chosen, its apps are not offered. One
 /// that is installed already keeps its page and its updates.
 #[test]
