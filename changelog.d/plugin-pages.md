@@ -2,7 +2,7 @@
   Wikipedia, Wikidata, ProtonDB, the ratings service and the others, in the group
   "Information about apps". They were behind a few shared switches in Settings. What you
   had switched off there stays off.
-- You can sign in to GitHub, Steam, GOG, Epic Games and Amazon Games on their own cards in
+- You can sign in to GitHub, Steam, GOG and Epic Games on their own cards in
   Plugins. Accounts in Settings still has them all in one place.
 - Plugins have their own icons, and a page like an app's: who runs it, what Wikipedia
   says of it, its website, and how many of your apps came from it.
