@@ -684,7 +684,7 @@ impl App {
 
     /// What the Library says before an app in it is removed.
     pub(crate) fn removal_said(&self, entry: &InstalledApp) -> SharedString {
-        let own = l(self.removal_of(entry));
+        let own = self.removal_with_saves(entry);
         let android = if self.took_androids_place(entry) { its_android_version_goes() } else { SharedString::new() };
         joined(&[&own, &android, &l(not_again(&entry.id))])
     }
@@ -704,7 +704,7 @@ impl App {
         if let Some(entry) = entry {
             let purged = entry.package.starts_with("apt:"); // (not shown)
             if self.is_android_app(entry) || (!purged && self.has_its_own_folder(entry)) {
-                own = l(self.removal_of(entry));
+                own = self.removal_with_saves(entry);
             } else if purged {
                 own = l("This also removes its system settings.");
                 more = l("Crumpet Market installed it from a package file, so apt removes it together with the settings it keeps on the system, such as a software source it set up. Your own files stay.");
@@ -2601,6 +2601,15 @@ impl App {
         let placed = entry.path.as_ref().filter(|_| entry.store_managed && !self.is_the_systems(entry));
         let inside = placed.and_then(|path| Path::new(path).strip_prefix(&self.dirs.applications).ok());
         inside.is_some_and(|rest| rest.components().count() > 1)
+    }
+
+    /// `removal_of`, on its way to the screen. Of a store's game Crumpet Fetch says it: also
+    /// where else something that was saved in it is, which goes with it.
+    fn removal_with_saves(&self, entry: &InstalledApp) -> SharedString {
+        match install::saves_go_too(&self.dirs, entry) {
+            Some(said) => crate::i18n::tr_sentences(&said).into(),
+            None => l(self.removal_of(entry)),
+        }
     }
 
     /// What removing this app does (see `pages::removal`), less what goes with it of an Android

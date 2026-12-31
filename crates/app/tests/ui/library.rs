@@ -1369,6 +1369,30 @@ fn remove_says_what_it_does_to_each_kind_of_app() {
     assert!(said("github:a/known").starts_with("This only forgets the app here."));
 }
 
+/// An update of a game from GOG can leave saves in a folder beside it, and says where. That one
+/// goes with the game too, so it is named before, in the library and on the game's page.
+#[test]
+fn removing_a_game_says_where_else_its_saves_are() {
+    let seed = r#"{"settings":{"welcomed":true},"library":[
+      {"id":"gog:7","name":"Tidewater","version":"1","file":"tidewater_1.sh","store_managed":true,
+       "path":"{root}/Applications/GOG/7/start.sh"}]}"#;
+    let s = start_with("linux-x64-debian", Shell::Desktop, Some(seed));
+    let said = || {
+        s.app.refresh(&s.ui);
+        s.app.open(&s.ui, "gog:7");
+        let row = s.store().get_everything().iter().find(|row| row.card.id == "gog:7").unwrap();
+        assert_eq!(s.store().get_uninstall_note(), row.removal);
+        row.removal.to_string()
+    };
+    let game = s.dirs.applications.join("GOG").join("7");
+    std::fs::create_dir_all(&game).unwrap();
+    let plain = "Saved games and settings in the game's own folder are removed with it.";
+    assert_eq!(said(), plain);
+    let aside = game.with_extension("kept-1");
+    std::fs::create_dir_all(&aside).unwrap();
+    assert_eq!(said(), format!("{plain} So is what is left in {}.", aside.display()));
+}
+
 /// Not all of what is here is looked at, so it is not all said to be up to date; and where
 /// there is nothing to look at, a press on the button is answered all the same.
 #[test]
