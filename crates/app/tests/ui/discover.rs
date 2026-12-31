@@ -270,10 +270,12 @@ fn the_rows_a_tab_brings_into_view_are_seen() {
         s.click("Games");
         moment();
         let rows: Vec<String> = s.store().get_sections().iter().map(|row| row.title.to_string()).collect();
-        assert_eq!(rows[0], "Games");
-        assert!(seen.borrow().contains(&rows[0]), "{shell:?}: {:?} of {rows:?}", seen.borrow());
+        // (Under the banner of what is given away.)
+        let at = rows.iter().position(|title| title == "Games").expect("the row of games");
+        assert!(at < 2 && rows.len() > at + 1, "{shell:?}: {rows:?}");
+        assert!(seen.borrow().contains(&rows[at]), "{shell:?}: {:?} of {rows:?}", seen.borrow());
         // The same row at the same place, with nothing after it any more.
-        let two: Vec<_> = s.store().get_sections().iter().take(2).collect();
+        let two: Vec<_> = s.store().get_sections().iter().skip(at).take(2).collect();
         let model = std::rc::Rc::new(VecModel::from(two));
         s.store().set_sections(ModelRc::from(model.clone()));
         s.has("Games");
