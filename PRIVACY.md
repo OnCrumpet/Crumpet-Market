@@ -119,6 +119,10 @@ from other people's. The
 - GOG, for the ratings of the GOG games you played last (up to ten) and the pictures of
   those Crumpet Market shows from your library, your favourites or your account (its public
   listing, without your sign-in), when they are shown: GOG learns which games these are;
+- Steam, for the names and pictures of the games you own there and of those Steam has
+  installed on this device, while your Library is open (its public listing, without your
+  sign-in, and also if you never signed in): asked once for each game, by its number, a
+  hundred at a time. Steam learns which games these are;
 - Steam, with your own Steam Web API key, if you chose to keep one (Settings,
   Steam): about once a day, what your account owns and how long you have played
   each game, and, when you open the page of one, your achievements in it. The key is kept where your sign-ins are kept: your system's keyring,
@@ -131,7 +135,12 @@ from other people's. The
   have come to, and the page of one you open; and, only if you sign in to it, what you own
   there, a few times a day, and the files of a game when you open its page, install it or
   look for updates. It learns which games these are. The key it gives is kept where your
-  other sign-ins are, and itch.io is asked to forget it when you sign out;
+  other sign-ins are, and itch.io is asked to forget it when you sign out. Where it cannot
+  be reached then, the key stays among your sign-ins for that alone, itch.io is asked again
+  each time Crumpet Market opens, for a week at most, and if it could not be told you are,
+  with the place on itch.io where you can take the key back yourself. In Family mode the page
+  of each game you own there and don't have here is asked for too, once, while your Library is
+  open: only it says which are for adults;
 - FreeToGame (`www.freetogame.com`), for its list of games that cost nothing to play, which
   is fetched whole, and for the description and pictures of one whose page you open: it
   learns which game that was;
