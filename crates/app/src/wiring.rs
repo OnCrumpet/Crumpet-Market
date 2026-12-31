@@ -605,6 +605,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     // (Made-up apps have a library of their own, which says nothing of who is signed in.)
     if !options.demo {
         app.settle_epic_sign_in(&ui);
+        app.settle_itch_sign_out();
         app.forget_amazon();
     }
     app.apply_menu_entry(&ui);

@@ -4449,6 +4449,8 @@
   "it said nothing",
   "it uses MD5 or SHA-1, which are not safe to rely on",
   "it was installed but cannot be found.",
+  "itch.io could not be told that you signed out. That is tried again when Crumpet Market next opens.",
+  "itch.io could not be told that you signed out. To end the sign-in there too, remove Crumpet Market under API keys in your settings on itch.io.",
   "itch.io couldn't answer that.",
   "itch.io did not answer with a list of games.",
   "itch.io didn't take that code.",

@@ -1218,7 +1218,7 @@ impl App {
     /// GOG or Epic, and not already theirs): shown on the favourites, and the person told when
     /// one goes on sale. A minute after start and then every six hours, whether or not
     /// updates are looked for; never two looks at once.
-    pub(crate) fn check_prices(self: &Arc<Self>) {
+    pub fn check_prices(self: &Arc<Self>) {
         const EVERY: std::time::Duration = std::time::Duration::from_secs(6 * 60 * 60);
         if self.prices_asked.lock().unwrap().is_some_and(|asked| asked.elapsed() < EVERY) {
             return;
@@ -1408,14 +1408,14 @@ impl App {
 
     /// Of the games an account at `store` owns, those that are not on this device. None
     /// in Family mode: the account's list does not say which are for adults, nor for what
-    /// age each is.
+    /// age each is. (Of itch.io's their pages say it: `itch_owned_cards` gives only those.)
     pub(crate) fn not_here_yet(
         &self,
         state: &crate::state::State,
         store: SourceKind,
         owned: Vec<crumpet_fetch::model::AppSummary>,
     ) -> Vec<AppCard> {
-        if state.settings.family_mode {
+        if state.settings.family_mode && store != SourceKind::Itch {
             return Vec::new();
         }
         // A game that is on the device from another store is in the library

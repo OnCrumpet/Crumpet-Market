@@ -4042,6 +4042,8 @@
  "it said nothing": "कोई संदेश नहीं मिला",
  "it uses MD5 or SHA-1, which are not safe to rely on": "यह MD5 या SHA-1 इस्तेमाल करता है, जिन पर भरोसा करना सुरक्षित नहीं",
  "it was installed but cannot be found.": "यह इंस्टॉल हुआ, पर मिल नहीं रहा।",
+ "itch.io could not be told that you signed out. That is tried again when Crumpet Market next opens.": "itch.io को बताया नहीं जा सका कि आपने साइन आउट किया है। Crumpet Market अगली बार शुरू होने पर फिर कोशिश करेगा।",
+ "itch.io could not be told that you signed out. To end the sign-in there too, remove Crumpet Market under API keys in your settings on itch.io.": "itch.io को बताया नहीं जा सका कि आपने साइन आउट किया है। वहाँ भी साइन-इन ख़त्म करने के लिए, itch.io पर अपनी सेटिंग में \"API keys\" से Crumpet Market हटाएँ।",
  "itch.io couldn't answer that.": "itch.io इसका जवाब नहीं दे सका।",
  "itch.io did not answer with a list of games.": "itch.io ने जवाब में गेम की सूची नहीं दी।",
  "itch.io didn't take that code.": "itch.io ने वह कोड स्वीकार नहीं किया।",

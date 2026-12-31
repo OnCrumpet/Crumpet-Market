@@ -941,7 +941,7 @@ impl App {
                             // Nor does itch.io give its files to anybody who is not signed in.
                             let from_itch = log_id.source == SourceKind::Itch;
                             if from_itch {
-                                app.lend_itch();
+                                app.lend_itch()?;
                             }
                             let done = install::stage::telling(say_step, || {
                                 install::execute_for(

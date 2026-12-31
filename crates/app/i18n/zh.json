@@ -4023,6 +4023,8 @@
  "it said nothing": "没有任何说明",
  "it uses MD5 or SHA-1, which are not safe to rely on": "它使用了不可靠的 MD5 或 SHA-1",
  "it was installed but cannot be found.": "已安装，但找不到它。",
+ "itch.io could not be told that you signed out. That is tried again when Crumpet Market next opens.": "未能通知 itch.io 你已退出登录。Crumpet Market 下次启动时会再次尝试。",
+ "itch.io could not be told that you signed out. To end the sign-in there too, remove Crumpet Market under API keys in your settings on itch.io.": "未能通知 itch.io 你已退出登录。若要在那边也结束登录，请在 itch.io 设置的 \"API keys\" 中移除 Crumpet Market。",
  "itch.io couldn't answer that.": "itch.io 无法回应该请求。",
  "itch.io did not answer with a list of games.": "itch.io 没有返回游戏列表。",
  "itch.io didn't take that code.": "itch.io 没有接受该代码。",

@@ -4023,6 +4023,8 @@
  "it said nothing": "아무 메시지도 없음",
  "it uses MD5 or SHA-1, which are not safe to rely on": "안전하게 믿을 수 없는 MD5 또는 SHA-1을 사용합니다",
  "it was installed but cannot be found.": "설치했지만 찾을 수 없습니다.",
+ "itch.io could not be told that you signed out. That is tried again when Crumpet Market next opens.": "로그아웃했다고 itch.io에 알리지 못했습니다. Crumpet Market가 다음 시작 때 다시 시도합니다.",
+ "itch.io could not be told that you signed out. To end the sign-in there too, remove Crumpet Market under API keys in your settings on itch.io.": "로그아웃했다고 itch.io에 알리지 못했습니다. itch.io 쪽 로그인도 끝내려면 itch.io 설정의 \"API keys\"에서 Crumpet Market를 삭제하세요.",
  "itch.io couldn't answer that.": "itch.io가 응답하지 못했습니다.",
  "itch.io did not answer with a list of games.": "itch.io가 게임 목록으로 응답하지 않았습니다.",
  "itch.io didn't take that code.": "itch.io가 그 코드를 받아들이지 않았습니다.",

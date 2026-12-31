@@ -4042,6 +4042,8 @@
  "it said nothing": "aucun message n’a été donné",
  "it uses MD5 or SHA-1, which are not safe to rely on": "il utilise MD5 ou SHA-1, auxquels on ne peut pas se fier",
  "it was installed but cannot be found.": "elle a été installée mais reste introuvable.",
+ "itch.io could not be told that you signed out. That is tried again when Crumpet Market next opens.": "itch.io n'a pas pu être informé de votre déconnexion. Crumpet Market réessaiera au prochain démarrage.",
+ "itch.io could not be told that you signed out. To end the sign-in there too, remove Crumpet Market under API keys in your settings on itch.io.": "itch.io n'a pas pu être informé de votre déconnexion. Pour y mettre fin là-bas aussi, retirez Crumpet Market sous \"API keys\" dans vos paramètres sur itch.io.",
  "itch.io couldn't answer that.": "itch.io n'a pas pu répondre à cette demande.",
  "itch.io did not answer with a list of games.": "itch.io n'a pas répondu par une liste de jeux.",
  "itch.io didn't take that code.": "itch.io n'a pas accepté ce code.",

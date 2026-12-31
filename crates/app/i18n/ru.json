@@ -4061,6 +4061,8 @@
  "it said nothing": "сообщения не было",
  "it uses MD5 or SHA-1, which are not safe to rely on": "в нём используется MD5 или SHA-1, на которые нельзя полагаться",
  "it was installed but cannot be found.": "установка прошла, но найти приложение не удалось.",
+ "itch.io could not be told that you signed out. That is tried again when Crumpet Market next opens.": "Не удалось сообщить itch.io, что вы вышли. Crumpet Market попробует снова при следующем запуске.",
+ "itch.io could not be told that you signed out. To end the sign-in there too, remove Crumpet Market under API keys in your settings on itch.io.": "Не удалось сообщить itch.io, что вы вышли. Чтобы завершить вход и там, удалите Crumpet Market в разделе \"API keys\" своих настроек на itch.io.",
  "itch.io couldn't answer that.": "itch.io не смог на это ответить.",
  "itch.io did not answer with a list of games.": "itch.io не прислал в ответ список игр.",
  "itch.io didn't take that code.": "itch.io не принял этот код.",

@@ -4023,6 +4023,8 @@
  "it said nothing": "何も示されませんでした",
  "it uses MD5 or SHA-1, which are not safe to rely on": "安全に頼れない MD5 または SHA-1 を使っています",
  "it was installed but cannot be found.": "インストールしましたが、見つかりません。",
+ "itch.io could not be told that you signed out. That is tried again when Crumpet Market next opens.": "itch.io にサインアウトを伝えられませんでした。Crumpet Market は次回起動時にもう一度伝えます。",
+ "itch.io could not be told that you signed out. To end the sign-in there too, remove Crumpet Market under API keys in your settings on itch.io.": "itch.io にサインアウトを伝えられませんでした。itch.io 側でもサインインを終えるには、itch.io の設定の \"API keys\" から Crumpet Market を削除してください。",
  "itch.io couldn't answer that.": "itch.io はそれに応答できませんでした。",
  "itch.io did not answer with a list of games.": "itch.io からゲームの一覧が返ってきませんでした。",
  "itch.io didn't take that code.": "itch.io がそのコードを受け付けませんでした。",

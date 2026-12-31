@@ -4118,6 +4118,8 @@
  "it said nothing": "لم تصدر أي رسالة",
  "it uses MD5 or SHA-1, which are not safe to rely on": "يستخدم MD5 أو SHA-1، ولا يمكن الاعتماد عليهما بأمان",
  "it was installed but cannot be found.": "ثُبّت لكن تعذّر العثور عليه.",
+ "itch.io could not be told that you signed out. That is tried again when Crumpet Market next opens.": "تعذّر إبلاغ itch.io بأنك سجّلت الخروج. سيحاول Crumpet Market ذلك مجددًا عند تشغيله المرة القادمة.",
+ "itch.io could not be told that you signed out. To end the sign-in there too, remove Crumpet Market under API keys in your settings on itch.io.": "تعذّر إبلاغ itch.io بأنك سجّلت الخروج. لإنهاء تسجيل الدخول هناك أيضًا، أزل Crumpet Market من \"API keys\" في إعداداتك على itch.io.",
  "itch.io couldn't answer that.": "لم يستطع itch.io الإجابة عن ذلك.",
  "itch.io did not answer with a list of games.": "لم يردّ itch.io بقائمة ألعاب.",
  "itch.io didn't take that code.": "لم يقبل itch.io هذا الرمز.",
