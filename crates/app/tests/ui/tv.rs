@@ -3373,3 +3373,69 @@ fn the_boxes_at_the_top_of_home_never_say_what_it_costs() {
     }
     assert!(sold > 0, "nothing here is sold: this tries nothing");
 }
+
+/// Whether the computer is strong enough for a game is known a while after its page opened,
+/// and goes in by how much it matters: the remote stays on the line it was on, and so does
+/// what is being read.
+#[test]
+fn the_remote_stays_on_what_it_was_on_as_more_becomes_known() {
+    use crumpet_fetch::computer::Computer;
+    use crumpet_fetch::platform::{Os, Platform};
+    let s = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
+    s.app.open(&s.ui, "steam:4100020");
+    let store = s.store();
+    let id = store.get_app().id.to_string();
+    // (Too little memory: among the first things to know.)
+    let list = "<ul><li>Memory: 64 GB RAM</li></ul>";
+    let here = Computer { memory: Some(8 << 30), ..Computer::unknown(&Platform::preset("linux-x64-arch").unwrap()) };
+    let answer = crumpet_fetch::needs::read(Os::Linux, list, "").unwrap().on(&here);
+    let show = |answer| {
+        s.app.show_can_run(&store, &id, answer);
+        settle();
+        store.get_glance_all().iter().map(|check| check.title.to_string()).collect::<Vec<_>>()
+    };
+    let new = "This computer is not enough for it";
+    let before = show(None);
+    let last = before.last().unwrap().clone();
+    let after = show(Some(answer.clone()));
+    let (was, now) = (before.len() - 1, after.len() - 1);
+    assert!(before.len() > 1 && now == was + 1 && after.last() == Some(&last), "{before:?} {after:?}");
+    show(None);
+
+    let on = |title: &str| s.focused().is_some_and(|name| name.contains(title));
+    s.activate("Safety");
+    for _ in 0..12 {
+        if on(&last) {
+            break;
+        }
+        s.press(Key::DownArrow);
+    }
+    assert!(on(&last), "on the last one: {last}");
+    show(Some(answer.clone()));
+    assert!(on(&last), "still on it, one place further down");
+    // Being read, too, as it moves up and down again.
+    s.press(Key::Return);
+    let row = store.get_glance_all().row_data(now).unwrap();
+    // (In the list it is "Good: ...", so its bare title begins only what is being read.)
+    assert_eq!(row.mark, 0, "{row:?}");
+    let whole = format!("{last}. {}", if row.more.is_empty() { &row.note } else { &row.more });
+    let read = |whole: &str| s.has("OK or Back to close.") && s.has(whole);
+    assert!(read(&whole), "{whole}");
+    show(None);
+    assert!(read(&whole), "{whole}");
+    show(Some(answer));
+    assert!(read(&whole), "{whole}");
+    s.press(Key::Escape);
+    // The line itself is taken away while it is read: nothing else is opened in its stead.
+    for _ in 0..12 {
+        if on(new) {
+            break;
+        }
+        s.press(Key::UpArrow);
+    }
+    assert!(on(new));
+    s.press(Key::Return);
+    assert!(s.has("OK or Back to close."));
+    show(None);
+    assert!(!s.has("OK or Back to close."));
+}

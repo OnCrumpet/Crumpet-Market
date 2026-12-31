@@ -192,19 +192,10 @@ impl App {
     pub(crate) fn load_made(self: &Arc<Self>, id: AppId, generation: u64) {
         let shown = id.to_string();
         // (A game several stores have is the one that is installed.)
-        let mut places = vec![id];
-        places.extend(self.sources_of(&shown).iter().filter_map(|(member, _)| AppId::parse(member)));
-        let state = self.state();
-        let program = |id: &AppId| state.installed(&id.to_string()).and_then(|app| app.path.clone());
-        let places: Vec<_> = places.into_iter().map(|id| (program(&id), id)).collect();
-        drop(state);
+        let copies = self.copies_of(&id);
         self.job(
             move |app| {
-                let libraries = app.libraries_of_steam();
-                let folder = places.iter().find_map(|(program, id)| {
-                    let program = program.as_ref().map(std::path::Path::new);
-                    crumpet_fetch_install::install::game_folder(&app.dirs, &libraries, id, program)
-                })?;
+                let folder = app.folder_of_game(&copies)?;
                 Some(crumpet_fetch::made::of_folder(&folder)).filter(|made| !made.is_empty())
             },
             move |app, ui, made| {
