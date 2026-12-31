@@ -11,14 +11,16 @@ use crate::{not_yet, App, AppWindow, PluginRow, Store};
 use crumpet_fetch::anticheat;
 use crumpet_fetch::meta::Section;
 use crumpet_fetch::model::{AppId, SourceKind};
-use crumpet_fetch::platform::{Os, Platform};
+use crumpet_fetch::platform::{Arch, Os, Platform};
 use slint::{ComponentHandle, ModelRc, VecModel};
 use std::sync::Arc;
 
 /// What tells their rows from the sources', whose id is their short name.
 pub(crate) const INFORMATION: &str = "info:"; // (not shown)
 
-pub(crate) use crumpet_fetch::switches::{ANTICHEAT, ISTHEREANYDEAL, OWN_TESTS, PROTONDB, RATINGS, STEAMGRIDDB};
+pub(crate) use crumpet_fetch::switches::{
+    ANTICHEAT, DOES_IT_ARM, FUNDING, ISTHEREANYDEAL, OWN_TESTS, PROTONDB, RATINGS, STEAMGRIDDB,
+};
 
 /// Where a system package's own pictures are: its distribution's server, or GitHub.
 pub(crate) const PACKAGE_PICTURES: &str = "package-pictures"; // (not shown)
@@ -40,7 +42,7 @@ const fn place(id: &'static str, name: &'static str, about: &'static str, page: 
 }
 
 /// Of the app, then of its safety, then of games, then of what people say.
-const PLACES: [Place; 14] = [
+const PLACES: [Place; 16] = [
     Place {
         section: Some(Section::Identity),
         ..place(
@@ -51,13 +53,34 @@ const PLACES: [Place; 14] = [
         )
     },
     Place {
+        // (And how often its article is read, which the foundation behind it counts.)
         section: Some(Section::About),
-        ..place("wikipedia", "Wikipedia", "A few lines about an app", "https://www.wikipedia.org/")
+        asked: "Wikipedia, Wikimedia",
+        ..place(
+            "wikipedia", // (not shown)
+            "Wikipedia",
+            "A few lines about an app, and how often people read about it",
+            "https://www.wikipedia.org/",
+        )
+    },
+    Place {
+        section: Some(Section::AppleChips),
+        ..place(DOES_IT_ARM, "Does It ARM", "How apps and games run on Apple's chips", "https://doesitarm.com/")
     },
     Place {
         section: Some(Section::Security),
         asked: "OSV.dev, GitHub",
         ..place("osv", "OSV.dev", "Known security holes in an app", "https://osv.dev/")
+    },
+    Place {
+        section: Some(Section::Funding),
+        asked: "GitHub",
+        ..place(
+            FUNDING,
+            "Donation links",
+            "Where an app's makers take donations, as they say at GitHub",
+            "https://docs.github.com/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/displaying-a-sponsor-button-in-your-repository",
+        )
     },
     Place {
         section: Some(Section::Scorecard),
@@ -154,9 +177,17 @@ impl Settings {
 }
 
 impl App {
+    /// Is this a Mac with one of Apple's chips? On any other device, how apps run on them
+    /// is neither asked nor shown.
+    pub(crate) fn on_apples_chips(&self) -> bool {
+        let platform = self.platform.read().unwrap();
+        platform.os == Os::MacOs && platform.arch == Arch::Aarch64
+    }
+
     /// Those that have something to say on this device.
     fn places_here(&self) -> Vec<&'static Place> {
         let linux = self.platform.read().unwrap().os == Os::Linux;
+        let apples_chips = self.on_apples_chips();
         let sources = self.sources_here();
         let fdroid = sources.contains(&SourceKind::FDroid);
         let packages = sources.into_iter().any(crate::pictures::are_the_systems);
@@ -164,6 +195,7 @@ impl App {
             (PROTONDB | ANTICHEAT, _) => linux,
             (PACKAGE_PICTURES, _) => packages,
             (_, Some(Section::AntiFeatures)) => fdroid,
+            (_, Some(Section::AppleChips)) => apples_chips,
             _ => true,
         };
         PLACES.iter().filter(here).collect()
@@ -177,12 +209,19 @@ impl App {
         let mut asked: Vec<String> = places
             .iter()
             .filter(|place| match place.section {
-                Some(section) => !matches!(section, Section::Art | Section::Prices),
+                // (Does It ARM's is a list, the same for everyone: it is named with those.)
+                Some(section) => !matches!(section, Section::Art | Section::Prices | Section::AppleChips),
                 None => place.id == PACKAGE_PICTURES,
             })
             .filter(|place| settings.asks(place.id))
-            .map(|place| tr(place.asked))
-            .collect();
+            .flat_map(|place| place.asked.split(", ").map(tr))
+            .fold(Vec::new(), |mut names: Vec<String>, name| {
+                // (Two of them may ask at one place.)
+                if !names.contains(&name) {
+                    names.push(name);
+                }
+                names
+            });
         // (Some of a distribution's pictures are there.)
         let github = "GitHub"; // (not shown)
         if settings.asks(PACKAGE_PICTURES)
@@ -195,6 +234,7 @@ impl App {
         store.set_asks_protondb(settings.asks(PROTONDB));
         store.set_asks_anticheat(settings.asks(ANTICHEAT));
         store.set_asks_tests(settings.asks(OWN_TESTS));
+        store.set_asks_apples_chips(self.on_apples_chips() && settings.asks(DOES_IT_ARM));
         let keys = places.iter().filter(|place| [STEAMGRIDDB, ISTHEREANYDEAL].contains(&place.id));
         let keys: Vec<&str> = keys.filter(|place| settings.asks(place.id)).map(|place| place.name).collect();
         store.set_keys_asked(keys.join(", ").into());
@@ -310,7 +350,7 @@ mod tests {
         assert!(settings.asks(RATINGS) && settings.asks(OWN_TESTS) && settings.asks(ANTICHEAT), "those never were");
         settings.set_asks("wikipedia", true);
         assert!(settings.asks("wikipedia") && !settings.asks("wikidata"));
-        assert_eq!(settings.left_out().len(), Section::ALL.len() - 1);
+        assert_eq!(settings.left_out().len(), Section::ALL.len() - 2, "its lines, and how often it is read");
         assert!(settings.no_look_ups, "an older Crumpet Market asks none of them");
         // One by one, and each once.
         settings.set_asks("wikidata", false);

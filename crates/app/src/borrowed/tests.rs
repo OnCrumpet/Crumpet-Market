@@ -1,5 +1,5 @@
 use super::*;
-use crumpet_fetch::meta::wikidata::{AgeRating, Identity, OtherIds};
+use crumpet_fetch::meta::wikidata::{AgeRating, Identity, OtherIds, Players, Score, MODES};
 use crumpet_fetch::meta::wikipedia::About;
 use crumpet_fetch::meta::{Candidate, Matched};
 
@@ -29,17 +29,17 @@ fn hades(matched: Matched) -> Identity {
             AgeRating { board: "PEGI".to_string(), rating: "PEGI 12".to_string(), age: Some(12) },
             AgeRating { board: "ESRB".to_string(), rating: "Teen".to_string(), age: Some(13) },
         ],
+        genres: vec!["roguelike".to_string(), "action game".to_string()],
+        modes: vec!["Single-player".to_string()],
+        score: Some(Score { score: 93, by: "OpenCritic".to_string(), reviews: Some(164) }),
+        engines: vec!["The Forge".to_string()],
+        composers: vec!["Darren Korb".to_string()],
+        players: Some(Players { fewest: Some(1), most: 1 }),
+        trailer: "https://www.youtube.com/watch?v=91t0ha9x0AE".to_string(),
         how_long_to_beat: "https://howlongtobeat.com/game/62941".to_string(),
         ids: OtherIds::default(),
         wikipedia: Default::default(),
         game: true,
-        genres: Vec::new(),
-        modes: Vec::new(),
-        score: None,
-        engines: Vec::new(),
-        composers: Vec::new(),
-        players: None,
-        trailer: String::new(),
         channels_unsure: false,
         credit: credit("Wikidata", "https://www.wikidata.org/wiki/Q57711434", matched),
     }
@@ -73,7 +73,14 @@ fn facts_say_what_the_page_does_not_and_each_says_where_from() {
         [
             ("Publisher", "Supergiant Games, Private Division"),
             ("Series", "Hades"),
+            ("Genre", "Roguelike, action game"),
+            ("Ways to play", "Single-player"),
             ("First released", "2020-09-17"),
+            ("Critics' score", "93/100  ·  OpenCritic  ·  164 reviews"),
+            ("Players", "1"),
+            ("Game engine", "The Forge"),
+            ("Music by", "Darren Korb"),
+            ("Trailer", "YouTube"),
             ("PEGI", "PEGI 12"),
             ("ESRB", "Teen"),
             ("How long to beat", "HowLongToBeat"),
@@ -81,13 +88,88 @@ fn facts_say_what_the_page_does_not_and_each_says_where_from() {
         ]
         .map(|(a, b)| (a.to_string(), b.to_string()))
     );
-    assert!(facts[..6].iter().all(|f| f.credit.source == "Wikidata" && f.credit.how == "By its Steam app id"));
-    assert_eq!(facts[5].link, "https://howlongtobeat.com/game/62941");
-    assert_eq!((facts[6].credit.source.as_str(), facts[6].credit.link.as_str()), ("Steam", page.as_str()));
+    assert!(facts[..13].iter().all(|f| f.credit.source == "Wikidata" && f.credit.how == "By its Steam app id"));
+    assert_eq!(facts[12].link, "https://howlongtobeat.com/game/62941");
+    assert_eq!((facts[13].credit.source.as_str(), facts[13].credit.link.as_str()), ("Steam", page.as_str()));
     // A store that names another maker: Wikidata's is said; a store's own date stands.
     let facts = facts_of(&found(Matched::SteamId), "Someone Else", "2020-09-17", None);
     assert_eq!(facts[0].name, "Developer");
     assert!(!facts.iter().any(|f| f.name == "First released" || f.name == "Cloud saves"));
+}
+
+/// How many can play: a number, from one to another, or only the most there can be.
+#[test]
+fn how_many_can_play_is_said_as_far_as_it_is_known() {
+    let said = |fewest, most| {
+        let mut found = found(Matched::SteamId);
+        found.identity.as_mut().unwrap().players = Some(Players { fewest, most });
+        let facts = facts_of(&found, "", "", None);
+        facts.iter().find(|fact| fact.name == "Players").unwrap().value.to_string()
+    };
+    let said = [said(Some(2), 4), said(Some(4), 4), said(None, 4), said(None, 1)];
+    assert_eq!(said, ["2 – 4", "4", "Up to 4 players", "1"]);
+}
+
+/// What Steam marks a game with stands in one line for each kind, credited to Steam, and
+/// every mark has its words in each language.
+#[test]
+fn a_stores_marks_are_said_by_their_kind() {
+    let marks = crumpet_fetch::marks::of_steam(&[62, 13, 61, 64, 57]);
+    let facts = marks_of(&marks, SourceKind::Steam, "https://store.steampowered.com/app/1145360/");
+    let rows: Vec<String> = facts.iter().map(|f| format!("{}: {}", f.name, f.value)).collect();
+    assert_eq!(
+        rows,
+        [
+            "Accessibility: Text size can be changed  ·  Captions for speech and sounds",
+            "Sharing: Can be shared with your Steam family",
+            "Controllers: PlayStation 5 controller (DualSense)",
+            "Picture: Brighter picture on screens with HDR",
+        ]
+    );
+    assert!(facts.iter().all(|f| f.credit.source == "Steam" && f.credit.how == "From its own entry there"));
+    let every = crumpet_fetch::marks::of_steam(&(0..200).collect::<Vec<_>>());
+    assert!(every.len() > 20, "{}", every.len());
+    let words: serde_json::Value = serde_json::from_str(include_str!("../../i18n/de.json")).unwrap();
+    for mark in every {
+        assert!(words.get(mark.label()).is_some() && words.get(mark.group().label()).is_some(), "{mark:?}");
+    }
+}
+
+/// What an installed game's files hold: its engine only where nobody has named it, and what
+/// is of no use to a person left out.
+#[test]
+fn an_installed_games_files_say_what_it_is_made_with() {
+    let files = [
+        "UnityPlayer.dll",
+        "Tidewave_Data/Plugins/nvngx_dlss.dll",
+        "EasyAntiCheat/EasyAntiCheat_EOS_Setup.exe",
+        "steam_api64.dll",
+    ];
+    let made = crumpet_fetch::made::detect(files.into_iter());
+    let rows = |engine_known| -> Vec<String> {
+        made_of(&made, engine_known).iter().map(|f| format!("{}: {}", f.name, f.value)).collect()
+    };
+    assert!(rows(false)[0].starts_with("Game engine: Unity"), "{:?}", rows(false));
+    assert!(rows(false)[1].starts_with("Upscaling and frame generation: "), "{:?}", rows(false));
+    assert!(rows(false)[2].starts_with("Anti-cheat: "), "{:?}", rows(false));
+    assert_eq!(rows(false).len(), 3);
+    assert_eq!(rows(true), rows(false)[1..]);
+    assert!(made_of(&made, false).iter().all(|f| f.credit.source == "Its own files" && f.credit.licence == "MIT"));
+}
+
+/// The ways to play a game come from Crumpet Fetch as English words, said in the person's
+/// language: each has to be among the words that are translated.
+#[test]
+fn every_way_to_play_has_its_words_in_each_language() {
+    for file in std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/i18n")).unwrap() {
+        let file = file.unwrap().path();
+        if file.extension().is_some_and(|kind| kind == "json") {
+            let words = std::fs::read_to_string(&file).unwrap();
+            for (_, mode) in MODES {
+                assert!(words.contains(&format!("\"{mode}\"")), "{mode} in {}", file.display());
+            }
+        }
+    }
 }
 
 /// The credits name each place once, Wikipedia's text first.
@@ -172,4 +254,63 @@ fn what_others_know_of_its_safety_is_said_plainly_and_credited() {
 fn the_first_release_is_said_where_it_is_older_than_the_pages_date() {
     let facts = facts_of(&found(Matched::SteamId), "Supergiant Games", "2026-09-17", None);
     assert!(facts.iter().any(|f| f.name == "First released" && f.value == "2020-09-17"));
+}
+
+/// How many people read about it is said in whole months, credited to Wikimedia; the
+/// pages that take money for it are credited too.
+#[test]
+fn how_many_read_about_it_is_said_and_credited() {
+    let views = |views: u64| meta::pageviews::Views {
+        views,
+        month: "2026-11".to_string(),
+        language: "en".to_string(),
+        credit: credit("Wikimedia Pageviews", "https://pageviews.wmcloud.org/", Matched::Wikidata),
+    };
+    let mut some = Meta { views: Some(views(48_213)), ..Meta::default() };
+    let facts = facts_of(&some, "", "", None);
+    assert_eq!(
+        (facts[0].name.as_str(), facts[0].value.as_str()),
+        ("Read on Wikipedia", "48k times a month  ·  English")
+    );
+    assert_eq!(facts[0].credit.source, "Wikimedia Pageviews");
+    some.views = Some(views(1));
+    assert_eq!(facts_of(&some, "", "", None)[0].value, "1 time a month  ·  English");
+    some.funding = Some(meta::funding::Funding {
+        ways: Vec::new(),
+        credit: credit("its own file", "https://example.org/", Matched::Repository),
+    });
+    let credits = credits_of(&some);
+    let named: Vec<&str> = credits.iter().map(|c| c.source.as_str()).collect();
+    assert_eq!(named, ["Wikimedia Pageviews", "its own file"]);
+}
+
+/// How an app runs on an Arm processor is said on a Windows computer that has one, and
+/// nowhere else.
+#[test]
+fn how_it_runs_on_arm_is_said_only_on_windows_on_arm() {
+    let windows = Platform::preset("windows-arm64").unwrap();
+    let app = |id: &str, name: &str, author: &str| AppSummary {
+        author: author.to_string(),
+        ..AppSummary::new(AppId::parse(id).unwrap(), name)
+    };
+    let firefox = app("msstore:9NZVDKPMR9RD", "Firefox", "Mozilla");
+    let row = arm_row(&windows, &firefox).unwrap();
+    assert_eq!((row.name.as_str(), row.value.as_str()), ("Arm processor", "Made for it"));
+    assert_eq!((row.credit.source.as_str(), row.credit.licence.as_str()), ("Works on Windows on Arm", "MIT"));
+    let steam = app("winget:Valve.Steam", "Steam", "Valve");
+    assert_eq!(arm_row(&windows, &steam).unwrap().value, "Runs, but slower than an app made for it");
+    assert!(arm_row(&windows, &app("winget:Nobody.Nothing", "Nothing", "Nobody")).is_none());
+    assert!(arm_row(&Platform::preset("linux-arm64-debian").unwrap(), &firefox).is_none());
+}
+
+/// What was kept of a page's new source gives way to what its last one said only where nobody
+/// has said anything of it: a known hole is kept, also where nobody knows what the app is.
+#[test]
+fn what_was_kept_of_a_source_is_only_nothing_where_nobody_said_anything() {
+    assert!(nobody_said(&Meta::default()));
+    let credit = credit("Privacy Guides", "https://www.privacyguides.org/", Matched::Repository);
+    let recommended = Some(crumpet_fetch::meta::recommended::Recommended { credit });
+    assert!(nobody_said(&Meta { recommended: recommended.clone(), ..Meta::default() }), "the device's own list");
+    let hole = Meta { security: made_up_safety().security, recommended, ..Meta::default() };
+    assert!(hole.identity.is_none() && !nobody_said(&hole));
 }

@@ -701,11 +701,9 @@ impl App {
 
     /// What the Library says before an app in it is removed.
     pub(crate) fn removal_said(&self, entry: &InstalledApp) -> SharedString {
-        let own = l(self.removal_of(entry));
-        match self.took_androids_place(entry) {
-            true => format!("{own} {}", its_android_version_goes()).into(),
-            false => own,
-        }
+        let own = self.removal_with_saves(entry);
+        let android = if self.took_androids_place(entry) { its_android_version_goes() } else { SharedString::new() };
+        joined(&[&own, &android, &l(not_again(&entry.id))])
     }
 
     /// What is said on the open app's page beside Uninstall, and on a TV as Remove asks to
@@ -713,15 +711,17 @@ impl App {
     /// a Linux (also with one that this app took the place of) and with one that has a folder of
     /// its own; with one installed from a package file, on apt, its settings on the system (a
     /// software source its package set up). And, in place of the choice of updating by itself,
-    /// that its maker's source updates it with the system.
+    /// that its maker's source updates it with the system. Said on every road to a page, with
+    /// whether there is a choice of updates at all: what the page before said must not stay.
     pub(crate) fn show_uninstall_note(&self, store: &Store, entry: Option<&InstalledApp>) {
         let mut own = SharedString::new();
         let mut more = SharedString::new();
         let mut android = SharedString::new();
+        let mut again = SharedString::new();
         if let Some(entry) = entry {
             let purged = entry.package.starts_with("apt:"); // (not shown)
             if self.is_android_app(entry) || (!purged && self.has_its_own_folder(entry)) {
-                own = l(self.removal_of(entry));
+                own = self.removal_with_saves(entry);
             } else if purged {
                 own = l("This also removes its system settings.");
                 more = l("Crumpet Market installed it from a package file, so apt removes it together with the settings it keeps on the system, such as a software source it set up. Your own files stay.");
@@ -729,19 +729,22 @@ impl App {
             if self.took_androids_place(entry) {
                 android = its_android_version_goes();
             }
+            again = l(not_again(&entry.id));
         }
-        let joined = |said: &[&SharedString]| -> SharedString {
-            let said: Vec<&str> = said.iter().map(|said| said.as_str()).filter(|said| !said.is_empty()).collect();
-            said.join(" ").into()
-        };
-        store.set_uninstall_note(joined(&[&own, &android]));
+        store.set_uninstall_note(joined(&[&own, &android, &again]));
         // (The reason speaks of the app itself, so it follows what it is the reason for.)
-        store.set_uninstall_note_whole(joined(&[&own, &more, &android]));
+        store.set_uninstall_note_whole(joined(&[&own, &more, &android, &again]));
         store.set_uninstall_note_more(more);
         // Its maker's own source brings its updates with the system's: nothing here to choose.
         let source = entry.map(|entry| entry.source.as_str()).filter(|source| !source.is_empty());
-        let updates = source.map(|source| l(format!("Updates with your system, from {source}."))).unwrap_or_default();
+        let mut updates =
+            source.map(|source| l(format!("Updates with your system, from {source}."))).unwrap_or_default();
+        // A game from Amazon has none any more, which is said in the same place.
+        if let Some(entry) = entry.filter(|entry| entry.without_updates()) {
+            updates = l(no_more_updates(entry));
+        }
         store.set_package_updates(updates);
+        store.set_without_updates(entry.is_some_and(InstalledApp::without_updates));
     }
 
     /// Is the app on the page one the store did not install, but can take off the
@@ -1535,7 +1538,7 @@ impl App {
     }
 
     /// What is the person's and could be on this device but is not, the likeliest
-    /// next install of all: games their GOG, Epic and Amazon accounts own first, then their
+    /// next install of all: games their GOG and Epic accounts own first, then their
     /// favourites from sources this device can use. As little as is kept of each: see
     /// `yours_listed` for the rest. Nothing in family mode: favourites carry no word
     /// of whether they are for adults, and whoever is using the device then did not
@@ -1559,7 +1562,6 @@ impl App {
             found.push(app);
         }
         found.extend(self.epic_owned().into_iter().filter(|app| state.installed(&app.id.to_string()).is_none()));
-        found.extend(self.amazon_owned().into_iter().filter(|app| state.installed(&app.id.to_string()).is_none()));
         let here = self.catalog().active_sources();
         // Games the Steam account owns, played last first: Steam gives only their
         // numbers, so each has no name until its store page is asked (`load_yours`),
@@ -1796,7 +1798,10 @@ impl App {
                         return None;
                     }
                     let found = catalog.similar(&seed, &[], BESIDE);
-                    (!found.guessed && found.apps.len() >= 2).then_some((seed, found))
+                    // Nor any from a list that is to be credited where its picks are
+                    // shown, licence and all: a row of Home has no place for that.
+                    let ours = !found.guessed && found.credits.is_empty();
+                    (ours && found.apps.len() >= 2).then_some((seed, found))
                 })
             },
             // (After this, the pictures are asked for, which asks about the next few
@@ -2102,7 +2107,6 @@ impl App {
         let steam = self.steam.read().unwrap().as_ref().map(|account| account.owned.len());
         let gog = self.gog.read().unwrap().as_ref().map(|account| account.owned.len());
         let epic = self.epic.read().unwrap().as_ref().map(|account| account.owned.len());
-        let amazon = self.amazon.read().unwrap().as_ref().map(|account| account.owned.len());
         kinds
             .iter()
             .map(|&kind| {
@@ -2118,10 +2122,6 @@ impl App {
                         crate::i18n::trn("{n} owned", "{n} owned", epic.unwrap_or_default())
                     }
                     (SourceKind::Epic, ..) if store.get_epic_available() => crate::l("Not signed in").to_string(),
-                    (SourceKind::Amazon, ..) if amazon.is_some() => {
-                        crate::i18n::trn("{n} owned", "{n} owned", amazon.unwrap_or_default())
-                    }
-                    (SourceKind::Amazon, ..) if store.get_amazon_available() => crate::l("Not signed in").to_string(),
                     _ if yours > 0 => crate::i18n::trn("{n} of yours", "{n} of yours", yours),
                     _ => crate::l("On").to_string(),
                 };
@@ -2546,6 +2546,11 @@ impl App {
         if let Some(entry) = teacakes {
             return self.uninstall_by_teacake(ui, entry);
         }
+        // Nor is a store's game taken off, with what was saved in it, while it is installed or
+        // updated: here, or by another Crumpet app.
+        if let Some(game) = self.state().installed(id).filter(|game| self.is_game_on_its_way(ui, game)) {
+            return self.toast(ui, &wait_to_remove(&game.name), true);
+        }
         // Installed from a package file: its package manager takes it off first.
         let from_file = self.state().installed(id).map(|entry| (entry.package.clone(), entry.name.clone()));
         if let Some((package, name)) = from_file.filter(|(package, _)| !package.is_empty()) {
@@ -2586,6 +2591,18 @@ impl App {
     /// Is an install or an update of this app under way, or being looked up?
     fn is_on_its_way(&self, ui: &AppWindow, id: &str) -> bool {
         self.installing_is(id) || ui.global::<Store>().get_updating_id().as_str().eq_ignore_ascii_case(id)
+    }
+
+    /// The same of a game of a store's that Crumpet Fetch keeps in a folder of its own. (A GOG
+    /// game's has a turn, which whichever app is at it has: `install::remove_app` leaves it then.)
+    fn is_game_on_its_way(&self, ui: &AppWindow, game: &InstalledApp) -> bool {
+        if install::saves_go_too(&self.dirs, game).is_none() {
+            return false;
+        }
+        let gog = AppId::parse(&game.id).filter(|id| id.source == SourceKind::Gog);
+        let folder = gog.map(|id| self.dirs.applications.join("GOG").join(id.key)).filter(|folder| folder.is_dir());
+        self.is_on_its_way(ui, &game.id)
+            || folder.is_some_and(|folder| crumpet_fetch::turn::Turn::now(&folder).is_none())
     }
 
     /// Is this an Android app that was set up on this Linux through Teacake, or one that was
@@ -2633,6 +2650,15 @@ impl App {
         let placed = entry.path.as_ref().filter(|_| entry.store_managed && !self.is_the_systems(entry));
         let inside = placed.and_then(|path| Path::new(path).strip_prefix(&self.dirs.applications).ok());
         inside.is_some_and(|rest| rest.components().count() > 1)
+    }
+
+    /// `removal_of`, on its way to the screen. Of a store's game Crumpet Fetch says it: also
+    /// where else something that was saved in it is, which goes with it.
+    fn removal_with_saves(&self, entry: &InstalledApp) -> SharedString {
+        match install::saves_go_too(&self.dirs, entry) {
+            Some(said) => crate::i18n::tr_sentences(&said).into(),
+            None => l(self.removal_of(entry)),
+        }
     }
 
     /// What removing this app does (see `pages::removal`), less what goes with it of an Android
@@ -2748,11 +2774,13 @@ impl App {
     }
 
     /// An app was removed. What its page offers goes by what is here, where Android apps run: the
-    /// version for Linux may be had again now, or the Android app, or that one no longer.
+    /// version for Linux may be had again now, or the Android app, or that one no longer. And the
+    /// page of what is from no source any more is made of its entry, which is gone.
     fn read_page_again(self: &Arc<Self>, ui: &AppWindow, id: &str) {
         let store = ui.global::<Store>();
         let open = store.get_details_open() && store.get_app().id.as_str().eq_ignore_ascii_case(id);
-        if open && self.platform.read().unwrap().runs_android() {
+        let of_its_entry = AppId::parse(id).is_some_and(|id| id.source.lists_nothing());
+        if open && (of_its_entry || self.platform.read().unwrap().runs_android()) {
             self.open_again(ui, id);
         }
     }
@@ -2936,6 +2964,30 @@ fn room_for_a_review(text: &str) -> bool {
     let wide = |letter: char| if ('\u{1100}'..'\u{1200}').contains(&letter) || letter >= '\u{2E80}' { 2 } else { 1 };
     let lines = |line: &str| line.chars().map(wide).sum::<usize>().div_ceil(LETTERS).max(1);
     text.trim().lines().map(lines).sum::<usize>() <= LINES
+}
+
+/// What is said of the updates of an app that has none here (`InstalledApp::without_updates`):
+/// a game that Crumpet installed from Amazon Games is told of. One in the cloud is a link.
+pub(crate) fn no_more_updates(entry: &InstalledApp) -> &'static str {
+    match AppId::parse(&entry.id).map(|id| id.source) {
+        Some(SourceKind::Amazon) => crumpet_fetch::source::theirs::NO_MORE_UPDATES,
+        _ => "",
+    }
+}
+
+/// What there is to say of these, one after the other.
+fn joined(said: &[&SharedString]) -> SharedString {
+    let said: Vec<&str> = said.iter().map(|said| said.as_str()).filter(|said| !said.is_empty()).collect();
+    said.join(" ").into()
+}
+
+/// What is said before an app is removed that cannot be had here again: a game that Crumpet
+/// installed from Amazon Games. (One in the cloud is put back among the apps at any time.)
+pub(crate) fn not_again(id: &str) -> &'static str {
+    match AppId::parse(id).map(|id| id.source) {
+        Some(SourceKind::Amazon) => "Crumpet can't install it again.",
+        _ => "",
+    }
 }
 
 #[cfg(test)]

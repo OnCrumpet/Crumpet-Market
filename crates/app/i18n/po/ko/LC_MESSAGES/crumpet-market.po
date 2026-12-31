@@ -414,14 +414,6 @@ msgctxt "SettingsCards"
 msgid "Always pick the lowest price"
 msgstr "항상 가장 낮은 가격 선택"
 
-msgctxt "AmazonAccount"
-msgid "Amazon Games"
-msgstr "Amazon Games"
-
-msgctxt "TvShell"
-msgid "Amazon Games"
-msgstr "Amazon Games"
-
 msgctxt "TvShell"
 msgid "An add-on for {}. It is of no use without it."
 msgstr "{}용 추가 기능입니다. 본체 없이는 쓸모가 없습니다."
@@ -1217,10 +1209,6 @@ msgstr "{} 제거 확인"
 msgctxt "PluginPanel"
 msgid "Confirm removing {}"
 msgstr "{} 제거 확인"
-
-msgctxt "AmazonAccount"
-msgid "Confirm signing out of Amazon"
-msgstr "Amazon 로그아웃 확인"
 
 msgctxt "EpicAccount"
 msgid "Confirm signing out of Epic"
@@ -2183,6 +2171,10 @@ msgstr "GitHub 토큰"
 msgctxt "SettingsWords"
 msgid "GitHub, for which apps Crumpet's testers tried"
 msgstr "GitHub: Crumpet의 테스터가 사용해 본 앱"
+
+msgctxt "SettingsWords"
+msgid "GitHub, for which apps run on Apple's chips"
+msgstr "GitHub: Apple 칩에서 실행되는 앱"
 
 msgctxt "SettingsWords"
 msgid "GitHub, for which games' anti-cheat stops them on Linux"
@@ -3262,6 +3254,10 @@ msgctxt "ListenBody"
 msgid "No station of that name"
 msgstr "그 이름의 방송국이 없습니다"
 
+msgctxt "LibraryBody"
+msgid "No updates found"
+msgstr "업데이트가 없습니다"
+
 msgctxt "GateOverlay"
 msgid "No, I am not"
 msgstr "아니요, 아닙니다"
@@ -4217,10 +4213,6 @@ msgstr "한 번 더 누르면 제거합니다"
 msgctxt "SettingsCards"
 msgid "Press again to remove them"
 msgstr "한 번 더 누르면 모두 삭제합니다"
-
-msgctxt "AmazonAccount"
-msgid "Press again to sign out"
-msgstr "한 번 더 누르면 로그아웃합니다"
 
 msgctxt "EpicAccount"
 msgid "Press again to sign out"
@@ -5383,10 +5375,6 @@ msgid "Show all installed apps"
 msgstr "설치된 앱 모두 보기"
 
 msgctxt "LibraryBody"
-msgid "Show all of your Amazon games"
-msgstr "내 Amazon 게임 모두 보기"
-
-msgctxt "LibraryBody"
 msgid "Show all of your Epic games"
 msgstr "내 Epic 게임 모두 보기"
 
@@ -5445,10 +5433,6 @@ msgstr "간략히 보기"
 msgctxt "LibraryBody"
 msgid "Show fewer installed apps"
 msgstr "설치된 앱 적게 보기"
-
-msgctxt "LibraryBody"
-msgid "Show fewer of your Amazon games"
-msgstr "내 Amazon 게임 적게 보기"
 
 msgctxt "LibraryBody"
 msgid "Show fewer of your Epic games"
@@ -5620,10 +5604,6 @@ msgctxt "SteamAccount"
 msgid "Sign in in a browser"
 msgstr "브라우저에서 로그인"
 
-msgctxt "AmazonAccount"
-msgid "Sign in on Amazon's page in the window that opened. Close it to stop."
-msgstr "열린 창의 Amazon 페이지에서 로그인하세요. 중지하려면 창을 닫으세요."
-
 msgctxt "EpicAccount"
 msgid "Sign in on Epic's page in the window that opened. Close it to stop."
 msgstr "열린 창의 Epic 페이지에서 로그인하세요. 중지하려면 창을 닫으세요."
@@ -5659,14 +5639,6 @@ msgstr "이 TV에서 로그인"
 msgctxt "TvSignIn"
 msgid "Sign in on this handheld"
 msgstr "이 휴대용 게임기에서 로그인"
-
-msgctxt "AmazonAccount"
-msgid "Sign in to Amazon"
-msgstr "Amazon에 로그인"
-
-msgctxt "TvShell"
-msgid "Sign in to Amazon"
-msgstr "Amazon에 로그인"
 
 msgctxt "EpicAccount"
 msgid "Sign in to Epic"
@@ -5709,10 +5681,6 @@ msgid "Sign in to Steam, to see what you own"
 msgstr "Steam에 로그인하여 보유한 항목 보기"
 
 msgctxt "SettingsWords"
-msgid "Sign in to see the games you got from Amazon, with Prime for instance, install them and start them. Amazon's own sign-in page opens, and your password goes to Amazon alone. Amazon has no official way for other apps to do this: Crumpet Market uses Nile, an open program made for it, which is fetched when you first sign in. It can stop working when Amazon changes something. This device then shows as \"Amazon Games\" among the devices in your Amazon account. The key Amazon gives is one for your account, not for the games alone: it is kept in the same place as your other sign-ins and used for the games only; signing out ends it."
-msgstr "로그인하면 Prime 등으로 Amazon에서 받은 게임을 보고, 설치하고, 시작할 수 있습니다. Amazon 자체 로그인 페이지가 열리며, 비밀번호는 Amazon에만 전달됩니다. Amazon은 다른 앱을 위한 공식 방법을 제공하지 않습니다. Crumpet Market는 이를 위해 만들어진 공개 프로그램 Nile을 사용하며, 처음 로그인할 때 가져옵니다. Amazon이 무언가를 바꾸면 작동하지 않을 수 있습니다. 이 기기는 이후 Amazon 계정의 기기 목록에 \"Amazon Games\"로 표시됩니다. Amazon이 주는 키는 게임만이 아니라 계정 전체에 대한 것입니다. 다른 로그인 정보와 같은 곳에 보관하고 게임에만 사용하며, 로그아웃하면 효력이 끝납니다."
-
-msgctxt "SettingsWords"
 msgid "Sign in to see which GOG games you already own. Crumpet Market keeps the key GOG gives it, in the same place as your other sign-ins, so that it can fetch your games; signing out removes it."
 msgstr "로그인하면 이미 보유한 GOG 게임을 확인할 수 있습니다. Crumpet Market는 GOG가 준 키를 다른 로그인 정보와 같은 곳에 보관해 게임을 가져올 수 있게 하며, 로그아웃하면 삭제됩니다."
 
@@ -5752,10 +5720,6 @@ msgctxt "SteamAccount"
 msgid "Sign in with a QR code"
 msgstr "QR 코드로 로그인"
 
-msgctxt "AmazonAccount"
-msgid "Sign out"
-msgstr "로그아웃"
-
 msgctxt "EpicAccount"
 msgid "Sign out"
 msgstr "로그아웃"
@@ -5779,10 +5743,6 @@ msgstr "로그아웃"
 msgctxt "TvShell"
 msgid "Sign out"
 msgstr "로그아웃"
-
-msgctxt "AmazonAccount"
-msgid "Sign out of Amazon"
-msgstr "Amazon에서 로그아웃"
 
 msgctxt "EpicAccount"
 msgid "Sign out of Epic"
@@ -5859,14 +5819,6 @@ msgstr "{0}에 {1}(으)로 로그인됨"
 msgctxt "TvShell"
 msgid "Signed in to {}"
 msgstr "{}에 로그인됨"
-
-msgctxt "AmazonAccount"
-msgid "Signed in. Crumpet Market knows {} in your Amazon library and marks them Owned."
-msgstr "로그인했습니다. Crumpet Market가 Amazon 라이브러리의 {}을(를) 확인하고 ‘보유 중’으로 표시합니다."
-
-msgctxt "TvShell"
-msgid "Signed in. Crumpet Market knows {} in your Amazon library and marks them Owned."
-msgstr "로그인했습니다. Crumpet Market가 Amazon 라이브러리의 {}을(를) 확인하고 ‘보유 중’으로 표시합니다."
 
 msgctxt "EpicAccount"
 msgid "Signed in. Crumpet Market knows {} in your Epic library and marks them Owned."
@@ -6108,10 +6060,6 @@ msgctxt "SettingsCards"
 msgid "Stop keeping your list in that folder"
 msgstr "그 폴더에 목록 보관 중지"
 
-msgctxt "AmazonAccount"
-msgid "Stop waiting"
-msgstr "기다리지 않기"
-
 msgctxt "EpicAccount"
 msgid "Stop waiting"
 msgstr "기다리지 않기"
@@ -6131,10 +6079,6 @@ msgstr "기다리지 않기"
 msgctxt "TvShell"
 msgid "Stop waiting"
 msgstr "기다리지 않기"
-
-msgctxt "AmazonAccount"
-msgid "Stop waiting for Amazon"
-msgstr "Amazon 기다리지 않기"
 
 msgctxt "EpicAccount"
 msgid "Stop waiting for Epic"
@@ -7619,10 +7563,6 @@ msgstr "시스템 키링이 잠겨 있거나 응답하지 않았습니다. 키�
 msgctxt "ComparePanel"
 msgid "Yours"
 msgstr "보유 중"
-
-msgctxt "LibraryBody"
-msgid "Yours on Amazon"
-msgstr "Amazon의 내 게임"
 
 msgctxt "LibraryBody"
 msgid "Yours on Epic"

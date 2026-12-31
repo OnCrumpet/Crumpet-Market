@@ -864,38 +864,6 @@ fn on_a_tv_the_remote_signs_in_to_epic_through_the_browser_and_out_again() {
     assert!(!s.dirs.config.join("secrets.json").exists(), "nothing of the sign-in is left");
 }
 
-/// Signing in to Amazon, and out again, with nothing but the remote.
-#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
-#[test]
-fn on_a_tv_the_remote_signs_in_to_amazon_through_the_browser_and_out_again() {
-    let s = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
-    if !crate::accounts::nile_for(&s.dirs) {
-        return;
-    }
-    s.store().set_page(3);
-    s.press(Key::DownArrow);
-    s.tv_down_to("Amazon Games");
-    // OK brings up the screen with the codes (here at once: nobody scans them), and OK
-    // there is "Sign in on this TV".
-    s.store().set_amazon_state(3);
-    settle();
-    assert!(s.has("Sign in on this TV"));
-    s.press(Key::Return);
-    let (_, args) = s.web_opened.lock().unwrap().last().cloned().expect("Crumpet Browser was started");
-    assert!(args.starts_with("--hand-back=amazon-sign-in --hand-back-to="), "{args}");
-    assert!(s.store().get_amazon_signed_in(), "{}", s.store().get_toast());
-    assert!(!s.dirs.config.join("amazon-session").exists(), "the store's own window was not opened");
-    let left = s.dirs.cache.join("hand-back");
-    assert!(!left.join("amazon.json").exists() && !left.join("amazon.json.asked").exists());
-    assert!(s.tv_on("Signed in. Crumpet Market knows 2 games in your Amazon library and marks them Owned."));
-    // Out: asked for twice.
-    s.press(Key::Return);
-    assert!(s.store().get_amazon_signed_in());
-    s.press(Key::Return);
-    assert!(!s.store().get_amazon_signed_in());
-    assert!(!s.dirs.config.join("secrets.json").exists(), "nothing of the sign-in is left");
-}
-
 /// A game's page on a TV: beside its main button, the way to sign in to its store, which
 /// brings up the codes over the page, and there OK signs in on the TV itself. The page is
 /// then looked up again, with the remote on what installs the game.
@@ -1088,13 +1056,6 @@ fn on_a_tv_every_store_can_be_signed_in_to_from_a_phone() {
         // (Where Legendary is to be had, which reads the library; else that is said.)
         assert_eq!(store.get_epic_state(), 0, "{}", store.get_toast());
         assert!(!store.get_toast().contains("phone"), "{}", store.get_toast());
-
-        let (ui, address) =
-            from_a_phone(typed, "0123456789abcdef0123456789abcdef", |store| store.invoke_amazon_signin_phone());
-        let store = ui.global::<Store>();
-        assert!(address.ends_with("&s=amazon&l=en"), "{address}");
-        assert_eq!(store.get_amazon_state(), 0, "{}", store.get_toast());
-        assert!(!store.get_toast().contains("phone"), "{}", store.get_toast());
     }
 }
 
@@ -1107,10 +1068,9 @@ fn a_tvs_sign_in_screen_offers_all_three_ways() {
     store.set_page(3);
     store.set_phone_code("81G0-4A14-D2PF-2DBX".into());
     type Set = fn(&Store<'_>, i32);
-    let accounts: [(&str, Set); 4] = [
+    let accounts: [(&str, Set); 3] = [
         ("GOG", |store, state| store.set_gog_state(state)),
         ("Epic", |store, state| store.set_epic_state(state)),
-        ("Amazon", |store, state| store.set_amazon_state(state)),
         ("Steam", |store, state| store.set_steam_state(state)),
     ];
     for (name, set) in accounts {
@@ -1290,16 +1250,6 @@ fn a_tv_app_page_is_sections_to_move_down_through_and_open() {
     );
 }
 
-#[test]
-fn links_in_a_description_are_found_for_the_remote() {
-    let text = "Docs at https://example.org/docs. Chat (https://chat.example.org/room), again https://example.org/docs and http://old.example.net; not a link: https://nodot or ftp://x.y";
-    assert_eq!(
-        crumpet_market::links_in(text),
-        ["https://example.org/docs", "https://chat.example.org/room", "http://old.example.net"]
-    );
-    assert!(crumpet_market::links_in("nothing here").is_empty());
-}
-
 /// On a TV only OK changes a setting: Right, pressed on the way somewhere, leaves it
 /// as it is. Leaving the TV layout is asked about, with "Stay" the answer OK gives.
 #[test]
@@ -1357,7 +1307,6 @@ fn the_tv_has_a_settings_tab_with_every_setting_reachable_by_remote() {
         "More about an app",
         "Sign in to Steam, to see what you own",
         "Sign in to Epic",
-        "Sign in to Amazon",
         "Family mode: nothing for adults is shown anywhere",
         "Set a PIN to guard these settings, adult content and new sources",
         "Update apps automatically",
@@ -1368,10 +1317,7 @@ fn the_tv_has_a_settings_tab_with_every_setting_reachable_by_remote() {
         s.press(Key::DownArrow);
     }
     for label in wanted {
-        // (Crumpet Fetch has Nile, which fetches Amazon's games, for x86-64 Windows and Linux
-        // only: elsewhere nobody is asked to sign in for games that could not come.)
-        let expected = label != "Sign in to Amazon" || crumpet_fetch_install::nile::release().is_some();
-        assert_eq!(seen.contains(&label), expected, "{label}");
+        assert!(seen.contains(&label), "{label}");
     }
     // Whether apps are updated without being asked is under "Updates": Left for the
     // list of sections (the highlight is in General), down to Updates (past Windows
@@ -3382,4 +3328,91 @@ fn the_boxes_at_the_top_of_home_never_say_what_it_costs() {
         }
     }
     assert!(sold > 0, "nothing here is sold: this tries nothing");
+}
+
+/// Whether the computer is strong enough for a game is known a while after its page opened,
+/// and goes in by how much it matters: the remote stays on the line it was on, and so does
+/// what is being read.
+#[test]
+fn the_remote_stays_on_what_it_was_on_as_more_becomes_known() {
+    use crumpet_fetch::computer::Computer;
+    use crumpet_fetch::platform::{Os, Platform};
+    let s = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
+    s.app.open(&s.ui, "steam:4100020");
+    let store = s.store();
+    let id = store.get_app().id.to_string();
+    // (Too little memory: among the first things to know.)
+    let list = "<ul><li>Memory: 64 GB RAM</li></ul>";
+    let here = Computer { memory: Some(8 << 30), ..Computer::unknown(&Platform::preset("linux-x64-arch").unwrap()) };
+    let answer = crumpet_fetch::needs::read(Os::Linux, list, "").unwrap().on(&here);
+    let show = |answer| {
+        s.app.show_can_run(&store, &id, answer);
+        settle();
+        store.get_glance_all().iter().map(|check| check.title.to_string()).collect::<Vec<_>>()
+    };
+    let new = "This computer is not enough for it";
+    let before = show(None);
+    let last = before.last().unwrap().clone();
+    let after = show(Some(answer.clone()));
+    let (was, now) = (before.len() - 1, after.len() - 1);
+    assert!(before.len() > 1 && now == was + 1 && after.last() == Some(&last), "{before:?} {after:?}");
+    show(None);
+
+    let on = |title: &str| s.focused().is_some_and(|name| name.contains(title));
+    s.activate("Safety");
+    for _ in 0..12 {
+        if on(&last) {
+            break;
+        }
+        s.press(Key::DownArrow);
+    }
+    assert!(on(&last), "on the last one: {last}");
+    show(Some(answer.clone()));
+    assert!(on(&last), "still on it, one place further down");
+    // Being read, too, as it moves up and down again.
+    s.press(Key::Return);
+    let row = store.get_glance_all().row_data(now).unwrap();
+    // (In the list it is "Good: ...", so its bare title begins only what is being read.)
+    assert_eq!(row.mark, 0, "{row:?}");
+    let whole = format!("{last}. {}", if row.more.is_empty() { &row.note } else { &row.more });
+    let read = |whole: &str| s.has("OK or Back to close.") && s.has(whole);
+    assert!(read(&whole), "{whole}");
+    show(None);
+    assert!(read(&whole), "{whole}");
+    show(Some(answer));
+    assert!(read(&whole), "{whole}");
+    s.press(Key::Escape);
+    // The line itself is taken away while it is read: nothing else is opened in its stead.
+    for _ in 0..12 {
+        if on(new) {
+            break;
+        }
+        s.press(Key::UpArrow);
+    }
+    assert!(on(new));
+    s.press(Key::Return);
+    assert!(s.has("OK or Back to close."));
+    show(None);
+    assert!(!s.has("OK or Back to close."));
+}
+
+/// No ratings are shown of an app on Google Play, so its Reviews tab has only the box to write
+/// one in: from the left edge on, not beside an empty space.
+#[test]
+fn the_box_for_a_review_has_the_whole_width_where_no_store_is_beside_it() {
+    let s = start("android-arm64", Shell::Tv);
+    let netflix = "play:com.netflix.mediaclient";
+    s.app.open(&s.ui, netflix);
+    let phone = crumpet_fetch::Platform::preset("android-arm64").unwrap();
+    let place = crumpet_fetch::reviewing::store_place(&AppId::parse(netflix).unwrap(), "", &phone).unwrap();
+    s.app.offer_review_at(&s.ui, vec![place]);
+    assert_eq!(s.store().get_review_stores().row_count(), 0);
+    s.activate("Reviews");
+    let across = |label: &str| {
+        let element = s.labelled(label).into_iter().next().unwrap_or_else(|| panic!("no {label:?}"));
+        (element.absolute_position().x, element.size().width)
+    };
+    let window = s.ui.window().size().to_logical(s.ui.window().scale_factor()).width;
+    let (left, width) = across("Write a review");
+    assert!(left < window * 0.1 && width > window * 0.8, "{left} and {width} of {window}");
 }

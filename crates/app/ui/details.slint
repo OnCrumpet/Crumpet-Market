@@ -2518,9 +2518,10 @@ export component DetailsBody inherits Rectangle {
     // A phone, or a desk window too narrow for the checks to stand beside the
     // band: they go under it, and the band's figures under its button.
     property <bool> tight: root.compact || root.width < 900px;
-    // Nothing to show or tell under Overview (a website, say): what is known of
-    // it stands there too, so the first tab is not an empty page.
-    property <bool> bare: Store.screenshots.length == 0 && Store.videos.length == 0 && Store.about == "" && Store.unavailable == "" && !Store.details-loading;
+    // Its store says nothing of what it is (a website, or a game whose pictures are
+    // another edition's): what is known of it stands under Overview too, so the first tab
+    // is not an empty page.
+    property <bool> untold: Store.about == "" && Store.unavailable == "" && !Store.details-loading;
     pure function tab-there(t: int) -> bool {
         return t == 0 || t == 4
             || (t == 7 && Store.add-ons.length > 0)
@@ -2600,7 +2601,7 @@ export component DetailsBody inherits Rectangle {
     // safe), 4 let go of a paused download, 5 the app's own button (the main one is
     // the game it goes into), 6 its page at its source (there is nothing to install),
     // 7 carry on with what was paused, 8 take it out of the line, 9 read the log.
-    property <int> s1: root.going ? (root.locked ? 0 : Store.install-step == "" ? 2 : 3) : root.paused ? 7 : root.waiting ? 8 : root.main-helper || root.need-base ? (root.helper-on ? (Store.helper-locked ? 0 : 3) : root.need-base && root.has-own ? 5 : 0) : root.failed && Store.install-log != "" ? 9 : (root.is-update || root.outside) && Store.can-open ? 1 : (root.main-off || (Store.handoff-only && !root.main-helper && !root.need-base)) && Store.source-page != "" ? 6 : 0;
+    property <int> s1: root.going ? (root.locked ? 0 : Store.install-step == "" ? 2 : 3) : root.paused ? 7 : root.waiting ? 8 : root.main-helper || root.need-base ? (root.helper-on ? (Store.helper-locked ? 0 : 3) : root.need-base && root.has-own ? 5 : 0) : root.failed && Store.install-log != "" ? 9 : (root.is-update || root.outside) && Store.can-open ? 1 : (root.main-off || (Store.handoff-only && !Store.handoff-to-page && !root.main-helper && !root.need-base)) && Store.source-page != "" ? 6 : 0;
     // One more beside the main button has a line of its own on a phone where their words
     // are too long for one: "Take it out" was pushed off the screen in Russian.
     // (What a button is wider than its words by is Button's own padding.)
@@ -2616,8 +2617,7 @@ export component DetailsBody inherits Rectangle {
     // off the screen, and it does not move as the steps' words get longer and shorter.)
     property <bool> s1-below: root.tight && root.s1 != 0 && (root.main-long || root.s2 != 0 || root.going || main-bar.min-width + 8px + s1-words.preferred-width + 2.8 * Theme.text-label > root.width - 2 * root.side - 28px);
     // (Nor does the line on which browser a website opens in always fit beside a long
-    // button: "Included with Xbox Game Pass" pushed its "Change" under the checks. Beside
-    // a rating it never does.)
+    // button: its "Change" was pushed under the checks. Beside a rating it never does.)
     property <bool> browser-below: root.tight || Store.app.fig1 != "" || main-bar.min-width + (root.s1 != 0 ? 8px + s1-words.preferred-width + 2.8 * Theme.text-label : 0px) + 17px + 220px > root.width - 2 * root.side - 28px - (Store.glance.length > 0 ? 290px : 0px);
     property <int> s2: root.going && !root.locked && Store.install-step == "" ? 3 : root.paused ? 4 : 0;
     pure function second-text(kind: int) -> string {
@@ -2983,13 +2983,13 @@ export component DetailsBody inherits Rectangle {
                                     clicked => { root.second-press(root.s2); }
                                 }
                                 // (Only where something follows it: the figures, or the word beside.)
-                                if !root.tight && (root.band-says == "" || !root.says-below) && !(Store.is-website && root.browser-below && Store.app.fig1 == "") : Rectangle { width: 1px; background: Theme.stroke; }
+                                if !root.tight && (root.band-says == "" || !root.says-below) && !(Store.is-website && root.browser-below && Store.app.fig1 == "") && !(Store.details-elsewhere && root.band-says == "" && Store.app.fig1 == "") : Rectangle { width: 1px; background: Theme.stroke; }
                                 if !root.tight && root.band-says == "" && Store.app.fig1 != "" : BandStat { value: Store.app.fig1; caption: Store.app.fig1-note; }
                                 if !root.tight && root.band-says == "" && Store.app.fig2 != "" : BandStat { value: Store.app.fig2; caption: Store.app.fig2-note; }
                                 if !root.browser-below && root.band-says == "" && !Store.details-loading && Store.is-website : BrowserLine {
                                     width: 220px;
                                 }
-                                if !root.tight && root.band-says == "" && !Store.details-loading && !Store.is-website && Store.app.fig1 == "" && Store.app.source != "" : Text {
+                                if !root.tight && root.band-says == "" && !Store.details-loading && !Store.is-website && !Store.details-elsewhere && Store.app.fig1 == "" && Store.app.source != "" : Text {
                                     width: 200px;
                                     text: @tr("{} keeps no ratings or download counts.", Store.app.source);
                                     color: Theme.text-dim;
@@ -3043,7 +3043,7 @@ export component DetailsBody inherits Rectangle {
                                 if Store.app.fig2 != "" : BandStat { value: Store.app.fig2; caption: Store.app.fig2-note; }
                             }
                             if root.browser-below && root.band-says == "" && !Store.details-loading && Store.is-website : BrowserLine { }
-                            if root.tight && root.band-says == "" && !Store.details-loading && !Store.is-website && Store.app.fig1 == "" && Store.app.source != "" : Text {
+                            if root.tight && root.band-says == "" && !Store.details-loading && !Store.is-website && !Store.details-elsewhere && Store.app.fig1 == "" && Store.app.source != "" : Text {
                                 text: @tr("{} keeps no ratings or download counts.", Store.app.source);
                                 color: Theme.text-dim;
                                 font-size: Theme.text-small;
@@ -3718,7 +3718,7 @@ export component DetailsBody inherits Rectangle {
 
             // Stay at this version: for whoever went back to one that worked, or
             // does not want what the next one brings.
-            if root.tab == 5 && (Store.in-library && Store.installed-version != "" && !Store.is-website) : HorizontalLayout {
+            if root.tab == 5 && (Store.in-library && Store.installed-version != "" && !Store.is-website && !Store.without-updates) : HorizontalLayout {
                 spacing: 10px;
                 alignment: start;
                 if Store.held : VerticalLayout {
@@ -4230,7 +4230,7 @@ export component DetailsBody inherits Rectangle {
             // in words for everyone. What only some people ask for (the exact
             // licence, the file, its checksum) is one press below it.
             // (Where it comes from, its price, licence and size are said near the top.)
-            if (root.tab == 4 || (root.tab == 0 && root.bare)) && ((Store.app.author != "" && Store.app.author != Store.app.source) || Store.release-date != "" || root.has-option || Store.app.installed-size != "" || Store.technical.length > 0 || (root.tab == 4 && (Store.borrowed-facts.length > 0 || Store.matched-by != "" || Store.match-choices.length > 0))) : VerticalLayout {
+            if (root.tab == 4 || (root.tab == 0 && root.untold)) && ((Store.app.author != "" && Store.app.author != Store.app.source) || Store.release-date != "" || root.has-option || Store.app.installed-size != "" || Store.technical.length > 0 || Store.borrowed-facts.length > 0 || Store.matched-by != "" || Store.match-choices.length > 0) : VerticalLayout {
                 spacing: 0px;
                 Text { text: @tr("Information"); color: Theme.text; font-size: Theme.text-heading; font-weight: 700; }
                 Rectangle { height: 6px; }
@@ -4239,7 +4239,7 @@ export component DetailsBody inherits Rectangle {
                 if root.has-option && !root.blocked : InfoRow { name: @tr("Works on"); value: Store.platform-title; }
                 if Store.app.installed-size != "" : InfoRow { name: @tr("Size once installed"); value: Store.app.installed-size; }
                 // What other places say of it, in the same list, each with where it is from.
-                if root.tab == 4 : FactsPanel { }
+                FactsPanel { }
                 if Store.technical.length > 0 : Rectangle {
                     height: 38px;
                     accessible-role: button;

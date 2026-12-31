@@ -603,7 +603,8 @@ impl App {
         }
         // Kept for the switch between an app's sources (see `source_facts`): a
         // price where it has one, else its version.
-        let fact = if price.is_empty() { app.version.clone().unwrap_or_default() } else { i18n::tr(&price) };
+        let version = version_known(&app.id, app.version.as_deref().unwrap_or_default());
+        let fact = if price.is_empty() { version.to_string() } else { i18n::tr(&price) };
         if !fact.is_empty() {
             self.source_facts
                 .lock()
@@ -730,7 +731,7 @@ impl App {
                     .as_deref()
                     .is_some_and(|label| install::only_downloaded(label, self.catalog().platform.os)),
             badge: l(app.install_label.clone().unwrap_or_default()),
-            version: app.version.clone().unwrap_or_default().into(),
+            version: version_known(&app.id, app.version.as_deref().unwrap_or_default()).into(),
             popularity: l(popularity),
             initials: initials(&self.spoken_name(app).unwrap_or_else(|| app.name.clone())).into(),
             installed,
@@ -802,7 +803,7 @@ impl App {
         let update = self.updates.lock().unwrap().get(&app.id).cloned();
         let (version, has_update) = match update {
             Some(UpdateStatus::Available { version, .. }) => (crate::outside::change(&app.version, &version), true),
-            _ => (app.version.clone(), false),
+            _ => (app.version_to_show().to_string(), false),
         };
         let source = source_name(&app.id, &self.state.lock().unwrap().settings);
         let filled = fillers_of(&app.id, &app.name, &app.author, &version);
@@ -1031,6 +1032,18 @@ pub(crate) fn rating_said(source: SourceKind, rating: Option<&crumpet_fetch::mod
     let Some(rating) = rating else { return SharedString::new() };
     let mark = rating_mark(source, Some(rating));
     format!("{mark} · {}", l(rating_count(source, rating))).into()
+}
+
+/// The version an app's source gives it, without what only stands in for one. Which version
+/// Google Play has is not known: "latest" stands for that. A torrent has none: the piece of its
+/// hash that stands in for one means nothing to anybody. (One whose name carries a real version
+/// shows that.)
+pub(crate) fn version_known<'a>(id: &AppId, version: &'a str) -> &'a str {
+    match id.source {
+        SourceKind::GooglePlay => "",
+        SourceKind::Torrent if id.key.starts_with(version) => "",
+        _ => version,
+    }
 }
 
 #[cfg(test)]

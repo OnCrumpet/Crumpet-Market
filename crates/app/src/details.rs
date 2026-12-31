@@ -5,7 +5,7 @@ use crate::gate::Guarded;
 use crate::home_tabs::HomeTab;
 use crate::pictures::{decode_picture, decode_screenshot, picture_for, picture_sizes, PICTURES};
 use crate::state::{now_unix, Favourite};
-use crate::text::{initials, l, links_in, plain_about, plain_licence, plain_notes};
+use crate::text::{initials, l, links_beside, plain_about, plain_licence, plain_notes};
 use crate::{App, AppCard, AppWindow, Current, Detail, HiddenRow, NewsRow, PageLink, Store, VideoRow, Weighed};
 use crumpet_fetch::advice;
 use crumpet_fetch::model::{age_label, AppDetails, AppId, AppSummary, SourceKind};
@@ -73,23 +73,6 @@ fn backdrop_of(
     let soft = image::imageops::resize(&soft, 960, height, image::imageops::FilterType::Triangle);
     let (w, h) = soft.dimensions();
     Some(slint::SharedPixelBuffer::clone_from_slice(soft.as_raw(), w, h))
-}
-
-/// Put the links of what is being shown where a remote can pick them.
-pub(crate) fn show_links(store: &Store) {
-    // The project's own page and the other pages its makers name come first: on a
-    // TV this list is the way to them.
-    let named: Vec<String> = std::iter::once(store.get_homepage().to_string())
-        .chain(store.get_links().iter().map(|link| link.url.to_string()))
-        .collect();
-    // (And a page its technical details name: the recipe it is fetched by.)
-    let named: Vec<String> = named
-        .into_iter()
-        .chain(store.get_technical().iter().map(|detail| detail.url.to_string()).filter(|url| !url.is_empty()))
-        .collect();
-    let text = format!("{}\n{}\n{}", named.join("\n"), store.get_about(), store.get_notes());
-    let links: Vec<SharedString> = links_in(&text).into_iter().map(SharedString::from).collect();
-    store.set_about_links(ModelRc::new(VecModel::from(links)));
 }
 
 /// The posts as the page shows them: what sort each is, who said it and when, and
@@ -393,6 +376,8 @@ impl App {
             move |app| {
                 let catalog = app.catalog();
                 app.ask_whether_bought(&app_id);
+                // (Asked of Windows here, once: its page is drawn by the answer.)
+                crumpet_fetch::platform::windows_on_arm(&app.platform.read().unwrap().clone());
                 let (details, known) = catalog.details_here(&app_id, &here).map_err(|e| e.to_string())?;
                 // Who publishes it and what its build does, now: kept at an install,
                 // and set against what was kept at the last one.
@@ -438,9 +423,8 @@ impl App {
                         app.show_details(ui, details);
                         if moved {
                             // (Said for the id that was asked for when the page opened.)
-                            let version = app.state().installed(&id).map(|a| a.version.clone()).unwrap_or_default();
                             let store = ui.global::<Store>();
-                            store.set_installed_version(version.into());
+                            store.set_installed_version(version_on_page(app.state().installed(&id)));
                             store.set_played(app.played_text(&id));
                             app.refresh(ui);
                         }
@@ -470,6 +454,8 @@ impl App {
                         app.load_art(about_id.clone(), generation, ui.window().size().width);
                         app.load_tags(about_id.clone(), generation);
                         app.load_borrowed(about_id.clone(), generation);
+                        app.load_needs(about_id.clone(), generation);
+                        app.load_made(about_id.clone(), generation);
                         app.load_about(about_id, generation);
                         // Asked for from a list: carry on to the install.
                         let direct = {
@@ -529,6 +515,34 @@ impl App {
         );
     }
 
+    /// Put the links of what is being shown where a remote can pick them. `lent`: the donation
+    /// address found for the app, if one was (see `App::lent_donate`).
+    pub(crate) fn show_links(&self, store: &Store, lent: &str) {
+        // The project's own page and the other pages its makers name come first: on a
+        // TV this list is the way to them.
+        let named: Vec<String> = std::iter::once(store.get_homepage().to_string())
+            .chain(store.get_links().iter().map(|link| link.url.to_string()).filter(|url| url != lent))
+            .collect();
+        // (And a page its technical details name: the recipe it is fetched by.)
+        let named: Vec<String> = named
+            .into_iter()
+            .chain(store.get_technical().iter().map(|detail| detail.url.to_string()).filter(|url| !url.is_empty()))
+            .collect();
+        // (Not those of a description that stands only until this source's own is here: gone
+        // then, they would move the ones after them under a remote's highlight.)
+        let about = match self.about_left.load(Ordering::SeqCst) {
+            true => SharedString::new(),
+            false => store.get_about(),
+        };
+        let text = format!("{}\n{about}\n{}", named.join("\n"), store.get_notes());
+        let now: Vec<String> = store.get_about_links().iter().map(|link| link.to_string()).collect();
+        let links = links_beside(&now, &text, lent);
+        if links != now {
+            let links: Vec<SharedString> = links.into_iter().map(SharedString::from).collect();
+            store.set_about_links(ModelRc::new(VecModel::from(links)));
+        }
+    }
+
     /// Is this another source of the app whose page is open, so that the page need not
     /// be taken down for it? Not while a page is still being fetched, or could not be:
     /// there is nothing there worth keeping.
@@ -562,6 +576,7 @@ impl App {
         // Show what the list already knew while the releases load.
         let known = find_card(&store, id);
         let before = store.get_app();
+        self.carry_game_facts(id, switching);
         if !switching {
             // (By the source it was opened on: come back to, a page is on the tab it was
             // left on, as long as no other page's was chosen meanwhile.)
@@ -579,6 +594,7 @@ impl App {
             self.ask_prices_again();
             store.set_about(SharedString::new());
             store.set_about_lead(SharedString::new());
+            crate::borrowed::clear(&store);
             store.set_hero(slint::Image::default());
             store.set_hero_backdrop(slint::Image::default());
             store.set_poster(slint::Image::default());
@@ -598,6 +614,7 @@ impl App {
             store.set_similar_pictures(ModelRc::default());
             store.set_similar_kind(SharedString::new());
             store.set_similar_guessed(false);
+            self.similar_from.lock().unwrap().clear();
             store.set_weighed(ModelRc::default());
         } else {
             self.page_keys.lock().unwrap().insert(id.to_lowercase(), store.get_page_key().to_string());
@@ -622,7 +639,9 @@ impl App {
         *self.page_reason.lock().unwrap() = None;
         store.set_warning(SharedString::new());
         store.set_notes(SharedString::new());
-        show_links(&store);
+        // (Its links are the next app's or source's from here on: see `show_links`.)
+        store.set_about_links(ModelRc::default());
+        self.about_left.store(switching, Ordering::SeqCst);
         store.set_is_steam(id.starts_with("steam:"));
         store.set_page_sign_in(0);
         // Taken off in Steam itself since it was last looked for: no longer marked
@@ -686,9 +705,11 @@ impl App {
         store.set_license(SharedString::new());
         store.set_homepage(SharedString::new());
         store.set_links(ModelRc::default());
+        self.lent_donate.lock().unwrap().clear();
         store.set_source_page(SharedString::new());
         store.set_options(ModelRc::default());
         store.set_handoff_only(false);
+        store.set_handoff_to_page(false);
         store.set_hidden(ModelRc::default());
         // Still being downloaded from an earlier visit to this page: it shows.
         // Under way, or paused partway (4: its page offers to resume).
@@ -724,9 +745,7 @@ impl App {
             store.set_install_message(crate::text::l("Paused. Resume carries on from where it stopped."));
         }
         store.set_queued(self.is_queued(id));
-        store.set_installed_version(
-            self.state.lock().unwrap().installed(id).map(|a| a.version.clone()).unwrap_or_default().into(),
-        );
+        store.set_installed_version(version_on_page(self.state.lock().unwrap().installed(id)));
         store.set_played(self.played_text(id));
         store.set_versions(ModelRc::default());
         store.set_selected_version(0);
@@ -851,7 +870,12 @@ impl App {
                 // In the person's own language first, where the service can be asked.
                 let reviews = catalog.reviews_in(&id, crate::i18n::language());
                 let places = app.review_places_for(&catalog, &id);
-                (plain_about(&readme), pictures, videos, logo, reviews, places)
+                // (Crumpet's own words, where a source has none to give.)
+                let about = match id.source {
+                    SourceKind::GooglePlay | SourceKind::Amazon | SourceKind::XboxCloud => crate::i18n::tr(&readme),
+                    _ => plain_about(&readme),
+                };
+                (about, pictures, videos, logo, reviews, places)
             },
             move |app, ui, (about, pictures, videos, logo, reviews, places): PageExtras| {
                 if let Some(image) = logo.as_deref().and_then(|path| decode_picture(path, picture_sizes(ui))) {
@@ -865,7 +889,8 @@ impl App {
                     let about = crate::text::without_summary(&about, &store.get_app().summary);
                     store.set_about_lead(crate::text::about_lead(&about).into());
                     store.set_about(about.into());
-                    show_links(&store);
+                    app.about_left.store(false, Ordering::SeqCst);
+                    app.show_links(&store, &app.lent_donate.lock().unwrap().clone());
                     // A backdrop for the top of the page where its store has no artwork:
                     // the first wide picture, blurred and dimmed to colour and mood (its
                     // detail, a busy window, was a mess behind the name).
@@ -1013,6 +1038,7 @@ impl App {
         }
         *self.also_needs.lock().unwrap() = needs.map(|needs| (details.summary.id.to_string(), needs));
         store.set_links(ModelRc::new(VecModel::from(links)));
+        self.lent_donate.lock().unwrap().clear();
         // The app's own page where it is downloaded from, always a press away.
         let distro = self.platform.read().unwrap().linux.as_ref().map(|linux| linux.distro.clone()).unwrap_or_default();
         let source_page = crumpet_fetch::model::source_page(&details.summary.id, &distro).or_else(|| {
@@ -1049,6 +1075,7 @@ impl App {
                 | SourceKind::Winget
         ));
         store.set_is_website(matches!(details.summary.id.source, SourceKind::Web | SourceKind::XboxCloud));
+        store.set_details_elsewhere(details_elsewhere(details.summary.id.source));
         store.set_is_steam(details.summary.id.source == SourceKind::Steam);
         // By its name too, now that it is known: opened by its id alone (from a link,
         // or a list whose card shows another source of it), the page had no name to
@@ -1346,14 +1373,8 @@ impl App {
         };
         store.set_selected_version(current.selected.unwrap_or(0) as i32);
         let mut card = store.get_app();
-        card.version = release.map(|r| r.version.as_str()).unwrap_or_default().into();
-        // A torrent has no version: the piece of its hash that stands in for one in
-        // the store's own records means nothing to anybody.
-        // (One whose name carries a real version shows that.)
-        let stand_in = details.summary.id.key.starts_with(card.version.as_str());
-        if details.summary.id.source == SourceKind::Torrent && stand_in {
-            card.version = SharedString::new();
-        }
+        let version = release.map(|r| r.version.as_str()).unwrap_or_default();
+        card.version = crate::cards::version_known(&details.summary.id, version).into();
         card.badge = options.first().map(|o| o.label()).unwrap_or_default().into();
         store.set_app(at_the_top(card));
         let shown = store.get_app().id.to_string();
@@ -1417,6 +1438,8 @@ impl App {
             matches!(o.plan.action, install::Action::OpenStore | install::Action::OpenLauncher)
         };
         store.set_handoff_only(!options.is_empty() && options.iter().all(handoffs));
+        let page = store.get_source_page();
+        store.set_handoff_to_page(options.first().is_some_and(|option| option.asset.url == page.as_str()));
         // A torrent is never "Free", a maker's own included: its button says its size.
         if options.first().is_some_and(|option| option.info.format == crumpet_fetch::asset::Format::Torrent) {
             let mut card = store.get_app();
@@ -1432,7 +1455,7 @@ impl App {
                 .collect::<Vec<_>>(),
         )));
         store.set_notes(notes.into());
-        show_links(&store);
+        self.show_links(&store, &self.lent_donate.lock().unwrap().clone());
         // Things worth knowing before installing, most important first.
         let age = age_label(&date, now_unix());
         // "Will it run here?" has a line of its own, in the colour of its answer:
@@ -1923,6 +1946,10 @@ impl App {
                     // Another source found, where the one shown has nothing here.
                     app.lead_elsewhere_if_better(ui);
                     app.show_app_sources(ui);
+                    // A game now known to be on Steam too: what its page there asks of a computer.
+                    if others.iter().any(|other| other.id.source == SourceKind::Steam) {
+                        app.load_needs(summary.id.clone(), app.details_generation.load(Ordering::SeqCst));
+                    }
                     // Cards of it on the pages behind say so too.
                     app.refresh(ui);
                 }
@@ -1958,8 +1985,9 @@ impl App {
                 let weighed: Vec<Weighed> =
                     std::iter::once(this).chain(found.apps.iter().map(|other| app.weighed(other, &system))).collect();
                 crate::pictures::show_similar(&store, app.cards(&found.apps));
-                store.set_similar_kind(l(found.group.as_str()));
+                store.set_similar_kind(similar_kind(&found));
                 store.set_similar_guessed(found.guessed);
+                app.credit_similar(&store, &found.credits);
                 store.set_weighed(ModelRc::new(VecModel::from(if found.apps.is_empty() {
                     Vec::new()
                 } else {
@@ -1999,12 +2027,7 @@ impl App {
             line: line.into(),
             name: card.name.clone(),
             rating,
-            // No price at a source means nothing there costs anything. (A torrent has
-            // no price at all.)
-            price: match card.price.is_empty() && !card.id.starts_with("torrent:") {
-                true => l("Free"),
-                false => card.price.clone(),
-            },
+            price: price_to_weigh(app, &card.price),
             was: card.was.clone(),
             off: card.discount.clone(),
             licence,
@@ -2060,6 +2083,7 @@ impl App {
             author: card.author.to_string(),
             summary: card.summary.to_string(),
             brought: false,
+            adult: card.adult || self.known_adult.lock().unwrap().contains(card.id.as_str()),
         };
         let mut added = false;
         self.update_state(ui, |state| added = state.toggle_favourite(favourite));
@@ -2221,8 +2245,18 @@ fn technical(
     rows
 }
 
+/// The line over the apps like this one: the kind of app they all are, or whose lists
+/// they were picked with.
+fn similar_kind(found: &crumpet_fetch::similar::Similar) -> SharedString {
+    let names: Vec<&str> = found.credits.iter().map(|credit| credit.source.as_str()).collect();
+    match names.is_empty() {
+        true => l(found.group.as_str()),
+        false => crate::i18n::tr("With picks from {}").replacen("{}", &names.join(", "), 1).into(),
+    }
+}
+
 /// Do these two addresses lead to one page? (A last slash, "www." and ".git" aside.)
-fn same_page(a: &str, b: &str) -> bool {
+pub(crate) fn same_page(a: &str, b: &str) -> bool {
     let bare = |url: &str| {
         let url = url.trim().to_ascii_lowercase();
         let url = url.strip_prefix("https://").or(url.strip_prefix("http://")).unwrap_or(&url);
@@ -2236,4 +2270,61 @@ fn same_page(a: &str, b: &str) -> bool {
 fn on_path(program: &str) -> Option<PathBuf> {
     let folders = std::env::var_os("PATH")?;
     std::env::split_paths(&folders).map(|folder| folder.join(program)).find(|path| path.is_file())
+}
+
+/// Are its ratings and the like on pages that are not read here (`Store.details-elsewhere`)?
+pub(crate) fn details_elsewhere(source: SourceKind) -> bool {
+    matches!(source, SourceKind::GooglePlay | SourceKind::Amazon | SourceKind::XboxCloud)
+}
+
+/// What an app costs, beside others: `shown` is what its card says. No price at a source that
+/// sells nothing means that it costs nothing. (A shop that names none has not said so: a game
+/// that comes only with a membership.)
+fn price_to_weigh(app: &AppSummary, shown: &SharedString) -> SharedString {
+    match shown.is_empty() && crumpet_fetch::refine::cost(app) == Some(0) {
+        true => l("Free"),
+        false => shown.clone(),
+    }
+}
+
+/// The version of an app that is in the library, for its page: "installed" where what was
+/// noted down is no version, and empty where it is not there.
+pub(crate) fn version_on_page(entry: Option<&crate::state::InstalledApp>) -> SharedString {
+    match entry {
+        Some(entry) if entry.without_updates() => "installed".into(), // (not shown)
+        Some(entry) => entry.version.as_str().into(),
+        None => SharedString::new(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_shop_that_names_no_price_is_not_said_to_give_the_app_away() {
+        let price = |id: &str, shown: &str| {
+            let mut app = AppSummary::new(AppId::parse(id).unwrap(), "Tidewater");
+            app.price = Some(shown.to_string()).filter(|shown| !shown.is_empty());
+            price_to_weigh(&app, &shown.into()).to_string()
+        };
+        // Microsoft's Store has some games for those with a membership only.
+        for shop in ["msstore:9AAAAAAAAAA1", "play:org.example.tide", "amazon:tide-1", "steam:1"] {
+            assert_eq!(price(shop, ""), "", "{shop}");
+        }
+        for given_away in ["flathub:org.example.Tide", "github:example/tide", "web:tide.example"] {
+            assert_eq!(price(given_away, ""), "Free", "{given_away}");
+        }
+        assert_eq!(price("msstore:9AAAAAAAAAA1", "$4.99"), "$4.99");
+    }
+
+    #[test]
+    fn what_stands_in_for_a_version_is_not_shown_as_one() {
+        let version = |id: &str, said: &str| crate::cards::version_known(&AppId::parse(id).unwrap(), said).to_string();
+        assert_eq!(version("play:org.example.tide", "latest"), "");
+        assert_eq!(version("github:example/tide", "v1.2"), "v1.2");
+        let torrent = "torrent:0123456789abcdef0123456789abcdef01234567";
+        assert_eq!(version(torrent, "01234567"), "");
+        assert_eq!(version(torrent, "1.2"), "1.2");
+    }
 }

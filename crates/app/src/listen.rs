@@ -501,6 +501,14 @@ impl App {
         }
     }
 
+    /// The country was changed: the stations put first are of another. (A TV's page of them is
+    /// made anew when it is opened.)
+    pub(crate) fn near_changed(self: &Arc<Self>, ui: &AppWindow) {
+        if ui.global::<Store>().get_home_tab() == TAB {
+            self.show_listening(ui, view::FRONT);
+        }
+    }
+
     /// The list of podcasts: from this device, or fetched where there is none or it is old.
     fn podcast_list(&self) -> crumpet_fetch::Result<Arc<List>> {
         if let Some((since, list)) = &*self.listening.list.lock().unwrap() {

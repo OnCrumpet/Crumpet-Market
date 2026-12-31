@@ -230,7 +230,12 @@ impl App {
             let current = self.current.lock().unwrap();
             let Some(details) = current.details.as_ref() else { return };
             let options = current.release().map(|release| release.options.as_slice()).unwrap_or_default();
-            let own = self.safety_own.lock().unwrap().clone();
+            // (What only the library knows is there at once: a moment of "Download checked" for
+            // a game nobody downloads would be untrue.)
+            let own = match details.summary.id.source.lists_nothing() {
+                true => self.catalog().safety(&details.summary.id),
+                false => self.safety_own.lock().unwrap().clone(),
+            };
             let of_file = |option| {
                 let mut facts = safety::of_app(&details.summary, option, own.clone(), &system);
                 if part_of_system {
@@ -715,10 +720,10 @@ impl App {
         // has come, as other places say: told in full under Safety.
         let borrowed = self.borrowed_glance(&shown_id);
         // (Known vulnerabilities are told in full further down Safety: their line
-        // leads there. An end of support is said here only.)
-        let ended = tr("No longer supported");
+        // leads there. An end of support, and Apple's chips, are said here only.)
+        let here_only = [tr("No longer supported"), tr(crate::borrowed::ON_APPLES_CHIPS)];
         let below: Vec<String> =
-            borrowed.iter().map(|(_, title, ..)| title.clone()).filter(|title| *title != ended).collect();
+            borrowed.iter().map(|(_, title, ..)| title.clone()).filter(|title| !here_only.contains(title)).collect();
         for (mark, title, note, more) in borrowed {
             said.push((mark, 9, title, note, more));
         }
@@ -740,6 +745,9 @@ impl App {
             };
             said.push((2, 3, title, note, more));
         }
+        // Whether this computer is strong enough for the game.
+        let will_not = said.iter().any(|(mark, place, ..)| *mark == 3 && *place >= 0);
+        said.extend(self.can_run_glance(&shown_id, will_not));
         // Where a website opens, said once: on a TV here, in Crumpet Browser; on a
         // computer beside the button, with the way to change it (see `BrowserLine`).
         if store.get_is_website() && self.opens_sites_in_browser() {
@@ -776,8 +784,13 @@ impl App {
         if let Some(made) = crate::models::put_by(store.get_glance(), first, same) {
             store.set_glance(made);
         }
+        let named = |list: slint::ModelRc<crate::Check>| list.iter().map(|check| check.title).collect::<Vec<_>>();
+        let before = named(store.get_glance_all());
         if let Some(made) = crate::models::put_by(store.get_glance_all(), all, same) {
             store.set_glance_all(made);
+        }
+        if named(store.get_glance_all()) != before {
+            store.set_glance_turn(store.get_glance_turn().wrapping_add(1));
         }
     }
 

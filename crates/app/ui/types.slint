@@ -1121,6 +1121,10 @@ export global Store {
     in property <[Check]> glance;
     // The same, all of them, most important first: the three above stand for these.
     in property <[Check]> glance-all;
+    // Counts on whenever other entries stand in that list, or they stand in another order;
+    // and where the one of this title is now, which was at this place: -1 where it is gone.
+    in property <int> glance-turn;
+    pure callback glance-place(string, int) -> int;
     // In a few words, how it is known to run here ("Tested by Valve"); "" where
     // nothing is known. `runs` is the whole of it.
     in property <string> runs-brief;
@@ -1514,6 +1518,9 @@ export global Store {
     // Every one of them hands over to another store (a Steam game): the page has
     // "Store page" beside its button, and no tab of files and versions.
     in property <bool> handoff-only;
+    // The first of them opens that very page (Google Play's): "Store page" would be the
+    // same button once more.
+    in property <bool> handoff-to-page;
     in property <[HiddenRow]> hidden;
     // Version in the library or installed by the system's package manager, "" when neither.
     in property <string> installed-version;
@@ -1540,6 +1547,9 @@ export global Store {
     in property <bool> is-package;
     // The app is a website that opens in Crumpet Browser (Linux TVs).
     in property <bool> is-website;
+    // Its ratings and the like are kept where it is from, and that place's pages are not read
+    // here: Google Play's, Amazon's and Xbox's. (So it is not said that there are none.)
+    in property <bool> details-elsewhere;
     // Releases that have a file for this machine, newest first, and the one shown.
     in property <[string]> versions;
     in property <int> selected-version;
@@ -1552,7 +1562,8 @@ export global Store {
     // On the device, not installed by the store, and the store can take it off.
     in property <bool> can-uninstall;
     // What uninstalling it does beyond the app, in one line, and the reason for whoever
-    // asks: an app installed from a package file goes with its system settings.
+    // asks, where there is one: an app installed from a package file goes with its system
+    // settings, and a game from Amazon Games cannot be installed here again.
     // An Android app on a Linux goes with what was saved in it, and has no more to say.
     in property <string> uninstall-note;
     in property <string> uninstall-note-more;
@@ -1561,6 +1572,9 @@ export global Store {
     // How it is kept up to date where that is not Crumpet Market's to choose: a
     // package that set up its maker's own software source updates with the system.
     in property <string> package-updates;
+    // Nobody looks for newer versions of it (a game from Amazon Games, one in the cloud):
+    // there is nothing to choose about its updates.
+    in property <bool> without-updates;
     // On the device, not installed by the store, and the tool that looks after it has
     // an update waiting for it. `outside-change` is "1.2 → 1.3", as much as is known.
     in property <bool> outside-update;
@@ -1652,6 +1666,8 @@ export global Store {
     in property <int> updates-waiting;
     in property <bool> checking-updates;
     in property <string> last-checked;
+    // Some of the apps have no updates to look for: not all of them are known to be up to date.
+    in property <bool> some-without-updates;
     // The library app being updated in place right now, "" when none.
     in property <string> updating-id;
     // Apps marked to come back to; kept on this device like everything else.
@@ -1661,8 +1677,6 @@ export global Store {
     in property <[AppCard]> owned;
     // The same, of Epic.
     in property <[AppCard]> owned-epic;
-    // The same, of Amazon.
-    in property <[AppCard]> owned-amazon;
 
     // --- this device ------------------------------------------------------------
     // Its name alone ("Ubuntu"), its version ("24.04.1 LTS"), and version and edition as
@@ -1736,6 +1750,7 @@ export global Store {
     in property <bool> asks-protondb;
     in property <bool> asks-anticheat;
     in property <bool> asks-tests;
+    in property <bool> asks-apples-chips;
     in property <string> keys-asked;
     // Trailers play in Crumpet Market's own window, with Cisco's OpenH264 (not on Android, where
     // another player always has them), and whether that is switched on.
@@ -1807,7 +1822,7 @@ export global Store {
     // GOG: 0 idle, 1 waiting for the sign-in window (or Crumpet Browser), 3 showing a
     // code for the person's phone to scan.
     in property <int> gog-state;
-    // Signing in to GOG, Epic, Amazon or Steam on a TV from another device: what to scan
+    // Signing in to GOG, Epic or Steam on a TV from another device: what to scan
     // (Steam has its own), the same as sixteen letters to type, and the page to open for
     // them. `phone-unreachable`: no other device can reach this one.
     in property <image> phone-picture;
@@ -1823,11 +1838,6 @@ export global Store {
     in property <bool> epic-available;
     in property <bool> epic-signed-in;
     in property <string> epic-summary;
-    // Amazon: the same.
-    in property <int> amazon-state;
-    in property <bool> amazon-available;
-    in property <bool> amazon-signed-in;
-    in property <string> amazon-summary;
     in property <bool> gog-signed-in;
     in property <string> gog-summary;
     // Nobody is signed in here, and the window reviews are posted from still is.
@@ -2337,10 +2347,6 @@ export global Store {
     callback epic-signin-phone();
     callback epic-cancel();
     callback epic-signout();
-    callback amazon-signin();
-    callback amazon-signin-phone();
-    callback amazon-cancel();
-    callback amazon-signout();
     // Sign in to GOG with the person's phone: a code on screen to scan.
     callback gog-signin-phone();
     // On a TV, from the screen that shows a sign-in's codes: do it on the TV itself, or stop.

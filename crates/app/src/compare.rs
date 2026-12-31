@@ -158,8 +158,9 @@ fn updates(kind: SourceKind, option: Option<&InstallOption>) -> CompareCell {
         S::Steam | S::MacAppStore | S::MicrosoftStore | S::GooglePlay | S::Snap => cell(PLAIN, "By its store"),
         S::Launchers => cell(PLAIN, "By its launcher"),
         S::Web | S::XboxCloud => cell(PLAIN, "Always current"),
-        S::Gog | S::Amazon => cell(MIND, "You do it yourself"),
-        S::Torrent | S::Retro => CompareCell::default(),
+        S::Gog => cell(MIND, "You do it yourself"),
+        // (A game from Amazon gets none any more, which its page says.)
+        S::Torrent | S::Retro | S::Amazon => CompareCell::default(),
         _ => cell(PLAIN, "By Crumpet Market"),
     }
 }

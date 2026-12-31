@@ -32,29 +32,28 @@ in files only you can read:
 - **Crumpet Market's own settings and your recent searches**, in `market/settings.json`
   there.
 - **Your library**, in `library.json`: the apps you installed, your favourites, the
-  torrents you brought, the licences you accepted, and, if you signed in to Steam, GOG,
-  Epic or Amazon, the list of what you own there. Every Crumpet program on the device reads this
+  torrents you brought, the licences you accepted, and, if you signed in to Steam, GOG
+  or Epic, the list of what you own there. Every Crumpet program on the device reads this
   one file, so the `crumpet-fetch` command sees the same library as the store.
 - **What you switched on and off in Plugins**, in `switches.json`: other Crumpet apps on the
   device go by it too, so a place you do not want asked is asked by none of them.
 
 If you signed in to Epic, what Epic says of the games you own is also kept by Legendary, the
 program that speaks to Epic for you, in the folder `Epic` where the programs Crumpet Market
-installs go (`~/Applications` on Linux). For Amazon it is Nile, in the folder `Amazon`
-there. Signing out removes it.
+installs go (`~/Applications` on Linux). Signing out removes it.
 
 Uninstalling Crumpet Market and removing Crumpet's folder removes the rest. On a computer where
 Bilby (as Crumpet Market was called until 0.5.2) was used, its folder is moved to
 Crumpet's the first time Crumpet Market starts. On Android, Crumpet Market is a new app
 and brings nothing across from Bilby.
 
-Sign-ins (a GitHub sign-in, GOG's, Epic's and Amazon's keys to your accounts there, a Steam Web API key if you
+Sign-ins (a GitHub sign-in, GOG's and Epic's keys to your accounts there, a Steam Web API key if you
 chose to keep one, a torrent client's password, a Prowlarr or Jackett key) are
 kept in your system's keyring where there is one: encrypted, opened by your login, and
 not in Crumpet's own files, so not in a backup or a synced folder of them either. Where
 no keyring answers, they are kept in files only you can read, in the same folder: the
 GitHub sign-in, the torrent client's password and the Prowlarr or Jackett key in
-`library.json`, GOG's, Epic's and Amazon's keys and the Steam key in `secrets.json`. Settings › Accounts
+`library.json`, GOG's and Epic's keys and the Steam key in `secrets.json`. Settings › Accounts
 then says so and shows the keyrings your system can install. (On Android they are
 always in those files, inside the app's own storage, which Android keeps from other
 apps. Android's own backup, to your Google account or to a new phone, is told to leave all
@@ -77,11 +76,13 @@ from other people's. The
 - the stores and sources switched on in Plugins, when you search, open, install or
   update an app;
 - the Internet Archive, with every search, unless switched off;
-- when you open an app's page, places that know more about it: Wikidata, Wikipedia,
-  OSV.dev, OpenSSF Scorecard, Repology, endoflife.date and GitLab, and SteamGridDB
-  and IsThereAnyDeal only with a key of your own. They learn which app it was. Apps
-  from lists you added yourself are never asked about, and each place has a switch of
-  its own (Plugins, Information about apps);
+- when you open an app's page, places that know more about it: Wikidata, Wikipedia
+  (and Wikimedia behind it), OSV.dev, OpenSSF Scorecard, Repology, endoflife.date,
+  GitLab and GitHub, and SteamGridDB and IsThereAnyDeal only with a key of your own.
+  They learn which app it was. Apps from lists you added yourself are never asked about,
+  and each place has a switch of its own (Plugins, Information about apps). On a Mac with
+  one of Apple's chips, Does It ARM's list is fetched from GitHub as well, which is not
+  told which app you look at;
 - when you open Plugins, the website of each plugin that is switched on (GitHub, for a
   few and for those people share there), for its icon, which is then kept; and when you
   open the page of one, Wikidata and Wikipedia, for what it is, unless they are switched
@@ -95,6 +96,9 @@ from other people's. The
 - Epic and Steam, where they are switched on, while Crumpet Market is open, about once an
   hour, for the games they give away for a while. They learn the country prices are asked
   for;
+- for the icon of a well-known app from Google Play in the rows you have come to, the
+  day's picks, your library, your favourites or beside an open app: Flathub, or that app's
+  own website, which learns that someone fetched it. It is then kept on your device;
 - YouTube, for the still picture of a video in a Steam news post you see;
 - when you update your system: whatever its own updater contacts, its makers' news,
   Fedora's list of releases, or the place a system's image is kept;
@@ -145,12 +149,13 @@ from other people's. The
   games you install, and, when you start one, a one-time code for it. Legendary, the
   program that does this, comes from GitHub, and asks a server of its makers
   (`api.legendary.gl`), at most once a day, for the numbers Epic's launcher goes by;
-- Amazon, if you sign in to it: what you own there, a few times a day, and the files of the
-  games you install. Nile, the program that does this, comes from GitHub, and signs in as
-  Amazon's own app does, so this device is on your account's list of devices until you
-  sign out;
-- the umu database (Open Wine Components), when a Windows game from your GOG, Epic or Amazon
-  library is installed or updated on Linux: asked, with GOG's or Amazon's number or
+- Amazon, only if you signed in to it with version 0.12 or older: it is asked to take this
+  device off your account's list of devices, and the key to your account is then deleted
+  here. That is tried when Crumpet Market opens, for a week at most; after that the key is
+  deleted without Amazon being told. While your system's keyring is locked the key in it
+  cannot be deleted: that is done when Crumpet Market next opens with the keyring unlocked;
+- the umu database (Open Wine Components), when a Windows game from your GOG or Epic
+  library is installed or updated on Linux: asked, with GOG's number or
   Epic's name for the game, whether it knows that game;
 - GitHub and Valve, when a Windows app is installed or started on Linux: that this device
   fetched umu, Proton and the Steam Runtime, which run it, and each time whether there is a
@@ -173,7 +178,7 @@ from other people's. The
   games cost now, so that you can be told when one goes on sale. The store learns
   which games (by its own numbers for them) and the country prices are asked for; no
   sign-in is sent with it;
-- Steam, GOG, Epic, Amazon and GitHub, only if you sign in to them, and only for what the README
+- Steam, GOG, Epic and GitHub, only if you sign in to them, and only for what the README
   says.
 
 ## Reviews

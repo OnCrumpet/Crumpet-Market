@@ -122,6 +122,100 @@ fn page_of(ui: &AppWindow) -> Page {
     }
 }
 
+/// Whether this computer is enough for a game is as true of the game's next source: the
+/// line stays when only the source is changed, and is gone from another app's page.
+#[test]
+fn what_is_said_of_this_computer_stays_when_the_source_is_changed() {
+    use crumpet_fetch::computer::Computer;
+    let here = crumpet_fetch::Platform::preset("linux-x64-arch").unwrap();
+    let list = "<ul><li>Memory: 8 GB RAM</li></ul>";
+    let needs = crumpet_fetch::needs::read(crumpet_fetch::platform::Os::Linux, list, list).unwrap();
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = roomy(shell);
+        let other = relay(&s);
+        let said = || s.store().get_glance_all().iter().any(|row| row.more.contains("its page at Steam asks for"));
+        let answer = needs.on(&Computer { memory: Some(4 << 30), ..Computer::unknown(&here) });
+        s.app.show_can_run(&s.store(), &s.store().get_app().id, Some(answer));
+        assert!(said(), "{shell:?}");
+        s.app.open(&s.ui, &other);
+        assert_eq!(s.store().get_app().id, other.as_str());
+        assert!(said(), "{shell:?}: it went with the source");
+        s.app.open(&s.ui, "github:lumen-labs/lumen");
+        assert!(!said(), "{shell:?}: it is said of another app");
+    }
+}
+
+/// What other places say of a game, and what its files here say it is made with, stay while
+/// the next source is asked about: they went, and came back when everybody had answered. A
+/// version's known holes are the last source's own, and go with it.
+#[test]
+fn what_others_say_of_a_game_stays_while_its_next_source_is_asked() {
+    use crumpet_fetch::made::{Kind, Made, Part};
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = watched(shell);
+        let other = lumen(&s);
+        let here = s.store().get_app().id.to_string();
+        let mut found = crumpet_fetch::meta::Meta::default();
+        let credit = crumpet_fetch::meta::Credit {
+            source: "Does It ARM".into(),
+            link: String::new(),
+            licence: "CC BY 4.0".into(),
+            licence_link: String::new(),
+            matched: crumpet_fetch::meta::Matched::Repository,
+            by: String::new(),
+        };
+        let hole = crumpet_fetch::meta::security::Advisory {
+            id: "GHSA-test-0001".into(),
+            aliases: Vec::new(),
+            summary: "A crafted file can crash it.".into(),
+            severity: "high".into(),
+            fixed: "2.1.1".into(),
+            credit: credit.clone(),
+        };
+        found.security = Some(crumpet_fetch::meta::security::Security {
+            version: "2.1.0".into(),
+            asked: Vec::new(),
+            advisories: vec![hole],
+            credit: credit.clone(),
+        });
+        found.apple_chips = Some(crumpet_fetch::meta::arm::Report {
+            runs: crumpet_fetch::meta::arm::Runs::Native,
+            since: String::new(),
+            said: String::new(),
+            credit,
+        });
+        s.app.show_borrowed(&s.store(), &here, &found, None);
+        let part = Part { kind: Kind::Upscaling, name: "NVIDIA DLSS", id: "SDK.NVIDIA_DLSS", deduced: false };
+        s.app.show_made(&s.store(), &here, Some(Made { parts: vec![part], whole: true }));
+        let told = |ui: &AppWindow| {
+            let store = ui.global::<Store>();
+            let made = store.get_borrowed_facts().iter().any(|fact| fact.value == "NVIDIA DLSS");
+            let glance: Vec<String> = store.get_glance_all().iter().map(|row| row.title.to_string()).collect();
+            let has = |title: &str| glance.iter().any(|one| one == title);
+            (made, has("On Apple's chips"), has("1 known vulnerability"))
+        };
+        assert_eq!(told(&s.ui), (true, true, true), "{shell:?}: to begin with");
+        // Looked at as Wikidata is asked, once the page is the other source's.
+        let during: Rc<std::cell::RefCell<Vec<(bool, bool, bool)>>> = Rc::default();
+        let (seen, ui, to) = (during.clone(), s.ui.as_weak(), other.clone());
+        LOOK.with(|look| {
+            *look.borrow_mut() = Some(Rc::new(move |url| {
+                let ui = ui.unwrap();
+                if url.contains("wikidata.org") && ui.global::<Store>().get_app().id == to.as_str() {
+                    seen.borrow_mut().push(told(&ui));
+                }
+            }))
+        });
+        s.store().invoke_switch_source(other.as_str().into());
+        LOOK.with(|look| *look.borrow_mut() = None);
+        let first = *during.borrow().first().expect("Wikidata is asked about the other source");
+        assert_eq!(first, (true, true, false), "{shell:?}: as the other source is asked about");
+        // (Nothing is installed: once its files have been looked for, nothing is said of them.)
+        let made = s.store().get_borrowed_facts().iter().any(|fact| fact.value == "NVIDIA DLSS");
+        assert!(!made, "{shell:?}: what is not there any more is taken away");
+    }
+}
+
 /// A source that does not answer once it has been chosen: the page says so, with nothing on
 /// it of the source before; Compare says which did not answer, and asks it again later.
 #[test]
@@ -189,6 +283,40 @@ fn the_page_stays_until_the_other_source_has_answered() {
         assert_eq!(s.store().get_switching_to(), "", "{shell:?}");
         assert!(s.store().get_options().row_count() > 0, "{shell:?}");
         assert_eq!(tabs(&s).iter().filter(|tab| tab.on).count(), 1, "{shell:?}");
+    }
+}
+
+/// The last source's description stands until the new one's own is here. Its links do not:
+/// going later, they would move the others from under a remote's highlight.
+#[test]
+fn a_late_description_moves_no_link_that_is_there() {
+    let s = watched(Shell::Tv);
+    let other = lumen(&s);
+    s.store().set_about("Tour https://old.example/tour and chat https://old.example/chat".into());
+    type Links = Vec<(bool, Vec<String>)>;
+    let during: Rc<std::cell::RefCell<Links>> = Rc::default();
+    let links = |ui: &AppWindow| -> Vec<String> {
+        ui.global::<Store>().get_about_links().iter().map(|link| link.to_string()).collect()
+    };
+    let (seen, ui, now) = (during.clone(), s.ui.as_weak(), other.clone());
+    LOOK.with(|look| {
+        *look.borrow_mut() = Some(Rc::new(move |_| {
+            let ui = ui.unwrap();
+            if ui.global::<Store>().get_app().id == now.as_str() {
+                let old = ui.global::<Store>().get_about().contains("old.example");
+                seen.borrow_mut().push((old, links(&ui)));
+            }
+        }))
+    });
+    s.store().invoke_switch_source(other.as_str().into());
+    LOOK.with(|look| *look.borrow_mut() = None);
+    let during = during.borrow();
+    assert!(during.iter().any(|(old, links)| *old && !links.is_empty()), "links beside the last description");
+    let mut before: Vec<String> = Vec::new();
+    for (_, now) in during.iter().chain([&(false, links(&s.ui))]) {
+        assert!(now.starts_with(&before), "{before:?} became {now:?}");
+        assert!(!now.iter().any(|link| link.contains("old.example")), "{now:?}");
+        before = now.clone();
     }
 }
 
@@ -328,6 +456,26 @@ fn on_a_tv_nothing_of_the_last_source_stays_open() {
     wait(400);
     let on = s.focused().unwrap_or_default();
     assert!(things[..2].iter().any(|thing| on.contains(thing.title.as_str())), "on one that is there: {on:?}");
+    // Nor do its credits, which the next source's may stand in another order than.
+    let back = tabs(&s).iter().find(|tab| !tab.on && tab.torrents == 0).unwrap().id.clone();
+    let credit = crumpet_market::Credit { source: "A place".into(), ..Default::default() };
+    s.store().set_credits(slint::ModelRc::new(slint::VecModel::from(vec![credit])));
+    s.activate("About");
+    wait(400);
+    for _ in 0..40 {
+        if s.tv_on("Credits") {
+            break;
+        }
+        s.press(Key::DownArrow);
+        wait(400);
+    }
+    s.press(Key::Return);
+    wait(400);
+    const HOW: &str = "Up and Down to choose. OK opens its page, Back closes.";
+    assert!(s.has(HOW), "the credits are open");
+    s.store().invoke_switch_source(back);
+    wait(1000);
+    assert!(!s.has(HOW), "and are not once the page is another source's");
 }
 
 /// Closed and opened again on a TV, a page has the remote on its main button: also where its

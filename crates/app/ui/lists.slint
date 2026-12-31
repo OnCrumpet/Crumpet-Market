@@ -2765,7 +2765,7 @@ export component ResultRow inherits Rectangle {
         }
         VerticalLayout {
             alignment: center;
-            // (Wider for the words of a membership: "Included with Xbox Game Pass".)
+            // (As wide as what the price says, within reason.)
             width: max(price.preferred-width, app.cheaper != "" ? elsewhere.preferred-width : 0px).clamp(100px, 230px);
             spacing: 2px;
             price := Price { app: root.app; cut: CardLook.corner(root.app) != 4; font-size: Theme.text-body; }

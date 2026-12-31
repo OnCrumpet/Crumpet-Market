@@ -341,6 +341,18 @@ fn each_is_a_plugin() {
     assert!(tv.tv_on("Radio"), "on {:?}", tv.focused());
 }
 
+/// The stations of another country come first once the person has chosen it.
+#[test]
+fn another_country_has_other_stations_first() {
+    let s = start("linux-x64-arch", Shell::Desktop);
+    s.click("Music");
+    let first = || air(&s).get_stations().row_data(0).unwrap();
+    s.store().invoke_set_country("CA".into());
+    assert!(first().line.contains("Canada"), "{}", first().line);
+    s.store().invoke_set_country("GB".into());
+    assert!(first().line.contains("United Kingdom"), "{}", first().line);
+}
+
 /// What another Crumpet app switches while this one is open is so here; and what is off is off
 /// from the first after a restart, on the page of plugins too.
 #[test]
