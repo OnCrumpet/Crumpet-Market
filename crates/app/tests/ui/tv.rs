@@ -79,8 +79,10 @@ fn tv_is_driven_entirely_by_the_remote() {
 #[test]
 fn the_top_bar_is_reachable_from_an_app_page_on_a_tv() {
     let s = start("linux-tv", Shell::Tv);
-    let first = s.store().get_tv_rows().row_data(0).unwrap().apps.row_data(0).unwrap();
-    s.press(Key::Return);
+    // (Not the first on Home, which changes by the day: above a game's buttons are its tags.)
+    let open = || s.store().invoke_open("github:relay-app/relay".into());
+    open();
+    assert_eq!(s.store().get_app_tags().row_count(), 0);
     assert!(s.store().get_details_open());
     // Up from the page's buttons is the top bar; Down is the page again, still open,
     // and OK there is the page's own button, not the bar's.
@@ -97,7 +99,7 @@ fn the_top_bar_is_reachable_from_an_app_page_on_a_tv() {
     assert!(!s.store().get_details_open());
     assert_eq!(s.store().get_page(), 2);
     // And Home from an app's page, the same way.
-    s.store().invoke_open(first.id.clone());
+    open();
     assert!(s.store().get_details_open());
     s.tv_up_to("Library");
     s.press(Key::LeftArrow);
@@ -105,7 +107,7 @@ fn the_top_bar_is_reachable_from_an_app_page_on_a_tv() {
     assert!(!s.store().get_details_open());
     assert_eq!(s.store().get_page(), 0);
     // Back in the bar, on an app's page, is the page again; Back again closes it.
-    s.press(Key::Return);
+    open();
     assert!(s.store().get_details_open());
     s.tv_up_to("Home");
     s.press(Key::Escape);
@@ -659,14 +661,15 @@ fn a_tvs_list_of_ways_knows_a_volunteers_package_and_asks_no_website_too_early()
     s.app.open(&s.ui, "flathub:com.epicgames.launcher");
     let own = s.store().get_tv_ways().row_data(0).expect("ways to use Epic Games");
     assert!(own.here && !own.official, "{} is a volunteer's package", own.card.id);
-    s.app.open(&s.ui, "flathub:rocks.shy.VacuumTube");
+    // (Not YouTube's: its website is on Home, and so is its picture.)
+    s.app.open(&s.ui, "flathub:dev.geopjr.Tuba");
     assert!(s.has("More ways"));
     s.app.load_pictures(&s.ui);
-    assert!(!s.app.asked_for_picture("web:youtube.com"));
+    assert!(!s.app.asked_for_picture("web:mastodon.social"));
     s.press(Key::RightArrow);
     s.press(Key::Return);
-    assert!(s.has("Ways to use YouTube"), "on {:?}", s.focused());
-    assert!(s.app.asked_for_picture("web:youtube.com"));
+    assert!(s.has("Ways to use Mastodon"), "on {:?}", s.focused());
+    assert!(s.app.asked_for_picture("web:mastodon.social"));
 }
 
 /// With a mouse or a finger, the second click of a double one is for nothing that came under
