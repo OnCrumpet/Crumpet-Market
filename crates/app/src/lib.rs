@@ -1061,6 +1061,7 @@ impl App {
         }
         self.look_at_family(ui);
         self.look_at_switches(ui);
+        self.look_at_listening(ui);
         let path = &self.state_path.library;
         let mut before = self.library_stale.lock().unwrap().take();
         let stamp = std::fs::metadata(path).ok().and_then(|file| Some((file.modified().ok()?, file.len())));

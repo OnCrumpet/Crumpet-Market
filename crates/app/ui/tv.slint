@@ -2356,6 +2356,7 @@ export component TvShell inherits Rectangle {
     property <int> own-rows: (root.r-own * 1000 + Store.store-accounts.length) * 1000 + Store.added-stores.length;
     property <int> droid-before: 0;
     property <int> accounts-before: 0;
+    property <int> listen-before: 0;
     property <int> own-before: 0;
     property <int> ownrm-before: 0;
     property <int> ownadd-before: 0;
@@ -2368,7 +2369,7 @@ export component TvShell inherits Rectangle {
     // remote is moved before it is held to the last row there is (`set-last`).
     function rows-moved() {
         if (root.on-settings && !root.set-nav) {
-            root.sys-row += root.sys-row >= root.ownadd-before ? root.r-ownadd - root.ownadd-before : root.sys-row >= root.ownrm-before ? root.r-ownrm - root.ownrm-before : root.sys-row >= root.own-before ? root.r-own - root.own-before : root.sys-row >= root.accounts-before ? root.r-accounts - root.accounts-before : root.sys-row >= root.droid-before ? root.r-droid - root.droid-before : 0;
+            root.sys-row += root.sys-row >= root.ownadd-before ? root.r-ownadd - root.ownadd-before : root.sys-row >= root.ownrm-before ? root.r-ownrm - root.ownrm-before : root.sys-row >= root.own-before ? root.r-own - root.own-before : root.sys-row >= root.listen-before ? root.r-listen - root.listen-before : root.sys-row >= root.accounts-before ? root.r-accounts - root.accounts-before : root.sys-row >= root.droid-before ? root.r-droid - root.droid-before : 0;
         }
         root.own-rows-seen();
         if (root.on-settings && !root.set-nav && root.sys-row >= root.r-look + 2 * root.themes-before) {
@@ -2406,6 +2407,7 @@ export component TvShell inherits Rectangle {
         // (What runs apps made for other systems stands above those, and moves as they do.)
         root.droid-before = root.r-droid;
         root.accounts-before = root.r-accounts;
+        root.listen-before = root.r-listen;
         root.own-before = root.r-own;
         root.ownrm-before = root.r-ownrm;
         root.ownadd-before = root.r-ownadd;

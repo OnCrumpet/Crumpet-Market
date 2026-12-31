@@ -24,7 +24,7 @@ use std::collections::{HashMap, VecDeque};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime};
 
 /// The tab of the home page they are under (`Store.home-tab`).
 pub(crate) const TAB: i32 = 4;
@@ -108,6 +108,8 @@ pub(crate) struct Listening {
     /// It was heard since it was put on.
     heard: AtomicBool,
     kept: Mutex<Kept>,
+    /// When its file was last written, as this last saw it, and how long it was.
+    stamp: Mutex<Option<(SystemTime, u64)>>,
     /// The list of podcasts, once it was needed, and since when.
     list: Mutex<Option<(Instant, Arc<List>)>>,
     /// What is on screen, to be played or opened by its id.
@@ -243,6 +245,20 @@ impl App {
     /// Read what was kept: as Crumpet Market starts, and as the tab is opened.
     pub(crate) fn read_listening(&self, ui: &AppWindow) {
         self.has_kept(ui, Kept::read(&self.kept_file()));
+    }
+
+    /// Take in what another Crumpet app switched on or off meanwhile. Costs one look at the
+    /// file's date where nothing changed.
+    pub(crate) fn look_at_listening(self: &Arc<Self>, ui: &AppWindow) {
+        let stamp = std::fs::metadata(self.kept_file()).ok().and_then(|file| Some((file.modified().ok()?, file.len())));
+        if std::mem::replace(&mut *self.listening.stamp.lock().unwrap(), stamp) == stamp {
+            return;
+        }
+        let before = PLUGINS.map(|id| self.listening.is_on(id));
+        self.read_listening(ui);
+        if before != PLUGINS.map(|id| self.listening.is_on(id)) {
+            self.listening_switched(ui);
+        }
     }
 
     fn has_kept(&self, ui: &AppWindow, kept: Kept) {
@@ -1406,12 +1422,17 @@ impl App {
 
     pub(crate) fn switch_listening(self: &Arc<Self>, ui: &AppWindow, id: &str, on: bool) {
         self.keep_listening(ui, |kept| kept.switch(id, on));
+        self.listening_switched(ui);
+    }
+
+    /// Radio or podcasts were switched on or off, here or in another Crumpet app.
+    fn listening_switched(self: &Arc<Self>, ui: &AppWindow) {
         let plays = match &*self.listening.on.lock().unwrap() {
             Some(On::Station(_)) => Some(RADIO),
             Some(On::Episode(..)) => Some(PODCASTS),
             None => None,
         };
-        if !on && plays == Some(id) {
+        if plays.is_some_and(|id| !self.listening.is_on(id)) {
             self.stop_sound(ui);
         }
         let air = ui.global::<Air>();
@@ -1420,6 +1441,7 @@ impl App {
         air.set_podcasts(self.listening.is_on(PODCASTS));
         self.refresh(ui);
         self.show_plugins(&ui.global::<Store>());
+        self.load_plugin_pictures(ui);
     }
 }
 

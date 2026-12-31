@@ -38,6 +38,10 @@ fn names(cards: slint::ModelRc<crumpet_market::SoundCard>) -> Vec<String> {
     cards.iter().map(|card| card.name.to_string()).collect()
 }
 
+fn tabs(s: &Session) -> Vec<String> {
+    s.store().get_home_tabs().iter().map(|tab| tab.name.to_string()).collect()
+}
+
 fn wait(ms: u64) {
     i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(ms));
 }
@@ -276,7 +280,6 @@ fn the_tile_beside_the_search_leads_to_the_tab() {
 #[test]
 fn switched_off_they_are_nowhere() {
     let s = start("linux-x64-arch", Shell::Desktop);
-    let tabs = |s: &Session| s.store().get_home_tabs().iter().map(|tab| tab.name.to_string()).collect::<Vec<_>>();
     s.click("Music");
     s.click("Kettle FM");
     hears(&s, playing(1, 1.0, None));
@@ -311,7 +314,7 @@ fn each_is_a_plugin() {
             s.click_further_down(&format!("Use {name}"));
             assert!(!s.store().get_plugin().on, "{shell:?}: {name}");
         }
-        assert!(!s.has("Music"), "{shell:?}: both are off");
+        assert!(tabs(&s).iter().all(|tab| tab != "Music"), "{shell:?}: both are off: {:?}", tabs(&s));
     }
 
     let tv = start("linux-tv", Shell::Tv);
@@ -339,6 +342,26 @@ fn each_is_a_plugin() {
     // Those after it still lead to what they are named for.
     to_section("Information about apps");
     assert!(tv.tv_on("Wikidata"), "on {:?}", tv.focused());
+}
+
+/// What another Crumpet app switches while this one is open is so here; and what is off is off
+/// from the first after a restart, on the page of plugins too.
+#[test]
+fn a_switch_holds_for_every_crumpet_app_and_after_a_restart() {
+    let shown = |s: &Session| [0, 1].map(|at| air(s).get_plugins().row_data(at).unwrap().on);
+    let s = start("linux-x64-arch", Shell::Desktop);
+    s.click("Music");
+    play_first(&s);
+    asked(&s);
+    assert_eq!(shown(&s), [true, true]);
+    let file = saved_in(s.dirs.config.parent().unwrap()).expect("how far it was heard is in a file");
+    Kept::change(&file, |kept| kept.switch(PODCASTS, false)).unwrap();
+    s.app.look_at_library(&s.ui);
+    assert_eq!(shown(&s), [true, false]);
+    assert_eq!(asked(&s), ["stop"], "what plays is of the one switched off");
+
+    let again = start_as_store_in(s.dirs.clone(), "linux-x64-arch", "", r#"{"settings":{"welcomed":true}}"#);
+    assert_eq!(shown(&again), [true, false], "as Crumpet Market opens");
 }
 
 /// What was saved is not lost without a word when its file is broken.
