@@ -262,7 +262,7 @@ const RUNNERS: &str = "Apps made for other systems";
 const OFFER: &str = "Offer Windows apps, set up to run here through Proton";
 
 /// Only what is in view can be found: a window with room for the whole page.
-fn tall(s: &Session) {
+pub(crate) fn tall(s: &Session) {
     let width = s.ui.window().size().to_logical(s.ui.window().scale_factor()).width;
     s.ui.window().set_size(slint::LogicalSize::new(width, 4000.0));
 }

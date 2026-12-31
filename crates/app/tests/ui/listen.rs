@@ -350,7 +350,7 @@ fn a_switch_holds_for_every_crumpet_app_and_after_a_restart() {
     s.click("Music");
     play_first(&s);
     // (The one off and on again, so that there is a file of what is kept.)
-    [false, true].map(|on| s.store().invoke_switch_plugin(RADIO.into(), on));
+    [false, true].into_iter().for_each(|on| s.store().invoke_switch_plugin(RADIO.into(), on));
     asked(&s);
     assert_eq!(shown(&s), [true, true]);
     let file = saved_in(s.dirs.config.parent().unwrap()).expect("what was switched is in a file");
