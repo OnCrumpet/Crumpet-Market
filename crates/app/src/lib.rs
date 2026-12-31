@@ -462,6 +462,8 @@ pub struct App {
     /// That category has a page to itself, which its picture heads. It has none where it is
     /// what the home page was narrowed to, nor once something is searched for.
     browsing_page: std::sync::atomic::AtomicBool,
+    /// How often a category has been asked for: only the last answer counts.
+    browsing_asked: AtomicU64,
     /// The same apps as each source listed them, under what its order is: a TV shows
     /// a row for each.
     browsing_lists: Mutex<Vec<crumpet_fetch::index::Section>>,

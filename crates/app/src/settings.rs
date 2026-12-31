@@ -1553,6 +1553,7 @@ impl App {
     /// build the catalog again and redraw.
     pub(crate) fn show_what_may_be_shown(self: &Arc<Self>, ui: &AppWindow) {
         self.rebuild_catalog();
+        self.found_again(ui);
         self.lists_changed(ui);
         self.refresh_settings(ui);
         self.refresh(ui);

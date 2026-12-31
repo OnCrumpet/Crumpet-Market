@@ -357,6 +357,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         update_queue: Mutex::new(std::collections::VecDeque::new()),
         browsing: Mutex::new(None),
         browsing_page: std::sync::atomic::AtomicBool::new(false),
+        browsing_asked: AtomicU64::new(0),
         browsing_lists: Mutex::new(Vec::new()),
         seen_rows: Mutex::new(Default::default()),
         kind_filter: Mutex::new(None),

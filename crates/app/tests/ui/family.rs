@@ -362,6 +362,68 @@ fn family_mode_for_an_age_goes_for_a_row_shown_in_full() {
     }
 }
 
+/// And so does the search page: a category, a source or a search that is open there is fetched
+/// again for whoever is looking at it, and put away where the age is chosen from elsewhere.
+#[test]
+fn family_mode_for_an_age_goes_for_what_the_search_page_holds() {
+    what_the_search_page_holds("linux-x64-arch", Shell::Desktop);
+}
+
+#[test]
+fn family_mode_for_an_age_goes_for_what_a_phones_search_page_holds() {
+    what_the_search_page_holds("linux-x64-arch", Shell::Mobile);
+}
+
+#[test]
+fn family_mode_for_an_age_goes_for_what_a_tvs_search_page_holds() {
+    what_the_search_page_holds("linux-tv", Shell::Tv);
+}
+
+fn what_the_search_page_holds(preset: &str, shell: Shell) {
+    type Open = fn(&Session);
+    let pages: [(&str, Open); 3] = [
+        ("a category", |s| s.store().invoke_open("category:Utilities".into())),
+        ("a source", |s| s.app.browse_source(&s.ui, "flathub")),
+        ("a search", |s| s.store().invoke_search("reel".into())),
+    ];
+    for (what, open) in pages {
+        for looking in [true, false] {
+            let told = format!("{shell:?}, {what}, looking at it: {looking}");
+            let s = start(preset, shell);
+            let shown = || -> Vec<String> {
+                let rows = s.store().get_tv_rows();
+                let rows =
+                    rows.iter().filter(|_| shell == Shell::Tv).flat_map(|row| row.apps.iter().collect::<Vec<_>>());
+                s.store().get_results().iter().chain(rows).map(|card| card.id.to_string()).collect()
+            };
+            let state = || (s.store().get_page(), s.store().get_query(), s.store().get_browsed().id);
+            open(&s);
+            assert_eq!(s.store().get_page(), 1, "{told}");
+            let before = shown();
+            if !looking {
+                s.store().set_page(3);
+            }
+            s.store().invoke_set_family_mode(true);
+            s.store().invoke_set_family_age(12);
+            assert!(!s.store().get_searching(), "{told}");
+            let (now, stands) = (shown(), state());
+            if !looking {
+                assert_eq!(stands, (3, "".into(), "".into()), "{told}: left where they are");
+                assert_eq!(s.store().get_results().row_count(), 0, "{told}");
+            }
+            // What somebody finds who opens it only now.
+            open(&s);
+            let allowed = shown();
+            let gone: Vec<&String> = before.iter().filter(|id| !allowed.contains(id)).collect();
+            assert!(!gone.is_empty(), "{told}: {before:?} {allowed:?}");
+            assert!(!now.iter().any(|id| gone.contains(&id)), "{told}: {gone:?} {now:?}");
+            if looking {
+                assert_eq!((stands, now), (state(), allowed), "{told}");
+            }
+        }
+    }
+}
+
 /// GitHub says of nothing for whom it is: with an age chosen, its apps are not offered. One
 /// that is installed already keeps its page and its updates.
 #[test]
