@@ -75,13 +75,15 @@ from other people's. The
 [README](README.md#your-privacy) lists every one, when, and what it learns; in short:
 
 - the stores and sources switched on in Plugins, when you search, open, install or
-  update an app;
+  update an app. An app's page asks the other ones for the same app and for apps like it,
+  by its name and words of its description; not for an app from a list, a store or a
+  repository you added yourself;
 - the Internet Archive, with every search, unless switched off;
 - when you open an app's page, places that know more about it: Wikidata, Wikipedia
   (and Wikimedia behind it), OSV.dev, OpenSSF Scorecard, Repology, endoflife.date,
   GitLab, GitHub, ToS;DR and, for an Android app, Codeberg, and SteamGridDB and
   IsThereAnyDeal only with a key of your own. They learn which app it was (ToS;DR, its
-  website). Apps from lists you added yourself are never asked about, and each place has
+  website). Apps from what you added yourself are never asked about, and each place has
   a switch of its own (Plugins, Information about apps). On a Mac with one of Apple's
   chips, Does It ARM's list is fetched from GitHub as well, which is not told which app you
   look at;

@@ -1,5 +1,6 @@
 //! An app's own page: opening it, its description, versions and files.
 
+use crate::borrowed::{private, same_elsewhere, similar_to};
 use crate::cards::{at_the_top, find_card, option_row, tint_for, CATEGORY_CARD, SYSTEM_CARD};
 use crate::gate::Guarded;
 use crate::pictures::{decode_picture, decode_screenshot, picture_for, picture_sizes, PICTURES};
@@ -1131,7 +1132,8 @@ impl App {
         let store = ui.global::<Store>();
         let Some(summary) = self.current.lock().unwrap().details.as_ref().map(|d| d.summary.clone()) else { return };
         let id = summary.id.to_string();
-        if summary.id.source == SourceKind::Torrent || summary.name.trim().chars().count() < 3 {
+        // (Nor is an app looked for whose name may be nobody else's to know.)
+        if private(&summary.id) || summary.name.trim().chars().count() < 3 {
             return;
         }
         // (A search gave it its torrents already.)
@@ -1885,7 +1887,7 @@ impl App {
         // and what was found is kept: see `merge::remember`).
         let _ = ui;
         self.job(
-            move |app| Ok((app.catalog().elsewhere(&summary), summary)),
+            move |app| Ok((same_elsewhere(&app.catalog(), &summary), summary)),
             move |app, ui, found: crumpet_fetch::Result<(Vec<AppSummary>, AppSummary)>| {
                 let Ok((others, summary)) = found else { return };
                 let here = ui.global::<Store>().get_app().id == id.as_str();
@@ -1968,7 +1970,7 @@ impl App {
                 if !app.state().settings.hide_ratings {
                     catalog.load_ratings(&app.dirs.cache);
                 }
-                let found = catalog.similar(&summary, &also, 6);
+                let found = similar_to(&catalog, &summary, &also, 6);
                 (summary, found)
             },
             move |app, ui, (summary, found)| {

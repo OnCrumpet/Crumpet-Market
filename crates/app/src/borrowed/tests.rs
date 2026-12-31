@@ -402,6 +402,28 @@ fn an_app_from_what_the_person_added_is_asked_of_nobody() {
     }
 }
 
+/// Nor are other stores asked for it by its name, or for apps like it by its words: a
+/// repository that comes with Crumpet Fetch is no secret, and its apps are looked for.
+#[test]
+fn an_app_from_what_the_person_added_is_looked_for_at_no_other_store() {
+    let catalog = Catalog::demo(Platform::preset("linux-x64-arch").unwrap());
+    let quillpad = |id: &str| AppSummary {
+        homepage: "https://quillpad.example".to_string(),
+        summary: "Notes and to-do lists that stay on your computer.".to_string(),
+        ..AppSummary::new(AppId::parse(id).unwrap(), "Quillpad")
+    };
+    let found = |id: &str| {
+        let app = quillpad(id);
+        let like = similar_to(&catalog, &AppSummary { name: "Firefox".to_string(), ..app.clone() }, &[], 6);
+        (same_elsewhere(&catalog, &app).len(), like.apps.len())
+    };
+    let known = found("repo:izzyondroid/org.example.quillpad");
+    assert!(known.0 > 0 && known.1 > 0, "{known:?}");
+    for id in ["repo:ourcompany/org.example.quillpad", "own:ours/quillpad", "flatpak:ours/org.example.Quillpad"] {
+        assert_eq!(found(id), (0, 0), "{id}");
+    }
+}
+
 /// How many people read about it is said in whole months, credited to Wikimedia; the
 /// pages that take money for it are credited too.
 #[test]

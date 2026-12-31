@@ -657,6 +657,47 @@ class made_up(object):
     assert!(!s.store().get_results().iter().any(|card| card.source == "Torrent"));
 }
 
+/// An app's page asks the person's search plugins for its torrents by its name, but not the
+/// page of an app from a list they added: the plugins hand the name on to sites.
+#[cfg(unix)]
+#[test]
+fn a_search_plugin_is_not_told_of_an_app_from_a_list_the_person_added() {
+    if crumpet_fetch::torrent_search::python().is_none() {
+        return;
+    }
+    let seed = format!(
+        r#"{{"settings":{{"welcomed":true,"own_sources":[{{"name":"Workshop apps","url":"{}"}}]}}}}"#,
+        crumpet_fetch::demo::OWN_SOURCE
+    );
+    let s = start_with("linux-x64-debian", Shell::Desktop, Some(&seed));
+    std::fs::create_dir_all(&s.dirs.cache).unwrap();
+    // One that finds nothing, and writes down what it was asked for.
+    let told = s.dirs.cache.join("told.txt");
+    let plugin = r#"
+class made_up(object):
+    url = 'https://made-up.example'
+    name = 'Made Up Site'
+    supported_categories = {'all': '0', 'software': '1'}
+
+    def search(self, what, cat='all'):
+        with open('TOLD', 'a') as told:
+            told.write(what + '\n')
+"#
+    .replace("TOLD", &told.to_string_lossy());
+    let file = s.dirs.cache.join("made_up.py");
+    std::fs::write(&file, plugin).unwrap();
+    s.store().invoke_add_torrent_plugin(file.to_string_lossy().as_ref().into());
+    s.store().invoke_gate_answer(true);
+    assert_eq!(s.store().get_torrent_plugins().row_count(), 1);
+
+    s.app.open(&s.ui, "own:workshop-apps/gauge");
+    assert_eq!(s.store().get_app().name, "Gauge");
+    assert!(!told.exists(), "told of {:?}", std::fs::read_to_string(&told));
+    s.app.open(&s.ui, "flathub:io.quillpad.Quillpad");
+    let said = std::fs::read_to_string(&told).expect("asked for any other app");
+    assert!(said.contains("Quillpad") && !said.contains("Gauge"), "{said}");
+}
+
 /// The person's qBittorrent as their torrent client: Settings says whether it
 /// answered, a search also shows what its plugins find, and a torrent is handed to
 /// it, with its progress on the page.

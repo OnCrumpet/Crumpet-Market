@@ -15,7 +15,9 @@ use crumpet_fetch::meta::arm::Runs as OnApples;
 use crumpet_fetch::meta::{self, Ask, Choice, Known, Meta};
 use crumpet_fetch::model::{AppId, AppSummary, SourceKind};
 use crumpet_fetch::platform::Platform;
+use crumpet_fetch::similar::Similar;
 use crumpet_fetch::windows_arm::{self, Runs};
+use crumpet_fetch::Catalog;
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
@@ -619,7 +621,7 @@ impl App {
 /// Is this an app nobody is asked about? A torrent by itself is: nothing ties it to
 /// anything. So is one from a list, a store or a repository the person added, whose name
 /// may be nobody else's to know.
-fn private(id: &AppId) -> bool {
+pub(crate) fn private(id: &AppId) -> bool {
     match id.source {
         SourceKind::Torrent | SourceKind::Own | SourceKind::FlatpakStore => true,
         SourceKind::Repo => {
@@ -629,6 +631,24 @@ fn private(id: &AppId) -> bool {
             !ours.iter().any(|one| one.id.eq_ignore_ascii_case(repository))
         }
         _ => false,
+    }
+}
+
+/// The same app at the other stores in use (see [`Catalog::elsewhere`]), which are asked for
+/// it by its name: so none is where that name may be nobody else's to know.
+pub(crate) fn same_elsewhere(catalog: &Catalog, app: &AppSummary) -> Vec<AppSummary> {
+    match private(&app.id) {
+        true => Vec::new(),
+        false => catalog.elsewhere(app),
+    }
+}
+
+/// Apps that do the same job (see [`Catalog::similar`]). The stores may be asked for them by
+/// words of what the app says of itself: so none is for an app such as those.
+pub(crate) fn similar_to(catalog: &Catalog, app: &AppSummary, also: &[AppId], limit: usize) -> Similar {
+    match private(&app.id) {
+        true => Similar::default(),
+        false => catalog.similar(app, also, limit),
     }
 }
 

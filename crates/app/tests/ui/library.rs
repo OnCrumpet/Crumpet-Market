@@ -280,6 +280,11 @@ fn home_sets_apps_that_do_the_same_job_beside_one_the_person_has() {
     let chrome = seed.replace("org.mozilla.firefox", "com.google.Chrome").replace("Firefox", "Google Chrome");
     let s = start_with("linux-x64-debian", Shell::Desktop, Some(&chrome));
     assert!(s.store().get_sections().iter().all(|row| row.look != 5));
+    // Nor is anything looked for that is like an app from a list the person added: what it is
+    // called may be nobody else's to know.
+    let own = seed.replace("flathub:org.mozilla.firefox", "own:workshop-apps/firefox");
+    let s = start_with("linux-x64-debian", Shell::Desktop, Some(&own));
+    assert!(s.store().get_sections().iter().all(|row| row.look != 5));
     // On a TV only something to watch or play is set beside others: not a browser.
     let s = start_with("linux-x64-debian", Shell::Tv, Some(seed));
     assert!(s.store().get_tv_rows().iter().all(|row| row.look != 5));

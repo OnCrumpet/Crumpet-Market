@@ -2,6 +2,7 @@
 
 #[cfg(target_os = "linux")]
 use crate::activation::wayland_activation;
+use crate::borrowed::{private, similar_to};
 use crate::gate::Guarded;
 use crate::state::{InstalledApp, State};
 use crate::text::{l, plain, plural};
@@ -1697,8 +1698,9 @@ impl App {
                 .iter()
                 .filter_map(|(id, name)| Some((AppId::parse(id)?, name.clone())))
                 .filter(|(id, _)| !crumpet_fetch::model::is_itself(id))
-                // A torrent or a website says nothing of what it is like.
-                .filter(|(id, _)| !matches!(id.source, SourceKind::Torrent | SourceKind::Web) && system(id) == packages)
+                // A torrent or a website says nothing of what it is like, and nobody is asked
+                // about an app from a place the person added.
+                .filter(|(id, _)| !private(id) && id.source != SourceKind::Web && system(id) == packages)
                 .filter(|(id, _)| !seeds.iter().any(|(seen, _)| seen == id))
                 .collect();
             these.sort_by_key(|(id, _)| id.to_string());
@@ -1764,7 +1766,7 @@ impl App {
                     if on_tv && !seed.categories.iter().any(|kind| for_tv.contains(kind)) {
                         return None;
                     }
-                    let found = catalog.similar(&seed, &[], BESIDE);
+                    let found = similar_to(&catalog, &seed, &[], BESIDE);
                     // Nor any from a list that is to be credited where its picks are
                     // shown, licence and all: a row of Home has no place for that.
                     let ours = !found.guessed && found.credits.is_empty();
