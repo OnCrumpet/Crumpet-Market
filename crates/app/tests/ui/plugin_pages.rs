@@ -70,7 +70,7 @@ fn does_it_arm_is_a_plugin_on_a_mac_with_apples_chips() {
     assert_eq!(s.saved().settings.not_asked, ["doesitarm"]);
     assert!(!row(&s, "info:doesitarm").on && !s.store().get_asks_apples_chips());
     // What leaves this device says so, as long as it is asked.
-    const LISTS: &str = "GitHub: how to set apps up, which websites suit a TV and, if you added a plugin from Community, which plugins were reported. Which app you are looking at is not told.\nGitHub, for which apps Crumpet's testers tried\nGitHub, for which games' anti-cheat stops them on Linux";
+    const LISTS: &str = "GitHub: how to set apps up, which websites suit a TV and, if you added a plugin from Community, which plugins were reported. Which app you are looking at is not told.\nGitHub, for which apps Crumpet's testers tried\nCISA, Have I Been Pwned, 2FA Directory, JustDeleteMe's list at GitHub: whole lists about safety and accounts, about once a day. Which app you are looking at is not told.\nGitHub, for which games' anti-cheat stops them on Linux";
     let with_it = format!("{LISTS}\nGitHub, for which apps run on Apple's chips");
     tall(&s);
     s.click("Settings");

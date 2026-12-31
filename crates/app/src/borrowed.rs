@@ -26,7 +26,7 @@ pub(crate) const ON_APPLES_CHIPS: &str = "On Apple's chips";
 impl App {
     /// Ask other places about the app on the page, once it has opened: what was found
     /// before at once, then each part as it comes. `id` is the app the page is about
-    /// (a store's, for one of its torrents).
+    /// (a store's, for one of its torrents), by its own name (see `known_as`).
     pub(crate) fn load_borrowed(self: &Arc<Self>, id: AppId, generation: u64) {
         let Some(ui) = self.ui.upgrade() else { return };
         let store = ui.global::<Store>();
@@ -34,13 +34,6 @@ impl App {
         // but not what was said of the last source's version of it.)
         let switching = self.is_switch(generation);
         show_safety(&store, &Meta::default());
-        // Asked for by a name it no longer goes by, by its project's or in other letters:
-        // what is kept of it, and what its file was seen to hold, is under its own.
-        let id = {
-            let current = self.current.lock().unwrap();
-            let own = current.details.as_ref().map(|details| details.summary.id.clone());
-            own.filter(|own| own.source == id.source).unwrap_or(id)
-        };
         let shown: Option<AppSummary> = {
             let current = self.current.lock().unwrap();
             current.details.as_ref().map(|details| details.summary.clone()).filter(|summary| summary.id == id)
@@ -653,6 +646,13 @@ fn private(id: &AppId) -> bool {
 fn same_store(one: &str, other: &str) -> bool {
     let first = |name: &str| name.split_whitespace().next().unwrap_or_default().to_lowercase();
     first(one) == first(other)
+}
+
+/// The id that what is known of a page's app goes by. Asked for by a name it no longer goes
+/// by, by its project's or in other letters, an app is known by its own, `own`; a torrent's
+/// page is about the app `asked` names, which is at a store.
+pub(crate) fn known_as(asked: &AppId, own: &AppId) -> AppId {
+    if own.source == asked.source { own } else { asked }.clone()
 }
 
 /// Is there nothing in `kept` but what this device knows by itself: what was seen in the

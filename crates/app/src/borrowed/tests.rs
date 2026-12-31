@@ -446,3 +446,15 @@ fn what_was_kept_of_a_source_is_only_nothing_where_nobody_said_anything() {
     let hole = Meta { security: made_up_safety().security, recommended, ..Meta::default() };
     assert!(hole.identity.is_none() && !nobody_said(&hole));
 }
+
+/// What is found of a page's app is kept and looked for under one name, its own, whatever
+/// name the page was opened by: under two, one part took the place of the others.
+#[test]
+fn what_is_known_goes_by_the_apps_own_name() {
+    let id = |id: &str| AppId::parse(id).unwrap();
+    let own = id("github:kestrel-sh/kestrel");
+    for asked in ["github:kestrel-was/windhover", "github:Kestrel-SH/Kestrel", "github:kestrel-sh/kestrel"] {
+        assert_eq!(known_as(&id(asked), &own).to_string(), "github:kestrel-sh/kestrel", "{asked}");
+    }
+    assert_eq!(known_as(&own, &id("torrent:abc")), own, "a torrent on a project's page is the project's");
+}

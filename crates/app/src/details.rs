@@ -405,6 +405,8 @@ impl App {
                 match result {
                     Ok((details, seen, known)) => {
                         let id = details.summary.id.to_string();
+                        // (One for all three: each looks for what the others found.)
+                        let known_as = crate::borrowed::known_as(&about_id, &details.summary.id);
                         // Opened under a name its project no longer has: what the
                         // library knows of it is known of this page too.
                         let from = known.as_ref().unwrap_or(&about_id);
@@ -449,9 +451,9 @@ impl App {
                         app.load_news(generation);
                         app.load_art(about_id.clone(), generation, ui.window().size().width);
                         app.load_tags(about_id.clone(), generation);
-                        app.load_borrowed(about_id.clone(), generation);
-                        app.load_needs(about_id.clone(), generation);
-                        app.load_made(about_id.clone(), generation);
+                        app.load_borrowed(known_as.clone(), generation);
+                        app.load_needs(known_as.clone(), generation);
+                        app.load_made(known_as, generation);
                         app.load_about(about_id, generation);
                         // Asked for from a list: carry on to the install.
                         let direct = {
