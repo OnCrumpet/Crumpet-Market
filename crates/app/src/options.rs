@@ -216,6 +216,14 @@ pub(crate) fn system_picker(start: &std::path::Path, question: &str) -> Picked {
     }
     let command = crumpet_fetch::platform::no_window(&mut command);
     let Ok(said) = command.stdin(Stdio::null()).stderr(Stdio::null()).output() else { return Picked::NoDialog };
+    // (As it was written: a name that is no proper text is one that is told of, not another.)
+    #[cfg(unix)]
+    let folder = {
+        use std::os::unix::ffi::OsStrExt;
+        let end = said.stdout.iter().rposition(|byte| !matches!(byte, b'\r' | b'\n')).map_or(0, |last| last + 1);
+        PathBuf::from(std::ffi::OsStr::from_bytes(&said.stdout[..end]))
+    };
+    #[cfg(not(unix))]
     let folder = PathBuf::from(String::from_utf8_lossy(&said.stdout).trim_end_matches(['\r', '\n']));
     match said.status.success() && folder.is_absolute() && folder.is_dir() {
         true => Picked::Folder(folder),

@@ -2103,6 +2103,8 @@ export global Store {
     callback browse-category(string);
     // A row of apps (by its title) has come into view: its websites' icons may be fetched.
     callback row-seen(string);
+    // The remote is on this card, by its number, of the row with this title.
+    callback row-reached(string, int);
     // The home page has gone on to its end: every source has said it has no more.
     // The page then closes with a way back to its top, and one to fetch everything
     // afresh (`home-refresh`, which also goes to the top). `home-top-tick` changes

@@ -17,7 +17,7 @@ use crumpet_fetch::retro::starts::Here;
 use crumpet_fetch_accounts::my_games::{self, Everything};
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicU8, Ordering};
 use std::sync::{Arc, Mutex, RwLock};
 
 /// A card that opens the page here of a game that has none in the catalog, before its id: one
@@ -25,6 +25,10 @@ use std::sync::{Arc, Mutex, RwLock};
 pub(crate) const GAME_CARD: &str = "game:"; // (not shown)
 /// The tile on a TV that opens the list of folders with the person's own games.
 pub(crate) const FOLDERS_CARD: &str = "games:folders"; // (not shown)
+
+/// The rows of a TV's Library with what an account owns and is not here: any can be thousands
+/// of games long.
+pub(crate) const OWNED_ROWS: [&str; 4] = ["Yours on Steam", "Yours on GOG", "Yours on Epic", "Yours on itch.io"];
 
 /// How many games the Library shows before it is asked for all of them.
 const FIRST: usize = 12;
@@ -76,6 +80,8 @@ pub(crate) struct Games {
     pub(crate) file: PathBuf,
     /// In the demo nothing is started, not even what does nothing (which Windows lacks).
     pub(crate) starts_nothing: bool,
+    /// For whom `all` was put together: Family mode and its age, as one text.
+    whom: Mutex<String>,
     /// What the list was put together from the last time, as one text.
     from: Mutex<String>,
     looking: AtomicBool,
@@ -87,6 +93,12 @@ pub(crate) struct Games {
     all_shown: AtomicBool,
     pub(crate) page: Mutex<Option<crate::game_page::OnPage>>,
     pub(crate) list: Mutex<crate::game_folders::List>,
+    /// Counts what happens to that sheet: what a slow disk says for an earlier turn is late.
+    pub(crate) list_turn: AtomicU64,
+    /// What plays each console's games, worked out with the list.
+    pub(crate) players: RwLock<Vec<crate::game_folders::Player>>,
+    /// The game that was started last, and when: see `game_page`.
+    pub(crate) started: Mutex<Option<(String, std::time::Instant)>>,
 }
 
 impl Games {
@@ -97,6 +109,7 @@ impl Games {
             kept: Mutex::new((kept, was)),
             file,
             starts_nothing,
+            whom: Default::default(),
             from: Default::default(),
             looking: Default::default(),
             again: Default::default(),
@@ -105,6 +118,9 @@ impl Games {
             all_shown: Default::default(),
             page: Default::default(),
             list: Default::default(),
+            list_turn: Default::default(),
+            players: Default::default(),
+            started: Default::default(),
         }
     }
 
@@ -176,13 +192,25 @@ impl App {
             return;
         }
         self.job(
-            move |app| app.gather_games(ask),
-            |app, ui, (all, here)| {
+            move |app| {
+                let kept = app.games.kept.lock().unwrap().0.clone();
+                let whom = app.for_whom();
+                let (all, here) = app.gather_games(ask, &kept);
+                let players = crate::game_folders::players(&here, &kept, &all.own.games);
+                (all, here, players, kept.programs, whom)
+            },
+            |app, ui, (all, here, players, programs, whom)| {
                 for game in &all.games {
                     app.know_its_copies(game);
                 }
+                *app.games.whom.lock().unwrap() = whom;
                 *app.games.all.write().unwrap() = Arc::new(all);
                 *app.games.here.write().unwrap() = Arc::new(here);
+                *app.games.players.write().unwrap() = players;
+                // (Another program was chosen while the folders were read.)
+                if app.games.kept.lock().unwrap().0.programs != programs {
+                    app.look_at_players(false);
+                }
                 app.games.looking.store(false, Ordering::SeqCst);
                 app.refresh(ui);
                 app.game_page_again(ui);
@@ -195,10 +223,22 @@ impl App {
         );
     }
 
-    fn gather_games(&self, ask: bool) -> (Everything, Here) {
+    fn for_whom(&self) -> String {
+        format!("{:?}", self.catalog().parental) // (not shown)
+    }
+
+    /// The games to show. None in Family mode while the list is still the one from before it
+    /// was switched on, or from before another age was chosen.
+    pub(crate) fn games_now(&self) -> Arc<Everything> {
+        if self.catalog().parental.family_mode && *self.games.whom.lock().unwrap() != self.for_whom() {
+            return Default::default();
+        }
+        self.games.all.read().unwrap().clone()
+    }
+
+    fn gather_games(&self, ask: bool, kept: &Kept) -> (Everything, Here) {
         let catalog = self.catalog();
         let library = self.state().shared;
-        let kept = self.games.kept.lock().unwrap().0.clone();
         let going = || ask && self.games.open.load(Ordering::SeqCst);
         // On another device than this one (a trial, a test) nothing of this one is read.
         if !self.real_device && !catalog.is_made_up() {
@@ -221,7 +261,7 @@ impl App {
             return (self.for_whoever_it_is(my_games::everything(&places, &catalog, &going)), Here::default());
         }
         let here = catalog.players(&self.dirs);
-        let all = my_games::everything_here(&catalog, &self.dirs, &library, &kept, &here, &going);
+        let all = my_games::everything_here(&catalog, &self.dirs, &library, kept, &here, &going);
         (self.for_whoever_it_is(all), here)
     }
 
@@ -342,7 +382,7 @@ impl App {
 
     /// Draw the games in the Library of a desk and a phone, and give the rows for a TV's.
     pub(crate) fn show_games(&self, store: &Store, state: &State) -> (Vec<Section>, Vec<Section>) {
-        let all = self.games.all.read().unwrap().clone();
+        let all = self.games_now();
         let places = places_of(&all.games);
         // (The place that was chosen may have none any more.)
         let place = {
@@ -379,7 +419,11 @@ impl App {
             0
         });
         let notes = games_notes(&all);
-        let rows = self.tv_games(state, &all.games, own_games, &notes);
+        // (Nothing on a desk or a phone shows a TV's rows, and an account can own thousands.)
+        let rows = match store.get_shell() {
+            Shell::Tv => self.tv_games(state, &all.games, own_games, &notes),
+            _ => Default::default(),
+        };
         if store.get_your_games_notes().iter().ne(notes.iter().cloned()) {
             store.set_your_games_notes(ModelRc::new(VecModel::from(notes)));
         }
@@ -434,7 +478,7 @@ impl App {
 
     /// Another place was chosen, by its number among the choices.
     pub fn show_games_of(&self, ui: &AppWindow, at: i32) {
-        let places = places_of(&self.games.all.read().unwrap().games);
+        let places = places_of(&self.games_now().games);
         *self.games.place.lock().unwrap() =
             usize::try_from(at).ok().and_then(|at| places.get(at)).copied().unwrap_or_default();
         self.games.all_shown.store(false, Ordering::SeqCst);

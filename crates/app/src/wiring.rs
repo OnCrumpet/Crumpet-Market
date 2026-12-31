@@ -366,6 +366,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         browsing: Mutex::new(None),
         browsing_lists: Mutex::new(Vec::new()),
         seen_rows: Mutex::new(Default::default()),
+        rows_reached: Default::default(),
         kind_filter: Mutex::new(None),
         download_queue: Mutex::new(std::collections::VecDeque::new()),
         unattended: std::sync::atomic::AtomicBool::new(false),
@@ -1211,6 +1212,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         app.choose_on_close(ui, on);
     });
     on!(on_browse_category, |app, ui, name| { app.browse_category(ui, &name, false) });
+    on!(on_row_reached, |app, ui, title, card| { app.row_reached(ui, &title, card) });
     on!(on_row_seen, |app, ui, title| {
         if app.seen_rows.lock().unwrap().insert(title.to_string()) {
             app.load_pictures(ui);

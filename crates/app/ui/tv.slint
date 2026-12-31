@@ -7817,6 +7817,7 @@ export component TvShell inherits Rectangle {
                         property <bool> here: root.zone == 0 && r == root.cur-row && !search.has-focus;
                         // Keep the focused tile in view: scroll once it passes the third column.
                         property <int> shift: r == root.cur-row && section.look != 3 ? max(0, root.cur-col - 2) : 0;
+                        changed shift => { if (self.shift > 0) { Store.row-reached(section.title, self.shift); } }
                         y: root.row-y(r);
                         height: section.look == 3 ? root.picks-h : section.look == 14 ? root.tips-h : row-h;
                         // Only the rows on the screen, and the one just left above it

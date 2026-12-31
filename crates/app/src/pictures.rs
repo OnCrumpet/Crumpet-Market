@@ -137,6 +137,10 @@ fn used(key: &str) {
     });
 }
 
+/// How many cards beyond the one the remote is on, in a long row, have their pictures ready:
+/// about three times what is in view.
+const AHEAD: usize = 24;
+
 /// Past [`WIDE_KEPT`] pieces of wide art at a tile's size, shrink the ones longest
 /// unused to an icon's size. Cheap (a few hundred pixels across, made smaller), so
 /// done where it is noticed, on the interface's thread.
@@ -1018,6 +1022,44 @@ impl App {
         }
     }
 
+    /// The cards of a TV's Library whose pictures are wanted now; none on a desk or a phone,
+    /// which don't show those rows. Of the rows with all that an account owns, only as far as
+    /// the remote has come and some more: with a few thousand games each picture that arrived
+    /// was put beside all the others, on the interface's thread, for minutes.
+    fn library_rows_near(&self, store: &Store, seen: &HashSet<String>) -> Vec<String> {
+        if store.get_shell() != Shell::Tv {
+            return Vec::new();
+        }
+        let long: Vec<slint::SharedString> = crate::games::OWNED_ROWS.iter().map(crate::text::l).collect();
+        let reached = self.rows_reached.lock().unwrap();
+        let near = |row: &crate::Section| match long.contains(&row.title) {
+            false => usize::MAX,
+            true if seen.contains(row.title.as_str()) => reached.get(row.title.as_str()).unwrap_or(&0) + AHEAD,
+            true => 0,
+        };
+        let rows = store.get_tv_library_rows();
+        rows.iter()
+            .flat_map(|row| row.apps.iter().take(near(&row)).map(|card| card.id.to_string()).collect::<Vec<_>>())
+            .collect()
+    }
+
+    /// The remote has come to this card of a TV's row. The pictures further on are asked for
+    /// a few cards at a time, not at every step.
+    pub(crate) fn row_reached(self: &Arc<Self>, ui: &AppWindow, title: &str, card: i32) {
+        let card = usize::try_from(card).unwrap_or(0);
+        let mut reached = self.rows_reached.lock().unwrap();
+        let before = reached.get(title).copied().unwrap_or(0);
+        if card < before + AHEAD / 3 {
+            return;
+        }
+        reached.insert(title.to_string(), card);
+        drop(reached);
+        match self.inline {
+            true => self.load_pictures(ui),
+            false => self.load_pictures_soon(ui),
+        }
+    }
+
     /// The same a moment later, once for all that ask meanwhile: a start has dozens of
     /// jobs ending one after another, and each look goes through every tile and asks the
     /// disk about most of them, on the interface's thread.
@@ -1081,9 +1123,8 @@ impl App {
             }
         }
         shown.extend(store.get_everything().iter().map(|r| r.card.id.to_string()));
-        for section in store.get_tv_library_rows().iter() {
-            shown.extend(section.apps.iter().map(|c| c.id.to_string()));
-        }
+        let library_rows = self.library_rows_near(&store, &seen_rows);
+        shown.extend(library_rows.iter().cloned());
         // All that an account owns, which can be a thousand games, nearly all out of view.
         let mut owned: HashSet<String> = HashSet::new();
         shown.extend(store.get_your_games().iter().map(|c| c.id.to_string()));
@@ -1117,9 +1158,7 @@ impl App {
         let mut on_a_page: HashSet<String> = HashSet::new();
         on_a_page.extend(store.get_everything().iter().map(|r| r.card.id.to_string()));
         on_a_page.extend(store.get_picks().iter().map(|c| c.id.to_string()));
-        for section in store.get_tv_library_rows().iter() {
-            on_a_page.extend(section.apps.iter().map(|c| c.id.to_string()));
-        }
+        on_a_page.extend(library_rows);
         on_a_page.insert(store.get_app().id.to_string());
         on_a_page.extend(store.get_similar().iter().map(|c| c.id.to_string()));
         shown.extend(store.get_results().iter().map(|c| c.id.to_string()));
@@ -1582,7 +1621,12 @@ impl App {
                 }
             }
         };
-        for rows in [store.get_sections(), store.get_tv_rows(), store.get_tv_library_rows()] {
+        // (The rows of a TV's Library are made anew when the layout becomes a TV's.)
+        let library = match store.get_shell() {
+            Shell::Tv => store.get_tv_library_rows(),
+            _ => ModelRc::default(),
+        };
+        for rows in [store.get_sections(), store.get_tv_rows(), library] {
             for section in rows.iter() {
                 if crate::cards::drawn_large(&section) {
                     repaint_large(section.apps);

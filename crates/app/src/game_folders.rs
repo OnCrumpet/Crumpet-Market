@@ -10,9 +10,11 @@ use crate::options::Picked;
 use crate::settings::Change;
 use crate::text::{counted, l};
 use crate::{App, AppWindow, GameConsole, GameFolder, ListRow, Shell, Store};
-use crumpet_fetch::retro::{self, kept::Kept};
+use crumpet_fetch::retro::starts::{Choice, Here};
+use crumpet_fetch::retro::{self, kept::Kept, Found};
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
 /// What choosing a row of the sheet does.
@@ -44,6 +46,28 @@ pub(crate) struct List {
     pub(crate) rows: Vec<(ListRow, Pick)>,
     /// What Back goes to, where it does not put the sheet away.
     pub(crate) back: Option<Pick>,
+}
+
+/// What plays a console's games, of which it has `game`: worked out with the list of games,
+/// away from the interface (it asks the disk, and the games may be on a drive that is slow to
+/// answer).
+#[derive(Clone)]
+pub(crate) struct Player {
+    key: &'static str,
+    name: &'static str,
+    choices: Vec<Choice>,
+}
+
+/// The programs that could start each console's games, by one game of each.
+pub(crate) fn players(here: &Here, kept: &Kept, games: &[Found]) -> Vec<Player> {
+    let mut all: Vec<Player> = Vec::new();
+    for game in games {
+        if all.iter().all(|one| one.key != game.system.key) {
+            let choices = here.choices(kept, game);
+            all.push(Player { key: game.system.key, name: game.system.name, choices });
+        }
+    }
+    all
 }
 
 fn row(name: impl Into<SharedString>, note: impl Into<SharedString>) -> ListRow {
@@ -89,6 +113,7 @@ impl Games {
 impl App {
     /// Put the sheet up, or show the next one in its place.
     pub(crate) fn show_list(&self, ui: &AppWindow, list: List) {
+        self.games.list_turn.fetch_add(1, Ordering::SeqCst);
         let store = ui.global::<Store>();
         let rows: Vec<ListRow> = list.rows.iter().map(|(row, _)| row.clone()).collect();
         store.set_list_title(list.title.clone());
@@ -102,6 +127,7 @@ impl App {
     }
 
     pub fn close_list(&self, ui: &AppWindow) {
+        self.games.list_turn.fetch_add(1, Ordering::SeqCst);
         ui.global::<Store>().set_list_open(false);
     }
 
@@ -135,15 +161,12 @@ impl App {
                 let console = retro::system(&of).is_some();
                 self.change_kept(ui, |kept| kept.choose(&of, Some(&program)));
                 self.page_as_chosen(ui);
-                self.show_game_folders(ui);
-                if console && tv {
-                    self.list_game_folders(ui);
-                }
+                self.look_at_players(console && tv);
             }
             Pick::Look(folder) => self.look_into(ui, folder),
             Pick::Use(folder) => {
                 self.close_list(ui);
-                self.request_setting(ui, Change::GameFolder(folder.display().to_string()));
+                self.request_setting(ui, Change::GameFolder(folder));
             }
             Pick::Folders => self.list_game_folders(ui),
             Pick::Add => self.add_game_folder(ui),
@@ -184,6 +207,32 @@ impl App {
         );
     }
 
+    /// Work out again what plays each console's games, now that something else was chosen, and
+    /// show it. With `list` a TV's list of the folders comes back with it, unless something
+    /// else was opened meanwhile.
+    pub(crate) fn look_at_players(self: &Arc<Self>, list: bool) {
+        let turn = self.games.list_turn.load(Ordering::SeqCst);
+        self.job(
+            |app| {
+                let kept = app.games.kept.lock().unwrap().0.clone();
+                let here = app.games.here.read().unwrap().clone();
+                let all = app.games.all.read().unwrap().clone();
+                (players(&here, &kept, &all.own.games), kept)
+            },
+            move |app, ui, (players, kept)| {
+                // (Chosen anew meanwhile: that has its own answer on the way.)
+                if app.games.kept.lock().unwrap().0.programs != kept.programs {
+                    return;
+                }
+                *app.games.players.write().unwrap() = players;
+                app.show_game_folders(ui);
+                if list && app.games.list_turn.load(Ordering::SeqCst) == turn {
+                    app.list_game_folders(ui);
+                }
+            },
+        );
+    }
+
     /// Choose a folder with games: in the system's own dialog, or here, a folder at a time,
     /// where there is a remote or a finger, or no such dialog.
     pub fn add_game_folder(self: &Arc<Self>, ui: &AppWindow) {
@@ -195,7 +244,7 @@ impl App {
         self.job(
             move |app| (app.picker)(&start, &title),
             |app, ui, picked| match picked {
-                Picked::Folder(folder) => app.request_setting(ui, Change::GameFolder(folder.display().to_string())),
+                Picked::Folder(folder) => app.request_setting(ui, Change::GameFolder(folder)),
                 Picked::Cancelled => {}
                 Picked::NoDialog => app.look_into(ui, None),
             },
@@ -209,8 +258,11 @@ impl App {
 
     /// Show what folders are in this one, to go into or to choose.
     fn look_into(self: &Arc<Self>, ui: &AppWindow, folder: Option<PathBuf>) {
-        let _ = ui;
         let made_up = self.catalog().is_made_up();
+        // A folder on the network can take long to answer. By then the person may have put the
+        // sheet away, or be on another page: it is not to come up over that.
+        self.games.list_turn.fetch_add(1, Ordering::SeqCst);
+        let asked = self.where_the_list_is(ui);
         self.job(
             move |_| {
                 let begin = match made_up {
@@ -224,51 +276,68 @@ impl App {
                 };
                 (folder, inside, begin)
             },
-            |app, ui, (folder, inside, begin)| {
-                let look = |folder: PathBuf| Pick::Look(Some(folder));
-                let list = match folder {
-                    None => List {
-                        title: l("Choose a folder with games"),
-                        text: l("Its subfolders are looked through too."),
-                        rows: inside
-                            .into_iter()
-                            .enumerate()
-                            .map(|(at, place)| {
-                                let name = if at == 0 { l("Home folder") } else { name_of(&place).into() };
-                                (row(name, place.display().to_string()), look(place))
-                            })
-                            .collect(),
-                        back: app
-                            .on_a_tv(ui)
-                            .then_some(Pick::Folders)
-                            .filter(|_| !app.games.kept.lock().unwrap().0.folders.is_empty()),
-                    },
-                    Some(folder) => {
-                        // (Up as far as where the looking began.)
-                        let up = folder.parent().filter(|_| !begin.contains(&folder)).map(Path::to_path_buf);
-                        let this = (row(l("Use this folder"), ""), Pick::Use(folder.clone()));
-                        let others = inside.into_iter().map(|one| (row(name_of(&one), ""), look(one)));
-                        List {
-                            title: name_of(&folder).into(),
-                            text: folder.display().to_string().into(),
-                            rows: std::iter::once(this).chain(others).collect(),
-                            back: Some(Pick::Look(up)),
-                        }
-                    }
-                };
-                app.show_list(ui, list);
-            },
+            move |app, ui, looked| app.show_what_is_in_it(ui, asked, looked),
         );
     }
 
+    /// Which sheet is up, and over which page.
+    fn where_the_list_is(&self, ui: &AppWindow) -> (u64, i32, bool) {
+        let store = ui.global::<Store>();
+        (self.games.list_turn.load(Ordering::SeqCst), store.get_page(), store.get_details_open())
+    }
+
+    /// The folder that was looked into (`None` is where to begin), what is in it, and where the
+    /// looking began. `asked` is where the sheet was then.
+    fn show_what_is_in_it(
+        &self,
+        ui: &AppWindow,
+        asked: (u64, i32, bool),
+        (folder, inside, begin): (Option<PathBuf>, Vec<PathBuf>, Vec<PathBuf>),
+    ) {
+        if self.where_the_list_is(ui) != asked {
+            return;
+        }
+        let look = |folder: PathBuf| Pick::Look(Some(folder));
+        let list = match folder {
+            None => List {
+                title: l("Choose a folder with games"),
+                text: l("Its subfolders are looked through too."),
+                rows: inside
+                    .into_iter()
+                    .enumerate()
+                    .map(|(at, place)| {
+                        let name = if at == 0 { l("Home folder") } else { name_of(&place).into() };
+                        (row(name, place.display().to_string()), look(place))
+                    })
+                    .collect(),
+                back: self
+                    .on_a_tv(ui)
+                    .then_some(Pick::Folders)
+                    .filter(|_| !self.games.kept.lock().unwrap().0.folders.is_empty()),
+            },
+            Some(folder) => {
+                // (Up as far as where the looking began.)
+                let up = folder.parent().filter(|_| !begin.contains(&folder)).map(Path::to_path_buf);
+                let this = (row(l("Use this folder"), ""), Pick::Use(folder.clone()));
+                let others = inside.into_iter().map(|one| (row(name_of(&one), ""), look(one)));
+                List {
+                    title: name_of(&folder).into(),
+                    text: folder.display().to_string().into(),
+                    rows: std::iter::once(this).chain(others).collect(),
+                    back: Some(Pick::Look(up)),
+                }
+            }
+        };
+        self.show_list(ui, list);
+    }
+
     /// The folder was chosen, and the PIN given where one guards these settings.
-    pub(crate) fn take_game_folder(self: &Arc<Self>, ui: &AppWindow, folder: &str) {
-        let folder = PathBuf::from(folder);
-        if self.games.has_folder(&folder) {
+    pub(crate) fn take_game_folder(self: &Arc<Self>, ui: &AppWindow, folder: &Path) {
+        if self.games.has_folder(folder) {
             return self.toast(ui, "That folder is in the list already.", false);
         }
         let mut added = false;
-        self.change_kept(ui, |kept| added = kept.add(&folder));
+        self.change_kept(ui, |kept| added = kept.add(folder));
         if !added {
             return self.toast(ui, "That folder's name can't be written down. Rename it, or choose another.", true);
         }
@@ -294,15 +363,13 @@ impl App {
     }
 
     pub fn choose_console_program(&self, ui: &AppWindow, key: &str) {
-        let Some(system) = retro::system(key) else { return };
-        let all = self.games.all.read().unwrap().clone();
-        let Some(game) = all.own.games.iter().find(|game| game.system.key == key) else { return };
-        let kept = self.games.kept.lock().unwrap().0.clone();
-        let choices = self.games.here.read().unwrap().choices(&kept, game);
+        let players = self.games.players.read().unwrap();
+        let Some(Player { name, choices, .. }) = players.iter().find(|one| one.key == key).cloned() else { return };
+        drop(players);
         self.show_list(
             ui,
             List {
-                title: l(format!("What plays {} games", system.name)),
+                title: l(format!("What plays {} games", name)),
                 text: l("A game with a program of its own keeps that."),
                 rows: crate::game_page::programs(key, choices),
                 back: self.on_a_tv(ui).then_some(Pick::Folders),
@@ -333,24 +400,16 @@ impl App {
 
     /// The consoles whose games more than one program here plays, and which does.
     fn game_consoles(&self) -> Vec<GameConsole> {
-        let all = self.games.all.read().unwrap().clone();
-        let here = self.games.here.read().unwrap().clone();
-        let kept = self.games.kept.lock().unwrap().0.clone();
-        let mut consoles: Vec<GameConsole> = Vec::new();
-        for game in &all.own.games {
-            if consoles.iter().any(|console| console.key == game.system.key) {
-                continue;
-            }
-            let choices = here.choices(&kept, game);
-            if choices.len() > 1 {
-                let now = choices.iter().find(|choice| choice.now).map_or("", |choice| choice.name);
-                consoles.push(GameConsole {
-                    key: game.system.key.into(),
-                    name: game.system.name.into(),
-                    program: now.into(),
-                });
-            }
-        }
+        let players = self.games.players.read().unwrap();
+        let mut consoles: Vec<GameConsole> = players
+            .iter()
+            .filter(|one| one.choices.len() > 1)
+            .map(|one| GameConsole {
+                key: one.key.into(),
+                name: one.name.into(),
+                program: one.choices.iter().find(|choice| choice.now).map_or("", |choice| choice.name).into(),
+            })
+            .collect();
         consoles.sort_by_key(|console| console.name.to_lowercase());
         consoles
     }
@@ -411,3 +470,6 @@ impl App {
         );
     }
 }
+
+#[cfg(test)]
+mod tests;

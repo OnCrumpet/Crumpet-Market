@@ -61,7 +61,7 @@ pub enum Change {
     WindowsApps(bool),
     /// A folder with the person's own console games, to look in: it brings games in, of which
     /// nobody has said for what age they are.
-    GameFolder(String),
+    GameFolder(std::path::PathBuf),
 }
 
 /// How long after a change of country the next asks for no PIN.

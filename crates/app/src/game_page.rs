@@ -23,6 +23,7 @@ use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::path::PathBuf;
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
+use std::time::{Duration, Instant};
 
 /// Whom the facts about console games are from, as their licence asks.
 const FACTS_FROM: &str = "libretro-database, CC BY-SA 4.0"; // (not shown)
@@ -35,6 +36,9 @@ const STORE_PAGE: i32 = 3;
 const RETROARCH: i32 = 4;
 const OTHER_FILE: i32 = 5;
 const CANCEL: i32 = 6;
+
+/// Presses of Play closer together than this are one.
+const ONE_PRESS: Duration = Duration::from_secs(3);
 
 /// The game whose page is open.
 pub(crate) struct OnPage {
@@ -355,6 +359,9 @@ impl App {
     }
 
     fn play_game(self: &Arc<Self>, ui: &AppWindow, copy: Copy) {
+        if !self.may_start(&copy) {
+            return;
+        }
         #[cfg(target_os = "linux")]
         self.vouch_for_next(ui);
         let whole = self.on_a_tv(ui);
@@ -378,6 +385,10 @@ impl App {
             },
             move |app, ui, (look, started)| {
                 let trouble = look.trouble.clone();
+                // (One that did not start can be tried again at once.)
+                if started.is_err() || !trouble.is_empty() {
+                    *app.games.started.lock().unwrap() = None;
+                }
                 if let Some(page) = app.games.page.lock().unwrap().as_mut().filter(|page| page.id == id) {
                     page.look = Some(look);
                 }
@@ -390,6 +401,18 @@ impl App {
                 }
             },
         );
+    }
+
+    /// Pressed twice quickly, a game starts once: its window takes a moment to show, and until
+    /// then nothing but a line of text says that the first press was heard.
+    fn may_start(&self, copy: &Copy) -> bool {
+        let id = copy.id.to_string();
+        let mut started = self.games.started.lock().unwrap();
+        let again = started.as_ref().is_some_and(|(last, at)| *last == id && at.elapsed() < ONE_PRESS);
+        if !again {
+            *started = Some((id, Instant::now()));
+        }
+        !again
     }
 
     fn choose_file(&self, ui: &AppWindow, copy: &Copy, files: Vec<String>) {
