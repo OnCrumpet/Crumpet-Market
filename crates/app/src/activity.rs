@@ -40,6 +40,8 @@ pub(crate) enum InstallEvent<'a> {
 pub(crate) fn is_there(action: &Action, source: SourceKind, outcome: &Outcome) -> End {
     let opened = match action {
         Action::OpenFile | Action::Reveal => true,
+        // (An archive with no program in it to start is shown in its folder.)
+        Action::PlaceArchive => !outcome.store_managed,
         Action::GogGame => outcome.file.is_some() && !outcome.store_managed,
         _ => false,
     };

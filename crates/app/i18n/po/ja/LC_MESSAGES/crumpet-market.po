@@ -61,12 +61,12 @@ msgid "A risk"
 msgstr "リスク"
 
 msgctxt "RecipePanel"
-msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works is used without asking; any other is yours to choose."
-msgstr "実行レシピとは、この Windows プログラムをここで動かすために必要だと他の人が見つけた設定です。あなたと同じようなシステムの十分な数の人が「動く」と言っているものは確認なしで使われ、それ以外は自分で選べます。"
+msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works, or that was made for a game launcher, is used without asking; any other is yours to choose."
+msgstr "実行レシピとは、この Windows プログラムをここで動かすために必要だと他の人が見つけた設定です。あなたと同じようなシステムの十分な数の人が「動く」と言っているものと、ゲームランチャー用に作られたものは確認なしで使われ、それ以外は自分で選べます。"
 
 msgctxt "TvShell"
-msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works is used without asking; any other is yours to choose."
-msgstr "実行レシピとは、この Windows プログラムをここで動かすために必要だと他の人が見つけた設定です。あなたと同じようなシステムの十分な数の人が「動く」と言っているものは確認なしで使われ、それ以外は自分で選べます。"
+msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works, or that was made for a game launcher, is used without asking; any other is yours to choose."
+msgstr "実行レシピとは、この Windows プログラムをここで動かすために必要だと他の人が見つけた設定です。あなたと同じようなシステムの十分な数の人が「動く」と言っているものと、ゲームランチャー用に作られたものは確認なしで使われ、それ以外は自分で選べます。"
 
 msgctxt "ReviewForm"
 msgid "A short title"
@@ -333,6 +333,10 @@ msgstr "ホームの成人向けコンテンツ"
 msgctxt "TvShell"
 msgid "Adult content uncovered (off in Family mode)"
 msgstr "成人向けコンテンツを隠さず表示（ファミリーモードではオフ）"
+
+msgctxt "VideosAsk"
+msgid "Agree and show videos"
+msgstr "同意して動画を表示"
 
 msgctxt "DesktopShell"
 msgid "All"
@@ -641,6 +645,14 @@ msgstr "上に戻る"
 msgctxt "BackLink"
 msgid "Back to {}"
 msgstr "{} に戻る"
+
+msgctxt "PlayerBar"
+msgid "Back {} seconds"
+msgstr "{} 秒戻る"
+
+msgctxt "PlayerKeys"
+msgid "Back {} seconds"
+msgstr "{} 秒戻る"
 
 msgctxt "PluginsBody"
 msgid "Before you add it"
@@ -1230,6 +1242,14 @@ msgctxt "DetailsBody"
 msgid "Connect your Steam account to review this game."
 msgstr "このゲームをレビューするには、Steam アカウントを接続してください。"
 
+msgctxt "BarWords"
+msgid "Connecting…"
+msgstr "接続中…"
+
+msgctxt "SoundNow"
+msgid "Connecting…"
+msgstr "接続中…"
+
 msgctxt "CommandBox"
 msgid "Copied"
 msgstr "コピーしました"
@@ -1622,6 +1642,22 @@ msgctxt "SettingsCards"
 msgid "Each is optional, free from its site, and kept on this device with your other sign-ins."
 msgstr "どれも任意で、各サイトで無料で取得でき、ほかのサインインと一緒にこのデバイスに保存されます。"
 
+msgctxt "TvVideosHead"
+msgid "Each opens on YouTube."
+msgstr "それぞれ YouTube で開きます。"
+
+msgctxt "VideosHead"
+msgid "Each opens on YouTube."
+msgstr "それぞれ YouTube で開きます。"
+
+msgctxt "StreamsHead"
+msgid "Each opens where it is streamed. Nobody at Crumpet chooses or checks them."
+msgstr "それぞれ配信元で開きます。Crumpet が選んだり確認したりしたものではありません。"
+
+msgctxt "TvStreamsHead"
+msgid "Each opens where it is streamed. Nobody at Crumpet chooses or checks them."
+msgstr "それぞれ配信元で開きます。Crumpet が選んだり確認したりしたものではありません。"
+
 msgctxt "SystemBody"
 msgid "Earlier logs"
 msgstr "以前のログ"
@@ -1629,6 +1665,20 @@ msgstr "以前のログ"
 msgctxt "SystemLogPanel"
 msgid "Earlier logs"
 msgstr "以前のログ"
+
+msgctxt "Said"
+msgid "Ends in {n} day"
+msgid_plural "Ends in {n} days"
+msgstr[0] "あと {n} 日"
+
+msgctxt "Said"
+msgid "Ends in {n} hour"
+msgid_plural "Ends in {n} hours"
+msgstr[0] "あと {n} 時間"
+
+msgctxt "Said"
+msgid "Ends within the hour"
+msgstr "1 時間以内に終了"
 
 msgctxt "SettingsCards"
 msgid "Epic Games"
@@ -1754,6 +1804,10 @@ msgctxt "TvShell"
 msgid "Fetching what people wrote…"
 msgstr "みんなの書いたものを取得中…"
 
+msgctxt "PlayerBar"
+msgid "Fewer buttons"
+msgstr "ボタンを減らす"
+
 msgctxt "DetailsBody"
 msgid "Files and versions"
 msgstr "ファイルとバージョン"
@@ -1862,6 +1916,14 @@ msgctxt "SettingsCards"
 msgid "Forget {}"
 msgstr "{}を削除"
 
+msgctxt "PlayerBar"
+msgid "Forward {} seconds"
+msgstr "{} 秒進む"
+
+msgctxt "PlayerKeys"
+msgid "Forward {} seconds"
+msgstr "{} 秒進む"
+
 msgctxt "SimilarPanel"
 msgid "Found by what they say they do. Not all of them may be alternatives."
 msgstr "各アプリの説明をもとに見つけました。すべてが代わりになるとは限りません。"
@@ -1878,13 +1940,29 @@ msgctxt "SettingsWords"
 msgid "Frames a second and temperatures, drawn over the app by MangoHud."
 msgstr "MangoHud がアプリの上にフレームレートと温度を表示します。"
 
+msgctxt "Cost"
+msgid "Free"
+msgstr "無料"
+
 msgctxt "DetailsBody"
+msgid "Free"
+msgstr "無料"
+
+msgctxt "Said"
 msgid "Free"
 msgstr "無料"
 
 msgctxt "TvShell"
 msgid "Free"
 msgstr "無料"
+
+msgctxt "GiveawayBanner"
+msgid "Free for a limited time"
+msgstr "期間限定で無料"
+
+msgctxt "TvGiveawayBanner"
+msgid "Free for a limited time"
+msgstr "期間限定で無料"
 
 msgctxt "ResultOrder"
 msgid "Free only"
@@ -1917,6 +1995,14 @@ msgstr "開発元より"
 msgctxt "TvShell"
 msgid "From its makers"
 msgstr "開発元より"
+
+msgctxt "TvVideosHead"
+msgid "From the channel {}. Each opens on YouTube."
+msgstr "チャンネル：{}。それぞれ YouTube で開きます。"
+
+msgctxt "VideosHead"
+msgid "From the channel {}. Each opens on YouTube."
+msgstr "チャンネル：{}。それぞれ YouTube で開きます。"
 
 msgctxt "CreditMark"
 msgid "From {0}: {1}. Open it there"
@@ -2062,6 +2148,14 @@ msgctxt "TvShell"
 msgid "Having the music on"
 msgstr "音楽をオンにするとき"
 
+msgctxt "SoundRow"
+msgid "Heard"
+msgstr "再生済み"
+
+msgctxt "SoundRow"
+msgid "Heard: press if it was not"
+msgstr "再生済み：違う場合は押してください"
+
 msgctxt "VerdictLine"
 msgid "Hide security details"
 msgstr "セキュリティの詳細を隠す"
@@ -2114,6 +2208,10 @@ msgstr "ホーム"
 msgctxt "SettingsCards"
 msgid "How Windows apps run"
 msgstr "Windows アプリの動かし方"
+
+msgctxt "SoundLine"
+msgid "How far along it is"
+msgstr "再生位置"
 
 msgctxt "PickPanel"
 msgid "How it is built"
@@ -2214,30 +2312,6 @@ msgstr "インストール"
 msgctxt "TvShell"
 msgid "Install"
 msgstr "インストール"
-
-msgctxt "PluginsBody"
-msgid "Install App Installer from the Microsoft Store, then open Crumpet Market again."
-msgstr "Microsoft Store からアプリ インストーラーを入れて、Crumpet Market を開き直してください。"
-
-msgctxt "TvShell"
-msgid "Install App Installer from the Microsoft Store, then open Crumpet Market again."
-msgstr "Microsoft Store からアプリ インストーラーを入れて、Crumpet Market を開き直してください。"
-
-msgctxt "SettingsCards"
-msgid "Install GameMode to use this."
-msgstr "これを使うには GameMode をインストールしてください。"
-
-msgctxt "SettingsCards"
-msgid "Install MangoHud to use this."
-msgstr "これを使うには MangoHud をインストールしてください。"
-
-msgctxt "PluginsBody"
-msgid "Install Python to use search plugins."
-msgstr "検索プラグインを使うには Python をインストールしてください。"
-
-msgctxt "TvShell"
-msgid "Install Python to use search plugins."
-msgstr "検索プラグインを使うには Python をインストールしてください。"
 
 msgctxt "TvShell"
 msgid "Install again"
@@ -2680,6 +2754,22 @@ msgctxt "TvShell"
 msgid "Lists that are the same for everyone"
 msgstr "全員に同じ内容のリスト"
 
+msgctxt "StreamsHead"
+msgid "Live now on {}"
+msgstr "{} で配信中"
+
+msgctxt "TvStreamsHead"
+msgid "Live now on {}"
+msgstr "{} で配信中"
+
+msgctxt "StreamsHead"
+msgid "Live now on {} and {}"
+msgstr "{} と {} で配信中"
+
+msgctxt "TvStreamsHead"
+msgid "Live now on {} and {}"
+msgstr "{} と {} で配信中"
+
 msgctxt "TvShell"
 msgid "Loading the video…"
 msgstr "動画を読み込み中…"
@@ -2828,6 +2918,10 @@ msgctxt "SettingsWords"
 msgid "Many apps come more than one way. Choose which Crumpet Market offers first when there is a choice. Automatic picks what suits this system: its own packages on most, Flatpak on a read-only system such as Fedora Kinoite. You can always pick another on an app's page."
 msgstr "多くのアプリは複数の形式で提供されています。選べるときに Crumpet Market が最初に提案する形式を選んでください。「自動」はこのシステムに合ったものを選びます。多くのシステムではシステム自身のパッケージ、Fedora Kinoite のような読み取り専用のシステムでは Flatpak です。アプリのページではいつでも別の形式を選べます。"
 
+msgctxt "SoundRow"
+msgid "Mark as heard"
+msgstr "再生済みにする"
+
 msgctxt "SettingsCards"
 msgid "Match system"
 msgstr "システムに合わせる"
@@ -2872,6 +2966,10 @@ msgctxt "TvShell"
 msgid "More about {}"
 msgstr "{} の詳細"
 
+msgctxt "PlayerBar"
+msgid "More buttons"
+msgstr "ボタンを増やす"
+
 msgctxt "DetailsBody"
 msgid "More info"
 msgstr "詳細を表示"
@@ -2902,7 +3000,7 @@ msgstr "ほかの方法"
 
 msgctxt "ResultOrder"
 msgid "Most popular"
-msgstr "人気順"
+msgstr "人気"
 
 msgctxt "TorrentsPanel"
 msgid "Most shared"
@@ -3080,6 +3178,10 @@ msgctxt "TvShell"
 msgid "Not earned yet"
 msgstr "未解除"
 
+msgctxt "SettingsCards"
+msgid "Not for this device"
+msgstr "このデバイス非対応"
+
 msgctxt "TvShell"
 msgid "Not for this device"
 msgstr "このデバイス非対応"
@@ -3211,6 +3313,14 @@ msgstr "なし：予告編は別のプレーヤーで開きます"
 msgctxt "TvShell"
 msgid "Nothing: trailers open in another player"
 msgstr "なし：予告編は別のプレーヤーで開きます"
+
+msgctxt "PlayerBar"
+msgid "Now playing: {}"
+msgstr "再生中：{}"
+
+msgctxt "SoundNow"
+msgid "Now playing: {}"
+msgstr "再生中：{}"
 
 msgctxt "ChartEntry"
 msgid "Number {0}: {1}"
@@ -3344,6 +3454,14 @@ msgctxt "TvSaleBanner"
 msgid "On sale now"
 msgstr "セール中"
 
+msgctxt "BarWords"
+msgid "On the air"
+msgstr "放送中"
+
+msgctxt "SoundNow"
+msgid "On the air"
+msgstr "放送中"
+
 msgctxt "GitHubLeave"
 msgid "On this or any other device, open github.com/login/device and enter this code:"
 msgstr "このデバイスまたは別のデバイスで github.com/login/device を開き、次のコードを入力してください："
@@ -3427,6 +3545,14 @@ msgstr "ダウンロードフォルダーを開く"
 msgctxt "SettingsCards"
 msgid "Open folder"
 msgstr "フォルダーを開く"
+
+msgctxt "PlayerBar"
+msgid "Open in another player"
+msgstr "別のプレーヤーで開く"
+
+msgctxt "PlayerKeys"
+msgid "Open in another player"
+msgstr "別のプレーヤーで開く"
 
 msgctxt "SettingsCards"
 msgid "Open its folder"
@@ -3700,6 +3826,14 @@ msgctxt "DetailsBody"
 msgid "Pause"
 msgstr "一時停止"
 
+msgctxt "PlayButton"
+msgid "Pause"
+msgstr "一時停止"
+
+msgctxt "PlayerKeys"
+msgid "Pause"
+msgstr "一時停止"
+
 msgctxt "TvShell"
 msgid "Pause"
 msgstr "一時停止"
@@ -3780,6 +3914,14 @@ msgctxt "TvShell"
 msgid "Picture {0} of {1}, large"
 msgstr "画像 {0} / {1}、拡大表示"
 
+msgctxt "PlayButton"
+msgid "Play"
+msgstr "再生"
+
+msgctxt "PlayerKeys"
+msgid "Play"
+msgstr "再生"
+
 msgctxt "VideoControls"
 msgid "Play"
 msgstr "再生"
@@ -3803,6 +3945,14 @@ msgstr "動画を再生：{}"
 msgctxt "TvShell"
 msgid "Play video: {}"
 msgstr "動画を再生：{}"
+
+msgctxt "SoundRow"
+msgid "Playing"
+msgstr "再生中"
+
+msgctxt "SoundTile"
+msgid "Playing"
+msgstr "再生中"
 
 msgctxt "SettingsCards"
 msgid "Playing a trailer the first time"
@@ -4476,6 +4626,14 @@ msgctxt "SettingsCards"
 msgid "Save"
 msgstr "保存"
 
+msgctxt "KeepButton"
+msgid "Save it"
+msgstr "保存する"
+
+msgctxt "PlayerKeys"
+msgid "Save it"
+msgstr "保存する"
+
 msgctxt "SettingsCards"
 msgid "Save my list"
 msgstr "自分のリストを保存"
@@ -4507,6 +4665,18 @@ msgstr "{}を保存"
 msgctxt "SettingsCards"
 msgid "Saved"
 msgstr "保存しました"
+
+msgctxt "SoundTile"
+msgid "Saved"
+msgstr "保存しました"
+
+msgctxt "KeepButton"
+msgid "Saved: press to let go of it"
+msgstr "保存済み：押すと外します"
+
+msgctxt "PlayerKeys"
+msgid "Saved: press to let go of it"
+msgstr "保存済み：押すと外します"
 
 msgctxt "TvShell"
 msgid "Saves in GOG's cloud"
@@ -4633,6 +4803,14 @@ msgid "Search plugins"
 msgstr "検索プラグイン"
 
 msgctxt "PluginsBody"
+msgid "Search plugins need Python. It is installed with the first one you add."
+msgstr "検索プラグインには Python が必要です。最初のプラグインを追加するときに一緒にインストールされます。"
+
+msgctxt "TvShell"
+msgid "Search plugins need Python. It is installed with the first one you add."
+msgstr "検索プラグインには Python が必要です。最初のプラグインを追加するときに一緒にインストールされます。"
+
+msgctxt "PluginsBody"
 msgid "Search the Internet Archive"
 msgstr "Internet Archive を検索"
 
@@ -4699,6 +4877,10 @@ msgstr "すべて表示"
 msgctxt "SaleBanner"
 msgid "See all {0} in {1}"
 msgstr "{1} の {0} 件をすべて表示"
+
+msgctxt "GiveawayBanner"
+msgid "See all {}"
+msgstr "{} 件をすべて見る"
 
 msgctxt "DetailsBody"
 msgid "See it on {}"
@@ -5646,6 +5828,14 @@ msgctxt "ActivityBox"
 msgid "Stop"
 msgstr "停止"
 
+msgctxt "PlayerBar"
+msgid "Stop"
+msgstr "停止"
+
+msgctxt "PlayerKeys"
+msgid "Stop"
+msgstr "停止"
+
 msgctxt "SettingsCards"
 msgid "Stop"
 msgstr "停止"
@@ -5905,6 +6095,14 @@ msgstr "横に表示する名前"
 msgctxt "TvShell"
 msgid "The name to show next to it"
 msgstr "横に表示する名前"
+
+msgctxt "TvVideosAsk"
+msgid "The newest videos of whoever makes this can be shown here. Crumpet's server asks YouTube for them, and their pictures come from YouTube, which then learns this device's network address. By going on you agree to YouTube's terms of service. You can take that back below the videos."
+msgstr "制作者の新しい動画をここに表示できます。Crumpet のサーバーが YouTube に問い合わせ、画像は YouTube から届くため、このデバイスのネットワークアドレスが YouTube に伝わります。続けると、YouTube の利用規約に同意したことになります。同意は動画の下で取り消せます。"
+
+msgctxt "VideosAsk"
+msgid "The newest videos of whoever makes this can be shown here. Crumpet's server asks YouTube for them, and their pictures come from YouTube, which then learns this device's network address. By going on you agree to YouTube's terms of service. You can take that back below the videos."
+msgstr "制作者の新しい動画をここに表示できます。Crumpet のサーバーが YouTube に問い合わせ、画像は YouTube から届くため、このデバイスのネットワークアドレスが YouTube に伝わります。続けると、YouTube の利用規約に同意したことになります。同意は動画の下で取り消せます。"
 
 msgctxt "SettingsCards"
 msgid "The ratings service knows the reviews written here by a number made on this device. To have them removed, give it this number; its privacy page says how."
@@ -6193,6 +6391,14 @@ msgstr "音を消す"
 msgctxt "VideoControls"
 msgid "Turn the sound on"
 msgstr "音を出す"
+
+msgctxt "SettingsCards"
+msgid "Turning this on installs it."
+msgstr "オンにするとインストールされます。"
+
+msgctxt "TvShell"
+msgid "Turning this on installs it."
+msgstr "オンにするとインストールされます。"
 
 msgctxt "DesktopShell"
 msgid "Type a name and press Enter, or paste a link to a project. Only apps that work on this device are listed."
@@ -6494,7 +6700,19 @@ msgctxt "SettingsWords"
 msgid "Uses one request per app in your library, and the home page asks for news of some of them. Off, neither is asked for. Turn it off if GitHub's allowance is tight; you can still check from the Library page."
 msgstr "ライブラリのアプリ 1 つにつき 1 回のリクエストを使い、ホームでは一部のアプリのニュースも取得します。オフにすると、どちらも行いません。GitHub の利用枠が厳しいときはオフにしてください。ライブラリのページからはいつでも確認できます。"
 
+msgctxt "GiveawayBanner"
+msgid "Usually paid, and yours to keep once you have them"
+msgstr "通常は有料。入手すればあなたのもの"
+
+msgctxt "TvGiveawayBanner"
+msgid "Usually paid, and yours to keep once you have them"
+msgstr "通常は有料。入手すればあなたのもの"
+
 msgctxt "CardSaid"
+msgid "Usually {}"
+msgstr "通常価格 {}"
+
+msgctxt "Said"
 msgid "Usually {}"
 msgstr "通常価格 {}"
 
@@ -6529,6 +6747,18 @@ msgstr "動画"
 msgctxt "VideoOverlay"
 msgid "Video"
 msgstr "動画"
+
+msgctxt "TvVideosHead"
+msgid "Videos on YouTube"
+msgstr "YouTube の動画"
+
+msgctxt "VideosAsk"
+msgid "Videos on YouTube"
+msgstr "YouTube の動画"
+
+msgctxt "VideosHead"
+msgid "Videos on YouTube"
+msgstr "YouTube の動画"
 
 msgctxt "TvPicksBanner"
 msgid "View"
@@ -6621,6 +6851,14 @@ msgstr "「{}」の動画を再生"
 msgctxt "DetailsBody"
 msgid "Watch the video of {} on YouTube"
 msgstr "「{}」の動画を YouTube で見る"
+
+msgctxt "StreamCards"
+msgid "Watch {} on {}"
+msgstr "{} を {} で見る"
+
+msgctxt "TvStreamCards"
+msgid "Watch {} on {}"
+msgstr "{} を {} で見る"
 
 msgctxt "TvShell"
 msgid "Ways to use {}"
@@ -7323,6 +7561,14 @@ msgstr "{}（{}）と {}（{}）は同じアプリです。"
 msgctxt "OptionCard"
 msgid "{} download"
 msgstr "{} ダウンロード"
+
+msgctxt "DetailsBody"
+msgid "{} follows by itself."
+msgstr "続けて {} が自動で入ります。"
+
+msgctxt "TvShell"
+msgid "{} follows by itself."
+msgstr "続けて {} が自動で入ります。"
 
 msgctxt "SamePanel"
 msgid "{} from {}"

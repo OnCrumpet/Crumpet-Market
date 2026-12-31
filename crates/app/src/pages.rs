@@ -32,7 +32,8 @@ const PICKED_FROM_EACH_ROW: usize = 4;
 const PICKS: usize = 5;
 /// The rows a TV's picks come from (Crumpet Market's own, by their titles): what was made
 /// for a TV (on a gaming handheld, under that name), and things to watch and play. Its first row already keeps to those.
-const TV_PICKS_FROM: [&str; 5] = ["Made for TV", "Works on handhelds", "Essentials", "Music and video", "Games"]; // (not shown)
+const TV_PICKS_FROM: [&str; 5] =
+    ["Made for TV", "Works on handhelds", crumpet_fetch::essentials::MOST_POPULAR, "Music and video", "Games"]; // (not shown)
 
 /// Apps named in a line: "Quill", "Quill and Handoff", "Quill, Handoff and Tunebox",
 /// and past three, how many more.
@@ -101,14 +102,10 @@ fn row_title(title: &str) -> SharedString {
 /// `App::forget_removed`): a file the store placed is deleted, a web app leaves the
 /// person's apps, what Flatpak, Windows, Android or the system's package manager has is
 /// uninstalled by them, and anything else is only forgotten here. `kept` is its entry
-/// in the library (none for one that something else put on the device), and `teacakes` that
-/// it is an Android app on a Linux (see `App::removal_said`).
-pub(crate) fn removal(id: &str, kept: Option<&crate::state::InstalledApp>, teacakes: bool) -> &'static str {
-    match teacakes {
-        // (Its app takes its folder with it.)
-        true => "This uninstalls it from this device, with everything you saved in it.",
-        false => removal_on(cfg!(target_os = "android"), id, kept),
-    }
+/// in the library (none for one that something else put on the device); [`App::removal_of`]
+/// knows more of one that has one.
+pub(crate) fn removal(id: &str, kept: Option<&crate::state::InstalledApp>) -> &'static str {
+    removal_on(cfg!(target_os = "android"), id, kept)
 }
 
 /// The same, told whether this is Android, where Android takes apps off.
@@ -158,6 +155,9 @@ fn removal_on(android: bool, id: &str, kept: Option<&crate::state::InstalledApp>
 /// The main button's "what it needs first" where that is turning Flathub on, not
 /// installing a package (see `App::install_helper`).
 pub(crate) const TURN_ON_FLATHUB: &str = "turn-on:flathub"; // (not shown)
+
+/// What Fetch says of a Steam game where there is no Steam.
+pub(crate) const NO_STEAM: &str = "Steam is not installed on this device.";
 /// The same for Arch's multilib (see `installing::turn_on_multilib`).
 pub(crate) const TURN_ON_MULTILIB: &str = "turn-on:multilib"; // (not shown)
 
@@ -926,7 +926,7 @@ impl App {
                 (false, _) => SharedString::new(),
             },
             store_managed: false,
-            removal: l(removal(&card.id, None, false)),
+            removal: l(removal(&card.id, None)),
             outside: true,
             card: card.clone(),
         }));
@@ -1462,21 +1462,21 @@ impl App {
         };
         store.set_tv_ways(ModelRc::new(VecModel::from(ways)));
 
-        // A Steam game without Steam: offer Steam itself, from wherever this device gets it.
+        // What installing it puts in first, which is not here: Steam for a Steam game, the
+        // launcher another maker's game is played through. Its button says so, and does
+        // both (see `first`).
         let mut helper = (String::new(), String::new());
-        if id.starts_with("steam:") {
-            use crumpet_fetch::source::steam;
-            let platform = self.platform.read().unwrap().clone();
-            if self.lacks_steam() {
-                if let Some(steam_app) = steam::steam_itself(&platform, &available) {
-                    helper = (steam_app.to_string(), "Install Steam".to_string());
-                }
+        let mut helper_name = String::new();
+        if let Some(first) = self.page_needs_first(&id) {
+            if let Some(from) = first.any.first() {
+                helper = (from.to_string(), "Install".to_string());
             }
+            helper_name = first.name;
         }
+        self.name_launcher_button(&store, &id, &helper_name);
         // Not for this device until a source it needs is set up or turned on (Flatpak,
         // snapd on Ubuntu, a Flathub that is off): doing that is the main button. Which
         // reasons have a way out, and which, is Fetch's to say (`compat::fix_for`).
-        let mut helper_name = "Steam";
         if helper.0.is_empty() {
             use crumpet_fetch::told::{Action, Helper, Switched};
             // (Kept apart from `current`, which the page's own drawing holds while it
@@ -1485,23 +1485,19 @@ impl App {
             let platform = self.platform.read().unwrap().clone();
             match reason.as_deref().and_then(crumpet_fetch::compat::fix_for) {
                 Some(Action::Install(what @ (Helper::Flatpak | Helper::Snapd))) => {
-                    if let Some(package) = crumpet_fetch_install::needs::set_up_package(&platform, what) {
-                        let (label, name) = match what {
-                            Helper::Snapd => ("Set up snapd", "snapd"),
-                            _ => ("Set up Flatpak", "Flatpak"),
-                        };
-                        helper = (package.to_string(), label.to_string());
-                        helper_name = name;
+                    if let Some(package) = crumpet_fetch_install::needs::to_install(&platform, what).first() {
+                        helper = (package.to_string(), "Install".to_string());
+                        helper_name = crumpet_fetch_install::first::name_of(what).to_string();
                     }
                 }
                 // (Nothing to install: the button turns it on. See `install_helper`.)
                 Some(Action::TurnOn(Switched::Flathub)) => {
                     helper = (TURN_ON_FLATHUB.to_string(), "Turn on Flathub".to_string());
-                    helper_name = "Flathub"; // (not shown)
+                    helper_name = "Flathub".to_string();
                 }
                 Some(Action::TurnOn(Switched::Multilib)) => {
                     helper = (TURN_ON_MULTILIB.to_string(), "Turn on multilib".to_string());
-                    helper_name = "multilib"; // (not shown)
+                    helper_name = "multilib".to_string(); // (not shown)
                 }
                 _ => {}
             }
@@ -1582,9 +1578,47 @@ impl App {
         store.set_need_more(need_more.into());
         store.set_need_restart(need_restart);
         *self.needed.lock().unwrap() = needed;
+        // The button says that Steam goes in first: "Steam is not installed on this device."
+        // beside it said one thing twice. (What else there is to know of it stays.)
+        if helper_name == "Steam" {
+            let warned = store.get_warning().to_string();
+            let no_steam = i18n::tr(NO_STEAM);
+            let besides: Vec<&str> = warned.split('\n').filter(|line| *line != no_steam).collect();
+            store.set_warning(besides.join("\n").into());
+        }
         store.set_helper_id(helper.0.into());
         store.set_helper_label(l(helper.1));
         store.set_helper_name(helper_name.into());
+        self.show_first(&store);
+    }
+
+    /// What installing the open page's app would put in first, by its best file.
+    fn page_needs_first(&self, id: &str) -> Option<crumpet_fetch::told::First> {
+        let option = self.page_option.lock().unwrap().clone().filter(|(of, _)| of.eq_ignore_ascii_case(id))?.1;
+        self.missing_for(id, &option)
+    }
+
+    /// The button of a game played through its maker's launcher: "Open in Battle.net" with
+    /// the launcher here, "Install with Battle.net" while that goes in first (`missing`).
+    fn name_launcher_button(&self, store: &Store, id: &str, missing: &str) {
+        use crumpet_fetch_install::install::Action;
+        let option = self.page_option.lock().unwrap().clone();
+        let Some((_, option)) =
+            option.filter(|(of, option)| of.eq_ignore_ascii_case(id) && option.plan.action == Action::OpenLauncher)
+        else {
+            return;
+        };
+        let options = store.get_options();
+        let Some(mut row) = options.row_data(0) else { return };
+        let words = match missing {
+            "" => option.plan.verb,
+            name => format!("Install with {name}"),
+        };
+        // (Not over what is said of one that is part of the system.)
+        if row.label == row.verb {
+            (row.label, row.verb) = (l(&words), l(&words));
+            options.set_row_data(0, row);
+        }
     }
 
     /// Every way to use a service on this device: the app the page is of (`own`, its

@@ -950,13 +950,13 @@ export component SettingsCards inherits Rectangle {
                 }
                 ToggleRow {
                     title: @tr("Show performance figures");
-                    about: Store.has-mangohud ? SettingsWords.performance : @tr("Install MangoHud to use this.");
+                    about: !Store.has-mangohud ? @tr("Not for this device") : Store.mangohud-here ? SettingsWords.performance : SettingsWords.performance + " " + @tr("Turning this on installs it.");
                     checked: Store.windows-overlay;
                     toggled(on) => { Store.set-windows-overlay(on); }
                 }
                 ToggleRow {
                     title: @tr("Use GameMode");
-                    about: Store.has-gamemode ? SettingsWords.gamemode : @tr("Install GameMode to use this.");
+                    about: !Store.has-gamemode ? @tr("Not for this device") : Store.gamemode-here ? SettingsWords.gamemode : SettingsWords.gamemode + " " + @tr("Turning this on installs it.");
                     checked: Store.windows-gamemode;
                     toggled(on) => { Store.set-windows-gamemode(on); }
                 }

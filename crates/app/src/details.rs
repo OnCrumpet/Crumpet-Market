@@ -166,6 +166,23 @@ impl App {
         self.choose_source(ui, id);
     }
 
+    /// Open what Crumpet Market was started with, or told by a second start: a `.torrent`
+    /// file, a link or an app's id. What there is no page for yet is searched for, as it is
+    /// where it is typed.
+    pub fn open_target(self: &Arc<Self>, ui: &AppWindow, target: &str) {
+        if crate::torrents::names_a_file(target) {
+            return self.open_torrent_file(ui, target);
+        }
+        match AppId::from_user_input(target) {
+            Some(id) if crate::not_yet::is(id.source, self.platform.read().unwrap().os) => {
+                ui.global::<Store>().set_query(target.into());
+                self.search(ui, target);
+            }
+            Some(id) => self.open_named(ui, &id.to_string()),
+            None => self.open_named(ui, target),
+        }
+    }
+
     fn remember_page_left(&self, ui: &AppWindow, id: &str) {
         // Opened from another app's page: Back comes back to that one.
         let store = ui.global::<Store>();
@@ -378,6 +395,11 @@ impl App {
                 Ok::<_, String>((details, seen, known))
             },
             move |app, ui, result| {
+                // (A PIN given for that is for this reading of the page, and no later one.)
+                let cleared = auto_install
+                    .as_ref()
+                    .map(|id| format!("install:{id}"))
+                    .filter(|it| app.take_answer(&app.install_cleared, it));
                 // It was to be updated from the AUR as soon as its page was here.
                 let for_aur = auto_install.as_deref().filter(|id| id.starts_with("aur:")).map(str::to_string);
                 if app.details_generation.load(Ordering::SeqCst) != generation {
@@ -458,6 +480,9 @@ impl App {
                             app.when_answered(ui, move |app, ui| {
                                 let still_open = app.current.lock().unwrap().id == page;
                                 if still_open {
+                                    if cleared.is_some() {
+                                        *app.install_cleared.lock().unwrap() = cleared;
+                                    }
                                     app.install(ui, 0);
                                 }
                             });
@@ -765,7 +790,7 @@ impl App {
                 }
                 // Pictures are fetched and decoded here, off the interface's thread. The
                 // source's own screenshots first (Flathub has them), else the README's.
-                let mut urls = catalog.pictures(&id);
+                let mut urls = crate::pictures::of_app(app, &catalog, &id);
                 if urls.is_empty() {
                     urls = crumpet_fetch::screenshots::from_readme(&readme, &id);
                 }
@@ -1379,6 +1404,7 @@ impl App {
             })
             .collect();
         store.set_options(ModelRc::new(VecModel::from(rows)));
+        *self.page_option.lock().unwrap() = options.first().map(|option| (shown.clone(), option.clone()));
         // Every choice hands over to another store (a Steam game: "Install with Steam",
         // its page there): none of them is a file or a version to choose between.
         let handoffs = |o: &crumpet_fetch::model::InstallOption| {

@@ -9,7 +9,7 @@ use crate::{App, AppCard, AppWindow, Elsewhere, Section, Store};
 use crumpet_fetch::model::{AppId, SourceKind};
 use crumpet_fetch::source::in_a_browser;
 use crumpet_fetch::Error;
-use crumpet_fetch_install::install;
+use crumpet_fetch_install::{install, winrun};
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::Ordering;
@@ -490,6 +490,24 @@ impl App {
             return;
         }
         let address = in_a_browser(&id, &name);
+        // A website on a TV, and what opens it is gone: put back, and then opened.
+        if address.is_some() && self.opens_sites_in_browser() && install::find_tv_browser(&self.dirs).is_none() {
+            let first = self.first_for(crumpet_fetch::told::Helper::Browser);
+            let said = format!("Installing what {name} needs, then opening it…");
+            let page = id.clone();
+            let then = move |app: &Arc<App>, ui: &AppWindow| {
+                // (Still not there: said, and not tried for ever.)
+                match install::find_tv_browser(&app.dirs) {
+                    Some(_) => app.start_app(ui, id, path, name, requirement, lacks_fuse),
+                    None => app.toast(ui, &format!("Couldn't open {name}."), true),
+                }
+            };
+            self.ask_first(ui, first, page, crate::first::Then::Do(Box::new(then)));
+            if ui.global::<Store>().get_helper_going() {
+                self.toast(ui, &said, false);
+            }
+            return;
+        }
         let started = if let Some(url) = address.clone().filter(|_| !self.opens_sites_in_browser()) {
             // A window of its own where a browser here can give it one; else a page
             // in the usual browser.
@@ -503,10 +521,7 @@ impl App {
                     &browser.program,
                     &browser.args(&[format!("--url={url}")]), // (not shown)
                 ),
-                None => Err(crumpet_fetch::told::Told::new("Install Crumpet Browser to open this.")
-                    .detail("Crumpet Browser is no longer on this device.")
-                    .action(crumpet_fetch::told::Action::Install(crumpet_fetch::told::Helper::Browser))
-                    .into()),
+                None => Err(crumpet_fetch::Error::NotFound("Crumpet Browser is no longer on this device.".into())),
             }
         } else if let Some(app_id) = self.flatpak_app(&id) {
             (self.runner)(&path, &["run".to_string(), app_id])
@@ -542,6 +557,7 @@ impl App {
             let app_id = id.clone();
             let (me, timed_id) = (self.clone(), id.clone());
             let app_name = name;
+            let started_from = path.clone();
             self.job(
                 move |app| {
                     // As when installing: FUSE where it can be had, else unpack the app.
@@ -639,6 +655,16 @@ impl App {
                         app.note_played(ui, &app_id, 0);
                     }
                     Ok(None) => app.note_played(ui, &app_id, 0),
+                    // An AppImage that turns out to need FUSE after all: unpacked, which needs
+                    // nothing, and started again.
+                    Err(crumpet_fetch::Error::Told(told))
+                        if !lacks_fuse
+                            && told.action
+                                == crumpet_fetch::told::Action::Install(crumpet_fetch::told::Helper::Fuse)
+                            && crumpet_fetch_install::needs::as_appimage(&started_from).is_some() =>
+                    {
+                        app.start_app(ui, app_id, started_from, app_name, None, true);
+                    }
                     Err(e) => app.toast(ui, &format!("Couldn't open it. {e}"), true),
                 },
             );
@@ -657,7 +683,7 @@ impl App {
 
     /// What the Library says before an app in it is removed.
     pub(crate) fn removal_said(&self, entry: &InstalledApp) -> SharedString {
-        let own = l(crate::pages::removal(&entry.id, Some(entry), self.is_android_app(entry)));
+        let own = l(self.removal_of(entry));
         match self.took_androids_place(entry) {
             true => format!("{own} {}", its_android_version_goes()).into(),
             false => own,
@@ -665,19 +691,19 @@ impl App {
     }
 
     /// What is said on the open app's page beside Uninstall, and on a TV as Remove asks to
-    /// be pressed again, of what goes with the app: with an Android app on a Linux, what was
-    /// saved in it (also with one that this app took the place of); with one installed from a
-    /// package file, on apt, its settings on the system (a software source its package set
-    /// up). And, in place of the choice of updating by itself, that its maker's source updates
-    /// it with the system.
+    /// be pressed again, of what goes with the app: what was saved in it, with an Android app on
+    /// a Linux (also with one that this app took the place of) and with one that has a folder of
+    /// its own; with one installed from a package file, on apt, its settings on the system (a
+    /// software source its package set up). And, in place of the choice of updating by itself,
+    /// that its maker's source updates it with the system.
     pub(crate) fn show_uninstall_note(&self, store: &Store, entry: Option<&InstalledApp>) {
         let mut own = SharedString::new();
         let mut more = SharedString::new();
         let mut android = SharedString::new();
         if let Some(entry) = entry {
             let purged = entry.package.starts_with("apt:"); // (not shown)
-            if self.is_android_app(entry) {
-                own = l(crate::pages::removal(&entry.id, Some(entry), true));
+            if self.is_android_app(entry) || (!purged && self.has_its_own_folder(entry)) {
+                own = l(self.removal_of(entry));
             } else if purged {
                 own = l("This also removes its system settings.");
                 more = l("Crumpet Market installed it from a package file, so apt removes it together with the settings it keeps on the system, such as a software source it set up. Your own files stay.");
@@ -844,6 +870,7 @@ impl App {
                     store.set_queued(false);
                 }
                 app.discard_paused(ui, &entry.id);
+                app.not_coming(ui, &entry.id);
                 let own = InstalledApp { left_behind: Vec::new(), ..entry.clone() };
                 if app.is_the_systems(&own) && !app.is_teacakes(&own) {
                     app.update_state(ui, |state| state.forget_left_behind(&entry.left_behind));
@@ -2543,6 +2570,45 @@ impl App {
 
     fn is_in_teacakes_care(&self, path: &str) -> bool {
         crumpet_fetch_install::teacake::folder_of(&self.dirs, Path::new(path)).is_some()
+    }
+
+    /// Is it in a folder of its own that is removed whole: a program that came as an archive, a
+    /// Windows program with all of its Windows, a game from GOG, Epic or Amazon? Or is such a
+    /// folder of an earlier version here still? It is kept for what was saved in it, and goes
+    /// when the app does (`install::remove_app`).
+    fn has_its_own_folder(&self, entry: &InstalledApp) -> bool {
+        // (Both kinds of folder are named after the app in the same way.)
+        let windows = winrun::launcher_of(&winrun::folder_for_app(&self.dirs, &entry.id, None));
+        let unpacked = windows.strip_prefix(winrun::root(&self.dirs)).ok();
+        let folder = "Unpacked"; // (not shown)
+        let unpacked = unpacked.map(|rest| self.dirs.applications.join(folder).join(rest));
+        let left = entry.left_behind.iter().map(PathBuf::from);
+        let mut left = left.filter(|left| {
+            winrun::folder_of(&self.dirs, left).is_some() || install::unpacked::folder_of(&self.dirs, left).is_some()
+        });
+        // (Also where a Flatpak came after it. What the system's package manager removes leaves
+        // those folders alone.)
+        if AppId::parse(&entry.package).is_none()
+            && (left.any(|left| left.is_file()) || windows.is_file() || unpacked.is_some_and(|run| run.is_file()))
+        {
+            return true;
+        }
+        let placed = entry.path.as_ref().filter(|_| entry.store_managed && !self.is_the_systems(entry));
+        let inside = placed.and_then(|path| Path::new(path).strip_prefix(&self.dirs.applications).ok());
+        inside.is_some_and(|rest| rest.components().count() > 1)
+    }
+
+    /// What removing this app does (see `pages::removal`), less what goes with it of an Android
+    /// app it took the place of (`removal_said` has both).
+    pub(crate) fn removal_of(&self, entry: &InstalledApp) -> &'static str {
+        if self.is_android_app(entry) {
+            // (Its app takes its folder with it.)
+            "This uninstalls it from this device, with everything you saved in it."
+        } else if self.has_its_own_folder(entry) {
+            "This deletes the app's folder, with anything it saved in there."
+        } else {
+            crate::pages::removal(&entry.id, Some(entry))
+        }
     }
 
     /// Did a package file or a Flatpak become this app, which the system or Flatpak removes?

@@ -55,6 +55,8 @@ impl App {
             // The person's own keys, where they gave them: without, neither is asked.
             steamgriddb_key: Some(self.state().sign_ins.steamgriddb_key.clone()).filter(|key| !key.trim().is_empty()),
             itad_key: Some(self.state().sign_ins.itad_key.clone()).filter(|key| !key.trim().is_empty()),
+            apple_chips: false,
+            leave_out: crate::not_yet::PLACES.to_vec(),
         };
         // What was found before is shown straight away; nothing is asked for it.
         match meta::kept(&dir, &known) {

@@ -1328,6 +1328,10 @@ fn an_android_app_removed_with_its_update_paused_leaves_nothing_to_resume() {
 fn remove_says_what_it_does_to_each_kind_of_app() {
     let seed = r#"{"settings":{"welcomed":true},"library":[
       {"id":"github:a/placed","name":"Placed","version":"1","file":"a.AppImage","store_managed":true},
+      {"id":"github:a/unpacked","name":"Unpacked","version":"1","file":"a.tar.gz","store_managed":true,
+       "path":"{root}/Applications/Unpacked/a-unpacked/run"},
+      {"id":"github:a/windows","name":"Windows","version":"1","file":"a.exe","store_managed":true,
+       "path":"{root}/Applications/Windows/a-windows/run"},
       {"id":"recipe:larkspur","name":"Larkspur","version":"1","package":"apt:larkspur"},
       {"id":"github:a/bundle","name":"Bundle","version":"1","flatpak":"org.example.Bundle"},
       {"id":"flathub:org.example.Paint","name":"Paint","version":"1"},
@@ -1337,6 +1341,31 @@ fn remove_says_what_it_does_to_each_kind_of_app() {
     let rows = s.store().get_everything();
     let said = |id: &str| rows.iter().find(|row| row.card.id == id).expect(id).removal.to_string();
     assert_eq!(said("github:a/placed"), "This deletes the app's file from your Applications folder.");
+    let whole = "This deletes the app's folder, with anything it saved in there.";
+    for id in ["github:a/unpacked", "github:a/windows"] {
+        assert_eq!(said(id), whole, "{id}");
+        // And on its own page, beside the button.
+        s.app.open(&s.ui, id);
+        assert_eq!(
+            (s.store().get_uninstall_note().as_str(), s.store().get_uninstall_note_more().as_str()),
+            (whole, "")
+        );
+    }
+    s.app.open(&s.ui, "github:a/placed");
+    assert_eq!(s.store().get_uninstall_note(), "", "a file is a file");
+    // What an earlier version was unpacked into, or its Windows, is here still: it goes too.
+    // (With a Flatpak that came after it too, and with one that is only kept in the library.)
+    for id in ["github:a/placed", "github:a/bundle", "github:a/known"] {
+        let windows = crumpet_fetch_install::winrun::folder_for_app(&s.dirs, id, None);
+        let unpacked = s.dirs.applications.join("Unpacked").join(windows.file_name().unwrap());
+        for folder in [windows, unpacked] {
+            std::fs::create_dir_all(&folder).unwrap();
+            std::fs::write(folder.join("run"), "").unwrap();
+            s.app.open(&s.ui, id);
+            assert_eq!(s.store().get_uninstall_note(), whole, "{id}, {}", folder.display());
+            std::fs::remove_dir_all(&folder).unwrap();
+        }
+    }
     assert_eq!(
         said("recipe:larkspur"),
         "This uninstalls it, with the settings it keeps on the system. Your own files stay."

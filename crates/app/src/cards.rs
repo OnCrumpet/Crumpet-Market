@@ -97,6 +97,17 @@ pub(crate) fn source_hue(kind: SourceKind) -> i32 {
         SourceKind::XboxCloud => 17,
         // The person's own games for older consoles: Crumpet Games shows them, not this.
         SourceKind::Retro => 0,
+        // (Not offered yet: see `not_yet`.)
+        SourceKind::AddOns
+        | SourceKind::Extensions
+        | SourceKind::Server
+        | SourceKind::HuggingFace
+        | SourceKind::Scoop
+        | SourceKind::AppImageHub
+        | SourceKind::DebGet
+        | SourceKind::Obtainium
+        | SourceKind::Fonts
+        | SourceKind::Sparkle => 0,
     }
 }
 
@@ -743,7 +754,10 @@ impl App {
             // As its page's button will say: a file that is only fetched is downloaded.
             download_only: app.id.source == SourceKind::Torrent
                 || app.categories.contains(&"systems")
-                || app.install_label.as_deref().is_some_and(install::only_downloaded),
+                || app
+                    .install_label
+                    .as_deref()
+                    .is_some_and(|label| install::only_downloaded(label, self.catalog().platform.os)),
             badge: l(app.install_label.clone().unwrap_or_default()),
             version: app.version.clone().unwrap_or_default().into(),
             popularity: l(popularity),

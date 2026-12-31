@@ -273,8 +273,8 @@ fn a_tile_opens_its_page_and_the_page_installs() {
     assert_eq!(s.store().get_install_state(), 0, "opening a page never installs anything by itself");
     assert!(s.saved().shared.library.is_empty());
 
-    // (Its file here is an archive, only fetched: the page says so.)
-    s.click("Download");
+    // (Its file here is an archive, unpacked into a place of its own.)
+    s.click("Install");
     assert_eq!(s.store().get_install_state(), 2, "{}", s.store().get_install_message());
     assert_eq!(s.saved().shared.library[0].id, "github:kestrel-sh/kestrel");
 }
@@ -624,21 +624,20 @@ fn the_safety_lines_follow_the_file_and_the_source_is_a_press_away() {
     let options: Vec<crumpet_market::OptionRow> = s.store().get_options().iter().collect();
     assert!(said(options[0].safety.clone()).is_empty());
     assert_eq!(said(options[1].safety.clone()), ["Not sandboxed. It can access your files and anything else you can."]);
-    assert_eq!(
-        said(options[2].safety.clone()),
-        [
-            "Not sandboxed. It can access your files and anything else you can.",
-            "Crumpet Market downloads new versions. You unpack and run them yourself."
-        ]
-    );
+    // (An archive is unpacked and kept up to date here like the AppImage.)
+    assert_eq!(said(options[2].safety.clone()), said(options[1].safety.clone()));
 
     // The word before a first install ends on the word of the button that was pressed.
-    s.store().invoke_install(2);
-    assert_eq!((s.store().get_gate(), s.store().get_gate_yes().as_str()), (1, "Download"));
-    s.store().invoke_gate_answer(false);
     s.store().invoke_install(0);
-    assert_eq!(s.store().get_gate_yes(), "Install");
+    assert_eq!((s.store().get_gate(), s.store().get_gate_yes().as_str()), (1, "Install"));
     s.store().invoke_gate_answer(false);
+    // (On Windows an archive is still only fetched.)
+    let windows = start_with("windows-x64", Shell::Desktop, unwarned);
+    windows.app.open(&windows.ui, "github:kestrel-sh/kestrel");
+    assert!(windows.option_labels()[0].starts_with("Portable archive"), "{:?}", windows.option_labels());
+    windows.store().invoke_install(0);
+    assert_eq!(windows.store().get_gate_yes(), "Download");
+    windows.store().invoke_gate_answer(false);
 
     // Its page at the source opens in the person's browser.
     s.click("Safety");
@@ -1136,6 +1135,14 @@ fn borrowed_facts_are_credited_and_a_match_by_name_can_be_undone() {
             ids: OtherIds::default(),
             wikipedia: Default::default(),
             game: false,
+            genres: Vec::new(),
+            modes: Vec::new(),
+            score: None,
+            engines: Vec::new(),
+            composers: Vec::new(),
+            players: None,
+            trailer: String::new(),
+            channels_unsure: false,
             credit: credit("Wikidata", "CC0 1.0", Matched::NameAndDeveloper),
         }),
         about: Some(About {
@@ -1420,9 +1427,8 @@ fn an_app_the_store_installed_is_uninstalled_from_its_page() {
     assert!(!s.has("Manage"), "nothing left to manage");
 }
 
-/// What a page needs first is installed from that page, which stays open and is
-/// shown again once it is in. (Here a demo app stands in for Steam, which the demo
-/// catalog does not have.)
+/// What a page needs first is installed from that page, which stays open, and the page's
+/// own app after it. (Here a demo app stands in for one the page needs.)
 #[test]
 fn what_a_page_needs_first_is_installed_without_leaving_it() {
     let s = start("linux-x64-fedora", Shell::Desktop);
@@ -1433,7 +1439,7 @@ fn what_a_page_needs_first_is_installed_without_leaving_it() {
     assert!(s.store().get_details_open());
     assert!(!s.store().get_helper_going(), "done");
     assert!(s.saved().library.iter().any(|app| app.id == "github:relay-app/relay"), "it is installed");
-    assert_eq!(s.store().get_install_state(), 0, "the page's own app is not said to be installing");
+    assert!(s.saved().library.iter().any(|app| app.id == "github:tidewave/tidewave"), "and then the page's own app");
 }
 
 /// Where every choice hands over to another store (a Steam game with Steam here),
@@ -1490,10 +1496,10 @@ fn a_page_opens_on_the_copy_that_is_installed_whoever_installed_it() {
 }
 
 /// A game played through its maker's own launcher (see `crumpet_fetch::launchers`): its
-/// button opens the launcher on it, or leads to the launcher's page where it is not here.
+/// button opens the launcher on it.
 #[test]
 #[cfg(target_os = "linux")]
-fn a_game_is_opened_in_its_makers_launcher_which_is_asked_for_first() {
+fn a_game_is_opened_in_its_makers_launcher() {
     use std::os::unix::fs::PermissionsExt;
     for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
         let s = start("linux-x64-debian+windows", shell);
@@ -1504,11 +1510,11 @@ fn a_game_is_opened_in_its_makers_launcher_which_is_asked_for_first() {
         s.app.open(&s.ui, id);
         assert_eq!(s.store().get_app().name, "Copper Tides");
         assert!(s.store().get_handoff_only(), "{shell:?}: nothing to choose between");
-        assert_eq!(s.store().get_options().row_data(0).unwrap().label, "Open in Marlin Launcher");
+        assert_eq!(s.store().get_options().row_data(0).unwrap().label, "Install with Marlin Launcher");
         s.app.install(&s.ui, 0);
         let problem = s.store().get_install_problem();
-        assert_eq!(problem.summary, "Install Marlin Launcher first.", "{shell:?}: {}", s.store().get_toast());
-        assert!(!problem.action_label.is_empty(), "{shell:?}: no way to its page");
+        // (No made-up source has the launcher: that it is put in is tested in `first`.)
+        assert_eq!(problem.summary, "Marlin Launcher could not be installed.", "{shell:?}");
 
         // Set up through Proton: it is started, and the game is not taken for installed.
         let own = s.dirs.applications.join("Windows").join("somewhere-setup");

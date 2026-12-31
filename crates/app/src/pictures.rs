@@ -883,7 +883,7 @@ fn card_picture(app: &App, id: &AppId, edge: u32) -> Option<slint::SharedPixelBu
     });
     // (Asked for only where the one before it has nothing: each is a question to the source.)
     let shot = preview.flatten().and_then(|path| decode_screenshot(&path)).or_else(|| {
-        let mut urls = catalog.pictures(id);
+        let mut urls = of_app(app, &catalog, id);
         if urls.is_empty() && github {
             urls = crumpet_fetch::screenshots::from_readme(&catalog.about(id).ok().flatten()?, id);
         }
@@ -912,6 +912,20 @@ fn card_shape(width: u32, height: u32, edge: u32) -> (u32, u32) {
     (((w * scale).round() as u32).max(1), ((h * scale).round() as u32).max(1))
 }
 
+/// Where an app's own pictures are. A system package's are at its distribution's server or
+/// at GitHub, which are asked for nothing else of it: not where the person has switched
+/// off asking other places about apps.
+pub(crate) fn of_app(app: &App, catalog: &crumpet_fetch::Catalog, id: &AppId) -> Vec<String> {
+    let of_system = matches!(
+        id.source,
+        SourceKind::Pacman | SourceKind::Apt | SourceKind::Dnf | SourceKind::Zypper | SourceKind::Apk
+    );
+    match of_system && app.state().settings.no_look_ups {
+        true => Vec::new(),
+        false => catalog.pictures(id),
+    }
+}
+
 /// What a pick is shown with: a game store's wide picture, else up to two of the
 /// source's screenshots (or a GitHub README's), else nothing, which leaves its icon.
 /// Runs off the interface's thread. `desk`: for a computer's window, where a wide banner has
@@ -926,7 +940,7 @@ fn pick_pictures(
     let catalog = app.catalog();
     let http = catalog.http();
     let wide = has_wide_art(id.source);
-    let mut urls = catalog.pictures(id);
+    let mut urls = of_app(app, &catalog, id);
     if urls.is_empty() && id.source == SourceKind::GitHub {
         let readme = catalog.about(id).ok().flatten().unwrap_or_default();
         urls = crumpet_fetch::screenshots::from_readme(&readme, id);

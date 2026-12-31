@@ -61,12 +61,12 @@ msgid "A risk"
 msgstr "위험"
 
 msgctxt "RecipePanel"
-msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works is used without asking; any other is yours to choose."
-msgstr "실행 레시피는 이 Windows 프로그램이 여기서 작동하려면 무엇이 필요한지 다른 사람들이 찾아낸 것입니다. 비슷한 시스템을 쓰는 사람들 중 충분히 많은 수가 작동한다고 한 레시피는 묻지 않고 사용하며, 나머지는 직접 고를 수 있습니다."
+msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works, or that was made for a game launcher, is used without asking; any other is yours to choose."
+msgstr "실행 레시피는 이 Windows 프로그램이 여기서 작동하려면 무엇이 필요한지 다른 사람들이 찾아낸 것입니다. 비슷한 시스템을 쓰는 사람들 중 충분히 많은 수가 작동한다고 했거나 게임 런처용으로 만들어진 레시피는 묻지 않고 사용하며, 나머지는 직접 고를 수 있습니다."
 
 msgctxt "TvShell"
-msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works is used without asking; any other is yours to choose."
-msgstr "실행 레시피는 이 Windows 프로그램이 여기서 작동하려면 무엇이 필요한지 다른 사람들이 찾아낸 것입니다. 비슷한 시스템을 쓰는 사람들 중 충분히 많은 수가 작동한다고 한 레시피는 묻지 않고 사용하며, 나머지는 직접 고를 수 있습니다."
+msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works, or that was made for a game launcher, is used without asking; any other is yours to choose."
+msgstr "실행 레시피는 이 Windows 프로그램이 여기서 작동하려면 무엇이 필요한지 다른 사람들이 찾아낸 것입니다. 비슷한 시스템을 쓰는 사람들 중 충분히 많은 수가 작동한다고 했거나 게임 런처용으로 만들어진 레시피는 묻지 않고 사용하며, 나머지는 직접 고를 수 있습니다."
 
 msgctxt "ReviewForm"
 msgid "A short title"
@@ -333,6 +333,10 @@ msgstr "홈 화면의 성인 콘텐츠"
 msgctxt "TvShell"
 msgid "Adult content uncovered (off in Family mode)"
 msgstr "성인 콘텐츠를 가리지 않음(가족 모드에서는 꺼짐)"
+
+msgctxt "VideosAsk"
+msgid "Agree and show videos"
+msgstr "동의하고 동영상 보기"
 
 msgctxt "DesktopShell"
 msgid "All"
@@ -641,6 +645,14 @@ msgstr "맨 위로"
 msgctxt "BackLink"
 msgid "Back to {}"
 msgstr "{}(으)로 돌아가기"
+
+msgctxt "PlayerBar"
+msgid "Back {} seconds"
+msgstr "{}초 뒤로"
+
+msgctxt "PlayerKeys"
+msgid "Back {} seconds"
+msgstr "{}초 뒤로"
 
 msgctxt "PluginsBody"
 msgid "Before you add it"
@@ -1230,6 +1242,14 @@ msgctxt "DetailsBody"
 msgid "Connect your Steam account to review this game."
 msgstr "이 게임을 리뷰하려면 Steam 계정을 연결하세요."
 
+msgctxt "BarWords"
+msgid "Connecting…"
+msgstr "연결 중…"
+
+msgctxt "SoundNow"
+msgid "Connecting…"
+msgstr "연결 중…"
+
 msgctxt "CommandBox"
 msgid "Copied"
 msgstr "복사됨"
@@ -1622,6 +1642,22 @@ msgctxt "SettingsCards"
 msgid "Each is optional, free from its site, and kept on this device with your other sign-ins."
 msgstr "모두 선택 사항이며 각 사이트에서 무료로 받을 수 있고, 다른 로그인과 함께 이 기기에 보관됩니다."
 
+msgctxt "TvVideosHead"
+msgid "Each opens on YouTube."
+msgstr "각 동영상은 YouTube에서 열립니다."
+
+msgctxt "VideosHead"
+msgid "Each opens on YouTube."
+msgstr "각 동영상은 YouTube에서 열립니다."
+
+msgctxt "StreamsHead"
+msgid "Each opens where it is streamed. Nobody at Crumpet chooses or checks them."
+msgstr "각 방송은 방송 중인 곳에서 열립니다. Crumpet에서 고르거나 확인한 것이 아닙니다."
+
+msgctxt "TvStreamsHead"
+msgid "Each opens where it is streamed. Nobody at Crumpet chooses or checks them."
+msgstr "각 방송은 방송 중인 곳에서 열립니다. Crumpet에서 고르거나 확인한 것이 아닙니다."
+
 msgctxt "SystemBody"
 msgid "Earlier logs"
 msgstr "이전 로그"
@@ -1629,6 +1665,20 @@ msgstr "이전 로그"
 msgctxt "SystemLogPanel"
 msgid "Earlier logs"
 msgstr "이전 로그"
+
+msgctxt "Said"
+msgid "Ends in {n} day"
+msgid_plural "Ends in {n} days"
+msgstr[0] "{n}일 남음"
+
+msgctxt "Said"
+msgid "Ends in {n} hour"
+msgid_plural "Ends in {n} hours"
+msgstr[0] "{n}시간 남음"
+
+msgctxt "Said"
+msgid "Ends within the hour"
+msgstr "한 시간 안에 종료"
 
 msgctxt "SettingsCards"
 msgid "Epic Games"
@@ -1754,6 +1804,10 @@ msgctxt "TvShell"
 msgid "Fetching what people wrote…"
 msgstr "사람들이 쓴 글을 가져오는 중…"
 
+msgctxt "PlayerBar"
+msgid "Fewer buttons"
+msgstr "버튼 줄이기"
+
 msgctxt "DetailsBody"
 msgid "Files and versions"
 msgstr "파일 및 버전"
@@ -1862,6 +1916,14 @@ msgctxt "SettingsCards"
 msgid "Forget {}"
 msgstr "{} 잊기"
 
+msgctxt "PlayerBar"
+msgid "Forward {} seconds"
+msgstr "{}초 앞으로"
+
+msgctxt "PlayerKeys"
+msgid "Forward {} seconds"
+msgstr "{}초 앞으로"
+
 msgctxt "SimilarPanel"
 msgid "Found by what they say they do. Not all of them may be alternatives."
 msgstr "앱이 스스로 밝힌 기능으로 찾았습니다. 모두가 대안은 아닐 수 있습니다."
@@ -1878,13 +1940,29 @@ msgctxt "SettingsWords"
 msgid "Frames a second and temperatures, drawn over the app by MangoHud."
 msgstr "MangoHud가 앱 위에 초당 프레임 수와 온도를 표시합니다."
 
+msgctxt "Cost"
+msgid "Free"
+msgstr "무료"
+
 msgctxt "DetailsBody"
+msgid "Free"
+msgstr "무료"
+
+msgctxt "Said"
 msgid "Free"
 msgstr "무료"
 
 msgctxt "TvShell"
 msgid "Free"
 msgstr "무료"
+
+msgctxt "GiveawayBanner"
+msgid "Free for a limited time"
+msgstr "기간 한정 무료"
+
+msgctxt "TvGiveawayBanner"
+msgid "Free for a limited time"
+msgstr "기간 한정 무료"
 
 msgctxt "ResultOrder"
 msgid "Free only"
@@ -1917,6 +1995,14 @@ msgstr "제작자 소식"
 msgctxt "TvShell"
 msgid "From its makers"
 msgstr "제작자 소식"
+
+msgctxt "TvVideosHead"
+msgid "From the channel {}. Each opens on YouTube."
+msgstr "채널: {}. 각 동영상은 YouTube에서 열립니다."
+
+msgctxt "VideosHead"
+msgid "From the channel {}. Each opens on YouTube."
+msgstr "채널: {}. 각 동영상은 YouTube에서 열립니다."
 
 msgctxt "CreditMark"
 msgid "From {0}: {1}. Open it there"
@@ -2062,6 +2148,14 @@ msgctxt "TvShell"
 msgid "Having the music on"
 msgstr "음악을 켤 때"
 
+msgctxt "SoundRow"
+msgid "Heard"
+msgstr "들음"
+
+msgctxt "SoundRow"
+msgid "Heard: press if it was not"
+msgstr "들음: 아니라면 누르세요"
+
 msgctxt "VerdictLine"
 msgid "Hide security details"
 msgstr "보안 세부 정보 숨기기"
@@ -2114,6 +2208,10 @@ msgstr "홈"
 msgctxt "SettingsCards"
 msgid "How Windows apps run"
 msgstr "Windows 앱 실행 방식"
+
+msgctxt "SoundLine"
+msgid "How far along it is"
+msgstr "재생 위치"
 
 msgctxt "PickPanel"
 msgid "How it is built"
@@ -2214,30 +2312,6 @@ msgstr "설치"
 msgctxt "TvShell"
 msgid "Install"
 msgstr "설치"
-
-msgctxt "PluginsBody"
-msgid "Install App Installer from the Microsoft Store, then open Crumpet Market again."
-msgstr "Microsoft Store에서 앱 설치 관리자를 설치한 다음 Crumpet Market을 다시 여세요."
-
-msgctxt "TvShell"
-msgid "Install App Installer from the Microsoft Store, then open Crumpet Market again."
-msgstr "Microsoft Store에서 앱 설치 관리자를 설치한 다음 Crumpet Market을 다시 여세요."
-
-msgctxt "SettingsCards"
-msgid "Install GameMode to use this."
-msgstr "사용하려면 GameMode를 설치하세요."
-
-msgctxt "SettingsCards"
-msgid "Install MangoHud to use this."
-msgstr "사용하려면 MangoHud를 설치하세요."
-
-msgctxt "PluginsBody"
-msgid "Install Python to use search plugins."
-msgstr "검색 플러그인을 쓰려면 Python을 설치하세요."
-
-msgctxt "TvShell"
-msgid "Install Python to use search plugins."
-msgstr "검색 플러그인을 쓰려면 Python을 설치하세요."
 
 msgctxt "TvShell"
 msgid "Install again"
@@ -2680,6 +2754,22 @@ msgctxt "TvShell"
 msgid "Lists that are the same for everyone"
 msgstr "모두에게 똑같은 목록"
 
+msgctxt "StreamsHead"
+msgid "Live now on {}"
+msgstr "지금 {}에서 방송 중"
+
+msgctxt "TvStreamsHead"
+msgid "Live now on {}"
+msgstr "지금 {}에서 방송 중"
+
+msgctxt "StreamsHead"
+msgid "Live now on {} and {}"
+msgstr "지금 {} 및 {}에서 방송 중"
+
+msgctxt "TvStreamsHead"
+msgid "Live now on {} and {}"
+msgstr "지금 {} 및 {}에서 방송 중"
+
 msgctxt "TvShell"
 msgid "Loading the video…"
 msgstr "동영상을 불러오는 중…"
@@ -2828,6 +2918,10 @@ msgctxt "SettingsWords"
 msgid "Many apps come more than one way. Choose which Crumpet Market offers first when there is a choice. Automatic picks what suits this system: its own packages on most, Flatpak on a read-only system such as Fedora Kinoite. You can always pick another on an app's page."
 msgstr "많은 앱이 여러 형태로 제공됩니다. 선택할 수 있을 때 Crumpet Market가 무엇을 먼저 제안할지 고르세요. 자동은 이 시스템에 맞는 것을 고릅니다. 대부분은 시스템 자체 패키지를, Fedora Kinoite 같은 읽기 전용 시스템에서는 Flatpak을 고릅니다. 앱 페이지에서 언제든지 다른 것을 고를 수 있습니다."
 
+msgctxt "SoundRow"
+msgid "Mark as heard"
+msgstr "들은 것으로 표시"
+
 msgctxt "SettingsCards"
 msgid "Match system"
 msgstr "시스템 설정 따르기"
@@ -2872,6 +2966,10 @@ msgctxt "TvShell"
 msgid "More about {}"
 msgstr "{}에 대해 더 보기"
 
+msgctxt "PlayerBar"
+msgid "More buttons"
+msgstr "버튼 더 보기"
+
 msgctxt "DetailsBody"
 msgid "More info"
 msgstr "자세히"
@@ -2902,7 +3000,7 @@ msgstr "다른 방법"
 
 msgctxt "ResultOrder"
 msgid "Most popular"
-msgstr "인기순"
+msgstr "인기"
 
 msgctxt "TorrentsPanel"
 msgid "Most shared"
@@ -3080,6 +3178,10 @@ msgctxt "TvShell"
 msgid "Not earned yet"
 msgstr "아직 달성하지 않음"
 
+msgctxt "SettingsCards"
+msgid "Not for this device"
+msgstr "이 기기용 아님"
+
 msgctxt "TvShell"
 msgid "Not for this device"
 msgstr "이 기기용 아님"
@@ -3211,6 +3313,14 @@ msgstr "없음: 예고편은 다른 플레이어에서 열립니다"
 msgctxt "TvShell"
 msgid "Nothing: trailers open in another player"
 msgstr "없음: 예고편은 다른 플레이어에서 열립니다"
+
+msgctxt "PlayerBar"
+msgid "Now playing: {}"
+msgstr "지금 재생 중: {}"
+
+msgctxt "SoundNow"
+msgid "Now playing: {}"
+msgstr "지금 재생 중: {}"
 
 msgctxt "ChartEntry"
 msgid "Number {0}: {1}"
@@ -3344,6 +3454,14 @@ msgctxt "TvSaleBanner"
 msgid "On sale now"
 msgstr "지금 할인 중"
 
+msgctxt "BarWords"
+msgid "On the air"
+msgstr "방송 중"
+
+msgctxt "SoundNow"
+msgid "On the air"
+msgstr "방송 중"
+
 msgctxt "GitHubLeave"
 msgid "On this or any other device, open github.com/login/device and enter this code:"
 msgstr "이 기기나 다른 기기에서 github.com/login/device를 열고 이 코드를 입력하세요:"
@@ -3427,6 +3545,14 @@ msgstr "다운로드 폴더 열기"
 msgctxt "SettingsCards"
 msgid "Open folder"
 msgstr "폴더 열기"
+
+msgctxt "PlayerBar"
+msgid "Open in another player"
+msgstr "다른 플레이어에서 열기"
+
+msgctxt "PlayerKeys"
+msgid "Open in another player"
+msgstr "다른 플레이어에서 열기"
 
 msgctxt "SettingsCards"
 msgid "Open its folder"
@@ -3700,6 +3826,14 @@ msgctxt "DetailsBody"
 msgid "Pause"
 msgstr "일시정지"
 
+msgctxt "PlayButton"
+msgid "Pause"
+msgstr "일시정지"
+
+msgctxt "PlayerKeys"
+msgid "Pause"
+msgstr "일시정지"
+
 msgctxt "TvShell"
 msgid "Pause"
 msgstr "일시정지"
@@ -3780,6 +3914,14 @@ msgctxt "TvShell"
 msgid "Picture {0} of {1}, large"
 msgstr "사진 {0}/{1}, 크게 보기"
 
+msgctxt "PlayButton"
+msgid "Play"
+msgstr "재생"
+
+msgctxt "PlayerKeys"
+msgid "Play"
+msgstr "재생"
+
 msgctxt "VideoControls"
 msgid "Play"
 msgstr "재생"
@@ -3803,6 +3945,14 @@ msgstr "동영상 재생: {}"
 msgctxt "TvShell"
 msgid "Play video: {}"
 msgstr "동영상 재생: {}"
+
+msgctxt "SoundRow"
+msgid "Playing"
+msgstr "지금 재생 중"
+
+msgctxt "SoundTile"
+msgid "Playing"
+msgstr "지금 재생 중"
 
 msgctxt "SettingsCards"
 msgid "Playing a trailer the first time"
@@ -4476,6 +4626,14 @@ msgctxt "SettingsCards"
 msgid "Save"
 msgstr "저장"
 
+msgctxt "KeepButton"
+msgid "Save it"
+msgstr "보관하기"
+
+msgctxt "PlayerKeys"
+msgid "Save it"
+msgstr "보관하기"
+
 msgctxt "SettingsCards"
 msgid "Save my list"
 msgstr "내 목록 저장"
@@ -4507,6 +4665,18 @@ msgstr "{} 저장"
 msgctxt "SettingsCards"
 msgid "Saved"
 msgstr "저장됨"
+
+msgctxt "SoundTile"
+msgid "Saved"
+msgstr "저장됨"
+
+msgctxt "KeepButton"
+msgid "Saved: press to let go of it"
+msgstr "보관됨: 누르면 해제됩니다"
+
+msgctxt "PlayerKeys"
+msgid "Saved: press to let go of it"
+msgstr "보관됨: 누르면 해제됩니다"
 
 msgctxt "TvShell"
 msgid "Saves in GOG's cloud"
@@ -4633,6 +4803,14 @@ msgid "Search plugins"
 msgstr "검색 플러그인"
 
 msgctxt "PluginsBody"
+msgid "Search plugins need Python. It is installed with the first one you add."
+msgstr "검색 플러그인에는 Python이 필요합니다. 처음 추가하는 플러그인과 함께 설치됩니다."
+
+msgctxt "TvShell"
+msgid "Search plugins need Python. It is installed with the first one you add."
+msgstr "검색 플러그인에는 Python이 필요합니다. 처음 추가하는 플러그인과 함께 설치됩니다."
+
+msgctxt "PluginsBody"
 msgid "Search the Internet Archive"
 msgstr "Internet Archive 검색"
 
@@ -4699,6 +4877,10 @@ msgstr "모두 보기"
 msgctxt "SaleBanner"
 msgid "See all {0} in {1}"
 msgstr "{1}의 {0}개 모두 보기"
+
+msgctxt "GiveawayBanner"
+msgid "See all {}"
+msgstr "{}개 모두 보기"
 
 msgctxt "DetailsBody"
 msgid "See it on {}"
@@ -5646,6 +5828,14 @@ msgctxt "ActivityBox"
 msgid "Stop"
 msgstr "중지"
 
+msgctxt "PlayerBar"
+msgid "Stop"
+msgstr "중지"
+
+msgctxt "PlayerKeys"
+msgid "Stop"
+msgstr "중지"
+
 msgctxt "SettingsCards"
 msgid "Stop"
 msgstr "중지"
@@ -5905,6 +6095,14 @@ msgstr "옆에 표시할 이름"
 msgctxt "TvShell"
 msgid "The name to show next to it"
 msgstr "옆에 표시할 이름"
+
+msgctxt "TvVideosAsk"
+msgid "The newest videos of whoever makes this can be shown here. Crumpet's server asks YouTube for them, and their pictures come from YouTube, which then learns this device's network address. By going on you agree to YouTube's terms of service. You can take that back below the videos."
+msgstr "제작자의 최신 동영상을 여기에 표시할 수 있습니다. Crumpet 서버가 YouTube에 요청하고, 이미지는 YouTube에서 가져오므로 YouTube가 이 기기의 네트워크 주소를 알게 됩니다. 계속하면 YouTube 서비스 약관에 동의하게 됩니다. 동의는 동영상 아래에서 철회할 수 있습니다."
+
+msgctxt "VideosAsk"
+msgid "The newest videos of whoever makes this can be shown here. Crumpet's server asks YouTube for them, and their pictures come from YouTube, which then learns this device's network address. By going on you agree to YouTube's terms of service. You can take that back below the videos."
+msgstr "제작자의 최신 동영상을 여기에 표시할 수 있습니다. Crumpet 서버가 YouTube에 요청하고, 이미지는 YouTube에서 가져오므로 YouTube가 이 기기의 네트워크 주소를 알게 됩니다. 계속하면 YouTube 서비스 약관에 동의하게 됩니다. 동의는 동영상 아래에서 철회할 수 있습니다."
 
 msgctxt "SettingsCards"
 msgid "The ratings service knows the reviews written here by a number made on this device. To have them removed, give it this number; its privacy page says how."
@@ -6193,6 +6391,14 @@ msgstr "소리 끄기"
 msgctxt "VideoControls"
 msgid "Turn the sound on"
 msgstr "소리 켜기"
+
+msgctxt "SettingsCards"
+msgid "Turning this on installs it."
+msgstr "켜면 설치됩니다."
+
+msgctxt "TvShell"
+msgid "Turning this on installs it."
+msgstr "켜면 설치됩니다."
 
 msgctxt "DesktopShell"
 msgid "Type a name and press Enter, or paste a link to a project. Only apps that work on this device are listed."
@@ -6494,7 +6700,19 @@ msgctxt "SettingsWords"
 msgid "Uses one request per app in your library, and the home page asks for news of some of them. Off, neither is asked for. Turn it off if GitHub's allowance is tight; you can still check from the Library page."
 msgstr "라이브러리의 앱 하나당 요청을 한 번 사용하고, 홈에서는 일부 앱의 소식도 가져옵니다. 끄면 둘 다 요청하지 않습니다. GitHub 허용량이 부족하면 끄세요. 라이브러리 페이지에서 직접 확인할 수 있습니다."
 
+msgctxt "GiveawayBanner"
+msgid "Usually paid, and yours to keep once you have them"
+msgstr "평소에는 유료이며, 받아 두면 내 것"
+
+msgctxt "TvGiveawayBanner"
+msgid "Usually paid, and yours to keep once you have them"
+msgstr "평소에는 유료이며, 받아 두면 내 것"
+
 msgctxt "CardSaid"
+msgid "Usually {}"
+msgstr "정가 {}"
+
+msgctxt "Said"
 msgid "Usually {}"
 msgstr "정가 {}"
 
@@ -6529,6 +6747,18 @@ msgstr "동영상"
 msgctxt "VideoOverlay"
 msgid "Video"
 msgstr "동영상"
+
+msgctxt "TvVideosHead"
+msgid "Videos on YouTube"
+msgstr "YouTube 동영상"
+
+msgctxt "VideosAsk"
+msgid "Videos on YouTube"
+msgstr "YouTube 동영상"
+
+msgctxt "VideosHead"
+msgid "Videos on YouTube"
+msgstr "YouTube 동영상"
 
 msgctxt "TvPicksBanner"
 msgid "View"
@@ -6621,6 +6851,14 @@ msgstr "{} 영상 보기"
 msgctxt "DetailsBody"
 msgid "Watch the video of {} on YouTube"
 msgstr "YouTube에서 {} 영상 보기"
+
+msgctxt "StreamCards"
+msgid "Watch {} on {}"
+msgstr "{1}에서 {0} 보기"
+
+msgctxt "TvStreamCards"
+msgid "Watch {} on {}"
+msgstr "{1}에서 {0} 보기"
 
 msgctxt "TvShell"
 msgid "Ways to use {}"
@@ -7323,6 +7561,14 @@ msgstr "{} ({})와(과) {} ({})은(는) 같은 앱입니다."
 msgctxt "OptionCard"
 msgid "{} download"
 msgstr "다운로드 {}"
+
+msgctxt "DetailsBody"
+msgid "{} follows by itself."
+msgstr "이어서 {}이(가) 자동으로 설치됩니다."
+
+msgctxt "TvShell"
+msgid "{} follows by itself."
+msgstr "이어서 {}이(가) 자동으로 설치됩니다."
 
 msgctxt "SamePanel"
 msgid "{} from {}"

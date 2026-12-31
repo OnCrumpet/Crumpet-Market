@@ -61,12 +61,12 @@ msgid "A risk"
 msgstr "一项风险"
 
 msgctxt "RecipePanel"
-msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works is used without asking; any other is yours to choose."
-msgstr "运行配方是其他人发现这个 Windows 程序在这里运行所需要的设置。如果有足够多使用与你类似系统的人说某个配方有效，就会直接使用它；其他配方由你自己选择。"
+msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works, or that was made for a game launcher, is used without asking; any other is yours to choose."
+msgstr "运行配方是其他人发现这个 Windows 程序在这里运行所需要的设置。如果有足够多使用与你类似系统的人说某个配方有效，或者它是为游戏启动器准备的，就会直接使用它；其他配方由你自己选择。"
 
 msgctxt "TvShell"
-msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works is used without asking; any other is yours to choose."
-msgstr "运行配方是其他人发现这个 Windows 程序在这里运行所需要的设置。如果有足够多使用与你类似系统的人说某个配方有效，就会直接使用它；其他配方由你自己选择。"
+msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works, or that was made for a game launcher, is used without asking; any other is yours to choose."
+msgstr "运行配方是其他人发现这个 Windows 程序在这里运行所需要的设置。如果有足够多使用与你类似系统的人说某个配方有效，或者它是为游戏启动器准备的，就会直接使用它；其他配方由你自己选择。"
 
 msgctxt "ReviewForm"
 msgid "A short title"
@@ -333,6 +333,10 @@ msgstr "首页上的成人内容"
 msgctxt "TvShell"
 msgid "Adult content uncovered (off in Family mode)"
 msgstr "不遮盖成人内容（家庭模式下关闭）"
+
+msgctxt "VideosAsk"
+msgid "Agree and show videos"
+msgstr "同意并显示视频"
 
 msgctxt "DesktopShell"
 msgid "All"
@@ -641,6 +645,14 @@ msgstr "回到顶部"
 msgctxt "BackLink"
 msgid "Back to {}"
 msgstr "返回{}"
+
+msgctxt "PlayerBar"
+msgid "Back {} seconds"
+msgstr "后退 {} 秒"
+
+msgctxt "PlayerKeys"
+msgid "Back {} seconds"
+msgstr "后退 {} 秒"
 
 msgctxt "PluginsBody"
 msgid "Before you add it"
@@ -1230,6 +1242,14 @@ msgctxt "DetailsBody"
 msgid "Connect your Steam account to review this game."
 msgstr "连接你的 Steam 账户即可评价这款游戏。"
 
+msgctxt "BarWords"
+msgid "Connecting…"
+msgstr "正在连接…"
+
+msgctxt "SoundNow"
+msgid "Connecting…"
+msgstr "正在连接…"
+
 msgctxt "CommandBox"
 msgid "Copied"
 msgstr "已复制"
@@ -1622,6 +1642,22 @@ msgctxt "SettingsCards"
 msgid "Each is optional, free from its site, and kept on this device with your other sign-ins."
 msgstr "每个都可选，在其网站上免费获取，并与你的其他登录信息一起保存在本设备上。"
 
+msgctxt "TvVideosHead"
+msgid "Each opens on YouTube."
+msgstr "每个视频都在 YouTube 上打开。"
+
+msgctxt "VideosHead"
+msgid "Each opens on YouTube."
+msgstr "每个视频都在 YouTube 上打开。"
+
+msgctxt "StreamsHead"
+msgid "Each opens where it is streamed. Nobody at Crumpet chooses or checks them."
+msgstr "每个直播都在其直播平台上打开。Crumpet 不会挑选或审查它们。"
+
+msgctxt "TvStreamsHead"
+msgid "Each opens where it is streamed. Nobody at Crumpet chooses or checks them."
+msgstr "每个直播都在其直播平台上打开。Crumpet 不会挑选或审查它们。"
+
 msgctxt "SystemBody"
 msgid "Earlier logs"
 msgstr "以前的日志"
@@ -1629,6 +1665,20 @@ msgstr "以前的日志"
 msgctxt "SystemLogPanel"
 msgid "Earlier logs"
 msgstr "以前的日志"
+
+msgctxt "Said"
+msgid "Ends in {n} day"
+msgid_plural "Ends in {n} days"
+msgstr[0] "还剩 {n} 天"
+
+msgctxt "Said"
+msgid "Ends in {n} hour"
+msgid_plural "Ends in {n} hours"
+msgstr[0] "还剩 {n} 小时"
+
+msgctxt "Said"
+msgid "Ends within the hour"
+msgstr "一小时内结束"
 
 msgctxt "SettingsCards"
 msgid "Epic Games"
@@ -1754,6 +1804,10 @@ msgctxt "TvShell"
 msgid "Fetching what people wrote…"
 msgstr "正在获取大家写的评价…"
 
+msgctxt "PlayerBar"
+msgid "Fewer buttons"
+msgstr "收起按钮"
+
 msgctxt "DetailsBody"
 msgid "Files and versions"
 msgstr "文件和版本"
@@ -1862,6 +1916,14 @@ msgctxt "SettingsCards"
 msgid "Forget {}"
 msgstr "忘记{}"
 
+msgctxt "PlayerBar"
+msgid "Forward {} seconds"
+msgstr "前进 {} 秒"
+
+msgctxt "PlayerKeys"
+msgid "Forward {} seconds"
+msgstr "前进 {} 秒"
+
 msgctxt "SimilarPanel"
 msgid "Found by what they say they do. Not all of them may be alternatives."
 msgstr "根据它们的自述找到。不一定都能作为替代。"
@@ -1878,13 +1940,29 @@ msgctxt "SettingsWords"
 msgid "Frames a second and temperatures, drawn over the app by MangoHud."
 msgstr "由 MangoHud 在应用上显示每秒帧数和温度。"
 
+msgctxt "Cost"
+msgid "Free"
+msgstr "免费"
+
 msgctxt "DetailsBody"
+msgid "Free"
+msgstr "免费"
+
+msgctxt "Said"
 msgid "Free"
 msgstr "免费"
 
 msgctxt "TvShell"
 msgid "Free"
 msgstr "免费"
+
+msgctxt "GiveawayBanner"
+msgid "Free for a limited time"
+msgstr "限时免费"
+
+msgctxt "TvGiveawayBanner"
+msgid "Free for a limited time"
+msgstr "限时免费"
 
 msgctxt "ResultOrder"
 msgid "Free only"
@@ -1917,6 +1995,14 @@ msgstr "来自开发者"
 msgctxt "TvShell"
 msgid "From its makers"
 msgstr "来自开发者"
+
+msgctxt "TvVideosHead"
+msgid "From the channel {}. Each opens on YouTube."
+msgstr "来自频道 {}。每个视频都在 YouTube 上打开。"
+
+msgctxt "VideosHead"
+msgid "From the channel {}. Each opens on YouTube."
+msgstr "来自频道 {}。每个视频都在 YouTube 上打开。"
 
 msgctxt "CreditMark"
 msgid "From {0}: {1}. Open it there"
@@ -2062,6 +2148,14 @@ msgctxt "TvShell"
 msgid "Having the music on"
 msgstr "开启音乐"
 
+msgctxt "SoundRow"
+msgid "Heard"
+msgstr "已听过"
+
+msgctxt "SoundRow"
+msgid "Heard: press if it was not"
+msgstr "已听过：如果没有请按此处"
+
 msgctxt "VerdictLine"
 msgid "Hide security details"
 msgstr "隐藏安全详情"
@@ -2114,6 +2208,10 @@ msgstr "首页"
 msgctxt "SettingsCards"
 msgid "How Windows apps run"
 msgstr "Windows 应用的运行方式"
+
+msgctxt "SoundLine"
+msgid "How far along it is"
+msgstr "播放进度"
 
 msgctxt "PickPanel"
 msgid "How it is built"
@@ -2214,30 +2312,6 @@ msgstr "安装"
 msgctxt "TvShell"
 msgid "Install"
 msgstr "安装"
-
-msgctxt "PluginsBody"
-msgid "Install App Installer from the Microsoft Store, then open Crumpet Market again."
-msgstr "从 Microsoft Store 安装“应用安装程序”，然后重新打开 Crumpet Market。"
-
-msgctxt "TvShell"
-msgid "Install App Installer from the Microsoft Store, then open Crumpet Market again."
-msgstr "从 Microsoft Store 安装“应用安装程序”，然后重新打开 Crumpet Market。"
-
-msgctxt "SettingsCards"
-msgid "Install GameMode to use this."
-msgstr "安装 GameMode 后即可使用。"
-
-msgctxt "SettingsCards"
-msgid "Install MangoHud to use this."
-msgstr "安装 MangoHud 后即可使用。"
-
-msgctxt "PluginsBody"
-msgid "Install Python to use search plugins."
-msgstr "安装 Python 后即可使用搜索插件。"
-
-msgctxt "TvShell"
-msgid "Install Python to use search plugins."
-msgstr "安装 Python 后即可使用搜索插件。"
 
 msgctxt "TvShell"
 msgid "Install again"
@@ -2680,6 +2754,22 @@ msgctxt "TvShell"
 msgid "Lists that are the same for everyone"
 msgstr "对所有人都相同的列表"
 
+msgctxt "StreamsHead"
+msgid "Live now on {}"
+msgstr "正在 {} 上直播"
+
+msgctxt "TvStreamsHead"
+msgid "Live now on {}"
+msgstr "正在 {} 上直播"
+
+msgctxt "StreamsHead"
+msgid "Live now on {} and {}"
+msgstr "正在 {} 和 {} 上直播"
+
+msgctxt "TvStreamsHead"
+msgid "Live now on {} and {}"
+msgstr "正在 {} 和 {} 上直播"
+
 msgctxt "TvShell"
 msgid "Loading the video…"
 msgstr "正在加载视频…"
@@ -2828,6 +2918,10 @@ msgctxt "SettingsWords"
 msgid "Many apps come more than one way. Choose which Crumpet Market offers first when there is a choice. Automatic picks what suits this system: its own packages on most, Flatpak on a read-only system such as Fedora Kinoite. You can always pick another on an app's page."
 msgstr "许多应用有不止一种获取方式。请选择有多种选择时 Crumpet Market 优先提供哪一种。“自动”会选择适合此系统的方式：多数系统用其自带的软件包，Fedora Kinoite 这类只读系统用 Flatpak。你随时可以在应用页面上另选。"
 
+msgctxt "SoundRow"
+msgid "Mark as heard"
+msgstr "标记为已听"
+
 msgctxt "SettingsCards"
 msgid "Match system"
 msgstr "跟随系统"
@@ -2871,6 +2965,10 @@ msgstr "应用的更多信息"
 msgctxt "TvShell"
 msgid "More about {}"
 msgstr "关于 {} 的更多内容"
+
+msgctxt "PlayerBar"
+msgid "More buttons"
+msgstr "更多按钮"
 
 msgctxt "DetailsBody"
 msgid "More info"
@@ -3080,6 +3178,10 @@ msgctxt "TvShell"
 msgid "Not earned yet"
 msgstr "尚未获得"
 
+msgctxt "SettingsCards"
+msgid "Not for this device"
+msgstr "不适用于此设备"
+
 msgctxt "TvShell"
 msgid "Not for this device"
 msgstr "不适用于此设备"
@@ -3211,6 +3313,14 @@ msgstr "无：预告片在其他播放器中打开"
 msgctxt "TvShell"
 msgid "Nothing: trailers open in another player"
 msgstr "无：预告片在其他播放器中打开"
+
+msgctxt "PlayerBar"
+msgid "Now playing: {}"
+msgstr "正在播放：{}"
+
+msgctxt "SoundNow"
+msgid "Now playing: {}"
+msgstr "正在播放：{}"
 
 msgctxt "ChartEntry"
 msgid "Number {0}: {1}"
@@ -3344,6 +3454,14 @@ msgctxt "TvSaleBanner"
 msgid "On sale now"
 msgstr "正在促销"
 
+msgctxt "BarWords"
+msgid "On the air"
+msgstr "直播中"
+
+msgctxt "SoundNow"
+msgid "On the air"
+msgstr "直播中"
+
 msgctxt "GitHubLeave"
 msgid "On this or any other device, open github.com/login/device and enter this code:"
 msgstr "在此设备或其他任何设备上打开 github.com/login/device 并输入此代码："
@@ -3427,6 +3545,14 @@ msgstr "打开下载文件夹"
 msgctxt "SettingsCards"
 msgid "Open folder"
 msgstr "打开文件夹"
+
+msgctxt "PlayerBar"
+msgid "Open in another player"
+msgstr "在其他播放器中打开"
+
+msgctxt "PlayerKeys"
+msgid "Open in another player"
+msgstr "在其他播放器中打开"
 
 msgctxt "SettingsCards"
 msgid "Open its folder"
@@ -3700,6 +3826,14 @@ msgctxt "DetailsBody"
 msgid "Pause"
 msgstr "暂停"
 
+msgctxt "PlayButton"
+msgid "Pause"
+msgstr "暂停"
+
+msgctxt "PlayerKeys"
+msgid "Pause"
+msgstr "暂停"
+
 msgctxt "TvShell"
 msgid "Pause"
 msgstr "暂停"
@@ -3780,6 +3914,14 @@ msgctxt "TvShell"
 msgid "Picture {0} of {1}, large"
 msgstr "第 {0} 张图片，共 {1} 张，大图"
 
+msgctxt "PlayButton"
+msgid "Play"
+msgstr "播放"
+
+msgctxt "PlayerKeys"
+msgid "Play"
+msgstr "播放"
+
 msgctxt "VideoControls"
 msgid "Play"
 msgstr "播放"
@@ -3803,6 +3945,14 @@ msgstr "播放视频：{}"
 msgctxt "TvShell"
 msgid "Play video: {}"
 msgstr "播放视频：{}"
+
+msgctxt "SoundRow"
+msgid "Playing"
+msgstr "正在播放"
+
+msgctxt "SoundTile"
+msgid "Playing"
+msgstr "正在播放"
 
 msgctxt "SettingsCards"
 msgid "Playing a trailer the first time"
@@ -4476,6 +4626,14 @@ msgctxt "SettingsCards"
 msgid "Save"
 msgstr "保存"
 
+msgctxt "KeepButton"
+msgid "Save it"
+msgstr "收藏"
+
+msgctxt "PlayerKeys"
+msgid "Save it"
+msgstr "收藏"
+
 msgctxt "SettingsCards"
 msgid "Save my list"
 msgstr "保存我的列表"
@@ -4507,6 +4665,18 @@ msgstr "保存{}"
 msgctxt "SettingsCards"
 msgid "Saved"
 msgstr "已保存"
+
+msgctxt "SoundTile"
+msgid "Saved"
+msgstr "已保存"
+
+msgctxt "KeepButton"
+msgid "Saved: press to let go of it"
+msgstr "已收藏：按下可取消"
+
+msgctxt "PlayerKeys"
+msgid "Saved: press to let go of it"
+msgstr "已收藏：按下可取消"
 
 msgctxt "TvShell"
 msgid "Saves in GOG's cloud"
@@ -4633,6 +4803,14 @@ msgid "Search plugins"
 msgstr "搜索插件"
 
 msgctxt "PluginsBody"
+msgid "Search plugins need Python. It is installed with the first one you add."
+msgstr "搜索插件需要 Python。添加第一个插件时会一并安装。"
+
+msgctxt "TvShell"
+msgid "Search plugins need Python. It is installed with the first one you add."
+msgstr "搜索插件需要 Python。添加第一个插件时会一并安装。"
+
+msgctxt "PluginsBody"
 msgid "Search the Internet Archive"
 msgstr "搜索 Internet Archive"
 
@@ -4699,6 +4877,10 @@ msgstr "查看全部"
 msgctxt "SaleBanner"
 msgid "See all {0} in {1}"
 msgstr "查看 {1} 中的全部 {0} 项"
+
+msgctxt "GiveawayBanner"
+msgid "See all {}"
+msgstr "查看全部 {} 个"
 
 msgctxt "DetailsBody"
 msgid "See it on {}"
@@ -5646,6 +5828,14 @@ msgctxt "ActivityBox"
 msgid "Stop"
 msgstr "停止"
 
+msgctxt "PlayerBar"
+msgid "Stop"
+msgstr "停止"
+
+msgctxt "PlayerKeys"
+msgid "Stop"
+msgstr "停止"
+
 msgctxt "SettingsCards"
 msgid "Stop"
 msgstr "停止"
@@ -5905,6 +6095,14 @@ msgstr "显示在它旁边的名字"
 msgctxt "TvShell"
 msgid "The name to show next to it"
 msgstr "显示在它旁边的名字"
+
+msgctxt "TvVideosAsk"
+msgid "The newest videos of whoever makes this can be shown here. Crumpet's server asks YouTube for them, and their pictures come from YouTube, which then learns this device's network address. By going on you agree to YouTube's terms of service. You can take that back below the videos."
+msgstr "这里可以显示制作者的最新视频。Crumpet 的服务器向 YouTube 查询，图片来自 YouTube，因此 YouTube 会得知此设备的网络地址。继续即表示你同意 YouTube 的服务条款。你可以在视频下方撤回同意。"
+
+msgctxt "VideosAsk"
+msgid "The newest videos of whoever makes this can be shown here. Crumpet's server asks YouTube for them, and their pictures come from YouTube, which then learns this device's network address. By going on you agree to YouTube's terms of service. You can take that back below the videos."
+msgstr "这里可以显示制作者的最新视频。Crumpet 的服务器向 YouTube 查询，图片来自 YouTube，因此 YouTube 会得知此设备的网络地址。继续即表示你同意 YouTube 的服务条款。你可以在视频下方撤回同意。"
 
 msgctxt "SettingsCards"
 msgid "The ratings service knows the reviews written here by a number made on this device. To have them removed, give it this number; its privacy page says how."
@@ -6193,6 +6391,14 @@ msgstr "关闭声音"
 msgctxt "VideoControls"
 msgid "Turn the sound on"
 msgstr "打开声音"
+
+msgctxt "SettingsCards"
+msgid "Turning this on installs it."
+msgstr "开启时会自动安装。"
+
+msgctxt "TvShell"
+msgid "Turning this on installs it."
+msgstr "开启时会自动安装。"
 
 msgctxt "DesktopShell"
 msgid "Type a name and press Enter, or paste a link to a project. Only apps that work on this device are listed."
@@ -6494,7 +6700,19 @@ msgctxt "SettingsWords"
 msgid "Uses one request per app in your library, and the home page asks for news of some of them. Off, neither is asked for. Turn it off if GitHub's allowance is tight; you can still check from the Library page."
 msgstr "应用库中的每个应用会用掉一次请求，首页还会获取其中部分应用的新闻。关闭后，两者都不再请求。如果 GitHub 的额度紧张，可将其关闭；你仍可在“应用库”页面检查。"
 
+msgctxt "GiveawayBanner"
+msgid "Usually paid, and yours to keep once you have them"
+msgstr "平时需付费，领取后归你所有"
+
+msgctxt "TvGiveawayBanner"
+msgid "Usually paid, and yours to keep once you have them"
+msgstr "平时需付费，领取后归你所有"
+
 msgctxt "CardSaid"
+msgid "Usually {}"
+msgstr "原价 {}"
+
+msgctxt "Said"
 msgid "Usually {}"
 msgstr "原价 {}"
 
@@ -6529,6 +6747,18 @@ msgstr "视频"
 msgctxt "VideoOverlay"
 msgid "Video"
 msgstr "视频"
+
+msgctxt "TvVideosHead"
+msgid "Videos on YouTube"
+msgstr "YouTube 上的视频"
+
+msgctxt "VideosAsk"
+msgid "Videos on YouTube"
+msgstr "YouTube 上的视频"
+
+msgctxt "VideosHead"
+msgid "Videos on YouTube"
+msgstr "YouTube 上的视频"
 
 msgctxt "TvPicksBanner"
 msgid "View"
@@ -6621,6 +6851,14 @@ msgstr "观看“{}”的视频"
 msgctxt "DetailsBody"
 msgid "Watch the video of {} on YouTube"
 msgstr "在 YouTube 上观看“{}”的视频"
+
+msgctxt "StreamCards"
+msgid "Watch {} on {}"
+msgstr "在 {1} 上观看 {0}"
+
+msgctxt "TvStreamCards"
+msgid "Watch {} on {}"
+msgstr "在 {1} 上观看 {0}"
 
 msgctxt "TvShell"
 msgid "Ways to use {}"
@@ -7323,6 +7561,14 @@ msgstr "{}（{}）和 {}（{}）是同一个应用。"
 msgctxt "OptionCard"
 msgid "{} download"
 msgstr "{} 下载"
+
+msgctxt "DetailsBody"
+msgid "{} follows by itself."
+msgstr "随后会自动安装 {}。"
+
+msgctxt "TvShell"
+msgid "{} follows by itself."
+msgstr "随后会自动安装 {}。"
 
 msgctxt "SamePanel"
 msgid "{} from {}"

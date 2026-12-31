@@ -661,7 +661,8 @@ impl App {
         let helper = store.get_helper_label().to_string();
         // Only Flatpak or snapd is missing, and the button sets it up: not a "no",
         // but what it needs first (see below).
-        let set_up = helper == tr("Set up Flatpak") || helper == tr("Set up snapd");
+        let helper_name = store.get_helper_name().to_string();
+        let set_up = !helper.is_empty() && matches!(helper_name.as_str(), "Flatpak" | "snapd");
         if !unavailable.is_empty() && !installed_here && !set_up {
             said.push((3, 0, tr("Not available here"), brief(&unavailable), unavailable.clone()));
         }
@@ -670,23 +671,15 @@ impl App {
             needs = unavailable.clone();
         }
         let warned = store.get_warning().to_string();
-        let mut warnings: Vec<&str> = warned.split('\n').filter(|line| !line.trim().is_empty()).collect();
+        let warnings: Vec<&str> = warned.split('\n').filter(|line| !line.trim().is_empty()).collect();
         // What it needs first, and the page's word on why, are one thing to know.
-        if !helper.is_empty() && needs.is_empty() && !warnings.is_empty() {
-            needs = warnings.remove(0).to_string();
+        if helper_name == "Steam" && needs.is_empty() {
+            needs = tr(crate::pages::NO_STEAM);
         }
         if !helper.is_empty() {
-            // ("Install Steam" is the button; what is to be known is that it needs it.)
-            let title = if helper == tr("Install Steam") {
-                tr("Needs Steam")
-            } else if helper == tr("Install Chromium") {
-                tr("Needs Chromium")
-            } else if helper == tr("Set up Flatpak") {
-                tr("Needs Flatpak")
-            } else if helper == tr("Set up snapd") {
-                tr("Needs snapd")
-            } else {
-                tr("Needed first")
+            let title = match helper_name.as_str() {
+                "" | "Flathub" | "multilib" => tr("Needed first"),
+                name => tr(&format!("Needs {name}")),
             };
             let line = if set_up { tr("This sets it up first") } else { tr("This installs it first") };
             said.push((2, 0, title, line, needs));
