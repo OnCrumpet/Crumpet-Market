@@ -43,15 +43,18 @@ fn used(files: &[&str]) -> BTreeSet<String> {
 }
 
 /// What the desktop and the phone layouts are both built from.
-const SHARED: [&str; 10] = [
+const SHARED: [&str; 13] = [
     "categories.slint",
     "details.slint",
     "home-tabs.slint",
     "lists.slint",
     "settings.slint",
     "settings-page.slint",
+    "dropdown.slint",
     "plugins.slint",
+    "plugin-settings.slint",
     "library.slint",
+    "system.slint",
     "tips.slint",
     "widgets.slint",
 ];
@@ -76,7 +79,8 @@ fn the_phone_and_the_desktop_can_do_the_same_things() {
 
 #[test]
 fn the_tv_layout_falls_no_further_behind() {
-    let tv = used(&["tv.slint"]);
+    // (The page about this device is built from the same parts on all three.)
+    let tv = used(&["tv.slint", "tv-banners.slint", "system.slint"]);
     let others = with_shared("desktop.slint");
     let list = std::fs::read_to_string(format!("{}/tests/tv-owed.txt", env!("CARGO_MANIFEST_DIR"))).unwrap();
     let mut excused: BTreeMap<String, bool> = BTreeMap::new();
@@ -139,6 +143,7 @@ fn text_and_corners_keep_to_the_theme() {
         "home-tabs",
         "library",
         "settings",
+        "dropdown",
         "plugins",
         "desktop",
         "mobile",

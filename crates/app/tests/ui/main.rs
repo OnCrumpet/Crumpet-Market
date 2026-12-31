@@ -28,7 +28,10 @@ mod details;
 mod device;
 mod dialogs;
 mod discover;
+mod dropdowns;
 mod family;
+#[cfg(target_os = "linux")]
+mod first;
 mod flatpak;
 mod fuse;
 mod keyboard;
@@ -37,6 +40,7 @@ mod library;
 mod listen;
 mod music;
 mod outside;
+mod plugin_pages;
 mod plugins;
 mod questions;
 mod remote;
@@ -44,9 +48,12 @@ mod remote;
 #[cfg(target_os = "linux")]
 mod reopening;
 mod reviews;
+mod sales;
 mod search;
 mod settings;
+mod sideways;
 mod spoken;
+mod switching;
 mod tested;
 mod tips;
 mod tv;
@@ -77,6 +84,9 @@ struct Session {
 /// run, filled the temporary folder of the machine the tests are written on.
 impl Drop for Session {
     fn drop(&mut self) {
+        // (A window that is shown keeps itself, and with it all of its store: some 20 MB for
+        // each of the hundreds of tests here, more than a 16 GB machine had by the end.)
+        let _ = self.ui.hide();
         let root = self.dirs.downloads.parent().map(std::path::Path::to_path_buf);
         let ours =
             |root: &PathBuf| root.file_name().is_some_and(|name| name.to_string_lossy().starts_with("bilby-ui-"));
@@ -149,8 +159,10 @@ fn start_on(
     let state_file = dirs.config.join("market").join("demo-settings.json");
     if let Some(json) = seed {
         std::fs::create_dir_all(dirs.config.join("market")).unwrap();
-        // `{root}` in a seed stands for this session's own folder.
-        std::fs::write(&state_file, json.replace("{root}", &root.display().to_string())).unwrap();
+        // `{root}` in a seed stands for this session's own folder. (Windows writes one with
+        // backslashes, which JSON wants twice.)
+        let folder = root.display().to_string().replace('\\', "\\\\");
+        std::fs::write(&state_file, json.replace("{root}", &folder)).unwrap();
     }
     // The word before a first install from GitHub, the AUR and the like has been had,
     // so that tests about installing are about installing. A test of that word seeds
@@ -203,6 +215,10 @@ fn start_on(
                 Some(preset) => (preset, true),
                 None => (preset, false),
             };
+            let (preset, no_flatpak) = match preset.strip_suffix("+no-flatpak") {
+                Some(preset) => (preset, true),
+                None => (preset, false),
+            };
             // A Linux computer with snapd.
             let (preset, snap) = match preset.strip_suffix("+snapd") {
                 Some(preset) => (preset, true),
@@ -224,6 +240,9 @@ fn start_on(
             };
             if android {
                 platform.linux.as_mut().unwrap().android = true;
+            }
+            if no_flatpak {
+                platform.linux.as_mut().unwrap().flatpak = false;
             }
             if snap {
                 platform.linux.as_mut().unwrap().snap = true;
@@ -371,6 +390,7 @@ fn start_on(
             let asked = awake.clone();
             Arc::new(move |on| asked.lock().unwrap().push(on))
         }),
+        catalog_factory: CATALOG.with(|made| made.borrow().clone()),
         ..Default::default()
     };
     let (ui, app) = build(&options).unwrap();
@@ -390,6 +410,9 @@ thread_local! {
     /// Steam's libraries for the next store this test starts: its own stand-in folder,
     /// where it writes Steam's manifests. (Unset: wherever Steam keeps them here.)
     static STEAM_LIBRARY: std::cell::RefCell<Option<Vec<PathBuf>>> = const { std::cell::RefCell::new(None) };
+    /// What makes the catalog of the next store this test starts, where the made-up one is
+    /// not enough. (Unset: the made-up one.)
+    static CATALOG: std::cell::RefCell<Option<crumpet_market::CatalogFactory>> = const { std::cell::RefCell::new(None) };
 }
 
 /// A store that has been opened before (the first-run welcome is out of the way).
@@ -438,6 +461,18 @@ impl Session {
             e.accessible_role() == Some(slint::private_unstable_api::re_exports::AccessibleRole::Text)
         });
         found
+    }
+
+    /// Read down the page, a screenful at a time, until something with this label is in
+    /// sight, and press it.
+    fn click_further_down(&self, label: &str) {
+        for _ in 0..12 {
+            if self.has(label) {
+                return self.click(label);
+            }
+            self.press(Key::PageDown);
+        }
+        panic!("{label:?} is nowhere on the page");
     }
 
     fn has(&self, label: &str) -> bool {
@@ -658,12 +693,8 @@ fn assert_fits(s: &Session, what: &str) {
             if s.ui.global::<crumpet_market::Air>().get_kinds().iter().any(|kind| kind == label) {
                 continue;
             }
-            // And the languages and the row of Settings' sections.
-            if s.store().get_languages().iter().any(|choice| choice.label == label) {
-                continue;
-            }
-            let sections =
-                ["General", "What is shown", "Privacy", "Accounts", "Windows apps", "Family", "Updates", "Storage"];
+            // And the row of Settings' sections.
+            let sections = ["General", "What is shown", "Privacy", "Accounts", "Family", "Updates", "Storage"];
             if s.store().get_page() >= 3 && (sections.contains(&label.as_str()) || label.starts_with("This device: ")) {
                 continue;
             }

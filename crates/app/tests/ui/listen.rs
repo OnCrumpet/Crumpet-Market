@@ -293,6 +293,54 @@ fn switched_off_they_are_nowhere() {
     assert!(tabs(&s).contains(&"Music".to_string()));
 }
 
+/// Among the plugins each has a page as the others have, with what it is sent and its website;
+/// and on a TV a switch, in a section of their own.
+#[test]
+fn each_is_a_plugin() {
+    for shell in [Shell::Desktop, Shell::Mobile] {
+        let s = start("linux-x64-arch", shell);
+        for (id, name, site) in
+            [(RADIO, "Radio", "https://www.radio-browser.info/"), (PODCASTS, "Podcasts", "https://podcastindex.org/")]
+        {
+            s.click("Plugins");
+            s.open_plugin(id);
+            let host = site.trim_start_matches("https://").trim_start_matches("www.").trim_end_matches('/');
+            assert_eq!((s.store().get_plugin_site().as_str(), s.store().get_plugin_by().as_str()), (site, host));
+            assert!(s.has("What it is sent") && s.has("Open its website  ↗"), "{shell:?}: {name}");
+            assert!(!s.has("How safe is it?") && !s.has("Open on GitHub  ↗"), "{shell:?}: {name} is no store");
+            s.click_further_down(&format!("Use {name}"));
+            assert!(!s.store().get_plugin().on, "{shell:?}: {name}");
+        }
+        assert!(!s.has("Music"), "{shell:?}: both are off");
+    }
+
+    let tv = start("linux-tv", Shell::Tv);
+    tv.tv_tab("Plugins");
+    tv.press(Key::DownArrow);
+    let to_section = |name: &str| {
+        tv.press(Key::LeftArrow);
+        (0..12).for_each(|_| tv.press(Key::UpArrow));
+        for _ in 0..12 {
+            if tv.tv_on(name) {
+                break;
+            }
+            tv.press(Key::DownArrow);
+        }
+        assert!(tv.tv_on(name), "no section {name}: on {:?}", tv.focused());
+        tv.press(Key::RightArrow);
+    };
+    to_section("Radio and podcasts");
+    assert!(tv.tv_on("Radio"), "on {:?}", tv.focused());
+    tv.press(Key::Return);
+    let is_on = |at| air(&tv).get_plugins().row_data(at).unwrap().on;
+    assert!(!is_on(0) && is_on(1));
+    tv.press(Key::DownArrow);
+    assert!(tv.tv_on("Podcasts"), "on {:?}", tv.focused());
+    // Those after it still lead to what they are named for.
+    to_section("Information about apps");
+    assert!(tv.tv_on("Wikidata"), "on {:?}", tv.focused());
+}
+
 /// What was saved is not lost without a word when its file is broken.
 #[test]
 fn what_cannot_be_read_any_more_is_said_to_be_kept_aside() {

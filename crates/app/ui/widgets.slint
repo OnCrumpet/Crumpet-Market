@@ -101,3 +101,176 @@ export component AppIcon inherits Rectangle {
         }
     }
 }
+
+// A row longer than its page is wide, which shows that it goes on: an arrow at each side
+// there is more on, a shade over what is cut off there, and a dot for each screenful under
+// it, as the big banner on the home page has. (A strip of pictures that only slid gave no
+// sign of it, and a mouse without a sideways wheel could not move it at all.)
+//
+// What stands in it is given as its children, in a `for`, each with these lines, where
+// `strip` is the row and `i` the place of the child in it:
+//
+//     property <bool> sought: strip.seeks(self.x, self.width);
+//     changed sought => { if (self.sought) { strip.land(self.x, self.width); } }
+//     property <bool> called: strip.called == i;
+//     changed called => { if (self.called) { its-press.focus(); } }
+//
+// and `strip.reached(i, x, width)` when the keyboard comes to it. (They say where they are
+// themselves: pictures are each as wide as their own shape, and a row does not know.)
+export component Strip inherits Rectangle {
+    // How many there are in it.
+    in property <int> count;
+    in property <length> gap: 12px;
+    // On a phone: a finger moves it, and there are no arrows over the pictures.
+    in property <bool> compact;
+    // The middle of the arrows, from the top: of the pictures, where words stand under them.
+    in property <length> arrows-at: flick.height / 2;
+    // What it lies on.
+    in property <color> ground: Theme.bg;
+    // The one asked to take the keyboard, by its place; -1 for none.
+    out property <int> called: -1;
+    // The one the keyboard was last on.
+    property <int> on: 0;
+    // Looked for: whatever stands at this point of the row, for a page on (`way` 1) or back.
+    property <length> seek: -1px;
+    property <int> way: 1;
+    property <length> most: max(0px, flick.content-width - flick.width);
+    out property <length> at: clamp(-flick.content-x, 0px, root.most);
+    // Where it is on its way to: what the next press goes on from, so that two quick ones go
+    // on twice.
+    property <length> aim;
+    property <length> from: gliding.running ? root.aim : root.at;
+    gliding := Timer { interval: max(1ms, Theme.smooth); running: false; triggered => { self.running = false; } }
+    out property <bool> more-left: root.at > 1px;
+    out property <bool> more-right: root.at < root.most - 1px;
+    property <int> pages: root.most <= 1px || flick.width <= 0px ? 1 : min(12, ceil(flick.content-width / flick.width));
+    property <int> page: root.pages < 2 ? 0 : round(root.at / root.most * (root.pages - 1));
+
+    // (The gap goes with what comes next that way: one that ends where the page does is whole.)
+    public pure function seeks(x: length, width: length) -> bool {
+        return root.seek >= 0px && (root.way > 0 ? x - root.gap <= root.seek && x + width > root.seek : x <= root.seek && x + width + root.gap > root.seek);
+    }
+    // The one that was cut off at the edge comes in whole: on, it is the first in view;
+    // back, the last.
+    public function land(x: length, width: length) {
+        root.seek = -1px;
+        // (One wider than the row itself: on by the width of the row.)
+        root.go(root.way > 0 ? (x > root.from + 1px ? x : root.from + flick.width) : (x + width < root.from + flick.width - 1px ? x + width - flick.width : root.from - flick.width));
+    }
+    function go(to: length) {
+        root.aim = clamp(to, 0px, root.most);
+        flick.content-x = -root.aim;
+        // (`restart` alone does nothing to a timer that never ran.)
+        gliding.running = true;
+        gliding.restart();
+    }
+    // To the next screenful, or the one before.
+    public function turn(way: int) {
+        if ((way > 0 && root.from >= root.most - 1px) || (way < 0 && root.from <= 1px)) {
+            return;
+        }
+        root.way = way;
+        root.seek = way > 0 ? root.from + flick.width + 1px : max(0px, root.from - 1px);
+    }
+    // The keyboard has come to one of them: it is brought into view, with a part of the one
+    // beside it, so that it is seen to go on.
+    public function reached(i: int, x: length, width: length) {
+        // (Not again as the window comes back to the front: the mouse may have gone on.)
+        if (i == root.on && root.called < 0) {
+            return;
+        }
+        root.called = -1;
+        root.on = i;
+        root.beside = min(48px, max(0px, (flick.width - width) / 2));
+        if (x - root.beside < root.from) {
+            root.go(x - root.beside);
+        } else if (x + width + root.beside > root.from + flick.width) {
+            root.go(x + width + root.beside - flick.width);
+        }
+    }
+    property <length> beside;
+
+    height: flick.height + (root.pages > 1 ? 18px : 0px);
+    FocusScope {
+        focus-on-click: false;
+        focus-on-tab-navigation: false;
+        height: flick.height;
+        y: 0px;
+        // (Heard from the one of them the keyboard is on.)
+        key-pressed(event) => {
+            // (Alt and Left is the way back out of a page.)
+            if (event.modifiers.alt || event.modifiers.control || event.modifiers.meta) {
+                return reject;
+            }
+            if (event.text == Key.RightArrow && root.on < root.count - 1) {
+                root.called = root.on + 1;
+                return accept;
+            }
+            if (event.text == Key.LeftArrow && root.on > 0) {
+                root.called = root.on - 1;
+                return accept;
+            }
+            reject
+        }
+        flick := Flickable {
+            height: row.preferred-height;
+            content-width: max(self.width, row.preferred-width);
+            animate content-x { duration: Theme.smooth; easing: ease-out; }
+            row := HorizontalLayout {
+                alignment: start;
+                spacing: root.gap;
+                @children
+            }
+        }
+    }
+    for way in [-1, 1] : edge := Rectangle {
+        property <bool> there: way < 0 ? root.more-left : root.more-right;
+        // The pointer is on the arrow. It stays for as long, faint, once the row has come to
+        // its end: a press too many would open what it stood over.
+        property <bool> held;
+        x: way < 0 ? 0px : parent.width - self.width;
+        y: 0px;
+        width: min(root.compact ? 28px : 72px, parent.width / 4);
+        height: flick.height;
+        property <color> shade: root.ground.with-alpha(self.there ? 0.85 : 0);
+        animate shade { duration: Theme.quick; }
+        background: way < 0 ? @linear-gradient(90deg, self.shade 0%, root.ground.with-alpha(0) 100%) : @linear-gradient(90deg, root.ground.with-alpha(0) 0%, self.shade 100%);
+        // (No stop for Tab: with the keyboard each of what stands in the row is come to by
+        // itself, and an arrow that goes at the end of the row would take the keyboard along.)
+        if !root.compact && (edge.there || edge.held) : Rectangle {
+            opacity: edge.there ? 1 : 0.35;
+            x: way < 0 ? 10px : parent.width - self.width - 10px;
+            y: clamp(root.arrows-at - self.height / 2, 0px, max(0px, parent.height - self.height));
+            width: 44px;
+            height: 44px;
+            border-radius: self.width / 2;
+            background: arrow.has-hover ? #0b0d12f0 : #0b0d12c0;
+            border-width: 1px;
+            border-color: white.with-alpha(arrow.has-hover ? 0.9 : 0.55);
+            if edge.there : Rectangle {
+                accessible-role: button;
+                accessible-label: way < 0 ? @tr("Scroll left") : @tr("Scroll right");
+                accessible-action-default => { root.turn(way); }
+            }
+            arrow := TouchArea {
+                mouse-cursor: edge.there ? pointer : default;
+                changed has-hover => { edge.held = self.has-hover; }
+                clicked => { root.turn(way); }
+            }
+            Text { text: way < 0 ? "‹" : "›"; color: white; font-size: 28px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; accessible-role: none; }
+        }
+    }
+    if root.pages > 1 : HorizontalLayout {
+        y: flick.height + 12px;
+        height: 6px;
+        alignment: center;
+        spacing: 6px;
+        for i in root.pages : Rectangle {
+            width: i == root.page ? 18px : 6px;
+            height: 6px;
+            border-radius: 3px;
+            background: Theme.text.with-alpha(i == root.page ? 1 : 0.4);
+            animate width { duration: Theme.quick; }
+        }
+    }
+}

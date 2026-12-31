@@ -195,12 +195,18 @@ impl App {
         store.set_from_plugins(false);
     }
 
-    pub fn leave_search(&self, ui: &AppWindow) {
+    pub fn leave_search(self: &Arc<Self>, ui: &AppWindow) {
         let store = ui.global::<Store>();
         self.forget_search(&store);
         self.close_details(ui);
         store.set_page(0);
-        self.refresh(ui);
+        // A row that was shown in full there is so again: the search took its place in what
+        // is browsed, and Home by itself has only the first few of it.
+        let row = store.get_category();
+        match row.is_empty() || store.get_shell() == crate::Shell::Tv {
+            true => self.refresh(ui),
+            false => self.browse_category(ui, &row, false),
+        }
     }
 
     /// A tag was pressed on the page (or the banner) of the app `of`: the games the stores
@@ -320,7 +326,9 @@ impl App {
         }
         if let Some(id) = AppId::from_user_input(&query) {
             // A link opens even when its source is switched off: the person asked for it.
-            if self.catalog().available_sources().contains(&id.source) {
+            // (Not where there is no page for what it has yet.)
+            let not_yet = crate::not_yet::is(id.source, self.platform.read().unwrap().os);
+            if !not_yet && self.catalog().available_sources().contains(&id.source) {
                 self.open(ui, &id.to_string());
                 return;
             }

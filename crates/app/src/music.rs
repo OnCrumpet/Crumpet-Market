@@ -38,9 +38,11 @@ struct Pack {
     sha256: &'static str,
 }
 
+/// (Crumpet Market 0.12.0 fetches the same file from the repository `Crumpet-Music`, where
+/// it was first kept. That commit has to stay there for as long as anybody uses 0.12.0.)
 const PACK: Pack = Pack {
     name: "c4-1", // (not shown)
-    url: "https://raw.githubusercontent.com/OnCrumpet/Crumpet-Music/0149f10d5e5aac1d97da1e8162fd73269815fcf7/crumpet-music-c4-1.tar",
+    url: "https://raw.githubusercontent.com/OnCrumpet/Crumpet-BGM/0149f10d5e5aac1d97da1e8162fd73269815fcf7/crumpet-music-c4-1.tar",
     size: 8_448_000,
     sha256: "a4a3e25c36601940c435ecceb36bdb8531d765d2e5fbdff6a4dc366bde615e47",
 };

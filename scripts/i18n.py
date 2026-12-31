@@ -32,7 +32,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APP = os.path.join(ROOT, "crates/app")
 # Messages the code puts together from parts, which no one literal holds.
 PUT_TOGETHER = [
-    "Makers' websites",
+    # The source of apps fetched from their makers' own websites.
+    "Direct",
+    # The first row of Home and its chip, which Crumpet Fetch names in one place
+    # (`essentials::MOST_POPULAR`): it stood in English in every language.
+    "Most popular",
     # A maker's own torrent's badge in the Torrents list.
     "Official · {}",
     # ProtonDB's tiers, as its pages write them (see `meta::protondb::tier_label`).
@@ -134,6 +138,7 @@ def rust_paths():
     # holds other stores' names for kinds of app, and handheld.rs makers' names for
     # their machines: compared and never shown.
     passed_over = ("demo.rs", "i18n.rs", "tests.rs", "recipe.rs", "themes.rs", "handheld.rs", os.path.join("categories", "map.rs"))
+    # (Crumpet Fetch's demo folder is what made-up services say.)
     made_up = (os.sep + "tests" + os.sep, os.sep + "demo" + os.sep)
     return [path for path in paths if not any(folder in path for folder in made_up) and not path.endswith(passed_over + NOT_SHOWN_OF_FETCH)]
 

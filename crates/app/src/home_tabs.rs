@@ -85,11 +85,11 @@ impl Narrowed {
         }
     }
 
-    /// The same of an app of which only the id is known, such as one in the library: one
-    /// that nothing calls a game is an app.
+    /// The same of an app of which only the id is known, such as one in the library. One
+    /// that nothing here tells of may be either, and stands under neither tab.
     pub(crate) fn holds_id(&self, id: &str) -> bool {
         self.tab == HomeTab::Everything
-            || AppId::parse(id).is_some_and(|id| self.holds(&AppSummary::new(id, String::new()), true))
+            || AppId::parse(id).is_some_and(|id| self.holds(&AppSummary::new(id, String::new()), false))
     }
 }
 
@@ -289,8 +289,9 @@ mod tests {
         let on = |tab: HomeTab| Narrowed::new(tab, &rows());
         assert!(on(HomeTab::Games).holds_id("gog:77") && on(HomeTab::Games).holds_id("web:play.example"));
         assert!(on(HomeTab::Apps).holds_id("flathub:org.a.Mail") && !on(HomeTab::Apps).holds_id("steam:9"));
-        // Of one that no list names, nothing says that it is a game.
-        assert!(on(HomeTab::Apps).holds_id("github:any/one") && !on(HomeTab::Games).holds_id("github:any/one"));
+        // Of one that no list names, nothing says which it is.
+        assert!(!on(HomeTab::Apps).holds_id("github:any/one") && !on(HomeTab::Games).holds_id("github:any/one"));
+        assert!(on(HomeTab::Everything).holds_id("github:any/one"));
         // A favourite whose source has not said what it is: a game the lists know is one all
         // the same, and any other is called neither.
         let (known, unknown) = (app("flathub:org.a.Chess", &[]), app("flathub:org.a.New", &[]));

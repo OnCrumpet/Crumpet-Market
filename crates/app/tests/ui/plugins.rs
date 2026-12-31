@@ -44,10 +44,8 @@ fn plugins_is_in_the_menu_and_holds_every_source_in_its_group() {
     assert_eq!((s.store().get_page(), s.store().get_plugins_view()), (6, 0));
     let shown = groups(&s);
     let titles: Vec<&str> = shown.iter().map(|(title, _)| title.as_str()).collect();
-    assert_eq!(
-        titles,
-        ["Sources: apps", "Sources: open source", "Sources: games", "Added by you", "Radio and podcasts"]
-    );
+    let sources = ["Sources: apps", "Sources: open source", "Sources: games", "Added by you"];
+    assert_eq!((&titles[..4], &titles[4..]), (&sources[..], &["Radio and podcasts", "Information about apps"][..]));
     // Every source with a switch is there once, and so is what the person added.
     let ids: Vec<String> = shown.iter().flat_map(|(_, rows)| rows).map(|row| row.id.to_string()).collect();
     for source in s.store().get_sources().iter() {
@@ -668,4 +666,64 @@ fn one_source_is_browsed_from_plugins_and_back_returns_there() {
         s.press(Key::Escape);
         assert_eq!(s.store().get_page(), 0, "{shell:?}");
     }
+}
+
+/// Where Android apps can run on Linux, their sources are there to be found also while they
+/// are off, and switching one on there is asking for Android apps.
+#[test]
+#[cfg(target_os = "linux")]
+fn f_droid_and_the_repositories_can_be_switched_on_from_plugins() {
+    let off = Some(r#"{"settings":{"welcomed":true,"show_android_apps":false}}"#);
+    let both = ["F-Droid", "App repositories"];
+    for name in both {
+        let s = start_with("linux-x64-arch+android", Shell::Desktop, off);
+        s.click("Plugins");
+        let named = |name: &str| row(&s, name).unwrap_or_else(|| panic!("{name} is listed"));
+        assert!(!named("Teacake").on);
+        for one in both {
+            assert!(!named(one).on);
+            assert_eq!(named(one).status, "Android apps are off");
+        }
+        assert!(named("App repositories").about.contains("IzzyOnDroid"));
+        let order = |s: &Session| s.store().get_sources().iter().map(|source| source.id).collect::<Vec<_>>();
+        let before = order(&s);
+        // Its page says what comes with it, and lists no repositories that are not in use yet.
+        s.app.open_plugin(&s.ui, if name == "F-Droid" { "fdroid" } else { "repo" });
+        assert!(s.has("Android apps") && !s.has("Use IzzyOnDroid"));
+        s.click(&format!("Use {name}"));
+        assert!(s.saved().settings.show_android_apps && s.store().get_android_apps());
+        assert!(both.iter().all(|one| named(one).on && named(one).status.is_empty()) && named("Teacake").on);
+        assert_eq!(order(&s), before, "no row moves under a remote");
+        assert_eq!(s.has("Use IzzyOnDroid"), name == "App repositories");
+        assert!(!s.has("Android apps"));
+        // Off again, it is that one alone.
+        s.click(&format!("Use {name}"));
+        let other = if name == "F-Droid" { "App repositories" } else { "F-Droid" };
+        assert!(!named(name).on && named(other).on && named("Teacake").on);
+    }
+    // One that was switched off by itself stays off as the other brings Android apps.
+    let repositories_off =
+        Some(r#"{"settings":{"welcomed":true,"show_android_apps":false,"disabled_sources":["repo"]}}"#);
+    let s = start_with("linux-x64-arch+android", Shell::Mobile, repositories_off);
+    s.app.switch_plugin(&s.ui, "fdroid", true);
+    assert!(row(&s, "F-Droid").unwrap().on && !row(&s, "App repositories").unwrap().on);
+    // Where they cannot run, none of it is there.
+    let s = start("linux-x64-arch", Shell::Desktop);
+    assert!(["F-Droid", "App repositories", "Teacake"].iter().all(|name| row(&s, name).is_none()));
+}
+
+/// The same with a remote, among the switches on a TV's Plugins.
+#[test]
+#[cfg(target_os = "linux")]
+fn f_droid_can_be_switched_on_with_a_remote() {
+    let off = Some(r#"{"settings":{"welcomed":true,"show_android_apps":false}}"#);
+    let tv = start_with("linux-tv+android", Shell::Tv, off);
+    tv.tv_tab("Plugins");
+    tv.press(Key::DownArrow);
+    tv.tv_down_to("F-Droid");
+    tv.press(Key::Return);
+    assert!(tv.store().get_android_apps() && tv.store().get_repositories_here());
+    assert!(tv.focused().is_some_and(|row| row.starts_with("F-Droid")), "{:?}", tv.focused());
+    tv.press(Key::Return);
+    assert!(tv.saved().settings.disabled_sources.contains(&"fdroid".to_string()));
 }

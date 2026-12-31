@@ -311,11 +311,11 @@ fn flatpak_is_set_up_from_settings_and_flathub_is_added() {
     assert!(store.get_results().iter().any(|c| c.id.starts_with("flathub:")), "Flathub is searched");
 }
 
-/// An app whose only build for this device is a Flatpak bundle has Set up Flatpak as
-/// its button where Flatpak is missing; once set up, the page offers the app itself.
+/// An app whose only build for this device is a Flatpak bundle has its Install button
+/// where Flatpak is missing too, and says that Flatpak is set up first (see `first`).
 #[test]
 #[cfg(target_os = "linux")]
-fn a_page_with_only_a_flatpak_offers_to_set_up_flatpak() {
+fn a_page_with_only_a_flatpak_is_installed_where_flatpak_is_missing() {
     init_backend();
     let dirs = dirs_in(&temp_root());
     std::fs::create_dir_all(dirs.config.join("market")).unwrap();
@@ -333,9 +333,9 @@ fn a_page_with_only_a_flatpak_offers_to_set_up_flatpak() {
     let (ui, app) = build(&options).unwrap();
     let store = ui.global::<Store>();
     app.open(&ui, "github:marquee-tv/marquee");
-    assert_eq!(store.get_unavailable(), "Install Flatpak to get this.");
+    assert_eq!(store.get_unavailable(), "This needs Flatpak.");
     assert_eq!(store.get_helper_id(), "apt:flatpak");
-    assert_eq!(store.get_helper_label(), "Set up Flatpak", "the main button");
+    assert_eq!(store.get_helper_label(), "Install", "the main button");
     // What is known of it says the same: it needs Flatpak, not that it cannot be had.
     let glance: Vec<(String, String)> =
         store.get_glance_all().iter().map(|c| (c.title.to_string(), c.note.to_string())).collect();

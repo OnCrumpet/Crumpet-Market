@@ -1384,15 +1384,19 @@ impl App {
 
     /// Their rows on the page of plugins.
     pub(crate) fn listening_plugins(&self) -> Vec<PluginRow> {
-        let row = |id: &str, name: &str, about: &str| PluginRow {
-            id: id.into(),
-            name: l(name),
-            about: l(about),
-            letters: initials(name).into(),
-            tint: tint_for(&format!("x:{id}")), // (not shown)
-            on: self.listening.is_on(id),
-            kind: 4,
-            ..Default::default()
+        let row = |id: &str, name: &str, about: &str| {
+            let mut row = PluginRow {
+                id: id.into(),
+                name: l(name),
+                about: l(about),
+                letters: initials(name).into(),
+                tint: tint_for(&format!("x:{id}")), // (not shown)
+                on: self.listening.is_on(id),
+                kind: 6,
+                ..Default::default()
+            };
+            self.dress(&mut row);
+            row
         };
         vec![
             row(RADIO, "Radio", "Stations from around the world, from Radio Browser, a directory anyone can add to"),
