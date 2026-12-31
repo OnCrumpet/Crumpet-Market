@@ -98,6 +98,39 @@ fn a_row_shown_in_full_leads_back_to_all_of_them() {
     }
 }
 
+/// A search begun from a row shown in full leads back to that row, with all that was in it.
+#[test]
+fn back_from_a_search_a_row_shown_in_full_still_is() {
+    for shell in [Shell::Desktop, Shell::Mobile] {
+        let s = start("linux-x64-arch", shell);
+        let shown = |title: &str| -> Vec<String> {
+            let row = s.store().get_sections().iter().find(|row| row.title == title);
+            row.map(|row| row.apps.iter().map(|card| card.id.to_string()).collect()).unwrap_or_default()
+        };
+        let show = |title: &str| {
+            s.store().set_category(title.into());
+            s.store().invoke_browse_category(title.into());
+        };
+        // (One that holds other apps in full than the few that Home has of it.)
+        let titles: Vec<String> = s.section_names().into_iter().map(|(title, _)| title).collect();
+        let differs = |title: &String| {
+            let few = shown(title);
+            show(title);
+            let all = shown(title);
+            show("");
+            all != few && !all.is_empty()
+        };
+        let title = titles.iter().find(|title| differs(title)).expect("a row with more to it").clone();
+        show(&title);
+        let all = shown(&title);
+        s.store().invoke_search("relay".into());
+        assert_eq!(s.store().get_page(), 1);
+        s.press(Key::Escape);
+        assert_eq!((s.store().get_page(), s.store().get_category().as_str()), (0, title.as_str()), "{shell:?}");
+        assert_eq!(shown(&title), all, "{shell:?}: {title}");
+    }
+}
+
 /// The tabs narrow Home to the apps or to the games, and each app stands under one of them.
 #[test]
 fn the_tabs_show_only_the_apps_or_only_the_games() {
