@@ -7,6 +7,7 @@ use crumpet_fetch::Platform;
 use crumpet_fetch_install::install::Dirs;
 use crumpet_market::{build, i18n, Options, Shell, Store};
 use i_slint_backend_testing::{ElementHandle, ElementRoot};
+use slint::platform::PointerEventButton;
 use slint::private_unstable_api::re_exports::AccessibleRole;
 use slint::{ComponentHandle, Model};
 use std::collections::BTreeMap;
@@ -131,6 +132,7 @@ fn every_language_says_everything_and_the_interface_follows_the_one_chosen() {
     // ---- texts with another text inside them ----
     // Nothing of these may stay in English: a word filled in is a word as well.
     i18n::set_language("de");
+    assert_eq!(i18n::tr("Direct"), "Direkt", "the source of apps from their makers' own websites");
     for (english, german) in [
         ("installed 3 days ago", "installiert vor 3 Tagen"),
         ("installed today", "installiert heute"),
@@ -206,11 +208,31 @@ fn every_language_says_everything_and_the_interface_follows_the_one_chosen() {
     );
 
     // Chosen in Settings: the interface changes at once, and so does what the code says.
-    store.invoke_set_language("de".into());
+    let press = |role: AccessibleRole, label: &str| {
+        let found = ui.root_element().query_descendants().match_accessible_role(role).find_all();
+        let element = found.iter().find(|e| e.accessible_label().as_deref() == Some(label));
+        element.unwrap_or_else(|| panic!("no {label}")).mock_single_click(PointerEventButton::Left);
+        // Until the list that drops down has come to rest.
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(600));
+    };
+    store.set_page(3);
+    store.set_settings_section(0);
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(600));
+    press(AccessibleRole::Combobox, "Language");
+    press(AccessibleRole::ListItem, "Deutsch");
     assert_eq!(i18n::language(), "de");
+    // The field says so, and can still be found by who cannot read German.
+    let fields = ui.root_element().query_descendants().match_accessible_role(AccessibleRole::Combobox).find_all();
+    let field = fields.iter().find(|e| e.accessible_label().unwrap().contains("Language")).expect("still found");
+    assert_eq!(field.accessible_value().unwrap(), "Deutsch");
+    // The browsers to choose from are said in the new language as well.
+    #[cfg(target_os = "linux")]
+    assert_ne!(store.get_browsers().row_data(0).unwrap().name, "Your system's browser");
     assert!(shows(&ui, &library["de"]) && !shows(&ui, "Library"), "the sidebar is in German");
     assert_ne!(store.get_system_headline(), "Not checked yet");
     assert!(store.get_languages().iter().any(|choice| choice.id == "de" && choice.on));
+    // Only one language's answers are kept, so today's picks were asked about again.
+    assert!(store.get_pick_looks().iter().any(|look| !look.about.is_empty()), "asked again");
     assert!(std::fs::read_to_string(&state).unwrap().contains(r#""language": "de""#), "and it is kept");
     drop(ui);
 

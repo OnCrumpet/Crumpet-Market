@@ -8,7 +8,7 @@
 #                 (None is owed as of 2026-12-11. Keep it so.)
 
 # ---- has a form of its own on a TV, or does not belong there ----
-open-at = a TV's news row is the apps' cards titled with their posts; OK opens the app's page, whose News tab is one press along
+open-at = a TV's news banner shows the posts; OK opens the app's page, whose News tab is one press along
 opened-at = (as open-at)
 opened-at-for = (as open-at)
 ask-tv = asked only outside the TV layout
@@ -18,10 +18,10 @@ show-categories = Back, from a category opened there
 home-tab = its Home shows everything, and Games is one of its categories
 home-tabs = (as home-tab)
 show-home-tab = (as home-tab)
-category = tv-categories
 close-to-tray = a TV has no tray
 stores-added = empties the box for the address after a store was added; on a TV the address is typed on the on-screen keyboard, which is emptied when it closes
 step-focus = the TV layout moves by the arrows itself
+note-opener = the TV layout's highlight stays where it was when a window over it closes
 turn-tick = Page Up and Page Down: the TV layout moves by its rows, and scrolls to the one the remote is on
 turned = (as turn-tick)
 countries = step-country
@@ -33,9 +33,7 @@ owned-epic = tv-library-rows (the shelf "Yours on Epic")
 owned-amazon = tv-library-rows (the shelf "Yours on Amazon")
 favourites-to-install = the same tile, there only while some are not installed
 game-kinds = a row of tiles above the Games page's rows
-home-news = the row of the apps, each card titled with its post
 home-sources = the row "Browse one source": a tile of its own kind per source, saying the same of it (`Store.browse-tiles`, src/pages.rs), and the same tiles at the top of Plugins
-home-review = a row of the app's card, with the review's words on it
 gamepad = on a TV the controller is the way in: no switch there to lock oneself out with
 install-favourites = the tile "Install them all" first in the Library's Favourites row (`install:favourites` in src/cards.rs)
 interface-mode = set-interface, from its own button
@@ -77,15 +75,17 @@ steam-signin = the same, from steam-signin-qr
 steam-key-state = a Steam Web API key is had in Crumpet Market's own sign-in window, which a TV does not use (it signs in by code or Crumpet Browser)
 steam-key-note = the same
 steam-key-answer = the same
+uninstall-note = uninstall-note-whole, said while Remove asks to be pressed again
+uninstall-note-more = (as uninstall-note)
 updates-names = the TV's top bar says how many, "Library · 2 updates", and its library has each by name, with "Update apps" above them
 updates-ready = the same: the TV's top bar and library
 home-refresh = the tile "Refresh" in the row that closes the home page (`home:refresh` in src/cards.rs)
 home-ended = the band "You have reached the end" that closes the home page, a row of its own with its two buttons (look 12; src/pages.rs, ui/tv.slint)
 home-end-note = the same band's second line (the row's note)
-app-family = tv-choices: the rows "Other ways to use it", first under the tab Files and versions
-app-family-name = the heading of those rows
+app-family = tv-ways: the list behind "More ways", beside the main button
 review-by-verdict = set only where Crumpet Market posts to Steam itself, in its sign-in window, which a TV does not have: there the words are copied and Steam's own page, opened, asks whether it is recommended
 browsers = not on a TV: websites open in Crumpet Browser there, under the shared contract with it, whatever a computer's choice of browser is
+browser-chosen = the same
 web-browser = the same
 web-browser-window = the same
 browser-picker-open = the same
@@ -98,6 +98,8 @@ save-game-key = a SteamGridDB or IsThereAnyDeal key is long to type with a remot
 has-steamgriddb-key = the same
 has-itad-key = the same
 price-ask-key = the same: the TV lists the prices it has, among the facts beside About
+price-elsewhere = the prices other stores ask are among those facts, always in view there: nothing to open
+price-more = (as price-elsewhere)
 activity-listed = a TV's Library has no Activity box beside the system's row: the update is said once there already
 system-restart-later = "Restart now" is one button on the system's row, which the remote passes by: there is nothing to put off
 
@@ -117,12 +119,11 @@ store-kept-by = a TV says who updates Crumpet Market under its row in Settings (
 
 # ---- Plugins: cards with a page each on a desk and a phone, rows of switches on a TV ----
 plugin-groups = the rows of Plugins: a switch for each source (Store.sources) and each added store
-plugin = (as plugin-groups)
-open-plugin = (as plugin-groups): what a source does to keep the person safe is beside the list while the remote is on its row, and its account is under Accounts
 plugin-facts = sources-safety, beside the list
 plugin-tally = (as plugin-facts)
 plugin-store = store-accounts and added-stores, a row for each thing that can be done
 plugin-page = GitHub's own page is for a desk or a phone; whose plugin it is is said on its row
+plugin-site = (as plugin-page): its address is among the facts beside the plugin's row (plugin-more)
 plugin-warning = StoreRow.warning, under the store's switch
 plugins-view = the rows are one list
 show-plugins = (as plugins-view)

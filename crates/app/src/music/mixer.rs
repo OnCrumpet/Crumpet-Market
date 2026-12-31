@@ -11,7 +11,9 @@
 //! - **When it ends** the bells play one more note, on the next beat, and it rings out; on
 //!   the beat after comes the chime, one for an install that worked and one for one that did
 //!   not, and the music returns.
-//! - **Nobody there**: after a minute the tune fades and the chords stay, a little lower.
+//! - **Nobody there**: after a minute the tune fades and the chords stay, a little lower;
+//!   after five there is silence, but for the bells and the chime of an install. One
+//!   that begins after ten is not heard; one under way by then is, to its end.
 //! - **A video, or another window in front**: silence, and then it goes on from there.
 
 use super::line::Line;
@@ -36,22 +38,23 @@ const CHIME_NOTES: f32 = 2.0;
 const IDLE_AFTER: f32 = 60.0;
 const IDLE_FADE: f32 = 8.0;
 /// The music, over the level it was made at, in decibels: Crumpet OS's home screen plays
-/// softer, and going from there into Crumpet Market must not get suddenly louder. The bells,
-/// the chimes and the sounds of moving about stay as they were made: too quiet, they were
-/// easy to miss.
+/// softer, and going from there into Crumpet Market must not get suddenly louder. The bells
+/// and the chimes stay as they were made: too quiet, they were easy to miss.
 const MUSIC_DB: f32 = -4.5;
-/// While somebody types or reads, and once nobody has been there for a while, the players
-/// leave and these stay, this much louder than in the tune (in decibels). `texture` is
-/// nearly nothing there, and needs all of it to be heard by itself.
+/// While somebody types or reads, the players leave and these stay, this much louder than
+/// in the tune (in decibels). `texture` is nearly nothing there, and needs all of it to be
+/// heard by itself.
 /// [Chosen by measuring, not yet by ear on a TV.]
 const AMBIENCE: [(&str, f32); 2] = [("drone", 1.0), ("texture", 27.0)];
 const AMBIENCE_FADE: f32 = 4.0;
-const ALONE_AFTER: f32 = 5.0 * 60.0;
-const ALONE_FADE: f32 = 12.0;
 /// Whoever typed a letter is typing still, this long after it.
 const TYPES_FOR: f32 = 6.0;
-/// Nobody has pressed anything for this long: a TV left on is not to play all night. The
-/// same as Crumpet OS's own music.
+/// Nobody has pressed anything for this long: the music goes. The ambience by itself used
+/// to play from here on, and was heard as something that had gone wrong (Andrew's choice,
+/// 2026-12-29: silence, until there is new music). An install can still be heard.
+const ALONE_AFTER: f32 = 5.0 * 60.0;
+/// And for this long: the sound device is let go of, and no new install is heard, for a TV
+/// left on is not to sound all night. One that is under way is heard to its end.
 const ASLEEP_AFTER: f32 = 10.0 * 60.0;
 const QUIET: f32 = 1.0;
 const BACK: f32 = 4.5;
@@ -79,6 +82,8 @@ enum Players {
     Few,
     /// Only the ambience.
     None,
+    /// Not even that: nobody has been there for five minutes.
+    Gone,
 }
 
 /// The short sounds that are played on the beat.
@@ -321,15 +326,6 @@ impl Mixer {
         !self.is_wanted() && self.present.is_over(self.now)
     }
 
-    /// How loud one of the sounds of moving about is just now: with the music, down
-    /// into its breaths too, except while the bells play.
-    #[cfg_attr(target_os = "android", allow(dead_code))]
-    pub fn press_level(&self) -> f32 {
-        let breath = self.track.breath(self.now % self.track.round);
-        let bells = self.bells.value(self.now) * self.beats.value(self.now);
-        (1.0 - (1.0 - breath) * (1.0 - bells)) * gain(self.loudness.value(self.now))
-    }
-
     /// How loud a layer is at a moment, before its own level.
     fn level(&self, which: usize, at: u64, octave: f32) -> f32 {
         let part = &self.parts[which];
@@ -443,8 +439,9 @@ impl Mixer {
     /// The players come and go by what the person does, or that nobody is there.
     fn call_players(&mut self) {
         let since = self.now - self.touched;
-        let alone = since >= samples(ALONE_AFTER);
-        let players = if self.busy || alone || self.now < self.types_until {
+        let players = if since >= samples(ALONE_AFTER) {
+            Players::Gone
+        } else if self.busy || self.now < self.types_until {
             Players::None
         } else if since >= samples(IDLE_AFTER) {
             Players::Few
@@ -465,8 +462,9 @@ impl Mixer {
                 }
                 Players::None => {
                     let stays = AMBIENCE.iter().find(|(stays, _)| stays == name);
-                    (if alone { ALONE_FADE } else { AMBIENCE_FADE }, stays.map_or(0.0, |(_, louder)| gain(*louder)))
+                    (AMBIENCE_FADE, stays.map_or(0.0, |(_, louder)| gain(*louder)))
                 }
+                Players::Gone => (IDLE_FADE, 0.0),
             };
             part.there.go(self.now, samples(seconds), to);
         }
