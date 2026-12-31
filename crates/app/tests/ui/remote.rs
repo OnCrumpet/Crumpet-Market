@@ -281,7 +281,7 @@ fn a_redraw_during_a_search_leaves_the_results_and_the_remote_where_they_are() {
     s.store().set_searching(true);
     s.press(Key::RightArrow);
     assert!(s.store().get_results_held());
-    s.store().invoke_set_ratings(false);
+    s.store().invoke_switch_plugin("info:ratings".into(), false);
     assert_eq!(names(), before);
     settle();
     s.press(Key::Return);

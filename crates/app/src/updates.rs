@@ -459,7 +459,7 @@ impl App {
                 };
                 // Nor what comes over plain http itself, with nothing to check it against.
                 let open_to_change = plain_list || release.options[option].asset.may_be_changed_on_the_way();
-                if quiet && (open_to_change || !install::unattended(&release.options[option].plan)) {
+                if quiet && (open_to_change || !install::unattended_update(&release.options[option].plan, &entry)) {
                     // It needs the person: it stays waiting in the Library.
                     store.set_updating_id(SharedString::new());
                     return app.update_next(ui);
@@ -500,6 +500,10 @@ impl App {
                     lacks_fuse: false,
                     seen: Some(seen),
                     replaces: None,
+                    got: Vec::new(),
+                    unattended: quiet,
+                    only_first: false,
+                    updates: true,
                     details,
                 };
                 app.start_install(ui, waiting, true);
@@ -508,6 +512,7 @@ impl App {
     }
 
     pub fn check_updates(self: &Arc<Self>, ui: &AppWindow, announce: bool) {
+        self.renew_proton();
         let store = ui.global::<Store>();
         let apps: Vec<(AppId, String)> = self
             .state()

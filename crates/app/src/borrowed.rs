@@ -19,10 +19,6 @@ use std::sync::Arc;
 /// The title of the line on how an app runs on a Mac with one of Apple's chips.
 pub(crate) const ON_APPLES_CHIPS: &str = "On Apple's chips";
 
-/// What ProtonDB says of the game whose page is shown, by its id (see
-/// `App::keep_proton`).
-static PROTON_SHOWN: std::sync::Mutex<Option<(String, meta::protondb::Proton)>> = std::sync::Mutex::new(None);
-
 impl App {
     /// Ask other places about the app on the page, once it has opened: what was found
     /// before at once, then each part as it comes. `id` is the app the page is about
@@ -30,22 +26,20 @@ impl App {
     pub(crate) fn load_borrowed(self: &Arc<Self>, id: AppId, generation: u64) {
         let Some(ui) = self.ui.upgrade() else { return };
         let store = ui.global::<Store>();
-        clear(&store);
+        // (Where only the source changed, what is known of the app stays until the answer:
+        // but not what was said of the last source's version of it.)
+        let switching = self.is_switch(generation);
+        show_safety(&store, &Meta::default());
         // (A torrent by itself is not asked about: nothing ties it to anything. Nor is an
         // app from a list of the person's own, whose name may be nobody else's to know.)
         if matches!(id.source, SourceKind::Torrent | SourceKind::Own | SourceKind::FlatpakStore) {
+            clear(&store);
             return;
         }
         let shown: Option<AppSummary> = {
             let current = self.current.lock().unwrap();
             current.details.as_ref().map(|details| details.summary.clone()).filter(|summary| summary.id == id)
         };
-        let cloud = shown.as_ref().filter(|summary| summary.cloud_saves).map(|summary| summary.id.source);
-        if self.state().settings.no_look_ups {
-            // (What its own store says of it is no look-up: it came with the page.)
-            self.show_borrowed(&store, &id.to_string(), &Meta::default(), cloud);
-            return;
-        }
         let mut known =
             Known::of(&shown.clone().unwrap_or_else(|| AppSummary::new(id.clone(), store.get_app().name.to_string())));
         for (member, _) in self.sources_of(&id.to_string()) {
@@ -56,6 +50,7 @@ impl App {
                 known.also(&AppSummary::new(other, known.name.clone()));
             }
         }
+        let cloud = shown.filter(|summary| summary.cloud_saves).map(|summary| summary.id.source);
         let dir = self.dirs.cache.join("meta");
         let ask = Ask {
             language: crate::i18n::language().to_string(),
@@ -63,14 +58,26 @@ impl App {
             choices: meta::choices_file(&self.dirs.config),
             price_record: meta::price_record_file(&self.dirs.config),
             // (On a Mac with one of them, where alone it matters.)
-            apple_chips: meta::arm::here(),
+            apple_chips: self.on_apples_chips(),
             // The person's own keys, where they gave them: without, neither is asked.
             steamgriddb_key: Some(self.state().sign_ins.steamgriddb_key.clone()).filter(|key| !key.trim().is_empty()),
             itad_key: Some(self.state().sign_ins.itad_key.clone()).filter(|key| !key.trim().is_empty()),
+            // The places switched off in Plugins.
+            leave_out: self.state().settings.left_out(),
         };
         // What was found before is shown straight away; nothing is asked for it.
-        let kept = meta::kept(&dir, &known).unwrap_or_default();
-        self.show_borrowed(&store, &known.app, &kept, cloud);
+        match meta::kept(&dir, &known) {
+            Some(mut kept) => {
+                kept.leave_out(&ask.leave_out);
+                clear(&store);
+                self.show_borrowed(&store, &known.app, &kept, cloud);
+            }
+            None if switching => {}
+            None => {
+                clear(&store);
+                self.show_borrowed(&store, &known.app, &Meta::default(), cloud);
+            }
+        }
         let me = self.clone();
         let inline = self.inline;
         let app_key = known.app.clone();
@@ -80,7 +87,7 @@ impl App {
                 // Each part as it comes in, while the rest are asked.
                 let weak = app.ui.clone();
                 let partial = move |so_far: &Meta| {
-                    if inline {
+                    if inline || switching {
                         return;
                     }
                     let (me, weak, so_far, key) = (me.clone(), weak.clone(), so_far.clone(), app_key.clone());
@@ -94,10 +101,12 @@ impl App {
                 };
                 meta::gather(app.catalog().http().as_ref(), &dir, &known, &ask, &partial)
             },
-            move |app, ui, found| {
+            move |app, ui, mut found| {
                 if app.details_generation.load(Ordering::SeqCst) != generation {
                     return;
                 }
+                // (One of them may have been switched off since.)
+                found.leave_out(&app.state().settings.left_out());
                 app.show_borrowed(&ui.global::<Store>(), &shown_key, &found, cloud);
             },
         );
@@ -137,7 +146,7 @@ impl App {
         store.set_matched_by(by_name.map(|how| tr(how.describe())).unwrap_or_default().into());
         store.set_match_choices(ModelRc::new(VecModel::from(choices_of(found))));
         show_safety(store, found);
-        self.show_prices_tab(store, Some(found));
+        self.show_tab_prices(store, Some(found));
         self.fill_art(store, found);
         // What the glance beside the button says of it: known vulnerabilities, and
         // an end of support that has come (see `show_glance`).
@@ -149,7 +158,6 @@ impl App {
     /// Read what an installed game is made with from the names of its files: its engine,
     /// what enlarges its picture, what watches for cheating. Nothing is asked of anyone.
     pub(crate) fn load_made(self: &Arc<Self>, id: AppId, generation: u64) {
-        *self.made.lock().unwrap() = None;
         let shown = id.to_string();
         // (A game several stores have is the one that is installed.)
         let mut places = vec![id];
@@ -168,7 +176,11 @@ impl App {
                 Some(crumpet_fetch::made::of_folder(&folder)).filter(|made| !made.is_empty())
             },
             move |app, ui, made| {
-                if let Some(made) = made.filter(|_| app.details_generation.load(Ordering::SeqCst) == generation) {
+                if app.details_generation.load(Ordering::SeqCst) != generation {
+                    return;
+                }
+                // (Nothing now, where the page's last source had something: taken away.)
+                if made.is_some() || app.made.lock().unwrap().is_some() {
                     app.show_made(&ui.global::<Store>(), &shown, made);
                 }
             },
@@ -176,8 +188,8 @@ impl App {
     }
 
     /// Put it among the facts of the page of `id`, beside what is there.
-    pub fn show_made(&self, store: &Store, id: &str, made: Made) {
-        *self.made.lock().unwrap() = Some((id.to_string(), made));
+    pub fn show_made(&self, store: &Store, id: &str, made: Option<Made>) {
+        *self.made.lock().unwrap() = made.map(|made| (id.to_string(), made));
         let kept = self.borrowed.lock().unwrap().clone();
         let found = if kept.0 == id { kept.1 } else { Meta::default() };
         let cloud = {
@@ -195,7 +207,7 @@ impl App {
     pub(crate) fn proton_line(&self, shown: &str) -> Option<(String, Credit)> {
         // (Kept when the page's borrowed facts were shown: the glance is drawn while
         // the page's own details are held, and asks nothing of them.)
-        let (app, proton) = PROTON_SHOWN.lock().unwrap().clone()?;
+        let (app, proton) = self.proton_shown.lock().unwrap().clone()?;
         if !app.eq_ignore_ascii_case(shown) {
             return None;
         }
@@ -208,11 +220,11 @@ impl App {
         Some((line, credit_of(&proton.credit)))
     }
 
-    /// The Prices tab: what the app costs at each store that sells it, then, with the
-    /// person's own IsThereAnyDeal key, every authorised store's price and the lowest
-    /// it has been; and the lowest the person has seen it themselves. Stores only:
+    /// What the app costs at each store that sells it, then, with the person's own
+    /// IsThereAnyDeal key, every authorised store's price and the lowest it has been; and
+    /// the lowest the person has seen it themselves: for the comparison of its sources. Stores only:
     /// never a torrent, which has no price. Nothing for an app nobody sells.
-    pub(crate) fn show_prices_tab(&self, store: &Store, found: Option<&Meta>) {
+    pub(crate) fn show_tab_prices(&self, store: &Store, found: Option<&Meta>) {
         let kept;
         let found = match found {
             Some(found) => found,
@@ -242,12 +254,13 @@ impl App {
             .get_source_list()
             .iter()
             .filter(|tab| {
-                shop(&tab.id) && !tab.fact.is_empty() && crumpet_fetch::safety::price_cents(&tab.fact).is_some()
+                shop(&tab.id) && !tab.price.is_empty() && crumpet_fetch::safety::price_cents(&tab.price).is_some()
             })
             .map(|tab| PriceRow {
                 store: tab.label.clone(),
-                price: tab.fact.clone(),
+                price: tab.price.clone(),
                 was: tab.was.clone(),
+                off: tab.off.clone(),
                 note: SharedString::new(),
                 link: SharedString::new(),
                 id: tab.id.clone(),
@@ -260,11 +273,19 @@ impl App {
                 store: card.source.clone(),
                 price: card.price.clone(),
                 was: card.was.clone(),
+                off: card.discount.clone(),
                 note: SharedString::new(),
                 link: SharedString::new(),
                 id: card.id.clone(),
             });
         }
+        let own: Vec<(SharedString, SharedString)> = store
+            .get_source_list()
+            .iter()
+            .map(|tab| (tab.label, tab.id))
+            .chain([(card.source.clone(), card.id.clone())])
+            .filter(|(_, id)| shop(id))
+            .collect();
         let mut credit = Credit::default();
         let mut lowest = String::new();
         if let Some(prices) = &found.prices {
@@ -275,6 +296,7 @@ impl App {
                     store: deal.store.clone().into(),
                     price: money(&deal.price).into(),
                     was: if deal.cut > 0 { money(&deal.regular).into() } else { SharedString::new() },
+                    off: if deal.cut > 0 { format!("−{}%", deal.cut).into() } else { SharedString::new() },
                     note: deal
                         .store_low
                         .as_ref()
@@ -282,7 +304,12 @@ impl App {
                         .unwrap_or_default()
                         .into(),
                     link: deal.link.clone().into(),
-                    id: SharedString::new(),
+                    // (One of the app's own sources by another name: "Epic Game Store".)
+                    id: own
+                        .iter()
+                        .find(|(name, _)| same_store(name, &deal.store))
+                        .map(|(_, id)| id.clone())
+                        .unwrap_or_default(),
                 });
             }
             if let Some(low) = &prices.lowest_ever {
@@ -308,7 +335,13 @@ impl App {
         if !paid {
             rows.clear();
         }
-        let ask_key = paid && found.prices.is_none() && self.state().sign_ins.itad_key.trim().is_empty();
+        let ask_key = paid
+            && found.prices.is_none()
+            && self.state().sign_ins.itad_key.trim().is_empty()
+            && self.state().settings.asks(crate::information::ISTHEREANYDEAL);
+        let elsewhere = rows.iter().any(|row| !row.link.is_empty() && row.id.is_empty());
+        store.set_price_elsewhere(elsewhere);
+        store.set_price_more(paid && (elsewhere || !lowest.is_empty() || !seen.is_empty()));
         store.set_price_rows(ModelRc::new(VecModel::from(rows)));
         store.set_price_lowest(if paid { lowest.into() } else { SharedString::new() });
         store.set_price_seen(if paid { seen.into() } else { SharedString::new() });
@@ -377,7 +410,7 @@ impl App {
                 details.summary.through_proton && details.summary.id.to_string().eq_ignore_ascii_case(app)
             })
         };
-        *PROTON_SHOWN.lock().unwrap() =
+        *self.proton_shown.lock().unwrap() =
             found.proton.clone().filter(|_| linux && through).map(|proton| (app.to_string(), proton));
     }
 
@@ -441,10 +474,17 @@ impl App {
     }
 
     /// The country whose prices matter, as Settings has it.
-    fn country(&self) -> String {
+    pub(crate) fn country(&self) -> String {
         let chosen = self.state.lock().unwrap().settings.country.clone();
         crumpet_fetch::region::country(&chosen).unwrap_or_else(crate::settings::system_country)
     }
+}
+
+/// Is this the same store by two names ("Epic Games", "Epic Game Store")? By their first
+/// words: the stores asked about are known, and no two of them begin alike.
+fn same_store(one: &str, other: &str) -> bool {
+    let first = |name: &str| name.split_whitespace().next().unwrap_or_default().to_lowercase();
+    first(one) == first(other)
 }
 
 /// Nothing borrowed shown: a page opening, or one there is nothing to ask about.
@@ -660,7 +700,7 @@ pub(crate) fn safety_notes(found: &Meta) -> Vec<CreditedNote> {
 }
 
 /// A credit as the page shows it.
-fn credit_of(credit: &meta::Credit) -> Credit {
+pub(crate) fn credit_of(credit: &meta::Credit) -> Credit {
     Credit {
         source: credit.source.clone().into(),
         link: credit.link.clone().into(),

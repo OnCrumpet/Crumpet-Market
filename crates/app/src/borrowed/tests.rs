@@ -40,6 +40,7 @@ fn hades(matched: Matched) -> Identity {
         ids: OtherIds::default(),
         wikipedia: Default::default(),
         game: true,
+        channels_unsure: false,
         credit: credit("Wikidata", "https://www.wikidata.org/wiki/Q57711434", matched),
     }
 }

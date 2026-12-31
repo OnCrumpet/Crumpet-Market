@@ -530,6 +530,76 @@ fn the_remote_stays_on_its_row_when_others_arrive() {
     assert!(s.store().get_details_open());
 }
 
+/// That the remote is on this row, and that it is whole between the tabs and the end of the page.
+fn on_and_whole(s: &Session, tab: &str, label: &str, when: &str) {
+    assert_eq!(s.focused().as_deref(), Some(label), "{when}");
+    let (_, tabs, ..) = drawn(s, tab);
+    let (top, bottom, ..) = drawn(s, label);
+    assert!(top >= tabs && bottom <= height(s) * 0.95 + 1.0, "{when}: {top} to {bottom}, under {tabs}");
+}
+
+#[test]
+fn similar_apps_that_come_late_leave_the_row_the_remote_is_on_in_view() {
+    // (With two of them there is also a row for comparing them, further down that list.)
+    for compared in [false, true] {
+        let s = start_with("linux-x64-arch", Shell::Tv, Some(STILL));
+        s.app.open(&s.ui, "github:tidewave/tidewave");
+        s.store().set_similar(ModelRc::default());
+        s.store().set_weighed(ModelRc::default());
+        s.store().set_recipe_name("Made up".into());
+        let recipe = crumpet_market::RecipeRow { name: "Made up".into(), chosen: true, ..Default::default() };
+        s.store().set_recipes(ModelRc::new(VecModel::from(vec![recipe])));
+        wait(400);
+        let row = "Set up with: Made up";
+        s.tv_down_to(row);
+        wait(400);
+        on_and_whole(&s, "Overview", row, "before they come");
+        let like = |name: &str| AppCard { name: name.into(), ..Default::default() };
+        s.store().set_similar(ModelRc::new(VecModel::from(vec![like("Alpha"), like("Beta")])));
+        if compared {
+            let two = vec![crumpet_market::Weighed::default(), crumpet_market::Weighed::default()];
+            s.store().set_weighed(ModelRc::new(VecModel::from(two)));
+        }
+        wait(400);
+        wait(400);
+        on_and_whole(&s, "Overview", row, if compared { "with a comparison" } else { "without one" });
+        // They did come in above it.
+        s.press(Key::UpArrow);
+        wait(400);
+        assert_eq!(s.focused().as_deref(), Some("Open Alpha"));
+    }
+}
+
+#[test]
+fn wikipedias_words_that_come_late_leave_the_row_the_remote_is_on_in_view() {
+    let s = start_with("linux-tv", Shell::Tv, Some(STILL));
+    s.app.open(&s.ui, "github:tidewave/tidewave");
+    s.store().set_borrowed_about("".into());
+    let links = (0..12).map(|n| crumpet_market::PageLink { label: format!("Page {n}").into(), ..Default::default() });
+    s.store().set_links(ModelRc::new(VecModel::from(links.collect::<Vec<_>>())));
+    s.activate("About");
+    wait(400);
+    // To the last row of the list, at the end of what is seen.
+    let mut row = String::new();
+    for _ in 0..40 {
+        s.press(Key::DownArrow);
+        wait(400);
+        let on = s.focused().unwrap_or_default();
+        if on == row {
+            break;
+        }
+        row = on;
+    }
+    on_and_whole(&s, "About", &row, "before they come");
+    let credit =
+        crumpet_market::Credit { source: "Wikipedia".into(), licence: "CC BY-SA 4.0".into(), ..Default::default() };
+    s.store().set_borrowed_about_credit(credit);
+    s.store().set_borrowed_about("It is a made-up player, described here at some length. ".repeat(30).trim().into());
+    wait(400);
+    wait(400);
+    on_and_whole(&s, "About", &row, "once they are there");
+}
+
 /// The security review, however long, is read from its first line to its last.
 #[test]
 fn a_long_security_review_is_read_to_its_end() {

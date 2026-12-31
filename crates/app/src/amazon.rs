@@ -43,7 +43,9 @@ impl App {
     /// Sign in to Amazon on Amazon's own page: in the store's small window, or on a TV in
     /// Crumpet Browser, which a remote can drive.
     pub fn amazon_signin(self: &Arc<Self>, ui: &AppWindow) {
-        self.amazon_signin_by(ui, false)
+        if !self.browser_goes_in_first(ui, |store| store.get_amazon_state(), App::amazon_signin) {
+            self.amazon_signin_by(ui, false)
+        }
     }
 
     /// The same on a TV, from another device (see [`App::gog_signin_phone`]).

@@ -16,22 +16,29 @@ impl App {
     /// Ask what the open page's game needs, and compare. Nothing is said on a phone or a
     /// TV box, of a game played in the cloud, or where Steam does not know the game.
     pub(crate) fn load_needs(self: &Arc<Self>, id: AppId, generation: u64) {
-        *self.can_run.lock().unwrap() = None;
         // (A test's machine is anyone's: what it holds is told to `show_can_run` there.)
-        if self.inline || id.source == SourceKind::XboxCloud {
+        if self.inline {
             return;
         }
-        let at_steam = if id.source == SourceKind::Steam {
-            Some(id.clone())
-        } else if self.state().settings.no_look_ups {
+        let shown = id.to_string();
+        let at_steam = if id.source == SourceKind::XboxCloud {
             None
+        } else if id.source == SourceKind::Steam {
+            Some(id.clone())
         } else {
-            let sources = self.sources_of(&id.to_string());
+            // (Not while Steam is switched off: it is none of the game's sources then.)
+            let sources = self.sources_of(&shown);
             sources.iter().filter_map(|(member, _)| AppId::parse(member)).find(|one| one.source == SourceKind::Steam)
         };
-        let Some(at_steam) = at_steam else { return };
+        let Some(at_steam) = at_steam else {
+            // (What was said while the page was on another of its sources.)
+            if self.can_run.lock().unwrap().is_some() {
+                let Some(ui) = self.ui.upgrade() else { return };
+                self.show_can_run(&ui.global::<Store>(), &shown, None);
+            }
+            return;
+        };
         let platform = self.platform.read().unwrap().clone();
-        let shown = id.to_string();
         // (By Steam itself too, or any other way.)
         let installed = self.lead_is_here(&shown);
         self.job(
@@ -48,6 +55,16 @@ impl App {
                 }
             },
         );
+    }
+
+    /// A page opens on `id`: nothing is known of it yet. Where only the source of the game
+    /// changed, what was said of this computer and of the game's files stays until the new
+    /// answer: the lines went and came back.
+    pub(crate) fn carry_game_facts(&self, id: &str, switching: bool) {
+        let mut can_run = self.can_run.lock().unwrap();
+        *can_run = can_run.take().filter(|_| switching).map(|(_, answer)| (id.to_string(), answer));
+        let mut made = self.made.lock().unwrap();
+        *made = made.take().filter(|_| switching).map(|(_, made)| (id.to_string(), made));
     }
 
     /// Say it on the page of `id`.
@@ -119,7 +136,7 @@ impl App {
     pub(crate) fn place_for(&self, id: &AppId) -> PathBuf {
         let libraries = if id.source == SourceKind::Steam { self.libraries_of_steam() } else { Vec::new() };
         let most =
-            libraries.into_iter().filter(|folder| folder.is_dir()).max_by_key(|folder| crate::room::free_space(folder));
+            libraries.into_iter().filter(|folder| folder.is_dir()).max_by_key(|folder| crate::room::disk_space(folder));
         let folder = most.unwrap_or_else(|| self.dirs.applications.clone());
         // (Not made before the first install: then the nearest folder that is there.)
         folder.ancestors().find(|folder| folder.is_dir()).map(PathBuf::from).unwrap_or(folder)

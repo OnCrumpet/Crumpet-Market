@@ -7,4 +7,5 @@
 - It also says which engine a game is made with, who wrote its music, how many can play, and on
   a desk or a phone links to its trailer (Wikidata). For a game you have installed, its own files say whether it
   has DLSS, FSR or XeSS and anti-cheat, by SteamDB's rules. Nothing leaves your computer for that.
-- On a Mac with one of Apple's chips, an app's page says how it runs there (Does It ARM).
+- On a Mac with one of Apple's chips, an app's page says how it runs
+  there (Does It ARM, which can be switched off in Plugins).

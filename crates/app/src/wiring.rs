@@ -17,6 +17,7 @@ use crate::{
 };
 use crumpet_fetch::model::{AppId, SourceKind};
 use crumpet_fetch::platform::FormFactor;
+use crumpet_fetch::switches::Switches;
 use crumpet_fetch::{Error, Platform};
 use crumpet_fetch_install::install::{self, Dirs};
 use crumpet_fetch_install::os::Change as SystemChange;
@@ -77,7 +78,19 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     let family_opened = crumpet_fetch::parental::Family::open_told(&state_path.library);
     // What a Crumpet Market from before that file changed since is written into it.
     crate::state::hear_older_markets(&state_path);
+    // The same of the switches. (A damaged file is set aside: the settings' own count.)
+    let switches_opened = Switches::open(&state_path.library).1;
+    crate::state::hear_older_switches(&state_path);
+    // (Read before the state is: what another app switches in between is then its doing.)
+    let switches_on_disk = Switches::read(&Switches::file(&state_path.library));
     let (mut state, opened) = State::open(&state_path);
+    let settings_read = matches!(opened, crate::state::Opened::Read | crate::state::Opened::Fresh);
+    if settings_read {
+        state.keep_switches(&state_path);
+    }
+    // Without such a file it is as the settings have them, and so it is where the file
+    // cannot be read: it is not written over for the start alone.
+    let switches_on_disk = switches_on_disk.unwrap_or_else(|| state.settings.switches());
     let family_unread =
         matches!(family_opened.1, crate::state::Opened::SetAside(_) | crate::state::Opened::Unreadable(_));
     if family_unread {
@@ -135,6 +148,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     if options.platform.is_none() && !options.demo {
         platform.offer_windows(!state.settings.hide_windows_apps);
     }
+    let lacked_python = platform.needs_python_for_windows();
     let windows_stand_in = options.platform.is_some() && platform.linux.as_ref().is_some_and(|linux| linux.windows);
     if let Some(linux) = platform.linux.as_mut().filter(|_| windows_stand_in) {
         linux.windows = !state.settings.hide_windows_apps;
@@ -221,6 +235,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     let pretend = options.demo || options.platform.is_some();
     crumpet_fetch::icons::forget_moved(&dirs.cache.join("icons"));
     crumpet_fetch::icons::forget_small(&dirs.cache.join("icons"));
+    crumpet_fetch::icons::forget_google_plays(&dirs.cache.join("icons"));
     let host: Arc<dyn crumpet_fetch_install::os::Host> = match &options.host {
         Some(host) => host.clone(),
         None if pretend => Arc::new(crumpet_fetch_install::os::demo_host(&platform)),
@@ -269,6 +284,8 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         library_on_disk: Mutex::new(library_on_disk),
         library_stamp: Mutex::new(None),
         family_on_disk: Mutex::new(family_on_disk),
+        switches_on_disk: Mutex::new(switches_on_disk),
+        switched_elsewhere: Mutex::new(None),
         library_stale: Mutex::new(None),
         keeper,
         keys_in_file,
@@ -280,6 +297,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         current: Mutex::new(Current::default()),
         search_generation: AtomicU64::new(0),
         details_generation: AtomicU64::new(0),
+        switch_generation: AtomicU64::new(0),
         install_when_loaded: Mutex::new(None),
         toast_generation: Arc::new(AtomicU64::new(0)),
         best_order: Mutex::new(None),
@@ -298,7 +316,10 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         same_asked: Mutex::new(String::new()),
         install_started: Mutex::new(None),
         installing: Mutex::new(None),
-        helper_install: Mutex::new(None),
+        afters: Default::default(),
+        stand_ins: Default::default(),
+        can_go_on: Default::default(),
+        first_asked: Default::default(),
         news_kept: Mutex::new(std::collections::VecDeque::new()),
         problem: Mutex::new(None),
         broken_source: Mutex::new(None),
@@ -307,9 +328,17 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         page_back: Mutex::new(Vec::new()),
         real_device: options.platform.is_none(),
         windows_stand_in,
+        lacked_python,
         android_possible,
         android_offered,
-        winget_missing: options.winget_missing,
+        winget_missing: options.winget_missing.into(),
+        after_winget: Mutex::new(Vec::new()),
+        installing_only_first: std::sync::atomic::AtomicBool::new(false),
+        setting_up_winget: Default::default(),
+        install_with_recipe: Default::default(),
+        cachyos_coming: Default::default(),
+        cachyos_stop: Default::default(),
+        cachyos_chosen: Default::default(),
         system_motion: options.platform.is_none() && crumpet_fetch::platform::system_reduces_motion(),
         osk: Mutex::new(osk::Model::default()),
         handoff: Mutex::new(None),
@@ -327,6 +356,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         },
         update_queue: Mutex::new(std::collections::VecDeque::new()),
         browsing: Mutex::new(None),
+        browsing_page: std::sync::atomic::AtomicBool::new(false),
         browsing_lists: Mutex::new(Vec::new()),
         seen_rows: Mutex::new(Default::default()),
         kind_filter: Mutex::new(None),
@@ -344,10 +374,13 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         source_facts: Mutex::new(HashMap::new()),
         priced: Mutex::new(Default::default()),
         source_prices_asked: Mutex::new(Default::default()),
+        comparing: AtomicBool::new(false),
+        compared: Mutex::new(HashMap::new()),
         page_torrents: Mutex::new(HashMap::new()),
         torrent_view: Mutex::new((0, 0)),
         match_items: Mutex::new(Default::default()),
         borrowed: Mutex::new(Default::default()),
+        proton_shown: Mutex::new(None),
         catalog_factory,
         host,
         system,
@@ -358,6 +391,8 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         changing: Default::default(),
         system_words: Default::default(),
         collections: Mutex::new(Vec::new()),
+        giveaways: Mutex::default(),
+        giveaways_turn: AtomicU64::new(0),
         later: Mutex::new(Vec::new()),
         later_asked: AtomicBool::new(false),
         later_paging: Mutex::new(HashMap::new()),
@@ -428,6 +463,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         notified: Mutex::new(String::new()),
         needed: Mutex::new(None),
         videos: Mutex::new(Vec::new()),
+        page_keys: Mutex::new(HashMap::new()),
         safety_own: Mutex::new(Vec::new()),
         lacks_fuse: std::sync::atomic::AtomicBool::new(false),
         steam: std::sync::RwLock::new(None),
@@ -478,6 +514,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         corner_failed: Mutex::new(None),
         steam_coming: Mutex::default(),
         page_reason: Mutex::default(),
+        page_option: Mutex::default(),
         steam_watching: Default::default(),
         leftovers: Mutex::new(Vec::new()),
         guard: Mutex::new(None),
@@ -485,6 +522,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         source_accepted: Mutex::new(None),
         store_offer: Mutex::new(None),
         shared_plugins: Default::default(),
+        plugin_looks: Default::default(),
         gate_more: Mutex::default(),
         store_accounts: Mutex::default(),
         store_signin_turn: Default::default(),
@@ -533,8 +571,16 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     #[cfg(not(target_os = "android"))]
     app.show_browsers(&ui.global::<Store>());
     app.say_how_settings_opened(&ui, &opened);
-    if family_unread && matches!(opened, crate::state::Opened::Read | crate::state::Opened::Fresh) {
+    if family_unread && settings_read {
         app.say_family_was_unread(&ui);
+    } else if settings_read
+        && matches!(switches_opened, crate::state::Opened::SetAside(_) | crate::state::Opened::Unreadable(_))
+    {
+        app.toast(
+            &ui,
+            "What is switched on and off in Plugins could not be read, so Crumpet Market went back to its own copy of it. Look at it in Plugins.",
+            true,
+        );
     }
     app.restore_known_sources();
     app.take_over(&ui);
@@ -626,6 +672,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     }
     on!(on_search, |app, ui, query| { app.search(ui, &query) });
     on!(on_open_tag, |app, ui, tag, id| { app.open_tag(ui, &tag, &id) });
+    on!(on_layout_changed, |app, ui| { app.load_pick_looks(ui) });
     on!(on_leave_search, |app, ui| { app.leave_search(ui) });
     on!(on_set_language, |app, ui, code| { app.set_language(ui, &code) });
     on!(on_next_language, |app, ui| { app.next_language(ui) });
@@ -705,6 +752,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     on!(on_open, |app, ui, id| { app.open(ui, &id) });
     on!(on_open_at, |app, ui, id, tab| { app.open_at(ui, &id, tab) });
     on!(on_switch_source, |app, ui, id| { app.choose_source(ui, &id) });
+    on!(on_open_compare, |app, ui| { app.open_compare(ui) });
     on!(on_close_details, |app, ui| { app.close_details(ui) });
     on!(on_details_back, |app, ui| { app.details_back(ui) });
     on!(on_install_helper, |app, ui| { app.install_helper(ui) });
@@ -729,7 +777,31 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         let tips = weak.upgrade().map(|ui| ui.global::<Store>().get_tips());
         tips.and_then(|tips| tips.iter().position(|tip| tip.id == id)).map_or(-1, |at| at as i32)
     });
+    let weak = ui.as_weak();
+    ui.global::<Store>().on_tv_row_place(move |title| {
+        let rows = weak.upgrade().map(|ui| ui.global::<Store>().get_tv_rows());
+        rows.and_then(|rows| rows.iter().position(|row| row.title == title)).map_or(-1, |at| at as i32)
+    });
+    let weak = ui.as_weak();
+    ui.global::<Store>().on_tv_gifts_place(move || {
+        let rows = weak.upgrade().map(|ui| ui.global::<Store>().get_tv_rows());
+        rows.and_then(|rows| rows.iter().position(|row| row.look == crate::giveaways::LOOK)).map_or(-1, |at| at as i32)
+    });
+    let weak = ui.as_weak();
+    ui.global::<Store>().on_tv_app_place(move |row, id| {
+        let row = weak.upgrade().and_then(|ui| ui.global::<Store>().get_tv_rows().row_data(row.max(0) as usize));
+        row.and_then(|row| row.apps.iter().position(|app| app.id == id)).map_or(-1, |at| at as i32)
+    });
+    ui.global::<Store>().on_system_tiles(|letters, facts, taken| {
+        let facts: Vec<crate::Fact> = facts.iter().collect();
+        let laid = crate::system_face::tiles(letters.max(0) as usize, &facts, taken);
+        ModelRc::new(VecModel::from(laid))
+    });
     ui.global::<Store>().on_picture_at(|id, given, size, _| crate::pictures::picture_drawn(&id, given, size));
+    let drawing = app.clone();
+    ui.global::<Store>().on_category_art(move |id, large, _| drawing.category_art(&id, large));
+    let telling = app.clone();
+    ui.global::<Store>().on_category_facts(move |id| telling.category_facts(&id));
     // Larger pictures are decoded off this thread, where there is another to do it on.
     if !app.inline {
         let (decoding, weak) = (app.clone(), ui.as_weak());
@@ -746,6 +818,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         None => crumpet_fetch::version::is_newer(&offered, &installed),
     });
     crate::focus::wire(&ui);
+    crate::dropdown::wire(&ui);
     // An arrow that moved nothing, outside the TV layout: as Tab or Shift+Tab.
     ui.global::<Store>().on_step_focus({
         let weak = ui.as_weak();
@@ -773,6 +846,9 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
                 && app.hidden_downloads.load(Ordering::SeqCst) > 0;
             if hidden {
                 app.cancel_hidden.lock().unwrap().store(true, Ordering::SeqCst);
+                return;
+            }
+            if app.cancel_first(ui) {
                 return;
             }
             // The system's package manager at work: stopped half way it can leave
@@ -857,6 +933,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         app.request_setting(ui, Change::ConnectQbittorrent(address.into(), name.into(), password.into()))
     });
     on!(on_remove_torrent_plugin, |app, ui, name| { app.remove_torrent_plugin(ui, &name) });
+    on!(on_page_sign_in_press, |app, ui| { app.page_sign_in(ui) });
     on!(on_connect_steam, |app, ui| {
         app.show_settings(ui, 4, 9);
     });
@@ -895,22 +972,6 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         app.update_state(ui, |state| state.settings.no_openh264 = !on);
         app.refresh_settings(ui);
     });
-    // Whether other places than an app's own store are asked about it.
-    on!(on_set_look_ups, |app, ui, on| {
-        app.update_state(ui, |state| state.settings.no_look_ups = !on);
-        app.refresh_settings(ui);
-        app.refresh(ui);
-    });
-    on!(on_set_ratings, |app, ui, enabled| {
-        app.update_state(ui, |state| state.settings.hide_ratings = !enabled);
-        if enabled {
-            app.load_ratings(ui);
-        } else {
-            app.catalog().drop_ratings();
-            app.refresh(ui);
-        }
-        app.refresh_settings(ui);
-    });
     // 0 only when Crumpet Market opens, then every hour, 4 hours, day.
     on!(on_set_check_every, |app, ui, choice| {
         let hours = [0, 1, 4, 24][choice.clamp(0, 3) as usize];
@@ -931,6 +992,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     });
     on!(on_github_signin, |app, ui| { app.github_signin_shown(ui) });
     on!(on_preview, |app, ui, card, row, place| { app.preview(ui, &card, &row, place) });
+    on!(on_look_at_ways, |app, ui| { app.load_pictures(ui) });
     on!(on_find_keyring, |app, ui| { app.find_keyring(ui) });
     on!(on_github_cancel, |app, ui| { app.github_cancel(ui) });
     on!(on_same_search, |app, ui, words| { app.same_search(ui, words.as_str()) });
@@ -1087,6 +1149,10 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     });
     on!(on_add_store, |app, ui, address| { app.request_setting(ui, Change::AddStore(address.into())) });
     on!(on_open_plugin, |app, ui, id| { app.open_plugin(ui, &id) });
+    on!(on_tell_of_plugin, |app, ui, id| { app.tell_of_plugin(ui, &id) });
+    on!(on_plugins_shown, |app, ui| { app.load_plugin_pictures(ui) });
+    on!(on_plugin_sign_in, |app, ui, id| { app.plugin_sign_in(ui, &id) });
+    on!(on_plugin_sign_out, |app, ui, id| { app.plugin_sign_out(ui, &id) });
     on!(on_switch_plugin, |app, ui, id, on| { app.switch_plugin(ui, &id, on) });
     on!(on_remove_plugin, |app, ui, id| { app.remove_plugin(ui, &id) });
     on!(on_show_plugins, |app, ui, view| { app.show_plugins_view(ui, view) });
@@ -1125,9 +1191,9 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         match what.as_str() {
             "flathub" => app.turn_on_flathub(ui),
             "multilib" => app.turn_on_multilib(ui),
-            "snapd" => app.request_setting(ui, Change::SetUp(Helper::Snapd)),
-            "winget" => app.open_app_installer(ui),
-            _ => app.request_setting(ui, Change::SetUp(Helper::Flatpak)),
+            "snapd" => app.request_setting(ui, Change::SetUp(Helper::Snapd, String::new())),
+            "winget" => app.request_setting(ui, Change::SetUpWinget),
+            _ => app.request_setting(ui, Change::SetUp(Helper::Flatpak, String::new())),
         }
     });
     on!(on_unfold_repositories, |app, ui| {
@@ -1159,6 +1225,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         app.choose_on_close(ui, on);
     });
     on!(on_browse_category, |app, ui, name| { app.browse_category(ui, &name, false) });
+    on!(on_show_categories, |app, ui| { app.show_categories(ui) });
     on!(on_row_seen, |app, ui, title| {
         if app.seen_rows.lock().unwrap().insert(title.to_string()) {
             app.load_pictures(ui);
@@ -1183,39 +1250,66 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
             app.load_later_collections(ui);
         }
     });
+    on!(on_similar_seen, |app, ui, row| { app.load_similar_picture(ui, row as usize) });
     on!(on_home_refresh, |app, ui| { app.home_refresh(ui) });
     on!(on_set_auto_update, |app, ui, on| { app.request_setting(ui, Change::AutoUpdate(on)) });
     on!(on_set_windows_apps, |app, ui, on| { app.request_setting(ui, Change::WindowsApps(on)) });
     on!(on_set_android_apps, |app, ui, on| { app.request_setting(ui, Change::AndroidApps(on)) });
     on!(on_set_windows_proton, |app, ui, which| {
-        app.change_windows(ui, None, |choices| {
-            choices.proton = if which == 1 {
-                crumpet_fetch_install::winrun::Proton::Ge
-            } else {
-                crumpet_fetch_install::winrun::Proton::Unset
-            };
-        });
+        use crumpet_fetch_install::winrun::Proton;
+        let proton = match which {
+            1 => Proton::Ge,
+            2 => Proton::Cachyos,
+            _ => Proton::Unset,
+        };
+        app.choose_proton(ui, None, proton);
     });
     on!(on_set_windows_overlay, |app, ui, on| {
-        app.change_windows(ui, None, |choices| choices.overlay = on.then_some(true));
+        let change = move |app: &Arc<App>, ui: &AppWindow| {
+            app.change_windows(ui, None, |choices| choices.overlay = on.then_some(true));
+        };
+        match on {
+            true => app.turn_on_with(ui, crumpet_fetch::told::Helper::MangoHud, change),
+            false => change(&app, ui),
+        }
     });
     on!(on_set_windows_gamemode, |app, ui, on| {
-        app.change_windows(ui, None, |choices| choices.gamemode = on.then_some(true));
+        let change = move |app: &Arc<App>, ui: &AppWindow| {
+            app.change_windows(ui, None, |choices| choices.gamemode = on.then_some(true));
+        };
+        match on {
+            true => app.turn_on_with(ui, crumpet_fetch::told::Helper::GameMode, change),
+            false => change(&app, ui),
+        }
     });
     on!(on_set_windows_app, |app, ui, id, proton, overlay| {
         use crumpet_fetch_install::winrun::Proton;
-        app.change_windows(ui, Some(&id), |choices| {
-            choices.proton = match proton {
-                1 => Proton::Standard,
-                2 => Proton::Ge,
-                _ => Proton::Unset,
-            };
-            choices.overlay = match overlay {
-                1 => Some(true),
-                2 => Some(false),
-                _ => None,
-            };
+        let proton = match proton {
+            1 => Proton::Standard,
+            2 => Proton::Ge,
+            3 => Proton::Cachyos,
+            _ => Proton::Unset,
+        };
+        let shown_for = id.clone();
+        app.choose_proton(ui, Some(&id), proton);
+        let change = move |app: &Arc<App>, ui: &AppWindow| {
+            app.change_windows(ui, Some(&id), |choices| {
+                choices.overlay = match overlay {
+                    1 => Some(true),
+                    2 => Some(false),
+                    _ => None,
+                };
+            });
+        };
+        // (Its Proton alone was changed: what it shows over the game stays as it was.)
+        let shown = app.windows_folder(&shown_for).is_some_and(|folder| {
+            use crumpet_fetch_install::winrun::{app_choices, Choices};
+            Choices::read(&app_choices(&folder)).overlay == Some(true)
         });
+        match overlay {
+            1 if !shown => app.turn_on_with(ui, crumpet_fetch::told::Helper::MangoHud, change),
+            _ => change(&app, ui),
+        }
     });
     on!(on_open_windows_tool, |app, ui, id| {
         let opened = app
@@ -1246,23 +1340,12 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
             app.search(ui, &query);
         }
     });
-    on!(on_set_own_tests, |app, ui, on| {
-        app.update_state(ui, |state| state.settings.hide_own_tests = !on);
-        // A search counts them, and every tile shows them.
-        app.rebuild_catalog();
-        app.refresh_settings(ui);
-        app.refresh(ui);
-        app.load_own_tests();
-        let query = ui.global::<Store>().get_query().to_string();
-        if ui.global::<Store>().get_page() == 1 && !query.trim().is_empty() {
-            app.search(ui, &query);
-        }
-    });
     on!(on_set_essentials, |app, ui, on| {
         app.update_state(ui, |state| state.settings.hide_essentials = !on);
         // What is recommended depends on it: build the catalog again and redraw.
         app.rebuild_catalog();
         app.collections.lock().unwrap().clear();
+        app.giveaways.lock().unwrap().clear();
         app.load_collections(ui);
         app.refresh_settings(ui);
         app.refresh(ui);
@@ -1343,6 +1426,15 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
 
     match options.page {
         Some(crate::tips::PAGE) => app.open_tips(&ui),
+        // (Once the window is up: a TV's page goes there itself, when it hears of it.)
+        Some(crate::categories::PAGE) => {
+            let (app, weak) = (app.clone(), ui.as_weak());
+            slint::Timer::single_shot(std::time::Duration::ZERO, move || {
+                if let Some(ui) = weak.upgrade() {
+                    app.go_to_page(&ui, crate::categories::PAGE);
+                }
+            });
+        }
         Some(page) => store.set_page(page),
         None => {}
     }

@@ -52,7 +52,9 @@ impl App {
     /// Sign in to Epic on Epic's own page: in the store's small window, or on a TV in
     /// Crumpet Browser, which a remote can drive.
     pub fn epic_signin(self: &Arc<Self>, ui: &AppWindow) {
-        self.epic_signin_by(ui, false)
+        if !self.browser_goes_in_first(ui, |store| store.get_epic_state(), App::epic_signin) {
+            self.epic_signin_by(ui, false)
+        }
     }
 
     /// The same on a TV, from another device (see [`App::gog_signin_phone`]).
@@ -76,6 +78,7 @@ impl App {
                 _ if phone => match app.phones_answer(What::Epic, &going)? {
                     Some(code) => {
                         // The codes have done their work; what follows takes a moment.
+                        app.sign_in_asked();
                         app.on_ui(|ui| {
                             let store = ui.global::<Store>();
                             // (Unless Back was pressed just now.)
@@ -161,6 +164,7 @@ impl App {
             count,
         );
         self.toast(ui, &said, false);
+        self.page_after_sign_in(ui, SourceKind::Epic);
         true
     }
 
