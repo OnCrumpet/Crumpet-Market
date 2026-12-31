@@ -625,6 +625,15 @@ impl App {
         *self.tip_pressed.lock().unwrap() = Some((id.to_string(), std::time::Instant::now()));
     }
 
+    /// The press before counts as made just now. (For the tests: a busy computer can take
+    /// longer from one press to the next than a double press does.)
+    #[doc(hidden)]
+    pub fn tip_pressed_just_now(&self) {
+        if let Some((_, at)) = &mut *self.tip_pressed.lock().unwrap() {
+            *at = std::time::Instant::now();
+        }
+    }
+
     /// Bring back all that were put away, also for good.
     pub fn bring_tips_back(self: &Arc<Self>, ui: &AppWindow) {
         // (No suggestion has an empty name. Its button comes up where the last was put away.)
