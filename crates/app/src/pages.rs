@@ -53,6 +53,10 @@ fn names_in_a_line(apps: &[AppCard]) -> SharedString {
     said.into()
 }
 
+/// Where on the TV's Home the row that browses one source stands: after this many of its
+/// rows, without the picks.
+const TV_BROWSE_AFTER: usize = 3;
+
 /// How often the pages have been made again, and how long that took in all, in
 /// thousandths of a millisecond: read by a timed script run (see `script::timings`).
 static REFRESHES: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
@@ -1164,14 +1168,23 @@ impl App {
                     }
                 })
                 .collect();
+            // Both of these are among the first rows: at the end of the page they could never be
+            // reached, for it grows as the remote comes near its end. (Counted without the
+            // picks, which may come after the rest.)
+            let at = (tv.iter().filter(|row| row.look == 3).count() + TV_BROWSE_AFTER).min(tv.len());
             if !recent.is_empty() {
-                tv.push(Section {
-                    title: l("Recent searches"),
-                    apps: ModelRc::new(VecModel::from(recent)),
-                    ..Default::default()
-                });
+                tv.insert(
+                    at,
+                    Section {
+                        title: l("Recent searches"),
+                        apps: ModelRc::new(VecModel::from(recent)),
+                        ..Default::default()
+                    },
+                );
             }
-            tv.extend(self.tv_browse_row(ui, pinned, &known));
+            if let Some(row) = self.tv_browse_row(ui, pinned, &known) {
+                tv.insert(at, row);
+            }
             // The end of the page, once every source has no more: a way back up, and
             // one to fetch it all afresh.
             if store.get_home_ended() {
@@ -1917,6 +1930,9 @@ impl App {
         if !self.real_device || self.platform.read().unwrap().os != crumpet_fetch::platform::Os::Linux {
             return;
         }
+        if !self.state().settings.asks(crate::information::ANTICHEAT) {
+            return;
+        }
         self.job(
             |app| crumpet_fetch::anticheat::load(app.catalog().http().as_ref(), &app.dirs.cache),
             |app, ui, loaded| {
@@ -2000,7 +2016,10 @@ impl App {
         self.job(
             |app| app.catalog().load_ratings(&app.dirs.cache),
             |app, ui, loaded| {
-                if loaded {
+                if app.state().settings.hide_ratings {
+                    // Switched off while they were on their way.
+                    app.catalog().drop_ratings();
+                } else if loaded {
                     app.refresh(ui);
                     let store = ui.global::<Store>();
                     // Only where the ratings service knows the app: a rating its own

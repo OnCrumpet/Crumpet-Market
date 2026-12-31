@@ -99,23 +99,27 @@ fn the_country_for_prices_can_be_chosen_and_is_remembered() {
     assert!(s.store().get_countries().row_data(0).unwrap().on);
 }
 
-/// Android apps on Linux: a switch under What is shown, on every layout, and only on a
-/// device that could run them.
+/// Android apps on Linux: Teacake, among the plugins on every layout and no longer in
+/// Settings, and only on a device that could run them.
 #[test]
 fn android_apps_have_a_switch_where_they_can_run() {
-    let title = "Offer Android apps";
-    let shown = |s: &Session| ElementHandle::find_by_accessible_label(&s.ui, title).any(|_| true);
+    let title = "Use Teacake";
     // (Only what is in view can be found: a window with room for the whole page.)
     let tall = |s: &Session| {
         let width = s.ui.window().size().to_logical(s.ui.window().scale_factor()).width;
-        s.ui.window().set_size(slint::LogicalSize::new(width, 3000.0));
+        s.ui.window().set_size(slint::LogicalSize::new(width, 4000.0));
+    };
+    let about_android = |s: &Session| {
+        let said = s.ui.root_element().query_descendants().match_predicate(|element| {
+            element.accessible_label().is_some_and(|label| label.contains("sets up Android apps to run here"))
+        });
+        said.find_all().len()
     };
     for shell in [Shell::Desktop, Shell::Mobile] {
         let s = start("linux-x64-arch", shell);
         tall(&s);
-        s.store().set_page(3);
-        s.store().set_settings_section(2);
-        assert!(!shown(&s), "{shell:?}: nothing to switch on where they cannot run");
+        s.store().set_page(6);
+        assert!(!s.has(title), "{shell:?}: nothing to switch on where they cannot run");
         s.store().invoke_set_android_apps(true);
         assert!(!s.saved().settings.show_android_apps && !s.store().get_android_apps());
 
@@ -123,44 +127,65 @@ fn android_apps_have_a_switch_where_they_can_run() {
         tall(&s);
         s.store().set_page(3);
         s.store().set_settings_section(2);
-        assert!(shown(&s), "{shell:?}");
-        s.store().invoke_set_android_apps(false);
+        assert_eq!(about_android(&s), 0, "{shell:?}: not in Settings");
+        s.store().set_page(6);
+        s.click(title);
         assert!(!s.saved().settings.show_android_apps && !s.store().get_android_apps());
-        assert!(shown(&s), "{shell:?}: and can be switched on again");
+        assert!(s.has(title), "{shell:?}: and can be switched on again");
         s.click(title);
         assert!(s.saved().settings.show_android_apps && s.store().get_android_apps());
+        // Its page says what it brings with it; there is nothing to remove.
+        s.app.open_plugin(&s.ui, "run:teacake");
+        assert_eq!((s.store().get_plugin().name.as_str(), s.store().get_plugins_view()), ("Teacake", 2));
+        assert!(s.has("Open its website  ↗") && !s.has("Remove Teacake") && !s.has("How safe is it?"));
+        s.click(title);
+        assert!(!s.store().get_plugin().on && !s.store().get_android_apps());
     }
 
+    // A repository's address is not said to be for another device where this will do.
+    let s = start("linux-x64-arch+android", Shell::Desktop);
+    s.store().invoke_set_android_apps(false);
+    s.store().invoke_add_store("https://meadow.example/fdroid/repo".into());
+    let refused = s.store().get_store_refused();
+    assert_eq!(refused, "This store has Android apps. To add it, switch on Teacake in Plugins first.");
+
     let tv = start("linux-tv+android", Shell::Tv);
-    for key in [Key::UpArrow, Key::UpArrow, Key::UpArrow] {
-        tv.press(key);
-    }
-    for _ in 0..4 {
-        tv.press(Key::RightArrow);
-    }
-    tv.press(Key::Return);
-    assert_eq!(tv.store().get_page(), 3);
-    tv.tv_down_to("Offer Android apps, set up to run here through Teacake");
+    tv.tv_tab("Plugins");
+    let label = "Offer Android apps, set up to run here through Teacake";
+    tv.tv_down_to(label);
     assert!(tv.store().get_android_apps());
     tv.press(Key::Return);
     assert!(!tv.store().get_android_apps(), "OK switches it");
-    // The rows of the repositories, above it, come and go with it. The highlight stays.
-    let label = "Offer Android apps, set up to run here through Teacake";
+    // The rows of the repositories, below it, come and go with it. The highlight stays.
     for on in [true, false] {
         assert!(tv.focused().is_some_and(|row| row.starts_with(label)), "{:?}", tv.focused());
         assert_eq!(tv.store().get_repositories_here(), !on);
         // And so does what is said of it beside the list.
-        let said = tv.ui.root_element().query_descendants().match_predicate(|element| {
-            element.accessible_label().is_some_and(|label| label.contains("sets up Android apps to run here"))
-        });
-        assert_eq!(said.find_all().len(), 1, "{on}");
+        assert_eq!(about_android(&tv), 1, "{on}");
         tv.press(Key::Return);
     }
-    // The row after it still answers to the remote.
-    let before = tv.saved().settings.include_prereleases;
+    // Rows above it come and go too (Flatpak is set up, say), and it is still the one.
+    for there in [true, false] {
+        tv.store().set_can_set_up_flatpak(there);
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(400));
+        assert!(tv.focused().is_some_and(|row| row.starts_with(label)), "{there}: {:?}", tv.focused());
+        assert_eq!(about_android(&tv), 1, "{there}: and what is said beside it");
+        let was = tv.store().get_android_apps();
+        tv.press(Key::Return);
+        assert_ne!(tv.store().get_android_apps(), was, "{there}: OK is still for it");
+    }
+    // The rows on both sides of it still answer to the remote, and so do those of Settings.
     tv.press(Key::DownArrow);
-    let on = tv.focused().expect("the highlight is on something");
-    assert!(!on.starts_with(title), "{on}");
+    assert!(tv.focused().is_some_and(|row| !row.starts_with(label)), "{:?}", tv.focused());
+    tv.press(Key::UpArrow);
+    assert!(tv.focused().is_some_and(|row| row.starts_with(label)), "{:?}", tv.focused());
+    tv.press(Key::UpArrow);
+    assert!(tv.focused().is_some_and(|row| row.starts_with("App repositories")), "{:?}", tv.focused());
+    let tv = start("linux-tv+android", Shell::Tv);
+    tv.tv_tab("Settings");
+    let before = tv.saved().settings.include_prereleases;
+    tv.tv_down_to("Also show apps that do not run on this device");
+    tv.press(Key::DownArrow);
     tv.press(Key::Return);
     assert_ne!(tv.saved().settings.include_prereleases, before);
 }
@@ -173,7 +198,7 @@ fn an_android_app_that_is_here_is_looked_after_with_the_switch_off() {
     let seed = r#"{"settings":{"welcomed":true},"library":[
       {"id":"fdroid:org.example.lantern","name":"Lantern","version":"1.2","store_managed":true,
        "path":"{root}/Applications/Android/org.example.lantern/run","installed_at":1700000000}]}"#;
-    let offered = |s: &Session| s.store().get_sources().iter().any(|source| source.id == "fdroid");
+    let offered = |s: &Session| s.store().get_sources().iter().any(|source| source.id == "fdroid" && source.on);
     let refused = "F-Droid is not available on Arch Linux";
     let on_home = |s: &Session| s.store().get_sections().iter().any(|row| row.title.starts_with("New on F-Droid"));
 
@@ -323,7 +348,7 @@ fn the_word_before_a_first_android_app_is_its_own() {
 }
 
 #[test]
-fn settings_come_in_sections_and_windows_apps_have_choices_of_their_own() {
+fn settings_come_in_sections_and_how_windows_apps_run_is_kept() {
     // On a desktop: one section at a time. General first; a setting elsewhere is in its section.
     let s = start("linux-x64-debian", Shell::Desktop);
     s.click("Settings");
@@ -336,8 +361,6 @@ fn settings_come_in_sections_and_windows_apps_have_choices_of_their_own() {
     s.click("Library");
     s.click("Settings");
     assert_eq!(s.store().get_settings_section(), 0);
-    // The Windows section is only offered where Windows apps can run; not on this stand-in.
-    assert!(!s.has("Windows apps"));
 
     // How Windows apps run is kept where their launchers read it, and shown back. (Their
     // performance figures are MangoHud's, which is here already.)
@@ -366,25 +389,13 @@ fn settings_come_in_sections_and_windows_apps_have_choices_of_their_own() {
     // On a TV: the sections are a list on the left. Left goes to it, Down along it,
     // Right into the section pointed at.
     let tv = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
-    // (Up past today's picks, to search, to the tabs.)
-    for key in [
-        Key::UpArrow,
-        Key::UpArrow,
-        Key::UpArrow,
-        Key::RightArrow,
-        Key::RightArrow,
-        Key::RightArrow,
-        Key::RightArrow,
-        Key::Return,
-    ] {
-        tv.press(key);
-    }
+    tv.tv_tab("Settings");
     assert_eq!(tv.store().get_page(), 3);
     assert!(tv.has("What is shown") && tv.has("This TV"));
     // Left, Down to Family, Right: the first setting of that section is the one OK
-    // changes. Windows apps, which do not run on this TV, is stepped over on the way.
+    // changes.
     tv.press(Key::LeftArrow);
-    for _ in 0..5 {
+    for _ in 0..4 {
         tv.press(Key::DownArrow);
     }
     tv.press(Key::RightArrow);
@@ -397,8 +408,8 @@ fn settings_come_in_sections_and_windows_apps_have_choices_of_their_own() {
     assert!(tv.saved().settings.family_mode);
     // Above the first section is This TV, its own page, as on a desktop or a phone.
     tv.press(Key::LeftArrow);
-    // (From Family: Accounts, Privacy, What is shown, Sources, General, This TV.)
-    for _ in 0..6 {
+    // (From Family: Accounts, Privacy, What is shown, General, This TV.)
+    for _ in 0..5 {
         tv.press(Key::UpArrow);
     }
     tv.press(Key::Return);
@@ -429,19 +440,23 @@ fn one_windows_app_can_have_a_proton_of_its_own() {
         s.store().invoke_set_windows_app(ID.into(), 0, 0);
         assert!(its(&s) == Some(0) && !protons::is_chosen(&s.dirs), "{shell:?}");
 
-        s.store().set_page(3);
-        s.click("Windows apps");
+        // (Proton is a plugin: its choices, and each app's, are there.)
         match shell {
             Shell::Tv => {
+                s.tv_tab("Plugins");
+                s.press(Key::DownArrow);
+                s.tv_down_to("Winspect: Proton version for Windows apps");
                 for (say, now) in [("Standard", 1), ("GE-Proton", 2), ("Proton-CachyOS", 3)] {
-                    s.click("Winspect: Proton version for Windows apps");
+                    s.press(Key::Return);
                     assert_eq!(its(&s), Some(now));
                     assert!(s.has(say), "{say}");
                 }
-                s.click("Proton version for Windows apps");
+                s.tv_up_to("Proton version for Windows apps");
+                s.press(Key::Return);
                 assert_eq!(s.store().get_windows_proton(), 1);
             }
             _ => {
+                s.open_plugin("run:proton");
                 s.click("Winspect, Proton version: Proton-CachyOS");
                 assert_eq!(its(&s), Some(3));
             }
@@ -644,15 +659,7 @@ fn recommending_the_apps_everyone_knows_can_be_switched_off() {
     assert!(s.store().get_show_essentials() && !s.saved().settings.hide_essentials);
     // On a TV it is a row in Settings.
     let tv = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
-    // Up past today's picks first.
-    tv.press(Key::UpArrow);
-    tv.press(Key::UpArrow);
-    tv.press(Key::UpArrow);
-    tv.press(Key::RightArrow);
-    tv.press(Key::RightArrow);
-    tv.press(Key::RightArrow);
-    tv.press(Key::RightArrow);
-    tv.press(Key::Return);
+    tv.tv_tab("Settings");
     tv.tv_down_to("Recommend the apps everyone knows, on Home and in searches");
     tv.press(Key::Return);
     assert!(tv.saved().settings.hide_essentials, "OK on the row switches it off");
@@ -1562,13 +1569,7 @@ fn arch_with_one_kernel_is_offered_a_second_to_start_from() {
         match shell {
             Shell::Tv => {
                 // To Settings with the remote, as the TV's own test of its settings goes.
-                for _ in 0..3 {
-                    s.press(Key::UpArrow);
-                }
-                for _ in 0..4 {
-                    s.press(Key::RightArrow);
-                }
-                s.press(Key::Return);
+                s.tv_tab("Settings");
                 assert_eq!(s.store().get_page(), 3);
                 s.tv_down_to("Keep a second kernel");
                 assert!(s.has(line));
@@ -1621,13 +1622,7 @@ fn a_whole_image_system_goes_back_to_its_previous_image_from_settings() {
         assert_eq!(s.store().get_system_rollback(), "45.20261201.0", "{shell:?}");
         match shell {
             Shell::Tv => {
-                for _ in 0..3 {
-                    s.press(Key::UpArrow);
-                }
-                for _ in 0..4 {
-                    s.press(Key::RightArrow);
-                }
-                s.press(Key::Return);
+                s.tv_tab("Settings");
                 assert_eq!(s.store().get_page(), 3);
                 s.tv_down_to("Go back to the previous system");
                 assert!(s.has(line));
@@ -1711,25 +1706,34 @@ fn saving_the_list_keeps_one_from_another_device_that_waits_there() {
     assert_eq!(s.store().get_toast(), format!("Your list of apps was saved to {}", file.display()));
 }
 
-/// Other places are asked about an app only where the switch is on, and never about one
-/// from a list the person added.
+/// Other places are asked about an app only where they are on in Plugins, and never about
+/// one from a list the person added.
 #[test]
 fn other_places_are_not_asked_about_an_app_where_that_is_off_or_the_list_is_the_persons() {
-    let asked = |s: &Session| std::fs::read_dir(s.dirs.cache.join("meta")).map_or(0, |found| found.count());
+    // (The record of an app names each place it was asked of, whatever came of it.)
+    let asked = |s: &Session, app: &str| {
+        s.app.open(&s.ui, app);
+        let records = std::fs::read_dir(s.dirs.cache.join("meta")).into_iter().flatten().flatten();
+        let read = |file: std::fs::DirEntry| serde_json::from_slice(&std::fs::read(file.path()).unwrap()).unwrap();
+        let records: Vec<serde_json::Value> = records.map(read).collect();
+        let count = |of: &serde_json::Value| of.as_object().map_or(0, |places| places.len());
+        records.iter().map(|record| count(&record["checked"]) + count(&record["failed"])).sum::<usize>()
+    };
+    let old = r#"{"settings":{"welcomed":true,"no_look_ups":true}}"#;
     for shell in [Shell::Desktop, Shell::Tv] {
         let s = start("linux-x64-debian", shell);
         s.store().invoke_add_store(crumpet_fetch::demo::OWN_SOURCE.into());
         s.store().invoke_gate_answer(true);
-        s.app.open(&s.ui, "own:workshop-apps/gauge");
+        assert_eq!(asked(&s, "own:workshop-apps/gauge"), 0, "{shell:?}: a list of the person's own");
         assert!(s.store().get_details_error().is_empty(), "{}", s.store().get_details_error());
-        assert_eq!(asked(&s), 0, "{shell:?}: a list of the person's own");
-        assert!(s.store().get_look_ups(), "on, as before");
-        s.store().invoke_set_look_ups(false);
-        assert!(s.saved().settings.no_look_ups && !s.store().get_look_ups());
-        s.app.open(&s.ui, "github:tidewave/tidewave");
-        assert_eq!(asked(&s), 0, "{shell:?}: switched off");
-        s.store().invoke_set_look_ups(true);
-        s.app.open(&s.ui, "github:relay-app/relay");
-        assert!(asked(&s) > 0, "{shell:?}: switched on again");
+        assert!(asked(&s, "github:relay-app/relay") > 0, "{shell:?}: on to begin with");
+        // Whoever had them all off as one has each of them off.
+        let s = start_with("linux-x64-debian", shell, Some(old));
+        assert_eq!(asked(&s, "github:relay-app/relay"), 0, "{shell:?}: switched off");
+        s.store().invoke_switch_plugin("info:osv".into(), true);
+        let kept = s.saved().settings;
+        // (The old switch stays off with any of them, for whoever goes back to an older one.)
+        assert!(kept.no_look_ups && kept.not_asked.iter().any(|id| id == "wikidata"), "{:?}", kept.not_asked);
+        assert!(!kept.not_asked.iter().any(|id| id == "osv"));
     }
 }

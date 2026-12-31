@@ -12,6 +12,12 @@ use std::path::PathBuf;
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
+/// Of the choices that wait for Proton-CachyOS (the file each is kept in, and what that said
+/// before), those that still say it.
+fn still_chosen(chosen: Vec<(PathBuf, Proton)>) -> Vec<(PathBuf, Proton)> {
+    chosen.into_iter().filter(|(file, _)| Choices::read(file).proton == Proton::Cachyos).collect()
+}
+
 /// Each file these were chosen in says again what it said before, unless something else was
 /// chosen there since. (Where it was chosen twice, what counts is what the last time said: the
 /// one before was let go of by then.)
@@ -26,12 +32,6 @@ fn put_back(chosen: Vec<(PathBuf, Proton)>) {
 }
 
 impl App {
-    /// Is there something Proton-CachyOS is wanted for? Not where the person wants no Windows
-    /// apps and has none, whatever was chosen for them once.
-    fn wants_cachyos(&self) -> bool {
-        protons::is_wanted(&self.dirs, !self.state().settings.hide_windows_apps)
-    }
-
     /// Run Windows apps on this Proton: all of them, or (given an id) one. One that is not
     /// here yet is fetched at once, and until it is, they run as they did.
     pub(crate) fn choose_proton(self: &Arc<Self>, ui: &AppWindow, id: Option<&str>, proton: Proton) {
@@ -48,11 +48,26 @@ impl App {
         self.let_go_of_cachyos(ui);
     }
 
+    /// Is Proton-CachyOS wanted for anything? Not where the person wants no Windows apps and has
+    /// none, whatever was chosen for them once.
+    fn wants_cachyos(&self) -> bool {
+        protons::is_wanted(&self.dirs, self.state().settings.switches().windows_apps)
+    }
+
     /// Where nobody wants it any more, what is on its way is let go of.
-    pub(crate) fn let_go_of_cachyos(&self, ui: &AppWindow) {
+    fn let_go_of_cachyos(&self, ui: &AppWindow) {
         if !self.wants_cachyos() {
             self.cachyos_stop.store(true, Ordering::SeqCst);
             ui.global::<Store>().set_proton_step("".into());
+        }
+    }
+
+    /// Windows apps were switched on or off. The choice stays either way: off, nothing is
+    /// fetched for it, and on again, it is.
+    pub(crate) fn windows_apps_switched(self: &Arc<Self>, ui: &AppWindow) {
+        self.let_go_of_cachyos(ui);
+        if self.wants_cachyos() && protons::here(&self.dirs).is_none() && self.real_device {
+            self.bring_cachyos(None);
         }
     }
 
@@ -101,13 +116,14 @@ impl App {
                     Ok(()) => {
                         app.toast(ui, &format!("{CACHYOS} is ready. Windows apps you chose it for run on it."), false)
                     }
-                    // Stopped, and chosen again since.
-                    Err(Error::Cancelled) if app.wants_cachyos() => {
-                        // (Each still waits for it, and is put back should this one fail.)
-                        app.cachyos_chosen.lock().unwrap().extend(chosen);
-                        return app.bring_cachyos(None);
+                    // Stopped. What it is still chosen for goes back to what it was if the next
+                    // try fails; and that is now where it was chosen again since.
+                    Err(Error::Cancelled) => {
+                        drop(app.cachyos_chosen.lock().unwrap().splice(..0, still_chosen(chosen)));
+                        if app.wants_cachyos() {
+                            return app.bring_cachyos(None);
+                        }
                     }
-                    Err(Error::Cancelled) => {}
                     // The one that is here goes on being used; the next check tries again.
                     Err(_) if quiet => {}
                     Err(e) => {
@@ -150,7 +166,7 @@ impl App {
         match (self.wants_cachyos(), protons::here(&self.dirs)) {
             (true, _) => self.bring_cachyos(None),
             (false, Some(_)) => {
-                let (dirs, offered) = (self.dirs.clone(), !self.state().settings.hide_windows_apps);
+                let (dirs, offered) = (self.dirs.clone(), self.state().settings.switches().windows_apps);
                 std::thread::spawn(move || protons::remove(&dirs, offered));
             }
             (false, None) => {}
@@ -161,6 +177,25 @@ impl App {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Stopped and tried again, a choice that cannot be had still goes back to what it was
+    /// before the first try; one that was changed meanwhile stays as it is.
+    #[test]
+    fn a_choice_that_cannot_be_had_goes_back_also_after_a_stop() {
+        let dir = std::env::temp_dir().join(format!("crumpet-proton-choices-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let file = |name: &str, proton: Proton| {
+            let file = dir.join(name);
+            Choices { proton, ..Choices::default() }.write(&file).unwrap();
+            file
+        };
+        let (kept, changed) = (file("kept.json", Proton::Cachyos), file("changed.json", Proton::Standard));
+        let waiting = still_chosen(vec![(kept.clone(), Proton::Ge), (changed.clone(), Proton::Ge)]);
+        assert_eq!(waiting, [(kept.clone(), Proton::Ge)]);
+        put_back(waiting);
+        assert!(Choices::read(&kept).proton == Proton::Ge && Choices::read(&changed).proton == Proton::Standard);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     /// Where it could not be fetched, every choice of it is what it was before; one that was
     /// changed to something else meanwhile is left alone.

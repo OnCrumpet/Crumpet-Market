@@ -231,9 +231,18 @@ on it.
 source, not as long as all of them added together, and the results are merged in a
 fixed order so the list comes out the same every time.
 
-**Switching sources off.** Settings lists every source this device has, each with a
+**Switching sources off.** Plugins lists every source this device has, each with a
 switch. Results can also be narrowed to one source with the chips under the search
 box.
+
+**Everything Market is made of is a plugin** (`plugins.rs`, `information.rs`). Not only
+the sources: each place that tells about apps (Wikidata, OSV.dev, ProtonDB, the ratings
+service) has a card and a switch of its own, and what is switched off is not asked at all.
+A plugin that is an app itself, as Steam is, has no second page: its switch, sign-in and
+settings are the "Plugin" tab of the app's page. Which plugin is which app is one table,
+in `plugin_looks.rs`, with where each one's picture comes from. Pictures are fetched from
+the plugin's own site when Plugins is opened, and never shipped: they belong to their
+owners.
 
 **One app, several sources** (`merge.rs`). The same app in a repository, on Flathub
 and on its release page is one result, marked with how many sources carry it. Its
@@ -281,7 +290,7 @@ with, on a device like the one it was done on: there a pass is a mark on the til
 half a year, and a failure one against that very version. In a search a pass is worth
 0.03, about twice the installs on Flathub, and a failure takes 0.10 away: enough to
 settle a close race. It is no list of approved apps: an app without a test is neither
-hidden nor marked, and a test has no word for payment. One switch in Settings turns it
+hidden nor marked, and a test has no word for payment. One switch in Plugins turns it
 off, and nothing is fetched then.
 
 ### The home page
@@ -525,7 +534,7 @@ five ratings shows none.
 Written reviews come from the same service, for apps it knows, up to eight, best
 first. A request for reviews names the app, so Crumpet Market sends as little as it can with
 it: no user id, a system name of "unknown" and no app version, where other stores
-send a hash of the user and machine. The Settings switch covers ratings and reviews
+send a hash of the user and machine. The switch in Plugins covers ratings and reviews
 together, says this in its description, and stops both.
 
 ### Signs of how much an app is used
@@ -644,12 +653,12 @@ All three are Slint components in one program, chosen when it starts
 split-screen tablet and a narrow desktop window all get the phone layout. The
 screenshots in `docs/screenshots/` are made by the real program, driven by a script.
 
-- **Desktop**: a sidebar (Discover, Search, Library, Settings), an always-visible
+- **Desktop**: a sidebar (Discover, Search, Library, Plugins, Settings), an always-visible
   search box, a spotlight and category chips, and a grid of cards that reflows with
   the window. Fully usable from the keyboard: Ctrl+K or `/` to search, Escape or
   Alt+Left to go back, Tab through every control with a visible focus ring. Browse
   pages keep their place while an app's page is open.
-- **Phone**: one column, four tabs along the bottom, full-screen app pages. Android's
+- **Phone**: one column, five tabs along the bottom, full-screen app pages. Android's
   Back button leaves an app's page. Safe-area insets are respected.
 - **TV**: no pointer (but a gaming handheld's desktop shows this layout too, so all that
   OK does a press does as well). Exactly one focused element, with a thick white outline; what is
@@ -822,10 +831,10 @@ The TV interface follows Android TV's published guidance, and tvOS's where they 
 | Text readable from 3 m | [Design for TV](https://developer.android.com/design/ui/tv/guides/foundations/design-for-tv) | Body text 12 to 14dp |
 | Four cards fill a row | [Cards](https://developer.android.com/design/ui/tv/guides/components/cards) | Four tiles a row, 20dp apart |
 
-**Getting around.** Tabs along the top (Home, Library, Settings and the device's own
-page), a wide search bar under them, then rows of apps with the focused one described
-in large type. Up from the apps reaches search, then the tabs; Left and Right move
-along; OK or Down goes in. Back closes the list of files, then the app's page, then
+**Getting around.** Tabs along the top (Home, Library, Categories, Plugins, Make
+Crumpet better, Settings and the device's own page), a wide search bar under them, then
+rows of apps with the focused one described in large type. Up from the apps reaches
+search, then the tabs; Left and Right move along; OK or Down goes in. Back closes the list of files, then the app's page, then
 goes up to the bar, then Home. The search bar stays in place on a page of results, so
 the next search is one press away, and typing with it highlighted goes straight in.
 

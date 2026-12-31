@@ -100,7 +100,7 @@ fn python_goes_in_first_and_then_windows_programs_are_looked_for() {
     assert!(!s.offers_windows.load(Ordering::SeqCst));
     let problem = s.ui.global::<Store>().get_install_problem();
     assert_eq!(problem.summary, "Marlin Launcher could not be installed.");
-    assert_eq!(problem.detail, "Windows apps are switched off in Settings.");
+    assert_eq!(problem.detail, "Windows apps are switched off in Plugins.");
 
     // Nor are they offered once Python has come for something else, unless they are wanted.
     for (name, hidden) in [("for-another", true), ("for-another-and-wanted", false)] {

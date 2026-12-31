@@ -79,6 +79,17 @@ export component AppWindow inherits Window {
     // own.)
     property <bool> long-text: effective != Shell.tv && Store.system-log-open;
     changed long-text => { Store.busy(root.long-text); }
+    // Back from one source goes to Plugins when it was chosen there, until another page
+    // was gone to.
+    property <int> page: Store.page;
+    changed page => {
+        if (root.page != 1) {
+            Store.from-plugins = false;
+        }
+        if (root.page == 6) {
+            Store.plugins-shown();
+        }
+    }
     // (A tablet's status bar and gesture bar lie over the window; on a computer both are 0.
     // So may a keyboard, and every page ends where that begins.)
     if effective == Shell.desktop : DesktopShell {

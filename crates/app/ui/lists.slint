@@ -2965,6 +2965,8 @@ export component ResultOrder inherits ChipRow {
 
 // One source by itself: what it puts forward, and searches narrowed to it.
 export component SourceBrowser inherits ChipRow {
+    // On the page of Plugins, which Back then goes to again.
+    in property <bool> from-plugins;
     accessible-role: groupbox;
     accessible-label: Store.pinned-source != "" ? @tr("Browsing") : @tr("Browse one source");
     height: 36px;
@@ -2985,7 +2987,13 @@ export component SourceBrowser inherits ChipRow {
         text: source.label;
         selected: source.on;
         accessible-label: @tr("Browse {}", source.label);
-        clicked => { Store.browse-source(source.on ? "" : source.id); }
+        clicked => {
+            Store.browse-source(source.on ? "" : source.id);
+            // (Chosen on the page of results, Back goes where it would have gone.)
+            if (root.from-plugins) {
+                Store.from-plugins = true;
+            }
+        }
     }
 }
 

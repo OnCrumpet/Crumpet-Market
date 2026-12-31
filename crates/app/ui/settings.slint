@@ -91,6 +91,345 @@ export component SettingsCard inherits Rectangle {
     }
 }
 
+// Where sign-ins are kept, said before any of them is asked for.
+export component KeysKept inherits VerticalLayout {
+    if Store.keys-in-file || Store.keys-trouble || Store.keys-in-keyring : SettingsCard {
+        title: @tr("Where sign-ins are kept");
+        if Store.keys-in-file : Callout { text: SettingsWords.keys-file; }
+        if Store.keys-in-file && Store.keyring-apps : HorizontalLayout {
+            alignment: start;
+            Button { text: @tr("Find a keyring app"); clicked => { Store.find-keyring(); } }
+        }
+        if Store.keys-trouble : Callout { text: SettingsWords.keys-trouble; }
+        if Store.keys-in-keyring : Text {
+            text: SettingsWords.keys-keyring;
+            color: Theme.text-dim;
+            font-size: Theme.text-body;
+            wrap: word-wrap;
+        }
+    }
+}
+
+// The accounts, each a card: in Settings, and on the page of the plugin each belongs to.
+export component SteamAccount inherits SettingsCard {
+    in property <bool> compact;
+    title: @tr("Steam");
+    Text {
+        text: Store.steam-signed-in ? @tr("Signed in. Crumpet Market knows {} in your Steam library, marks them Owned, and shows how long you have played them.", Store.steam-summary) : Store.steam-state == 1 ? @tr("Sign in on Steam's page in the window that opened. Close it to stop.") : Store.steam-state == 2 ? @tr("Sign in on Steam's page in Crumpet Browser, then choose to share your library.") : Store.steam-state == 3 ? @tr("Scan this with the Steam app on your phone and approve the sign-in there.") : SettingsWords.steam;
+        color: Theme.text-dim;
+        font-size: Theme.text-body;
+        wrap: word-wrap;
+    }
+    if Store.steam-signed-in && Store.steam-key-state != 0 : VerticalLayout {
+        spacing: 10px;
+        Text {
+            text: Store.steam-key-state == 1 ? @tr("Keep your Steam hours and library up to date? Crumpet Market can keep a Steam Web API key for your account, made on Steam's own page. It reads what you own, how long you have played and which achievements you have. It cannot buy or sell anything or change your account, but whoever holds it can also see and decline your trade offers, so it is kept where your sign-ins are kept and nowhere else.")
+                : Store.steam-key-state == 2 ? @tr("Steam asks you to accept its Web API terms before it makes a key. Crumpet Market then asks Steam for one, and you approve it in the Steam app on your phone.")
+                : Store.steam-key-state == 3 ? @tr("Approve the request in the Steam app on your phone. Crumpet Market waits a few minutes.")
+                : Store.steam-key-state == 4 ? @tr("Crumpet Market keeps a Steam Web API key for your account, to keep your hours and library up to date and show your achievements.") + (Store.steam-key-note != "" ? " " + Store.steam-key-note : "")
+                : Store.steam-key-note;
+            color: Store.steam-key-state == 5 ? Theme.warn : Theme.text-dim;
+            font-size: Theme.text-body;
+            wrap: word-wrap;
+        }
+        FlexboxLayout {
+            spacing: 10px;
+            if Store.steam-key-state == 1 : Button { text: @tr("Keep them up to date"); primary: true; clicked => { Store.steam-key-answer(1); } }
+            if Store.steam-key-state == 1 : Button { text: @tr("Not now"); primary: false; clicked => { Store.steam-key-answer(0); } }
+            if Store.steam-key-state == 2 : Button { text: @tr("Read Steam's terms"); primary: false; clicked => { Store.steam-key-answer(5); } }
+            if Store.steam-key-state == 2 : Button { text: @tr("Accept and ask Steam"); primary: true; clicked => { Store.steam-key-answer(2); } }
+            if Store.steam-key-state == 2 || Store.steam-key-state == 3 : Button { text: @tr("Cancel"); primary: false; clicked => { Store.steam-key-answer(3); } }
+            if Store.steam-key-state == 4 : Button { text: @tr("Remove the key"); primary: false; clicked => { Store.steam-key-answer(4); } }
+            if Store.steam-key-state == 5 && Store.steam-key-note != "" : Button { text: @tr("OK"); primary: false; clicked => { Store.steam-key-answer(3); } }
+        }
+    }
+    if Store.steam-signed-in && Store.steam-note != "" : Text {
+        text: Store.steam-note;
+        color: Theme.warn;
+        font-size: Theme.text-body;
+        wrap: word-wrap;
+    }
+    if (!Store.steam-signed-in || Store.steam-note != "") && Store.steam-state == 0 : VerticalLayout {
+        spacing: 10px;
+        HorizontalLayout {
+            spacing: 12px;
+            VerticalLayout {
+                alignment: center;
+                Button { primary: true; text: @tr("Sign in with a QR code"); min-width: 200px; accessible-label: @tr("Sign in to Steam with a QR code"); clicked => { Store.steam-signin-qr(); } }
+            }
+            if !compact : Text { horizontal-stretch: 1; text: SettingsWords.steam-phone; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; vertical-alignment: center; }
+        }
+        // (On a phone under its button: beside it was a column of one word a line.)
+        if compact : Text { text: SettingsWords.steam-phone; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
+        HorizontalLayout {
+            spacing: 12px;
+            VerticalLayout {
+                alignment: center;
+                Button { text: @tr("Sign in in a browser"); primary: false; min-width: 200px; accessible-label: @tr("Sign in to Steam in a browser"); clicked => { Store.steam-signin(); } }
+            }
+            if !compact : Text { horizontal-stretch: 1; text: @tr("Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself, and stays signed in so that it can bring them up to date about once a day, unseen. Your Steam sign-in stays in that window: Crumpet Market never gets it."); color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; vertical-alignment: center; }
+        }
+        if compact : Text { text: @tr("Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself, and stays signed in so that it can bring them up to date about once a day, unseen. Your Steam sign-in stays in that window: Crumpet Market never gets it."); color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
+    }
+    if Store.steam-state == 3 : HorizontalLayout {
+        alignment: start;
+        spacing: 16px;
+        Rectangle {
+            width: 216px;
+            height: 216px;
+            border-radius: Theme.corner-large;
+            background: white;
+            accessible-role: AccessibleRole.image;
+            accessible-label: @tr("QR code to scan with the Steam app");
+            if Store.steam-qr.width > 0 : Image {
+                width: 200px;
+                height: 200px;
+                source: Store.steam-qr;
+                image-rendering: pixelated;
+            }
+            if Store.steam-qr.width == 0 : Busy { }
+        }
+        VerticalLayout {
+            alignment: center;
+            spacing: 6px;
+            Text { text: Store.steam-qr-scanned ? @tr("Scanned. Approve it in the Steam app.") : @tr("Waiting for the Steam app…"); color: Theme.text; font-size: Theme.text-label; font-weight: 600; }
+            Text { text: @tr("The code refreshes by itself."); color: Theme.text-dim; font-size: Theme.text-small; }
+        }
+    }
+    // A review posted from here signed them in there, with nobody signed in above.
+    if Store.steam-session-left && Store.steam-state == 0 : Text {
+        text: SettingsWords.steam-left;
+        color: Theme.text-dim;
+        font-size: Theme.text-body;
+        wrap: word-wrap;
+    }
+    HorizontalLayout {
+        alignment: start;
+        spacing: 8px;
+        if Store.steam-state != 0 : Button { text: @tr("Stop waiting"); primary: false; accessible-label: @tr("Stop waiting for Steam"); clicked => { Store.steam-cancel(); } }
+        if (Store.steam-signed-in || Store.steam-session-left) && Store.steam-state == 0 : ConfirmButton { label: @tr("Sign out"); ask: @tr("Press again to sign out"); name: @tr("Sign out of Steam"); ask-name: @tr("Confirm signing out of Steam"); confirmed => { Store.steam-signout(); } }
+    }
+}
+
+export component GogAccount inherits SettingsCard {
+    title: @tr("GOG");
+    Text {
+        text: Store.gog-signed-in ? @tr("Signed in. Crumpet Market knows {} in your GOG library and marks them Owned.", Store.gog-summary) : Store.gog-state == 1 ? @tr("Sign in on GOG's page in the window that opened. Close it to stop.") : SettingsWords.gog + " " + SettingsWords.gog-window;
+        color: Theme.text-dim;
+        font-size: Theme.text-body;
+        wrap: word-wrap;
+    }
+    if Store.gog-session-left && Store.gog-state == 0 : Text {
+        text: SettingsWords.gog-left;
+        color: Theme.text-dim;
+        font-size: Theme.text-body;
+        wrap: word-wrap;
+    }
+    HorizontalLayout {
+        alignment: start;
+        spacing: 8px;
+        if !Store.gog-signed-in && Store.gog-state == 0 : Button { primary: true; text: @tr("Sign in to GOG"); clicked => { Store.gog-signin(); } }
+        if Store.gog-state != 0 : Button { text: @tr("Stop waiting"); primary: false; accessible-label: @tr("Stop waiting for GOG"); clicked => { Store.gog-cancel(); } }
+        if (Store.gog-signed-in || Store.gog-session-left) && Store.gog-state == 0 : ConfirmButton { label: @tr("Sign out"); ask: @tr("Press again to sign out"); name: @tr("Sign out of GOG"); ask-name: @tr("Confirm signing out of GOG"); confirmed => { Store.gog-signout(); } }
+    }
+    if Store.gog-signed-in && Store.gog-galaxy-possible : ToggleRow {
+        title: @tr("Record achievements in GOG games");
+        about: SettingsWords.gog-achievements;
+        checked: Store.gog-galaxy;
+        toggled(on) => { Store.set-gog-galaxy(on); }
+    }
+    if Store.gog-signed-in && Store.gog-playtime-possible : ToggleRow {
+        title: @tr("Tell GOG how long you play");
+        about: SettingsWords.gog-playtime;
+        checked: Store.gog-playtime;
+        toggled(on) => { Store.set-gog-playtime(on); }
+    }
+}
+
+export component EpicAccount inherits SettingsCard {
+    title: @tr("Epic Games");
+    Text {
+        text: Store.epic-signed-in ? @tr("Signed in. Crumpet Market knows {} in your Epic library and marks them Owned.", Store.epic-summary) : Store.epic-state == 1 ? @tr("Sign in on Epic's page in the window that opened. Close it to stop.") : SettingsWords.epic + " " + SettingsWords.epic-window;
+        color: Theme.text-dim;
+        font-size: Theme.text-body;
+        wrap: word-wrap;
+    }
+    HorizontalLayout {
+        alignment: start;
+        spacing: 8px;
+        if !Store.epic-signed-in && Store.epic-state == 0 : Button { primary: true; text: @tr("Sign in to Epic"); clicked => { Store.epic-signin(); } }
+        if Store.epic-state != 0 : Button { text: @tr("Stop waiting"); primary: false; accessible-label: @tr("Stop waiting for Epic"); clicked => { Store.epic-cancel(); } }
+        if Store.epic-signed-in && Store.epic-state == 0 : ConfirmButton { label: @tr("Sign out"); ask: @tr("Press again to sign out"); name: @tr("Sign out of Epic"); ask-name: @tr("Confirm signing out of Epic"); confirmed => { Store.epic-signout(); } }
+    }
+}
+
+export component AmazonAccount inherits SettingsCard {
+    title: @tr("Amazon Games");
+    Text {
+        text: Store.amazon-signed-in ? @tr("Signed in. Crumpet Market knows {} in your Amazon library and marks them Owned.", Store.amazon-summary) : Store.amazon-state == 1 ? @tr("Sign in on Amazon's page in the window that opened. Close it to stop.") : SettingsWords.amazon;
+        color: Theme.text-dim;
+        font-size: Theme.text-body;
+        wrap: word-wrap;
+    }
+    HorizontalLayout {
+        alignment: start;
+        spacing: 8px;
+        if !Store.amazon-signed-in && Store.amazon-state == 0 : Button { primary: true; text: @tr("Sign in to Amazon"); clicked => { Store.amazon-signin(); } }
+        if Store.amazon-state != 0 : Button { text: @tr("Stop waiting"); primary: false; accessible-label: @tr("Stop waiting for Amazon"); clicked => { Store.amazon-cancel(); } }
+        if Store.amazon-signed-in && Store.amazon-state == 0 : ConfirmButton { label: @tr("Sign out"); ask: @tr("Press again to sign out"); name: @tr("Sign out of Amazon"); ask-name: @tr("Confirm signing out of Amazon"); confirmed => { Store.amazon-signout(); } }
+    }
+}
+
+export component GitHubAccount inherits SettingsCard {
+    property <bool> token-saved: false;
+    title: @tr("GitHub access");
+    Text {
+        text: Store.has-token ? @tr("You are signed in. GitHub allows 5,000 requests an hour.") : SettingsWords.github;
+        color: Theme.text-dim;
+        font-size: Theme.text-body;
+        wrap: word-wrap;
+    }
+    if !Store.has-token && Store.signin-state == 0 : HorizontalLayout {
+        alignment: start;
+        Button { primary: true; text: @tr("Sign in with GitHub"); clicked => { Store.github-signin(); } }
+    }
+    if Store.signin-state == 1 : Busy { }
+    // The code to type at GitHub, large enough to read across a room.
+    if Store.signin-state == 2 : Rectangle {
+        border-radius: Theme.corner-large;
+        background: Theme.bg;
+        border-width: 1px;
+        border-color: Theme.accent.with-alpha(0.5);
+        height: code-box.preferred-height;
+        code-box := VerticalLayout {
+            width: parent.width;
+            padding: 16px;
+            spacing: 10px;
+            Text {
+                text: @tr("On this or any other device, open github.com/login/device and enter this code:");
+                color: Theme.text;
+                font-size: Theme.text-body;
+                wrap: word-wrap;
+            }
+            Text {
+                text: Store.signin-code;
+                color: Theme.text;
+                font-size: 30px;
+                font-weight: 800;
+                letter-spacing: 3px;
+                accessible-role: text;
+                accessible-label: @tr("Sign-in code {}", Store.signin-code);
+            }
+            Busy { }
+            Text { text: @tr("Waiting for you to enter it. This page updates by itself."); color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
+            FlexboxLayout {
+                spacing: 8px;
+                Button { primary: true; text: @tr("Open that page"); clicked => { Store.open-url("https://github.com/login/device"); } }
+                Button { text: @tr("Cancel"); primary: false; accessible-label: @tr("Cancel signing in"); clicked => { Store.github-cancel(); } }
+            }
+        }
+    }
+    Text {
+        text: @tr("Or paste a personal access token (one with no scopes is enough):");
+        color: Theme.text-dim;
+        font-size: Theme.text-small;
+        wrap: word-wrap;
+    }
+    if Store.quota-text != "" : Text {
+        text: Store.quota-text;
+        color: Theme.text;
+        font-size: Theme.text-body;
+        font-weight: 600;
+        wrap: word-wrap;
+    }
+    HorizontalLayout {
+        spacing: 8px;
+        token := TextField {
+            horizontal-stretch: 1;
+            placeholder: Store.has-token ? @tr("Paste a new token to replace it") : @tr("Paste a token");
+            label: @tr("GitHub token");
+            secret: true;
+            edited => { root.token-saved = false; }
+            accepted => {
+                // Nothing written is no word to forget what is kept.
+                if (self.text != "") {
+                    Store.save-token(self.text);
+                    self.text = "";
+                    root.token-saved = true;
+                }
+            }
+        }
+        Button {
+            text: root.token-saved ? @tr("Saved") : @tr("Save");
+            primary: false;
+            enabled: token.text != "";
+            accessible-label: @tr("Save token");
+            clicked => {
+                Store.save-token(token.text);
+                token.text = "";
+                root.token-saved = true;
+            }
+        }
+        if Store.has-token : ConfirmButton {
+            label: @tr("Sign out");
+            ask: @tr("Press again to sign out");
+            name: @tr("Sign out of GitHub");
+            ask-name: @tr("Confirm signing out of GitHub");
+            confirmed => {
+                Store.save-token("");
+                root.token-saved = false;
+            }
+        }
+    }
+}
+
+// The person's own keys at two places that know about games: both, or one of them.
+export component GameKeys inherits SettingsCard {
+    // 0 SteamGridDB, 1 IsThereAnyDeal, -1 both.
+    in property <int> only: -1;
+    title: @tr("Your own keys for games");
+    Text { text: @tr("Each is optional, free from its site, and kept on this device with your other sign-ins."); color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
+    for place in [
+        { which: 0, name: @tr("SteamGridDB key"), about: @tr("Artwork for a game that has none of its own."), kept: Store.has-steamgriddb-key },
+        { which: 1, name: @tr("IsThereAnyDeal key"), about: @tr("Where you compare a game's stores: every authorised store's price, and the lowest it has been."), kept: Store.has-itad-key },
+    ] : VerticalLayout {
+        if root.only < 0 || root.only == place.which : VerticalLayout {
+            spacing: 4px;
+            Text { text: place.name; color: Theme.text; font-size: Theme.text-body; font-weight: 600; }
+            Text { text: place.about; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
+            HorizontalLayout {
+                spacing: 8px;
+                key := TextField {
+                    horizontal-stretch: 1;
+                    placeholder: place.kept ? @tr("Paste a new key to replace it") : @tr("Paste a key");
+                    label: place.name;
+                    secret: true;
+                    // Nothing written is no word to forget the one that is kept.
+                    accepted => {
+                        if (self.text != "") {
+                            Store.save-game-key(place.which, self.text);
+                            self.text = "";
+                        }
+                    }
+                }
+                Button {
+                    text: @tr("Save");
+                    primary: false;
+                    enabled: key.text != "";
+                    accessible-label: @tr("Save {}", place.name);
+                    clicked => { Store.save-game-key(place.which, key.text); key.text = ""; }
+                }
+                if place.kept : Button {
+                    text: @tr("Forget");
+                    primary: false;
+                    accessible-label: @tr("Forget {}", place.name);
+                    clicked => { Store.save-game-key(place.which, ""); }
+                }
+            }
+        }
+    }
+}
+
 // A setting chosen from a list that drops down: what is chosen now, and a press opens
 // the rest (`DropdownList` in dropdown.slint).
 component ChoiceField inherits Rectangle {
@@ -181,7 +520,6 @@ export component SettingsCards inherits Rectangle {
     // page follows it.
     in property <length> wheeled;
     in property <bool> compact;
-    property <bool> token-saved: false;
     Flickable {
         // Never wider than the window: a row too long for it is cut by itself, and does
         // not push every switch and line of its section past the edge.
@@ -382,12 +720,6 @@ export component SettingsCards inherits Rectangle {
                     checked: Store.show-essentials;
                     toggled(on) => { Store.set-essentials(on); }
                 }
-                ToggleRow {
-                    title: @tr("Show Crumpet's own tests");
-                    about: SettingsWords.own-tests;
-                    checked: Store.own-tests;
-                    toggled(on) => { Store.set-own-tests(on); }
-                }
             }
 
             if Store.settings-section == 2 : SettingsCard {
@@ -397,16 +729,6 @@ export component SettingsCards inherits Rectangle {
                     about: SettingsWords.other-devices;
                     checked: Store.show-everything;
                     toggled(on) => { Store.set-show-everything(on); }
-                }
-            }
-
-            if Store.settings-section == 2 && Store.android-possible : SettingsCard {
-                title: @tr("Android apps");
-                ToggleRow {
-                    title: @tr("Offer Android apps");
-                    about: SettingsWords.android;
-                    checked: Store.android-apps;
-                    toggled(on) => { Store.set-android-apps(on); }
                 }
             }
 
@@ -443,23 +765,13 @@ export component SettingsCards inherits Rectangle {
                 }
             }
 
-            if Store.settings-section == 3 : SettingsCard {
-                title: @tr("Ratings and reviews");
-                ToggleRow {
-                    title: @tr("Show ratings and reviews");
-                    about: SettingsWords.ratings;
-                    checked: Store.show-ratings;
-                    toggled(on) => { Store.set-ratings(on); }
-                }
-            }
-
+            // Which places are asked about an app is chosen where the sources are.
             if Store.settings-section == 3 : SettingsCard {
                 title: @tr("More about an app");
-                ToggleRow {
-                    title: @tr("Ask other places about an app");
-                    about: SettingsWords.look-ups;
-                    checked: Store.look-ups;
-                    toggled(on) => { Store.set-look-ups(on); }
+                Text { text: SettingsWords.information; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; }
+                HorizontalLayout {
+                    alignment: start;
+                    Button { text: @tr("Choose in Plugins"); primary: false; clicked => { Store.show-plugins(0); Store.page = 6; } }
                 }
             }
 
@@ -548,7 +860,7 @@ export component SettingsCards inherits Rectangle {
                 VerticalLayout {
                     spacing: 0px;
                     PrivacyRow { compact: root.compact; name: @tr("Searching or opening an app"); value: @tr("The stores switched on for this device, or that app's own"); }
-                    PrivacyRow { compact: root.compact; name: @tr("What others know of an app"); value: Store.look-ups ? SettingsWords.leaves-known : @tr("Nothing: it is switched off"); }
+                    PrivacyRow { compact: root.compact; name: @tr("What others know of an app"); value: SettingsWords.leaves-known; }
                     PrivacyRow { compact: root.compact; name: @tr("Extra pictures and prices"); value: SettingsWords.leaves-keys; }
                     PrivacyRow { compact: root.compact; name: @tr("Lists that are the same for everyone"); value: SettingsWords.leaves-lists; }
                     PrivacyRow { compact: root.compact; name: @tr("Finding and downloading torrents"); value: SettingsWords.leaves-torrents; }
@@ -557,7 +869,7 @@ export component SettingsCards inherits Rectangle {
                     PrivacyRow { compact: root.compact; name: @tr("Updating this system"); value: SettingsWords.leaves-system; }
                     PrivacyRow { compact: root.compact; name: @tr("Having the music on"); value: SettingsWords.leaves-music; }
                     PrivacyRow { compact: root.compact; name: @tr("Ratings and reviews"); value: Store.show-ratings ? @tr("The service GNOME and KDE use") : @tr("Nothing: they are switched off"); }
-                    PrivacyRow { compact: root.compact; name: @tr("Opening a Steam game on Linux"); value: @tr("ProtonDB too, for how well it runs"); }
+                    PrivacyRow { compact: root.compact; name: @tr("Opening a Steam game on Linux"); value: SettingsWords.leaves-proton; }
                     PrivacyRow { compact: root.compact; name: @tr("Opening the home page"); value: @tr("The stores switched on, for what is popular and for news and reviews of some apps"); }
                     PrivacyRow { compact: root.compact; name: @tr("Signing in"); value: @tr("Only the store signed in to"); }
                     if Store.plays-trailers : PrivacyRow {
@@ -574,200 +886,15 @@ export component SettingsCards inherits Rectangle {
                 }
             }
 
-            // Where sign-ins are kept, said before any of them is asked for.
-            if Store.settings-section == 4 && Store.keys-in-file : SettingsCard {
-                title: @tr("Where sign-ins are kept");
-                Callout {
-                    text: SettingsWords.keys-file;
-                }
-                if Store.keyring-apps : HorizontalLayout {
-                    alignment: start;
-                    Button { text: @tr("Find a keyring app"); clicked => { Store.find-keyring(); } }
-                }
-            }
-            if Store.settings-section == 4 && Store.keys-trouble : SettingsCard {
-                title: @tr("Where sign-ins are kept");
-                Callout {
-                    text: SettingsWords.keys-trouble;
-                }
-            }
-            if Store.settings-section == 4 && Store.keys-in-keyring : SettingsCard {
-                title: @tr("Where sign-ins are kept");
-                Text {
-                    text: SettingsWords.keys-keyring;
-                    color: Theme.text-dim;
-                    font-size: Theme.text-body;
-                    wrap: word-wrap;
-                }
-            }
+            if Store.settings-section == 4 : KeysKept { }
 
-            if Store.settings-section == 4 && (Store.steam-available) : SettingsCard {
-                title: @tr("Steam");
-                Text {
-                    text: Store.steam-signed-in ? @tr("Signed in. Crumpet Market knows {} in your Steam library, marks them Owned, and shows how long you have played them.", Store.steam-summary) : Store.steam-state == 1 ? @tr("Sign in on Steam's page in the window that opened. Close it to stop.") : Store.steam-state == 2 ? @tr("Sign in on Steam's page in Crumpet Browser, then choose to share your library.") : Store.steam-state == 3 ? @tr("Scan this with the Steam app on your phone and approve the sign-in there.") : SettingsWords.steam;
-                    color: Theme.text-dim;
-                    font-size: Theme.text-body;
-                    wrap: word-wrap;
-                }
-                if Store.steam-signed-in && Store.steam-key-state != 0 : VerticalLayout {
-                    spacing: 10px;
-                    Text {
-                        text: Store.steam-key-state == 1 ? @tr("Keep your Steam hours and library up to date? Crumpet Market can keep a Steam Web API key for your account, made on Steam's own page. It reads what you own, how long you have played and which achievements you have. It cannot buy or sell anything or change your account, but whoever holds it can also see and decline your trade offers, so it is kept where your sign-ins are kept and nowhere else.")
-                            : Store.steam-key-state == 2 ? @tr("Steam asks you to accept its Web API terms before it makes a key. Crumpet Market then asks Steam for one, and you approve it in the Steam app on your phone.")
-                            : Store.steam-key-state == 3 ? @tr("Approve the request in the Steam app on your phone. Crumpet Market waits a few minutes.")
-                            : Store.steam-key-state == 4 ? @tr("Crumpet Market keeps a Steam Web API key for your account, to keep your hours and library up to date and show your achievements.") + (Store.steam-key-note != "" ? " " + Store.steam-key-note : "")
-                            : Store.steam-key-note;
-                        color: Store.steam-key-state == 5 ? Theme.warn : Theme.text-dim;
-                        font-size: Theme.text-body;
-                        wrap: word-wrap;
-                    }
-                    FlexboxLayout {
-                        spacing: 10px;
-                        if Store.steam-key-state == 1 : Button { text: @tr("Keep them up to date"); primary: true; clicked => { Store.steam-key-answer(1); } }
-                        if Store.steam-key-state == 1 : Button { text: @tr("Not now"); primary: false; clicked => { Store.steam-key-answer(0); } }
-                        if Store.steam-key-state == 2 : Button { text: @tr("Read Steam's terms"); primary: false; clicked => { Store.steam-key-answer(5); } }
-                        if Store.steam-key-state == 2 : Button { text: @tr("Accept and ask Steam"); primary: true; clicked => { Store.steam-key-answer(2); } }
-                        if Store.steam-key-state == 2 || Store.steam-key-state == 3 : Button { text: @tr("Cancel"); primary: false; clicked => { Store.steam-key-answer(3); } }
-                        if Store.steam-key-state == 4 : Button { text: @tr("Remove the key"); primary: false; clicked => { Store.steam-key-answer(4); } }
-                        if Store.steam-key-state == 5 && Store.steam-key-note != "" : Button { text: @tr("OK"); primary: false; clicked => { Store.steam-key-answer(3); } }
-                    }
-                }
-                if Store.steam-signed-in && Store.steam-note != "" : Text {
-                    text: Store.steam-note;
-                    color: Theme.warn;
-                    font-size: Theme.text-body;
-                    wrap: word-wrap;
-                }
-                if (!Store.steam-signed-in || Store.steam-note != "") && Store.steam-state == 0 : VerticalLayout {
-                    spacing: 10px;
-                    HorizontalLayout {
-                        spacing: 12px;
-                        VerticalLayout {
-                            alignment: center;
-                            Button { primary: true; text: @tr("Sign in with a QR code"); min-width: 200px; accessible-label: @tr("Sign in to Steam with a QR code"); clicked => { Store.steam-signin-qr(); } }
-                        }
-                        if !compact : Text { horizontal-stretch: 1; text: SettingsWords.steam-phone; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; vertical-alignment: center; }
-                    }
-                    // (On a phone under its button: beside it was a column of one word a line.)
-                    if compact : Text { text: SettingsWords.steam-phone; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
-                    HorizontalLayout {
-                        spacing: 12px;
-                        VerticalLayout {
-                            alignment: center;
-                            Button { text: @tr("Sign in in a browser"); primary: false; min-width: 200px; accessible-label: @tr("Sign in to Steam in a browser"); clicked => { Store.steam-signin(); } }
-                        }
-                        if !compact : Text { horizontal-stretch: 1; text: @tr("Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself, and stays signed in so that it can bring them up to date about once a day, unseen. Your Steam sign-in stays in that window: Crumpet Market never gets it."); color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; vertical-alignment: center; }
-                    }
-                    if compact : Text { text: @tr("Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself, and stays signed in so that it can bring them up to date about once a day, unseen. Your Steam sign-in stays in that window: Crumpet Market never gets it."); color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
-                }
-                if Store.steam-state == 3 : HorizontalLayout {
-                    alignment: start;
-                    spacing: 16px;
-                    Rectangle {
-                        width: 216px;
-                        height: 216px;
-                        border-radius: Theme.corner-large;
-                        background: white;
-                        accessible-role: AccessibleRole.image;
-                        accessible-label: @tr("QR code to scan with the Steam app");
-                        if Store.steam-qr.width > 0 : Image {
-                            width: 200px;
-                            height: 200px;
-                            source: Store.steam-qr;
-                            image-rendering: pixelated;
-                        }
-                        if Store.steam-qr.width == 0 : Busy { }
-                    }
-                    VerticalLayout {
-                        alignment: center;
-                        spacing: 6px;
-                        Text { text: Store.steam-qr-scanned ? @tr("Scanned. Approve it in the Steam app.") : @tr("Waiting for the Steam app…"); color: Theme.text; font-size: Theme.text-label; font-weight: 600; }
-                        Text { text: @tr("The code refreshes by itself."); color: Theme.text-dim; font-size: Theme.text-small; }
-                    }
-                }
-                // A review posted from here signed them in there, with nobody signed in above.
-                if Store.steam-session-left && Store.steam-state == 0 : Text {
-                    text: SettingsWords.steam-left;
-                    color: Theme.text-dim;
-                    font-size: Theme.text-body;
-                    wrap: word-wrap;
-                }
-                HorizontalLayout {
-                    alignment: start;
-                    spacing: 8px;
-                    if Store.steam-state != 0 : Button { text: @tr("Stop waiting"); primary: false; accessible-label: @tr("Stop waiting for Steam"); clicked => { Store.steam-cancel(); } }
-                    if (Store.steam-signed-in || Store.steam-session-left) && Store.steam-state == 0 : ConfirmButton { label: @tr("Sign out"); ask: @tr("Press again to sign out"); name: @tr("Sign out of Steam"); ask-name: @tr("Confirm signing out of Steam"); confirmed => { Store.steam-signout(); } }
-                }
-            }
+            if Store.settings-section == 4 && Store.steam-available : SteamAccount { compact: root.compact; }
 
-            if Store.settings-section == 4 && (Store.gog-available) : SettingsCard {
-                title: @tr("GOG");
-                Text {
-                    text: Store.gog-signed-in ? @tr("Signed in. Crumpet Market knows {} in your GOG library and marks them Owned.", Store.gog-summary) : Store.gog-state == 1 ? @tr("Sign in on GOG's page in the window that opened. Close it to stop.") : SettingsWords.gog + " " + SettingsWords.gog-window;
-                    color: Theme.text-dim;
-                    font-size: Theme.text-body;
-                    wrap: word-wrap;
-                }
-                if Store.gog-session-left && Store.gog-state == 0 : Text {
-                    text: SettingsWords.gog-left;
-                    color: Theme.text-dim;
-                    font-size: Theme.text-body;
-                    wrap: word-wrap;
-                }
-                HorizontalLayout {
-                    alignment: start;
-                    spacing: 8px;
-                    if !Store.gog-signed-in && Store.gog-state == 0 : Button { primary: true; text: @tr("Sign in to GOG"); clicked => { Store.gog-signin(); } }
-                    if Store.gog-state != 0 : Button { text: @tr("Stop waiting"); primary: false; accessible-label: @tr("Stop waiting for GOG"); clicked => { Store.gog-cancel(); } }
-                    if (Store.gog-signed-in || Store.gog-session-left) && Store.gog-state == 0 : ConfirmButton { label: @tr("Sign out"); ask: @tr("Press again to sign out"); name: @tr("Sign out of GOG"); ask-name: @tr("Confirm signing out of GOG"); confirmed => { Store.gog-signout(); } }
-                }
-                if Store.gog-signed-in && Store.gog-galaxy-possible : ToggleRow {
-                    title: @tr("Record achievements in GOG games");
-                    about: SettingsWords.gog-achievements;
-                    checked: Store.gog-galaxy;
-                    toggled(on) => { Store.set-gog-galaxy(on); }
-                }
-                if Store.gog-signed-in && Store.gog-playtime-possible : ToggleRow {
-                    title: @tr("Tell GOG how long you play");
-                    about: SettingsWords.gog-playtime;
-                    checked: Store.gog-playtime;
-                    toggled(on) => { Store.set-gog-playtime(on); }
-                }
-            }
+            if Store.settings-section == 4 && Store.gog-available : GogAccount { }
 
-            if Store.settings-section == 4 && (Store.epic-available) : SettingsCard {
-                title: @tr("Epic Games");
-                Text {
-                    text: Store.epic-signed-in ? @tr("Signed in. Crumpet Market knows {} in your Epic library and marks them Owned.", Store.epic-summary) : Store.epic-state == 1 ? @tr("Sign in on Epic's page in the window that opened. Close it to stop.") : SettingsWords.epic + " " + SettingsWords.epic-window;
-                    color: Theme.text-dim;
-                    font-size: Theme.text-body;
-                    wrap: word-wrap;
-                }
-                HorizontalLayout {
-                    alignment: start;
-                    spacing: 8px;
-                    if !Store.epic-signed-in && Store.epic-state == 0 : Button { primary: true; text: @tr("Sign in to Epic"); clicked => { Store.epic-signin(); } }
-                    if Store.epic-state != 0 : Button { text: @tr("Stop waiting"); primary: false; accessible-label: @tr("Stop waiting for Epic"); clicked => { Store.epic-cancel(); } }
-                    if Store.epic-signed-in && Store.epic-state == 0 : ConfirmButton { label: @tr("Sign out"); ask: @tr("Press again to sign out"); name: @tr("Sign out of Epic"); ask-name: @tr("Confirm signing out of Epic"); confirmed => { Store.epic-signout(); } }
-                }
-            }
+            if Store.settings-section == 4 && Store.epic-available : EpicAccount { }
 
-            if Store.settings-section == 4 && (Store.amazon-available) : SettingsCard {
-                title: @tr("Amazon Games");
-                Text {
-                    text: Store.amazon-signed-in ? @tr("Signed in. Crumpet Market knows {} in your Amazon library and marks them Owned.", Store.amazon-summary) : Store.amazon-state == 1 ? @tr("Sign in on Amazon's page in the window that opened. Close it to stop.") : SettingsWords.amazon;
-                    color: Theme.text-dim;
-                    font-size: Theme.text-body;
-                    wrap: word-wrap;
-                }
-                HorizontalLayout {
-                    alignment: start;
-                    spacing: 8px;
-                    if !Store.amazon-signed-in && Store.amazon-state == 0 : Button { primary: true; text: @tr("Sign in to Amazon"); clicked => { Store.amazon-signin(); } }
-                    if Store.amazon-state != 0 : Button { text: @tr("Stop waiting"); primary: false; accessible-label: @tr("Stop waiting for Amazon"); clicked => { Store.amazon-cancel(); } }
-                    if Store.amazon-signed-in && Store.amazon-state == 0 : ConfirmButton { label: @tr("Sign out"); ask: @tr("Press again to sign out"); name: @tr("Sign out of Amazon"); ask-name: @tr("Confirm signing out of Amazon"); confirmed => { Store.amazon-signout(); } }
-                }
-            }
+            if Store.settings-section == 4 && Store.amazon-available : AmazonAccount { }
 
             if Store.settings-section == 4 && (Store.steam-signed-in || Store.gog-signed-in) : SettingsCard {
                 title: @tr("Wishlists");
@@ -779,231 +906,10 @@ export component SettingsCards inherits Rectangle {
                 }
             }
 
-            if Store.settings-section == 4 : SettingsCard {
-                title: @tr("GitHub access");
-                Text {
-                    text: Store.has-token ? @tr("You are signed in. GitHub allows 5,000 requests an hour.") : SettingsWords.github;
-                    color: Theme.text-dim;
-                    font-size: Theme.text-body;
-                    wrap: word-wrap;
-                }
-                if !Store.has-token && Store.signin-state == 0 : HorizontalLayout {
-                    alignment: start;
-                    Button { primary: true; text: @tr("Sign in with GitHub"); clicked => { Store.github-signin(); } }
-                }
-                if Store.signin-state == 1 : Busy { }
-                // The code to type at GitHub, large enough to read across a room.
-                if Store.signin-state == 2 : Rectangle {
-                    border-radius: Theme.corner-large;
-                    background: Theme.bg;
-                    border-width: 1px;
-                    border-color: Theme.accent.with-alpha(0.5);
-                    height: code-box.preferred-height;
-                    code-box := VerticalLayout {
-                        width: parent.width;
-                        padding: 16px;
-                        spacing: 10px;
-                        Text {
-                            text: @tr("On this or any other device, open github.com/login/device and enter this code:");
-                            color: Theme.text;
-                            font-size: Theme.text-body;
-                            wrap: word-wrap;
-                        }
-                        Text {
-                            text: Store.signin-code;
-                            color: Theme.text;
-                            font-size: 30px;
-                            font-weight: 800;
-                            letter-spacing: 3px;
-                            accessible-role: text;
-                            accessible-label: @tr("Sign-in code {}", Store.signin-code);
-                        }
-                        Busy { }
-                        Text { text: @tr("Waiting for you to enter it. This page updates by itself."); color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
-                        FlexboxLayout {
-                            spacing: 8px;
-                            Button { primary: true; text: @tr("Open that page"); clicked => { Store.open-url("https://github.com/login/device"); } }
-                            Button { text: @tr("Cancel"); primary: false; accessible-label: @tr("Cancel signing in"); clicked => { Store.github-cancel(); } }
-                        }
-                    }
-                }
-                Text {
-                    text: @tr("Or paste a personal access token (one with no scopes is enough):");
-                    color: Theme.text-dim;
-                    font-size: Theme.text-small;
-                    wrap: word-wrap;
-                }
-                if Store.quota-text != "" : Text {
-                    text: Store.quota-text;
-                    color: Theme.text;
-                    font-size: Theme.text-body;
-                    font-weight: 600;
-                    wrap: word-wrap;
-                }
-                HorizontalLayout {
-                    spacing: 8px;
-                    token := TextField {
-                        horizontal-stretch: 1;
-                        placeholder: Store.has-token ? @tr("Paste a new token to replace it") : @tr("Paste a token");
-                        label: @tr("GitHub token");
-                        secret: true;
-                        edited => { root.token-saved = false; }
-                        accepted => {
-                            // Nothing written is no word to forget what is kept.
-                            if (self.text != "") {
-                                Store.save-token(self.text);
-                                self.text = "";
-                                root.token-saved = true;
-                            }
-                        }
-                    }
-                    Button {
-                        text: root.token-saved ? @tr("Saved") : @tr("Save");
-                        primary: false;
-                        enabled: token.text != "";
-                        accessible-label: @tr("Save token");
-                        clicked => {
-                            Store.save-token(token.text);
-                            token.text = "";
-                            root.token-saved = true;
-                        }
-                    }
-                    if Store.has-token : ConfirmButton {
-                        label: @tr("Sign out");
-                        ask: @tr("Press again to sign out");
-                        name: @tr("Sign out of GitHub");
-                        ask-name: @tr("Confirm signing out of GitHub");
-                        confirmed => {
-                            Store.save-token("");
-                            root.token-saved = false;
-                        }
-                    }
-                }
-            }
+            if Store.settings-section == 4 : GitHubAccount { }
 
             // The person's own keys at two places that know about games.
-            if Store.settings-section == 4 : SettingsCard {
-                title: @tr("Your own keys for games");
-                Text { text: @tr("Each is optional, free from its site, and kept on this device with your other sign-ins."); color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
-                for place[i] in [
-                    { name: @tr("SteamGridDB key"), about: @tr("Artwork for a game that has none of its own."), kept: Store.has-steamgriddb-key },
-                    { name: @tr("IsThereAnyDeal key"), about: @tr("Where you compare a game's stores: every authorised store's price, and the lowest it has been."), kept: Store.has-itad-key },
-                ] : VerticalLayout {
-                    spacing: 4px;
-                    Text { text: place.name; color: Theme.text; font-size: Theme.text-body; font-weight: 600; }
-                    Text { text: place.about; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
-                    HorizontalLayout {
-                        spacing: 8px;
-                        key := TextField {
-                            horizontal-stretch: 1;
-                            placeholder: place.kept ? @tr("Paste a new key to replace it") : @tr("Paste a key");
-                            label: place.name;
-                            secret: true;
-                            // Nothing written is no word to forget the one that is kept.
-                            accepted => {
-                                if (self.text != "") {
-                                    Store.save-game-key(i, self.text);
-                                    self.text = "";
-                                }
-                            }
-                        }
-                        Button {
-                            text: @tr("Save");
-                            primary: false;
-                            enabled: key.text != "";
-                            accessible-label: @tr("Save {}", place.name);
-                            clicked => { Store.save-game-key(i, key.text); key.text = ""; }
-                        }
-                        if place.kept : Button {
-                            text: @tr("Forget");
-                            primary: false;
-                            accessible-label: @tr("Forget {}", place.name);
-                            clicked => { Store.save-game-key(i, ""); }
-                        }
-                    }
-                }
-            }
-
-            if Store.settings-section == 5 && Store.windows-possible : SettingsCard {
-                title: @tr("Windows apps");
-                ToggleRow {
-                    title: @tr("Offer Windows apps");
-                    about: SettingsWords.windows;
-                    checked: Store.windows-apps;
-                    toggled(on) => { Store.set-windows-apps(on); }
-                }
-            }
-
-            if Store.settings-section == 5 && Store.windows-possible : SettingsCard {
-                title: @tr("How Windows apps run");
-                Text { text: @tr("These apply to every Windows app, unless an app below says otherwise."); color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
-                VerticalLayout {
-                    spacing: 6px;
-                    Text { text: @tr("Proton version"); color: Theme.text; font-size: Theme.text-label; }
-                    HorizontalLayout {
-                        spacing: 8px;
-                        alignment: start;
-                        ChoiceChip { text: @tr("Standard"); selected: Store.windows-proton == 0; clicked => { Store.set-windows-proton(0); } }
-                        ChoiceChip { text: @tr("GE-Proton"); selected: Store.windows-proton == 1; clicked => { Store.set-windows-proton(1); } }
-                        ChoiceChip { text: "Proton-CachyOS"; selected: Store.windows-proton == 2; clicked => { Store.set-windows-proton(2); } }
-                    }
-                    if Store.proton-step != "" : Text { text: Store.proton-step; color: Theme.text; font-size: Theme.text-small; accessible-role: text; wrap: word-wrap; }
-                    Text { text: SettingsWords.proton; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
-                }
-                ToggleRow {
-                    title: @tr("Show performance figures");
-                    about: !Store.has-mangohud ? @tr("Not for this device") : Store.mangohud-here ? SettingsWords.performance : SettingsWords.performance + " " + @tr("Turning this on installs it.");
-                    checked: Store.windows-overlay;
-                    toggled(on) => { Store.set-windows-overlay(on); }
-                }
-                ToggleRow {
-                    title: @tr("Use GameMode");
-                    about: !Store.has-gamemode ? @tr("Not for this device") : Store.gamemode-here ? SettingsWords.gamemode : SettingsWords.gamemode + " " + @tr("Turning this on installs it.");
-                    checked: Store.windows-gamemode;
-                    toggled(on) => { Store.set-windows-gamemode(on); }
-                }
-            }
-
-            if Store.settings-section == 5 && Store.windows-possible : SettingsCard {
-                title: @tr("Your Windows apps");
-                if Store.windows-installed.length == 0 : Text {
-                    text: SettingsWords.windows-apps;
-                    color: Theme.text-dim;
-                    font-size: Theme.text-body;
-                    wrap: word-wrap;
-                }
-                for app in Store.windows-installed : VerticalLayout {
-                    spacing: 6px;
-                    Text { text: app.name; color: Theme.text; font-size: Theme.text-label; font-weight: 700; overflow: elide; }
-                    HorizontalLayout {
-                        spacing: 8px;
-                        alignment: start;
-                        Text { text: @tr("Proton version"); color: Theme.text-dim; font-size: Theme.text-small; vertical-alignment: center; width: 150px; }
-                        ChoiceChip { text: @tr("Same as the others"); accessible-label: app.name + ", " + @tr("Proton version") + ": " + self.text; selected: app.proton == 0; clicked => { Store.set-windows-app(app.id, 0, app.overlay); } }
-                        ChoiceChip { text: @tr("Standard"); accessible-label: app.name + ", " + @tr("Proton version") + ": " + self.text; selected: app.proton == 1; clicked => { Store.set-windows-app(app.id, 1, app.overlay); } }
-                        ChoiceChip { text: @tr("GE-Proton"); accessible-label: app.name + ", " + @tr("Proton version") + ": " + self.text; selected: app.proton == 2; clicked => { Store.set-windows-app(app.id, 2, app.overlay); } }
-                        if !root.compact : ChoiceChip { text: "Proton-CachyOS"; accessible-label: app.name + ", " + @tr("Proton version") + ": " + self.text; selected: app.proton == 3; clicked => { Store.set-windows-app(app.id, 3, app.overlay); } }
-                    }
-                    // (A fourth beside them is wider than a phone.)
-                    if root.compact : HorizontalLayout {
-                        alignment: start;
-                        ChoiceChip { text: "Proton-CachyOS"; accessible-label: app.name + ", " + @tr("Proton version") + ": " + self.text; selected: app.proton == 3; clicked => { Store.set-windows-app(app.id, 3, app.overlay); } }
-                    }
-                    HorizontalLayout {
-                        spacing: 8px;
-                        alignment: start;
-                        Text { text: @tr("Performance figures"); color: Theme.text-dim; font-size: Theme.text-small; vertical-alignment: center; width: 150px; }
-                        ChoiceChip { text: @tr("Same as the others"); accessible-label: app.name + ", " + @tr("Performance figures") + ": " + self.text; selected: app.overlay == 0; clicked => { Store.set-windows-app(app.id, app.proton, 0); } }
-                        ChoiceChip { text: @tr("On"); accessible-label: app.name + ", " + @tr("Performance figures") + ": " + self.text; selected: app.overlay == 1; clicked => { Store.set-windows-app(app.id, app.proton, 1); } }
-                        ChoiceChip { text: @tr("Off"); accessible-label: app.name + ", " + @tr("Performance figures") + ": " + self.text; selected: app.overlay == 2; clicked => { Store.set-windows-app(app.id, app.proton, 2); } }
-                    }
-                    FlexboxLayout {
-                        spacing: 8px;
-                        Button { text: @tr("Windows settings"); accessible-label: self.text + ": " + app.name; clicked => { Store.open-windows-tool(app.id); } }
-                        Button { text: @tr("Open its folder"); accessible-label: self.text + ": " + app.name; clicked => { Store.open-windows-folder(app.id); } }
-                    }
-                }
-            }
+            if Store.settings-section == 4 : GameKeys { }
 
             if Store.settings-section == 6 : SettingsCard {
                 title: @tr("Family and adult content");

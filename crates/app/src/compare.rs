@@ -531,7 +531,7 @@ impl App {
             "Runs here",
             each(&|at, details| {
                 let device = self.platform.read().unwrap().clone();
-                let blocked = crumpet_fetch::anticheat::of(&details.summary.id, &details.summary.name, &device);
+                let blocked = self.kept_away(&details.summary.id, &details.summary.name, &device);
                 let installed = matches!(tabs[at].state, 1);
                 runs_here(details, !installed && self.has_nothing_here(details, ""), blocked.as_ref())
             }),

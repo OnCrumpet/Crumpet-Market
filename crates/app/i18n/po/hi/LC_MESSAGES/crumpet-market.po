@@ -44,7 +44,7 @@ msgctxt "PluginsBody"
 msgid "A plugin is a public repository on GitHub with one small file in it. There is nothing to sign up for."
 msgstr "प्लगइन GitHub पर एक सार्वजनिक रिपॉज़िटरी है जिसमें एक छोटी फ़ाइल होती है। कहीं साइन अप करने की ज़रूरत नहीं है।"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "A plugin's file or address"
 msgstr "प्लगइन की फ़ाइल या पता"
 
@@ -100,11 +100,11 @@ msgctxt "TvShell"
 msgid "A torrent is shared by other people and checked by no store. Anyone can name one anything: choose by its name, its size and how many share it."
 msgstr "टोरेंट दूसरे लोग साझा करते हैं और कोई स्टोर इसकी जाँच नहीं करता। कोई भी इसे कोई भी नाम दे सकता है: इसके नाम, आकार और इसे साझा करने वालों की गिनती देखकर चुनें।"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "API key"
 msgstr "API कुंजी"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "API key (saved)"
 msgstr "API कुंजी (सहेजी हुई)"
 
@@ -112,7 +112,7 @@ msgctxt "TvShell"
 msgid "API key (saved)"
 msgstr "API कुंजी (सहेजी हुई)"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "API key of Prowlarr or Jackett"
 msgstr "Prowlarr या Jackett की API कुंजी"
 
@@ -156,7 +156,7 @@ msgctxt "TvShell"
 msgid "About {}"
 msgstr "{} के बारे में"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Accept and ask Steam"
 msgstr "स्वीकार करें और Steam से माँगें"
 
@@ -172,7 +172,7 @@ msgctxt "SafetyRows"
 msgid "Access"
 msgstr "पहुँच"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Account"
 msgstr "खाता"
 
@@ -212,6 +212,10 @@ msgctxt "DesktopShell"
 msgid "Activity: {}"
 msgstr "गतिविधि: {}"
 
+msgctxt "PluginPanel"
+msgid "Add"
+msgstr "जोड़ें"
+
 msgctxt "PluginsBody"
 msgid "Add"
 msgstr "जोड़ें"
@@ -236,7 +240,7 @@ msgctxt "TvShell"
 msgid "Add games on your Steam and GOG wishlists to Favourites"
 msgstr "अपनी Steam और GOG विशलिस्ट के गेम पसंदीदा में जोड़ें"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Add this plugin"
 msgstr "यह प्लगइन जोड़ें"
 
@@ -304,7 +308,7 @@ msgctxt "TvShell"
 msgid "Added"
 msgstr "जोड़ा गया"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Address of Prowlarr or Jackett"
 msgstr "Prowlarr या Jackett का पता"
 
@@ -312,7 +316,7 @@ msgctxt "TvShell"
 msgid "Address of Prowlarr or Jackett"
 msgstr "Prowlarr या Jackett का पता"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Address of qBittorrent's web interface"
 msgstr "qBittorrent के वेब इंटरफ़ेस का पता"
 
@@ -420,7 +424,7 @@ msgctxt "SettingsCards"
 msgid "Always pick the lowest price"
 msgstr "हमेशा सबसे कम दाम चुनें"
 
-msgctxt "SettingsCards"
+msgctxt "AmazonAccount"
 msgid "Amazon Games"
 msgstr "Amazon Games"
 
@@ -452,7 +456,7 @@ msgctxt "TvShell"
 msgid "And {} more in the folder."
 msgstr "और {} फ़ोल्डर में हैं।"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Android app repositories"
 msgstr "Android ऐप रिपॉज़िटरी"
 
@@ -460,7 +464,7 @@ msgctxt "TvShell"
 msgid "Android app repositories"
 msgstr "Android ऐप रिपॉज़िटरी"
 
-msgctxt "SettingsCards"
+msgctxt "AndroidCard"
 msgid "Android apps"
 msgstr "Android ऐप"
 
@@ -504,7 +508,7 @@ msgctxt "SettingsCards"
 msgid "Appearance"
 msgstr "दिखावट"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Approve the request in the Steam app on your phone. Crumpet Market waits a few minutes."
 msgstr "अपने फ़ोन के Steam ऐप में अनुरोध स्वीकृत करें। Crumpet Market कुछ मिनट प्रतीक्षा करेगा।"
 
@@ -515,6 +519,10 @@ msgstr "ऐप उन स्रोतों से आते हैं जिन
 msgctxt "PluginsBody"
 msgid "Apps for this device"
 msgstr "इस डिवाइस के लिए ऐप"
+
+msgctxt "TvShell"
+msgid "Apps made for other systems"
+msgstr "दूसरे सिस्टम के लिए बने ऐप"
 
 msgctxt "LibraryBody"
 msgid "Apps you install from the store show up here, and the store can tell you when they have a new release."
@@ -532,7 +540,7 @@ msgctxt "TvQuestion"
 msgid "Are you using this on a TV?"
 msgstr "क्या आप इसे TV पर इस्तेमाल कर रहे हैं?"
 
-msgctxt "SettingsCards"
+msgctxt "GameKeys"
 msgid "Artwork for a game that has none of its own."
 msgstr "उस गेम के लिए चित्र जिसके अपने नहीं हैं।"
 
@@ -559,14 +567,6 @@ msgstr "ऐप इंस्टॉल करने या हटाने के 
 msgctxt "TvShell"
 msgid "Ask for the PIN to install or remove apps"
 msgstr "ऐप इंस्टॉल करने या हटाने के लिए PIN माँगें"
-
-msgctxt "SettingsCards"
-msgid "Ask other places about an app"
-msgstr "ऐप के बारे में दूसरी जगहों से पूछें"
-
-msgctxt "TvShell"
-msgid "Ask other places about an app"
-msgstr "ऐप के बारे में दूसरी जगहों से पूछें"
 
 msgctxt "SettingsCards"
 msgid "Ask where to save each download"
@@ -724,6 +724,10 @@ msgctxt "SourceBrowser"
 msgid "Browse one source"
 msgstr "एक स्रोत ब्राउज़ करें"
 
+msgctxt "TvShell"
+msgid "Browse one source"
+msgstr "एक स्रोत ब्राउज़ करें"
+
 msgctxt "DesktopShell"
 msgid "Browse {}"
 msgstr "{} देखें"
@@ -732,7 +736,19 @@ msgctxt "MobileShell"
 msgid "Browse {}"
 msgstr "{} देखें"
 
+msgctxt "PluginPanel"
+msgid "Browse {}"
+msgstr "{} देखें"
+
+msgctxt "PluginWays"
+msgid "Browse {}"
+msgstr "{} देखें"
+
 msgctxt "SourceBrowser"
+msgid "Browse {}"
+msgstr "{} देखें"
+
+msgctxt "TvShell"
 msgid "Browse {}"
 msgstr "{} देखें"
 
@@ -776,6 +792,10 @@ msgctxt "GateOverlay"
 msgid "Cancel"
 msgstr "रद्द करें"
 
+msgctxt "GitHubAccount"
+msgid "Cancel"
+msgstr "रद्द करें"
+
 msgctxt "GitHubLeave"
 msgid "Cancel"
 msgstr "रद्द करें"
@@ -788,11 +808,11 @@ msgctxt "OptionCard"
 msgid "Cancel"
 msgstr "रद्द करें"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Cancel"
 msgstr "रद्द करें"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Cancel"
 msgstr "रद्द करें"
 
@@ -808,15 +828,15 @@ msgctxt "DetailsBody"
 msgid "Cancel downloading {}"
 msgstr "{} का डाउनलोड रद्द करें"
 
+msgctxt "GitHubAccount"
+msgid "Cancel signing in"
+msgstr "साइन इन रद्द करें"
+
 msgctxt "GitHubLeave"
 msgid "Cancel signing in"
 msgstr "साइन इन रद्द करें"
 
-msgctxt "PluginsBody"
-msgid "Cancel signing in"
-msgstr "साइन इन रद्द करें"
-
-msgctxt "SettingsCards"
+msgctxt "PluginPanel"
 msgid "Cancel signing in"
 msgstr "साइन इन रद्द करें"
 
@@ -979,6 +999,14 @@ msgstr "लिख लेने पर «हो गया» चुनें। �
 msgctxt "TvShell"
 msgid "Choose enter when it is typed. Back cancels."
 msgstr "टाइप हो जाने पर “एंटर” चुनें। वापस बटन से रद्द होता है।"
+
+msgctxt "SettingsCards"
+msgid "Choose in Plugins"
+msgstr "“प्लगइन” में चुनें"
+
+msgctxt "TvShell"
+msgid "Choose in Plugins"
+msgstr "“प्लगइन” में चुनें"
 
 msgctxt "SettingsCards"
 msgid "Choose the package {}"
@@ -1156,7 +1184,7 @@ msgctxt "TvShell"
 msgid "Confirm"
 msgstr "पुष्टि करें"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Confirm forgetting this Prowlarr or Jackett"
 msgstr "इस Prowlarr या Jackett को भूलने की पुष्टि करें"
 
@@ -1164,11 +1192,11 @@ msgctxt "SettingsCards"
 msgid "Confirm removing the installers"
 msgstr "इंस्टॉलर हटाने की पुष्टि करें"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Confirm removing the plugin {}"
 msgstr "प्लगइन {} हटाने की पुष्टि करें"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Confirm removing the repository {}"
 msgstr "रिपॉज़िटरी {} हटाने की पुष्टि करें"
 
@@ -1176,31 +1204,31 @@ msgctxt "LibraryItem"
 msgid "Confirm removing {}"
 msgstr "{} हटाने की पुष्टि करें"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Confirm removing {}"
 msgstr "{} हटाने की पुष्टि करें"
 
-msgctxt "SettingsCards"
+msgctxt "AmazonAccount"
 msgid "Confirm signing out of Amazon"
 msgstr "Amazon से साइन आउट करने की पुष्टि करें"
 
-msgctxt "SettingsCards"
+msgctxt "EpicAccount"
 msgid "Confirm signing out of Epic"
 msgstr "Epic से साइन आउट करने की पुष्टि करें"
 
-msgctxt "SettingsCards"
+msgctxt "GogAccount"
 msgid "Confirm signing out of GOG"
 msgstr "GOG से साइन आउट करने की पुष्टि करें"
 
-msgctxt "SettingsCards"
+msgctxt "GitHubAccount"
 msgid "Confirm signing out of GitHub"
 msgstr "GitHub से साइन आउट करने की पुष्टि करें"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Confirm signing out of Steam"
 msgstr "Steam से साइन आउट करने की पुष्टि करें"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Confirm signing out of {}"
 msgstr "{} से साइन आउट करने की पुष्टि करें"
 
@@ -1208,7 +1236,7 @@ msgctxt "DetailsBody"
 msgid "Confirm uninstalling {}"
 msgstr "{} अनइंस्टॉल करने की पुष्टि करें"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Connect"
 msgstr "कनेक्ट करें"
 
@@ -1216,7 +1244,7 @@ msgctxt "DetailsBody"
 msgid "Connect Steam"
 msgstr "Steam जोड़ें"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Connect to Prowlarr or Jackett"
 msgstr "Prowlarr या Jackett से कनेक्ट करें"
 
@@ -1224,7 +1252,7 @@ msgctxt "TvShell"
 msgid "Connect to Prowlarr or Jackett"
 msgstr "Prowlarr या Jackett से कनेक्ट करें"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Connect to qBittorrent"
 msgstr "qBittorrent से कनेक्ट करें"
 
@@ -1292,7 +1320,7 @@ msgctxt "DetailRow"
 msgid "Copy {}"
 msgstr "{} कॉपी करें"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Copyright and takedowns"
 msgstr "कॉपीराइट और हटाना"
 
@@ -1352,6 +1380,10 @@ msgctxt "SettingsWords"
 msgid "Crumpet Market downloads torrents itself, into your downloads folder, and says on a torrent's page how far it has got. It downloads while Crumpet Market is open, and goes on where it stopped the next time. Crumpet Market opens nothing in a torrent unless you choose to install from it."
 msgstr "Crumpet Market टॉरेंट ख़ुद आपके डाउनलोड फ़ोल्डर में डाउनलोड करता है और टॉरेंट के पेज पर बताता है कि कितना हुआ। यह Crumpet Market खुला रहने तक डाउनलोड करता है और अगली बार वहीं से आगे बढ़ता है जहाँ रुका था। जब तक आप टॉरेंट से इंस्टॉल करना न चुनें, Crumpet Market उसमें से कुछ नहीं खोलता।"
 
+msgctxt "SettingsWords"
+msgid "Crumpet Market fetches a list that is the same for everyone, from GitHub. Which app you are looking at is not told. Switched off, the list is not fetched, and nothing from it is shown."
+msgstr "Crumpet Market, GitHub से एक सूची लाता है जो सबके लिए एक जैसी है। आप कौन-सा ऐप देख रहे हैं, यह नहीं बताया जाता। बंद करने पर सूची नहीं लाई जाती और उसमें से कुछ नहीं दिखाया जाता।"
+
 msgctxt "SettingsCards"
 msgid "Crumpet Market goes by what its sources say: Steam's adult-only marks, an app's own age rating, and its list of well-known adult sites. A site it has never heard of is not recognised, and most sources say nothing about age at all."
 msgstr "Crumpet Market वही मानता है जो उसके स्रोत बताते हैं: Steam के केवल-वयस्क चिह्न, ऐप की अपनी आयु रेटिंग, और जानी-मानी वयस्क साइटों की उसकी सूची। जिस साइट के बारे में उसने कभी नहीं सुना, उसे वह नहीं पहचानता, और ज़्यादातर स्रोत आयु के बारे में कुछ बताते ही नहीं।"
@@ -1396,7 +1428,7 @@ msgctxt "TipsWords"
 msgid "Crumpet Market is set up well for you."
 msgstr "Crumpet Market आपके लिए अच्छी तरह सेट है।"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Crumpet Market keeps a Steam Web API key for your account, to keep your hours and library up to date and show your achievements."
 msgstr "Crumpet Market आपके खाते के लिए एक Steam Web API कुंजी रखता है, ताकि आपके घंटे और लाइब्रेरी अपडेट रहें और आपकी उपलब्धियाँ दिख सकें।"
 
@@ -1640,7 +1672,7 @@ msgctxt "SettingsCards"
 msgid "Downloads go to"
 msgstr "डाउनलोड यहाँ जाते हैं"
 
-msgctxt "SettingsCards"
+msgctxt "GameKeys"
 msgid "Each is optional, free from its site, and kept on this device with your other sign-ins."
 msgstr "हर एक वैकल्पिक है, अपनी साइट पर मुफ़्त है, और इस डिवाइस पर आपके अन्य साइन-इन के साथ रखा जाता है।"
 
@@ -1684,7 +1716,7 @@ msgctxt "Said"
 msgid "Ends within the hour"
 msgstr "एक घंटे के भीतर समाप्त"
 
-msgctxt "SettingsCards"
+msgctxt "EpicAccount"
 msgid "Epic Games"
 msgstr "Epic Games"
 
@@ -1824,11 +1856,11 @@ msgctxt "DetailsBody"
 msgid "Files that won't work on this device"
 msgstr "फ़ाइलें जो इस डिवाइस पर नहीं चलेंगी"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Files you brought"
 msgstr "आपकी लाई हुई फ़ाइलें"
 
-msgctxt "SettingsCards"
+msgctxt "KeysKept"
 msgid "Find a keyring app"
 msgstr "कीरिंग ऐप खोजें"
 
@@ -1900,15 +1932,15 @@ msgctxt "SettingsWords"
 msgid "For those who want no cover at all: adult things are shown as they are, among everything else, and open without a question."
 msgstr "उनके लिए जिन्हें कोई परदा नहीं चाहिए: वयस्क चीज़ें जैसी हैं वैसी ही, बाकी सब के बीच दिखती हैं, और बिना पूछे खुलती हैं।"
 
-msgctxt "PluginsBody"
+msgctxt "GameKeys"
 msgid "Forget"
 msgstr "हटाएँ"
 
-msgctxt "SettingsCards"
+msgctxt "PluginPanel"
 msgid "Forget"
 msgstr "हटाएँ"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Forget this Prowlarr or Jackett"
 msgstr "यह Prowlarr या Jackett हटाएँ"
 
@@ -1916,7 +1948,7 @@ msgctxt "TvShell"
 msgid "Forget this Prowlarr or Jackett"
 msgstr "यह Prowlarr या Jackett हटाएँ"
 
-msgctxt "SettingsCards"
+msgctxt "GameKeys"
 msgid "Forget {}"
 msgstr "{} भूलें"
 
@@ -2020,6 +2052,10 @@ msgctxt "DetailsBody"
 msgid "From {}"
 msgstr "{} से"
 
+msgctxt "PluginsBody"
+msgid "From {}"
+msgstr "{} से"
+
 msgctxt "SourceTabs"
 msgid "From {}"
 msgstr "{} से"
@@ -2028,7 +2064,7 @@ msgctxt "TvShell"
 msgid "From {}"
 msgstr "{} से"
 
-msgctxt "SettingsCards"
+msgctxt "ProtonCards"
 msgid "GE-Proton"
 msgstr "GE-Proton"
 
@@ -2036,7 +2072,7 @@ msgctxt "TvShell"
 msgid "GE-Proton"
 msgstr "GE-Proton"
 
-msgctxt "SettingsCards"
+msgctxt "GogAccount"
 msgid "GOG"
 msgstr "GOG"
 
@@ -2096,25 +2132,37 @@ msgctxt "DetailsBody"
 msgid "Get updates for {} again"
 msgstr "{} के अपडेट फिर से पाएँ"
 
-msgctxt "SettingsCards"
+msgctxt "GitHubAccount"
 msgid "GitHub access"
 msgstr "GitHub पहुँच"
+
+msgctxt "SettingsWords"
+msgid "GitHub and Valve. For the first Windows app: that this device fetched what runs it. Each time one starts: whether there is a newer Proton. Proton-CachyOS is asked about when you choose it and at each check for updates. Which app it is, is not told."
+msgstr "GitHub और Valve। पहले Windows ऐप पर: कि इस डिवाइस ने उसे चलाने वाली चीज़ डाउनलोड की। हर बार ऐसा ऐप शुरू होने पर: क्या नया Proton है। Proton-CachyOS के बारे में तब पूछा जाता है जब आप उसे चुनते हैं और हर बार अपडेट की जाँच पर। कौन सा ऐप है, यह नहीं बताया जाता।"
 
 msgctxt "SettingsWords"
 msgid "GitHub has more than these. The ones changed lately are listed."
 msgstr "GitHub पर इनसे ज़्यादा हैं। हाल में बदले गए प्लगइन दिखाए गए हैं।"
 
-msgctxt "SettingsCards"
+msgctxt "GitHubAccount"
 msgid "GitHub token"
 msgstr "GitHub टोकन"
+
+msgctxt "SettingsWords"
+msgid "GitHub, for which apps Crumpet's testers tried"
+msgstr "GitHub: Crumpet के परीक्षकों ने किन ऐप को आज़माया"
+
+msgctxt "SettingsWords"
+msgid "GitHub, for which games' anti-cheat stops them on Linux"
+msgstr "GitHub: किन गेम को उनका एंटी-चीट Linux पर नहीं चलने देता"
 
 msgctxt "SettingsWords"
 msgid "GitHub, once, the first time the music is on: that this device fetched it"
 msgstr "GitHub को, एक बार, जब संगीत पहली बार चालू हो: कि इस डिवाइस ने उसे डाउनलोड किया"
 
 msgctxt "SettingsWords"
-msgid "GitHub: how to set apps up, which of them Crumpet's testers tried, which games' anti-cheat stops them on Linux, which websites suit a TV and, if you added a plugin from Community, which plugins were reported. Which app you are looking at is not told."
-msgstr "GitHub: ऐप कैसे सेट करें, उनमें से किन्हें Crumpet के परीक्षकों ने आज़माया, किन गेम को उनका एंटी-चीट Linux पर नहीं चलने देता, कौन-सी वेबसाइटें TV के लिए ठीक हैं और, अगर आपने समुदाय से कोई प्लगइन जोड़ा है, तो किन प्लगइन की रिपोर्ट की गई है। आप कौन-सा ऐप देख रहे हैं, यह नहीं बताया जाता।"
+msgid "GitHub: how to set apps up, which websites suit a TV and, if you added a plugin from Community, which plugins were reported. Which app you are looking at is not told."
+msgstr "GitHub: ऐप कैसे सेट करें, कौन-सी वेबसाइटें TV के लिए ठीक हैं और, अगर आपने समुदाय से कोई प्लगइन जोड़ा है, तो किन प्लगइन की रिपोर्ट की गई है। आप कौन-सा ऐप देख रहे हैं, यह नहीं बताया जाता।"
 
 msgctxt "SettingsCards"
 msgid "Go back"
@@ -2210,7 +2258,7 @@ msgctxt "TvShell"
 msgid "Home"
 msgstr "होम"
 
-msgctxt "SettingsCards"
+msgctxt "ProtonCards"
 msgid "How Windows apps run"
 msgstr "Windows ऐप कैसे चलते हैं"
 
@@ -2250,7 +2298,7 @@ msgctxt "VideoControls"
 msgid "How loud the video is"
 msgstr "वीडियो की आवाज़"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "How safe is it?"
 msgstr "यह कितना सुरक्षित है?"
 
@@ -2286,9 +2334,17 @@ msgctxt "SettingsWords"
 msgid "If you run Prowlarr or Jackett, a search can also ask it, and with it every torrent site you set up there. Give its address and the API key from its own settings. Which sites are searched is decided there: Crumpet Market adds none. The key is kept in Crumpet Market's settings file on this device."
 msgstr "अगर आप Prowlarr या Jackett चलाते हैं, तो खोज उससे भी पूछ सकती है, और उसके साथ उन सभी टॉरेंट साइटों से जो आपने वहाँ सेट की हैं। उसका पता और उसकी अपनी सेटिंग्स में मौजूद API कुंजी दें। कौन सी साइटें खोजी जाएँ, यह वहीं तय होता है: Crumpet Market कोई नहीं जोड़ता। कुंजी इस डिवाइस पर Crumpet Market की सेटिंग फ़ाइल में रखी जाती है।"
 
+msgctxt "PluginPanel"
+msgid "In Crumpet Market"
+msgstr "Crumpet Market में"
+
 msgctxt "SettingsWords"
 msgid "In the small window you cannot sign in through Google, Apple or a console."
 msgstr "छोटी विंडो में आप Google, Apple या किसी कंसोल से साइन इन नहीं कर सकते।"
+
+msgctxt "PluginsBody"
+msgid "In use"
+msgstr "उपयोग में"
 
 msgctxt "SettingsCards"
 msgid "Include pre-releases"
@@ -2298,9 +2354,17 @@ msgctxt "DetailsBody"
 msgid "Information"
 msgstr "जानकारी"
 
+msgctxt "PluginsBody"
+msgid "Information"
+msgstr "जानकारी"
+
 msgctxt "SystemBody"
 msgid "Information"
 msgstr "जानकारी"
+
+msgctxt "TvShell"
+msgid "Information about apps"
+msgstr "ऐप के बारे में जानकारी"
 
 msgctxt "DetailsBody"
 msgid "Install"
@@ -2434,7 +2498,7 @@ msgctxt "TvShell"
 msgid "Is this the same app as another listing?"
 msgstr "क्या यह किसी दूसरी लिस्टिंग वाला ही ऐप है?"
 
-msgctxt "SettingsCards"
+msgctxt "GameKeys"
 msgid "IsThereAnyDeal key"
 msgstr "IsThereAnyDeal कुंजी"
 
@@ -2558,7 +2622,7 @@ msgctxt "TvShell"
 msgid "Keep the handheld on until this finishes."
 msgstr "पूरा होने तक हैंडहेल्ड चालू रखें।"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Keep them up to date"
 msgstr "अपडेट रखें"
 
@@ -2582,7 +2646,7 @@ msgctxt "TvShell"
 msgid "Keep this version"
 msgstr "यही संस्करण रखें"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Keep your Steam hours and library up to date? Crumpet Market can keep a Steam Web API key for your account, made on Steam's own page. It reads what you own, how long you have played and which achievements you have. It cannot buy or sell anything or change your account, but whoever holds it can also see and decline your trade offers, so it is kept where your sign-ins are kept and nowhere else."
 msgstr "अपने Steam घंटे और लाइब्रेरी अपडेट रखें? Crumpet Market आपके खाते के लिए Steam की अपनी पेज पर बनी एक Steam Web API कुंजी रख सकता है। यह पढ़ती है कि आपके पास क्या है, आपने कितना खेला है और आपकी कौन-सी उपलब्धियाँ हैं। यह कुछ खरीद या बेच नहीं सकती और आपका खाता नहीं बदल सकती, लेकिन जिसके पास यह हो वह आपके ट्रेड ऑफ़र देख और ठुकरा भी सकता है, इसलिए इसे वहीं रखा जाता है जहाँ आपके साइन-इन रखे जाते हैं, और कहीं नहीं।"
 
@@ -2748,7 +2812,7 @@ msgctxt "ThemePictures"
 msgid "Light pages"
 msgstr "हल्के पेज"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "List every repository"
 msgstr "सभी रिपॉज़िटरी दिखाएँ"
 
@@ -2969,6 +3033,10 @@ msgid "More about an app"
 msgstr "ऐप के बारे में और जानकारी"
 
 msgctxt "TvShell"
+msgid "More about an app"
+msgstr "ऐप के बारे में और जानकारी"
+
+msgctxt "TvShell"
 msgid "More about {}"
 msgstr "{} के बारे में और"
 
@@ -2996,7 +3064,7 @@ msgctxt "TvShell"
 msgid "More like this"
 msgstr "ऐसे और"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "More repositories ({})"
 msgstr "और रिपॉज़िटरी ({})"
 
@@ -3060,7 +3128,7 @@ msgctxt "TvShell"
 msgid "Name to show next to your review"
 msgstr "आपकी समीक्षा के साथ दिखने वाला नाम"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Name to sign in to qBittorrent with"
 msgstr "qBittorrent में साइन इन करने का नाम"
 
@@ -3184,7 +3252,7 @@ msgctxt "TvShell"
 msgid "Not earned yet"
 msgstr "अभी तक नहीं मिली"
 
-msgctxt "SettingsCards"
+msgctxt "ProtonCards"
 msgid "Not for this device"
 msgstr "इस डिवाइस के लिए नहीं"
 
@@ -3204,7 +3272,7 @@ msgctxt "ReviewForm"
 msgid "Not now"
 msgstr "अभी नहीं"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Not now"
 msgstr "अभी नहीं"
 
@@ -3244,7 +3312,7 @@ msgctxt "ActivityBox"
 msgid "Not shared"
 msgstr "शेयर नहीं किया जा रहा"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Not signed in"
 msgstr "साइन इन नहीं है"
 
@@ -3296,15 +3364,15 @@ msgctxt "TvShell"
 msgid "Nothing of it is sent to anyone"
 msgstr "इसका कुछ भी किसी को नहीं भेजा जाता"
 
-msgctxt "SettingsCards"
-msgid "Nothing: it is switched off"
-msgstr "कुछ नहीं: यह बंद है"
-
-msgctxt "TvShell"
+msgctxt "SettingsWords"
 msgid "Nothing: it is switched off"
 msgstr "कुछ नहीं: यह बंद है"
 
 msgctxt "SettingsCards"
+msgid "Nothing: they are switched off"
+msgstr "कुछ नहीं: ये बंद हैं"
+
+msgctxt "SettingsWords"
 msgid "Nothing: they are switched off"
 msgstr "कुछ नहीं: ये बंद हैं"
 
@@ -3332,13 +3400,17 @@ msgctxt "ChartEntry"
 msgid "Number {0}: {1}"
 msgstr "नंबर {0}: {1}"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "OK"
 msgstr "ठीक है"
 
 msgctxt "TvShell"
 msgid "OK changes it"
 msgstr "OK से बदलें"
+
+msgctxt "TvShell"
+msgid "OK on a source shows what it has. Under them you switch sources on and off. Left is the list of sections."
+msgstr "किसी स्रोत पर OK दबाने से उसमें मौजूद चीज़ें दिखती हैं। उसके नीचे स्रोत चालू और बंद होते हैं। बायाँ अनुभागों की सूची है।"
 
 msgctxt "TvReader"
 msgid "OK or Back to close."
@@ -3376,7 +3448,7 @@ msgctxt "TvShell"
 msgid "OK: translate"
 msgstr "OK: अनुवाद करें"
 
-msgctxt "SettingsCards"
+msgctxt "ProtonCards"
 msgid "Off"
 msgstr "बंद"
 
@@ -3400,17 +3472,9 @@ msgctxt "SettingsWords"
 msgid "Off, adult things are only ever found by searching. On, they may also appear on the home page, covered like everywhere else."
 msgstr "बंद होने पर वयस्क चीज़ें सिर्फ़ खोजने पर मिलती हैं। चालू होने पर वे होम पेज पर भी दिख सकती हैं, बाकी जगहों की तरह ढकी हुई।"
 
-msgctxt "SettingsCards"
-msgid "Offer Android apps"
-msgstr "Android ऐप दिखाएँ"
-
 msgctxt "TvShell"
 msgid "Offer Android apps, set up to run here through Teacake"
 msgstr "Android ऐप दिखाएँ, जो Teacake के ज़रिए यहाँ चलने के लिए सेट किए जाते हैं"
-
-msgctxt "SettingsCards"
-msgid "Offer Windows apps"
-msgstr "Windows ऐप दिखाएँ"
 
 msgctxt "TvShell"
 msgid "Offer Windows apps, set up to run here through Proton"
@@ -3432,7 +3496,7 @@ msgctxt "TvShell"
 msgid "Official"
 msgstr "आधिकारिक"
 
-msgctxt "SettingsCards"
+msgctxt "ProtonCards"
 msgid "On"
 msgstr "चालू"
 
@@ -3447,10 +3511,6 @@ msgstr "चालू"
 msgctxt "PluginsBody"
 msgid "On GitHub since"
 msgstr "GitHub पर कब से"
-
-msgctxt "SettingsWords"
-msgid "On an app's page, Crumpet Market asks Wikidata and Wikipedia what the app is, OSV.dev and OpenSSF Scorecard about its security, Repology and endoflife.date how current it is, and GitLab what F-Droid notes about it. For the badges on Steam games it asks ProtonDB. Each learns which app was asked about, and this device's network address. Apps from lists you added yourself are never asked about."
-msgstr "ऐप के पेज पर Crumpet Market, Wikidata और Wikipedia से पूछता है कि ऐप क्या है, OSV.dev और OpenSSF Scorecard से उसकी सुरक्षा के बारे में, Repology और endoflife.date से कि वह कितना नया है, और GitLab से कि F-Droid ने उसके बारे में क्या लिखा है। Steam गेम्स के बैज के लिए यह ProtonDB से पूछता है। हर एक को पता चलता है कि किस ऐप के बारे में पूछा गया, और इस डिवाइस का नेटवर्क पता। आपकी अपनी जोड़ी गई सूचियों के ऐप्स के बारे में कभी नहीं पूछा जाता।"
 
 msgctxt "SaleBanner"
 msgid "On sale now"
@@ -3468,11 +3528,11 @@ msgctxt "SoundNow"
 msgid "On the air"
 msgstr "ऑन एयर"
 
-msgctxt "GitHubLeave"
+msgctxt "GitHubAccount"
 msgid "On this or any other device, open github.com/login/device and enter this code:"
 msgstr "इस या किसी भी दूसरे डिवाइस पर github.com/login/device खोलें और यह कोड डालें:"
 
-msgctxt "SettingsCards"
+msgctxt "GitHubLeave"
 msgid "On this or any other device, open github.com/login/device and enter this code:"
 msgstr "इस या किसी भी दूसरे डिवाइस पर github.com/login/device खोलें और यह कोड डालें:"
 
@@ -3492,6 +3552,10 @@ msgctxt "TvShell"
 msgid "On-screen keyboard"
 msgstr "ऑन-स्क्रीन कीबोर्ड"
 
+msgctxt "SettingsWords"
+msgid "Once you give Crumpet Market your key for it: the game, that key and, for prices, your country. Switched off, it is not asked, and nothing from it is shown."
+msgstr "जब आप Crumpet Market को इसके लिए अपनी कुंजी देते हैं: गेम, वह कुंजी और, कीमतों के लिए, आपका देश। बंद करने पर इससे नहीं पूछा जाता और इसका कुछ नहीं दिखाया जाता।"
+
 msgctxt "TvSignIn"
 msgid "One moment…"
 msgstr "एक पल…"
@@ -3503,6 +3567,10 @@ msgstr "जो इंस्टॉल नहीं है वह आपके ल
 msgctxt "SettingsCards"
 msgid "One not installed is installed for you, and your web apps open in it once it is in."
 msgstr "जो इंस्टॉल नहीं है वह आपके लिए इंस्टॉल हो जाता है, और आने के बाद आपके वेब ऐप्स उसी में खुलते हैं।"
+
+msgctxt "SettingsWords"
+msgid "Only Steam"
+msgstr "केवल Steam"
 
 msgctxt "MobileShell"
 msgid "Only apps that work on this device are listed."
@@ -3560,7 +3628,7 @@ msgctxt "PlayerKeys"
 msgid "Open in another player"
 msgstr "दूसरे प्लेयर में खोलें"
 
-msgctxt "SettingsCards"
+msgctxt "ProtonCards"
 msgid "Open its folder"
 msgstr "इसका फ़ोल्डर खोलें"
 
@@ -3576,6 +3644,10 @@ msgctxt "TvShell"
 msgid "Open its store page"
 msgstr "इसका स्टोर पेज खोलें"
 
+msgctxt "PluginWays"
+msgid "Open its website"
+msgstr "इसकी वेबसाइट खोलें"
+
 msgctxt "TvShell"
 msgid "Open link {}"
 msgstr "लिंक {} खोलें"
@@ -3584,29 +3656,29 @@ msgctxt "SystemLogPanel"
 msgid "Open log file"
 msgstr "लॉग फ़ाइल खोलें"
 
+msgctxt "PluginPanel"
+msgid "Open on GitHub"
+msgstr "GitHub पर खोलें"
+
 msgctxt "PluginsBody"
 msgid "Open on GitHub"
 msgstr "GitHub पर खोलें"
+
+msgctxt "GitHubAccount"
+msgid "Open that page"
+msgstr "वह पेज खोलें"
 
 msgctxt "GitHubLeave"
 msgid "Open that page"
 msgstr "वह पेज खोलें"
 
-msgctxt "PluginsBody"
-msgid "Open that page"
-msgstr "वह पेज खोलें"
-
-msgctxt "SettingsCards"
+msgctxt "PluginPanel"
 msgid "Open that page"
 msgstr "वह पेज खोलें"
 
 msgctxt "TvSignIn"
 msgid "Open the Steam app on your phone, scan this code and approve the sign-in there."
 msgstr "अपने फ़ोन पर Steam ऐप खोलें, यह कोड स्कैन करें और वहाँ साइन इन मंज़ूर करें।"
-
-msgctxt "PluginsBody"
-msgid "Open the account"
-msgstr "खाता खोलें"
 
 msgctxt "SystemBody"
 msgid "Open the file with everything the updater said"
@@ -3708,7 +3780,7 @@ msgctxt "SettingsWords"
 msgid "Or keep it in a folder you keep in sync between your devices (with Syncthing, Nextcloud or Dropbox, say): each device keeps its own list there and brings in the others'. Nothing goes anywhere else."
 msgstr "या इसे ऐसे फ़ोल्डर में रखें जिसे आप अपने डिवाइसों के बीच सिंक करते हैं (जैसे Syncthing, Nextcloud या Dropbox से): हर डिवाइस वहाँ अपनी सूची रखता है और बाकियों की सूचियाँ ले आता है। कुछ भी और कहीं नहीं जाता।"
 
-msgctxt "SettingsCards"
+msgctxt "GitHubAccount"
 msgid "Or paste a personal access token (one with no scopes is enough):"
 msgstr "या पर्सनल एक्सेस टोकन पेस्ट करें (बिना किसी स्कोप वाला काफ़ी है):"
 
@@ -3784,11 +3856,11 @@ msgctxt "SettingsCards"
 msgid "PIN"
 msgstr "PIN"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Password"
 msgstr "पासवर्ड"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Password (saved)"
 msgstr "पासवर्ड (सहेजा हुआ)"
 
@@ -3796,7 +3868,7 @@ msgctxt "TvShell"
 msgid "Password (saved)"
 msgstr "पासवर्ड (सहेजा हुआ)"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Password to sign in to qBittorrent with"
 msgstr "qBittorrent में साइन इन करने का पासवर्ड"
 
@@ -3804,7 +3876,7 @@ msgctxt "TvShell"
 msgid "Password to sign in to qBittorrent with"
 msgstr "qBittorrent में साइन इन करने का पासवर्ड"
 
-msgctxt "SettingsCards"
+msgctxt "GameKeys"
 msgid "Paste a key"
 msgstr "कुंजी चिपकाएँ"
 
@@ -3812,15 +3884,15 @@ msgctxt "SettingsWords"
 msgid "Paste a magnet link, or the address of a torrent file, where you search, and the torrent gets a page of its own. Crumpet Market lists no torrent sites of its own: a search finds the torrents makers publish for their own software, the Internet Archive's (until you switch it off here), and what you add here. In Family mode it finds none of these but the makers' own."
 msgstr "जहाँ आप खोजते हैं वहाँ मैग्नेट लिंक या टोरेंट फ़ाइल का पता चिपकाएँ, और उस टोरेंट का अपना पेज बन जाता है। Crumpet Market में अपनी कोई टोरेंट साइट नहीं है: खोज में केवल वे टोरेंट मिलते हैं जो निर्माता अपने सॉफ़्टवेयर के लिए प्रकाशित करते हैं, Internet Archive के टोरेंट (जब तक आप यहाँ बंद न करें) और जो आप यहाँ जोड़ते हैं। फ़ैमिली मोड में केवल निर्माताओं के अपने टोरेंट मिलते हैं।"
 
-msgctxt "SettingsCards"
+msgctxt "GameKeys"
 msgid "Paste a new key to replace it"
 msgstr "बदलने के लिए नई कुंजी चिपकाएँ"
 
-msgctxt "SettingsCards"
+msgctxt "GitHubAccount"
 msgid "Paste a new token to replace it"
 msgstr "बदलने के लिए नया टोकन पेस्ट करें"
 
-msgctxt "SettingsCards"
+msgctxt "GitHubAccount"
 msgid "Paste a token"
 msgstr "टोकन पेस्ट करें"
 
@@ -3880,7 +3952,7 @@ msgctxt "TvShell"
 msgid "Paused. Resume carries on from where it stopped."
 msgstr "रुका हुआ। फिर से शुरू करें दबाने पर यह वहीं से आगे बढ़ेगा जहाँ रुका था।"
 
-msgctxt "SettingsCards"
+msgctxt "ProtonCards"
 msgid "Performance figures"
 msgstr "प्रदर्शन के आँकड़े"
 
@@ -3968,6 +4040,14 @@ msgctxt "TvShell"
 msgid "Playing a trailer the first time"
 msgstr "पहली बार कोई ट्रेलर चलाना"
 
+msgctxt "DetailsBody"
+msgid "Plugin"
+msgstr "प्लगइन"
+
+msgctxt "TvShell"
+msgid "Plugin"
+msgstr "प्लगइन"
+
 msgctxt "DesktopShell"
 msgid "Plugins"
 msgstr "प्लगइन"
@@ -3977,10 +4057,6 @@ msgid "Plugins"
 msgstr "प्लगइन"
 
 msgctxt "PluginsBody"
-msgid "Plugins"
-msgstr "प्लगइन"
-
-msgctxt "SettingsBody"
 msgid "Plugins"
 msgstr "प्लगइन"
 
@@ -4044,7 +4120,7 @@ msgctxt "TvShell"
 msgid "Press Right to read on"
 msgstr "आगे पढ़ने के लिए दायाँ बटन दबाएँ"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Press again to forget it"
 msgstr "भूलने के लिए फिर से दबाएँ"
 
@@ -4052,7 +4128,7 @@ msgctxt "LibraryItem"
 msgid "Press again to remove"
 msgstr "हटाने के लिए फिर से दबाएँ"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Press again to remove"
 msgstr "हटाने के लिए फिर से दबाएँ"
 
@@ -4060,11 +4136,27 @@ msgctxt "SettingsCards"
 msgid "Press again to remove them"
 msgstr "इन्हें हटाने के लिए फिर से दबाएँ"
 
-msgctxt "PluginsBody"
+msgctxt "AmazonAccount"
 msgid "Press again to sign out"
 msgstr "साइन आउट करने के लिए फिर से दबाएँ"
 
-msgctxt "SettingsCards"
+msgctxt "EpicAccount"
+msgid "Press again to sign out"
+msgstr "साइन आउट करने के लिए फिर से दबाएँ"
+
+msgctxt "GitHubAccount"
+msgid "Press again to sign out"
+msgstr "साइन आउट करने के लिए फिर से दबाएँ"
+
+msgctxt "GogAccount"
+msgid "Press again to sign out"
+msgstr "साइन आउट करने के लिए फिर से दबाएँ"
+
+msgctxt "PluginPanel"
+msgid "Press again to sign out"
+msgstr "साइन आउट करने के लिए फिर से दबाएँ"
+
+msgctxt "SteamAccount"
 msgid "Press again to sign out"
 msgstr "साइन आउट करने के लिए फिर से दबाएँ"
 
@@ -4120,7 +4212,7 @@ msgctxt "DetailsBody"
 msgid "Project page"
 msgstr "प्रोजेक्ट पेज"
 
-msgctxt "SettingsCards"
+msgctxt "ProtonCards"
 msgid "Proton version"
 msgstr "Proton संस्करण"
 
@@ -4128,15 +4220,11 @@ msgctxt "TvShell"
 msgid "Proton version for Windows apps"
 msgstr "Windows ऐप के लिए Proton संस्करण"
 
-msgctxt "SettingsCards"
+msgctxt "SettingsWords"
 msgid "ProtonDB too, for how well it runs"
 msgstr "ProtonDB से भी, कि यह कितना अच्छा चलता है"
 
-msgctxt "TvShell"
-msgid "ProtonDB too, for how well it runs"
-msgstr "ProtonDB से भी, कि यह कितना अच्छा चलता है"
-
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Prowlarr or Jackett"
 msgstr "Prowlarr या Jackett"
 
@@ -4144,7 +4232,7 @@ msgctxt "SafetyRows"
 msgid "Publisher"
 msgstr "प्रकाशक"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "QR code to scan with the Steam app"
 msgstr "Steam ऐप से स्कैन करने के लिए QR कोड"
 
@@ -4152,7 +4240,7 @@ msgctxt "TvSignIn"
 msgid "QR code to scan with the Steam app"
 msgstr "Steam ऐप से स्कैन करने के लिए QR कोड"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "QR code to scan with your phone's camera"
 msgstr "फ़ोन के कैमरे से स्कैन करने के लिए QR कोड"
 
@@ -4224,7 +4312,7 @@ msgctxt "TvShell"
 msgid "Read"
 msgstr "पढ़ें"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Read Steam's terms"
 msgstr "Steam की शर्तें पढ़ें"
 
@@ -4324,7 +4412,7 @@ msgctxt "ReviewForm"
 msgid "Recommended"
 msgstr "अनुशंसित"
 
-msgctxt "SettingsCards"
+msgctxt "GogAccount"
 msgid "Record achievements in GOG games"
 msgstr "GOG गेम में उपलब्धियाँ दर्ज करें"
 
@@ -4376,7 +4464,7 @@ msgctxt "LibraryItem"
 msgid "Remove"
 msgstr "हटाएँ"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Remove"
 msgstr "हटाएँ"
 
@@ -4404,7 +4492,7 @@ msgctxt "SettingsCards"
 msgid "Remove the installers of apps that are installed"
 msgstr "इंस्टॉल हो चुके ऐप्स के इंस्टॉलर हटाएँ"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Remove the key"
 msgstr "कुंजी हटाएँ"
 
@@ -4416,7 +4504,7 @@ msgctxt "TvShell"
 msgid "Remove the language packs"
 msgstr "भाषा पैक हटाएँ"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Remove the plugin {}"
 msgstr "प्लगइन {} हटाएँ"
 
@@ -4424,7 +4512,7 @@ msgctxt "TvShell"
 msgid "Remove the plugin {}"
 msgstr "प्लगइन {} हटाएँ"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Remove the repository {}"
 msgstr "रिपॉज़िटरी {} हटाएँ"
 
@@ -4448,7 +4536,7 @@ msgctxt "LibraryItem"
 msgid "Remove {}"
 msgstr "{} हटाएँ"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Remove {}"
 msgstr "{} हटाएँ"
 
@@ -4620,7 +4708,7 @@ msgctxt "TvShell"
 msgid "Safety"
 msgstr "सुरक्षा"
 
-msgctxt "SettingsCards"
+msgctxt "ProtonCards"
 msgid "Same as the others"
 msgstr "बाक़ियों जैसा"
 
@@ -4628,7 +4716,11 @@ msgctxt "TvShell"
 msgid "Same as the others"
 msgstr "बाक़ियों जैसा"
 
-msgctxt "SettingsCards"
+msgctxt "GameKeys"
+msgid "Save"
+msgstr "सेव करें"
+
+msgctxt "GitHubAccount"
 msgid "Save"
 msgstr "सेव करें"
 
@@ -4660,15 +4752,15 @@ msgctxt "TvShell"
 msgid "Save to a file"
 msgstr "फ़ाइल में सहेजें"
 
-msgctxt "SettingsCards"
+msgctxt "GitHubAccount"
 msgid "Save token"
 msgstr "टोकन सेव करें"
 
-msgctxt "SettingsCards"
+msgctxt "GameKeys"
 msgid "Save {}"
 msgstr "{} सहेजें"
 
-msgctxt "SettingsCards"
+msgctxt "GitHubAccount"
 msgid "Saved"
 msgstr "सेव हुआ"
 
@@ -4700,7 +4792,7 @@ msgctxt "TvShell"
 msgid "Scan a code with your phone, open a link on any device, or sign in on this handheld."
 msgstr "अपने फ़ोन से कोड स्कैन करें, किसी भी डिवाइस पर लिंक खोलें, या इसी हैंडहेल्ड पर साइन इन करें।"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Scan this with the Steam app on your phone and approve the sign-in there."
 msgstr "इसे अपने फ़ोन के Steam ऐप से स्कैन करें और वहाँ साइन इन मंज़ूर करें।"
 
@@ -4708,7 +4800,7 @@ msgctxt "TvSignIn"
 msgid "Scan this with the Steam app on your phone, or open {} and enter this code:"
 msgstr "इसे अपने फ़ोन के Steam ऐप से स्कैन करें, या {} खोलें और यह कोड डालें:"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Scan this with your phone, or open {} and enter this code:"
 msgstr "इसे अपने फ़ोन से स्कैन करें, या {} खोलें और यह कोड डालें:"
 
@@ -4716,7 +4808,7 @@ msgctxt "TvSignIn"
 msgid "Scan this with your phone, or open {} and enter this code:"
 msgstr "इसे अपने फ़ोन से स्कैन करें, या {} खोलें और यह कोड डालें:"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Scanned. Approve it in the Steam app."
 msgstr "स्कैन हो गया। Steam ऐप में इसे मंज़ूर करें।"
 
@@ -4804,11 +4896,11 @@ msgctxt "TvShell"
 msgid "Search for {}"
 msgstr "{} खोजें"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Search plugins"
 msgstr "खोज प्लगइन"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Search plugins need Python. It is installed with the first one you add."
 msgstr "खोज प्लगइन को Python चाहिए। आपके पहले प्लगइन के साथ वह इंस्टॉल हो जाता है।"
 
@@ -4816,7 +4908,7 @@ msgctxt "TvShell"
 msgid "Search plugins need Python. It is installed with the first one you add."
 msgstr "खोज प्लगइन को Python चाहिए। आपके पहले प्लगइन के साथ वह इंस्टॉल हो जाता है।"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Search the Internet Archive"
 msgstr "Internet Archive में खोजें"
 
@@ -4907,6 +4999,10 @@ msgstr "वहाँ देखें"
 msgctxt "DetailsBody"
 msgid "See it where it was written"
 msgstr "वहाँ देखें जहाँ यह लिखी गई थी"
+
+msgctxt "TvShell"
+msgid "See its page"
+msgstr "इसका पेज देखें"
 
 msgctxt "DetailsBody"
 msgid "See review {} where it was written"
@@ -5104,7 +5200,7 @@ msgctxt "TvShell"
 msgid "Share"
 msgstr "शेयर करें"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Share the torrents you download"
 msgstr "डाउनलोड किए टॉरेंट शेयर करें"
 
@@ -5143,14 +5239,6 @@ msgstr "Crumpet Market को ऐप मेन्यू में दिखा�
 msgctxt "TvShell"
 msgid "Show Crumpet Market in the app menu"
 msgstr "Crumpet Market को ऐप मेन्यू में दिखाएँ"
-
-msgctxt "SettingsCards"
-msgid "Show Crumpet's own tests"
-msgstr "Crumpet की अपनी जाँचें दिखाएँ"
-
-msgctxt "TvShell"
-msgid "Show Crumpet's own tests"
-msgstr "Crumpet की अपनी जाँचें दिखाएँ"
 
 msgctxt "SettingsCards"
 msgid "Show adult content uncovered"
@@ -5288,17 +5376,13 @@ msgctxt "TvShell"
 msgid "Show log"
 msgstr "लॉग दिखाएँ"
 
-msgctxt "SettingsCards"
+msgctxt "ProtonCards"
 msgid "Show performance figures"
 msgstr "प्रदर्शन के आँकड़े दिखाएँ"
 
 msgctxt "TvShell"
 msgid "Show performance figures"
 msgstr "प्रदर्शन के आँकड़े दिखाएँ"
-
-msgctxt "SettingsCards"
-msgid "Show ratings and reviews"
-msgstr "रेटिंग और समीक्षाएँ दिखाएँ"
 
 msgctxt "DetailsBody"
 msgid "Show the downloaded files in their folder"
@@ -5358,7 +5442,7 @@ msgctxt "Toast"
 msgid "Show what happened"
 msgstr "देखें क्या हुआ"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Show what has no rights stated"
 msgstr "बिना बताए अधिकार वाली चीज़ें दिखाएँ"
 
@@ -5388,7 +5472,11 @@ msgctxt "TvShell"
 msgid "Shown: torrent {}"
 msgstr "दिख रहा है: टोरेंट {}"
 
-msgctxt "PluginsBody"
+msgctxt "PluginCard"
+msgid "Sign in"
+msgstr "साइन इन करें"
+
+msgctxt "PluginPanel"
 msgid "Sign in"
 msgstr "साइन इन करें"
 
@@ -5400,15 +5488,15 @@ msgctxt "TvShell"
 msgid "Sign in"
 msgstr "साइन इन करें"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Sign in in a browser"
 msgstr "ब्राउज़र में साइन इन करें"
 
-msgctxt "SettingsCards"
+msgctxt "AmazonAccount"
 msgid "Sign in on Amazon's page in the window that opened. Close it to stop."
 msgstr "जो विंडो खुली है उसमें Amazon के पेज पर साइन इन करें। रोकने के लिए उसे बंद करें।"
 
-msgctxt "SettingsCards"
+msgctxt "EpicAccount"
 msgid "Sign in on Epic's page in the window that opened. Close it to stop."
 msgstr "जो विंडो खुली है उसमें Epic के पेज पर साइन इन करें। रोकने के लिए उसे बंद करें।"
 
@@ -5416,7 +5504,7 @@ msgctxt "SignInNotice"
 msgid "Sign in on Epic's page in the window that opened. Close it to stop."
 msgstr "जो विंडो खुली है उसमें Epic के पेज पर साइन इन करें। रोकने के लिए उसे बंद करें।"
 
-msgctxt "SettingsCards"
+msgctxt "GogAccount"
 msgid "Sign in on GOG's page in the window that opened. Close it to stop."
 msgstr "जो विंडो खुली है उसमें GOG के पेज पर साइन इन करें। रोकने के लिए उसे बंद करें।"
 
@@ -5424,7 +5512,7 @@ msgctxt "SignInNotice"
 msgid "Sign in on GOG's page in the window that opened. Close it to stop."
 msgstr "जो विंडो खुली है उसमें GOG के पेज पर साइन इन करें। रोकने के लिए उसे बंद करें।"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Sign in on Steam's page in Crumpet Browser, then choose to share your library."
 msgstr "Crumpet Browser में Steam के पेज पर साइन इन करें, फिर अपनी लाइब्रेरी शेयर करना चुनें।"
 
@@ -5432,7 +5520,7 @@ msgctxt "TvShell"
 msgid "Sign in on Steam's page in Crumpet Browser, then share your library"
 msgstr "Crumpet Browser में Steam के पेज पर साइन इन करें, फिर अपनी लाइब्रेरी शेयर करें"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Sign in on Steam's page in the window that opened. Close it to stop."
 msgstr "जो विंडो खुली है उसमें Steam के पेज पर साइन इन करें। रोकने के लिए उसे बंद करें।"
 
@@ -5444,7 +5532,7 @@ msgctxt "TvSignIn"
 msgid "Sign in on this handheld"
 msgstr "इस हैंडहेल्ड पर साइन इन करें"
 
-msgctxt "SettingsCards"
+msgctxt "AmazonAccount"
 msgid "Sign in to Amazon"
 msgstr "Amazon में साइन इन करें"
 
@@ -5452,7 +5540,7 @@ msgctxt "TvShell"
 msgid "Sign in to Amazon"
 msgstr "Amazon में साइन इन करें"
 
-msgctxt "SettingsCards"
+msgctxt "EpicAccount"
 msgid "Sign in to Epic"
 msgstr "Epic में साइन इन करें"
 
@@ -5460,7 +5548,7 @@ msgctxt "TvShell"
 msgid "Sign in to Epic"
 msgstr "Epic में साइन इन करें"
 
-msgctxt "SettingsCards"
+msgctxt "GogAccount"
 msgid "Sign in to GOG"
 msgstr "GOG में साइन इन करें"
 
@@ -5480,11 +5568,11 @@ msgctxt "TvShell"
 msgid "Sign in to GitHub for more searches an hour"
 msgstr "घंटे में ज़्यादा खोजों के लिए GitHub में साइन इन करें"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Sign in to Steam in a browser"
 msgstr "ब्राउज़र में Steam में साइन इन करें"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Sign in to Steam with a QR code"
 msgstr "QR कोड से Steam में साइन इन करें"
 
@@ -5508,7 +5596,11 @@ msgctxt "SettingsWords"
 msgid "Sign in to see your Epic games here, install them and start them. Epic's own sign-in page opens, and your password goes to Epic alone. Epic has no official way for other apps to do this: Crumpet Market uses Legendary, an open program made for it, which is fetched when you first sign in. It can stop working when Epic changes something. Your sign-in is kept in the same place as your others; signing out removes it."
 msgstr "अपने Epic गेम यहाँ देखने, इंस्टॉल करने और शुरू करने के लिए साइन इन करें। Epic का अपना साइन-इन पेज खुलता है, और आपका पासवर्ड केवल Epic को जाता है। दूसरे ऐप के लिए Epic का कोई आधिकारिक तरीका नहीं है: Crumpet Market इसके लिए बना एक खुला प्रोग्राम Legendary इस्तेमाल करता है, जो आपके पहली बार साइन इन करने पर लाया जाता है। Epic के कुछ बदलने पर यह काम करना बंद कर सकता है। आपका साइन-इन आपके अन्य साइन-इन वाली ही जगह पर रखा जाता है; साइन आउट करने पर वह हटा दिया जाता है।"
 
-msgctxt "PluginsBody"
+msgctxt "PluginCard"
+msgid "Sign in to {}"
+msgstr "{} में साइन इन करें"
+
+msgctxt "PluginPanel"
 msgid "Sign in to {}"
 msgstr "{} में साइन इन करें"
 
@@ -5524,19 +5616,35 @@ msgctxt "TvSignIn"
 msgid "Sign in to {}"
 msgstr "{} में साइन इन करें"
 
-msgctxt "SettingsCards"
+msgctxt "GitHubAccount"
 msgid "Sign in with GitHub"
 msgstr "GitHub से साइन इन करें"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Sign in with a QR code"
 msgstr "QR कोड से साइन इन करें"
 
-msgctxt "PluginsBody"
+msgctxt "AmazonAccount"
 msgid "Sign out"
 msgstr "साइन आउट करें"
 
-msgctxt "SettingsCards"
+msgctxt "EpicAccount"
+msgid "Sign out"
+msgstr "साइन आउट करें"
+
+msgctxt "GitHubAccount"
+msgid "Sign out"
+msgstr "साइन आउट करें"
+
+msgctxt "GogAccount"
+msgid "Sign out"
+msgstr "साइन आउट करें"
+
+msgctxt "PluginPanel"
+msgid "Sign out"
+msgstr "साइन आउट करें"
+
+msgctxt "SteamAccount"
 msgid "Sign out"
 msgstr "साइन आउट करें"
 
@@ -5544,15 +5652,15 @@ msgctxt "TvShell"
 msgid "Sign out"
 msgstr "साइन आउट करें"
 
-msgctxt "SettingsCards"
+msgctxt "AmazonAccount"
 msgid "Sign out of Amazon"
 msgstr "Amazon से साइन आउट करें"
 
-msgctxt "SettingsCards"
+msgctxt "EpicAccount"
 msgid "Sign out of Epic"
 msgstr "Epic से साइन आउट करें"
 
-msgctxt "SettingsCards"
+msgctxt "GogAccount"
 msgid "Sign out of GOG"
 msgstr "GOG से साइन आउट करें"
 
@@ -5560,11 +5668,11 @@ msgctxt "TvShell"
 msgid "Sign out of GOG"
 msgstr "GOG से साइन आउट करें"
 
-msgctxt "SettingsCards"
+msgctxt "GitHubAccount"
 msgid "Sign out of GitHub"
 msgstr "GitHub से साइन आउट करें"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Sign out of Steam"
 msgstr "Steam से साइन आउट करें"
 
@@ -5572,19 +5680,19 @@ msgctxt "TvShell"
 msgid "Sign out of Steam"
 msgstr "Steam से साइन आउट करें"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Sign out of {}"
 msgstr "{} से साइन आउट करें"
+
+msgctxt "GitHubAccount"
+msgid "Sign-in code {}"
+msgstr "साइन-इन कोड {}"
 
 msgctxt "GitHubLeave"
 msgid "Sign-in code {}"
 msgstr "साइन-इन कोड {}"
 
-msgctxt "PluginsBody"
-msgid "Sign-in code {}"
-msgstr "साइन-इन कोड {}"
-
-msgctxt "SettingsCards"
+msgctxt "PluginPanel"
 msgid "Sign-in code {}"
 msgstr "साइन-इन कोड {}"
 
@@ -5596,11 +5704,11 @@ msgctxt "TvSignIn"
 msgid "Sign-in code {}"
 msgstr "साइन-इन कोड {}"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Signed in"
 msgstr "साइन इन है"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Signed in as {}"
 msgstr "{} के रूप में साइन इन है"
 
@@ -5624,7 +5732,7 @@ msgctxt "TvShell"
 msgid "Signed in to {}"
 msgstr "{} में साइन इन है"
 
-msgctxt "SettingsCards"
+msgctxt "AmazonAccount"
 msgid "Signed in. Crumpet Market knows {} in your Amazon library and marks them Owned."
 msgstr "साइन इन हो गया। Crumpet Market आपकी Amazon लाइब्रेरी के {} जानता है और उन पर “आपके पास है” लगाता है।"
 
@@ -5632,7 +5740,7 @@ msgctxt "TvShell"
 msgid "Signed in. Crumpet Market knows {} in your Amazon library and marks them Owned."
 msgstr "साइन इन हो गया। Crumpet Market आपकी Amazon लाइब्रेरी के {} जानता है और उन पर “आपके पास है” लगाता है।"
 
-msgctxt "SettingsCards"
+msgctxt "EpicAccount"
 msgid "Signed in. Crumpet Market knows {} in your Epic library and marks them Owned."
 msgstr "साइन इन हो गया। Crumpet Market आपकी Epic लाइब्रेरी के {} जानता है और उन पर “आपके पास है” लगाता है।"
 
@@ -5640,7 +5748,7 @@ msgctxt "TvShell"
 msgid "Signed in. Crumpet Market knows {} in your Epic library and marks them Owned."
 msgstr "साइन इन हो गया। Crumpet Market आपकी Epic लाइब्रेरी के {} जानता है और उन पर “आपके पास है” लगाता है।"
 
-msgctxt "SettingsCards"
+msgctxt "GogAccount"
 msgid "Signed in. Crumpet Market knows {} in your GOG library and marks them Owned."
 msgstr "साइन इन हो गया। Crumpet Market आपकी GOG लाइब्रेरी के {} जानता है और उन पर “आपके पास है” लगाता है।"
 
@@ -5648,7 +5756,7 @@ msgctxt "TvShell"
 msgid "Signed in. Crumpet Market knows {} in your GOG library and marks them Owned."
 msgstr "साइन इन हो गया। Crumpet Market आपकी GOG लाइब्रेरी के {} जानता है और उन पर “आपके पास है” लगाता है।"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Signed in. Crumpet Market knows {} in your Steam library, marks them Owned, and shows how long you have played them."
 msgstr "साइन इन हो गया। Crumpet Market आपकी Steam लाइब्रेरी के {} जानता है, उन्हें आपके स्वामित्व वाले के रूप में दिखाता है और बताता है कि आपने उन्हें कितनी देर खेला।"
 
@@ -5768,7 +5876,11 @@ msgctxt "SourceFilter"
 msgid "Sources"
 msgstr "स्रोत"
 
-msgctxt "SettingsCards"
+msgctxt "TvShell"
+msgid "Sources"
+msgstr "स्रोत"
+
+msgctxt "ProtonCards"
 msgid "Standard"
 msgstr "मानक"
 
@@ -5777,8 +5889,8 @@ msgid "Standard"
 msgstr "मानक"
 
 msgctxt "SettingsWords"
-msgid "Standard follows Valve's own Proton and is the steady choice. GE-Proton is a community build with newer fixes, which some games need. Proton-CachyOS is another, by the makers of CachyOS. Proton-CachyOS is fetched as soon as you choose it and takes about 1.5 GB, the others the first time they are used."
-msgstr "स्टैंडर्ड Valve के अपने Proton पर चलता है और भरोसेमंद विकल्प है। GE-Proton समुदाय का बिल्ड है जिसमें नए सुधार हैं, जो कुछ गेम को चाहिए। Proton-CachyOS ऐसा ही एक और बिल्ड है, CachyOS बनाने वालों का। Proton-CachyOS चुनते ही डाउनलोड होता है और करीब 1.5 GB जगह लेता है, बाकी पहली बार इस्तेमाल पर।"
+msgid "Standard follows Valve's own Proton and is the steady choice. GE-Proton is a community build with newer fixes, which some games need. Proton-CachyOS is another, by the makers of CachyOS: it is fetched as soon as you choose it, and takes about 1.5 GB of room. The others are fetched the first time they are used."
+msgstr "स्टैंडर्ड Valve के अपने Proton पर चलता है और भरोसेमंद विकल्प है। GE-Proton समुदाय का बिल्ड है जिसमें नए सुधार हैं, जो कुछ गेम को चाहिए। Proton-CachyOS ऐसा ही एक और बिल्ड है, CachyOS बनाने वालों का: यह चुनते ही डाउनलोड होता है और करीब 1.5 GB जगह लेता है। बाकी दोनों पहली बार इस्तेमाल पर डाउनलोड होते हैं।"
 
 msgctxt "TvShell"
 msgid "Stars"
@@ -5800,11 +5912,11 @@ msgctxt "TvShell"
 msgid "Starting Steam…"
 msgstr "Steam शुरू हो रहा है…"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Steam"
 msgstr "Steam"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Steam asks you to accept its Web API terms before it makes a key. Crumpet Market then asks Steam for one, and you approve it in the Steam app on your phone."
 msgstr "कुंजी बनाने से पहले Steam आपसे अपनी Web API शर्तें स्वीकार करने को कहता है। फिर Crumpet Market Steam से कुंजी माँगता है, और आप उसे अपने फ़ोन के Steam ऐप में स्वीकृत करते हैं।"
 
@@ -5816,15 +5928,11 @@ msgctxt "TvSignIn"
 msgid "Steam gives Crumpet Market a key to your account. Crumpet Market uses it once to read what you own, then throws it away."
 msgstr "Steam Crumpet Market को आपके खाते की एक चाबी देता है। Crumpet Market उसे आपके गेम पढ़ने के लिए एक बार इस्तेमाल करता है, फिर फेंक देता है।"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself, and stays signed in so that it can bring them up to date about once a day, unseen. Your Steam sign-in stays in that window: Crumpet Market never gets it."
 msgstr "Steam का अपना साइन-इन पेज एक छोटी विंडो में खुलता है। विंडो खुद Steam से पूछती है कि आपके पास क्या है और आपके घंटे कितने हैं, और साइन इन रहती है ताकि उन्हें लगभग दिन में एक बार, बिना दिखे, अपडेट कर सके। आपका Steam साइन-इन उसी विंडो में रहता है: Crumpet Market को वह कभी नहीं मिलता।"
 
-msgctxt "SettingsWords"
-msgid "SteamGridDB and IsThereAnyDeal, only once you give Crumpet Market your key for them: the game, that key and, for prices, your country"
-msgstr "SteamGridDB और IsThereAnyDeal, केवल तब जब आप Crumpet Market को उनकी अपनी कुंजी दें: गेम, वह कुंजी और कीमतों के लिए आपका देश"
-
-msgctxt "SettingsCards"
+msgctxt "GameKeys"
 msgid "SteamGridDB key"
 msgstr "SteamGridDB कुंजी"
 
@@ -5860,11 +5968,23 @@ msgctxt "SettingsCards"
 msgid "Stop keeping your list in that folder"
 msgstr "उस फ़ोल्डर में अपनी सूची रखना बंद करें"
 
-msgctxt "SettingsCards"
+msgctxt "AmazonAccount"
+msgid "Stop waiting"
+msgstr "इंतज़ार बंद करें"
+
+msgctxt "EpicAccount"
+msgid "Stop waiting"
+msgstr "इंतज़ार बंद करें"
+
+msgctxt "GogAccount"
 msgid "Stop waiting"
 msgstr "इंतज़ार बंद करें"
 
 msgctxt "SignInNotice"
+msgid "Stop waiting"
+msgstr "इंतज़ार बंद करें"
+
+msgctxt "SteamAccount"
 msgid "Stop waiting"
 msgstr "इंतज़ार बंद करें"
 
@@ -5872,11 +5992,11 @@ msgctxt "TvShell"
 msgid "Stop waiting"
 msgstr "इंतज़ार बंद करें"
 
-msgctxt "SettingsCards"
+msgctxt "AmazonAccount"
 msgid "Stop waiting for Amazon"
 msgstr "Amazon का इंतज़ार बंद करें"
 
-msgctxt "SettingsCards"
+msgctxt "EpicAccount"
 msgid "Stop waiting for Epic"
 msgstr "Epic का इंतज़ार बंद करें"
 
@@ -5884,7 +6004,7 @@ msgctxt "SignInNotice"
 msgid "Stop waiting for Epic"
 msgstr "Epic का इंतज़ार बंद करें"
 
-msgctxt "SettingsCards"
+msgctxt "GogAccount"
 msgid "Stop waiting for GOG"
 msgstr "GOG का इंतज़ार बंद करें"
 
@@ -5892,7 +6012,7 @@ msgctxt "SignInNotice"
 msgid "Stop waiting for GOG"
 msgstr "GOG का इंतज़ार बंद करें"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Stop waiting for Steam"
 msgstr "Steam का इंतज़ार बंद करें"
 
@@ -5947,6 +6067,10 @@ msgstr "{} पर जाएँ"
 msgctxt "SourceTabs"
 msgid "Switch to {}"
 msgstr "{} पर जाएँ"
+
+msgctxt "PluginsBody"
+msgid "Switched off"
+msgstr "बंद है"
 
 msgctxt "SettingsWords"
 msgid "Switched on, it may be told what you search for or open and, where it sells things, your country. Like any website it sees this device's network address. Switched off, it is left out of searches and the home page; an app from it can still be opened by its link."
@@ -6024,7 +6148,7 @@ msgctxt "TvShell"
 msgid "Technical details"
 msgstr "तकनीकी विवरण"
 
-msgctxt "SettingsCards"
+msgctxt "GogAccount"
 msgid "Tell GOG how long you play"
 msgstr "GOG को बताएँ कि आप कितनी देर खेलते हैं"
 
@@ -6060,7 +6184,7 @@ msgctxt "Welcome"
 msgid "The apps come from many different places, and Crumpet Market does not review them. Only install what you trust."
 msgstr "ऐप कई अलग-अलग जगहों से आते हैं और Crumpet Market उनकी जाँच नहीं करता। वही इंस्टॉल करें जिस पर आपको भरोसा हो।"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "The code refreshes by itself."
 msgstr "कोड अपने-आप रीफ़्रेश होता है।"
 
@@ -6168,7 +6292,7 @@ msgctxt "TvShell"
 msgid "The stores switched on, for what is popular and for news and reviews of some apps"
 msgstr "चालू स्टोर, यह जानने के लिए कि क्या लोकप्रिय है, और कुछ ऐप्स की ख़बरों और समीक्षाओं के लिए"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "The torrent app on this device"
 msgstr "इस डिवाइस का टॉरेंट ऐप"
 
@@ -6196,7 +6320,7 @@ msgctxt "TvSignIn"
 msgid "There, you are asked for the code above: note it first."
 msgstr "वहाँ ऊपर वाला कोड माँगा जाएगा: पहले उसे लिख लें।"
 
-msgctxt "SettingsCards"
+msgctxt "ProtonCards"
 msgid "These apply to every Windows app, unless an app below says otherwise."
 msgstr "ये हर Windows ऐप पर लागू होते हैं, जब तक नीचे कोई ऐप कुछ और न कहे।"
 
@@ -6284,7 +6408,7 @@ msgctxt "TvShell"
 msgid "Torrent"
 msgstr "टोरेंट"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "Torrent client"
 msgstr "टॉरेंट क्लाइंट"
 
@@ -6400,7 +6524,7 @@ msgctxt "VideoControls"
 msgid "Turn the sound on"
 msgstr "आवाज़ चालू करें"
 
-msgctxt "SettingsCards"
+msgctxt "ProtonCards"
 msgid "Turning this on installs it."
 msgstr "चालू करने पर यह इंस्टॉल हो जाता है।"
 
@@ -6648,7 +6772,7 @@ msgctxt "LibraryItem"
 msgid "Updating…"
 msgstr "अपडेट हो रहा है…"
 
-msgctxt "SettingsCards"
+msgctxt "ProtonCards"
 msgid "Use GameMode"
 msgstr "GameMode इस्तेमाल करें"
 
@@ -6688,7 +6812,15 @@ msgctxt "PluginCard"
 msgid "Use {}"
 msgstr "{} का उपयोग करें"
 
+msgctxt "PluginPanel"
+msgid "Use {}"
+msgstr "{} का उपयोग करें"
+
 msgctxt "PluginsBody"
+msgid "Use {}"
+msgstr "{} का उपयोग करें"
+
+msgctxt "TvShell"
 msgid "Use {}"
 msgstr "{} का उपयोग करें"
 
@@ -6700,7 +6832,7 @@ msgctxt "TvShell"
 msgid "Used by"
 msgstr "उपयोग"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "User name"
 msgstr "उपयोगकर्ता नाम"
 
@@ -6808,19 +6940,19 @@ msgctxt "TvShell"
 msgid "WORKS ON TVS"
 msgstr "टीवी पर चल सकता है"
 
-msgctxt "SettingsCards"
+msgctxt "SteamAccount"
 msgid "Waiting for the Steam app…"
 msgstr "Steam ऐप का इंतज़ार है…"
+
+msgctxt "GitHubAccount"
+msgid "Waiting for you to enter it. This page updates by itself."
+msgstr "आपके कोड डालने का इंतज़ार है। यह पेज अपने-आप अपडेट होता है।"
 
 msgctxt "GitHubLeave"
 msgid "Waiting for you to enter it. This page updates by itself."
 msgstr "आपके कोड डालने का इंतज़ार है। यह पेज अपने-आप अपडेट होता है।"
 
-msgctxt "PluginsBody"
-msgid "Waiting for you to enter it. This page updates by itself."
-msgstr "आपके कोड डालने का इंतज़ार है। यह पेज अपने-आप अपडेट होता है।"
-
-msgctxt "SettingsCards"
+msgctxt "PluginPanel"
 msgid "Waiting for you to enter it. This page updates by itself."
 msgstr "आपके कोड डालने का इंतज़ार है। यह पेज अपने-आप अपडेट होता है।"
 
@@ -6893,12 +7025,16 @@ msgid "Welcome to Crumpet Market"
 msgstr "Crumpet Market में आपका स्वागत है"
 
 msgctxt "PluginsBody"
-msgid "What Crumpet Market is made of: where your apps come from, and how they are set up."
-msgstr "Crumpet Market किन चीज़ों से बना है: आपके ऐप कहाँ से आते हैं और वे कैसे सेट किए गए हैं।"
+msgid "What Crumpet Market is made of: where your apps come from, what tells you about them, and what runs them."
+msgstr "Crumpet Market किन चीज़ों से बना है: आपके ऐप कहाँ से आते हैं, उनके बारे में कौन बताता है और उन्हें कौन चलाता है।"
 
 msgctxt "SettingsWords"
 msgid "What Crumpet Market itself has put on this device. Apps installed by your system or by Flatpak are theirs to count; each such app's page says its size where its source gives one."
 msgstr "जो Crumpet Market ने खुद इस डिवाइस पर रखा है। आपके सिस्टम या Flatpak द्वारा इंस्टॉल किए गए ऐप्स का हिसाब वे खुद रखते हैं; जहाँ स्रोत आकार बताता है, वहाँ ऐसे हर ऐप के पेज पर उसका आकार लिखा होता है।"
+
+msgctxt "SettingsWords"
+msgid "What an app's page tells beside its own store's words is asked of other places, such as Wikipedia, ProtonDB and the ratings service. Each is a plugin, and can be switched off by itself."
+msgstr "ऐप के पेज पर उसके अपने स्टोर की बातों के अलावा जो बताया जाता है, वह दूसरी जगहों से पूछा जाता है, जैसे Wikipedia, ProtonDB और रेटिंग सेवा। इनमें से हर एक प्लगइन है और अलग से बंद किया जा सकता है।"
 
 msgctxt "ReviewForm"
 msgid "What do you think of it?"
@@ -6948,7 +7084,11 @@ msgctxt "TvShell"
 msgid "What it is"
 msgstr "यह क्या है"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
+msgid "What it is sent"
+msgstr "इसे क्या भेजा जाता है"
+
+msgctxt "TvShell"
 msgid "What it is sent"
 msgstr "इसे क्या भेजा जाता है"
 
@@ -7025,8 +7165,12 @@ msgid "When a GOG game you started from Crumpet Market ends, Crumpet Market tell
 msgstr "जब Crumpet Market से शुरू किया गया कोई GOG गेम खत्म होता है, तो Crumpet Market GOG Galaxy की तरह GOG को बताता है कि आपने उसे कब और कितने मिनट खेला, ताकि वह समय आपके GOG खाते में दिखे। अगर GOG से संपर्क नहीं हो पाता, तो Crumpet Market अगली बार संपर्क होने पर बताता है। गेम के बारे में और कुछ नहीं भेजा जाता।"
 
 msgctxt "SettingsWords"
-msgid "When its page opens: Wikidata, Wikipedia, OSV, OpenSSF Scorecard, endoflife.date, Repology, ProtonDB, GitHub and F-Droid's records at GitLab. Each is told which app it is (some its version, or your language), and not who you are."
-msgstr "जब उसका पेज खुलता है: Wikidata, Wikipedia, OSV, OpenSSF Scorecard, endoflife.date, Repology, ProtonDB, GitHub और GitLab पर F-Droid के रिकॉर्ड। हर एक को बताया जाता है कि कौन-सा ऐप है (कुछ को उसका संस्करण या आपकी भाषा भी), यह नहीं कि आप कौन हैं।"
+msgid "When a system package's page opens, or it is shown among others, its pictures are fetched from your distribution's picture server or GitHub, which can tell from them which app it is. Like any website, they see this device's network address. Switched off, these pictures are not fetched."
+msgstr "जब किसी सिस्टम पैकेज का पेज खुलता है, या वह दूसरों के साथ दिखाया जाता है, तो उसकी तस्वीरें आपके डिस्ट्रिब्यूशन के तस्वीर सर्वर या GitHub से ली जाती हैं, जिन्हें इनसे पता चल सकता है कि कौन-सा ऐप है। हर वेबसाइट की तरह इन्हें इस डिवाइस का नेटवर्क पता दिखता है। बंद करने पर ये तस्वीरें नहीं ली जातीं।"
+
+msgctxt "SettingsWords"
+msgid "When its page opens: {}. Each is told which app it is (some its version, or your language), and not who you are."
+msgstr "जब उसका पेज खुलता है: {}। हर एक को बताया जाता है कि कौन-सा ऐप है (कुछ को उसका संस्करण या आपकी भाषा भी), यह नहीं कि आप कौन हैं।"
 
 msgctxt "TipsWords"
 msgid "When something would make it work better here, it is suggested on this page."
@@ -7040,6 +7184,10 @@ msgctxt "TvShell"
 msgid "When two listings are one app, Crumpet Market should show them as one. Find the other listing and Crumpet Market tells its makers for you."
 msgstr "जब दो लिस्टिंग एक ही ऐप हों, तो Crumpet Market को उन्हें एक दिखाना चाहिए। दूसरी लिस्टिंग खोजें और Crumpet Market आपकी ओर से अपने निर्माताओं को बता देगा।"
 
+msgctxt "SettingsWords"
+msgid "When you open an app's page, it may be told which app it is, and some also its version or your language. Like any website it sees this device's network address. Switched off, it is not asked, and nothing from it is shown."
+msgstr "जब आप किसी ऐप का पेज खोलते हैं, तो इसे पता चल सकता है कि कौन-सा ऐप है, और कुछ को उसका संस्करण या आपकी भाषा भी। हर वेबसाइट की तरह इसे इस डिवाइस का नेटवर्क पता दिखता है। बंद करने पर इससे नहीं पूछा जाता और इसका कुछ नहीं दिखाया जाता।"
+
 msgctxt "TorrentsPanel"
 msgid "Where it came from"
 msgstr "यह कहाँ से आया"
@@ -7048,7 +7196,7 @@ msgctxt "TvShell"
 msgid "Where it came from"
 msgstr "यह कहाँ से आया"
 
-msgctxt "SettingsCards"
+msgctxt "KeysKept"
 msgid "Where sign-ins are kept"
 msgstr "साइन-इन कहाँ रखे जाते हैं"
 
@@ -7068,7 +7216,7 @@ msgctxt "TvShell"
 msgid "Where to get {}"
 msgstr "{} कहाँ से लें"
 
-msgctxt "SettingsCards"
+msgctxt "GameKeys"
 msgid "Where you compare a game's stores: every authorised store's price, and the lowest it has been."
 msgstr "जहाँ आप किसी गेम के स्टोर की तुलना करते हैं: हर अधिकृत स्टोर की कीमत, और अब तक की सबसे कम कीमत।"
 
@@ -7084,7 +7232,7 @@ msgctxt "TvShell"
 msgid "Which of these is it?"
 msgstr "इनमें से यह कौन-सा है?"
 
-msgctxt "SettingsCards"
+msgctxt "ProtonCards"
 msgid "Windows apps"
 msgstr "Windows ऐप"
 
@@ -7100,7 +7248,7 @@ msgctxt "SettingsWords"
 msgid "Windows apps you install show up here, each with its own choices."
 msgstr "आपके इंस्टॉल किए Windows ऐप यहाँ दिखते हैं, हर एक अपने विकल्पों के साथ।"
 
-msgctxt "SettingsCards"
+msgctxt "ProtonCards"
 msgid "Windows settings"
 msgstr "Windows सेटिंग"
 
@@ -7188,11 +7336,11 @@ msgctxt "TvShell"
 msgid "You are here"
 msgstr "आप यहाँ हैं"
 
-msgctxt "SettingsCards"
+msgctxt "GitHubAccount"
 msgid "You are signed in. GitHub allows 5,000 requests an hour."
 msgstr "आप साइन इन हैं। GitHub घंटे में 5,000 अनुरोध देता है।"
 
-msgctxt "PluginsBody"
+msgctxt "PluginPanel"
 msgid "You can switch it off or remove it. What you installed from it stays."
 msgstr "आप इसे बंद कर सकते हैं या हटा सकते हैं। इससे जो इंस्टॉल किया है वह बना रहेगा।"
 
@@ -7240,7 +7388,7 @@ msgctxt "TvFacts"
 msgid "You saw"
 msgstr "आपने देखा"
 
-msgctxt "SettingsCards"
+msgctxt "ProtonCards"
 msgid "Your Windows apps"
 msgstr "आपके Windows ऐप"
 
@@ -7260,7 +7408,7 @@ msgctxt "SettingsCards"
 msgid "Your list of apps"
 msgstr "आपकी ऐप्स की सूची"
 
-msgctxt "SettingsCards"
+msgctxt "GameKeys"
 msgid "Your own keys for games"
 msgstr "गेम के लिए आपकी अपनी कुंजियाँ"
 
@@ -7409,6 +7557,10 @@ msgid "space"
 msgstr "स्पेस"
 
 msgctxt "DetailsBody"
+msgid "the description"
+msgstr "विवरण"
+
+msgctxt "PluginsBody"
 msgid "the description"
 msgstr "विवरण"
 
@@ -7600,6 +7752,10 @@ msgctxt "SamePanel"
 msgid "{} from {}"
 msgstr "{}, {} से"
 
+msgctxt "TvShell"
+msgid "{} is an app too"
+msgstr "{} एक ऐप भी है"
+
 msgctxt "DetailsBody"
 msgid "{} keeps no ratings or download counts."
 msgstr "{} रेटिंग या डाउनलोड की गिनती नहीं रखता।"
@@ -7651,6 +7807,10 @@ msgstr "5 में से {} सितारे"
 msgctxt "RecipePanel"
 msgid "{}, chosen"
 msgstr "{}, चुना गया"
+
+msgctxt "SettingsWords"
+msgid "{}, only once you give Crumpet Market your key: the game, that key and, for prices, your country"
+msgstr "{}, केवल तब जब आप Crumpet Market को अपनी कुंजी दें: गेम, वह कुंजी और कीमतों के लिए आपका देश"
 
 msgctxt "DesktopShell"
 msgid "{}. Everything shown works here."

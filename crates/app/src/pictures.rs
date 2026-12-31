@@ -922,15 +922,23 @@ fn card_shape(width: u32, height: u32, edge: u32) -> (u32, u32) {
     (((w * scale).round() as u32).max(1), ((h * scale).round() as u32).max(1))
 }
 
+/// The pictures of Home's picks and of its new version are looked for anew: another place may
+/// be asked for them now, or one no longer. (What was fetched is kept on disk.)
+pub(crate) fn look_again() {
+    PICK_LOOKS.with(|looks| looks.borrow_mut().clear());
+    UPDATE_LOOKS.with(|looks| looks.borrow_mut().clear());
+}
+
+/// Is this where the system's own packages are from?
+pub(crate) fn are_the_systems(kind: SourceKind) -> bool {
+    matches!(kind, SourceKind::Pacman | SourceKind::Apt | SourceKind::Dnf | SourceKind::Zypper | SourceKind::Apk)
+}
+
 /// Where an app's own pictures are. A system package's are at its distribution's server or
 /// at GitHub, which are asked for nothing else of it: not where the person has switched
-/// off asking other places about apps.
+/// that off.
 pub(crate) fn of_app(app: &App, catalog: &crumpet_fetch::Catalog, id: &AppId) -> Vec<String> {
-    let of_system = matches!(
-        id.source,
-        SourceKind::Pacman | SourceKind::Apt | SourceKind::Dnf | SourceKind::Zypper | SourceKind::Apk
-    );
-    match of_system && app.state().settings.no_look_ups {
+    match are_the_systems(id.source) && !app.state().settings.asks(crate::information::PACKAGE_PICTURES) {
         true => Vec::new(),
         false => catalog.pictures(id),
     }
@@ -1339,6 +1347,7 @@ impl App {
         self.load_side_by_side();
         self.load_home_news();
         self.load_home_review(ui);
+        self.load_plugin_pictures(ui);
         self.load_room();
         self.load_top_this_week();
         let store = ui.global::<Store>();

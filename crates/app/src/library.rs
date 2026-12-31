@@ -2029,6 +2029,9 @@ impl App {
     /// "What people say" on Home, once a review was found: the review for the panel,
     /// and its app's card with the review's words.
     pub(crate) fn home_review_row(&self, ui: &AppWindow) -> Option<Section> {
+        if self.state().settings.hide_ratings {
+            return None;
+        }
         let (app, review) = self.home_review.lock().unwrap().clone()?;
         let card = self.card(&app);
         if card.adult {
@@ -2091,6 +2094,7 @@ impl App {
                     _ => crate::l("On").to_string(),
                 };
                 crate::SourceTile {
+                    id: kind.prefix().into(),
                     name: crate::l(kind.label()),
                     hue: crate::cards::source_hue(kind),
                     status: status.into(),
@@ -2854,7 +2858,8 @@ impl App {
 /// are compared by what is in them.)
 pub(crate) fn same_tile(was: &crate::SourceTile, is: &crate::SourceTile) -> bool {
     use slint::Model;
-    (&was.name, was.hue, &was.status, &was.about, was.on) == (&is.name, is.hue, &is.status, &is.about, is.on)
+    (&was.id, &was.name, was.hue, &was.status, &was.about, was.on)
+        == (&is.id, &is.name, is.hue, &is.status, &is.about, is.on)
         && was.icons.row_count() == is.icons.row_count()
         && was.icons.iter().zip(is.icons.iter()).all(|(was, is)| was == is)
 }

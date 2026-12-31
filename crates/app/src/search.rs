@@ -99,6 +99,8 @@ impl App {
         store.set_search_note(SharedString::new());
         store.set_page(1);
         let Some(kind) = kind else {
+            // (All of them again: what is searched for next is no longer Plugins' one source.)
+            store.set_from_plugins(false);
             store.set_searched(false);
             store.set_searching(false);
             return self.refresh(ui);
@@ -136,7 +138,7 @@ impl App {
     /// Go to one of the store's own pages from wherever it is: a later start asked for it
     /// (`--page`, as from a TV's home screen). Not while a question is being asked or the
     /// system's password typed: that is answered first, and the window is shown with it.
-    pub fn go_to_page(&self, ui: &AppWindow, page: i32) {
+    pub fn go_to_page(self: &Arc<Self>, ui: &AppWindow, page: i32) {
         let store = ui.global::<Store>();
         if store.get_gate() != 0 || store.get_password_ask() {
             return;
@@ -162,14 +164,15 @@ impl App {
         // device's page is to Settings, which lists it.
         match page {
             3 => store.set_settings_section(0),
+            crate::plugins::PAGE => self.show_plugins_view(ui, crate::plugins::view::YOURS),
             4 => store.set_system_from(3),
             _ => {}
         }
         store.set_page(page);
     }
 
-    pub fn leave_search(&self, ui: &AppWindow) {
-        let store = ui.global::<Store>();
+    /// What was searched for, or the source that was looked through, is put away.
+    pub(crate) fn forget_search(&self, store: &Store) {
         *self.browsing.lock().unwrap() = None;
         *self.pinned.lock().unwrap() = None;
         // A search still under way has nowhere to show its answer.
@@ -183,6 +186,12 @@ impl App {
         store.set_search_note(SharedString::new());
         store.set_search_error(SharedString::new());
         store.set_results(ModelRc::default());
+        store.set_from_plugins(false);
+    }
+
+    pub fn leave_search(&self, ui: &AppWindow) {
+        let store = ui.global::<Store>();
+        self.forget_search(&store);
         self.close_details(ui);
         store.set_page(0);
         self.refresh(ui);
@@ -249,6 +258,8 @@ impl App {
             return self.refresh(ui);
         }
         let Some(apps) = found else {
+            // (Plugins, where they may be by now, has let go of the source.)
+            let pinned = pinned.filter(|_| store.get_page() != crate::plugins::PAGE);
             *self.pinned.lock().unwrap() = pinned;
             // A search goes to its own page, and closes what is open. Somebody who has gone
             // on to something else meanwhile is left there, and finds the results later.

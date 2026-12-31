@@ -25,9 +25,7 @@ impl App {
         show_safety(&store, &Meta::default());
         // (A torrent by itself is not asked about: nothing ties it to anything. Nor is an
         // app from a list of the person's own, whose name may be nobody else's to know.)
-        if matches!(id.source, SourceKind::Torrent | SourceKind::Own | SourceKind::FlatpakStore)
-            || self.state().settings.no_look_ups
-        {
+        if matches!(id.source, SourceKind::Torrent | SourceKind::Own | SourceKind::FlatpakStore) {
             clear(&store);
             return;
         }
@@ -56,11 +54,13 @@ impl App {
             steamgriddb_key: Some(self.state().sign_ins.steamgriddb_key.clone()).filter(|key| !key.trim().is_empty()),
             itad_key: Some(self.state().sign_ins.itad_key.clone()).filter(|key| !key.trim().is_empty()),
             apple_chips: false,
-            leave_out: crate::not_yet::PLACES.to_vec(),
+            // The places switched off in Plugins.
+            leave_out: self.state().settings.left_out(),
         };
         // What was found before is shown straight away; nothing is asked for it.
         match meta::kept(&dir, &known) {
-            Some(kept) => {
+            Some(mut kept) => {
+                kept.leave_out(&ask.leave_out);
                 clear(&store);
                 self.show_borrowed(&store, &known.app, &kept, cloud);
             }
@@ -93,10 +93,12 @@ impl App {
                 };
                 meta::gather(app.catalog().http().as_ref(), &dir, &known, &ask, &partial)
             },
-            move |app, ui, found| {
+            move |app, ui, mut found| {
                 if app.details_generation.load(Ordering::SeqCst) != generation {
                     return;
                 }
+                // (One of them may have been switched off since.)
+                found.leave_out(&app.state().settings.left_out());
                 app.show_borrowed(&ui.global::<Store>(), &shown_key, &found, cloud);
             },
         );
@@ -268,7 +270,10 @@ impl App {
         if !paid {
             rows.clear();
         }
-        let ask_key = paid && found.prices.is_none() && self.state().sign_ins.itad_key.trim().is_empty();
+        let ask_key = paid
+            && found.prices.is_none()
+            && self.state().sign_ins.itad_key.trim().is_empty()
+            && self.state().settings.asks(crate::information::ISTHEREANYDEAL);
         let elsewhere = rows.iter().any(|row| !row.link.is_empty() && row.id.is_empty());
         store.set_price_elsewhere(elsewhere);
         store.set_price_more(paid && (elsewhere || !lowest.is_empty() || !seen.is_empty()));
@@ -391,7 +396,7 @@ impl App {
     }
 
     /// The country whose prices matter, as Settings has it.
-    fn country(&self) -> String {
+    pub(crate) fn country(&self) -> String {
         let chosen = self.state.lock().unwrap().settings.country.clone();
         crumpet_fetch::region::country(&chosen).unwrap_or_else(crate::settings::system_country)
     }
@@ -617,7 +622,7 @@ pub(crate) fn safety_notes(found: &Meta) -> Vec<CreditedNote> {
 }
 
 /// A credit as the page shows it.
-fn credit_of(credit: &meta::Credit) -> Credit {
+pub(crate) fn credit_of(credit: &meta::Credit) -> Credit {
     Credit {
         source: credit.source.clone().into(),
         link: credit.link.clone().into(),

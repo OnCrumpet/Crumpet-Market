@@ -194,6 +194,10 @@ impl App {
     /// The question about something needed first was answered with a yes.
     pub(crate) fn first_allowed(self: &Arc<Self>, ui: &AppWindow) {
         let Some((first, page, then)) = self.first_asked.lock().unwrap().take() else { return };
+        // (Where no page shows how far it is.)
+        if matches!(then, Then::Do(_)) {
+            self.toast(ui, &format!("Setting up {}…", first.name), false);
+        }
         self.put_in_first(ui, first, page, then);
     }
 
@@ -317,7 +321,7 @@ impl App {
                         let for_windows = told.action == told::Action::Install(Helper::Python)
                             && app.platform.read().unwrap().needs_python_for_windows();
                         if for_windows && app.state().settings.hide_windows_apps {
-                            *told = Told::new("Windows apps are switched off in Settings.");
+                            *told = Told::new("Windows apps are switched off in Plugins.");
                         }
                         // It needs something itself: that goes in, and it is looked for again.
                         if let told::Action::Install(helper) = told.action {

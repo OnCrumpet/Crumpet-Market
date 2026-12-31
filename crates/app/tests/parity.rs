@@ -43,13 +43,14 @@ fn used(files: &[&str]) -> BTreeSet<String> {
 }
 
 /// What the desktop and the phone layouts are both built from.
-const SHARED: [&str; 10] = [
+const SHARED: [&str; 11] = [
     "details.slint",
     "lists.slint",
     "settings.slint",
     "settings-page.slint",
     "dropdown.slint",
     "plugins.slint",
+    "plugin-settings.slint",
     "library.slint",
     "system.slint",
     "tips.slint",

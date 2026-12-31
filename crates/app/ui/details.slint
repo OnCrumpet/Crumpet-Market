@@ -6,6 +6,7 @@ import { Theme } from "theme.slint";
 import { Brief, Credit, CreditedNote, Detail, FactRow, OptionRow, SameRow, SourceSafety, SourceTab, Store, Weighed, CompareCell } from "types.slint";
 import { AppIcon, Chip, ChipRow, ChoiceChip, Button, ConfirmButton, SecondRing, Busy, ProblemLine, ProgressBar, DoneMark, Toggle, EmptyState, LimitBanner, SafetyMark, SafetyRows, SafetyTally, SearchField, Press, TextField, Callout, SummaryLines, ToggleRow, ChipRow, Strip } from "widgets.slint";
 import { FamilyPanel } from "settings.slint";
+import { PluginPanel } from "plugin-settings.slint";
 import { AppArtCard, CardSaid, CheckSaid, OriginMark, Price, PriceTag, StarsSaid, TagChips, TorrentChip, SourceFit, SourceWords } from "lists.slint";
 
 // Another source the same app can come from: the same five things about it, and
@@ -380,7 +381,7 @@ export component InfoRow inherits Rectangle {
 
 // Where a borrowed fact is from, beside it: the place's name, which opens the page
 // the fact is on. Small, so that it credits without taking the eye.
-component CreditMark inherits Rectangle {
+export component CreditMark inherits Rectangle {
     in property <Credit> credit;
     width: mark-words.preferred-width + 8px;
     height: 22px;
@@ -413,7 +414,7 @@ component CreditMark inherits Rectangle {
 
 // A fact from another place than the app's store, as a row of About's Facts: its
 // name, its value (a page to open, where it is one), and where it is from.
-component FactLine inherits Rectangle {
+export component FactLine inherits Rectangle {
     in property <FactRow> fact;
     height: max(34px, v.preferred-height + 14px);
     Rectangle { y: parent.height - 1px; height: 1px; background: Theme.stroke; }
@@ -609,7 +610,7 @@ component CreditsPanel inherits VerticalLayout {
 }
 
 // Long text shown as its first few lines, with the rest one press away.
-component Clamped inherits VerticalLayout {
+export component Clamped inherits VerticalLayout {
     in property <string> text;
     // What is shown folded, where that is less than all of it (a description's
     // opening, not cut on "Features:"); else the text, cut where its lines run out.
@@ -1753,7 +1754,7 @@ component SamePanel inherits VerticalLayout {
 // and everything else under tabs.
 
 // One thing worth knowing: a mark (see `Check`), two or three words, a quiet line.
-component CheckLine inherits HorizontalLayout {
+export component CheckLine inherits HorizontalLayout {
     in property <int> mark;
     in property <string> title;
     in property <string> note;
@@ -2507,7 +2508,7 @@ export component DetailsBody inherits Rectangle {
         }
     }
     // ---- the page as agreed for every layout: one main button, the rest under tabs ----
-    // The tabs, by what a person is after: 0 Overview, 7 Add-ons, 5 Manage (what can
+    // The tabs, by what a person is after: 0 Overview, 10 Plugin, 7 Add-ons, 5 Manage (what can
     // be done to something they have), 6 Achievements, 1 Files and versions, 2
     // Safety, 3 Reviews, 8 News, 4 About. A tab with nothing under it is not there.
     // (Kept with the app it was chosen for.)
@@ -2526,6 +2527,8 @@ export component DetailsBody inherits Rectangle {
             || (t == 8 && (Store.news.length > 0 || Store.notes != ""))
             || (t == 5 && root.has-manage)
             || (t == 6 && Store.achievements-summary != "")
+            // (It is one of Crumpet Market's plugins as well: its switch, account and settings.)
+            || (t == 10 && Store.page-plugin != "")
             // (One file, one version, nothing left out: there is nothing to choose,
             // and what installing it does is told under Safety.)
             // (Nor where every choice is another store's to carry out: its page there
@@ -3195,6 +3198,7 @@ export component DetailsBody inherits Rectangle {
                         alignment: start;
                         spacing: compact ? 18px : 24px;
                         TabWord { text: @tr("Overview"); on: root.tab == 0; clicked => { root.tab-go(0); } }
+                        if root.tab-there(10) : TabWord { text: @tr("Plugin"); on: root.tab == 10; clicked => { root.tab-go(10); } }
                         if root.tab-there(7) : TabWord { text: @tr("Add-ons"); count: Store.add-ons.length; on: root.tab == 7; clicked => { root.tab-go(7); } }
                         if root.tab-there(5) : TabWord { text: @tr("Manage"); on: root.tab == 5; clicked => { root.tab-go(5); } }
                         if root.tab-there(6) : TabWord { text: @tr("Achievements"); on: root.tab == 6; clicked => { root.tab-go(6); } }
@@ -3828,7 +3832,9 @@ export component DetailsBody inherits Rectangle {
                 sign-in => { Store.github-signin(); }
                 compact: root.width < 600px;
             }
-            if Store.details-error != "" && Store.limit-title == "" : EmptyState {
+            // (Not above the page's plugin, whose switch and sign-in work all the same; the
+            // row with the main button says it there.)
+            if Store.details-error != "" && Store.limit-title == "" && root.tab != 10 : EmptyState {
                 error: true;
                 title: @tr("Couldn't load this app");
                 body: Store.details-error;
@@ -3927,6 +3933,9 @@ export component DetailsBody inherits Rectangle {
 
             // Someone who has not installed it reads what it is first.
             if root.tab == 8 && (Store.notes != "" && Store.installed-version == "") : WhatsNew { }
+
+            // As a plugin of Crumpet Market.
+            if root.tab == 10 : PluginPanel { compact: root.compact; on-app: true; }
 
             // What is sold to add to the game.
             if root.tab == 7 && (Store.add-ons.length > 0) : AddOnsPanel { }
