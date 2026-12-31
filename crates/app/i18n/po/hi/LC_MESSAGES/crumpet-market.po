@@ -449,8 +449,8 @@ msgid "An app that comes from more than one place marks one of them Best here: u
 msgstr "जो ऐप एक से ज़्यादा जगह से मिलता है, उनमें से एक को यहाँ सबसे अच्छा बताया जाता है: आमतौर पर वह जो आपकी सुरक्षा के लिए सबसे ज़्यादा करता है, और दो बराबर हों तो सस्ता वाला। इसे चालू करने पर, यह इस डिवाइस पर चलने वालों में सबसे सस्ता होता है। जहाँ यह पहले से आपका है या जहाँ से इंस्टॉल किया, वह अब भी पहले आता है, और Windows संस्करण कभी इस सिस्टम के लिए बने संस्करण से पहले नहीं आता।"
 
 msgctxt "SettingsWords"
-msgid "An app's page asks those you added for torrents of it, by its name."
-msgstr "किसी ऐप का पेज आपके जोड़े हुओं से उसके नाम से उसके टॉरेंट पूछता है।"
+msgid "An app's page asks the sites and programs you added for torrents of it, by its name."
+msgstr "किसी ऐप का पेज आपकी जोड़ी साइटों और प्रोग्रामों से, ऐप के नाम से, उसके टॉरेंट पूछता है।"
 
 msgctxt "DetailsBody"
 msgid "And {} more in the folder."
@@ -6309,20 +6309,20 @@ msgid "The stores of the apps in your library, and GitHub for Crumpet Market its
 msgstr "आपकी लाइब्रेरी के ऐप्स के स्टोर, और ख़ुद Crumpet Market के लिए GitHub"
 
 msgctxt "SettingsCards"
-msgid "The stores switched on for this device, or that app's own"
-msgstr "इस डिवाइस पर चालू स्टोर, या उस ऐप का अपना"
+msgid "The stores switched on for this device, or that app's own. An app's page also asks the other ones for it by its name, unless the app is from a place you added."
+msgstr "इस डिवाइस पर चालू स्टोर, या उस ऐप का अपना। ऐप का पेज बाकी स्टोर से भी उसके नाम से उसके बारे में पूछता है, जब तक कि ऐप आपकी जोड़ी जगह से न हो।"
 
 msgctxt "TvShell"
-msgid "The stores switched on for this device, or that app's own"
-msgstr "इस डिवाइस पर चालू स्टोर, या उस ऐप का अपना"
+msgid "The stores switched on for this device, or that app's own. An app's page also asks the other ones for it by its name, unless the app is from a place you added."
+msgstr "इस डिवाइस पर चालू स्टोर, या उस ऐप का अपना। ऐप का पेज बाकी स्टोर से भी उसके नाम से उसके बारे में पूछता है, जब तक कि ऐप आपकी जोड़ी जगह से न हो।"
 
 msgctxt "SettingsCards"
-msgid "The stores switched on, for what is popular and for news and reviews of some apps"
-msgstr "चालू स्टोर, यह जानने के लिए कि क्या लोकप्रिय है, और कुछ ऐप्स की ख़बरों और समीक्षाओं के लिए"
+msgid "The stores switched on, for what is popular, for news and reviews of some apps, and for apps like some you have"
+msgstr "चालू स्टोर, यह जानने के लिए कि क्या लोकप्रिय है, कुछ ऐप्स की ख़बरों और समीक्षाओं के लिए, और आपके कुछ ऐप्स जैसे ऐप्स के लिए"
 
 msgctxt "TvShell"
-msgid "The stores switched on, for what is popular and for news and reviews of some apps"
-msgstr "चालू स्टोर, यह जानने के लिए कि क्या लोकप्रिय है, और कुछ ऐप्स की ख़बरों और समीक्षाओं के लिए"
+msgid "The stores switched on, for what is popular, for news and reviews of some apps, and for apps like some you have"
+msgstr "चालू स्टोर, यह जानने के लिए कि क्या लोकप्रिय है, कुछ ऐप्स की ख़बरों और समीक्षाओं के लिए, और आपके कुछ ऐप्स जैसे ऐप्स के लिए"
 
 msgctxt "PluginPanel"
 msgid "The torrent app on this device"

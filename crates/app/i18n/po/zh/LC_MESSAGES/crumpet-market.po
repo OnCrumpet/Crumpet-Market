@@ -447,7 +447,7 @@ msgid "An app that comes from more than one place marks one of them Best here: u
 msgstr "一个应用来自多个地方时，会把其中一个标为“此处最佳”：通常是最能保护你安全的那个，两个相当时选更便宜的。开启后，它是能在此设备上运行的来源中最便宜的。你已拥有或已从中安装的来源仍然排在最前，Windows 版本也永远不会排在为此系统制作的版本之前。"
 
 msgctxt "SettingsWords"
-msgid "An app's page asks those you added for torrents of it, by its name."
+msgid "An app's page asks the sites and programs you added for torrents of it, by its name."
 msgstr "打开应用的页面时，会用应用名称向你添加的网站和程序查询它的种子。"
 
 msgctxt "DetailsBody"
@@ -6301,20 +6301,20 @@ msgid "The stores of the apps in your library, and GitHub for Crumpet Market its
 msgstr "你库中应用所属的商店，以及 GitHub（用于 Crumpet Market 本身）"
 
 msgctxt "SettingsCards"
-msgid "The stores switched on for this device, or that app's own"
-msgstr "本设备上已开启的商店，或该应用自己的商店"
+msgid "The stores switched on for this device, or that app's own. An app's page also asks the other ones for it by its name, unless the app is from a place you added."
+msgstr "本设备上已开启的商店，或该应用自己的商店。应用的页面还会按名称向其他商店查询该应用，除非它来自你自己添加的地方。"
 
 msgctxt "TvShell"
-msgid "The stores switched on for this device, or that app's own"
-msgstr "本设备上已开启的商店，或该应用自己的商店"
+msgid "The stores switched on for this device, or that app's own. An app's page also asks the other ones for it by its name, unless the app is from a place you added."
+msgstr "本设备上已开启的商店，或该应用自己的商店。应用的页面还会按名称向其他商店查询该应用，除非它来自你自己添加的地方。"
 
 msgctxt "SettingsCards"
-msgid "The stores switched on, for what is popular and for news and reviews of some apps"
-msgstr "已开启的商店，用于获取热门内容以及部分应用的新闻和评价"
+msgid "The stores switched on, for what is popular, for news and reviews of some apps, and for apps like some you have"
+msgstr "已开启的商店，用于获取热门内容、部分应用的新闻和评价，以及与你的部分应用类似的应用"
 
 msgctxt "TvShell"
-msgid "The stores switched on, for what is popular and for news and reviews of some apps"
-msgstr "已开启的商店，用于获取热门内容以及部分应用的新闻和评价"
+msgid "The stores switched on, for what is popular, for news and reviews of some apps, and for apps like some you have"
+msgstr "已开启的商店，用于获取热门内容、部分应用的新闻和评价，以及与你的部分应用类似的应用"
 
 msgctxt "PluginPanel"
 msgid "The torrent app on this device"

@@ -447,8 +447,8 @@ msgid "An app that comes from more than one place marks one of them Best here: u
 msgstr "複数の場所から入手できるアプリは、そのうち 1 つを「ここで最適」と示します。通常は安全のために最も多くのことをしている場所で、同等なら安い方です。これをオンにすると、このデバイスで動くものの中で最も安い場所になります。すでに持っている、またはインストールした場所は引き続き最優先で、Windows 版がこのシステム向けの版より先になることはありません。"
 
 msgctxt "SettingsWords"
-msgid "An app's page asks those you added for torrents of it, by its name."
-msgstr "アプリのページを開くと、追加したものにそのアプリのトレントを名前で問い合わせます。"
+msgid "An app's page asks the sites and programs you added for torrents of it, by its name."
+msgstr "アプリのページは、追加したサイトとプログラムにそのアプリのトレントを名前で問い合わせます。"
 
 msgctxt "DetailsBody"
 msgid "And {} more in the folder."
@@ -6301,20 +6301,20 @@ msgid "The stores of the apps in your library, and GitHub for Crumpet Market its
 msgstr "ライブラリにあるアプリのストアと、Crumpet Market 自体のための GitHub"
 
 msgctxt "SettingsCards"
-msgid "The stores switched on for this device, or that app's own"
-msgstr "このデバイスでオンにしているストア、またはそのアプリのストア"
+msgid "The stores switched on for this device, or that app's own. An app's page also asks the other ones for it by its name, unless the app is from a place you added."
+msgstr "このデバイスでオンにしているストア、またはそのアプリのストア。アプリのページは、ほかのストアにもそのアプリを名前で問い合わせます。ただし、自分で追加した場所のアプリは除きます。"
 
 msgctxt "TvShell"
-msgid "The stores switched on for this device, or that app's own"
-msgstr "このデバイスでオンにしているストア、またはそのアプリのストア"
+msgid "The stores switched on for this device, or that app's own. An app's page also asks the other ones for it by its name, unless the app is from a place you added."
+msgstr "このデバイスでオンにしているストア、またはそのアプリのストア。アプリのページは、ほかのストアにもそのアプリを名前で問い合わせます。ただし、自分で追加した場所のアプリは除きます。"
 
 msgctxt "SettingsCards"
-msgid "The stores switched on, for what is popular and for news and reviews of some apps"
-msgstr "オンにしているストア：人気のアプリと、一部のアプリのニュースやレビューのため"
+msgid "The stores switched on, for what is popular, for news and reviews of some apps, and for apps like some you have"
+msgstr "オンにしているストア：人気のアプリ、一部のアプリのニュースやレビュー、お持ちのアプリに似たアプリのため"
 
 msgctxt "TvShell"
-msgid "The stores switched on, for what is popular and for news and reviews of some apps"
-msgstr "オンにしているストア：人気のアプリと、一部のアプリのニュースやレビューのため"
+msgid "The stores switched on, for what is popular, for news and reviews of some apps, and for apps like some you have"
+msgstr "オンにしているストア：人気のアプリ、一部のアプリのニュースやレビュー、お持ちのアプリに似たアプリのため"
 
 msgctxt "PluginPanel"
 msgid "The torrent app on this device"

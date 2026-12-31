@@ -65,7 +65,7 @@ export global SettingsWords {
         + (Store.lists-asked != "" ? "\n" + @tr("{}: whole lists about safety and accounts, about once a day. Which app you are looking at is not told.", Store.lists-asked) : "")
         + (Store.asks-anticheat ? "\n" + @tr("GitHub, for which games' anti-cheat stops them on Linux") : "")
         + (Store.asks-apples-chips ? "\n" + @tr("GitHub, for which apps run on Apple's chips") : "");
-    out property <string> leaves-torrents: @tr("The sites and programs you added, and the Internet Archive until you switch it off. A torrent that is downloading also reaches its trackers and the people who share it.") + " " + @tr("An app's page asks those you added for torrents of it, by its name.");
+    out property <string> leaves-torrents: @tr("The sites and programs you added, and the Internet Archive until you switch it off. A torrent that is downloading also reaches its trackers and the people who share it.") + " " + @tr("An app's page asks the sites and programs you added for torrents of it, by its name.");
     out property <string> leaves-umu: @tr("The database of umu, which runs Windows games: the game's number at its store")
         + (Store.windows-possible ? "\n" + root.proton-sent : "")
         // (Only where they can be set up. In that place for want of a row of their own.)

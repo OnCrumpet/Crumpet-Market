@@ -449,8 +449,8 @@ msgid "An app that comes from more than one place marks one of them Best here: u
 msgstr "Um app que vem de mais de um lugar marca um deles como A melhor aqui: em geral o que mais faz pela sua segurança e, entre dois iguais, o mais barato. Com isto ligado, é o mais barato dos que funcionam neste dispositivo. Um que você já tem ou instalou continua vindo primeiro, e uma versão para Windows nunca vem antes de uma feita para este sistema."
 
 msgctxt "SettingsWords"
-msgid "An app's page asks those you added for torrents of it, by its name."
-msgstr "A página de um aplicativo pergunta aos que você adicionou por torrents dele, pelo nome."
+msgid "An app's page asks the sites and programs you added for torrents of it, by its name."
+msgstr "A página de um app pergunta aos sites e programas que você adicionou por torrents dele, pelo nome."
 
 msgctxt "DetailsBody"
 msgid "And {} more in the folder."
@@ -6309,20 +6309,20 @@ msgid "The stores of the apps in your library, and GitHub for Crumpet Market its
 msgstr "As lojas dos apps da sua biblioteca, e o GitHub para o próprio Crumpet Market"
 
 msgctxt "SettingsCards"
-msgid "The stores switched on for this device, or that app's own"
-msgstr "As lojas ativadas neste dispositivo, ou a desse app"
+msgid "The stores switched on for this device, or that app's own. An app's page also asks the other ones for it by its name, unless the app is from a place you added."
+msgstr "As lojas ativadas neste dispositivo, ou a desse app. A página de um app também pergunta por ele às outras, pelo nome, a menos que o app venha de um lugar que você adicionou."
 
 msgctxt "TvShell"
-msgid "The stores switched on for this device, or that app's own"
-msgstr "As lojas ativadas neste dispositivo, ou a desse app"
+msgid "The stores switched on for this device, or that app's own. An app's page also asks the other ones for it by its name, unless the app is from a place you added."
+msgstr "As lojas ativadas neste dispositivo, ou a desse app. A página de um app também pergunta por ele às outras, pelo nome, a menos que o app venha de um lugar que você adicionou."
 
 msgctxt "SettingsCards"
-msgid "The stores switched on, for what is popular and for news and reviews of some apps"
-msgstr "As lojas ativadas, para saber o que é popular e para novidades e avaliações de alguns apps"
+msgid "The stores switched on, for what is popular, for news and reviews of some apps, and for apps like some you have"
+msgstr "As lojas ativadas, para saber o que é popular, para novidades e avaliações de alguns apps e para apps parecidos com alguns que você tem"
 
 msgctxt "TvShell"
-msgid "The stores switched on, for what is popular and for news and reviews of some apps"
-msgstr "As lojas ativadas, para saber o que é popular e para novidades e avaliações de alguns apps"
+msgid "The stores switched on, for what is popular, for news and reviews of some apps, and for apps like some you have"
+msgstr "As lojas ativadas, para saber o que é popular, para novidades e avaliações de alguns apps e para apps parecidos com alguns que você tem"
 
 msgctxt "PluginPanel"
 msgid "The torrent app on this device"

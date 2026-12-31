@@ -3122,7 +3122,8 @@ fn a_remote_can_read_every_line_of_what_leaves_the_device() {
     s.tv_down_to("What leaves this device");
     s.press(Key::RightArrow);
     for line in [
-        "Searching, opening or resting on an app: The stores switched on for this device, or that app's own",
+        "Searching, opening or resting on an app: The stores switched on for this device, or that app's own. \
+         An app's page also asks the other ones for it by its name, unless the app is from a place you added.",
         "Setting up a Windows game on Linux: The database of umu, which runs Windows games: the game's number at its store",
         "Signing in: Only the store signed in to",
     ] {

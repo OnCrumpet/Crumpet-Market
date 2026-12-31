@@ -859,7 +859,7 @@ export component SettingsCards inherits Rectangle {
                 }
                 VerticalLayout {
                     spacing: 0px;
-                    PrivacyRow { compact: root.compact; name: @tr("Searching or opening an app"); value: @tr("The stores switched on for this device, or that app's own"); }
+                    PrivacyRow { compact: root.compact; name: @tr("Searching or opening an app"); value: @tr("The stores switched on for this device, or that app's own. An app's page also asks the other ones for it by its name, unless the app is from a place you added."); }
                     PrivacyRow { compact: root.compact; name: @tr("What others know of an app"); value: SettingsWords.leaves-known; }
                     PrivacyRow { compact: root.compact; name: @tr("Extra pictures and prices"); value: SettingsWords.leaves-keys; }
                     PrivacyRow { compact: root.compact; name: @tr("Lists that are the same for everyone"); value: SettingsWords.leaves-lists; }
@@ -870,7 +870,7 @@ export component SettingsCards inherits Rectangle {
                     PrivacyRow { compact: root.compact; name: @tr("Having the music on"); value: SettingsWords.leaves-music; }
                     PrivacyRow { compact: root.compact; name: @tr("Ratings and reviews"); value: Store.show-ratings ? @tr("The service GNOME and KDE use") : @tr("Nothing: they are switched off"); }
                     PrivacyRow { compact: root.compact; name: @tr("Opening a Steam game on Linux"); value: SettingsWords.leaves-proton; }
-                    PrivacyRow { compact: root.compact; name: @tr("Opening the home page"); value: @tr("The stores switched on, for what is popular and for news and reviews of some apps"); }
+                    PrivacyRow { compact: root.compact; name: @tr("Opening the home page"); value: @tr("The stores switched on, for what is popular, for news and reviews of some apps, and for apps like some you have"); }
                     PrivacyRow { compact: root.compact; name: @tr("Signing in"); value: @tr("Only the store signed in to"); }
                     if Store.plays-trailers : PrivacyRow {
                         compact: root.compact;

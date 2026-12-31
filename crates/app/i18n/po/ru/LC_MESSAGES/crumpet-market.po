@@ -451,8 +451,8 @@ msgid "An app that comes from more than one place marks one of them Best here: u
 msgstr "Если приложение есть в нескольких местах, одно из них отмечено как «Лучшее здесь»: обычно то, что больше всего делает для вашей безопасности, а из двух равных — более дешёвое. Если это включено, это самое дешёвое из тех, что работают на этом устройстве. То, где оно у вас уже есть или откуда установлено, по-прежнему идёт первым, а версия для Windows никогда не идёт раньше версии, сделанной для этой системы."
 
 msgctxt "SettingsWords"
-msgid "An app's page asks those you added for torrents of it, by its name."
-msgstr "Страница приложения запрашивает его торренты у добавленных вами, по его названию."
+msgid "An app's page asks the sites and programs you added for torrents of it, by its name."
+msgstr "Страница приложения ищет его торренты по названию на добавленных вами сайтах и в программах."
 
 msgctxt "DetailsBody"
 msgid "And {} more in the folder."
@@ -6317,20 +6317,20 @@ msgid "The stores of the apps in your library, and GitHub for Crumpet Market its
 msgstr "Магазины приложений из вашей библиотеки и GitHub для самого Crumpet Market"
 
 msgctxt "SettingsCards"
-msgid "The stores switched on for this device, or that app's own"
-msgstr "Магазины, включённые на этом устройстве, или магазин этого приложения"
+msgid "The stores switched on for this device, or that app's own. An app's page also asks the other ones for it by its name, unless the app is from a place you added."
+msgstr "Магазины, включённые на этом устройстве, или магазин этого приложения. Страница приложения ищет его по названию и в остальных, если только приложение не из места, которое вы добавили сами."
 
 msgctxt "TvShell"
-msgid "The stores switched on for this device, or that app's own"
-msgstr "Магазины, включённые на этом устройстве, или магазин этого приложения"
+msgid "The stores switched on for this device, or that app's own. An app's page also asks the other ones for it by its name, unless the app is from a place you added."
+msgstr "Магазины, включённые на этом устройстве, или магазин этого приложения. Страница приложения ищет его по названию и в остальных, если только приложение не из места, которое вы добавили сами."
 
 msgctxt "SettingsCards"
-msgid "The stores switched on, for what is popular and for news and reviews of some apps"
-msgstr "Включённые магазины: что популярно, а также новости и отзывы о некоторых приложениях"
+msgid "The stores switched on, for what is popular, for news and reviews of some apps, and for apps like some you have"
+msgstr "Включённые магазины: что популярно, новости и отзывы о некоторых приложениях, а также приложения, похожие на некоторые из ваших"
 
 msgctxt "TvShell"
-msgid "The stores switched on, for what is popular and for news and reviews of some apps"
-msgstr "Включённые магазины: что популярно, а также новости и отзывы о некоторых приложениях"
+msgid "The stores switched on, for what is popular, for news and reviews of some apps, and for apps like some you have"
+msgstr "Включённые магазины: что популярно, новости и отзывы о некоторых приложениях, а также приложения, похожие на некоторые из ваших"
 
 msgctxt "PluginPanel"
 msgid "The torrent app on this device"

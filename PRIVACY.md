@@ -83,7 +83,8 @@ from other people's. The
   (and Wikimedia behind it), OSV.dev, OpenSSF Scorecard, Repology, endoflife.date,
   GitLab, GitHub, ToS;DR and, for an Android app, Codeberg, and SteamGridDB and
   IsThereAnyDeal only with a key of your own. They learn which app it was (ToS;DR, its
-  website). Those same apps are never asked about, and each place has
+  website). An app from a list, a store or a repository you added, or by a recipe
+  of your own, is never asked about, and each place has
   a switch of its own (Plugins, Information about apps). On a Mac with one of Apple's
   chips, Does It ARM's list is fetched from GitHub as well, which is not told which app you
   look at;

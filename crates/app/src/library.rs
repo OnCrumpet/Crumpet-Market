@@ -1737,6 +1737,9 @@ impl App {
         let seeds: Vec<(AppId, String)> = {
             let mut tried = self.side_by_side_tried.lock().unwrap();
             let room = AT_ONCE.min(AT_MOST.saturating_sub(tried.len()));
+            if room == 0 {
+                return;
+            }
             let seeds: Vec<(AppId, String)> = self
                 .side_by_side_seeds()
                 .into_iter()
