@@ -302,3 +302,15 @@ fn how_it_runs_on_arm_is_said_only_on_windows_on_arm() {
     assert!(arm_row(&windows, &app("winget:Nobody.Nothing", "Nothing", "Nobody")).is_none());
     assert!(arm_row(&Platform::preset("linux-arm64-debian").unwrap(), &firefox).is_none());
 }
+
+/// What was kept of a page's new source gives way to what its last one said only where nobody
+/// has said anything of it: a known hole is kept, also where nobody knows what the app is.
+#[test]
+fn what_was_kept_of_a_source_is_only_nothing_where_nobody_said_anything() {
+    assert!(nobody_said(&Meta::default()));
+    let credit = credit("Privacy Guides", "https://www.privacyguides.org/", Matched::Repository);
+    let recommended = Some(crumpet_fetch::meta::recommended::Recommended { credit });
+    assert!(nobody_said(&Meta { recommended: recommended.clone(), ..Meta::default() }), "the device's own list");
+    let hole = Meta { security: made_up_safety().security, recommended, ..Meta::default() };
+    assert!(hole.identity.is_none() && !nobody_said(&hole));
+}

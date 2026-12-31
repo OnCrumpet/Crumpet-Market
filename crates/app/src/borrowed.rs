@@ -76,12 +76,11 @@ impl App {
         // What was found before is shown straight away; nothing is asked for it.
         let kept = meta::kept(&dir, &known);
         let mut before = match kept {
-            // (Kept with nothing of what it is, as when nobody could be reached: what its last
-            // source's page said still holds.)
-            kept if switching && kept.as_ref().is_none_or(|kept| kept.identity.is_none() && kept.about.is_none()) => {
-                let recommended = kept.and_then(|kept| kept.recommended);
-                let last = self.said_at_its_last_source(&id);
-                Meta { recommended: recommended.or(last.recommended.clone()), ..last }
+            // (Nobody has said anything of this source: what its last source's page said of the
+            // app still holds.)
+            kept if switching && kept.as_ref().is_none_or(nobody_said) => {
+                let own = kept.unwrap_or_default();
+                Meta { looked: own.looked, recommended: own.recommended, ..self.said_at_its_last_source(&id) }
             }
             kept => kept.unwrap_or_default(),
         };
@@ -127,13 +126,17 @@ impl App {
     /// the last source's own version of it; nor where it takes donations, whose link would
     /// stand among this source's own, and move those after it if it went again.
     fn said_at_its_last_source(&self, id: &AppId) -> Meta {
-        use meta::Section::{AntiFeatures, Funding, Newest, Scorecard, Security, Support};
+        use meta::Section::{AntiFeatures, Attacked, Funding, Newest, Rebuilt, Scorecard, Security, Support, Trackers};
+        // (The person has said of this one that it is none of those.)
+        if meta::chosen(&meta::choices_file(&self.dirs.config), &id.to_string()) == Some(Choice::None) {
+            return Meta::default();
+        }
         let (of, mut found) = self.borrowed.lock().unwrap().clone();
         // (Nothing was asked for some sources, a torrent's: that is of an earlier page.)
         if !self.sources_of(&id.to_string()).iter().any(|(member, _)| member.eq_ignore_ascii_case(&of)) {
             return Meta::default();
         }
-        found.leave_out(&[Security, Scorecard, Support, Newest, AntiFeatures, Funding]);
+        found.leave_out(&[Security, Scorecard, Support, Newest, AntiFeatures, Attacked, Rebuilt, Trackers, Funding]);
         found
     }
 
@@ -583,6 +586,12 @@ impl App {
 fn same_store(one: &str, other: &str) -> bool {
     let first = |name: &str| name.split_whitespace().next().unwrap_or_default().to_lowercase();
     first(one) == first(other)
+}
+
+/// Is there nothing in `kept` but what this device knows by itself: what was seen in the
+/// app's file, and the list that comes with Crumpet Fetch?
+pub(crate) fn nobody_said(kept: &Meta) -> bool {
+    Meta { looked: None, recommended: None, ..kept.clone() } == Meta::default()
 }
 
 /// Nothing borrowed shown: a page opening, or one there is nothing to ask about.
