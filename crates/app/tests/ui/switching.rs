@@ -293,7 +293,8 @@ fn a_late_description_moves_no_link_that_is_there() {
     let s = watched(Shell::Tv);
     let other = lumen(&s);
     s.store().set_about("Tour https://old.example/tour and chat https://old.example/chat".into());
-    let during: Rc<std::cell::RefCell<Vec<(bool, Vec<String>)>>> = Rc::default();
+    type Links = Vec<(bool, Vec<String>)>;
+    let during: Rc<std::cell::RefCell<Links>> = Rc::default();
     let links = |ui: &AppWindow| -> Vec<String> {
         ui.global::<Store>().get_about_links().iter().map(|link| link.to_string()).collect()
     };
