@@ -255,3 +255,50 @@ fn the_first_release_is_said_where_it_is_older_than_the_pages_date() {
     let facts = facts_of(&found(Matched::SteamId), "Supergiant Games", "2026-09-17", None);
     assert!(facts.iter().any(|f| f.name == "First released" && f.value == "2020-09-17"));
 }
+
+/// How many people read about it is said in whole months, credited to Wikimedia; the
+/// pages that take money for it are credited too.
+#[test]
+fn how_many_read_about_it_is_said_and_credited() {
+    let views = |views: u64| meta::pageviews::Views {
+        views,
+        month: "2026-11".to_string(),
+        language: "en".to_string(),
+        credit: credit("Wikimedia Pageviews", "https://pageviews.wmcloud.org/", Matched::Wikidata),
+    };
+    let mut some = Meta { views: Some(views(48_213)), ..Meta::default() };
+    let facts = facts_of(&some, "", "", None);
+    assert_eq!(
+        (facts[0].name.as_str(), facts[0].value.as_str()),
+        ("Read on Wikipedia", "48k times a month  ·  English")
+    );
+    assert_eq!(facts[0].credit.source, "Wikimedia Pageviews");
+    some.views = Some(views(1));
+    assert_eq!(facts_of(&some, "", "", None)[0].value, "1 time a month  ·  English");
+    some.funding = Some(meta::funding::Funding {
+        ways: Vec::new(),
+        credit: credit("its own file", "https://example.org/", Matched::Repository),
+    });
+    let credits = credits_of(&some);
+    let named: Vec<&str> = credits.iter().map(|c| c.source.as_str()).collect();
+    assert_eq!(named, ["Wikimedia Pageviews", "its own file"]);
+}
+
+/// How an app runs on an Arm processor is said on a Windows computer that has one, and
+/// nowhere else.
+#[test]
+fn how_it_runs_on_arm_is_said_only_on_windows_on_arm() {
+    let windows = Platform::preset("windows-arm64").unwrap();
+    let app = |id: &str, name: &str, author: &str| AppSummary {
+        author: author.to_string(),
+        ..AppSummary::new(AppId::parse(id).unwrap(), name)
+    };
+    let firefox = app("msstore:9NZVDKPMR9RD", "Firefox", "Mozilla");
+    let row = arm_row(&windows, &firefox).unwrap();
+    assert_eq!((row.name.as_str(), row.value.as_str()), ("Arm processor", "Made for it"));
+    assert_eq!((row.credit.source.as_str(), row.credit.licence.as_str()), ("Works on Windows on Arm", "MIT"));
+    let steam = app("winget:Valve.Steam", "Steam", "Valve");
+    assert_eq!(arm_row(&windows, &steam).unwrap().value, "Runs, but slower than an app made for it");
+    assert!(arm_row(&windows, &app("winget:Nobody.Nothing", "Nothing", "Nobody")).is_none());
+    assert!(arm_row(&Platform::preset("linux-arm64-debian").unwrap(), &firefox).is_none());
+}

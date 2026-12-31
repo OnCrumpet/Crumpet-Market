@@ -57,7 +57,7 @@
  "A disc image. Write it to a USB stick, or open it in a virtual machine.": "ディスクイメージ。USB メモリに書き込むか、仮想マシンで開きます。",
  "A fast code editor.": "高速なコードエディター。",
  "A fast text and code editor.": "高速なテキスト・コードエディター。",
- "A few lines about an app": "アプリの短い説明",
+ "A few lines about an app, and how often people read about it": "アプリの短い説明と、記事が読まれた回数",
  "A file could not be read or written.": "ファイルを読み書きできませんでした。",
  "A folder chooser opens before each file is fetched. Backing out of it cancels the download.": "ファイルを取得する前に毎回フォルダーの選択画面が開きます。選ばずに閉じるとダウンロードはキャンセルされます。",
  "A folder of the game leads somewhere else, so nothing was changed.": "ゲームのフォルダーの 1 つが別の場所を指しているため、何も変更されていません。",
@@ -417,6 +417,7 @@
  "AreWeAntiCheatYet reports that it does not work on Linux because its anti-cheat does not support Proton.": "AreWeAntiCheatYet によると、チート対策が Proton に対応していないため、Linux では動きません。",
  "AreWeAntiCheatYet reports that it does not work on Linux because its makers have set its anti-cheat ({}) to refuse Proton.": "AreWeAntiCheatYet によると、開発元がチート対策（{}）を Proton を拒否するよう設定しているため、Linux では動きません。",
  "AreWeAntiCheatYet reports that it does not work on Linux because its makers have set its anti-cheat to refuse Proton.": "AreWeAntiCheatYet によると、開発元がチート対策を Proton を拒否するよう設定しているため、Linux では動きません。",
+ "Arm processor": "Arm プロセッサ",
  "Arrange windows with the keyboard, for Mac.": "キーボードでウィンドウを整列、Mac 用。",
  "Art and design": "アートとデザイン",
  "Artwork": "アートワーク",
@@ -933,9 +934,11 @@
  "Does It ARM": "Does It ARM",
  "Does not rely on color alone": "色だけに頼りません",
  "Does not run on Linux, players say. It is made for Windows, and Steam's Proton does not manage it.": "プレイヤーによると Linux では動作しません。Windows 向けのゲームで、Steam の Proton でも動かせません。",
+ "Does not run on it": "動作しません",
  "Doesn't match the published checksum: don't open it": "公開されたチェックサムと一致しません。開かないでください",
  "Don't share": "共有しない",
  "Donate": "寄付",
+ "Donation links": "寄付のリンク",
  "Done": "完了",
  "Done. (Nothing was changed: this is the demo.)": "完了しました。（デモのため、何も変更されていません。）",
  "Download": "ダウンロード",
@@ -1959,6 +1962,7 @@
  "Made for a remote control and a big screen. Everything works from the sofa.": "リモコンと大きな画面向けです。すべてソファから使えます。",
  "Made for a touch screen held in the hand.": "手に持つタッチ画面向けです。",
  "Made for an Android too old for {} to install": "古すぎる Android 向けのため、{} ではインストールできません",
+ "Made for it": "対応版があります",
  "Made for phones": "スマホ向けに作られています",
  "Made for this system": "このシステム向けに作られています",
  "Made to look after Windows itself. Here it would see only the small copy of Windows it runs in.": "Windows 自体の手入れをするためのものです。ここでは、自分が動いている小さな Windows の環境しか見えません。",
@@ -2689,6 +2693,7 @@
  "Read and sign PDFs.": "PDF を読んで署名。",
  "Read it": "読む",
  "Read it there": "そちらで読む",
+ "Read on Wikipedia": "ウィキペディア で読まれた回数",
  "Read the books of your Kindle library.": "Kindle ライブラリの本を読めます。",
  "Read the full review": "レビューの全文を読む",
  "Read the full review {}": "レビュー {} の全文を読む",
@@ -2860,6 +2865,7 @@
  "Runs through Windows' {} emulation": "Windows の {} エミュレーションで動作します",
  "Runs well here": "ここでよく動きます",
  "Runs well on Linux, players say. It is made for Windows, and Steam runs it through Proton.": "プレイヤーによると Linux で快適に動作します。Windows 向けのゲームで、Steam が Proton を使って動かします。",
+ "Runs, but slower than an app made for it": "動作しますが、対応版のアプリより遅くなります",
  "Safety": "安全性",
  "Safety of its build automation": "ビルド自動化の安全性",
  "Same as the others": "他と同じ",
@@ -4319,6 +4325,7 @@
  "When two listings are one app, Crumpet Market should show them as one. Find the other listing and Crumpet Market tells its makers for you.": "2 つの掲載が同じアプリなら、Crumpet Market は 1 つとして表示すべきです。もう一方の掲載を見つければ、Crumpet Market が代わりに作者へ伝えます。",
  "When you close this window": "このウィンドウを閉じるとき",
  "When you open an app's page, it may be told which app it is, and some also its version or your language. Like any website it sees this device's network address. Switched off, it is not asked, and nothing from it is shown.": "アプリのページを開くと、どのアプリか、問い合わせ先によってはバージョンや言語も伝わることがあります。ほかのウェブサイトと同じく、このデバイスのネットワークアドレスも伝わります。オフにすると問い合わせず、そこからの情報も表示しません。",
+ "Where an app's makers take donations, as they say at GitHub": "アプリの作者が GitHub で案内している寄付の受付先",
  "Where it came from": "入手元",
  "Where should downloads go?": "ダウンロードの保存先を選んでください",
  "Where sign-ins are kept": "サインイン情報の保存場所",
@@ -4369,6 +4376,7 @@
  "Windows' installer finished, but no program appeared. The log of what it said is in the app's folder.": "Windows のインストーラーは終了しましたが、プログラムは現れませんでした。その出力のログはアプリのフォルダーにあります。",
  "Wishlists": "ウィッシュリスト",
  "With a large library that can take a while. Try again when it is running.": "ライブラリが大きいと時間がかかることがあります。動き始めてから、もう一度お試しください。",
+ "With picks from {}": "{} のおすすめを含みます",
  "With your changes": "変更を加えた版",
  "With your own IsThereAnyDeal key, in Settings › Accounts, every authorised store's price and the lowest it has been are shown here too.": "ご自身の IsThereAnyDeal のキーを「設定 › アカウント」で入れると、各正規ストアの価格とこれまでの最安値もここに表示されます。",
  "With your system": "システムと一緒に",
@@ -4828,6 +4836,9 @@
  ],
  "{n} thing about it": [
   "これについての {n} 項目すべて"
+ ],
+ "{n} time a month": [
+  "月 {n} 回"
  ],
  "{n} update": [
   "{n} 件のアップデート"
