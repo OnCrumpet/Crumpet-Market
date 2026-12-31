@@ -146,7 +146,6 @@ pub use crumpet_kit::{osk, sound};
 pub use maliit::covers as keyboard_covers;
 pub use options::{Browser, CatalogFactory, Heard, Notifier, Opener, Options, Picked, Picker, Restart, Runner, SignIn};
 pub use settings::Change;
-pub use text::links_in;
 pub use updates::{newer_copy_in, KeptBy};
 pub use wiring::build;
 
@@ -813,6 +812,8 @@ pub struct App {
     /// The address of the page's "Donate" button, where it is not from the app's own store
     /// (see `App::show_funding`).
     lent_donate: Mutex<String>,
+    /// The description on the page is still the last source's (see `App::show_links`).
+    about_left: AtomicBool,
     /// What ProtonDB says of the game whose page is shown, by its id (see
     /// `borrowed::keep_proton`).
     proton_shown: Mutex<Option<(String, crumpet_fetch::meta::protondb::Proton)>>,

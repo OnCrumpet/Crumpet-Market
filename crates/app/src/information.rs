@@ -59,7 +59,7 @@ const PLACES: [Place; 15] = [
         ..place(
             "wikipedia", // (not shown)
             "Wikipedia",
-            "A few lines about an app, and how many people read about it",
+            "A few lines about an app, and how often people read about it",
             "https://www.wikipedia.org/",
         )
     },
@@ -200,10 +200,10 @@ impl App {
                 None => place.id == PACKAGE_PICTURES,
             })
             .filter(|place| settings.asks(place.id))
-            .map(|place| tr(place.asked))
+            .flat_map(|place| place.asked.split(", ").map(tr))
             .fold(Vec::new(), |mut names: Vec<String>, name| {
                 // (Two of them may ask at one place.)
-                if !names.iter().any(|known| known.contains(&name)) {
+                if !names.contains(&name) {
                     names.push(name);
                 }
                 names

@@ -57,7 +57,7 @@
  "A disc image. Write it to a USB stick, or open it in a virtual machine.": "Образ диска. Запишите его на флешку или откройте в виртуальной машине.",
  "A fast code editor.": "Быстрый редактор кода.",
  "A fast text and code editor.": "Быстрый редактор текста и кода.",
- "A few lines about an app, and how many people read about it": "Несколько строк о приложении и сколько людей о нём читают",
+ "A few lines about an app, and how often people read about it": "Несколько строк о приложении и как часто о нём читают",
  "A file could not be read or written.": "Не удалось прочитать или записать файл.",
  "A folder chooser opens before each file is fetched. Backing out of it cancels the download.": "Перед загрузкой каждого файла открывается выбор папки. Если закрыть его, загрузка отменится.",
  "A folder of the game leads somewhere else, so nothing was changed.": "Одна из папок игры ведёт в другое место, поэтому ничего не изменено.",

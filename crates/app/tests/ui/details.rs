@@ -1233,7 +1233,8 @@ fn where_its_makers_take_money_is_a_button_and_lists_stay_credited() {
             _ => assert_eq!(facts, ["Donate: Ko-fi", "Donate: Patreon"], "{shell:?}"),
         }
         let credits: Vec<String> = s.store().get_credits().iter().map(|c| c.source.to_string()).collect();
-        assert_eq!(credits, ["its own file", "Awesome Privacy"], "{shell:?}");
+        // (What came first stays first: a remote may be on it.)
+        assert_eq!(credits, ["Awesome Privacy", "its own file"], "{shell:?}");
         // It was another app after all: its button goes, and the right one's is there.
         let theirs = vec![way("Liberapay", "https://liberapay.com/other")];
         let right = Meta { funding: Some(Funding { ways: theirs, credit: credit("its own file") }), ..Meta::default() };

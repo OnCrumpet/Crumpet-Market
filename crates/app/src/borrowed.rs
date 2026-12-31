@@ -133,7 +133,7 @@ impl App {
         facts.extend(arm);
         facts.extend(self.show_funding(store, found));
         store.set_borrowed_facts(ModelRc::new(VecModel::from(facts)));
-        store.set_credits(ModelRc::new(VecModel::from(credits)));
+        show_credits(store, credits);
         let by_name = found.identity.as_ref().map(|identity| identity.credit.matched).filter(|how| how.by_name());
         store.set_matched_by(by_name.map(|how| tr(how.describe())).unwrap_or_default().into());
         store.set_match_choices(ModelRc::new(VecModel::from(choices_of(found))));
@@ -167,7 +167,7 @@ impl App {
         if links != before {
             store.set_links(ModelRc::new(VecModel::from(links.clone())));
             // And where a remote picks them, beside the description.
-            crate::details::show_links(store, &lent);
+            self.show_links(store, &lent);
         }
         let Some(funding) = &found.funding else { return Vec::new() };
         // (A TV opens nothing from About: there the address is said, to be typed elsewhere.)
@@ -207,12 +207,13 @@ impl App {
     /// else the page borrows.
     pub fn credit_similar(&self, store: &Store, from: &[meta::Credit]) {
         let from: Vec<Credit> = from.iter().map(credit_of).collect();
-        let mut credits: Vec<Credit> = store.get_credits().iter().collect();
-        for credit in &from {
-            add_credit(&mut credits, credit.clone());
+        let before = std::mem::replace(&mut *self.similar_from.lock().unwrap(), from.clone());
+        // (Those of the last source's lists go, where this one's are others.)
+        let mut credits: Vec<Credit> = store.get_credits().iter().filter(|credit| !before.contains(credit)).collect();
+        for credit in from {
+            add_credit(&mut credits, credit);
         }
-        *self.similar_from.lock().unwrap() = from;
-        store.set_credits(ModelRc::new(VecModel::from(credits)));
+        show_credits(store, credits);
     }
 
     /// What players report at ProtonDB of the page's game, on Linux and where Steam
@@ -818,6 +819,19 @@ fn arm_row(platform: &Platform, app: &AppSummary) -> Option<FactRow> {
         link: SharedString::new(),
         credit: credit_of(&said.credit),
     })
+}
+
+/// Put the credits on the page. Those that are there stay where they are and the others come
+/// after them, or a TV's remote would open another one's page than the one it is on.
+fn show_credits(store: &Store, credits: Vec<Credit>) {
+    let now: Vec<Credit> = store.get_credits().iter().collect();
+    let there = |among: &[Credit], credit: &Credit| among.iter().any(|known| known.source == credit.source);
+    let stay = now.iter().filter_map(|known| credits.iter().find(|credit| credit.source == known.source));
+    let new = credits.iter().filter(|credit| !there(&now, credit));
+    let shown: Vec<Credit> = stay.chain(new).cloned().collect();
+    if shown != now {
+        store.set_credits(ModelRc::new(VecModel::from(shown)));
+    }
 }
 
 /// One more place to credit, where it is not there yet.

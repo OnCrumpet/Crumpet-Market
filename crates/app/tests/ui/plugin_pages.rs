@@ -39,7 +39,7 @@ fn each_place_asked_about_apps_is_a_plugin_with_a_switch_of_its_own() {
         assert!(s.saved().settings.not_asked.is_empty());
         assert_eq!(row(&s, "info:wikipedia").status, "");
         // Its page: what it is sent, and its website.
-        s.click_further_down("Wikipedia. A few lines about an app, and how many people read about it");
+        s.click_further_down("Wikipedia. A few lines about an app, and how often people read about it");
         assert_eq!((s.store().get_plugins_view(), s.store().get_plugin().id.as_str()), (2, "info:wikipedia"));
         assert!(s.has("What it is sent") && !s.has("How safe is it?"));
         assert_eq!(s.store().get_plugin_site(), "https://www.wikipedia.org/");

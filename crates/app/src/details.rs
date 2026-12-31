@@ -74,28 +74,6 @@ fn backdrop_of(
     Some(slint::SharedPixelBuffer::clone_from_slice(soft.as_raw(), w, h))
 }
 
-/// Put the links of what is being shown where a remote can pick them. `lent`: the donation
-/// address found for the app, if one was (see `App::lent_donate`).
-pub(crate) fn show_links(store: &Store, lent: &str) {
-    // The project's own page and the other pages its makers name come first: on a
-    // TV this list is the way to them.
-    let named: Vec<String> = std::iter::once(store.get_homepage().to_string())
-        .chain(store.get_links().iter().map(|link| link.url.to_string()).filter(|url| url != lent))
-        .collect();
-    // (And a page its technical details name: the recipe it is fetched by.)
-    let named: Vec<String> = named
-        .into_iter()
-        .chain(store.get_technical().iter().map(|detail| detail.url.to_string()).filter(|url| !url.is_empty()))
-        .collect();
-    let text = format!("{}\n{}\n{}", named.join("\n"), store.get_about(), store.get_notes());
-    let now: Vec<String> = store.get_about_links().iter().map(|link| link.to_string()).collect();
-    let links = links_beside(&now, &text, lent);
-    if links != now {
-        let links: Vec<SharedString> = links.into_iter().map(SharedString::from).collect();
-        store.set_about_links(ModelRc::new(VecModel::from(links)));
-    }
-}
-
 /// The posts as the page shows them: what sort each is, who said it and when, and
 /// what it carries.
 fn news_rows(news: crate::NewsFound) -> Vec<NewsRow> {
@@ -531,6 +509,34 @@ impl App {
         );
     }
 
+    /// Put the links of what is being shown where a remote can pick them. `lent`: the donation
+    /// address found for the app, if one was (see `App::lent_donate`).
+    pub(crate) fn show_links(&self, store: &Store, lent: &str) {
+        // The project's own page and the other pages its makers name come first: on a
+        // TV this list is the way to them.
+        let named: Vec<String> = std::iter::once(store.get_homepage().to_string())
+            .chain(store.get_links().iter().map(|link| link.url.to_string()).filter(|url| url != lent))
+            .collect();
+        // (And a page its technical details name: the recipe it is fetched by.)
+        let named: Vec<String> = named
+            .into_iter()
+            .chain(store.get_technical().iter().map(|detail| detail.url.to_string()).filter(|url| !url.is_empty()))
+            .collect();
+        // (Not those of a description that stands only until this source's own is here: gone
+        // then, they would move the ones after them under a remote's highlight.)
+        let about = match self.about_left.load(Ordering::SeqCst) {
+            true => SharedString::new(),
+            false => store.get_about(),
+        };
+        let text = format!("{}\n{about}\n{}", named.join("\n"), store.get_notes());
+        let now: Vec<String> = store.get_about_links().iter().map(|link| link.to_string()).collect();
+        let links = links_beside(&now, &text, lent);
+        if links != now {
+            let links: Vec<SharedString> = links.into_iter().map(SharedString::from).collect();
+            store.set_about_links(ModelRc::new(VecModel::from(links)));
+        }
+    }
+
     /// Is this another source of the app whose page is open, so that the page need not
     /// be taken down for it? Not while a page is still being fetched, or could not be:
     /// there is nothing there worth keeping.
@@ -625,7 +631,9 @@ impl App {
         *self.page_reason.lock().unwrap() = None;
         store.set_warning(SharedString::new());
         store.set_notes(SharedString::new());
-        show_links(&store, "");
+        // (Its links are the next app's or source's from here on: see `show_links`.)
+        store.set_about_links(ModelRc::default());
+        self.about_left.store(switching, Ordering::SeqCst);
         store.set_is_steam(id.starts_with("steam:"));
         store.set_page_sign_in(0);
         // Taken off in Steam itself since it was last looked for: no longer marked
@@ -869,7 +877,8 @@ impl App {
                     let about = crate::text::without_summary(&about, &store.get_app().summary);
                     store.set_about_lead(crate::text::about_lead(&about).into());
                     store.set_about(about.into());
-                    show_links(&store, &app.lent_donate.lock().unwrap().clone());
+                    app.about_left.store(false, Ordering::SeqCst);
+                    app.show_links(&store, &app.lent_donate.lock().unwrap().clone());
                     // A backdrop for the top of the page where its store has no artwork:
                     // the first wide picture, blurred and dimmed to colour and mood (its
                     // detail, a busy window, was a mess behind the name).
@@ -1437,7 +1446,7 @@ impl App {
                 .collect::<Vec<_>>(),
         )));
         store.set_notes(notes.into());
-        show_links(&store, &self.lent_donate.lock().unwrap().clone());
+        self.show_links(&store, &self.lent_donate.lock().unwrap().clone());
         // Things worth knowing before installing, most important first.
         let age = age_label(&date, now_unix());
         // "Will it run here?" has a line of its own, in the colour of its answer:

@@ -325,6 +325,56 @@ fn the_links_of_a_description_stay_on_the_screen() {
     assert_eq!(*opened.borrow(), [links[5].clone()]);
 }
 
+/// However many places know an app: the credit the remote is on is in view, and one that
+/// comes later takes nobody's place.
+#[test]
+fn every_credit_can_be_reached_and_stays_where_it_is() {
+    let s = start_with("linux-tv", Shell::Tv, Some(STILL));
+    s.app.open(&s.ui, "github:tidewave/tidewave");
+    let credit = |n: usize| crumpet_market::Credit {
+        source: format!("Place {n}").into(),
+        link: format!("https://example.org/{n}").into(),
+        ..Default::default()
+    };
+    let credits: Vec<_> = (0..16).map(credit).collect();
+    s.store().set_credits(ModelRc::new(VecModel::from(credits)));
+    let opened = Rc::new(RefCell::new(Vec::new()));
+    let seen = opened.clone();
+    s.store().on_open_url(move |url| seen.borrow_mut().push(url.to_string()));
+    s.activate("About");
+    wait(50);
+    for _ in 0..40 {
+        if s.tv_on("Credits") {
+            break;
+        }
+        s.press(Key::DownArrow);
+    }
+    s.press(Key::Return);
+    wait(50);
+    for n in 0..16 {
+        wait(400);
+        let (top, bottom, _, _) = drawn(&s, &format!("Place {n}"));
+        assert!(top >= 0.0 && bottom <= height(&s), "Place {n}: {top} to {bottom} of {}", height(&s));
+        s.press(Key::DownArrow);
+    }
+    s.press(Key::Return);
+    let list = |source: &str| crumpet_fetch::meta::Credit {
+        source: source.to_string(),
+        link: "https://example.org/list".to_string(),
+        licence: String::new(),
+        licence_link: String::new(),
+        matched: crumpet_fetch::meta::Matched::Repository,
+        by: String::new(),
+    };
+    s.app.credit_similar(&s.store(), &[list("One list"), list("Another list")]);
+    s.press(Key::Return);
+    assert_eq!(*opened.borrow(), ["https://example.org/15", "https://example.org/15"]);
+    // Another source's lists are others: only those are credited.
+    s.app.credit_similar(&s.store(), &[list("Another list")]);
+    let named: Vec<String> = s.store().get_credits().iter().skip(16).map(|credit| credit.source.to_string()).collect();
+    assert_eq!(named, ["Another list"]);
+}
+
 #[test]
 fn what_wikipedia_says_can_be_read_to_its_end() {
     let s = start_with("linux-tv", Shell::Tv, Some(STILL));

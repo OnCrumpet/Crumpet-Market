@@ -57,7 +57,7 @@
  "A disc image. Write it to a USB stick, or open it in a virtual machine.": "光盘映像。可写入 U 盘，或在虚拟机中打开。",
  "A fast code editor.": "一款快速的代码编辑器。",
  "A fast text and code editor.": "快速的文本和代码编辑器。",
- "A few lines about an app, and how many people read about it": "关于应用的几行介绍，以及有多少人在阅读它的条目",
+ "A few lines about an app, and how often people read about it": "关于应用的几行介绍，以及它的条目被阅读的次数",
  "A file could not be read or written.": "无法读取或写入某个文件。",
  "A folder chooser opens before each file is fetched. Backing out of it cancels the download.": "每次下载文件前都会打开文件夹选择器。退出选择器即取消下载。",
  "A folder of the game leads somewhere else, so nothing was changed.": "游戏中的某个文件夹指向了别处，因此未做任何更改。",

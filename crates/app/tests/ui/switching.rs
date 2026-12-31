@@ -192,6 +192,39 @@ fn the_page_stays_until_the_other_source_has_answered() {
     }
 }
 
+/// The last source's description stands until the new one's own is here. Its links do not:
+/// going later, they would move the others from under a remote's highlight.
+#[test]
+fn a_late_description_moves_no_link_that_is_there() {
+    let s = watched(Shell::Tv);
+    let other = lumen(&s);
+    s.store().set_about("Tour https://old.example/tour and chat https://old.example/chat".into());
+    let during: Rc<std::cell::RefCell<Vec<(bool, Vec<String>)>>> = Rc::default();
+    let links = |ui: &AppWindow| -> Vec<String> {
+        ui.global::<Store>().get_about_links().iter().map(|link| link.to_string()).collect()
+    };
+    let (seen, ui, now) = (during.clone(), s.ui.as_weak(), other.clone());
+    LOOK.with(|look| {
+        *look.borrow_mut() = Some(Rc::new(move |_| {
+            let ui = ui.unwrap();
+            if ui.global::<Store>().get_app().id == now.as_str() {
+                let old = ui.global::<Store>().get_about().contains("old.example");
+                seen.borrow_mut().push((old, links(&ui)));
+            }
+        }))
+    });
+    s.store().invoke_switch_source(other.as_str().into());
+    LOOK.with(|look| *look.borrow_mut() = None);
+    let during = during.borrow();
+    assert!(during.iter().any(|(old, links)| *old && !links.is_empty()), "links beside the last description");
+    let mut before: Vec<String> = Vec::new();
+    for (_, now) in during.iter().chain([&(false, links(&s.ui))]) {
+        assert!(now.starts_with(&before), "{before:?} became {now:?}");
+        assert!(!now.iter().any(|link| link.contains("old.example")), "{now:?}");
+        before = now.clone();
+    }
+}
+
 /// While another source is asked, the buttons are still the old one's: pressed then, they
 /// do nothing, so that nobody gets the app from a source they have just left.
 #[test]

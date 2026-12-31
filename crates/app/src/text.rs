@@ -507,14 +507,6 @@ pub(crate) fn l(text: impl AsRef<str>) -> SharedString {
     i18n::tr(text.as_ref()).into()
 }
 
-/// Web addresses in a piece of text, in the order they appear: each once, at most six,
-/// without the full stop or bracket that happened to follow.
-pub fn links_in(text: &str) -> Vec<String> {
-    let mut links = every_link_in(text);
-    links.truncate(LINKS_SHOWN);
-    links
-}
-
 /// As many of a text's addresses as are offered beside it.
 const LINKS_SHOWN: usize = 6;
 
@@ -536,7 +528,8 @@ pub(crate) fn links_beside(now: &[String], text: &str, lent: &str) -> Vec<String
     links
 }
 
-/// Every address in a text, each once.
+/// Every web address in a text, in the order they appear: each once, without the full stop
+/// or bracket that happened to follow.
 fn every_link_in(text: &str) -> Vec<String> {
     let mut links: Vec<String> = Vec::new();
     for word in text.split(|c: char| c.is_whitespace() || matches!(c, '<' | '>' | '"' | '(' | '[' | ']')) {
@@ -602,6 +595,16 @@ pub fn said_date(date: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn links_in_a_description_are_found_for_the_remote() {
+        let links = |text: &str| links_beside(&[], text, "");
+        assert_eq!(
+            links("Docs at https://example.org/docs. Chat (https://chat.example.org/room), again https://example.org/docs and http://old.example.net; not a link: https://nodot or ftp://x.y"),
+            ["https://example.org/docs", "https://chat.example.org/room", "http://old.example.net"]
+        );
+        assert!(links("nothing here").is_empty());
+    }
 
     #[test]
     fn what_arrives_late_moves_no_link_under_the_highlight() {

@@ -57,7 +57,7 @@
  "A disc image. Write it to a USB stick, or open it in a virtual machine.": "Una imagen de disco. Grábala en una memoria USB o ábrela en una máquina virtual.",
  "A fast code editor.": "Un editor de código rápido.",
  "A fast text and code editor.": "Un editor de texto y código rápido.",
- "A few lines about an app, and how many people read about it": "Unas líneas sobre una app y cuánta gente lee sobre ella",
+ "A few lines about an app, and how often people read about it": "Unas líneas sobre una app y cuánto se lee sobre ella",
  "A file could not be read or written.": "No se pudo leer o escribir un archivo.",
  "A folder chooser opens before each file is fetched. Backing out of it cancels the download.": "Antes de descargar cada archivo se abre un selector de carpetas. Si sales de él, la descarga se cancela.",
  "A folder of the game leads somewhere else, so nothing was changed.": "Una carpeta del juego lleva a otro sitio, así que no se cambió nada.",
