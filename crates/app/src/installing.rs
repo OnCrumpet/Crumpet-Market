@@ -2004,6 +2004,7 @@ impl App {
                 }
                 app.rebuild_catalog();
                 app.collections.lock().unwrap().clear();
+                app.giveaways.lock().unwrap().clear();
                 app.load_collections(ui);
                 app.refresh_settings(ui);
                 app.refresh(ui);
@@ -2039,6 +2040,7 @@ impl App {
                 }
                 app.rebuild_catalog();
                 app.collections.lock().unwrap().clear();
+                app.giveaways.lock().unwrap().clear();
                 app.load_collections(ui);
                 app.refresh_settings(ui);
                 app.refresh(ui);

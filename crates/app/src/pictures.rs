@@ -56,6 +56,9 @@ pub(crate) struct Sizes {
     pub wide: u32,
     /// The shorter side of the same art at the top of a large card (`ArtCard`).
     pub card: u32,
+    /// The same of the first of what is given away, which a phone draws across its page;
+    /// elsewhere the same as `wide`.
+    pub across: u32,
 }
 
 thread_local! {
@@ -362,6 +365,8 @@ pub(crate) fn picture_sizes(ui: &AppWindow) -> Sizes {
         // A desk's tile is about 180 high, and a game's art fills it (`AppTile`).
         _ => (44.0 * scale, 88.0 * scale, 132.0 * scale, 180.0 * scale, 200.0 * scale),
     };
+    // The first of what is given away: a phone draws it from side to side of its page.
+    let across = if ui.global::<Store>().get_shell() == Shell::Mobile { 210.0 * scale } else { wide };
     let edge = |size: f32, most: u32| (size.round() as u32).clamp(24, most);
     Sizes {
         small: edge(small, 256),
@@ -369,6 +374,7 @@ pub(crate) fn picture_sizes(ui: &AppWindow) -> Sizes {
         pick: edge(pick, 1024),
         wide: edge(wide, 512),
         card: edge(card, 512),
+        across: edge(across, 640),
     }
 }
 
@@ -642,6 +648,8 @@ pub(crate) enum Drawn {
     Wide,
     /// The same at the top of a large card.
     Card,
+    /// A game's wide art as the first of what is given away.
+    Across,
 }
 
 thread_local! {
@@ -698,6 +706,7 @@ fn at_size(key: String, picture: Picture, drawn: Drawn) -> slint::Image {
         Drawn::Pick => picture.sizes.pick,
         Drawn::Wide => picture.sizes.wide,
         Drawn::Card => picture.sizes.card,
+        Drawn::Across => picture.sizes.across,
     };
     // No larger than it was decoded at the first time: that one.
     if edge <= picture.edge {
@@ -759,6 +768,7 @@ pub(crate) fn picture_drawn(id: &str, given: slint::Image, size: i32) -> slint::
         id,
         match size {
             4 => Drawn::Card,
+            5 => Drawn::Across,
             3 => Drawn::Wide,
             2 => Drawn::Pick,
             _ => Drawn::Top,
@@ -1870,6 +1880,7 @@ impl App {
                 }
             }
         }
+        repaint_given(&store.get_home_giveaways(), picture_for);
         repaint(store.get_results());
         repaint(store.get_similar());
         let ways = store.get_tv_ways();
@@ -1904,6 +1915,17 @@ impl App {
         repaint_large(store.get_picks());
         self.show_pick_looks(ui);
         tint_banners(ui);
+    }
+}
+
+/// The same in the banner of what is given away, which has no cards.
+fn repaint_given(given: &ModelRc<crumpet_kit::ui::Giveaway>, picture_of: impl Fn(&str) -> slint::Image) {
+    for row in 0..given.row_count() {
+        let Some(one) = given.row_data(row) else { continue };
+        let picture = picture_of(&one.id);
+        if picture != one.picture {
+            given.set_row_data(row, crumpet_kit::ui::Giveaway { picture, ..one });
+        }
     }
 }
 
@@ -2166,7 +2188,7 @@ mod tests {
             path
         };
         // A 1080p TV: an icon is 64 across, a tile's art 240 high.
-        let tv = Sizes { small: 64, top: 120, pick: 300, wide: 240, card: 252 };
+        let tv = Sizes { small: 64, top: 120, pick: 300, wide: 240, card: 252, across: 240 };
         let capsule = save("capsule.png", 616, 353);
         assert_eq!(first_edge(&capsule, tv), (240, true));
         let pixels = decode_pixels(&capsule, first_edge(&capsule, tv).0).unwrap();
@@ -2178,13 +2200,24 @@ mod tests {
         // An icon is an icon, and a layout with no such tiles treats art as one.
         let logo = save("logo.png", 256, 256);
         assert_eq!(first_edge(&logo, tv).0, 64);
-        let phone = Sizes { small: 48, top: 64, pick: 96, wide: 48, card: 172 };
+        let phone = Sizes { small: 48, top: 64, pick: 96, wide: 48, card: 172, across: 48 };
         assert_eq!(first_edge(&capsule, phone).0, 48);
         // A desk's tile is a game's art too, about 180 high: decoded at that, whole.
-        let desk = Sizes { small: 44, top: 88, pick: 132, wide: 180, card: 200 };
+        let desk = Sizes { small: 44, top: 88, pick: 132, wide: 180, card: 200, across: 180 };
         assert_eq!(first_edge(&capsule, desk), (180, true));
         assert_eq!(first_edge(&logo, desk).0, 44, "an app's icon stays an icon's size");
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_picture_that_arrives_late_is_put_in_the_banner_of_giveaways() {
+        use slint::Model;
+        let one = |id: &str| crumpet_kit::ui::Giveaway { id: id.into(), ..Default::default() };
+        let given = slint::ModelRc::new(slint::VecModel::from(vec![one("epic:a"), one("epic:b")]));
+        let drawn = slint::Image::from_rgba8(slint::SharedPixelBuffer::new(16, 9));
+        super::repaint_given(&given, |id| if id == "epic:b" { drawn.clone() } else { slint::Image::default() });
+        let across: Vec<u32> = given.iter().map(|one| one.picture.size().width).collect();
+        assert_eq!(across, [0, 16]);
     }
 
     /// A picture that could not be had is asked for again, ever more seldom and never

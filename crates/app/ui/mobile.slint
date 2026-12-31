@@ -1,5 +1,6 @@
 // Mobile: one column, thumb-reachable bottom navigation, full-screen details with the
 // install button on the best option. Built for touch.
+import { GiveawayBanner } from "@CrumpetKit";
 import { Theme } from "theme.slint";
 import { Store } from "types.slint";
 import { Busy, ChipRow, ChoiceChip, EmptyState, SearchField, Appear, FadeIn, Press, InstallCorner, LimitBanner } from "widgets.slint";
@@ -289,6 +290,17 @@ export component MobileShell inherits Rectangle {
                                     // A row that comes into view says so: a website's icon is fetched
                                     // from the site itself, so only for rows the person has seen.
                                     changed in-view => { if (self.in-view) { Store.row-seen(section.title); } }
+                                    // What usually costs money and is free for a while.
+                                    if Store.category == "" && section.look == 15 : HorizontalLayout {
+                                        padding: 12px;
+                                        GiveawayBanner {
+                                            games: Store.home-giveaways;
+                                            compact: true;
+                                            art(one, large) => { large ? Store.picture-at(one.id, one.picture, 5, Store.pictures-tick) : one.picture }
+                                            chosen(id) => { Store.open(id); }
+                                            all => { Store.category = section.title; Store.browse-category(section.title); }
+                                        }
+                                    }
                                     // What is on sale, as a banner of its own while every row is shown.
                                     if Store.category == "" && section.look == 1 : HorizontalLayout {
                                         padding: 12px;
@@ -343,7 +355,7 @@ export component MobileShell inherits Rectangle {
                                         padding: 12px;
                                         SideBySide { section: section; compact: true; }
                                     }
-                                    if section.look != 4 && section.look != 14 && ((Store.category == "" && section.look != 1 && section.look != 2 && section.look != 5 && section.look != 6 && section.look != 7 && section.look != 8 && section.look != 9 && section.look != 10 && section.look != 13) || Store.category == section.title) : VerticalLayout {
+                                    if section.look != 4 && section.look != 14 && ((Store.category == "" && section.look != 1 && section.look != 2 && section.look != 5 && section.look != 6 && section.look != 7 && section.look != 8 && section.look != 9 && section.look != 10 && section.look != 13 && section.look != 15) || Store.category == section.title) : VerticalLayout {
                                         HorizontalLayout {
                                             padding-left: 16px;
                                             padding-right: 16px;

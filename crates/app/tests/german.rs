@@ -83,6 +83,19 @@ fn every_page_is_in_german() {
         }
     };
     look("home");
+    // How long a giveaway lasts, which is counted, so not among those looked for above: drawn,
+    // and told by a screen reader. (The shared parts' words come from Crumpet Kit.)
+    let drawn: Vec<String> = ElementQuery::from_root(&ui)
+        .match_descendants()
+        .find_all()
+        .iter()
+        .flat_map(|element| [element.accessible_label(), element.accessible_description()])
+        .flatten()
+        .map(|said| said.to_string())
+        .collect();
+    assert!(drawn.iter().any(|said| said.starts_with("Noch ") && said.ends_with(" Tage")), "how long is left");
+    assert!(drawn.iter().any(|said| said.starts_with("Kostenlos. Normalpreis: ") && said.contains("Noch ")));
+    assert!(!drawn.iter().any(|said| said.contains("Ends in ")));
     store.invoke_search("tide".into());
     look("search");
     app.open(&ui, "github:tidewave/tidewave");

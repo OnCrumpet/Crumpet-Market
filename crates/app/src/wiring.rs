@@ -375,6 +375,8 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         changing: Default::default(),
         system_words: Default::default(),
         collections: Mutex::new(Vec::new()),
+        giveaways: Mutex::default(),
+        giveaways_turn: AtomicU64::new(0),
         later: Mutex::new(Vec::new()),
         later_asked: AtomicBool::new(false),
         later_paging: Mutex::new(HashMap::new()),
@@ -747,6 +749,21 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     ui.global::<Store>().on_tip_place(move |id| {
         let tips = weak.upgrade().map(|ui| ui.global::<Store>().get_tips());
         tips.and_then(|tips| tips.iter().position(|tip| tip.id == id)).map_or(-1, |at| at as i32)
+    });
+    let weak = ui.as_weak();
+    ui.global::<Store>().on_tv_row_place(move |title| {
+        let rows = weak.upgrade().map(|ui| ui.global::<Store>().get_tv_rows());
+        rows.and_then(|rows| rows.iter().position(|row| row.title == title)).map_or(-1, |at| at as i32)
+    });
+    let weak = ui.as_weak();
+    ui.global::<Store>().on_tv_gifts_place(move || {
+        let rows = weak.upgrade().map(|ui| ui.global::<Store>().get_tv_rows());
+        rows.and_then(|rows| rows.iter().position(|row| row.look == crate::giveaways::LOOK)).map_or(-1, |at| at as i32)
+    });
+    let weak = ui.as_weak();
+    ui.global::<Store>().on_tv_app_place(move |row, id| {
+        let row = weak.upgrade().and_then(|ui| ui.global::<Store>().get_tv_rows().row_data(row.max(0) as usize));
+        row.and_then(|row| row.apps.iter().position(|app| app.id == id)).map_or(-1, |at| at as i32)
     });
     ui.global::<Store>().on_system_tiles(|letters, facts, taken| {
         let facts: Vec<crate::Fact> = facts.iter().collect();
@@ -1320,6 +1337,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         // What is recommended depends on it: build the catalog again and redraw.
         app.rebuild_catalog();
         app.collections.lock().unwrap().clear();
+        app.giveaways.lock().unwrap().clear();
         app.load_collections(ui);
         app.refresh_settings(ui);
         app.refresh(ui);

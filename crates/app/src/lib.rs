@@ -75,6 +75,7 @@ mod drawing;
 mod extras;
 mod first;
 mod focus;
+mod giveaways;
 mod models;
 pub mod music;
 mod not_yet;
@@ -816,6 +817,9 @@ pub struct App {
     /// Lists fetched from the sources (popular on Flathub, ...), shown under the
     /// bundled ones once they arrive.
     collections: Mutex<Vec<CoreSection>>,
+    /// What the stores give away right now, and which asking of them was the last.
+    giveaways: Mutex<Vec<crumpet_fetch::giveaways::Giveaway>>,
+    giveaways_turn: AtomicU64,
     /// The lists fetched only once the person has come to the end of the home page
     /// (see `Source::later_collections`), kept apart from the others: those arrive in
     /// their own time and must not take these away.

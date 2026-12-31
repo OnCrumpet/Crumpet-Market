@@ -52,7 +52,7 @@ fn install_an_appimage_end_to_end() {
     // Back on Discover the tile now says so.
     s.click("Back");
     assert!(!s.store().get_details_open());
-    let media = s.store().get_sections().row_data(0).unwrap();
+    let media = s.store().get_sections().iter().find(|row| row.look != 15).unwrap();
     assert!(media.apps.row_data(0).unwrap().installed);
 
     // Remove it again from the library page: asks first, then deletes the file.

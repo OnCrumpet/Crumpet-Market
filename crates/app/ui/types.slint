@@ -1,7 +1,7 @@
 // Everything the Rust side and the three interfaces share. The interfaces never talk to
 // each other or to the network: they render `Store` and call its callbacks.
 
-import { Problem, SafetyFact, ThemeColours } from "@CrumpetKit";
+import { Giveaway, Problem, SafetyFact, ThemeColours } from "@CrumpetKit";
 
 export enum Shell { desktop, mobile, tv }
 
@@ -190,6 +190,8 @@ export struct Section {
     // "Sign in to GitHub" where `marked` (signing in would help).
     // 14 (look): a few suggestions that would make Crumpet Market better, as small
     // banners (`tips.rs`); each card's `fit` is what it is about (`Tip.kind`).
+    // 15 (look): what is given away for a while (`Store.home-giveaways`, in the order of
+    // the row's apps).
     // 4 (look): one of the day's picks again, further down the page: which of them.
     pick: int,
 }
@@ -931,7 +933,9 @@ export global Store {
     // An app's picture at the size something larger than a tile draws it: the app's
     // id, the picture its tile has (returned until the larger one is decoded, and
     // for an app that has none), 1 for the size at the top of a page, 2 for the
-    // largest, 3 for a tile that is a game's wide art or 4 for the same on a large card, and `pictures-tick`, which changes when larger pictures have arrived,
+    // largest, 3 for a game's wide art filling a tile, 4 for the same on a large card or 5
+    // for it as the first of what is given away, and `pictures-tick`, which changes when
+    // larger pictures have arrived,
     // so that whatever asked asks again.
     pure callback picture-at(string, image, int, int) -> image;
     in property <int> pictures-tick;
@@ -1394,6 +1398,8 @@ export global Store {
     // Home's "News from apps you have": the newest post of each of a few apps the
     // person has, newest first. Empty where none of them has said anything lately.
     in property <[HomeNews]> home-news;
+    // Home's "Free for a limited time": what the stores give away right now.
+    in property <[Giveaway]> home-giveaways;
     // Home's "What people say": one review of one of the day's picks, as written.
     // Its app's id is "" where there is none to show.
     in property <HomeReview> home-review;
@@ -2387,6 +2393,12 @@ export global Store {
     callback put-tip-away(string);
     // Where the suggestion with this id is among them; -1 where it is not.
     pure callback tip-place(string) -> int;
+    // Where the row of this title stands on a TV's Home, or -1.
+    pure callback tv-row-place(string) -> int;
+    // Where its banner of what is given away stands, or -1.
+    pure callback tv-gifts-place() -> int;
+    // Where the app with this id stands in that row of it, or -1.
+    pure callback tv-app-place(int, string) -> int;
     callback bring-tips-back();
     callback system-check();
     // Updates are in place and wait for a restart: ask, then restart the device.
