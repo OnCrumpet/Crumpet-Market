@@ -925,7 +925,9 @@ impl App {
         *self.country_cleared.lock().unwrap() = guarded.then(|| std::time::Instant::now() + COUNTRY_CLEARED_FOR);
         self.update_state(ui, |state| state.settings.country = code.to_string());
         // The stores are asked afresh: what is on screen carries the old prices.
+        // (And another country's board may rate them for other ages.)
         self.rebuild_catalog();
+        self.found_again(ui);
         self.row_in_full_again(ui);
         self.refresh_settings(ui);
         self.load_collections(ui);
@@ -1552,11 +1554,18 @@ impl App {
     /// What is listed depends on Family mode and what is chosen for adults' things:
     /// build the catalog again and redraw.
     pub(crate) fn show_what_may_be_shown(self: &Arc<Self>, ui: &AppWindow) {
+        let store = ui.global::<Store>();
+        let open = store.get_details_open().then(|| store.get_app().id.to_string()).filter(|id| !id.is_empty());
         self.rebuild_catalog();
         self.found_again(ui);
         self.lists_changed(ui);
         self.refresh_settings(ui);
         self.refresh(ui);
         self.community_may_be_shown(ui);
+        // So does an app's open page: put away, and opened again if it may be.
+        if let Some(id) = open {
+            self.close_details(ui);
+            self.choose_source(ui, &id);
+        }
     }
 }

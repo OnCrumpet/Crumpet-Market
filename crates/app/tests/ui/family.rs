@@ -485,6 +485,37 @@ fn family_mode_and_the_pin_are_shared_with_other_crumpet_apps() {
     assert!(!theirs.family_mode && theirs.is_the_pin("2580"));
 }
 
+/// Nor does an app's page that is open here stay as it was: with an age chosen in another
+/// app, one rated older has no pictures and nothing to install any more, and one for adults
+/// is closed. What may be shown is still there.
+#[test]
+fn an_age_chosen_in_another_crumpet_app_goes_for_the_page_that_is_open() {
+    use crumpet_fetch::parental::Family;
+    let adult = format!("web:{}", adult_site().host);
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        for (id, open, installs) in [
+            ("flathub:org.reelstudio.Reel", true, false),
+            (&adult, false, false),
+            ("flathub:org.sundial.Sundial", true, true),
+        ] {
+            let seed = r#"{"settings":{"welcomed":true,"adult_confirmed":true}}"#;
+            let s = start_with("linux-x64-arch", shell, Some(seed));
+            s.app.open(&s.ui, id);
+            assert!(s.store().get_details_open() && s.store().get_options().row_count() > 0, "{shell:?}, {id}");
+            let mut theirs = Family { family_mode: true, family_age: Some(12), ..Family::default() };
+            theirs.save_beside(&s.dirs.config.join("demo-family.json"), &mut Family::default()).unwrap();
+            s.app.look_at_library(&s.ui);
+            assert_eq!(s.store().get_details_open(), open, "{shell:?}, {id}");
+            if open {
+                assert_eq!(s.store().get_app().id, id, "{shell:?}");
+                assert_eq!(s.store().get_options().row_count() > 0, installs, "{shell:?}, {id}");
+                assert_eq!(s.store().get_details_error().contains("Family mode"), !installs, "{shell:?}, {id}");
+                assert!(installs || s.store().get_screenshots().row_count() == 0, "{shell:?}, {id}");
+            }
+        }
+    }
+}
+
 /// The wait after wrong PINs outlasts the program: closed and opened again, it goes on.
 #[test]
 fn the_wait_after_wrong_pins_goes_on_after_a_restart() {

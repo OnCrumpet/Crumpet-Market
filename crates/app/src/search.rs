@@ -226,7 +226,8 @@ impl App {
     }
 
     /// What may be shown has changed: what the search page holds may no longer be. Whoever is
-    /// looking at it gets it fetched again; from anywhere else, it is put away.
+    /// looking at it gets it fetched again; from anywhere else, it is put away. (So are a
+    /// tag's games in any case: they are not asked for without the game it was pressed at.)
     pub(crate) fn found_again(self: &Arc<Self>, ui: &AppWindow) {
         let store = ui.global::<Store>();
         let browsing = self.browsing.lock().unwrap().clone();
