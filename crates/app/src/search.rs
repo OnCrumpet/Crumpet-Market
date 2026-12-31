@@ -197,16 +197,21 @@ impl App {
 
     pub fn leave_search(self: &Arc<Self>, ui: &AppWindow) {
         let store = ui.global::<Store>();
+        // A row that was shown in full there is so again, with what was fetched of it: Home by
+        // itself has only the first few. (A TV gives a category a page, and no row of Home.)
+        let row = store.get_category();
+        let in_full = !row.is_empty() && store.get_shell() != crate::Shell::Tv;
+        let kept = self.browsing.lock().unwrap().clone().filter(|(title, apps)| {
+            in_full && i18n::tr(title) == row.as_str() && !apps.is_empty() && !self.browsing_page.load(Ordering::SeqCst)
+        });
         self.forget_search(&store);
         self.close_details(ui);
         store.set_page(0);
-        // A row that was shown in full there is so again: the search took its place in what
-        // is browsed, and Home by itself has only the first few of it.
-        let row = store.get_category();
-        match row.is_empty() || store.get_shell() == crate::Shell::Tv {
-            true => self.refresh(ui),
-            false => self.browse_category(ui, &row, false),
+        if in_full && kept.is_none() {
+            return self.browse_category(ui, &row, false);
         }
+        *self.browsing.lock().unwrap() = kept;
+        self.refresh(ui);
     }
 
     /// A tag was pressed on the page (or the banner) of the app `of`: the games the stores
