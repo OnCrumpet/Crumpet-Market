@@ -211,6 +211,39 @@ fn the_page_stays_until_the_other_source_has_answered() {
     }
 }
 
+/// The last source's description stands until the new one's own is here. Its links do not:
+/// going later, they would move the others from under a remote's highlight.
+#[test]
+fn a_late_description_moves_no_link_that_is_there() {
+    let s = watched(Shell::Tv);
+    let other = lumen(&s);
+    s.store().set_about("Tour https://old.example/tour and chat https://old.example/chat".into());
+    let during: Rc<std::cell::RefCell<Vec<(bool, Vec<String>)>>> = Rc::default();
+    let links = |ui: &AppWindow| -> Vec<String> {
+        ui.global::<Store>().get_about_links().iter().map(|link| link.to_string()).collect()
+    };
+    let (seen, ui, now) = (during.clone(), s.ui.as_weak(), other.clone());
+    LOOK.with(|look| {
+        *look.borrow_mut() = Some(Rc::new(move |_| {
+            let ui = ui.unwrap();
+            if ui.global::<Store>().get_app().id == now.as_str() {
+                let old = ui.global::<Store>().get_about().contains("old.example");
+                seen.borrow_mut().push((old, links(&ui)));
+            }
+        }))
+    });
+    s.store().invoke_switch_source(other.as_str().into());
+    LOOK.with(|look| *look.borrow_mut() = None);
+    let during = during.borrow();
+    assert!(during.iter().any(|(old, links)| *old && !links.is_empty()), "links beside the last description");
+    let mut before: Vec<String> = Vec::new();
+    for (_, now) in during.iter().chain([&(false, links(&s.ui))]) {
+        assert!(now.starts_with(&before), "{before:?} became {now:?}");
+        assert!(!now.iter().any(|link| link.contains("old.example")), "{now:?}");
+        before = now.clone();
+    }
+}
+
 /// While another source is asked, the buttons are still the old one's: pressed then, they
 /// do nothing, so that nobody gets the app from a source they have just left.
 #[test]
@@ -347,6 +380,26 @@ fn on_a_tv_nothing_of_the_last_source_stays_open() {
     wait(400);
     let on = s.focused().unwrap_or_default();
     assert!(things[..2].iter().any(|thing| on.contains(thing.title.as_str())), "on one that is there: {on:?}");
+    // Nor do its credits, which the next source's may stand in another order than.
+    let back = tabs(&s).iter().find(|tab| !tab.on && tab.torrents == 0).unwrap().id.clone();
+    let credit = crumpet_market::Credit { source: "A place".into(), ..Default::default() };
+    s.store().set_credits(slint::ModelRc::new(slint::VecModel::from(vec![credit])));
+    s.activate("About");
+    wait(400);
+    for _ in 0..40 {
+        if s.tv_on("Credits") {
+            break;
+        }
+        s.press(Key::DownArrow);
+        wait(400);
+    }
+    s.press(Key::Return);
+    wait(400);
+    const HOW: &str = "Up and Down to choose. OK opens its page, Back closes.";
+    assert!(s.has(HOW), "the credits are open");
+    s.store().invoke_switch_source(back);
+    wait(1000);
+    assert!(!s.has(HOW), "and are not once the page is another source's");
 }
 
 /// Closed and opened again on a TV, a page has the remote on its main button: also where its

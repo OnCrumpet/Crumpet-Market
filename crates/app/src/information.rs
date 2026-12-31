@@ -18,7 +18,9 @@ use std::sync::Arc;
 /// What tells their rows from the sources', whose id is their short name.
 pub(crate) const INFORMATION: &str = "info:"; // (not shown)
 
-pub(crate) use crumpet_fetch::switches::{ANTICHEAT, ISTHEREANYDEAL, OWN_TESTS, PROTONDB, RATINGS, STEAMGRIDDB};
+pub(crate) use crumpet_fetch::switches::{
+    ANTICHEAT, FUNDING, ISTHEREANYDEAL, OWN_TESTS, PROTONDB, RATINGS, STEAMGRIDDB,
+};
 use crumpet_fetch::switches::{ATTACKED, BREACHES, LEAVING, REBUILT, TERMS, TRACKERS, TWO_STEP};
 
 /// Where a system package's own pictures are: its distribution's server, or GitHub.
@@ -41,7 +43,7 @@ const fn place(id: &'static str, name: &'static str, about: &'static str, page: 
 }
 
 /// Of the app, then of its safety and its service, then of games, then of what people say.
-const PLACES: [Place; 21] = [
+const PLACES: [Place; 22] = [
     Place {
         section: Some(Section::Identity),
         ..place(
@@ -52,13 +54,30 @@ const PLACES: [Place; 21] = [
         )
     },
     Place {
+        // (And how often its article is read, which the foundation behind it counts.)
         section: Some(Section::About),
-        ..place("wikipedia", "Wikipedia", "A few lines about an app", "https://www.wikipedia.org/")
+        asked: "Wikipedia, Wikimedia",
+        ..place(
+            "wikipedia", // (not shown)
+            "Wikipedia",
+            "A few lines about an app, and how often people read about it",
+            "https://www.wikipedia.org/",
+        )
     },
     Place {
         section: Some(Section::Security),
         asked: "OSV.dev, GitHub",
         ..place("osv", "OSV.dev", "Known security holes in an app", "https://osv.dev/")
+    },
+    Place {
+        section: Some(Section::Funding),
+        asked: "GitHub",
+        ..place(
+            FUNDING,
+            "Donation links",
+            "Where an app's makers take donations, as they say at GitHub",
+            "https://docs.github.com/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/displaying-a-sponsor-button-in-your-repository",
+        )
     },
     Place {
         section: Some(Section::Scorecard),
@@ -238,8 +257,14 @@ impl App {
                 None => place.id == PACKAGE_PICTURES,
             })
             .filter(|place| settings.asks(place.id))
-            .map(|place| tr(place.asked))
-            .collect();
+            .flat_map(|place| place.asked.split(", ").map(tr))
+            .fold(Vec::new(), |mut names: Vec<String>, name| {
+                // (Two of them may ask at one place.)
+                if !names.contains(&name) {
+                    names.push(name);
+                }
+                names
+            });
         // (Some of a distribution's pictures are there.)
         let github = "GitHub"; // (not shown)
         if settings.asks(PACKAGE_PICTURES)
@@ -369,7 +394,7 @@ mod tests {
         assert!(settings.asks(RATINGS) && settings.asks(OWN_TESTS) && settings.asks(ANTICHEAT), "those never were");
         settings.set_asks("wikipedia", true);
         assert!(settings.asks("wikipedia") && !settings.asks("wikidata"));
-        assert_eq!(settings.left_out().len(), Section::ALL.len() - 1);
+        assert_eq!(settings.left_out().len(), Section::ALL.len() - 2, "its lines, and how often it is read");
         assert!(settings.no_look_ups, "an older Crumpet Market asks none of them");
         // One by one, and each once.
         settings.set_asks("wikidata", false);

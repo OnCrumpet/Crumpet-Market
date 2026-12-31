@@ -77,12 +77,12 @@ from other people's. The
 - the stores and sources switched on in Plugins, when you search, open, install or
   update an app;
 - the Internet Archive, with every search, unless switched off;
-- when you open an app's page, places that know more about it: Wikidata, Wikipedia,
-  OSV.dev, OpenSSF Scorecard, Repology, endoflife.date, GitLab, ToS;DR and, for an
-  Android app, Codeberg, and SteamGridDB and IsThereAnyDeal only with a key of your
-  own. They learn which app it was (ToS;DR, its website). Apps from lists you added
-  yourself are never asked about, and each place has a switch of its own (Plugins,
-  Information about apps);
+- when you open an app's page, places that know more about it: Wikidata, Wikipedia
+  (and Wikimedia behind it), OSV.dev, OpenSSF Scorecard, Repology, endoflife.date,
+  GitLab, GitHub, ToS;DR and, for an Android app, Codeberg, and SteamGridDB and
+  IsThereAnyDeal only with a key of your own. They learn which app it was (ToS;DR, its
+  website). Apps from lists you added yourself are never asked about, and each place has
+  a switch of its own (Plugins, Information about apps);
 - CISA, Have I Been Pwned, 2FA Directory and, at GitHub, JustDeleteMe, for their whole
   lists, about once a day, each with a switch there too. The lists are searched on your
   device, so none of them learns which app you looked at. Who signed a Windows program and

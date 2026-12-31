@@ -1184,6 +1184,78 @@ fn borrowed_facts_are_credited_and_a_match_by_name_can_be_undone() {
     }
 }
 
+/// The first page where its makers take money is the page's "Donate" button, once
+/// however often what was found is shown; the others are lines in About. The lists its
+/// similar apps were picked with stay credited beside whatever else is found.
+#[test]
+fn where_its_makers_take_money_is_a_button_and_lists_stay_credited() {
+    use crumpet_fetch::meta::funding::{Funding, Way};
+    use crumpet_fetch::meta::{Credit, Matched, Meta};
+    let credit = |source: &str| Credit {
+        source: source.to_string(),
+        link: "https://example.org/".to_string(),
+        licence: String::new(),
+        licence_link: String::new(),
+        matched: Matched::Repository,
+        by: String::new(),
+    };
+    let way = |place: &str, link: &str| Way { place: place.to_string(), link: link.to_string() };
+    let ways = vec![
+        way("Liberapay", "https://liberapay.com/lumen"),
+        way("Ko-fi", "https://ko-fi.com/lumen"),
+        way("Patreon", "https://www.patreon.com/lumen"),
+    ];
+    let found = Meta { funding: Some(Funding { ways, credit: credit("its own file") }), ..Meta::default() };
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = start("linux-x64-arch", shell);
+        s.app.open(&s.ui, "github:lumen-labs/lumen");
+        s.app.credit_similar(&s.store(), &[credit("Awesome Privacy")]);
+        let beside = || -> Vec<String> { s.store().get_about_links().iter().map(|url| url.to_string()).collect() };
+        let mut before = beside();
+        for _ in 0..2 {
+            s.app.show_borrowed(&s.store(), "github:lumen-labs/lumen", &found, None);
+        }
+        // (Last: one put before the others would move them under a remote's highlight.)
+        before.push("https://liberapay.com/lumen".to_string());
+        assert!(before.len() > 1, "{shell:?}: there are others");
+        assert_eq!(beside(), before, "{shell:?}");
+        let donate: Vec<String> =
+            s.store().get_links().iter().filter(|l| l.label == "Donate").map(|l| l.url.to_string()).collect();
+        assert_eq!(donate, ["https://liberapay.com/lumen"], "{shell:?}");
+        let facts: Vec<String> =
+            s.store().get_borrowed_facts().iter().map(|f| format!("{}: {}", f.name, f.value)).collect();
+        match shell {
+            // (Nothing opens from there: the address is said, and drawn.)
+            Shell::Tv => {
+                assert_eq!(facts, ["Donate: Ko-fi  ·  ko-fi.com/lumen", "Donate: Patreon  ·  patreon.com/lumen"]);
+                assert!(s.store().get_borrowed_facts().iter().all(|f| f.link.is_empty()), "a TV draws only those");
+            }
+            _ => assert_eq!(facts, ["Donate: Ko-fi", "Donate: Patreon"], "{shell:?}"),
+        }
+        let credits: Vec<String> = s.store().get_credits().iter().map(|c| c.source.to_string()).collect();
+        // (What came first stays first: a remote may be on it.)
+        assert_eq!(credits, ["Awesome Privacy", "its own file"], "{shell:?}");
+        // It was another app after all: its button goes, and the right one's is there.
+        let theirs = vec![way("Liberapay", "https://liberapay.com/other")];
+        let right = Meta { funding: Some(Funding { ways: theirs, credit: credit("its own file") }), ..Meta::default() };
+        s.app.show_borrowed(&s.store(), "github:lumen-labs/lumen", &right, None);
+        let donate = || -> Vec<String> {
+            s.store().get_links().iter().filter(|l| l.label == "Donate").map(|l| l.url.to_string()).collect()
+        };
+        assert_eq!(donate(), ["https://liberapay.com/other"], "{shell:?}");
+        before.pop();
+        assert_eq!(beside().last().unwrap(), "https://liberapay.com/other", "{shell:?}: where a remote picks it");
+        s.app.show_borrowed(&s.store(), "github:lumen-labs/lumen", &Meta::default(), None);
+        assert!(donate().is_empty(), "{shell:?}: none of these, so nobody's");
+        assert_eq!(beside(), before, "{shell:?}: nor beside the description");
+        s.app.show_borrowed(&s.store(), "github:lumen-labs/lumen", &found, None);
+        // Another app's page starts without them.
+        s.app.open(&s.ui, "github:tidewave/tidewave");
+        assert!(!s.store().get_links().iter().any(|l| l.url.contains("liberapay")), "{shell:?}");
+        assert!(!s.store().get_credits().iter().any(|c| c.source == "Awesome Privacy"), "{shell:?}");
+    }
+}
+
 /// A known vulnerability in the version on offer is said under Safety, credited, and
 /// among the few things beside the main button; the verdict on the source stays.
 #[test]
