@@ -307,7 +307,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         results_moves: Arc::new(AtomicU64::new(0)),
         opening: AtomicU64::new(0),
         cancel_install: Mutex::new(Arc::new(AtomicBool::new(false))),
-        install_changes_system: AtomicBool::new(false),
+        install_changes_system: Default::default(),
         pausing: AtomicBool::new(false),
         carried: options.carried.clone(),
         unheard: Mutex::default(),

@@ -382,7 +382,7 @@ pub struct App {
     cancel_install: Mutex<Arc<AtomicBool>>,
     /// What is being installed is installed by the system's package manager, which
     /// is not stopped half way: Cancel says so instead.
-    install_changes_system: AtomicBool,
+    install_changes_system: Arc<AtomicBool>,
     /// The stop asked for is a pause: what has come is kept, to carry on from.
     pausing: AtomicBool,
     /// What goes on when this window is gone, and how an install ended until it has heard
@@ -1069,10 +1069,10 @@ impl App {
     /// in the Library page without a restart, and one it removed is gone from it.
     /// Costs one look at the file's date where nothing changed.
     pub fn look_at_library(self: &Arc<Self>, ui: &AppWindow) {
-        self.look_for_play();
         if self.state_unreadable.is_some() {
             return;
         }
+        self.look_for_play();
         self.look_at_family(ui);
         self.look_at_switches(ui);
         let path = &self.state_path.library;

@@ -2,6 +2,7 @@
 //! `teacake`, which does the work): the question before the first app from Google Play, the
 //! apps that come from there later, and microG, in Plugins.
 
+use crate::cards::MICROG_CARD;
 use crate::gate::Guarded;
 use crate::i18n::tr;
 use crate::state::now_unix;
@@ -54,15 +55,19 @@ impl App {
             option.is_some_and(|option| option.plan.action == Action::SetUpGooglePlay)
         };
         let platform = self.platform.read().unwrap().clone();
-        // (Set up for another app since this page was read, there is nothing to ask.)
-        if !sets_up || platform.google_play_here() == PlayHere::Ready {
+        // (Set up for another app since this page was read, there is nothing to ask. Nor where
+        // the install will only say that the app is here already, from elsewhere.)
+        let id = crumpet_fetch::model::AppId::parse(here);
+        let refused = id.is_some_and(|id| teacake::not_from_elsewhere(&self.dirs, None, &id.key).is_err());
+        if !sets_up || refused || platform.google_play_here() == PlayHere::Ready {
             return false;
         }
         if self.answered(&self.play.accepted, here) {
             let fresh = platform.google_play_here() == PlayHere::StartsOver;
             return fresh && !self.answered(&self.play.starts_over, here) && self.ask_for_a_fresh_android(ui, index);
         }
-        let text = paragraphs(&before_google_play(&platform));
+        let for_microg = *self.play.microg.lock().unwrap() == MicroG::Here && teacake::droidloom_is_here(&self.dirs);
+        let text = paragraphs(&before_google_play(&platform, for_microg));
         self.ask(ui, 1, "Set up Google Play?", &text, Guarded::SetsUpPlay(index));
         let store = ui.global::<Store>();
         let terms = crate::agreements::link_row(&googles_terms());
@@ -172,7 +177,11 @@ impl App {
             *next = Some((Instant::now() + wait, wait));
         }
         self.job(
-            |app| teacake::kept_from_play(&app.dirs),
+            |app| {
+                // (As it is saved: what is only remembered here could still be lost.)
+                let saved = app.library_on_disk.lock().unwrap().clone();
+                teacake::kept_from_play(&app.dirs, &saved)
+            },
             |app, ui, came| {
                 if came.is_empty() {
                     return;
@@ -185,7 +194,9 @@ impl App {
                         store.set_install_state(0);
                         store.set_installed_version(crate::details::version_on_page(Some(&entry)));
                     }
-                    app.toast(ui, &format!("{} is in your library", entry.name), false);
+                    if app.state().installed(&entry.id).is_none() {
+                        app.toast(ui, &format!("{} is in your library", entry.name), false);
+                    }
                     app.update_state(ui, |state| state.record_install(entry));
                 }
                 app.tell_of_android_apps();
@@ -194,13 +205,17 @@ impl App {
         );
     }
 
+    fn on_a_tv(&self) -> bool {
+        self.platform.read().unwrap().form_factor == crumpet_fetch::platform::FormFactor::Tv
+    }
+
     /// Find out whether microG is here or could be, for Plugins.
     pub(crate) fn look_at_microg(self: &Arc<Self>, ui: &AppWindow) {
         if !self.real_device || !self.platform.read().unwrap().runs_android() {
             return self.show_microg(&ui.global::<Store>());
         }
         self.job(
-            |app| *app.play.microg.lock().unwrap() = teacake::microg_here(&app.dirs),
+            |app| *app.play.microg.lock().unwrap() = teacake::microg_here(&app.dirs, app.on_a_tv()),
             |app, ui, ()| app.show_microg(&ui.global::<Store>()),
         );
     }
@@ -246,11 +261,18 @@ impl App {
             return self.toast(ui, "Something is still being installed. Try again when it has finished.", true);
         }
         store.set_microg(microg::BEING_ADDED);
+        // An install under way like any other: what is pressed meanwhile waits its turn, and
+        // it is let finish, since the system may be at work.
+        *self.installing.lock().unwrap() = Some((MICROG_CARD.to_string(), "microG".to_string()));
+        self.install_changes_system.store(true, Ordering::SeqCst);
+        store.set_install_progress(0.0);
+        store.set_install_step(l("Adding microG…"));
+        self.show_activity(ui);
         self.job(
             |app| {
                 let done = teacake::set_up(app.catalog().http().as_ref(), &app.dirs, With::MicroG, &mut |_, _| true);
                 if app.real_device {
-                    *app.play.microg.lock().unwrap() = teacake::microg_here(&app.dirs);
+                    *app.play.microg.lock().unwrap() = teacake::microg_here(&app.dirs, app.on_a_tv());
                 }
                 done
             },
@@ -258,6 +280,9 @@ impl App {
                 let store = ui.global::<Store>();
                 store.set_microg(microg::CAN_BE_ADDED);
                 app.show_microg(&store);
+                *app.installing.lock().unwrap() = None;
+                app.install_changes_system.store(false, Ordering::SeqCst);
+                store.set_install_step(Default::default());
                 match done {
                     Ok(false) => app.toast(ui, "microG is added.", false),
                     Ok(true) => {
@@ -273,6 +298,9 @@ impl App {
                         app.toast(ui, &why, true);
                     }
                 }
+                app.show_activity(ui);
+                app.next_in_line(ui);
+                app.when_idle(ui);
             },
         );
     }

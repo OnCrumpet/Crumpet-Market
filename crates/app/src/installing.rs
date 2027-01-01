@@ -760,6 +760,7 @@ impl App {
                 let say_step = {
                     let (weak, by_steps) = (weak.clone(), by_steps.clone());
                     let name = its_name.clone();
+                    let (own_id, lock) = (log_id.to_string(), app.install_changes_system.clone());
                     move |stage: install::stage::Stage| {
                         by_steps.set(true);
                         let mut line = crate::i18n::tr(&stage.line(&name));
@@ -767,15 +768,22 @@ impl App {
                             line = format!("{line}  ·  {size}");
                         }
                         let share = stage.share();
+                        let (id, lock) = (own_id.clone(), lock.clone());
                         let say = move |ui: AppWindow| {
                             let store = ui.global::<Store>();
                             store.set_install_step(line.into());
                             // (The system is at work, and cannot be stopped half way.)
-                            store.set_install_locked(match stage {
-                                install::stage::Stage::AddingGooglePlay => true,
-                                install::stage::Stage::InGooglePlay => false,
-                                _ => store.get_install_locked(),
-                            });
+                            let locks = match stage {
+                                install::stage::Stage::AddingGooglePlay => Some(true),
+                                install::stage::Stage::InGooglePlay => Some(false),
+                                _ => None,
+                            };
+                            if let Some(locks) = locks {
+                                lock.store(locks, Ordering::SeqCst);
+                                if store.get_app().id.as_str().eq_ignore_ascii_case(&id) {
+                                    store.set_install_locked(locks);
+                                }
+                            }
                             // (Not back from where the download had brought it, for the last step.)
                             let last = stage == install::stage::Stage::Installing;
                             store.set_install_progress(if last {

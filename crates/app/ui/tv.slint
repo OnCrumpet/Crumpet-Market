@@ -2311,6 +2311,9 @@ export component TvShell inherits Rectangle {
     // waits any more for a second OK, which would be another row's by now.
     property <int> own-rows: (root.r-own * 1000 + Store.store-accounts.length) * 1000 + Store.added-stores.length;
     property <int> droid-before: 0;
+    // (microG's row, and the row after it.)
+    property <int> micro-was: 0;
+    property <int> micro-before: 0;
     property <int> accounts-before: 0;
     property <int> own-before: 0;
     property <int> ownrm-before: 0;
@@ -2323,8 +2326,12 @@ export component TvShell inherits Rectangle {
     // changed since moves nothing. Whatever runs first of what a change sets off, the
     // remote is moved before it is held to the last row there is (`set-last`).
     function rows-moved() {
+        // (The remote was on microG's row itself as that went: an OK on its way was meant for it.)
+        if (root.on-settings && !root.set-nav && root.c-micro < root.micro-was && root.sys-row == root.micro-before - 1) {
+            root.just-moved = true;
+        }
         if (root.on-settings && !root.set-nav) {
-            root.sys-row += root.sys-row >= root.ownadd-before ? root.r-ownadd - root.ownadd-before : root.sys-row >= root.ownrm-before ? root.r-ownrm - root.ownrm-before : root.sys-row >= root.own-before ? root.r-own - root.own-before : root.sys-row >= root.accounts-before ? root.r-accounts - root.accounts-before : root.sys-row >= root.droid-before ? root.r-droid - root.droid-before : 0;
+            root.sys-row += root.sys-row >= root.ownadd-before ? root.r-ownadd - root.ownadd-before : root.sys-row >= root.ownrm-before ? root.r-ownrm - root.ownrm-before : root.sys-row >= root.own-before ? root.r-own - root.own-before : root.sys-row >= root.accounts-before ? root.r-accounts - root.accounts-before : root.sys-row >= root.micro-before ? root.r-micro + root.c-micro - root.micro-before : root.sys-row >= root.droid-before ? root.r-droid - root.droid-before : 0;
         }
         root.own-rows-seen();
         if (root.on-settings && !root.set-nav && root.sys-row >= root.r-look + 2 * root.themes-before) {
@@ -2361,6 +2368,8 @@ export component TvShell inherits Rectangle {
     function own-rows-seen() {
         // (What runs apps made for other systems stands above those, and moves as they do.)
         root.droid-before = root.r-droid;
+        root.micro-was = root.c-micro;
+        root.micro-before = root.r-micro + root.c-micro;
         root.accounts-before = root.r-accounts;
         root.own-before = root.r-own;
         root.ownrm-before = root.r-ownrm;
@@ -6813,7 +6822,7 @@ export component TvShell inherits Rectangle {
                     if root.c-micro > 0 : TvSetting {
                         u: root.u;
                         label: @tr("Add microG");
-                        explain: SettingsWords.microg;
+                        explain: Store.microg == 3 ? SettingsWords.microg-next : SettingsWords.microg;
                         value: Store.microg == 1 ? "›" : Store.microg == 2 ? @tr("Adding microG…") : @tr("Added");
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-micro;
                         clicked => { root.sys-row = root.r-micro; Store.add-microg(); }

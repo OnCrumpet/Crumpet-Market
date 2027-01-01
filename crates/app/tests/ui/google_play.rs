@@ -38,6 +38,7 @@ esac
 }
 
 const ABSENT: &str = r#"{"state":"no_droidloom","problem":null,"running":false,"start_over":false}"#;
+const WITHOUT: &str = r#"{"state":"not_added","problem":null,"running":false,"start_over":false}"#;
 const READY: &str = r#"{"state":"ready","problem":null,"running":false,"start_over":false}"#;
 const FULL: &str = r#"{"state":"needs_new_storage","problem":null,"running":false,"start_over":true}"#;
 
@@ -169,4 +170,52 @@ fn microg_is_added_from_teacakes_page() {
     s.app.pretend_microg(&s.ui, MicroG::CanBeAdded);
     s.store().invoke_set_android_apps(false);
     assert_eq!(s.store().get_microg(), 0);
+}
+
+/// Added by a press, on a desk and with a remote, as an install that is let finish: what waits
+/// goes on after it.
+#[test]
+fn adding_microg_is_one_press_and_waits_for_nothing_else_to_finish() {
+    for (preset, shell) in [("linux-x64-arch+android+play", Shell::Desktop), ("linux-tv+android+play", Shell::Tv)] {
+        let s = on(preset, WITHOUT, shell);
+        for program in ["droidloomctl", "adb"] {
+            std::fs::copy("/bin/true", s.dirs.programs[0].join(program)).unwrap();
+        }
+        let other = || Some(("github:marquee-tv/marquee".to_string(), "Marquee".to_string()));
+        s.app.pretend_microg(&s.ui, MicroG::CanBeAdded);
+        if shell == Shell::Tv {
+            s.tv_tab("Plugins");
+            s.tv_down_to("Add microG");
+        } else {
+            s.open_plugin("run:teacake");
+        }
+        let press = || if shell == Shell::Tv { s.press(Key::Return) } else { s.click("Add microG") };
+        press();
+        // (The system is changed for it: that is said first.)
+        assert_eq!(s.store().get_gate_title(), "Add microG?");
+        s.app.hold_download(&s.ui, other());
+        s.store().invoke_gate_answer(true);
+        assert!(!asked(&s).contains("setup"), "not beside another install");
+        assert!(s.store().get_toast().contains("still being installed"));
+        s.app.hold_download(&s.ui, None);
+        press();
+        s.store().invoke_gate_answer(true);
+        assert!(asked(&s).contains("--with microg"), "{}", asked(&s));
+        assert_eq!(s.store().get_toast(), "microG is added.");
+        assert!(!s.store().get_activity_install(), "nothing is under way any more");
+    }
+}
+
+/// An app that is here from elsewhere is not set up for, only to be refused.
+#[test]
+fn an_app_that_is_here_from_elsewhere_is_told_of_before_any_question() {
+    let s = on("linux-x64-arch+android+noplay", ABSENT, Shell::Desktop);
+    let folder = s.dirs.applications.join("Android").join(PACKAGE);
+    std::fs::create_dir_all(&folder).unwrap();
+    std::fs::write(folder.join("run"), "").unwrap();
+    s.store().invoke_open(ID.into());
+    s.store().invoke_install(0);
+    assert_eq!(s.store().get_gate(), 0);
+    assert_eq!(s.store().get_install_problem().summary, "You have another version of this app.");
+    assert!(!asked(&s).contains("setup"));
 }

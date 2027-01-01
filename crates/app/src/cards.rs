@@ -388,6 +388,8 @@ pub(crate) fn find_card(store: &Store, id: &str) -> Option<AppCard> {
 }
 
 /// The id of the Library's card for the device itself, which opens its page.
+/// microG being added, in the Activity list: it is opened at Teacake's page in Plugins.
+pub(crate) const MICROG_CARD: &str = "crumpet:microg";
 pub(crate) const SYSTEM_CARD: &str = "crumpet:this-device";
 
 /// A TV tile that is a category, not an app: what follows is the category's title.

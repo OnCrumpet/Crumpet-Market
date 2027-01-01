@@ -134,6 +134,7 @@ component MicroGCard inherits SettingsCard {
         if Store.microg == 2 : Words { accessible-live-region: polite; text: @tr("Adding microG…"); }
         if Store.microg == 3 : Words { accessible-live-region: polite; text: @tr("microG is added."); }
     }
+    if Store.microg == 3 : Words { text: SettingsWords.microg-next; }
 }
 
 // What there is to say and to choose of Proton, which runs Windows apps here.

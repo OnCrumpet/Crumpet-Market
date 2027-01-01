@@ -1,6 +1,6 @@
 //! An app's own page: opening it, its description, versions and files.
 
-use crate::cards::{at_the_top, find_card, option_row, tint_for, CATEGORY_CARD, SYSTEM_CARD};
+use crate::cards::{at_the_top, find_card, option_row, tint_for, CATEGORY_CARD, MICROG_CARD, SYSTEM_CARD};
 use crate::gate::Guarded;
 use crate::pictures::{decode_picture, decode_screenshot, picture_for, picture_sizes, PICTURES};
 use crate::state::{now_unix, Favourite};
@@ -259,6 +259,11 @@ impl App {
             store.set_system_from(3);
             store.set_page(4);
             return;
+        }
+        if id == MICROG_CARD {
+            self.close_details(ui);
+            store.set_page(crate::plugins::PAGE);
+            return self.open_plugin(ui, "run:teacake"); // (not shown)
         }
         // A torrent a search found by its file's address is read first; one just
         // brought to the store is written down before it is shown.
