@@ -1361,6 +1361,14 @@ fn a_library_being_read_is_not_thrown_away_for_another_sign_in() {
         store.set_epic_reading_behind(true);
         s.app.sign_in_to(&s.ui, SourceKind::Epic);
         assert_eq!((store.get_epic_state(), store.get_epic_reading_behind()), (4, false), "{shell:?}");
+        // Where that is said: the whole screen on a TV, the accounts in Settings elsewhere.
+        crate::remote::settle();
+        let store = s.store();
+        let shown = match shell {
+            Shell::Tv => s.has("Carry on meanwhile"),
+            _ => (store.get_page(), store.get_settings_section()) == (3, 4),
+        };
+        assert!(shown, "{shell:?}");
     }
 }
 

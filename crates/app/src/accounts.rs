@@ -786,9 +786,24 @@ impl App {
     pub fn sign_in_to(self: &Arc<Self>, ui: &AppWindow, kind: SourceKind) {
         let store = ui.global::<Store>();
         let on_tv = store.get_shell() == Shell::Tv;
+        let read = match kind {
+            SourceKind::Gog => store.get_gog_state() == READING,
+            SourceKind::Epic => store.get_epic_state() == READING,
+            _ => false,
+        };
+        if read {
+            // (A second quick press is not for the button that comes up with it.)
+            self.sign_in_asked();
+            match kind {
+                SourceKind::Gog => store.set_gog_reading_behind(false),
+                _ => store.set_epic_reading_behind(false),
+            }
+            if !on_tv {
+                self.show_settings(ui, 4, 4);
+            }
+            return;
+        }
         match (kind, on_tv) {
-            (SourceKind::Gog, _) if store.get_gog_state() == READING => store.set_gog_reading_behind(false),
-            (SourceKind::Epic, _) if store.get_epic_state() == READING => store.set_epic_reading_behind(false),
             (SourceKind::GitHub, _) => self.github_signin_shown(ui),
             (SourceKind::Steam, true) => self.steam_signin_qr(ui),
             (SourceKind::Steam, false) => self.steams_ways(ui),
