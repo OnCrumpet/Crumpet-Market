@@ -142,10 +142,12 @@ fn pictures_appear_are_cached_and_their_absence_is_harmless() {
     let looks = s.ui.global::<Store>().get_pick_looks();
     assert!(looks.row_count() > 0 && looks.iter().all(|look| [0, 128, 132].contains(&look.icon.size().width)));
     let drawn = |size| {
-        let id = "github:tidewave/tidewave".into();
-        s.ui.global::<Store>().invoke_picture_at(id, slint::Image::default(), size, 0).size().width
+        let store = s.ui.global::<Store>();
+        let cards = store.get_sections().iter().flat_map(|section| section.apps.iter().collect::<Vec<_>>());
+        let tile = cards.into_iter().find(|card| card.name == "Tidewave").unwrap();
+        store.invoke_picture_at(tile.id, tile.icon, size, 0).size().width
     };
-    assert_eq!((drawn(0), drawn(2)), (44, 128));
+    assert_eq!((drawn(1), drawn(2)), (88, 128));
     let first_round = s.downloads.load(Ordering::SeqCst);
     assert_eq!(first_round, 9, "one request per owner on screen");
 
