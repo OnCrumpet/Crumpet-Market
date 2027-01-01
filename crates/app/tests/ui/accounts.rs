@@ -983,6 +983,15 @@ fn with_games_from_amazon(shell: Shell, set: serde_json::Value) -> Session {
     start_with(if shell == Shell::Tv { "linux-tv" } else { "linux-x64-debian+windows" }, shell, Some(&seed))
 }
 
+/// Opens the menu of Manage on a TV's page of an app.
+fn open_manage_on_a_tv(s: &Session) {
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
+    s.activate("Manage");
+    // (The menu's own pause after it opens begins with the next look at the clock.)
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(500));
+}
+
 /// What a page says of an app's updates is its own, whichever page was open before and
 /// however often: an app's "Keep this version" was gone after a look at a game of Amazon's,
 /// and such a game had one after a look at another app.
@@ -998,7 +1007,7 @@ fn the_choice_of_updates_is_never_that_of_the_page_before() {
             s.app.open(&s.ui, id);
             assert!(s.store().get_details_error().is_empty(), "{}", s.store().get_details_error());
             match shell {
-                Shell::Tv => s.activate("Manage"),
+                Shell::Tv => open_manage_on_a_tv(&s),
                 _ => s.click("Manage"),
             }
             // As the page opens, and again once the pages are drawn anew with it open. The
@@ -1043,13 +1052,13 @@ fn a_game_from_amazon_is_said_to_be_gone_for_good_before_and_after() {
         s.app.open(&s.ui, id);
         match shell {
             Shell::Tv => {
-                s.activate("Manage");
+                open_manage_on_a_tv(&s);
                 assert!(!s.has(for_good), "said with the question, not before");
-                for _ in 0..8 {
-                    s.press(Key::DownArrow);
-                }
+                s.tv_down_to("Remove");
                 s.press(Key::Return);
                 assert!(s.has("Press OK again to remove Tidewater Lanterns from this TV") && s.has(for_good));
+                // (A second press at once has not read the question, and does nothing.)
+                i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(500));
                 s.press(Key::Return);
             }
             _ => {
