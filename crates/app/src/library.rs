@@ -612,6 +612,7 @@ impl App {
                         // (Over within moments, nothing is left to watch, nor Comet
                         // to keep for it.)
                         let gone_at_once = timed_id.clone();
+                        let me_too = me.clone();
                         // A GOG game's time is told to GOG, as Galaxy does: written
                         // down as it goes, here rather than on the interface's
                         // thread, and told when it ends.
@@ -625,6 +626,7 @@ impl App {
                                 if let Some(ui) = app.ui.upgrade() {
                                     if seconds > 0 {
                                         app.note_played(&ui, &id, seconds);
+                                        app.just_opened.lock().unwrap().remove(&id.to_lowercase());
                                     }
                                     if ended {
                                         app.playing.lock().unwrap().remove(&id);
@@ -640,11 +642,30 @@ impl App {
                                 }
                             });
                         };
-                        match install::launch_timed_with(&program, &words, Box::new(played)) {
+                        // Gone again with an error soon after: said, and not counted.
+                        let (told, closed_id) = (me_too.clone(), gone_at_once.clone());
+                        let failed = me_too;
+                        let closed = move |_| {
+                            let _ = slint::invoke_from_event_loop(move || {
+                                if let Some(ui) = told.ui.upgrade() {
+                                    told.closed_soon(&ui, &closed_id);
+                                }
+                            });
+                        };
+                        app.opens(&gone_at_once);
+                        match install::launch_told(&program, &words, Box::new(played), Some(Box::new(closed))) {
                             Ok(true) => {}
-                            Ok(false) => app.gog_play.comet_done(&gone_at_once),
+                            Ok(false) => {
+                                app.just_opened.lock().unwrap().remove(&gone_at_once.to_lowercase());
+                                app.gog_play.comet_done(&gone_at_once);
+                            }
                             Err(e) => {
                                 app.gog_play.comet_done(&gone_at_once);
+                                let _ = slint::invoke_from_event_loop(move || {
+                                    if let Some(ui) = failed.ui.upgrade() {
+                                        failed.came_to_nothing(&ui, &gone_at_once);
+                                    }
+                                });
                                 return Err(e);
                             }
                         }
@@ -1108,6 +1129,54 @@ impl App {
         }
     }
 
+    /// An app is being started: when it was last played is remembered, for [`App::closed_soon`].
+    /// One started again before it is known what came of it is one more of the same. (Public
+    /// for the tests, as that one is: they start nothing.)
+    #[doc(hidden)]
+    pub fn opens(&self, id: &str) {
+        let before = self.state().installed(id).map_or(0, |entry| entry.last_played);
+        self.just_opened.lock().unwrap().entry(id.to_lowercase()).or_insert((0, before)).0 += 1;
+    }
+
+    /// One start of an app came to nothing: with no other copy of it open, when it was last
+    /// played is again what it was.
+    #[doc(hidden)]
+    pub fn came_to_nothing(&self, ui: &AppWindow, id: &str) {
+        let before = {
+            let mut opened = self.just_opened.lock().unwrap();
+            // (Nothing is known of it: another copy ran on, and that was playing it.)
+            let Some((copies, before)) = opened.get_mut(&id.to_lowercase()) else { return };
+            *copies -= 1;
+            if *copies > 0 {
+                return;
+            }
+            let before = *before;
+            opened.remove(&id.to_lowercase());
+            before
+        };
+        self.update_state(ui, |state| {
+            if let Some(entry) = state.library.iter_mut().find(|app| app.id.eq_ignore_ascii_case(id)) {
+                entry.last_played = before;
+            }
+        });
+    }
+
+    /// An app that was opening closed with an error before it can have been used: said, and
+    /// not counted as played.
+    #[doc(hidden)]
+    pub fn closed_soon(&self, ui: &AppWindow, id: &str) {
+        self.came_to_nothing(ui, id);
+        let store = ui.global::<Store>();
+        if store.get_app().id.as_str().eq_ignore_ascii_case(id) {
+            store.set_played(self.played_text(id));
+        }
+        self.refresh(ui);
+        let name = self.state().installed(id).map(|entry| entry.name.clone());
+        if let Some(name) = name {
+            self.toast_about(ui, &format!("{name} closed soon after it started, with an error."), id);
+        }
+    }
+
     /// What Steam on this device says of how long its games were played: read from
     /// Steam's own files as the store starts, with nothing asked of anyone.
     pub(crate) fn read_steam_playtime(self: &Arc<Self>) {
@@ -1481,65 +1550,11 @@ impl App {
         })
     }
 
-    /// Games the person's GOG account owns that are not on this device: each opens
-    /// its page, where its installer is fetched with their sign-in.
-    pub(crate) fn gog_owned_cards(&self, state: &crate::state::State) -> Vec<AppCard> {
-        let titles = self.gog_titles.lock().unwrap().clone();
-        let games = titles
-            .iter()
-            .filter(|title| title.is_a_game())
-            .map(|title| {
-                let id = AppId::new(SourceKind::Gog, title.id.to_string());
-                let mut app = crumpet_fetch::model::AppSummary::new(id, title.title.clone());
-                app.categories = vec!["games"];
-                app.icon_url = Some(title.picture.clone()).filter(|picture| !picture.is_empty());
-                app
-            })
-            .collect();
-        self.not_here_yet(state, SourceKind::Gog, games)
-    }
-
-    /// Of the games an account at `store` owns, those that are not on this device. None
-    /// in Family mode: the account's list does not say which are for adults, nor for what
-    /// age each is.
-    pub(crate) fn not_here_yet(
-        &self,
-        state: &crate::state::State,
-        store: SourceKind,
-        owned: Vec<crumpet_fetch::model::AppSummary>,
-    ) -> Vec<AppCard> {
-        if state.settings.family_mode {
-            return Vec::new();
-        }
-        // A game that is on the device from another store is in the library
-        // already: owned here as well, it is that one card, not a second one below
-        // it. (The two are remembered as one thing, so its page offers this copy.)
-        let here: std::collections::HashMap<String, crumpet_fetch::model::AppSummary> = state
-            .library
-            .iter()
-            .filter_map(|app| {
-                let id = AppId::parse(&app.id).filter(|id| id.source != store)?;
-                let summary = crumpet_fetch::model::AppSummary::new(id, app.name.clone());
-                Some((crumpet_fetch::merge::game_key(&summary)?, summary))
-            })
-            .collect();
-        owned
-            .into_iter()
-            .filter(|app| state.installed(&app.id.to_string()).is_none())
-            .filter(|app| match crumpet_fetch::merge::game_key(app).and_then(|key| here.get(&key)) {
-                Some(installed) => {
-                    crumpet_fetch::merge::remember([installed, app]);
-                    false
-                }
-                None => true,
-            })
-            .map(|app| self.card(&app))
-            .collect()
-    }
-
     /// What is the person's and could be on this device but is not, the likeliest
-    /// next install of all: games their GOG and Epic accounts own first, then their
-    /// favourites from sources this device can use. As little as is kept of each: see
+    /// next install of all: games their GOG, Epic and Steam accounts own, and their
+    /// favourites from sources this device can use, one of each in turn: an account with
+    /// hundreds of games would otherwise be all there is. Steam's are those played last; GOG
+    /// and Epic do not say when that was. As little as is kept of each: see
     /// `yours_listed` for the rest. Nothing in family mode: favourites carry no word
     /// of whether they are for adults, and whoever is using the device then did not
     /// choose them.
@@ -1548,7 +1563,7 @@ impl App {
         if state.settings.family_mode {
             return Vec::new();
         }
-        let mut found: Vec<crumpet_fetch::model::AppSummary> = Vec::new();
+        let mut of_gog: Vec<crumpet_fetch::model::AppSummary> = Vec::new();
         // (As the Library's list of them: a GOG sign-in is offered only where its games
         // can be played.)
         for title in self.gog_titles.lock().unwrap().iter().filter(|title| title.is_a_game()) {
@@ -1559,9 +1574,11 @@ impl App {
             let mut app = crumpet_fetch::model::AppSummary::new(id, title.title.clone());
             app.categories = vec!["games"];
             app.icon_url = Some(title.picture.clone()).filter(|picture| !picture.is_empty());
-            found.push(app);
+            of_gog.push(app);
         }
-        found.extend(self.epic_owned().into_iter().filter(|app| state.installed(&app.id.to_string()).is_none()));
+        let mut of_epic = self.epic_owned();
+        of_epic.retain(|app| state.installed(&app.id.to_string()).is_none());
+        let mut of_steam: Vec<crumpet_fetch::model::AppSummary> = Vec::new();
         let here = self.catalog().active_sources();
         // Games the Steam account owns, played last first: Steam gives only their
         // numbers, so each has no name until its store page is asked (`load_yours`),
@@ -1584,9 +1601,10 @@ impl App {
                 let Some(id) = AppId::parse(&id) else { continue };
                 let mut app = crumpet_fetch::model::AppSummary::new(id, String::new());
                 app.categories = vec!["games"];
-                found.push(app);
+                of_steam.push(app);
             }
         }
+        let mut saved: Vec<crumpet_fetch::model::AppSummary> = Vec::new();
         for favourite in &state.favourites {
             // Crumpet Market itself is on this device: it is what is showing this.
             let Some(id) = AppId::parse(&favourite.id)
@@ -1595,7 +1613,9 @@ impl App {
                 continue;
             };
             let known = |app: &crumpet_fetch::model::AppSummary| app.id.to_string().eq_ignore_ascii_case(&favourite.id);
-            if state.installed(&favourite.id).is_some() || found.iter().any(known) {
+            if state.installed(&favourite.id).is_some()
+                || [&of_gog, &of_epic, &of_steam, &saved].into_iter().flatten().any(known)
+            {
                 continue;
             }
             let mut app = crumpet_fetch::model::AppSummary::new(id, favourite.name.clone());
@@ -1606,9 +1626,9 @@ impl App {
                 app.price = Some(priced.price.clone()).filter(|price| !price.is_empty());
                 app.discount = priced.discount.clone();
             }
-            found.push(app);
+            saved.push(app);
         }
-        first_of_each_kind(found)
+        first_of_each_kind(in_turn([of_gog, of_epic, of_steam, saved]))
     }
 
     /// "Yours, not on this device" on Home, its cards as full as any other row's:
@@ -1652,6 +1672,8 @@ impl App {
             .map(|app| self.card(&app))
             .filter(|card| !card.adult)
             .collect();
+        // (Owned in two stores, or saved from one and owned in another: one tile.)
+        let cards = crate::one::once_each(cards);
         (!cards.is_empty()).then(|| Section {
             title: crate::l("Yours, not on this device"),
             note: crate::l("Bought or saved, and not installed here yet"),
@@ -2990,6 +3012,19 @@ pub(crate) fn not_again(id: &str) -> &'static str {
     }
 }
 
+/// All of these lists, one from each in turn.
+fn in_turn<T>(lists: [Vec<T>; 4]) -> Vec<T> {
+    let mut lists = lists.map(Vec::into_iter);
+    let mut taken = Vec::new();
+    loop {
+        let before = taken.len();
+        taken.extend(lists.iter_mut().filter_map(Iterator::next));
+        if taken.len() == before {
+            return taken;
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -3012,6 +3047,12 @@ mod tests {
         assert!(!room_for_a_review(&"It does all of it. ".repeat(20)));
         assert!(!room_for_a_review("One\nfew\nwords\na\nline"), "each on a line of its own");
         assert!(room_for_a_review(&"動".repeat(100)) && !room_for_a_review(&"動".repeat(120)));
+    }
+
+    #[test]
+    fn each_list_has_its_turn_and_a_short_one_leaves_its_room_to_the_others() {
+        let lists = [vec!["g1", "g2", "g3", "g4"], vec!["e1"], vec![], vec!["s1", "s2"]];
+        assert_eq!(in_turn(lists), ["g1", "e1", "s1", "g2", "s2", "g3", "g4"]);
     }
 
     #[test]

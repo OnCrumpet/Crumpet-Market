@@ -9,7 +9,8 @@ import { HomeTabs } from "home-tabs.slint";
 import { Air, ListenBody, SoundBar } from "listen.slint";
 import { CategoryBanner, CategoryGrid, CategoryMark, GameKinds } from "categories.slint";
 import { DetailsBody } from "details.slint";
-import { LibraryBody } from "library.slint";
+import { LibraryPage } from "library.slint";
+import { Shelf } from "shelf.slint";
 import { SettingsBody } from "settings-page.slint";
 import { TipsBody, TipsWords, TipsBanners } from "tips.slint";
 import { PluginsBody } from "plugins.slint";
@@ -152,6 +153,11 @@ export component MobileShell inherits Rectangle {
             // (Within radio and podcasts, one step first.)
             if ((event.text == Key.Escape || event.text == Key.Back) && Store.page == 0 && Store.home-tab == 4 && Air.view != 0) {
                 Air.back();
+                return accept;
+            }
+            // From a store's page of the Library, to this device's.
+            if ((event.text == Key.Escape || event.text == Key.Back) && Store.page == 2 && Shelf.tab != 0) {
+                Shelf.choose(0);
                 return accept;
             }
             if ((event.text == Key.Escape || event.text == Key.Back) && Store.page == 0 && Store.home-tab != 0) {
@@ -643,7 +649,7 @@ export component MobileShell inherits Rectangle {
 
                 Appear {
                     shown: !Store.details-open && Store.page == 2;
-                    LibraryBody { compact: true; }
+                    LibraryPage { compact: true; shown: parent.shown; }
                 }
                 Appear {
                     shown: !Store.details-open && Store.page == 6;
