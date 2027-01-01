@@ -495,12 +495,9 @@ impl App {
         if hidden {
             self.stop_sound(ui);
         }
-        // (What nobody is looking at is made anew when it is opened. Until then nothing of
-        // it is left, so that no way back to the page shows what was there before.)
-        match self.listening_in_view(ui) {
-            true => self.show_listening(ui, view::FRONT),
-            false => self.put_listening_away(ui),
-        }
+        // (At once, not when the new answers come: those can take long, and a tile that is
+        // still there can be pressed.)
+        self.near_changed(ui);
     }
 
     /// Is the page of them open, or the tab?
@@ -509,6 +506,15 @@ impl App {
         match store.get_shell() == Shell::Tv {
             true => ui.global::<Air>().get_tv(),
             false => store.get_home_tab() == TAB,
+        }
+    }
+
+    /// Lay the front out again where it was put away and is in view now: after the layout
+    /// was changed, or as a TV's page comes back from under an app's.
+    pub(crate) fn listening_if_due(self: &Arc<Self>, ui: &AppWindow) {
+        let due = self.listening.front_for.lock().unwrap().is_none();
+        if due && ui.global::<Air>().get_view() == view::FRONT && self.listening_in_view(ui) {
+            self.show_front(ui);
         }
     }
 
@@ -530,12 +536,19 @@ impl App {
         air.set_shows(ModelRc::default());
         air.set_found(ModelRc::default());
         air.set_episodes(ModelRc::default());
+        // (The show as well: its episodes are laid out again whenever the player has news.)
+        self.listening.feed.lock().unwrap().take();
+        air.set_show(SoundCard::default());
+        air.set_show_about(SharedString::new());
+        air.set_show_site(SharedString::new());
+        air.set_more_episodes(false);
     }
 
-    /// The country or the language was changed: what is put first is of another. (Where it is
-    /// not in view it is made anew when it is opened: a remote steps through the whole list of
-    /// countries, and nobody is asked at each of them.)
+    /// The country or the language was changed, or what may be shown: nothing of before is
+    /// left. Where it is not in view it is made anew when it is opened: a remote steps through
+    /// the whole list of countries, and nobody is asked at each of them.
     pub(crate) fn near_changed(self: &Arc<Self>, ui: &AppWindow) {
+        self.put_listening_away(ui);
         if self.listening_in_view(ui) {
             self.show_listening(ui, view::FRONT);
         }
@@ -1488,8 +1501,9 @@ impl App {
         air.set_podcasts(self.listening.is_on(PODCASTS));
         self.refresh(ui);
         // (After the tabs: with both of them off there is no tab to show any more.)
-        if self.listening_in_view(ui) {
-            self.show_front(ui);
+        match self.listening_in_view(ui) {
+            true => self.show_front(ui),
+            false => self.put_listening_away(ui),
         }
         self.show_plugins(&ui.global::<Store>());
         self.load_plugin_pictures(ui);
@@ -1573,7 +1587,10 @@ pub(crate) fn wire(ui: &AppWindow, app: &Arc<App>) {
     on!(on_elsewhere, |app, ui| app.sound_elsewhere(ui));
     on!(on_stop, |app, ui| app.stop_sound(ui));
     on!(on_tv_open, |app, ui, on_player| app.open_tv_air(ui, on_player));
-    on!(on_tv_measured, |app, ui| app.show_tv_air(ui));
+    on!(on_tv_measured, |app, ui| {
+        app.listening_if_due(ui);
+        app.show_tv_air(ui);
+    });
     air.on_tv_key({
         let (app, weak) = (app.clone(), ui.as_weak());
         move |key| weak.upgrade().map_or(0, |ui| app.tv_air_key(&ui, key))

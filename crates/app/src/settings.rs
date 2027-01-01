@@ -817,6 +817,7 @@ impl App {
             store.set_device_name(l(platform.friendly()));
             self.refresh(ui);
         }
+        self.listening_if_due(ui);
         self.refresh_settings(ui);
     }
 

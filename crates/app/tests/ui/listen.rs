@@ -447,6 +447,40 @@ fn a_switch_lays_the_open_tab_out_anew() {
     assert!(air(&s).get_shows().row_count() > 0);
 }
 
+/// The mark leads back to the page as it was left, with the show that was open: only what had
+/// to be put away is made anew. And a layout chosen meanwhile does not leave the tab empty.
+#[test]
+fn what_was_put_away_is_laid_out_again_wherever_it_is_seen_next() {
+    let s = start("linux-tv", Shell::Tv);
+    open_on_a_tv(&s);
+    s.click("The Long Kettle");
+    wait(900);
+    let episodes = air(&s).get_episodes();
+    assert!(episodes.row_count() > 0);
+    air(&s).invoke_play_episode(episodes.row_data(0).unwrap().id);
+    hears(&s, playing(1, 1.0, Some(600.0)));
+    air(&s).invoke_tv_open(true);
+    assert!(air(&s).get_episodes() == episodes, "the same list, not fetched again");
+    // Put away with the page closed, nothing of the show comes back with the player's news.
+    air(&s).set_tv(false);
+    s.store().invoke_set_country("GB".into());
+    hears(&s, playing(1, 9.0, Some(600.0)));
+    assert_eq!((air(&s).get_episodes().row_count(), air(&s).get_stations().row_count()), (0, 0));
+    // The page comes back from under another, without being opened anew.
+    air(&s).set_tv(true);
+    air(&s).invoke_tv_measured();
+    assert!(air(&s).get_stations().row_count() > 0 && air(&s).get_shows().row_count() > 0);
+
+    let s = start("linux-x64-arch", Shell::Desktop);
+    s.click("Music");
+    s.store().set_shell(Shell::Tv);
+    s.store().invoke_set_family_mode(true);
+    assert_eq!(air(&s).get_stations().row_count(), 0);
+    s.store().invoke_set_interface(1);
+    assert!(s.store().get_shell() != Shell::Tv);
+    assert!(air(&s).get_stations().row_count() > 0, "the tab is open again, and has its rows");
+}
+
 /// A remote steps through the countries one by one: nobody is asked for the stations of each
 /// while the page of them is not open.
 #[test]
