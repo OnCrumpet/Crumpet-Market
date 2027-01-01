@@ -1053,7 +1053,7 @@ component TvCompareFact inherits Rectangle {
         if root.price && root.cell.was != "" : PriceTag { horizontal-stretch: 1; price: root.cell.text; was: root.cell.was; off: root.cell.off; at-start: true; font-size: 12 * u; }
         if !root.price || root.cell.was == "" : Text {
             horizontal-stretch: 1;
-            text: root.cell.asking ? "…" : root.cell.text == "" ? "–" : (root.cell.mark == 1 ? "✓  " : root.cell.mark == 2 ? "!  " : "") + root.cell.text + (root.cell.note != "" ? "  ·  " + root.cell.note : "");
+            text: root.cell.asking ? "…" : root.cell.text == "" ? (root.cell.note != "" ? root.cell.note : "–") : (root.cell.mark == 1 ? "✓  " : root.cell.mark == 2 ? "!  " : "") + root.cell.text + (root.cell.note != "" ? "  ·  " + root.cell.note : "");
             color: root.cell.text == "" ? Theme.text-dim : root.cell.mark == 1 ? Theme.ok : root.cell.mark == 2 ? Theme.warn : Theme.text;
             font-size: 12 * u;
             font-weight: root.price || root.cell.mark == 1 ? 600 : 400;

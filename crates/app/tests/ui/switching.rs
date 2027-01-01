@@ -700,8 +700,10 @@ fn compare_says_what_the_sources_differ_in() {
         let version = shown.iter().find(|row| row.name == "Version").expect("their versions differ");
         for (id, is) in [("pacman:relay", "2.1.0-1"), ("github:relay-app/relay", "1.16.0")] {
             let at = sources.iter().position(|source| source.id == id).expect(id);
-            let said = version.cells.row_data(at).unwrap().text;
-            assert_eq!(said.trim_start_matches('v'), is, "{shell:?}: {id}");
+            let cell = version.cells.row_data(at).unwrap();
+            assert_eq!(cell.text.trim_start_matches('v'), is, "{shell:?}: {id}");
+            let mark = if id.starts_with("pacman") { 1 } else { 2 };
+            assert_eq!(cell.mark, mark, "{shell:?}: {id}: the newest has the tick, an older one is to be minded");
             if shell == Shell::Tv {
                 // The remote goes to it, and its facts are on the right.
                 (0..sources.len()).for_each(|_| s.press(Key::UpArrow));
@@ -779,6 +781,25 @@ fn a_source_is_chosen_in_compare() {
         head.invoke_accessible_default_action();
         assert_eq!(s.store().get_app().id.as_str(), other, "{shell:?}");
     }
+}
+
+/// Android would keep an F-Droid app apart. On a Linux it does not, so Compare does not say
+/// it is sandboxed there.
+#[test]
+fn compare_does_not_say_an_android_app_is_sandboxed_on_a_linux() {
+    let s = start("linux-x64-arch+android", Shell::Desktop);
+    s.app.search(&s.ui, "relay");
+    s.app.open_named(&s.ui, "pacman:relay");
+    let mut tabs: Vec<_> = s.store().get_source_list().iter().collect();
+    let mut android = tabs[0].clone();
+    (android.id, android.label, android.on) = ("fdroid:org.example.relay".into(), "F-Droid".into(), false);
+    tabs.push(android);
+    s.store().set_source_list(slint::ModelRc::new(slint::VecModel::from(tabs)));
+    s.app.open_compare(&s.ui);
+    let at = s.store().get_compare_sources().iter().position(|source| source.label == "F-Droid").expect("a column");
+    let rows = rows(&s);
+    let sandbox = rows.iter().find(|row| row.name == "Sandbox").expect("the others say something of it");
+    assert_eq!(sandbox.cells.row_data(at).unwrap().text, "");
 }
 
 /// As many sources are tabs as there is room for, by the width they really take, with
