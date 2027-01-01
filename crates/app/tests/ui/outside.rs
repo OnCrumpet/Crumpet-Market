@@ -526,20 +526,19 @@ fn an_update_that_waited_does_not_take_the_place_of_what_was_chosen_since() {
     assert!(said.contains("lumen-git would replace lumen-bin"), "{said}");
 }
 
-/// An update that stood in the line is no choice of the person's: it takes no other package's
-/// place, and its page says why.
+/// An update that stood in the line is no choice of the person's: where another of the app's
+/// packages has come in its place since, it does not take that one's, and its page says why.
 #[test]
 fn an_update_in_the_line_takes_no_other_packages_place() {
-    let host = arch_box("lumen-bin 9.9-1\n", "");
+    let host = arch_box("lumen-git 0.1.0-1\n", "");
     let s = start_on("linux-x64-arch", Shell::Desktop, WELCOMED, Some(host.clone()));
     looked(&s);
-    assert_eq!(s.app.lead_of("aur:lumen-git"), "aur:lumen-git");
+    *host.foreign.lock().unwrap() = "lumen-bin 9.9-1\n".into();
     s.app.build_in_turn(&s.ui, vec!["aur:lumen-git".into()]);
     assert_eq!(s.store().get_app().id, "aur:lumen-git", "its turn came");
-    assert_eq!(*host.foreign.lock().unwrap(), "lumen-bin 9.9-1\n");
     let changed = host.changed.lock().unwrap().clone();
     assert!(!changed.iter().any(|ran| ran.contains("pacman -U")), "{changed:?}");
-    s.app.open(&s.ui, "aur:lumen-git");
+    assert_eq!(*host.foreign.lock().unwrap(), "lumen-bin 9.9-1\n");
     let said = s.store().get_install_problem().summary;
     assert!(said.contains("lumen-git would replace lumen-bin"), "{said}");
 }
