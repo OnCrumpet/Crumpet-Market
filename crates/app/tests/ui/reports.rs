@@ -337,6 +337,29 @@ fn a_failed_install_is_asked_about_once_its_page_is_left() {
     }
 }
 
+/// Every way off the page that is a press of its own. Not a search: a question would stand in
+/// its way, and asked later nobody would know what it is about.
+#[test]
+#[cfg(unix)]
+fn a_failed_install_is_asked_about_by_a_tab_and_by_home_and_not_by_a_search() {
+    let (s, _) = start_after(None, Shell::Desktop, "");
+    failed(&s);
+    s.store().invoke_close_details();
+    assert_eq!(s.store().get_gate(), 1, "a tab");
+    let (s, _) = start_after(None, Shell::Desktop, "");
+    failed(&s);
+    s.store().invoke_leave_search();
+    assert_eq!(s.store().get_gate(), 1, "Home");
+    let (s, _) = start_after(None, Shell::Desktop, "");
+    failed(&s);
+    s.store().invoke_search("relay".into());
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(400));
+    assert_eq!((s.store().get_details_open(), s.store().get_gate()), (false, 0), "a search");
+    s.app.open(&s.ui, "flathub:io.quillpad.Quillpad");
+    s.store().invoke_details_back();
+    assert_eq!(s.store().get_gate(), 0, "nor later");
+}
+
 #[test]
 #[cfg(unix)]
 fn the_name_of_an_app_goes_along_when_it_is_ticked() {
@@ -367,6 +390,7 @@ fn a_failed_install_goes_without_its_name_where_all_are_sent() {
     let (s, inbox) = start_after(None, Shell::Desktop, r#","reports":"always""#);
     failed(&s);
     let sent = inbox.got()[0].1["report"].to_string();
+    assert!(sent.contains(" (Told)"), "in one of our sentences: {sent}");
     assert!(sent.contains("\"install\"") && !sent.to_lowercase().contains("quillpad"), "{sent}");
     s.store().invoke_details_back();
     assert_eq!((s.store().get_gate(), inbox.got().len()), (0, 1));

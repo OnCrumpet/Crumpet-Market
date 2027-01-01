@@ -168,15 +168,12 @@ impl App {
         let Some(reports) = &self.reports else { return };
         let way = format!("{way:?}");
         let way = way.split(|c: char| !c.is_alphanumeric()).next().unwrap_or_default();
-        let id_names = id.to_string();
-        // (A key may be a path of names: "maker/app".)
-        let mut names: Vec<&str> = vec![name, &id_names, &id.key];
-        names.extend(id.key.split('/'));
+        let id = id.to_string();
         let report = self.maker().failed_install(&FailedInstall {
-            store: id_names.split(':').next().unwrap_or_default(),
+            store: id.split(':').next().unwrap_or_default(),
             step: way,
             error,
-            names: &names,
+            sentences: crate::i18n::sentences(),
         });
         match reports.after_a_failed_install(self.state().settings.reports, error, report) {
             Some(Next::Send(report)) => self.send_report(ui, report, false),

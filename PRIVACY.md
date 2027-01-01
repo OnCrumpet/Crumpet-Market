@@ -20,7 +20,8 @@ a problem"). For these:
   (desktop, phone or TV), and which page was open. It does not hold your name, files,
   searches, sign-ins, list of apps, or anything that says two reports came from the same
   device.
-- If an app did not install, its name goes along only if you tick that.
+- If an app did not install, its name goes along only if you tick that. Of the error, only
+  Crumpet Market's own fixed sentence is sent, without the names that were filled in.
 - What you write yourself is sent as you wrote it, so leave out what you would not want us
   to read.
 - Reports go to `reports.oncrumpet.com`, a small inbox of ours that runs at Cloudflare.
