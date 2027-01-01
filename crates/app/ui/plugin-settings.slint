@@ -6,7 +6,7 @@ import { Theme } from "theme.slint";
 import { PluginRow, Store, ThemeSample } from "types.slint";
 import { ThemeColours } from "@CrumpetKit";
 import { SettingsWords } from "settings-words.slint";
-import { KeysKept, AmazonAccount, EpicAccount, GameKeys, GitHubAccount, GogAccount, SettingsCard, SteamAccount } from "settings.slint";
+import { KeysKept, EpicAccount, GameKeys, GitHubAccount, GogAccount, SettingsCard, SteamAccount } from "settings.slint";
 import { AppIcon, Busy, Button, Callout, ChipRow, ChoiceChip, ConfirmButton, Press, SafetyRows, SafetyTally, TextField, Toggle, ToggleRow } from "widgets.slint";
 
 // What a plugin's letters stand on, on its card and on its page.
@@ -232,7 +232,6 @@ export component PluginPanel inherits VerticalLayout {
     if Store.plugin.id == "steam" && Store.steam-available : SteamAccount { compact: root.compact; }
     if Store.plugin.id == "gog" && Store.gog-available : GogAccount { }
     if Store.plugin.id == "epic" && Store.epic-available : EpicAccount { }
-    if Store.plugin.id == "amazon" && Store.amazon-available : AmazonAccount { }
     if Store.plugin.id == "github" : GitHubAccount { }
     if Store.plugin.id == "info:steamgriddb" : GameKeys { only: 0; }
     if Store.plugin.id == "info:isthereanydeal" : GameKeys { only: 1; }

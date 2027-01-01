@@ -9,7 +9,7 @@
 // afterwards, step two, what the box is for, the button, "that is not the address",
 // "this page was not opened from your TV", and what happens to what is pasted. Those are
 // GOG's: {S} is the store's name, {C} what its address has in it. Then what differs: Epic's
-// ending, step two, box and mistake; Amazon's ending and box; and for a code that is typed:
+// ending, step two, box and mistake; and for a code that is typed:
 // the title, what to do, the box, its button, "that is not the code", and the opening line.
 const WORDS = {
  "en": [
@@ -28,8 +28,6 @@ const WORDS = {
   "2. Paste the text",
   "Paste the text of Epic's page",
   "That is not the text Epic's sign-in ends with. It has “authorizationCode” in it.",
-  "When you have signed in, Amazon shows its front page. Copy that page's address, come back here and paste it below.",
-  "Paste the address of Amazon's page",
   "Sign in for your TV",
   "Enter the code shown on your TV, next to the picture to scan.",
   "The code on your TV",
@@ -53,8 +51,6 @@ const WORDS = {
   "2. Pega el texto",
   "Pega el texto de la página de Epic",
   "Ese no es el texto con el que termina el inicio de sesión de Epic. Contiene «authorizationCode».",
-  "Cuando hayas iniciado sesión, Amazon muestra su página principal. Copia la dirección de esa página, vuelve aquí y pégala abajo.",
-  "Pega la dirección de la página de Amazon",
   "Inicia sesión para tu televisor",
   "Escribe el código que muestra tu televisor, junto a la imagen para escanear.",
   "El código de tu televisor",
@@ -78,8 +74,6 @@ const WORDS = {
   "2. Collez le texte",
   "Collez le texte de la page d'Epic",
   "Ce n'est pas le texte sur lequel se termine la connexion à Epic. Il contient « authorizationCode ».",
-  "Une fois connecté, Amazon affiche sa page d'accueil. Copiez l'adresse de cette page, revenez ici et collez-la ci-dessous.",
-  "Collez l'adresse de la page d'Amazon",
   "Connectez-vous pour votre téléviseur",
   "Saisissez le code affiché sur votre téléviseur, à côté de l'image à scanner.",
   "Le code de votre téléviseur",
@@ -103,8 +97,6 @@ const WORDS = {
   "2. Text einfügen",
   "Text der Epic-Seite einfügen",
   "Das ist nicht der Text, mit dem die Epic-Anmeldung endet. Er enthält „authorizationCode“.",
-  "Nach der Anmeldung zeigt Amazon seine Startseite. Kopiere die Adresse dieser Seite, komm hierher zurück und füge sie unten ein.",
-  "Adresse der Amazon-Seite einfügen",
   "Für deinen Fernseher anmelden",
   "Gib den Code ein, der auf deinem Fernseher neben dem Bild zum Scannen steht.",
   "Der Code auf deinem Fernseher",
@@ -128,8 +120,6 @@ const WORDS = {
   "2. Cole o texto",
   "Cole o texto da página da Epic",
   "Esse não é o texto com que termina o início de sessão da Epic. Contém «authorizationCode».",
-  "Depois de iniciar sessão, a Amazon mostra a sua página inicial. Copie o endereço dessa página, volte aqui e cole-o abaixo.",
-  "Cole o endereço da página da Amazon",
   "Inicie sessão para a sua TV",
   "Introduza o código mostrado na sua TV, ao lado da imagem para ler.",
   "O código da sua TV",
@@ -153,8 +143,6 @@ const WORDS = {
   "2. Incolla il testo",
   "Incolla il testo della pagina di Epic",
   "Non è il testo con cui termina l'accesso a Epic. Contiene «authorizationCode».",
-  "Dopo l'accesso, Amazon mostra la sua pagina iniziale. Copia l'indirizzo di quella pagina, torna qui e incollalo sotto.",
-  "Incolla l'indirizzo della pagina di Amazon",
   "Accedi per la tua TV",
   "Inserisci il codice mostrato sulla tua TV, accanto all'immagine da scansionare.",
   "Il codice sulla tua TV",
@@ -178,8 +166,6 @@ const WORDS = {
   "2. Вставьте текст",
   "Вставьте текст страницы Epic",
   "Это не тот текст, которым заканчивается вход в Epic. В нём есть «authorizationCode».",
-  "После входа Amazon покажет свою главную страницу. Скопируйте адрес этой страницы, вернитесь сюда и вставьте его ниже.",
-  "Вставьте адрес страницы Amazon",
   "Вход для вашего телевизора",
   "Введите код, показанный на телевизоре рядом с картинкой для сканирования.",
   "Код на вашем телевизоре",
@@ -203,8 +189,6 @@ const WORDS = {
   "2. 粘贴文字",
   "粘贴 Epic 页面上的文字",
   "这不是 Epic 登录结束时的文字。那段文字里有“authorizationCode”。",
-  "登录后，Amazon 会显示它的首页。复制该页面的地址，回到这里并粘贴在下面。",
-  "粘贴 Amazon 页面的地址",
   "为你的电视登录",
   "输入电视上二维码旁边显示的代码。",
   "电视上的代码",
@@ -228,8 +212,6 @@ const WORDS = {
   "2. 文字を貼り付け",
   "Epic のページの文字を貼り付け",
   "それは Epic のサインインの最後に表示される文字ではありません。「authorizationCode」が含まれているはずです。",
-  "サインインすると、Amazon はトップページを表示します。そのページのアドレスをコピーし、ここに戻って下に貼り付けてください。",
-  "Amazon のページのアドレスを貼り付け",
   "テレビ用にサインイン",
   "テレビの読み取り用の画像の横に表示されているコードを入力してください。",
   "テレビのコード",
@@ -253,8 +235,6 @@ const WORDS = {
   "2. 텍스트 붙여넣기",
   "Epic 페이지의 텍스트 붙여넣기",
   "Epic 로그인이 끝날 때 나오는 텍스트가 아닙니다. 그 텍스트에는 “authorizationCode”가 들어 있습니다.",
-  "로그인하면 Amazon이 첫 페이지를 보여 줍니다. 그 페이지의 주소를 복사한 뒤 여기로 돌아와 아래에 붙여 넣으세요.",
-  "Amazon 페이지의 주소 붙여넣기",
   "TV용 로그인",
   "TV의 스캔용 그림 옆에 표시된 코드를 입력하세요.",
   "TV의 코드",
@@ -278,8 +258,6 @@ const WORDS = {
   "2. टेक्स्ट पेस्ट करें",
   "Epic के पेज का टेक्स्ट पेस्ट करें",
   "यह वह टेक्स्ट नहीं है जिस पर Epic का साइन-इन खत्म होता है। उसमें “authorizationCode” होता है।",
-  "साइन इन करने के बाद Amazon अपना मुख्य पेज दिखाता है। उस पेज का पता कॉपी करें, यहाँ वापस आएँ और नीचे पेस्ट करें।",
-  "Amazon के पेज का पता पेस्ट करें",
   "अपने टीवी के लिए साइन इन करें",
   "अपने टीवी पर स्कैन करने वाली तस्वीर के पास दिखाया गया कोड डालें।",
   "आपके टीवी का कोड",
@@ -303,8 +281,6 @@ const WORDS = {
   "2. الصق النص",
   "الصق نص صفحة Epic",
   "هذا ليس النص الذي ينتهي به تسجيل الدخول إلى Epic. يحتوي ذلك النص على «authorizationCode».",
-  "بعد تسجيل الدخول يعرض Amazon صفحته الرئيسية. انسخ عنوان تلك الصفحة، ثم عد إلى هنا والصقه أدناه.",
-  "الصق عنوان صفحة Amazon",
   "سجّل الدخول لتلفازك",
   "أدخل الرمز الظاهر على تلفازك بجانب الصورة المخصصة للمسح.",
   "الرمز على تلفازك",
@@ -336,7 +312,6 @@ const WORDS = {
     const all = WORDS[language].slice();
     if (!want) return all;
     if (want.what === 'epic') [all[4], all[5], all[6], all[8]] = all.slice(11, 15);
-    if (want.what === 'amazon') [all[4], all[6]] = all.slice(15, 17);
     const { name, has } = STORES[want.what];
     return all.map((text) => text.replaceAll('{S}', name).replaceAll('{C}', has));
   }
@@ -344,11 +319,11 @@ const WORDS = {
   // The two steps: sign in at the store, and send what it ends with to the TV.
   async function steps(want, typed) {
     const said = words(want);
-    document.getElementById('open').href = await opens(want);
+    document.getElementById('open').href = opens(want);
     put('title', said[0]);
     put('note', said[10]);
     put('wrong', '');
-    put('intro', typed ? said[22] : said[1]);
+    put('intro', typed ? said[20] : said[1]);
     put('one', said[2]);
     put('open', said[3]);
     put('after', said[4]);
@@ -377,17 +352,17 @@ const WORDS = {
   // No picture was scanned: ask for the code beside it.
   function ask() {
     const said = words(null);
-    put('title', said[17]);
-    put('type', said[18]);
-    put('go', said[20]);
+    put('title', said[15]);
+    put('type', said[16]);
+    put('go', said[18]);
     const typed = document.getElementById('typed');
-    typed.setAttribute('aria-label', said[19]);
+    typed.setAttribute('aria-label', said[17]);
     show('ask', true);
     document.getElementById('ask').addEventListener('submit', async (event) => {
       event.preventDefault();
       const want = await askedFor(typed.value);
       if (!want) {
-        put('wrong', said[21]);
+        put('wrong', said[19]);
         return;
       }
       // Steam's own app does the rest: the letters were its address.
@@ -398,7 +373,7 @@ const WORDS = {
 
   if (framed) {
     const said = words(null);
-    put('title', said[17]);
+    put('title', said[15]);
     put('wrong', said[9]);
     return;
   }

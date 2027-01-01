@@ -1,9 +1,10 @@
 //! Filling the pages from the catalog and the saved state: home, the library and the
 //! lists that load after the window is up.
 
-use crate::cards::{at_the_top, spread_shares, tint_for};
+use crate::cards::{at_the_top, spread_shares, tint_for, version_known};
+use crate::library::no_more_updates;
 use crate::pictures::picture_for;
-use crate::state::now_unix;
+use crate::state::{now_unix, InstalledApp};
 use crate::text::{counted, initials, kind_of, l, ratings_text};
 use crate::{
     categories, i18n, App, AppCard, AppWindow, LibraryRow, Section, Shell, SourceChoice, Store, TvWay, VersionChoice,
@@ -585,12 +586,14 @@ impl App {
                 // The kind of file is on the app's page; here the version and age are enough.
                 // (Each put into the person's language by itself: together, with the version
                 // first, no text of ours would be known by its pattern.)
-                let mut detail = l(app.version.as_str()).to_string();
+                let mut detail = l(app.version_to_show()).to_string();
                 if !age.is_empty() {
                     let installed = l(format!("installed {age}"));
                     detail = if detail.is_empty() { installed.into() } else { format!("{detail}  ·  {installed}") };
                 }
                 let (status, status_text) = match updates.get(&app.id) {
+                    // (Nobody looks, so nobody says that it is up to date.)
+                    _ if app.without_updates() => (0, no_more_updates(app).to_string()),
                     None => (0, String::new()),
                     Some(UpdateStatus::UpToDate) if app.held => (2, format!("Kept at {}", app.version)),
                     Some(UpdateStatus::UpToDate) if !app.skipped_version.is_empty() => {
@@ -646,6 +649,7 @@ impl App {
         store.set_can_open(self.to_start(store.get_app().id.as_str(), store.get_app().name.as_str()).is_some());
         store.set_in_library(state.installed(store.get_app().id.as_str()).is_some());
         self.show_uninstall_note(&store, state.installed(store.get_app().id.as_str()));
+        store.set_some_without_updates(state.library.iter().any(InstalledApp::without_updates));
         store.set_held(state.installed(store.get_app().id.as_str()).is_some_and(|app| app.held));
         store.set_app_auto_update(auto_choice(state.installed(store.get_app().id.as_str())));
         store.set_can_uninstall(self.can_uninstall(&state, &store));
@@ -810,7 +814,8 @@ impl App {
             .iter()
             .filter(|g| !g.others.is_empty())
             .flat_map(|g| g.members())
-            .filter_map(|m| Some((m.id.to_string(), m.version.clone()?)))
+            .filter_map(|m| Some((m.id.to_string(), version_known(&m.id, m.version.as_deref()?).to_string())))
+            .filter(|(_, version)| !version.is_empty())
             .collect();
         // The kinds of app these results are, for narrowing them by kind: each app
         // counted under each of its kinds, its card's (which has its sources') kinds.
@@ -1102,20 +1107,13 @@ impl App {
         if let Some(made) = crate::models::put(store.get_owned(), yours) {
             store.set_owned(made);
         }
-        // And on Epic and Amazon, in the same way.
+        // And on Epic, in the same way.
         let yours = self.epic_owned_cards(&state);
         if !yours.is_empty() {
             tv_library.push(section("Yours on Epic", yours.clone()));
         }
         if let Some(made) = crate::models::put(store.get_owned_epic(), yours) {
             store.set_owned_epic(made);
-        }
-        let yours = self.amazon_owned_cards(&state);
-        if !yours.is_empty() {
-            tv_library.push(section("Yours on Amazon", yours.clone()));
-        }
-        if let Some(made) = crate::models::put(store.get_owned_amazon(), yours) {
-            store.set_owned_amazon(made);
         }
         if let Some(made) = crate::models::put_sections(store.get_tv_library_rows(), tv_library) {
             store.set_tv_library_rows(made);

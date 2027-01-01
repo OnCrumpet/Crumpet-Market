@@ -238,7 +238,7 @@ impl App {
         }
         // Asked once about everything, not about each half as it comes in: wait until
         // both the apps and the system have been looked at.
-        let apps_unknown = self.last_checked.load(Ordering::SeqCst) == 0 && !self.state().shared.library.is_empty();
+        let apps_unknown = self.last_checked.load(Ordering::SeqCst) == 0 && !self.looked_after().is_empty();
         let system_unknown = self.system_check.lock().unwrap().is_none() && !self.system.managers.is_empty();
         if apps_unknown || system_unknown {
             return;
@@ -511,20 +511,33 @@ impl App {
         );
     }
 
+    /// What is in the library and has its newer versions looked for here, with the version
+    /// that it is.
+    fn looked_after(&self) -> Vec<(AppId, String)> {
+        let state = self.state();
+        let library = state.shared.library.iter();
+        library
+            .filter(|a| !(self.kept_by.is_some() && is_own(self.store_app.as_ref(), &a.id)) && !a.without_updates())
+            .filter_map(|a| Some((AppId::parse(&a.id)?, a.version.clone())))
+            .collect()
+    }
+
     pub fn check_updates(self: &Arc<Self>, ui: &AppWindow, announce: bool) {
         self.renew_proton();
         let store = ui.global::<Store>();
-        let apps: Vec<(AppId, String)> = self
-            .state()
-            .shared
-            .library
-            .iter()
-            .filter(|a| !(self.kept_by.is_some() && is_own(self.store_app.as_ref(), &a.id)))
-            .filter_map(|a| Some((AppId::parse(&a.id)?, a.version.clone())))
-            .collect();
-        if apps.is_empty() || store.get_checking_updates() {
+        let apps = self.looked_after();
+        if store.get_checking_updates() {
             return;
         }
+        let library = self.state().shared.library.clone();
+        if apps.is_empty() {
+            if announce && !library.is_empty() && self.system.managers.is_empty() {
+                self.toast(ui, "There is nothing to check for updates.", false);
+            }
+            return;
+        }
+        // (Of an app nobody looks at, nobody says that it is up to date.)
+        let not_all = library.iter().any(InstalledApp::without_updates);
         store.set_checking_updates(true);
         let work_apps = apps.clone();
         self.job(
@@ -565,6 +578,7 @@ impl App {
                 if announce {
                     let message = match (available, failed) {
                         (0, _) if offline => "Couldn't check for updates: no internet connection.".to_string(),
+                        (0, 0) if not_all => "No updates found".to_string(),
                         // (Of the apps: the system's own are said on its card.)
                         (0, 0) if !app.system.managers.is_empty() => "Your apps are up to date".to_string(),
                         (0, 0) => "Everything is up to date".to_string(),

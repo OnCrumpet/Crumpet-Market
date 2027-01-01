@@ -230,7 +230,12 @@ impl App {
             let current = self.current.lock().unwrap();
             let Some(details) = current.details.as_ref() else { return };
             let options = current.release().map(|release| release.options.as_slice()).unwrap_or_default();
-            let own = self.safety_own.lock().unwrap().clone();
+            // (What only the library knows is there at once: a moment of "Download checked" for
+            // a game nobody downloads would be untrue.)
+            let own = match details.summary.id.source.lists_nothing() {
+                true => self.catalog().safety(&details.summary.id),
+                false => self.safety_own.lock().unwrap().clone(),
+            };
             let of_file = |option| {
                 let mut facts = safety::of_app(&details.summary, option, own.clone(), &system);
                 if part_of_system {

@@ -1,5 +1,6 @@
 //! Writing a review: where it can be left, and sending it.
 
+use crate::details::details_elsewhere;
 use crate::text::l;
 use crate::{i18n, App, AppWindow, ReviewPlace, ReviewRow, ReviewStore, Store};
 use crumpet_fetch::model::{AppId, SourceKind};
@@ -164,8 +165,9 @@ impl App {
                                 .rating_for(&member)
                                 .or_else(|| catalog.source_summary(&member).ok().and_then(|s| s.rating))
                         };
-                        // A source with no reviews of its own to read is not a row.
-                        let reads = rating.is_some() || member == id;
+                        // A source with no reviews of its own to read is not a row. (Nor is one
+                        // whose pages are not read: "No ratings yet" would be untrue of it.)
+                        let reads = rating.is_some() || (member == id && !details_elsewhere(id.source));
                         reads.then_some((member, label, rating))
                     })
                     .collect::<Vec<_>>()

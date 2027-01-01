@@ -8,7 +8,7 @@ Crumpet Market is a program that runs on the person's own device. It hosts nothi
 It runs no index, keeps no list of torrents, and ships no torrent site and no search
 plugin. Everything it shows, it reads at the moment from one of these:
 
-- **The stores and package sources it supports** (Steam, GOG, Epic, Amazon, Flathub, GitHub
+- **The stores and package sources it supports** (Steam, GOG, Epic, Flathub, GitHub
   and the others below), through their public pages and interfaces.
 - **The Internet Archive**, a non-profit library, for the software people uploaded
   there. Its search is on unless the person switches it off. Crumpet Market shows

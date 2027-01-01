@@ -424,14 +424,6 @@ msgctxt "SettingsCards"
 msgid "Always pick the lowest price"
 msgstr "Elegir siempre el precio más bajo"
 
-msgctxt "AmazonAccount"
-msgid "Amazon Games"
-msgstr "Amazon Games"
-
-msgctxt "TvShell"
-msgid "Amazon Games"
-msgstr "Amazon Games"
-
 msgctxt "TvShell"
 msgid "An add-on for {}. It is of no use without it."
 msgstr "Un complemento para {}. No sirve de nada sin ella."
@@ -1223,10 +1215,6 @@ msgstr "Confirmar que se quita {}"
 msgctxt "PluginPanel"
 msgid "Confirm removing {}"
 msgstr "Confirmar que se quita {}"
-
-msgctxt "AmazonAccount"
-msgid "Confirm signing out of Amazon"
-msgstr "Confirmar el cierre de sesión en Amazon"
 
 msgctxt "EpicAccount"
 msgid "Confirm signing out of Epic"
@@ -3228,6 +3216,10 @@ msgctxt "PluginsBody"
 msgid "No one has shared a plugin that works on this device."
 msgstr "Nadie ha compartido un plugin que funcione en este dispositivo."
 
+msgctxt "LibraryBody"
+msgid "No updates found"
+msgstr "No se encontraron actualizaciones"
+
 msgctxt "GateOverlay"
 msgid "No, I am not"
 msgstr "No, no lo soy"
@@ -4159,10 +4151,6 @@ msgstr "Pulsa otra vez para quitar"
 msgctxt "SettingsCards"
 msgid "Press again to remove them"
 msgstr "Pulsa otra vez para eliminarlos"
-
-msgctxt "AmazonAccount"
-msgid "Press again to sign out"
-msgstr "Pulsa otra vez para cerrar sesión"
 
 msgctxt "EpicAccount"
 msgid "Press again to sign out"
@@ -5281,10 +5269,6 @@ msgid "Show all installed apps"
 msgstr "Mostrar todas las apps instaladas"
 
 msgctxt "LibraryBody"
-msgid "Show all of your Amazon games"
-msgstr "Mostrar todos tus juegos de Amazon"
-
-msgctxt "LibraryBody"
 msgid "Show all of your Epic games"
 msgstr "Mostrar todos tus juegos de Epic"
 
@@ -5343,10 +5327,6 @@ msgstr "Mostrar menos"
 msgctxt "LibraryBody"
 msgid "Show fewer installed apps"
 msgstr "Mostrar menos apps instaladas"
-
-msgctxt "LibraryBody"
-msgid "Show fewer of your Amazon games"
-msgstr "Mostrar menos de tus juegos de Amazon"
 
 msgctxt "LibraryBody"
 msgid "Show fewer of your Epic games"
@@ -5516,10 +5496,6 @@ msgctxt "SteamAccount"
 msgid "Sign in in a browser"
 msgstr "Iniciar sesión en un navegador"
 
-msgctxt "AmazonAccount"
-msgid "Sign in on Amazon's page in the window that opened. Close it to stop."
-msgstr "Inicia sesión en la página de Amazon en la ventana que se abrió. Ciérrala para detener."
-
 msgctxt "EpicAccount"
 msgid "Sign in on Epic's page in the window that opened. Close it to stop."
 msgstr "Inicia sesión en la página de Epic en la ventana que se abrió. Ciérrala para detener."
@@ -5555,14 +5531,6 @@ msgstr "Iniciar sesión en este televisor"
 msgctxt "TvSignIn"
 msgid "Sign in on this handheld"
 msgstr "Iniciar sesión en esta consola portátil"
-
-msgctxt "AmazonAccount"
-msgid "Sign in to Amazon"
-msgstr "Iniciar sesión en Amazon"
-
-msgctxt "TvShell"
-msgid "Sign in to Amazon"
-msgstr "Iniciar sesión en Amazon"
 
 msgctxt "EpicAccount"
 msgid "Sign in to Epic"
@@ -5605,10 +5573,6 @@ msgid "Sign in to Steam, to see what you own"
 msgstr "Inicia sesión en Steam para ver lo que tienes"
 
 msgctxt "SettingsWords"
-msgid "Sign in to see the games you got from Amazon, with Prime for instance, install them and start them. Amazon's own sign-in page opens, and your password goes to Amazon alone. Amazon has no official way for other apps to do this: Crumpet Market uses Nile, an open program made for it, which is fetched when you first sign in. It can stop working when Amazon changes something. This device then shows as \"Amazon Games\" among the devices in your Amazon account. The key Amazon gives is one for your account, not for the games alone: it is kept in the same place as your other sign-ins and used for the games only; signing out ends it."
-msgstr "Inicia sesión para ver los juegos que has conseguido en Amazon, por ejemplo con Prime, instalarlos e iniciarlos. Se abre la propia página de inicio de sesión de Amazon, y tu contraseña va solo a Amazon. Amazon no tiene una forma oficial de que otras aplicaciones hagan esto: Crumpet Market usa Nile, un programa abierto hecho para ello, que se descarga la primera vez que inicias sesión. Puede dejar de funcionar cuando Amazon cambie algo. Este dispositivo aparece entonces como \"Amazon Games\" entre los dispositivos de tu cuenta de Amazon. La clave que da Amazon es de tu cuenta, no solo de los juegos: se guarda en el mismo lugar que tus otros inicios de sesión y se usa solo para los juegos; al cerrar sesión deja de valer."
-
-msgctxt "SettingsWords"
 msgid "Sign in to see which GOG games you already own. Crumpet Market keeps the key GOG gives it, in the same place as your other sign-ins, so that it can fetch your games; signing out removes it."
 msgstr "Inicia sesión para ver qué juegos de GOG ya tienes. Crumpet Market guarda la clave que le da GOG, en el mismo lugar que tus otros inicios de sesión, para poder obtener tus juegos; al cerrar sesión se elimina."
 
@@ -5648,10 +5612,6 @@ msgctxt "SteamAccount"
 msgid "Sign in with a QR code"
 msgstr "Iniciar sesión con un código QR"
 
-msgctxt "AmazonAccount"
-msgid "Sign out"
-msgstr "Cerrar sesión"
-
 msgctxt "EpicAccount"
 msgid "Sign out"
 msgstr "Cerrar sesión"
@@ -5675,10 +5635,6 @@ msgstr "Cerrar sesión"
 msgctxt "TvShell"
 msgid "Sign out"
 msgstr "Cerrar sesión"
-
-msgctxt "AmazonAccount"
-msgid "Sign out of Amazon"
-msgstr "Cerrar sesión en Amazon"
 
 msgctxt "EpicAccount"
 msgid "Sign out of Epic"
@@ -5755,14 +5711,6 @@ msgstr "Sesión iniciada en {0} como {1}"
 msgctxt "TvShell"
 msgid "Signed in to {}"
 msgstr "Sesión iniciada en {}"
-
-msgctxt "AmazonAccount"
-msgid "Signed in. Crumpet Market knows {} in your Amazon library and marks them Owned."
-msgstr "Sesión iniciada. Crumpet Market conoce {} de tu biblioteca de Amazon y los marca como Adquirido."
-
-msgctxt "TvShell"
-msgid "Signed in. Crumpet Market knows {} in your Amazon library and marks them Owned."
-msgstr "Sesión iniciada. Crumpet Market conoce {} de tu biblioteca de Amazon y los marca como Adquirido."
 
 msgctxt "EpicAccount"
 msgid "Signed in. Crumpet Market knows {} in your Epic library and marks them Owned."
@@ -5992,10 +5940,6 @@ msgctxt "SettingsCards"
 msgid "Stop keeping your list in that folder"
 msgstr "Dejar de guardar tu lista en esa carpeta"
 
-msgctxt "AmazonAccount"
-msgid "Stop waiting"
-msgstr "Dejar de esperar"
-
 msgctxt "EpicAccount"
 msgid "Stop waiting"
 msgstr "Dejar de esperar"
@@ -6015,10 +5959,6 @@ msgstr "Dejar de esperar"
 msgctxt "TvShell"
 msgid "Stop waiting"
 msgstr "Dejar de esperar"
-
-msgctxt "AmazonAccount"
-msgid "Stop waiting for Amazon"
-msgstr "Dejar de esperar a Amazon"
 
 msgctxt "EpicAccount"
 msgid "Stop waiting for Epic"
@@ -7479,10 +7419,6 @@ msgstr "El llavero de tu sistema está bloqueado o no respondió. Los inicios de
 msgctxt "ComparePanel"
 msgid "Yours"
 msgstr "Tuyo"
-
-msgctxt "LibraryBody"
-msgid "Yours on Amazon"
-msgstr "Tuyos en Amazon"
 
 msgctxt "LibraryBody"
 msgid "Yours on Epic"

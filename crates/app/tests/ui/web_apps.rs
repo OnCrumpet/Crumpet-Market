@@ -182,15 +182,20 @@ fn on_a_computer_a_web_app_opens_in_the_persons_own_browser() {
     assert_eq!(*opened.lock().unwrap(), ["https://lichess.org/"]);
 }
 
-/// A game that runs on Microsoft's computers is kept and opened as a website is: at its own
-/// page, and nothing of it is downloaded.
+/// Somebody who marked a game in Xbox Cloud Gaming while those were still listed.
+const CLOUD: &str =
+    r#"{"settings":{"welcomed":true},"favourites":[{"id":"xcloud:9DEMOCLOUD01","name":"Glass Tramway"}]}"#;
+
+/// Games that run on Microsoft's computers are no longer listed. One the person has among
+/// their favourites or apps is kept and opened as a website is: at its own page, and nothing
+/// of it is downloaded.
 #[cfg(target_os = "linux")]
 #[test]
-fn a_game_in_the_cloud_is_added_to_the_apps_and_opens_at_its_page() {
+fn a_game_in_the_cloud_the_person_marked_is_added_to_the_apps_and_opens_at_its_page() {
     init_backend();
     let dirs = dirs_in(&temp_root());
     std::fs::create_dir_all(dirs.config.join("market")).unwrap();
-    std::fs::write(dirs.config.join("market").join("demo-settings.json"), r#"{"settings":{"welcomed":true}}"#).unwrap();
+    std::fs::write(dirs.config.join("market").join("demo-settings.json"), CLOUD).unwrap();
     let opened: Arc<Mutex<Vec<String>>> = Arc::default();
     let record = opened.clone();
     let options = Options {
@@ -209,13 +214,16 @@ fn a_game_in_the_cloud_is_added_to_the_apps_and_opens_at_its_page() {
     let store = ui.global::<Store>();
 
     app.search(&ui, "glass tramway");
-    let found = store.get_results().iter().find(|card| card.name == "Glass Tramway").expect("it is in search");
-    app.open(&ui, &found.id);
+    assert!(!store.get_results().iter().any(|card| card.name == "Glass Tramway"), "it is offered to nobody");
+    let id = "xcloud:9DEMOCLOUD01";
+    let mine = store.get_favourites().iter().find(|card| card.id == id).expect("it is among the favourites");
+    assert_eq!(mine.name, "Glass Tramway");
+    app.open(&ui, id);
     assert!(store.get_is_website(), "it is not said to be installed here");
     assert_eq!(store.get_options().row_data(0).unwrap().verb, "Add to my apps");
     store.invoke_install(0);
     let page = "https://www.xbox.com/play/games/glass-tramway/9DEMOCLOUD01";
-    let entry = crumpet_fetch_install::install::menu_entry_path(&dirs, &found.id);
+    let entry = crumpet_fetch_install::install::menu_entry_path(&dirs, id);
     let written = std::fs::read_to_string(&entry).unwrap_or_else(|_| panic!("{}", store.get_toast()));
     assert!(written.contains(page), "{written}");
 
@@ -223,15 +231,22 @@ fn a_game_in_the_cloud_is_added_to_the_apps_and_opens_at_its_page() {
     store.invoke_launch();
     assert_eq!(*opened.lock().unwrap(), [page]);
 
-    app.remove_from_library(&ui, &found.id);
+    // Nobody looks for a newer version of it, so nobody says that there is none.
+    app.check_updates(&ui, false);
+    let row = store.get_library().iter().find(|row| row.card.id == id).unwrap();
+    assert_eq!((row.status, row.status_text.as_str()), (0, ""));
+    assert!(!row.detail.contains("web") && store.get_installed_version() == "installed", "{}", row.detail);
+
+    app.remove_from_library(&ui, id);
     assert!(!entry.exists(), "taken out of the library, it leaves the menu");
+    assert_eq!((store.get_app().name.as_str(), store.get_details_error().as_str()), ("Glass Tramway", ""));
 }
 
 /// A remote opens a game in the cloud, and most of them are then played with a controller.
 #[test]
 fn a_game_in_the_cloud_says_that_it_needs_a_controller() {
     for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
-        let s = start("linux-x64-debian", shell);
+        let s = start_with("linux-x64-debian", shell, Some(CLOUD));
         s.app.open(&s.ui, "xcloud:9DEMOCLOUD01");
         let said: Vec<String> = s.store().get_glance_all().iter().map(|fact| format!("{fact:?}")).collect();
         assert!(!said.iter().any(|fact| fact.contains("Usable with a remote control")), "{shell:?}: {said:?}");
