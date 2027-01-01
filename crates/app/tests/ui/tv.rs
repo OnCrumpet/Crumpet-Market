@@ -2088,6 +2088,11 @@ fn a_tvs_keyboard_lies_as_a_desks_does_and_a_phone_types_only_when_asked() {
     assert!(!store.invoke_osk_tap(32));
     store.invoke_osk_type("T".into());
     assert_eq!(store.get_review_text(), "One\nT");
+    // The phone is told the name of the box, as the TV has it over the words.
+    let page = s.app.phone_page(&s.ui);
+    assert_eq!((page.into.as_str(), page.send.as_str()), ("What do you think of it?", "Send to TV"));
+    assert!(page.lines && !page.sealed, "a review has room for several lines");
+    assert_eq!(page.language, "en");
     // Asked for, the phone's page is offered; put away again, it is gone.
     assert_eq!(store.get_handoff_address(), "");
     assert!(!store.invoke_osk_tap(last as i32));
@@ -2167,6 +2172,12 @@ fn a_secret_is_never_typed_on_a_phone() {
     s.tv_down_to("Address of qBittorrent's web interface");
     s.press(Key::Return);
     assert!(!s.store().get_osk_secret() && s.app.phone_may_type(&s.ui));
+    let page = s.app.phone_page(&s.ui);
+    assert_eq!(page.into, "Address of qBittorrent's web interface");
+    assert!(!page.lines, "one line, which the phone's own Enter sends");
+    // A phone sends no empty box, so it is not told what an empty one does.
+    s.store().set_tv_typed_name("A synced folder's full path (empty to stop)".into());
+    assert_eq!(s.app.phone_page(&s.ui).into, "A synced folder's full path");
     s.press(Key::Escape);
     // The password may not, and what a phone sent anyway goes nowhere.
     s.tv_down_to("Password to sign in to qBittorrent with");

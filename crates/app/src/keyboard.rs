@@ -162,19 +162,45 @@ impl App {
             store.set_handoff_address("http://test.invalid/".into()); // (not shown)
             return;
         }
-        let page = crumpet_fetch_accounts::handoff::Page {
-            what: l("Type it here, and it goes to the TV.").to_string(),
-            send: l("Send to the TV").to_string(),
-            done: l("Sent. You can put your phone away.").to_string(),
-            sealed: false,
-        };
         // No network (or only this device): the remote is the only way, as before.
-        let Ok(handoff) = crumpet_fetch_accounts::handoff::start(page) else { return };
+        let Ok(handoff) = crumpet_fetch_accounts::handoff::start(self.phone_page(ui)) else { return };
         store.set_handoff_code(crate::pictures::code_image(handoff.url()));
         store.set_handoff_address(handoff.url().into());
         *self.handoff.lock().unwrap() = Some(handoff);
         let generation = self.handoff_generation.fetch_add(1, Ordering::SeqCst) + 1;
         self.wait_for_phone(generation);
+    }
+
+    /// The words of the page the phone is given.
+    pub fn phone_page(&self, ui: &AppWindow) -> crumpet_fetch_accounts::handoff::Page {
+        let store = ui.global::<Store>();
+        crumpet_fetch_accounts::handoff::Page {
+            what: l("You are typing into").to_string(),
+            into: self.typed_into(ui),
+            send: match store.get_handheld() {
+                true => l("Send to this handheld"),
+                false => l("Send to TV"),
+            }
+            .to_string(),
+            done: l("Sent. You can put your phone away.").to_string(),
+            lines: store.get_osk_target() == 2,
+            language: i18n::language().to_string(),
+            ..Default::default()
+        }
+    }
+
+    /// What the keyboard is typing into, by the name it has on the TV.
+    pub fn typed_into(&self, ui: &AppWindow) -> String {
+        let store = ui.global::<Store>();
+        match store.get_osk_target() {
+            1 => l("A short title").to_string(),
+            2 => l("What do you think of it?").to_string(),
+            3 => l("The name to show next to it").to_string(),
+            4 => l("Search for the other listing").to_string(),
+            // Without what is in brackets, "(empty to stop)": a phone sends no empty box.
+            5 => store.get_tv_typed_name().split(['(', '（']).next().unwrap_or_default().trim().to_string(),
+            _ => l("Search for apps and games").to_string(),
+        }
     }
 
     /// Look for what the phone sent, a few times a second, until it comes or the
@@ -236,6 +262,8 @@ impl App {
         if let Some(earlier) = self.password_reply.lock().unwrap().replace(reply) {
             let _ = earlier.send(None);
         }
+        // A phone that was typing for what the keyboard had before is told nothing more.
+        self.stop_handoff(ui);
         self.password.lock().unwrap().clear();
         *self.osk.lock().unwrap() = osk::Model::in_language(i18n::language());
         let store = ui.global::<Store>();

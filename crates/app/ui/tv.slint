@@ -2592,8 +2592,13 @@ export component TvShell inherits Rectangle {
     // again when that one is opened again, until Settings is left.
     property <int> kept-for: 0;
     property <string> kept-words;
+    // What a setting is called over its box, and on a phone that types for it.
+    pure function setting-name(which: int) -> string {
+        return which == 1 ? @tr("Address of qBittorrent's web interface") : which == 2 ? @tr("Name to sign in to qBittorrent with") : which == 3 ? @tr("Password to sign in to qBittorrent with") : which == 4 ? @tr("Address of Prowlarr or Jackett") : which == 5 ? @tr("API key of Prowlarr or Jackett") : which == 6 ? @tr("A store's address") : which == 8 ? @tr("A synced folder's full path (empty to stop)") : which == 10 ? @tr("Search Arch Linux's packages") : which == 11 ? @tr("Downloads folder path") : @tr("A plugin's file or address");
+    }
     function type-setting(which: int, start: string) {
         root.typing = which;
+        Store.tv-typed-name = root.setting-name(which);
         Store.tv-typed = root.kept-for == which ? root.kept-words : start;
         Store.osk-target = 5;
         // qBittorrent's password and the indexers' key are secrets.
@@ -11879,7 +11884,7 @@ export component TvShell inherits Rectangle {
             alignment: start;
             Text {
                 accessible-live-region: polite;
-                text: root.typing == 1 ? @tr("Address of qBittorrent's web interface") : root.typing == 2 ? @tr("Name to sign in to qBittorrent with") : root.typing == 3 ? @tr("Password to sign in to qBittorrent with") : root.typing == 4 ? @tr("Address of Prowlarr or Jackett") : root.typing == 5 ? @tr("API key of Prowlarr or Jackett") : root.typing == 6 ? @tr("A store's address") : root.typing == 8 ? @tr("A synced folder's full path (empty to stop)") : root.typing == 10 ? @tr("Search Arch Linux's packages") : root.typing == 11 ? @tr("Downloads folder path") : @tr("A plugin's file or address");
+                text: Store.tv-typed-name;
                 color: Theme.text-dim;
                 font-size: 13 * u;
                 font-weight: 700;

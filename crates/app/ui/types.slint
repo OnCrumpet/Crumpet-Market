@@ -1467,6 +1467,8 @@ export global Store {
     in-out property <string> same-query;
     // What is typed on a TV's on-screen keyboard for a setting (an address, a name).
     in-out property <string> tv-typed;
+    // What that setting is called, for the phone that types for the TV too.
+    in-out property <string> tv-typed-name;
     callback same-search(string);
     callback same-pick(string);
     callback same-send();
