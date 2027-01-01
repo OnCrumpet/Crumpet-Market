@@ -662,6 +662,10 @@ msgctxt "PluginsBody"
 msgid "Before you add it"
 msgstr "追加する前に"
 
+msgctxt "ServerPanel"
+msgid "Before you install it"
+msgstr "インストールする前に"
+
 msgctxt "TorrentsPanel"
 msgid "Best fit"
 msgstr "最適"
@@ -815,6 +819,10 @@ msgid "Cancel"
 msgstr "キャンセル"
 
 msgctxt "PluginPanel"
+msgid "Cancel"
+msgstr "キャンセル"
+
+msgctxt "ServerPanel"
 msgid "Cancel"
 msgstr "キャンセル"
 
@@ -2321,6 +2329,10 @@ msgctxt "TvShell"
 msgid "Home"
 msgstr "ホーム"
 
+msgctxt "TvShell"
+msgid "Home server"
+msgstr "ホームサーバー"
+
 msgctxt "ProtonCards"
 msgid "How Windows apps run"
 msgstr "Windows アプリの動かし方"
@@ -2497,7 +2509,15 @@ msgctxt "DetailsBody"
 msgid "Installed"
 msgstr "インストール済み"
 
+msgctxt "GoesWithPanel"
+msgid "Installed"
+msgstr "インストール済み"
+
 msgctxt "TvBesideBanner"
+msgid "Installed"
+msgstr "インストール済み"
+
+msgctxt "TvShell"
 msgid "Installed"
 msgstr "インストール済み"
 
@@ -3546,7 +3566,15 @@ msgctxt "ProtonCards"
 msgid "Off"
 msgstr "オフ"
 
+msgctxt "ServerPanel"
+msgid "Off"
+msgstr "オフ"
+
 msgctxt "SettingsWords"
+msgid "Off"
+msgstr "オフ"
+
+msgctxt "TvServerRow"
 msgid "Off"
 msgstr "オフ"
 
@@ -3594,6 +3622,14 @@ msgctxt "ProtonCards"
 msgid "On"
 msgstr "オン"
 
+msgctxt "ServerPanel"
+msgid "On"
+msgstr "オン"
+
+msgctxt "TvServerRow"
+msgid "On"
+msgstr "オン"
+
 msgctxt "TvSetting"
 msgid "On"
 msgstr "オン"
@@ -3622,6 +3658,14 @@ msgctxt "SoundNow"
 msgid "On the air"
 msgstr "放送中"
 
+msgctxt "ServerPanel"
+msgid "On this computer"
+msgstr "このコンピューター"
+
+msgctxt "TvShell"
+msgid "On this computer"
+msgstr "このコンピューター"
+
 msgctxt "GitHubAccount"
 msgid "On this or any other device, open github.com/login/device and enter this code:"
 msgstr "このデバイスまたは別のデバイスで github.com/login/device を開き、次のコードを入力してください："
@@ -3641,6 +3685,14 @@ msgstr "このページ"
 msgctxt "TvShell"
 msgid "On your phone"
 msgstr "スマートフォンで"
+
+msgctxt "ServerPanel"
+msgid "On {}"
+msgstr "{} で動作"
+
+msgctxt "TvShell"
+msgid "On {}"
+msgstr "{} で動作"
 
 msgctxt "TvShell"
 msgid "On-screen keyboard"
@@ -3721,6 +3773,10 @@ msgstr "別のプレーヤーで開く"
 msgctxt "PlayerKeys"
 msgid "Open in another player"
 msgstr "別のプレーヤーで開く"
+
+msgctxt "ServerPanel"
+msgid "Open it on another device at home"
+msgstr "家のほかのデバイスで開く"
 
 msgctxt "ProtonCards"
 msgid "Open its folder"
@@ -3819,6 +3875,10 @@ msgid "Open {}"
 msgstr "{}を開く"
 
 msgctxt "FactLine"
+msgid "Open {}"
+msgstr "{}を開く"
+
+msgctxt "GoesWithPanel"
 msgid "Open {}"
 msgstr "{}を開く"
 
@@ -4347,6 +4407,14 @@ msgid "QR code to scan with the Steam app"
 msgstr "Steam アプリで読み取る QR コード"
 
 msgctxt "PluginPanel"
+msgid "QR code to scan with your phone's camera"
+msgstr "スマートフォンのカメラで読み取る QR コード"
+
+msgctxt "ServerPanel"
+msgid "QR code to scan with your phone's camera"
+msgstr "スマートフォンのカメラで読み取る QR コード"
+
+msgctxt "TvShell"
 msgid "QR code to scan with your phone's camera"
 msgstr "スマートフォンのカメラで読み取る QR コード"
 
@@ -6675,6 +6743,14 @@ msgstr "名前を入力して Enter キーを押すか、プロジェクトの�
 msgctxt "TvShell"
 msgid "Type a name, then press OK"
 msgstr "名前を入力して OK を押してください"
+
+msgctxt "ServerPanel"
+msgid "Type this address in its browser or its app, or scan the code with a phone."
+msgstr "そのデバイスのブラウザーかアプリにこのアドレスを入力するか、スマートフォンでコードを読み取ってください。"
+
+msgctxt "TvShell"
+msgid "Type this address in its browser or its app, or scan the code with a phone."
+msgstr "そのデバイスのブラウザーかアプリにこのアドレスを入力するか、スマートフォンでコードを読み取ってください。"
 
 msgctxt "DetailsBody"
 msgid "UNSUPPORTED ON STEAM DECK"

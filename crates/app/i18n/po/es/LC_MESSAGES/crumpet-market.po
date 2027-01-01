@@ -664,6 +664,10 @@ msgctxt "PluginsBody"
 msgid "Before you add it"
 msgstr "Antes de añadirlo"
 
+msgctxt "ServerPanel"
+msgid "Before you install it"
+msgstr "Antes de instalarla"
+
 msgctxt "TorrentsPanel"
 msgid "Best fit"
 msgstr "Mejor ajuste"
@@ -817,6 +821,10 @@ msgid "Cancel"
 msgstr "Cancelar"
 
 msgctxt "PluginPanel"
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgctxt "ServerPanel"
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -2326,6 +2334,10 @@ msgctxt "TvShell"
 msgid "Home"
 msgstr "Inicio"
 
+msgctxt "TvShell"
+msgid "Home server"
+msgstr "Servidor doméstico"
+
 msgctxt "ProtonCards"
 msgid "How Windows apps run"
 msgstr "Cómo se ejecutan las aplicaciones de Windows"
@@ -2502,7 +2514,15 @@ msgctxt "DetailsBody"
 msgid "Installed"
 msgstr "Instalada"
 
+msgctxt "GoesWithPanel"
+msgid "Installed"
+msgstr "Instalada"
+
 msgctxt "TvBesideBanner"
+msgid "Installed"
+msgstr "Instalada"
+
+msgctxt "TvShell"
 msgid "Installed"
 msgstr "Instalada"
 
@@ -3552,7 +3572,15 @@ msgctxt "ProtonCards"
 msgid "Off"
 msgstr "Desactivado"
 
+msgctxt "ServerPanel"
+msgid "Off"
+msgstr "Desactivado"
+
 msgctxt "SettingsWords"
+msgid "Off"
+msgstr "Desactivado"
+
+msgctxt "TvServerRow"
 msgid "Off"
 msgstr "Desactivado"
 
@@ -3600,6 +3628,14 @@ msgctxt "ProtonCards"
 msgid "On"
 msgstr "Activado"
 
+msgctxt "ServerPanel"
+msgid "On"
+msgstr "Activado"
+
+msgctxt "TvServerRow"
+msgid "On"
+msgstr "Activado"
+
 msgctxt "TvSetting"
 msgid "On"
 msgstr "Activado"
@@ -3628,6 +3664,14 @@ msgctxt "SoundNow"
 msgid "On the air"
 msgstr "En directo"
 
+msgctxt "ServerPanel"
+msgid "On this computer"
+msgstr "En este ordenador"
+
+msgctxt "TvShell"
+msgid "On this computer"
+msgstr "En este ordenador"
+
 msgctxt "GitHubAccount"
 msgid "On this or any other device, open github.com/login/device and enter this code:"
 msgstr "En este u otro dispositivo, abre github.com/login/device e introduce este código:"
@@ -3647,6 +3691,14 @@ msgstr "En esta página"
 msgctxt "TvShell"
 msgid "On your phone"
 msgstr "En tu teléfono"
+
+msgctxt "ServerPanel"
+msgid "On {}"
+msgstr "En {}"
+
+msgctxt "TvShell"
+msgid "On {}"
+msgstr "En {}"
 
 msgctxt "TvShell"
 msgid "On-screen keyboard"
@@ -3727,6 +3779,10 @@ msgstr "Abrir en otro reproductor"
 msgctxt "PlayerKeys"
 msgid "Open in another player"
 msgstr "Abrir en otro reproductor"
+
+msgctxt "ServerPanel"
+msgid "Open it on another device at home"
+msgstr "Ábrela en otro dispositivo de casa"
 
 msgctxt "ProtonCards"
 msgid "Open its folder"
@@ -3825,6 +3881,10 @@ msgid "Open {}"
 msgstr "Abrir {}"
 
 msgctxt "FactLine"
+msgid "Open {}"
+msgstr "Abrir {}"
+
+msgctxt "GoesWithPanel"
 msgid "Open {}"
 msgstr "Abrir {}"
 
@@ -4353,6 +4413,14 @@ msgid "QR code to scan with the Steam app"
 msgstr "Código QR para escanear con la app de Steam"
 
 msgctxt "PluginPanel"
+msgid "QR code to scan with your phone's camera"
+msgstr "Código QR para escanear con la cámara de tu teléfono"
+
+msgctxt "ServerPanel"
+msgid "QR code to scan with your phone's camera"
+msgstr "Código QR para escanear con la cámara de tu teléfono"
+
+msgctxt "TvShell"
 msgid "QR code to scan with your phone's camera"
 msgstr "Código QR para escanear con la cámara de tu teléfono"
 
@@ -6683,6 +6751,14 @@ msgstr "Escribe un nombre y pulsa Enter, o pega el enlace de un proyecto. Solo s
 msgctxt "TvShell"
 msgid "Type a name, then press OK"
 msgstr "Escribe un nombre y pulsa OK"
+
+msgctxt "ServerPanel"
+msgid "Type this address in its browser or its app, or scan the code with a phone."
+msgstr "Escribe esta dirección en su navegador o en su aplicación, o escanea el código con un teléfono."
+
+msgctxt "TvShell"
+msgid "Type this address in its browser or its app, or scan the code with a phone."
+msgstr "Escribe esta dirección en su navegador o en su aplicación, o escanea el código con un teléfono."
 
 msgctxt "DetailsBody"
 msgid "UNSUPPORTED ON STEAM DECK"

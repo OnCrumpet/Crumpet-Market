@@ -31,7 +31,7 @@ fn label(action: &Action) -> &'static str {
         Action::FindGame => "Choose its folder",
         // [Not given a button yet: what each needs is not built here.]
         Action::None | Action::TryAgain | Action::AllowInstalls | Action::Settings(_) => "",
-        // (Of home servers, which are not offered yet: see `not_yet`.)
+        // (The password for another computer is asked for on the app's page: see `home_server`.)
         Action::Password => "",
         // (Asked as a question at once: see `installing::ask_about_found_source`.)
         Action::AllowSource(_) => "",

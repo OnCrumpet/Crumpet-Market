@@ -662,6 +662,10 @@ msgctxt "PluginsBody"
 msgid "Before you add it"
 msgstr "添加之前"
 
+msgctxt "ServerPanel"
+msgid "Before you install it"
+msgstr "安装之前"
+
 msgctxt "TorrentsPanel"
 msgid "Best fit"
 msgstr "最合适"
@@ -815,6 +819,10 @@ msgid "Cancel"
 msgstr "取消"
 
 msgctxt "PluginPanel"
+msgid "Cancel"
+msgstr "取消"
+
+msgctxt "ServerPanel"
 msgid "Cancel"
 msgstr "取消"
 
@@ -2321,6 +2329,10 @@ msgctxt "TvShell"
 msgid "Home"
 msgstr "首页"
 
+msgctxt "TvShell"
+msgid "Home server"
+msgstr "家庭服务器"
+
 msgctxt "ProtonCards"
 msgid "How Windows apps run"
 msgstr "Windows 应用的运行方式"
@@ -2497,7 +2509,15 @@ msgctxt "DetailsBody"
 msgid "Installed"
 msgstr "已安装"
 
+msgctxt "GoesWithPanel"
+msgid "Installed"
+msgstr "已安装"
+
 msgctxt "TvBesideBanner"
+msgid "Installed"
+msgstr "已安装"
+
+msgctxt "TvShell"
 msgid "Installed"
 msgstr "已安装"
 
@@ -3546,7 +3566,15 @@ msgctxt "ProtonCards"
 msgid "Off"
 msgstr "关"
 
+msgctxt "ServerPanel"
+msgid "Off"
+msgstr "关"
+
 msgctxt "SettingsWords"
+msgid "Off"
+msgstr "关"
+
+msgctxt "TvServerRow"
 msgid "Off"
 msgstr "关"
 
@@ -3594,6 +3622,14 @@ msgctxt "ProtonCards"
 msgid "On"
 msgstr "开"
 
+msgctxt "ServerPanel"
+msgid "On"
+msgstr "开"
+
+msgctxt "TvServerRow"
+msgid "On"
+msgstr "开"
+
 msgctxt "TvSetting"
 msgid "On"
 msgstr "开"
@@ -3622,6 +3658,14 @@ msgctxt "SoundNow"
 msgid "On the air"
 msgstr "直播中"
 
+msgctxt "ServerPanel"
+msgid "On this computer"
+msgstr "在这台电脑上"
+
+msgctxt "TvShell"
+msgid "On this computer"
+msgstr "在这台电脑上"
+
 msgctxt "GitHubAccount"
 msgid "On this or any other device, open github.com/login/device and enter this code:"
 msgstr "在此设备或其他任何设备上打开 github.com/login/device 并输入此代码："
@@ -3641,6 +3685,14 @@ msgstr "当前页面"
 msgctxt "TvShell"
 msgid "On your phone"
 msgstr "用手机"
+
+msgctxt "ServerPanel"
+msgid "On {}"
+msgstr "在 {} 上"
+
+msgctxt "TvShell"
+msgid "On {}"
+msgstr "在 {} 上"
 
 msgctxt "TvShell"
 msgid "On-screen keyboard"
@@ -3721,6 +3773,10 @@ msgstr "在其他播放器中打开"
 msgctxt "PlayerKeys"
 msgid "Open in another player"
 msgstr "在其他播放器中打开"
+
+msgctxt "ServerPanel"
+msgid "Open it on another device at home"
+msgstr "在家里的其他设备上打开"
 
 msgctxt "ProtonCards"
 msgid "Open its folder"
@@ -3819,6 +3875,10 @@ msgid "Open {}"
 msgstr "打开{}"
 
 msgctxt "FactLine"
+msgid "Open {}"
+msgstr "打开{}"
+
+msgctxt "GoesWithPanel"
 msgid "Open {}"
 msgstr "打开{}"
 
@@ -4347,6 +4407,14 @@ msgid "QR code to scan with the Steam app"
 msgstr "供 Steam 应用扫描的二维码"
 
 msgctxt "PluginPanel"
+msgid "QR code to scan with your phone's camera"
+msgstr "用手机相机扫描的二维码"
+
+msgctxt "ServerPanel"
+msgid "QR code to scan with your phone's camera"
+msgstr "用手机相机扫描的二维码"
+
+msgctxt "TvShell"
 msgid "QR code to scan with your phone's camera"
 msgstr "用手机相机扫描的二维码"
 
@@ -6675,6 +6743,14 @@ msgstr "输入名称并按 Enter，或粘贴项目链接。仅列出能在此设
 msgctxt "TvShell"
 msgid "Type a name, then press OK"
 msgstr "输入名称，然后按 OK"
+
+msgctxt "ServerPanel"
+msgid "Type this address in its browser or its app, or scan the code with a phone."
+msgstr "在那台设备的浏览器或应用中输入此地址，或用手机扫描二维码。"
+
+msgctxt "TvShell"
+msgid "Type this address in its browser or its app, or scan the code with a phone."
+msgstr "在那台设备的浏览器或应用中输入此地址，或用手机扫描二维码。"
 
 msgctxt "DetailsBody"
 msgid "UNSUPPORTED ON STEAM DECK"

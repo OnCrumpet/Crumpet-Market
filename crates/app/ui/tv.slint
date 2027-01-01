@@ -1063,6 +1063,48 @@ component TvCompareFact inherits Rectangle {
     }
 }
 
+// One thing to press for an app for a home server: what it is, what it means under it, and
+// at its end the switch, or what pressing it does.
+component TvServerRow inherits Rectangle {
+    in property <length> u;
+    in property <string> name;
+    in property <string> note;
+    in property <string> does;
+    in property <bool> switch;
+    in property <bool> on;
+    in property <bool> enabled: true;
+    in property <bool> focused;
+    callback clicked;
+    border-radius: 10 * u;
+    background: root.focused ? Theme.surface-2 : Theme.surface;
+    border-width: root.focused ? 2 * u : 0.5 * u;
+    border-color: root.focused ? Theme.focus : Theme.stroke;
+    clip: true;
+    accessible-role: button;
+    accessible-label: root.name;
+    accessible-description: root.note + (root.does != "" ? ". " + root.does : "");
+    accessible-enabled: root.enabled;
+    accessible-checkable: root.switch;
+    accessible-checked: root.on;
+    accessible-item-index: root.focused ? TvTold.page : -1;
+    accessible-action-default => { root.clicked(); }
+    TouchArea { clicked => { root.clicked(); } }
+    HorizontalLayout {
+        padding-left: 14 * u;
+        padding-right: 14 * u;
+        spacing: 12 * u;
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            spacing: 1 * u;
+            Text { text: root.name; color: root.enabled ? Theme.text : Theme.text-dim; font-size: 13 * u; font-weight: 600; overflow: elide; }
+            if root.note != "" : Text { text: root.note; color: Theme.text-dim; font-size: 10.5 * u; wrap: word-wrap; overflow: elide; max-height: 28 * u; }
+        }
+        if root.switch : Text { text: root.on ? @tr("On") : @tr("Off"); color: root.on ? Theme.ok : Theme.text-dim; font-size: 13 * u; font-weight: 700; vertical-alignment: center; }
+        if root.does != "" : Text { text: root.does + "  ›"; color: Theme.text; font-size: 12 * u; font-weight: 700; vertical-alignment: center; }
+    }
+}
+
 // Signing in to one of the accounts, over the whole screen, with every way there is at
 // once: a code to scan, a link with a code to type on any device, and OK for signing in
 // on the TV itself. The same screen for every account; Back stops it.
@@ -2655,7 +2697,8 @@ export component TvShell inherits Rectangle {
     // What is typed on the keyboard for a setting: which one (`typing`: 1 to 3
     // qBittorrent's address, name and password, 4 and 5 the address and key of
     // Prowlarr or Jackett, 6 a store to add, 7 a plugin, 8 a synced folder,
-    // 10 a package of Arch's, 11 the downloads folder, 12 a station or a show), and what was typed for
+    // 10 a package of Arch's, 11 the downloads folder, 12 a station or a show,
+    // 13 what a server asks for, one field after the other), and what was typed for
     // those that are sent together.
     property <int> typing: 0;
     property <string> qb-addr: Store.qbittorrent-address;
@@ -2663,6 +2706,19 @@ export component TvShell inherits Rectangle {
     property <string> qb-pass;
     property <string> ix-addr: Store.indexers-address;
     property <string> ix-key;
+    // Which of the server's fields, and that it asks: it does so by itself too.
+    property <int> sv-field: 0;
+    property <string> sv-form: Store.server.form;
+    changed sv-form => {
+        if (root.sv-form != "" && !root.osk) {
+            root.sv-ask(0);
+        }
+    }
+    function sv-ask(field: int) {
+        root.sv-field = field;
+        root.kept-for = 0;
+        root.type-setting(13, Store.server-fields[field].secret ? "" : Store.server-fields[field].value);
+    }
     // What was typed when Back put the keyboard away, and for which setting: there
     // again when that one is opened again, until Settings is left.
     property <int> kept-for: 0;
@@ -2672,7 +2728,7 @@ export component TvShell inherits Rectangle {
         Store.tv-typed = root.kept-for == which ? root.kept-words : start;
         Store.osk-target = 5;
         // qBittorrent's password and the indexers' key are secrets.
-        Store.osk-secret = which == 3 || which == 5;
+        Store.osk-secret = which == 3 || which == 5 || (which == 13 && Store.server-fields[root.sv-field].secret);
         Store.osk-open();
         root.osk = true;
     }
@@ -2700,6 +2756,13 @@ export component TvShell inherits Rectangle {
         } else if (root.typing == 12) {
             Air.words = Store.tv-typed;
             Air.look();
+        } else if (root.typing == 13 && Store.tv-typed != "") {
+            Store.server-fields[root.sv-field].value = Store.tv-typed;
+            if (root.sv-field + 1 < Store.server-fields.length) {
+                root.sv-ask(root.sv-field + 1);
+                return;
+            }
+            Store.server-answer();
         }
         Store.tv-typed = "";
         root.typing = 0;
@@ -3266,7 +3329,7 @@ export component TvShell inherits Rectangle {
     property <bool> need-base: root.has-rel && !Store.add-on-to.installed && Store.installed-version == "" && !root.busy && !root.paused && !root.waiting && Store.details-error == "";
     // Reading down what is under a tab, the top of the page makes way: a slim
     // line with the app's name and its main button stays.
-    property <bool> slim: root.sec != 0 && root.sec != 7 && root.c-top > 0;
+    property <bool> slim: root.sec != 0 && root.sec != 7 && (root.c-top > 0 || root.sec == 16);
     // In the band, where the two figures are otherwise: a word on what is going
     // on, when something is.
     // Short because a store said to stop asking: what Home's banner of it says, in
@@ -3500,9 +3563,12 @@ export component TvShell inherits Rectangle {
     property <int> dtab: root.tab-for == Store.page-key && root.tab-there(root.tab-pick) ? root.tab-pick : 0;
     // (7 Add-ons and 8 News came later: what is sold to add to it, straight after
     // Overview, and what its makers have said, before About.)
-    property <[int]> tab-order: [0, 10, 7, 5, 6, 1, 2, 3, 8, 4];
+    // (10 Plugin, 11 Home server: how a server runs here, and the app that goes with one.)
+    property <[int]> tab-order: [0, 11, 10, 7, 5, 6, 1, 2, 3, 8, 4];
+    property <int> tab-last: 10;
     pure function tab-there(t: int) -> bool {
         return t == 0 || t == 4
+            || (t == 11 && root.sv-count > 0)
             || (t == 7 && Store.add-ons.length + Store.made-for-it.length > 0)
             || (t == 8 && Store.news.length > 0)
             // (Beside Open is a button for it. While something of the app's is coming down the
@@ -3517,17 +3583,17 @@ export component TvShell inherits Rectangle {
             || (t == 3 && (root.has-reviews || root.can-review || Store.review-stores.length > 0));
     }
     pure function tab-pos(t: int) -> int {
-        return t == 0 ? 0 : t == 10 ? 1 : t == 7 ? 2 : t == 5 ? 3 : t == 6 ? 4 : t == 1 ? 5 : t == 2 ? 6 : t == 3 ? 7 : t == 8 ? 8 : 9;
+        return t == 0 ? 0 : t == 11 ? 1 : t == 10 ? 2 : t == 7 ? 3 : t == 5 ? 4 : t == 6 ? 5 : t == 1 ? 6 : t == 2 ? 7 : t == 3 ? 8 : t == 8 ? 9 : root.tab-last;
     }
     // Its place among those that are there, for a screen reader.
     pure function tab-place(t: int) -> int {
-        return root.tab-before(0, t) + root.tab-before(10, t) + root.tab-before(7, t) + root.tab-before(5, t) + root.tab-before(6, t) + root.tab-before(1, t) + root.tab-before(2, t) + root.tab-before(3, t) + root.tab-before(8, t);
+        return root.tab-before(0, t) + root.tab-before(11, t) + root.tab-before(10, t) + root.tab-before(7, t) + root.tab-before(5, t) + root.tab-before(6, t) + root.tab-before(1, t) + root.tab-before(2, t) + root.tab-before(3, t) + root.tab-before(8, t);
     }
     pure function tab-before(other: int, t: int) -> int {
         return root.tab-there(other) && root.tab-pos(other) < root.tab-pos(t) ? 1 : 0;
     }
     pure function tab-name(t: int) -> string {
-        return t == 0 ? @tr("Overview") : t == 10 ? @tr("Plugin") : t == 7 ? @tr("Add-ons") : t == 8 ? @tr("News") : t == 5 ? @tr("Manage") : t == 6 ? @tr("Achievements") : t == 1 ? @tr("Files and versions") : t == 2 ? @tr("Safety") : t == 3 ? @tr("Reviews") : @tr("About");
+        return t == 0 ? @tr("Overview") : t == 11 ? @tr("Home server") : t == 10 ? @tr("Plugin") : t == 7 ? @tr("Add-ons") : t == 8 ? @tr("News") : t == 5 ? @tr("Manage") : t == 6 ? @tr("Achievements") : t == 1 ? @tr("Files and versions") : t == 2 ? @tr("Safety") : t == 3 ? @tr("Reviews") : @tr("About");
     }
     function tab-go(t: int) {
         root.tab-pick = t;
@@ -3547,17 +3613,18 @@ export component TvShell inherits Rectangle {
         if (root.tab-try(6, d)) { return; }
         if (root.tab-try(7, d)) { return; }
         if (root.tab-try(8, d)) { return; }
-        root.tab-try(9, d);
+        if (root.tab-try(9, d)) { return; }
+        root.tab-try(10, d);
     }
     // Is there another tab that way?
     pure function tab-more(d: int) -> bool {
-        return root.tab-is(1, d) || root.tab-is(2, d) || root.tab-is(3, d) || root.tab-is(4, d) || root.tab-is(5, d) || root.tab-is(6, d) || root.tab-is(7, d) || root.tab-is(8, d) || root.tab-is(9, d);
+        return root.tab-is(1, d) || root.tab-is(2, d) || root.tab-is(3, d) || root.tab-is(4, d) || root.tab-is(5, d) || root.tab-is(6, d) || root.tab-is(7, d) || root.tab-is(8, d) || root.tab-is(9, d) || root.tab-is(10, d);
     }
     pure function tab-is(n: int, d: int) -> bool {
-        return root.tab-pos(root.dtab) + n * d >= 0 && root.tab-pos(root.dtab) + n * d <= 9 && root.tab-there(root.tab-order[root.tab-pos(root.dtab) + n * d]);
+        return root.tab-pos(root.dtab) + n * d >= 0 && root.tab-pos(root.dtab) + n * d <= root.tab-last && root.tab-there(root.tab-order[root.tab-pos(root.dtab) + n * d]);
     }
     function tab-try(n: int, d: int) -> bool {
-        if (root.tab-pos(root.dtab) + n * d >= 0 && root.tab-pos(root.dtab) + n * d <= 9 && root.tab-there(root.tab-order[root.tab-pos(root.dtab) + n * d])) {
+        if (root.tab-pos(root.dtab) + n * d >= 0 && root.tab-pos(root.dtab) + n * d <= root.tab-last && root.tab-there(root.tab-order[root.tab-pos(root.dtab) + n * d])) {
             root.tab-go(root.tab-order[root.tab-pos(root.dtab) + n * d]);
             return true;
         }
@@ -3580,7 +3647,8 @@ export component TvShell inherits Rectangle {
     // 1 pictures, 2 the description, 3 reviews, 5 "Read the security review", 6
     // achievements, 8 a list of things to press (the rows `m-lo` up to `m-hi` of the
     // list below), 9 this release's files, 13 what is known of it, 14 and 15 its
-    // makers' words and Wikipedia's under About. -1 past the last.
+    // makers' words and Wikipedia's under About, 16 what there is to press for an app
+    // for a home server. -1 past the last.
     // Every stop is something to press. What there is to read stands beside them, and
     // is read in full on a page of its own (`TvReader`): a stop that was only there to
     // be scrolled had to be found first, and lost its top under the tabs.
@@ -3589,7 +3657,7 @@ export component TvShell inherits Rectangle {
             : t == 1 ? (n == 0 ? 9 : n == 1 ? 8 : -1)
             : t == 2 ? (n == 0 ? 5 : n == 1 ? 13 : -1)
             : t == 4 ? (n == 0 ? 14 : n == 1 ? 15 : n == 2 ? 8 : -1)
-            : n != 0 ? -1 : t == 5 || t == 10 ? 8 : t == 6 ? 6 : t == 7 ? 11 : t == 8 ? 12 : 3;
+            : n != 0 ? -1 : t == 5 || t == 10 ? 8 : t == 6 ? 6 : t == 7 ? 11 : t == 8 ? 12 : t == 11 ? 16 : 3;
     }
     // (What its list of checks says already is not the review's to say again: a review
     // with nothing else in it is not offered.)
@@ -4466,6 +4534,72 @@ export component TvShell inherits Rectangle {
     property <bool> story-open: false;
     property <int> story-at: 0;
     property <length> saf-y: 0;
+    // What there is to press for a server, one below the other: its rows, then the app
+    // that goes with it. (On that app's own page, the server alone.)
+    property <int> sv: 0;
+    property <int> sv-count: Store.server-rows.length + (root.sv-with ? 1 : 0);
+    property <bool> sv-with: Store.goes-with.id != "" && Store.server.choosing == "";
+    property <length> sv-y: 0;
+    property <length> sv-tall: 58 * u;
+    changed sv-count => { root.sv = max(0, min(root.sv, root.sv-count - 1)); }
+    // Another list (the folders in a folder): from its top.
+    property <string> sv-place: Store.server.choosing + Store.server.at;
+    changed sv-place => {
+        root.sv = 0;
+        if (root.sec == 16) {
+            root.sv-see();
+        }
+    }
+    // The rows change by themselves (a device gives up asking, the account is made), and
+    // another may slide under the remote: not pressed by the OK that was meant for the one
+    // before. (Moved to with an arrow, or in a list that was just opened, it is what the
+    // person chose.)
+    property <string> sv-key-at: root.sec == 16 && root.sv < Store.server-rows.length ? Store.server-rows[root.sv].key : root.sec == 16 ? Store.goes-with.id : "";
+    property <string> sv-key-was;
+    property <int> sv-was: -1;
+    property <string> sv-place-was;
+    changed sv-key-at => {
+        if (root.sv-key-was != "" && root.sv-key-at != "" && root.sv-was == root.sv && root.sv-place-was == root.sv-place) {
+            root.just-moved = true;
+        }
+        root.sv-key-was = root.sv-key-at;
+        root.sv-was = root.sv;
+        root.sv-place-was = root.sv-place;
+    }
+    function sv-see() {
+        root.see(root.sv-y + root.sv * root.sv-tall, root.sv-tall);
+    }
+    function sv-ok() {
+        if (root.sv >= Store.server-rows.length) {
+            Store.open(Store.goes-with.id);
+        } else if (Store.server-rows[root.sv].enabled) {
+            // (Asked for before, and not taken: from the first field again.)
+            if (Store.server.form != "" && Store.server-rows[root.sv].asks) {
+                root.sv-ask(0);
+            } else {
+                Store.server-press(Store.server-rows[root.sv].key);
+            }
+        }
+    }
+    function sv-key(event: KeyEvent) {
+        if (event.text == Key.DownArrow) {
+            if (root.sv < root.sv-count - 1) {
+                root.sv += 1;
+                root.sv-see();
+            } else {
+                root.sec-down();
+            }
+        } else if (event.text == Key.UpArrow) {
+            if (root.sv > 0) {
+                root.sv -= 1;
+                root.sv-see();
+            } else {
+                root.sec-up();
+            }
+        } else if (event.text == Key.Return || event.text == " ") {
+            root.sv-ok();
+        }
+    }
     property <length> saf-top: 0;
     // Along "More like this", and among the cards of add-ons or of news.
     property <int> like: 0;
@@ -4489,7 +4623,7 @@ export component TvShell inherits Rectangle {
     // In the opened description: 0 is the text, 1 and up its links.
     property <int> link: 0;
     pure function sec-exists(n: int) -> bool {
-        return (n == 1 && root.has-pics) || (n == 2 && root.has-about) || (n == 3 && (root.has-reviews || root.can-review || Store.review-stores.length > 0)) || (n == 5 && root.has-safety) || (n == 6 && root.has-ach && Store.achievements.length > 0) || (n == 8 && root.m-hi > root.m-lo) || (n == 9 && root.has-files) || (n == 10 && Store.similar.length > 0) || (n == 11 && Store.add-ons.length + Store.made-for-it.length > 0) || (n == 12 && Store.news.length > 0) || (n == 13 && Store.glance-all.length > 0) || (n == 14 && (Store.about != "" || Store.app.summary != "")) || (n == 15 && Store.borrowed-about != "");
+        return (n == 1 && root.has-pics) || (n == 2 && root.has-about) || (n == 3 && (root.has-reviews || root.can-review || Store.review-stores.length > 0)) || (n == 5 && root.has-safety) || (n == 6 && root.has-ach && Store.achievements.length > 0) || (n == 8 && root.m-hi > root.m-lo) || (n == 9 && root.has-files) || (n == 10 && Store.similar.length > 0) || (n == 11 && Store.add-ons.length + Store.made-for-it.length > 0) || (n == 12 && Store.news.length > 0) || (n == 13 && Store.glance-all.length > 0) || (n == 14 && (Store.about != "" || Store.app.summary != "")) || (n == 15 && Store.borrowed-about != "") || (n == 16 && root.sv-count > 0);
     }
     // Which stop of the open tab the remote is on: -1 on the tabs themselves.
     pure function sec-at() -> int {
@@ -4506,6 +4640,9 @@ export component TvShell inherits Rectangle {
         } else if (n == 3) {
             root.rv-col = root.has-reviews || root.can-review ? 1 : 0;
             root.rev = root.can-review ? -1 : 0;
+        } else if (n == 16) {
+            root.sv = down ? 0 : max(0, root.sv-count - 1);
+            root.sv-see();
         } else if (n == 13) {
             root.saf-to(down ? 0 : max(0, Store.glance-all.length - 1));
             root.see(root.saf-y + root.saf * 48 * root.u, 44 * root.u);
@@ -5725,6 +5862,8 @@ export component TvShell inherits Rectangle {
                     }
                 } else if (root.sec == 8) {
                     root.list-key(event);
+                } else if (root.sec == 16) {
+                    root.sv-key(event);
                 } else if (root.sec == 11 || root.sec == 12) {
                     root.card-key(event);
                 } else if (root.sec == 6 && (event.text == Key.DownArrow || event.text == Key.UpArrow)) {
@@ -9311,7 +9450,7 @@ export component TvShell inherits Rectangle {
                         clip: true;
                         property <length> over: max(0px, tab-line.preferred-width - self.width);
                         tab-line := HorizontalLayout {
-                            x: -parent.over * root.tab-pos(root.dtab) / 9;
+                            x: -parent.over * root.tab-pos(root.dtab) / root.tab-last;
                             width: self.preferred-width;
                             spacing: 0;
                             animate x { duration: Theme.quick; easing: ease-out; }
@@ -10150,6 +10289,71 @@ export component TvShell inherits Rectangle {
                     if Store.made-for-it-more != "" : Text { text: Store.made-for-it-more; color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
                 }
             }
+            // ---- an app for a home server: what to press on the left, how it is doing
+            // and where it is opened on the right ----
+            if root.dtab == 11 : HorizontalLayout {
+                spacing: 24 * u;
+                init => { root.sv-y = self.y; }
+                changed y => { root.sv-y = self.y; }
+                VerticalLayout {
+                    width: (column.width - 24 * u) * 0.62;
+                    alignment: start;
+                    spacing: 6 * u;
+                    for one[i] in Store.server-rows : TvServerRow {
+                        u: root.u;
+                        height: root.sv-tall - 6 * u;
+                        name: one.name + (one.folder ? "  ›" : "");
+                        note: one.note;
+                        does: one.button;
+                        switch: one.switch;
+                        on: one.on;
+                        enabled: one.enabled;
+                        focused: root.sec == 16 && root.sv == i;
+                        clicked => { root.sv = i; root.sec-go(16); root.sv-ok(); }
+                    }
+                    if root.sv-with : TvServerRow {
+                        u: root.u;
+                        height: root.sv-tall - 6 * u;
+                        name: Store.goes-with.name;
+                        note: Store.goes-with-is;
+                        does: Store.goes-with.installed ? @tr("Installed") : @tr("See the app");
+                        focused: root.sec == 16 && root.sv == Store.server-rows.length;
+                        clicked => { root.sv = Store.server-rows.length; root.sec-go(16); root.sv-ok(); }
+                    }
+                }
+                VerticalLayout {
+                    alignment: start;
+                    spacing: 8 * u;
+                    if Store.server.choosing != "" : Text { text: Store.server.choosing; color: Theme.text; font-size: 16 * u; font-weight: 700; wrap: word-wrap; }
+                    if Store.server.choosing != "" : Text { text: Store.server.at; color: Theme.text-dim; font-size: 13 * u; wrap: char-wrap; }
+                    if Store.server.here && Store.server.choosing == "" : Text { text: Store.server.place == "" ? @tr("On this computer") : @tr("On {}", Store.server.place); color: Theme.text; font-size: 16 * u; font-weight: 700; wrap: word-wrap; }
+                    if Store.server.shown && Store.server.choosing == "" : Text {
+                        text: Store.server.status;
+                        color: Store.server.tone == 1 ? Theme.ok : Store.server.tone == 3 ? Theme.bad : Store.server.tone == 2 ? Theme.accent : Theme.text;
+                        font-size: 14 * u;
+                        font-weight: 700;
+                        wrap: word-wrap;
+                        accessible-role: text;
+                        accessible-label: self.text;
+                        accessible-live-region: polite;
+                    }
+                    if !Store.server.shown : Text { text: Store.goes-with.summary; color: Theme.text; font-size: 13 * u; wrap: word-wrap; }
+                    if Store.server.home != "" && Store.server.choosing == "" : Text { text: Store.server.home; color: Theme.text; font-size: 15 * u; font-weight: 700; wrap: char-wrap; }
+                    if Store.server.home != "" && Store.server.choosing == "" : Text { text: @tr("Type this address in its browser or its app, or scan the code with a phone."); color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
+                    if Store.server.home != "" && Store.server.choosing == "" : HorizontalLayout {
+                        alignment: start;
+                        Rectangle {
+                            width: 132 * u;
+                            height: 132 * u;
+                            border-radius: 10 * u;
+                            background: Theme.tv-qr-paper;
+                            accessible-role: AccessibleRole.image;
+                            accessible-label: @tr("QR code to scan with your phone's camera");
+                            Image { width: 116 * u; height: 116 * u; source: Store.server.code; image-rendering: pixelated; }
+                        }
+                    }
+                }
+            }
             // ---- news: what its makers have said, newest first, a card each; one
             // with a picture or a video shows it before it is opened ----
             if root.dtab == 8 : Rectangle {
@@ -10281,7 +10485,7 @@ export component TvShell inherits Rectangle {
                     }
                 }
             }
-            if root.m-hi > root.m-lo && root.dtab != 7 && root.dtab != 8 && root.dtab != 4 : Rectangle {
+            if root.m-hi > root.m-lo && root.dtab != 7 && root.dtab != 8 && root.dtab != 4 && root.dtab != 11 : Rectangle {
                 height: root.more-y(root.m-hi) - root.more-y(root.m-lo);
                 clip: true;
                 // Where it is under the tabs, for keeping the row the remote is on in view.
@@ -12041,7 +12245,7 @@ export component TvShell inherits Rectangle {
             alignment: start;
             Text {
                 accessible-live-region: polite;
-                text: root.typing == 1 ? @tr("Address of qBittorrent's web interface") : root.typing == 2 ? @tr("Name to sign in to qBittorrent with") : root.typing == 3 ? @tr("Password to sign in to qBittorrent with") : root.typing == 4 ? @tr("Address of Prowlarr or Jackett") : root.typing == 5 ? @tr("API key of Prowlarr or Jackett") : root.typing == 6 ? @tr("A store's address") : root.typing == 8 ? @tr("A synced folder's full path (empty to stop)") : root.typing == 10 ? @tr("Search Arch Linux's packages") : root.typing == 11 ? @tr("Downloads folder path") : root.typing == 12 ? @tr("Search stations and podcasts") : @tr("A plugin's file or address");
+                text: root.typing == 1 ? @tr("Address of qBittorrent's web interface") : root.typing == 2 ? @tr("Name to sign in to qBittorrent with") : root.typing == 3 ? @tr("Password to sign in to qBittorrent with") : root.typing == 4 ? @tr("Address of Prowlarr or Jackett") : root.typing == 5 ? @tr("API key of Prowlarr or Jackett") : root.typing == 6 ? @tr("A store's address") : root.typing == 8 ? @tr("A synced folder's full path (empty to stop)") : root.typing == 10 ? @tr("Search Arch Linux's packages") : root.typing == 11 ? @tr("Downloads folder path") : root.typing == 12 ? @tr("Search stations and podcasts") : root.typing == 13 ? Store.server.form + " · " + Store.server-fields[root.sv-field].label : @tr("A plugin's file or address");
                 color: Theme.text-dim;
                 font-size: 13 * u;
                 font-weight: 700;
@@ -12069,7 +12273,7 @@ export component TvShell inherits Rectangle {
                     vertical-alignment: center;
                 }
             }
-            Text { text: @tr("Choose done when it is typed. Back puts the keyboard away."); color: Theme.text-dim; font-size: 12 * u; }
+            Text { text: root.typing == 13 ? Store.server.form-text : @tr("Choose done when it is typed. Back puts the keyboard away."); color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
         }
     }
     // The keyboard: letters as on a keyboard at a desk, one row under them of the

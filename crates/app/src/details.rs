@@ -455,6 +455,8 @@ impl App {
                         app.show_sharing(ui);
                         app.load_safety(about_id.clone(), generation);
                         app.load_similar(generation);
+                        app.load_goes_with(ui, generation);
+                        app.look_at_open_server(ui);
                         app.load_news(generation);
                         app.load_art(about_id.clone(), generation, ui.window().size().width);
                         app.load_tags(about_id.clone(), generation);
@@ -784,6 +786,7 @@ impl App {
         self.show_page_plugin(&store, id);
         // (Only now: a question that waited behind it looks at whose page is open.)
         if another {
+            self.server_page_opens();
             self.close_the_page_s_question(ui);
         }
         // Once the page is this app's: what its store says of how long it was played,
@@ -794,6 +797,9 @@ impl App {
         self.ask_achievements(ui, id);
         // And what comes with it, for a GOG game.
         self.ask_extras(ui, id);
+        // How it runs, for a server; for any other app, that it is none.
+        self.show_server(ui);
+        store.set_goes_with(AppCard::default());
         // What its last install did, folded away until asked for.
         store.set_log_open(false);
         self.show_install_log(ui);
@@ -1552,7 +1558,7 @@ impl App {
         store.set_runs_brief(l(brief));
         let said = runs.map(|(_, _, rest)| rest).unwrap_or(said);
         let mut warnings: Vec<String> = Some(said).filter(|said| !said.is_empty()).into_iter().collect();
-        if matches!(details.summary.id.source, SourceKind::Web | SourceKind::XboxCloud)
+        if matches!(details.summary.id.source, SourceKind::Web | SourceKind::XboxCloud | SourceKind::Server)
             && self.opens_sites_in_browser()
             && install::find_tv_browser(&self.dirs).is_none()
         {
@@ -2160,6 +2166,7 @@ impl App {
     pub fn close_details(&self, ui: &AppWindow) {
         // Out of the pages altogether (a tab, a search): the way back goes with them.
         self.page_back.lock().unwrap().clear();
+        self.forget_told();
         // Invalidate any details request still in flight.
         self.details_generation.fetch_add(1, Ordering::SeqCst);
         ui.global::<Store>().set_switching_to(SharedString::new());

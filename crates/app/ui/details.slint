@@ -1151,6 +1151,211 @@ component ExtrasPanel inherits VerticalLayout {
     }
 }
 
+// The app that goes with this one: the server it plays from, or the app a server is
+// opened with. Each has a page of its own, one press away.
+component GoesWithPanel inherits VerticalLayout {
+    spacing: 8px;
+    Text { text: Store.goes-with-is; color: Theme.text; font-size: Theme.text-heading; font-weight: 700; wrap: word-wrap; }
+    Rectangle {
+        height: max(64px, row.preferred-height);
+        border-radius: Theme.corner-large;
+        background: touch.has-hover ? Theme.surface-2 : Theme.surface;
+        border-width: 1px;
+        border-color: Theme.stroke;
+        accessible-role: button;
+        accessible-label: @tr("Open {}", Store.goes-with.name);
+        accessible-description: Store.goes-with.summary;
+        accessible-action-default => { Store.open(Store.goes-with.id); }
+        touch := Press {
+            mouse-cursor: pointer;
+            clicked => { Store.open(Store.goes-with.id); }
+        }
+        row := HorizontalLayout {
+            padding: 10px;
+            padding-left: 12px;
+            padding-right: 14px;
+            spacing: 12px;
+            VerticalLayout { alignment: center; AppIcon { initials: Store.goes-with.initials; tint: Store.goes-with.tint; icon: Store.goes-with.icon; size: 44px; may-widen: true; } }
+            VerticalLayout {
+                horizontal-stretch: 1;
+                alignment: center;
+                spacing: 2px;
+                Text { text: Store.goes-with.name; color: Theme.text; font-size: Theme.text-label; font-weight: 700; wrap: word-wrap; }
+                Text { text: Store.goes-with.summary; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
+            }
+            VerticalLayout {
+                alignment: center;
+                if Store.goes-with.installed : Chip { text: @tr("Installed"); tone: Theme.ok; font-size: Theme.text-tiny; }
+                if !Store.goes-with.installed : Text { text: Store.goes-with.source; color: Theme.text-dim; font-size: Theme.text-tiny; horizontal-alignment: right; }
+            }
+        }
+    }
+}
+
+// How a server on this computer is doing, and everything to do with it. While a folder
+// is being chosen, the folders.
+component ServerPanel inherits VerticalLayout {
+    property <bool> choosing: Store.server.choosing != "";
+    spacing: 10px;
+    Text {
+        text: root.choosing ? Store.server.choosing : !Store.server.here ? @tr("Before you install it") : Store.server.place == "" ? @tr("On this computer") : @tr("On {}", Store.server.place);
+        color: Theme.text;
+        font-size: Theme.text-heading;
+        font-weight: 700;
+        wrap: word-wrap;
+    }
+    if !root.choosing : HorizontalLayout {
+        spacing: 8px;
+        if Store.server.busy : Busy { }
+        Text {
+            horizontal-stretch: 1;
+            text: Store.server.status;
+            color: Store.server.tone == 1 ? Theme.ok : Store.server.tone == 3 ? Theme.bad : Store.server.tone == 2 ? Theme.accent : Theme.text-dim;
+            font-size: Theme.text-body;
+            font-weight: 600;
+            wrap: word-wrap;
+            accessible-role: text;
+            accessible-label: self.text;
+            accessible-live-region: polite;
+        }
+    }
+    if root.choosing && Store.server.at != "" : Text { text: Store.server.at; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
+    // Its address at home: to type, or to scan with a phone.
+    if !root.choosing && Store.server.home != "" : Rectangle {
+        height: home.preferred-height;
+        border-radius: Theme.corner-large;
+        background: Theme.surface;
+        border-width: 1px;
+        border-color: Theme.stroke;
+        home := HorizontalLayout {
+            width: parent.width;
+            padding: 12px;
+            spacing: 14px;
+            VerticalLayout {
+                alignment: center;
+                Rectangle {
+                    width: 112px;
+                    height: 112px;
+                    border-radius: Theme.corner;
+                    background: #ffffff;
+                    accessible-role: AccessibleRole.image;
+                    accessible-label: @tr("QR code to scan with your phone's camera");
+                    Image { width: 100px; height: 100px; source: Store.server.code; image-rendering: pixelated; }
+                }
+            }
+            VerticalLayout {
+                horizontal-stretch: 1;
+                alignment: center;
+                spacing: 4px;
+                Text { text: @tr("Open it on another device at home"); color: Theme.text; font-size: Theme.text-label; font-weight: 700; wrap: word-wrap; }
+                Text { text: Store.server.home; color: Theme.accent; font-size: Theme.text-label; font-weight: 600; wrap: char-wrap; }
+                Text { text: @tr("Type this address in its browser or its app, or scan the code with a phone."); color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
+            }
+        }
+    }
+    for one in Store.server-rows : line := Rectangle {
+        property <bool> whole: one.button == "" && !one.switch;
+        height: max(self.whole ? 44px : 56px, row.preferred-height);
+        border-radius: Theme.corner-large;
+        background: Theme.surface;
+        border-width: 1px;
+        border-color: Theme.stroke;
+        // (With no switch and no button on it, all of the row is pressed.)
+        if line.whole : Rectangle {
+            border-radius: Theme.corner-large;
+            background: touch.has-hover ? Theme.surface-2 : transparent;
+            border-width: key.has-focus ? 2px : 0px;
+            border-color: Theme.focus;
+            accessible-role: button;
+            accessible-label: one.name;
+            accessible-action-default => { Store.server-press(one.key); }
+            key := FocusScope {
+                focus-on-click: false;
+                key-pressed(event) => {
+                    if (event.text == Key.Return || event.text == " ") {
+                        Store.server-press(one.key);
+                        return accept;
+                    }
+                    reject
+                }
+                touch := TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { Store.server-press(one.key); }
+                }
+            }
+        }
+        row := HorizontalLayout {
+            width: parent.width;
+            padding: 10px;
+            padding-left: 14px;
+            spacing: 12px;
+            VerticalLayout {
+                horizontal-stretch: 1;
+                alignment: center;
+                spacing: 2px;
+                Text { text: one.name + (one.folder ? "  ›" : ""); color: Theme.text; font-size: Theme.text-body; font-weight: 600; wrap: word-wrap; }
+                if one.note != "" : Text { text: one.note; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
+            }
+            VerticalLayout {
+                alignment: center;
+                // (One that cannot be pressed now is no switch: only how it stands.)
+                if one.switch && !one.enabled : Text { text: one.on ? @tr("On") : @tr("Off"); color: Theme.text-dim; font-size: Theme.text-label; font-weight: 600; }
+                if one.switch && one.enabled : Toggle {
+                    checked: one.on;
+                    label: one.name;
+                    toggled(on) => { Store.server-press(one.key); }
+                }
+                if one.button != "" : Button {
+                    text: one.button;
+                    primary: one.key == "owner" || one.key == "here";
+                    enabled: one.enabled;
+                    accessible-label: one.button + ": " + one.name;
+                    clicked => { Store.server-press(one.key); }
+                }
+            }
+        }
+    }
+    // What has to be filled in: the app's first account, or another computer.
+    if Store.server.form != "" : Rectangle {
+        height: fields.preferred-height;
+        border-radius: Theme.corner-large;
+        background: Theme.surface;
+        border-width: 1px;
+        border-color: Theme.stroke;
+        fields := VerticalLayout {
+            width: parent.width;
+            padding: 14px;
+            spacing: 10px;
+            Text { text: Store.server.form; color: Theme.text; font-size: Theme.text-field; font-weight: 700; wrap: word-wrap; }
+            Text { text: Store.server.form-text; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
+            for one[i] in Store.server-fields : TextField {
+                text: one.value;
+                placeholder: one.label;
+                label: one.label;
+                secret: one.secret;
+                edited(words) => { one.value = words; }
+                accepted(words) => {
+                    one.value = words;
+                    if (i == Store.server-fields.length - 1) {
+                        Store.server-answer();
+                    }
+                }
+            }
+            HorizontalLayout {
+                alignment: start;
+                spacing: 8px;
+                Button {
+                    text: Store.server.form-button;
+                    primary: true;
+                    enabled: !Store.server.busy;
+                    clicked => { Store.server-answer(); }
+                }
+                Button { text: @tr("Cancel"); clicked => { Store.server-press("away"); } }
+            }
+        }
+    }
+}
+
 // What is sold to add to a game, as its store lists it: each with its price, and
 // a page of its own one press away.
 component AddOnsPanel inherits VerticalLayout {
@@ -3311,6 +3516,9 @@ export component DetailsBody inherits Rectangle {
             // (Where the main button is the thing needed, it has said so.)
             if root.tab == 0 && root.has-option && root.best.note != "" && !root.main-helper : Callout { text: root.best.note; }
             if root.tab == 0 && Store.warning != "" : Callout { text: Store.warning; }
+            // An app for a home server: how it runs here; and the app that goes with one.
+            if root.tab == 0 && Store.server.shown && !root.going : ServerPanel { }
+            if root.tab == 0 && Store.goes-with.id != "" : GoesWithPanel { }
             // (Where the main button is the thing needed, it has said so.)
             if root.tab == 0 && Store.need-note != "" && !root.main-helper : VerticalLayout {
                 spacing: 8px;

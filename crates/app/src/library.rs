@@ -54,6 +54,11 @@ fn first_of_each_kind(mut found: Vec<crumpet_fetch::model::AppSummary>) -> Vec<c
     found
 }
 
+/// Whether this page is a home server's.
+fn is_a_server(id: &str) -> bool {
+    id.starts_with("server:") // (not shown)
+}
+
 impl App {
     /// Is the copy of a Flatpak app that Flatpak starts the one `id` means, and not one
     /// of the same name from another store? Also where Flatpak doesn't say whose it is.
@@ -339,14 +344,18 @@ impl App {
             return crate::android::can_launch(&package).then(|| PathBuf::from(started));
         }
         let state = self.state.lock().unwrap();
+        // A server's own page is one like that, on this computer.
+        let a_server = is_a_server(id);
         // A web app is opened by starting Crumpet Browser on its address on a TV, and in
         // the person's own browser anywhere else.
-        if in_a_browser(id, "").is_some() {
+        if a_server || in_a_browser(id, "").is_some() {
             state.installed(id)?;
             if !self.opens_sites_in_browser() {
                 return Some(PathBuf::from("browser"));
             }
-            return install::find_tv_browser(&self.dirs).map(|browser| browser.program);
+            let found = install::find_tv_browser(&self.dirs).map(|browser| browser.program);
+            // (A server without it is opened all the same: `open_server` fetches it first.)
+            return found.or_else(|| a_server.then(|| PathBuf::from("browser")));
         }
         // A Flatpak is run by Flatpak, whoever installed it.
         if let Some(app_id) = flatpak_of(id) {
@@ -484,6 +493,38 @@ impl App {
         self.start_app(ui, id, path, page.name.to_string(), requirement, self.lacks_fuse.load(Ordering::SeqCst));
     }
 
+    /// Open a page of the person's own (a website of theirs, a server's): in Crumpet Browser
+    /// on a TV, and in the browser that is there anywhere else.
+    pub(crate) fn open_in_a_browser(&self, url: &str) -> crumpet_fetch::Result<()> {
+        if self.opens_sites_in_browser() {
+            return match install::find_tv_browser(&self.dirs) {
+                Some(browser) => (self.runner)(
+                    &browser.program,
+                    &browser.args(&[format!("--url={url}")]), // (not shown)
+                ),
+                None => Err(crumpet_fetch::Error::NotFound("Crumpet Browser is no longer on this device.".into())),
+            };
+        }
+        // A window of its own where a browser here can give it one; else a page in the
+        // usual browser.
+        match install::find_app_browser(&self.dirs) {
+            Some(browser) => (self.runner)(&browser.program, &browser.args(url)),
+            None => (self.browser)(url),
+        }
+    }
+
+    /// The same for the page of a server the person set up at home. There is no certificate for
+    /// an address at home, so it is plain http, which [`Self::browser`] takes from nobody: what
+    /// that is given can come from an app's own words. This address is Crumpet's.
+    pub(crate) fn open_page_of_ours(&self, url: &str) -> crumpet_fetch::Result<()> {
+        let a_window = self.opens_sites_in_browser() || install::find_app_browser(&self.dirs).is_some();
+        let plain = url.starts_with("http://") && !url.chars().any(|c| c.is_whitespace() || c.is_control());
+        match plain && !a_window {
+            true => (self.opener)(Path::new(url)),
+            false => self.open_in_a_browser(url),
+        }
+    }
+
     /// Start this app, whichever page is open. `requirement` is the package it needs
     /// first, and `lacks_fuse` whether this device could not run it as an AppImage.
     pub(crate) fn start_app(
@@ -508,6 +549,9 @@ impl App {
             }
             return;
         }
+        if is_a_server(&id) {
+            return self.open_server(ui, id, name);
+        }
         let address = in_a_browser(&id, &name);
         // A website on a TV, and what opens it is gone: put back, and then opened.
         if address.is_some() && self.opens_sites_in_browser() && install::find_tv_browser(&self.dirs).is_none() {
@@ -527,21 +571,8 @@ impl App {
             }
             return;
         }
-        let started = if let Some(url) = address.clone().filter(|_| !self.opens_sites_in_browser()) {
-            // A window of its own where a browser here can give it one; else a page
-            // in the usual browser.
-            match install::find_app_browser(&self.dirs) {
-                Some(browser) => (self.runner)(&browser.program, &browser.args(&url)),
-                None => (self.browser)(&url),
-            }
-        } else if let Some(url) = address {
-            match install::find_tv_browser(&self.dirs) {
-                Some(browser) => (self.runner)(
-                    &browser.program,
-                    &browser.args(&[format!("--url={url}")]), // (not shown)
-                ),
-                None => Err(crumpet_fetch::Error::NotFound("Crumpet Browser is no longer on this device.".into())),
-            }
+        let started = if let Some(url) = address {
+            self.open_in_a_browser(&url)
         } else if let Some(app_id) = self.flatpak_app(&id) {
             (self.runner)(&path, &["run".to_string(), app_id])
         } else if for_the_system(&id, &path) {
@@ -833,6 +864,7 @@ impl App {
                 app.leaving.lock().unwrap().remove(&key.to_lowercase());
                 if let Err(e) = result {
                     app.refresh(ui);
+                    app.look_at_open_server(ui);
                     return app.toast(ui, &crate::problems::not_uninstalled(&e, &name), true);
                 }
                 let store = ui.global::<Store>();
@@ -1123,6 +1155,8 @@ impl App {
                 }
                 app.scan_installed(ui);
                 app.refresh(ui);
+                // (Not gone after all: what it offers to press is there again.)
+                app.look_at_open_server(ui);
             },
         );
     }
@@ -2576,6 +2610,18 @@ impl App {
 
     /// Take an app out of the library, and off the device wherever the store can.
     pub(crate) fn forget_removed(self: &Arc<Self>, ui: &AppWindow, id: &str) {
+        if id.starts_with("server:") {
+            return self.remove_server(ui, id);
+        }
+        // Sunshine is stopped first: what starts it with the computer would stay behind.
+        if AppId::parse(id).is_some_and(|id| crumpet_fetch::servers::is_sunshine(&id)) {
+            let id = id.to_string();
+            return self.leave_sunshine(ui, move |app, ui| app.take_off(ui, &id));
+        }
+        self.take_off(ui, id)
+    }
+
+    fn take_off(self: &Arc<Self>, ui: &AppWindow, id: &str) {
         // An Android app on Linux is Teacake's to take off, and stays until it has. (Also the
         // one that a version for Linux took the place of, however that one is removed.)
         let teacakes = self.state().installed(id).cloned().filter(|entry| self.is_teacakes(entry));
@@ -2723,7 +2769,7 @@ impl App {
     /// The library's side of it: the entry, what is known of its updates, its files
     /// where the store placed them. `gone` is that it has been taken off already, by
     /// Flatpak or out of its game.
-    fn forget_entry(self: &Arc<Self>, ui: &AppWindow, id: &str, gone: bool) {
+    pub(crate) fn forget_entry(self: &Arc<Self>, ui: &AppWindow, id: &str, gone: bool) {
         let mut removed = None;
         // What was put into it (extra content for a game) leaves the library with it.
         let mut with_it: Vec<String> = Vec::new();

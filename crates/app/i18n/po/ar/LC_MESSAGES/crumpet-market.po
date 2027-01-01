@@ -672,6 +672,10 @@ msgctxt "PluginsBody"
 msgid "Before you add it"
 msgstr "قبل أن تضيفها"
 
+msgctxt "ServerPanel"
+msgid "Before you install it"
+msgstr "قبل تثبيته"
+
 msgctxt "TorrentsPanel"
 msgid "Best fit"
 msgstr "الأنسب"
@@ -825,6 +829,10 @@ msgid "Cancel"
 msgstr "إلغاء"
 
 msgctxt "PluginPanel"
+msgid "Cancel"
+msgstr "إلغاء"
+
+msgctxt "ServerPanel"
 msgid "Cancel"
 msgstr "إلغاء"
 
@@ -2346,6 +2354,10 @@ msgctxt "TvShell"
 msgid "Home"
 msgstr "الرئيسية"
 
+msgctxt "TvShell"
+msgid "Home server"
+msgstr "خادم منزلي"
+
 msgctxt "ProtonCards"
 msgid "How Windows apps run"
 msgstr "كيف تعمل تطبيقات Windows"
@@ -2522,7 +2534,15 @@ msgctxt "DetailsBody"
 msgid "Installed"
 msgstr "مثبّت"
 
+msgctxt "GoesWithPanel"
+msgid "Installed"
+msgstr "مثبّت"
+
 msgctxt "TvBesideBanner"
+msgid "Installed"
+msgstr "مثبّت"
+
+msgctxt "TvShell"
 msgid "Installed"
 msgstr "مثبّت"
 
@@ -3576,7 +3596,15 @@ msgctxt "ProtonCards"
 msgid "Off"
 msgstr "متوقف"
 
+msgctxt "ServerPanel"
+msgid "Off"
+msgstr "متوقف"
+
 msgctxt "SettingsWords"
+msgid "Off"
+msgstr "متوقف"
+
+msgctxt "TvServerRow"
 msgid "Off"
 msgstr "متوقف"
 
@@ -3624,6 +3652,14 @@ msgctxt "ProtonCards"
 msgid "On"
 msgstr "مفعّل"
 
+msgctxt "ServerPanel"
+msgid "On"
+msgstr "مفعّل"
+
+msgctxt "TvServerRow"
+msgid "On"
+msgstr "مفعّل"
+
 msgctxt "TvSetting"
 msgid "On"
 msgstr "مفعّل"
@@ -3652,6 +3688,14 @@ msgctxt "SoundNow"
 msgid "On the air"
 msgstr "على الهواء"
 
+msgctxt "ServerPanel"
+msgid "On this computer"
+msgstr "على هذا الحاسوب"
+
+msgctxt "TvShell"
+msgid "On this computer"
+msgstr "على هذا الحاسوب"
+
 msgctxt "GitHubAccount"
 msgid "On this or any other device, open github.com/login/device and enter this code:"
 msgstr "على هذا الجهاز أو أي جهاز آخر، افتح github.com/login/device وأدخل هذا الرمز:"
@@ -3671,6 +3715,14 @@ msgstr "في هذه الصفحة"
 msgctxt "TvShell"
 msgid "On your phone"
 msgstr "على هاتفك"
+
+msgctxt "ServerPanel"
+msgid "On {}"
+msgstr "على {}"
+
+msgctxt "TvShell"
+msgid "On {}"
+msgstr "على {}"
 
 msgctxt "TvShell"
 msgid "On-screen keyboard"
@@ -3751,6 +3803,10 @@ msgstr "فتح في مشغّل آخر"
 msgctxt "PlayerKeys"
 msgid "Open in another player"
 msgstr "فتح في مشغّل آخر"
+
+msgctxt "ServerPanel"
+msgid "Open it on another device at home"
+msgstr "افتحه على جهاز آخر في المنزل"
 
 msgctxt "ProtonCards"
 msgid "Open its folder"
@@ -3849,6 +3905,10 @@ msgid "Open {}"
 msgstr "افتح {}"
 
 msgctxt "FactLine"
+msgid "Open {}"
+msgstr "افتح {}"
+
+msgctxt "GoesWithPanel"
 msgid "Open {}"
 msgstr "افتح {}"
 
@@ -4377,6 +4437,14 @@ msgid "QR code to scan with the Steam app"
 msgstr "رمز QR لمسحه بتطبيق Steam"
 
 msgctxt "PluginPanel"
+msgid "QR code to scan with your phone's camera"
+msgstr "رمز QR لمسحه بكاميرا هاتفك"
+
+msgctxt "ServerPanel"
+msgid "QR code to scan with your phone's camera"
+msgstr "رمز QR لمسحه بكاميرا هاتفك"
+
+msgctxt "TvShell"
 msgid "QR code to scan with your phone's camera"
 msgstr "رمز QR لمسحه بكاميرا هاتفك"
 
@@ -6715,6 +6783,14 @@ msgstr "اكتب اسمًا واضغط Enter، أو الصق رابط مشروع
 msgctxt "TvShell"
 msgid "Type a name, then press OK"
 msgstr "اكتب اسمًا، ثم اضغط OK"
+
+msgctxt "ServerPanel"
+msgid "Type this address in its browser or its app, or scan the code with a phone."
+msgstr "اكتب هذا العنوان في متصفح ذلك الجهاز أو في تطبيقه، أو امسح الرمز بهاتف."
+
+msgctxt "TvShell"
+msgid "Type this address in its browser or its app, or scan the code with a phone."
+msgstr "اكتب هذا العنوان في متصفح ذلك الجهاز أو في تطبيقه، أو امسح الرمز بهاتف."
 
 msgctxt "DetailsBody"
 msgid "UNSUPPORTED ON STEAM DECK"
