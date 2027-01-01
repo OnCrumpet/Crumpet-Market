@@ -2111,6 +2111,46 @@ fn a_tvs_keyboard_lies_as_a_desks_does_and_a_phone_types_only_when_asked() {
     assert!(!keys(&store).iter().any(|key| key.phone));
 }
 
+/// The system's password is asked for while a phone was to type a review: the phone's page
+/// goes, and once that is answered the review has its own keys again, with the way to a phone.
+#[test]
+fn a_question_for_the_systems_password_ends_the_phones_page_and_gives_the_keys_back() {
+    let s = start("linux-tv", Shell::Tv);
+    let store = s.store();
+    store.set_osk_target(2);
+    store.invoke_osk_open();
+    let keys = || -> Vec<(String, bool)> { store.get_osk_keys().iter().map(|k| (k.label.into(), k.phone)).collect() };
+    let before = keys();
+    store.invoke_osk_tap(before.len() as i32 - 1);
+    assert_ne!(store.get_handoff_address(), "");
+    let (reply, answer) = std::sync::mpsc::channel();
+    s.app.show_password(&s.ui, false, reply);
+    assert_eq!(store.get_handoff_address(), "", "no phone types while a password is asked for");
+    assert!(!keys().iter().any(|(_, phone)| *phone));
+    store.invoke_password_cancel();
+    assert_eq!(answer.recv(), Ok(None));
+    assert_eq!(keys(), before);
+}
+
+/// Each box a phone may type into goes by a name of its own there.
+#[test]
+fn a_phone_is_told_which_box_it_types_into() {
+    let s = start("linux-tv", Shell::Tv);
+    let names = [
+        "Search for apps and games",
+        "A short title",
+        "What do you think of it?",
+        "The name to show next to it",
+        "Search for the other listing",
+    ];
+    for (target, name) in names.iter().enumerate() {
+        s.store().set_osk_target(target as i32);
+        assert_eq!(s.app.phone_page(&s.ui).into, *name);
+    }
+    s.store().set_handheld(true);
+    assert_eq!(s.app.phone_page(&s.ui).send, "Send to this handheld");
+}
+
 /// The button a review is sent with says what it does: Crumpet Market posts to the
 /// open service itself; a store that takes a review only in its own box is opened,
 /// and the button says that, not "post".

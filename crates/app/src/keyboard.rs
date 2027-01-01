@@ -139,6 +139,11 @@ impl App {
     /// [`App::phone_may_type`]) the last row offers that.
     pub(crate) fn open_osk(self: &Arc<Self>, ui: &AppWindow) {
         self.stop_handoff(ui);
+        self.fresh_osk(ui);
+    }
+
+    /// The keys for what the keyboard is typing just now, as they first lie.
+    fn fresh_osk(&self, ui: &AppWindow) {
         let lines = ui.global::<Store>().get_osk_target() == 2;
         let phone = self.phone_may_type(ui);
         *self.osk.lock().unwrap() = osk::Model { lines, phone, ..osk::Model::in_language(i18n::language()) };
@@ -257,7 +262,7 @@ impl App {
 
     /// Ask for the system's password on screen, with the keyboard. `again`: the one
     /// just given was wrong. The answer goes to `reply`.
-    pub(crate) fn show_password(&self, ui: &AppWindow, again: bool, reply: std::sync::mpsc::Sender<Option<String>>) {
+    pub fn show_password(&self, ui: &AppWindow, again: bool, reply: std::sync::mpsc::Sender<Option<String>>) {
         // One question at a time: an earlier one that was never answered is given up.
         if let Some(earlier) = self.password_reply.lock().unwrap().replace(reply) {
             let _ = earlier.send(None);
@@ -282,5 +287,8 @@ impl App {
         let store = ui.global::<Store>();
         store.set_password_ask(false);
         store.set_password_length(0);
+        // The keyboard may have been up for something else before: its own keys are back,
+        // the way to a phone among them.
+        self.fresh_osk(ui);
     }
 }
