@@ -2221,6 +2221,10 @@ export global Store {
     callback similar-seen(int);
     // A row of apps (by its title) has come into view: its websites' icons may be fetched.
     callback row-seen(string);
+    // This tile of a row in a TV's Library (by the row's title) is at the left of the screen, or
+    // a list of owned games ("gog", "epic") is open in full (-1): the pictures about it are
+    // wanted.
+    callback tiles-near(string, int);
     // The home page has gone on to its end: every source has said it has no more.
     // The page then closes with a way back to its top, and one to fetch everything
     // afresh (`home-refresh`, which also goes to the top). `home-top-tick` changes
