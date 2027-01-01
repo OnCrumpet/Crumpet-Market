@@ -360,14 +360,6 @@ msgctxt "VideosAsk"
 msgid "Agree and show videos"
 msgstr "Accepter et afficher les vidéos"
 
-msgctxt "DesktopShell"
-msgid "All"
-msgstr "Tout"
-
-msgctxt "MobileShell"
-msgid "All"
-msgstr "Tout"
-
 msgctxt "SourceFilter"
 msgid "All"
 msgstr "Tout"
@@ -615,6 +607,10 @@ msgstr "Automatique"
 msgctxt "TvShell"
 msgid "Automatic"
 msgstr "Automatique"
+
+msgctxt "BackMark"
+msgid "Back"
+msgstr "Retour"
 
 msgctxt "DesktopShell"
 msgid "Back"
@@ -1408,6 +1404,10 @@ msgctxt "SettingsWords"
 msgid "Crumpet Market fetches a list that is the same for everyone, from GitHub. Which app you are looking at is not told. Switched off, the list is not fetched, and nothing from it is shown."
 msgstr "Crumpet Market récupère sur GitHub une liste identique pour tout le monde. L’application que vous regardez n’est pas communiquée. Désactivé, la liste n’est pas récupérée et rien de ce qu’elle contient n’est affiché."
 
+msgctxt "SettingsWords"
+msgid "Crumpet Market fetches its whole list, about once a day, and searches it on this device. Which app you are looking at is not told. Switched off, the list is not fetched, and nothing from it is shown."
+msgstr "Crumpet Market récupère la liste entière, environ une fois par jour, et y cherche sur cet appareil. L’application que vous regardez n’est pas communiquée. Désactivée, la liste n’est pas récupérée et rien n’en est affiché."
+
 msgctxt "SettingsCards"
 msgid "Crumpet Market goes by what its sources say: Steam's adult-only marks, an app's own age rating, and its list of well-known adult sites. A site it has never heard of is not recognised, and most sources say nothing about age at all."
 msgstr "Crumpet Market se fie à ce qu’indiquent ses sources : les mentions « réservé aux adultes » de Steam, la classification d’âge de l’application et sa propre liste de sites pour adultes connus. Un site qu’il ne connaît pas n’est pas reconnu, et la plupart des sources ne disent rien sur l’âge."
@@ -1748,6 +1748,10 @@ msgctxt "TvShell"
 msgid "Epic Games"
 msgstr "Epic Games"
 
+msgctxt "ListenBody"
+msgid "Episodes"
+msgstr "Épisodes"
+
 msgctxt "TvShell"
 msgid "Event"
 msgstr "Événement"
@@ -1760,6 +1764,10 @@ msgctxt "TvShell"
 msgid "Every 4 hours"
 msgstr "Toutes les 4 heures"
 
+msgctxt "ListenBody"
+msgid "Every country"
+msgstr "Tous les pays"
+
 msgctxt "SettingsCards"
 msgid "Every day"
 msgstr "Chaque jour"
@@ -1775,6 +1783,10 @@ msgstr "Toutes les heures"
 msgctxt "TvShell"
 msgid "Every hour"
 msgstr "Toutes les heures"
+
+msgctxt "ListenBody"
+msgid "Every language"
+msgstr "Toutes les langues"
 
 msgctxt "DetailsBody"
 msgid "Every way to install on {}"
@@ -1923,6 +1935,14 @@ msgstr "Flatpak"
 msgctxt "SettingsCards"
 msgid "Folder kept in sync between your devices"
 msgstr "Dossier synchronisé entre vos appareils"
+
+msgctxt "ListenBody"
+msgid "Follow"
+msgstr "Suivre"
+
+msgctxt "ListenBody"
+msgid "Following"
+msgstr "Suivi"
 
 msgctxt "SettingsCards"
 msgid "For ages"
@@ -2212,6 +2232,10 @@ msgctxt "TvShell"
 msgid "Go back to the previous system"
 msgstr "Revenir au système précédent"
 
+msgctxt "ListenBody"
+msgid "Go on listening"
+msgstr "Reprendre l’écoute"
+
 msgctxt "CheckSaid"
 msgid "Good"
 msgstr "Bien"
@@ -2241,6 +2265,10 @@ msgid "Heard"
 msgstr "Écouté"
 
 msgctxt "SoundRow"
+msgid "Heard: press if it was not"
+msgstr "Écouté : appuyez si ce n’est pas le cas"
+
+msgctxt "TvListen"
 msgid "Heard: press if it was not"
 msgstr "Écouté : appuyez si ce n’est pas le cas"
 
@@ -2853,6 +2881,14 @@ msgid "List every repository"
 msgstr "Afficher tous les dépôts"
 
 msgctxt "SettingsCards"
+msgid "Listening to radio and podcasts"
+msgstr "Écouter la radio et les podcasts"
+
+msgctxt "TvShell"
+msgid "Listening to radio and podcasts"
+msgstr "Écouter la radio et les podcasts"
+
+msgctxt "SettingsCards"
 msgid "Lists that are the same for everyone"
 msgstr "Des listes identiques pour tout le monde"
 
@@ -3025,6 +3061,10 @@ msgid "Many apps come more than one way. Choose which Crumpet Market offers firs
 msgstr "Beaucoup d’applications existent sous plusieurs formes. Choisissez celle que Crumpet Market propose en premier quand il y a le choix. « Automatique » prend ce qui convient à ce système : ses propres paquets le plus souvent, Flatpak sur un système en lecture seule comme Fedora Kinoite. Vous pouvez toujours en choisir une autre sur la page de l’application."
 
 msgctxt "SoundRow"
+msgid "Mark as heard"
+msgstr "Marquer comme écouté"
+
+msgctxt "TvListen"
 msgid "Mark as heard"
 msgstr "Marquer comme écouté"
 
@@ -3240,6 +3280,14 @@ msgctxt "PluginsBody"
 msgid "No one has shared a plugin that works on this device."
 msgstr "Personne n’a partagé de plugin qui fonctionne sur cet appareil."
 
+msgctxt "ListenBody"
+msgid "No podcast of that name"
+msgstr "Aucun podcast de ce nom"
+
+msgctxt "ListenBody"
+msgid "No station of that name"
+msgstr "Aucune station de ce nom"
+
 msgctxt "LibraryBody"
 msgid "No updates found"
 msgstr "Aucune mise à jour trouvée"
@@ -3433,6 +3481,10 @@ msgid "Now playing: {}"
 msgstr "En cours de lecture : {}"
 
 msgctxt "SoundNow"
+msgid "Now playing: {}"
+msgstr "En cours de lecture : {}"
+
+msgctxt "TvSoundMark"
 msgid "Now playing: {}"
 msgstr "En cours de lecture : {}"
 
@@ -4108,6 +4160,26 @@ msgctxt "TvShell"
 msgid "Plugins other people share"
 msgstr "Plugins partagés par d’autres personnes"
 
+msgctxt "ListenBody"
+msgid "Podcasts"
+msgstr "Podcasts"
+
+msgctxt "TvListen"
+msgid "Podcasts"
+msgstr "Podcasts"
+
+msgctxt "ListenBody"
+msgid "Podcasts you follow"
+msgstr "Podcasts que vous suivez"
+
+msgctxt "Credits"
+msgid "Podcasts: {}"
+msgstr "Podcasts : {}"
+
+msgctxt "TvListen"
+msgid "Podcasts: {}"
+msgstr "Podcasts : {}"
+
 msgctxt "TvShell"
 msgid "Point your phone's camera at the code. What you type there appears on this TV. Your phone must be on the same network as this TV."
 msgstr "Pointez l'appareil photo de votre téléphone vers le code. Ce que vous y tapez apparaît sur cette TV. Votre téléphone doit être sur le même réseau que cette TV."
@@ -4307,6 +4379,30 @@ msgstr "En attente · retirer {}"
 msgctxt "StoreTray"
 msgid "Quit Crumpet Market"
 msgstr "Quitter Crumpet Market"
+
+msgctxt "ListenBody"
+msgid "Radio"
+msgstr "Radio"
+
+msgctxt "TvListen"
+msgid "Radio"
+msgstr "Radio"
+
+msgctxt "SettingsWords"
+msgid "Radio Browser is told your country, what you search for in Music, the kind of station you pick and which station you started. The station you listen to and the sites that keep the pictures see this device's network address, as any website does."
+msgstr "Radio Browser apprend votre pays, ce que vous cherchez dans Musique, le genre de station choisi et quelle station vous avez lancée. La station que vous écoutez et les sites qui hébergent les images voient l’adresse réseau de cet appareil, comme n’importe quel site web."
+
+msgctxt "SettingsWords"
+msgid "Radio Browser: your country, what you search for, the kind of station you pick and which station you started. Podcasts: GitHub, that this device fetched the list. The stations and shows themselves, once their pictures are shown or you open or play them"
+msgstr "Radio Browser : votre pays, ce que vous cherchez, le genre de station choisi et quelle station vous avez lancée. Podcasts : GitHub, que cet appareil a récupéré la liste. Les stations et les émissions elles-mêmes, dès que leurs images sont affichées ou que vous les ouvrez ou les écoutez"
+
+msgctxt "TvListen"
+msgid "Radio and podcasts"
+msgstr "Radio et podcasts"
+
+msgctxt "TvShell"
+msgid "Radio and podcasts"
+msgstr "Radio et podcasts"
 
 msgctxt "SideBySide"
 msgid "Rating"
@@ -4944,6 +5040,22 @@ msgctxt "TvShell"
 msgid "Search plugins need Python. It is installed with the first one you add."
 msgstr "Les plugins de recherche ont besoin de Python. Il est installé avec le premier que vous ajoutez."
 
+msgctxt "ListenBody"
+msgid "Search podcasts"
+msgstr "Chercher des podcasts"
+
+msgctxt "ListenBody"
+msgid "Search stations"
+msgstr "Chercher des stations"
+
+msgctxt "ListenBody"
+msgid "Search stations and podcasts"
+msgstr "Chercher des stations et des podcasts"
+
+msgctxt "TvShell"
+msgid "Search stations and podcasts"
+msgstr "Chercher des stations et des podcasts"
+
 msgctxt "PluginPanel"
 msgid "Search the Internet Archive"
 msgstr "Chercher dans l'Internet Archive"
@@ -5284,6 +5396,10 @@ msgctxt "TvShell"
 msgid "Show adult content uncovered, with no question"
 msgstr "Afficher le contenu pour adultes sans masquage ni question"
 
+msgctxt "SoundSection"
+msgid "Show all"
+msgstr "Tout afficher"
+
 msgctxt "AchievementsPanel"
 msgid "Show all ({})"
 msgstr "Tout afficher ({})"
@@ -5403,6 +5519,10 @@ msgstr "Afficher le journal"
 msgctxt "TvShell"
 msgid "Show log"
 msgstr "Afficher le journal"
+
+msgctxt "ListenBody"
+msgid "Show more"
+msgstr "Afficher plus"
 
 msgctxt "ProtonCards"
 msgid "Show performance figures"
@@ -5912,6 +6032,18 @@ msgctxt "TvShell"
 msgid "Starting Steam…"
 msgstr "Démarrage de Steam…"
 
+msgctxt "TvListen"
+msgid "Stations from around the world, and shows straight from the people who make them."
+msgstr "Des stations du monde entier, et des émissions directement auprès de ceux qui les font."
+
+msgctxt "Credits"
+msgid "Stations: {}"
+msgstr "Stations : {}"
+
+msgctxt "TvListen"
+msgid "Stations: {}"
+msgstr "Stations : {}"
+
 msgctxt "SteamAccount"
 msgid "Steam"
 msgstr "Steam"
@@ -6205,6 +6337,10 @@ msgid "The list couldn't be fetched"
 msgstr "La liste n’a pas pu être récupérée"
 
 msgctxt "SettingsWords"
+msgid "The list of podcasts is fetched once a week and searched on this device. (What you type on the front of Music is looked for among radio stations too, for as long as Radio is on.) A show's own servers see this device's network address when its picture is shown and when you open the show or listen to it."
+msgstr "La liste des podcasts est récupérée une fois par semaine et la recherche se fait sur cet appareil. (Ce que vous tapez sur la première page de Musique est aussi cherché parmi les stations de radio, tant que Radio est activé.) Les serveurs d’une émission voient l’adresse réseau de cet appareil quand son image est affichée et quand vous ouvrez l’émission ou l’écoutez."
+
+msgctxt "SettingsWords"
 msgid "The list of reported plugins couldn't be read, so one that was reported may be among these."
 msgstr "La liste des plugins signalés n’a pas pu être lue : l’un d’eux peut se trouver parmi ceux-ci."
 
@@ -6460,13 +6596,25 @@ msgctxt "DetailsBody"
 msgid "Try again"
 msgstr "Réessayer"
 
+msgctxt "ListenBody"
+msgid "Try again"
+msgstr "Réessayer"
+
 msgctxt "PluginsBody"
+msgid "Try again"
+msgstr "Réessayer"
+
+msgctxt "SoundSection"
 msgid "Try again"
 msgstr "Réessayer"
 
 msgctxt "TvShell"
 msgid "Try again"
 msgstr "Réessayer"
+
+msgctxt "ListenBody"
+msgid "Try another name, or another kind."
+msgstr "Essayez un autre nom, ou un autre genre."
 
 msgctxt "PluginsBody"
 msgid "Turn on"
@@ -7004,6 +7152,10 @@ msgctxt "SettingsCards"
 msgid "Web apps open in"
 msgstr "Les applis web s’ouvrent dans"
 
+msgctxt "ListenBody"
+msgid "Website"
+msgstr "Site web"
+
 msgctxt "TvShell"
 msgid "Welcome to Crumpet Market"
 msgstr "Bienvenue dans Crumpet Market"
@@ -7173,8 +7325,16 @@ msgid "When two listings are one app, Crumpet Market should show them as one. Fi
 msgstr "Quand deux fiches sont une même application, Crumpet Market devrait les afficher comme une seule. Trouvez l'autre fiche et Crumpet Market prévient son équipe pour vous."
 
 msgctxt "SettingsWords"
+msgid "When you open an Android app's page, Crumpet Market fetches a small part of its file from where the app is downloaded, and looks in it for known trackers on this device. Nobody else is asked. Switched off, trackers are not looked for there, but that part may still be fetched to see which app it is or whether it suits a TV. A file you download is still looked through, on this device."
+msgstr "Quand vous ouvrez la page d’une application Android, Crumpet Market récupère une petite partie de son fichier là où l’application se télécharge, et y cherche des pisteurs connus sur cet appareil. Personne d’autre n’est interrogé. Si c’est désactivé, les pisteurs n’y sont pas cherchés, mais cette partie peut quand même être récupérée pour savoir de quelle application il s’agit ou si elle convient à un téléviseur. Un fichier que vous téléchargez est toujours examiné, sur cet appareil."
+
+msgctxt "SettingsWords"
 msgid "When you open an app's page, it may be told which app it is, and some also its version or your language. Like any website it sees this device's network address. Switched off, it is not asked, and nothing from it is shown."
 msgstr "Quand vous ouvrez la page d’une application, ce service peut apprendre de laquelle il s’agit et, dans certains cas, aussi sa version ou votre langue. Comme tout site web, il voit l’adresse réseau de cet appareil. Désactivé, il n’est pas interrogé et rien de ce qu’il fournit n’est affiché."
+
+msgctxt "SettingsWords"
+msgid "When you open the page of an app that has a website, it is told that website. Like any website it sees this device's network address. Switched off, it is not asked, and nothing from it is shown."
+msgstr "Quand vous ouvrez la page d’une application qui a un site web, ce site lui est communiqué. Comme tout site web, il voit l’adresse réseau de cet appareil. Désactivé, il n’est pas interrogé et rien n’en est affiché."
 
 msgctxt "SettingsWords"
 msgid "When you set up Google Play: your system's software sources and Droidloom's, for what it needs. From then on Google Play talks to Google itself, as it does on a phone. Crumpet Market tells Google nothing."
@@ -7384,6 +7544,14 @@ msgctxt "ProtonCards"
 msgid "Your Windows apps"
 msgstr "Vos applications Windows"
 
+msgctxt "BorrowedSafety"
+msgid "Your account and privacy"
+msgstr "Votre compte et votre vie privée"
+
+msgctxt "TvSecurity"
+msgid "Your account and privacy"
+msgstr "Votre compte et votre vie privée"
+
 msgctxt "VotePanel"
 msgid "Your answer helps the next person choose. Crumpet Market posts it on GitHub for you, under your GitHub name, with the kind of system and the Proton you ran it on. Anyone can read it."
 msgstr "Votre réponse aide la personne suivante à choisir. Crumpet Market la publie sur GitHub pour vous, sous votre nom GitHub, avec le type de système et le Proton utilisés. Tout le monde peut la lire."
@@ -7435,6 +7603,10 @@ msgstr "Votre numéro d’auteur d’avis"
 msgctxt "SettingsWords"
 msgid "Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Market's own files."
 msgstr "Vos connexions sont conservées dans le trousseau de votre système, chiffrées, et non dans les fichiers de Crumpet Market."
+
+msgctxt "ListenBody"
+msgid "Your stations"
+msgstr "Vos stations"
 
 msgctxt "SettingsCards"
 msgid "Your system asks for less motion, so it stays on."
@@ -7811,6 +7983,10 @@ msgstr "{}. Tout ce qui est affiché fonctionne ici."
 msgctxt "DetailsBody"
 msgid "{}: see it in full below"
 msgstr "{} : le voir en entier plus bas"
+
+msgctxt "SettingsWords"
+msgid "{}: whole lists about safety and accounts, about once a day. Which app you are looking at is not told."
+msgstr "{} : des listes entières sur la sécurité et les comptes, environ une fois par jour. L’application que vous regardez n’est pas communiquée."
 
 msgctxt "TvShell"
 msgid "★  In favourites"

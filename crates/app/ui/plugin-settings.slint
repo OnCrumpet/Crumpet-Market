@@ -569,7 +569,7 @@ export component PluginPanel inherits VerticalLayout {
     }
     if Store.plugin.kind != 3 : SettingsCard {
         title: @tr("What it is sent");
-        Words { text: Store.plugin.kind == 4 ? SettingsWords.sent-to(Store.plugin.id) : Store.plugin.id == "run:teacake" ? SettingsWords.teacake-sent + (Store.google-play-offered ? "\n" + SettingsWords.google-play-sent : "") : Store.plugin.id == "run:proton" ? SettingsWords.proton-sent : SettingsWords.source-sent; }
+        Words { text: Store.plugin.kind == 4 || Store.plugin.kind == 6 ? SettingsWords.sent-to(Store.plugin.id) : Store.plugin.id == "run:teacake" ? SettingsWords.teacake-sent + (Store.google-play-offered ? "\n" + SettingsWords.google-play-sent : "") : Store.plugin.id == "run:proton" ? SettingsWords.proton-sent : SettingsWords.source-sent; }
     }
     if Store.plugin.kind > 0 && Store.plugin.kind < 4 : HorizontalLayout {
         alignment: start;

@@ -4,6 +4,7 @@
 use super::*;
 use crumpet_fetch::demo::DemoHttp;
 use crumpet_fetch::http::Http;
+use crumpet_fetch::meta::{two_step::TwoStep, Credit, Matched, Meta};
 use crumpet_market::{CompareRow, SourceTab};
 use std::cell::Cell;
 use std::rc::Rc;
@@ -120,6 +121,20 @@ fn page_of(ui: &AppWindow) -> Page {
         glance: store.get_glance_all().row_count(),
         loading: store.get_details_loading(),
     }
+}
+
+/// What is known of an app's service, as the 2FA Directory might say it.
+fn with_two_step() -> Meta {
+    let credit = Credit {
+        source: "2FA Directory".to_string(),
+        link: String::new(),
+        licence: String::new(),
+        licence_link: String::new(),
+        matched: Matched::Website,
+        by: String::new(),
+    };
+    let two_step = TwoStep { site: "lumen.example".to_string(), methods: Vec::new(), how: String::new(), credit };
+    Meta { two_step: Some(two_step), ..Meta::default() }
 }
 
 /// Whether this computer is enough for a game is as true of the game's next source: the
@@ -243,9 +258,13 @@ fn a_source_that_does_not_answer_is_said_to_be_silent() {
 
         let s = watched(shell);
         let other = lumen(&s);
+        let id = s.store().get_app().id.to_string();
+        s.app.show_borrowed(&s.store(), &id, &with_two_step(), None);
+        assert!(s.store().get_service_safety().row_count() > 0, "{shell:?}");
         CUT_OFF.with(|off| off.set(true));
         s.store().invoke_switch_source(other.as_str().into());
         assert_eq!((s.store().get_app().id.as_str(), s.store().get_switching_to().as_str()), (other.as_str(), ""));
+        assert_eq!(s.store().get_service_safety().row_count(), 0, "{shell:?}: nor what is known of its service");
         assert!(!s.store().get_details_error().is_empty(), "{shell:?}: the page says it could not be had");
         assert_eq!(s.store().get_options().row_count(), 0, "{shell:?}: and has nothing of the last source");
         s.store().invoke_open_compare();

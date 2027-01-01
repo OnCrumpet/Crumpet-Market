@@ -80,9 +80,10 @@ that idea and takes it further in four directions:
 ## 2. Architecture
 
 Two repositories. This one is the window (`crates/app`). Crumpet Fetch, the engine,
-is [its own](https://github.com/OnCrumpet/Crumpet-Fetch), built in from a tag: three
+is [its own](https://github.com/OnCrumpet/Crumpet-Fetch), built in from a tag: four
 crates (`crumpet-fetch` for finding, `crumpet-fetch-accounts` for the person's
-accounts, `crumpet-fetch-install` for installing), with the `crumpet-fetch` command
+accounts, `crumpet-fetch-install` for installing, `crumpet-fetch-listen` for playing
+radio stations and podcasts), with the `crumpet-fetch` command
 and the sign-in window beside them. Where a heading below names a file (`platform.rs`,
 `install/`), it is in one of Fetch's crates unless it says `app/`; the
 [code map](DEVELOPMENT.md#where-the-code-is) says which.
@@ -117,6 +118,9 @@ and the sign-in window beside them. Where a heading below names a file (`platfor
 │  install, needs   plan an install; carry it out; what it requires            │
 │  os               the operating system's own updates                         │
 │  winrun, torrent_client, storage                                             │
+│ crumpet-fetch-listen                                                         │
+│  player, decode, speakers   a station or an episode, from its address to     │
+│                             the sound device                                 │
 └──────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -329,8 +333,16 @@ bundled lists, worked out once and remembered:
 - **The sources' own lists**, where a source keeps them: popular, trending, and new
   and updated on Flathub. These leave out anything a row above already shows.
 
-On a TV, *Made for TV* comes first. On a desktop and a phone, "All" shows the start
-of each section with "Show all", and a chip per section shows the whole of it.
+On a TV, *Made for TV* comes first. On a desktop and a phone the page shows the start
+of each section with "Show all", which shows the whole of it with Back in place of the tabs.
+
+**The tabs** (`app/src/home_tabs.rs`, `ui/home-tabs.slint`; a desktop and a phone) narrow the page
+to one kind of thing: *Apps* or *Games*. None is chosen while it shows everything, and pressing
+the chosen one again, Discover or Escape goes back to that. Every app stands under one of the two:
+under Games what is from a shop with only games, what its source files under games, and what is in
+the row of games. The panels about the device are shown with everything only. A tab is there while
+it has something to show, and one alone is not shown, so a device with only apps has none. Numbers
+are kept for *Movies & TV* (3) and *Music* (4).
 
 ### Web apps (`source/web.rs`, `data/SOURCES.md`)
 
@@ -674,8 +686,9 @@ All three are Slint components in one program, chosen when it starts
 split-screen tablet and a narrow desktop window all get the phone layout. The
 screenshots in `docs/screenshots/` are made by the real program, driven by a script.
 
-- **Desktop**: a sidebar (Discover, Search, Categories, Library, Plugins, Settings), an
-  always-visible search box, a spotlight and category chips, and a grid of cards that reflows with
+- **Desktop**: a sidebar (Discover, Categories, Library, Plugins, Settings), the home page's
+  tabs at the top with an always-visible search box at their right (above them in a narrow window;
+  Return in it while it is empty opens the search page), a spotlight, and a grid of cards that reflows with
   the window. Fully usable from the keyboard: Ctrl+K or `/` to search, Escape or
   Alt+Left to go back, Tab through every control with a visible focus ring. Browse
   pages keep their place while an app's page is open.
@@ -736,6 +749,31 @@ The pictures (`crates/app/art/`) are the project's own work, drawn by the script
 each, so that a new category's picture is made in the same light and from the same side
 as the others. They are WebP, about 20 KB each, and are read off the drawing thread as
 they come on the screen.
+
+### Radio and podcasts (`app/src/listen.rs`, `listen_tv.rs`, `ui/listen.slint`, `ui/tv-listen.slint`)
+
+Stations and shows are no apps: nothing is installed and nothing is in the library. They
+are under the tab Music on Home, and on a TV on a page of their own among the categories.
+
+- **Where they come from.** Stations from Radio Browser, a directory anyone can add to,
+  asked over its own interface. Podcasts from a list made each week of Podcast Index's
+  public download and searched on the device, so what somebody looks for is told to
+  nobody; a show's episodes are read from its makers' own feed. Terms, what each address
+  may be and how a stream is read are Crumpet Fetch's (`listen/`), playing is its
+  `crumpet-fetch-listen`, and the tiles, rows and buttons are Crumpet Kit's
+  (`ui/listen.slint`), so that another Crumpet app can have the same.
+- **What plays, plays on.** The bar is along the bottom of every page on a desk and a
+  phone; on a TV a mark in the corner says so and leads back to the buttons. On Android a
+  notification with the same buttons keeps it going once the app is left. The store's own
+  music makes way for it.
+- **What is kept is every Crumpet app's.** Stations kept, shows followed and how far an
+  episode was heard are in `listening.json` beside the library, read anew before each
+  change.
+- **Over https, or asked first.** An address is tried over https whatever it says. Where
+  there is only plain http the person is told who can listen along, and asked once for
+  each station.
+- **Each can be switched off** on the page of plugins, beside what it is sent. With both
+  off the tab and the tile are gone.
 
 ### Motion
 

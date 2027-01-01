@@ -2,8 +2,8 @@
 """Finish the APK cargo-apk built: what its manifest cannot say, said, and the Java part put in.
 
 cargo-apk (0.10) writes the manifest from crates/app/Cargo.toml, but knows no TV banner
-(a TV's home screen showed an empty grey tile) and no service (downloads stopped when
-the person pressed Home, see android/java/.../Working.java), nor that the app's files
+(a TV's home screen showed an empty grey tile) and no service (downloads and the
+radio stopped when the person pressed Home, see android/java/.../Working.java and Playing.java), nor that the app's files
 stay out of Android's backups. This takes the manifest cargo-apk wrote, adds those, packages it again with the same resources, puts the Java
 part in as the package's own code and keeps the native libraries as they were. Then it
 aligns the package and signs it with the key given, or leaves it unsigned for a
@@ -29,11 +29,15 @@ RES = os.path.join(ROOT, "packaging", "android", "res")
 DEX = os.path.join(ROOT, "crates", "app", "android", "installer.dex")
 NS = "http://schemas.android.com/apk/res/android"
 A = "{%s}" % NS
-SERVICE = "io.github.andrewgbest.bilby.Working"
+# The foreground services, and what each says it is for.
+SERVICES = {
+    "io.github.andrewgbest.bilby.Working": "dataSync",
+    "io.github.andrewgbest.bilby.Playing": "mediaPlayback",
+}
 
 
 def patched(manifest: str) -> bytes:
-    """The manifest with the banner, the Java code and the service added. Each is
+    """The manifest with the banner, the Java code and the services added. Each is
     added once: finishing a package twice changes nothing more."""
     ET.register_namespace("android", NS)
     tree = ET.parse(manifest)
@@ -58,11 +62,12 @@ def patched(manifest: str) -> bytes:
     # Back still reaches the app as a key, which is how its pages and its TV layout go
     # back. An app built for Android 16 is otherwise sent no such key.
     application.set(A + "enableOnBackInvokedCallback", "false")
-    if not any(s.get(A + "name") == SERVICE for s in application.findall("service")):
-        service = ET.SubElement(application, "service")
-        service.set(A + "name", SERVICE)
-        service.set(A + "exported", "false")
-        service.set(A + "foregroundServiceType", "dataSync")
+    for name, kind in SERVICES.items():
+        if not any(s.get(A + "name") == name for s in application.findall("service")):
+            service = ET.SubElement(application, "service")
+            service.set(A + "name", name)
+            service.set(A + "exported", "false")
+            service.set(A + "foregroundServiceType", kind)
     return ET.tostring(root, encoding="utf-8", xml_declaration=True)
 
 

@@ -360,6 +360,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         update_queue: Mutex::new(std::collections::VecDeque::new()),
         browsing: Mutex::new(None),
         browsing_page: std::sync::atomic::AtomicBool::new(false),
+        browsing_asked: AtomicU64::new(0),
         browsing_lists: Mutex::new(Vec::new()),
         seen_rows: Mutex::new(Default::default()),
         kind_filter: Mutex::new(None),
@@ -493,6 +494,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         store_played: Mutex::new(HashMap::new()),
         gog_titles: Mutex::new(Vec::new()),
         yours_listed: Mutex::new(HashMap::new()),
+        yours_failed: Mutex::new(HashMap::new()),
         side_by_side: Mutex::new(None),
         side_by_side_tried: Mutex::new(HashSet::new()),
         side_by_side_busy: AtomicBool::new(false),
@@ -552,6 +554,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         heard: options.heard.clone(),
         player: std::sync::OnceLock::new(),
         music: crate::music::Music::told_to(options.tune.clone()),
+        listening: crate::listen::Listening::told_to(options.plays.clone()),
         silent: options.inline || options.screenshot.is_some(),
         browser: options.browser.clone().unwrap_or_else(|| Arc::new(install::open_url)),
         picker: options.picker.clone().unwrap_or_else(|| Arc::new(system_picker)),
@@ -637,6 +640,8 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         let out = crate::device::logs_folder(&app.dirs).join("steam-start.out"); // (not shown)
         install::steam_link::keep_start_output(out);
     }
+    // (Before the first look at anything: which of radio and podcasts are on is read here.)
+    crate::listen::wire(&ui, &app);
     app.refresh(&ui);
     // A sign-in read from the settings file moves into the keyring now, not at some
     // later save: what Settings says of where sign-ins are kept is then true.
@@ -1240,6 +1245,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         app.choose_on_close(ui, on);
     });
     on!(on_browse_category, |app, ui, name| { app.browse_category(ui, &name, false) });
+    on!(on_show_home_tab, |app, ui, tab| { app.show_home_tab(ui, tab) });
     on!(on_show_categories, |app, ui| { app.show_categories(ui) });
     on!(on_row_seen, |app, ui, title| {
         if app.seen_rows.lock().unwrap().insert(title.to_string()) {
@@ -1360,9 +1366,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         app.update_state(ui, |state| state.settings.hide_essentials = !on);
         // What is recommended depends on it: build the catalog again and redraw.
         app.rebuild_catalog();
-        app.collections.lock().unwrap().clear();
-        app.giveaways.lock().unwrap().clear();
-        app.load_collections(ui);
+        app.lists_changed(ui);
         app.refresh_settings(ui);
         app.refresh(ui);
     });

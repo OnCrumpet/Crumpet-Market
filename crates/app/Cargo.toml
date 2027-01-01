@@ -25,6 +25,8 @@ path = "src/main.rs"
 crumpet-fetch.workspace = true
 crumpet-fetch-accounts.workspace = true
 crumpet-fetch-install.workspace = true
+# What plays radio and podcasts.
+crumpet-fetch-listen.workspace = true
 # What it shares with Crumpet Games: the look, the languages, the controller.
 crumpet-kit.workspace = true
 # Drawn with Skia, for its text: small light letters on a dark page come out even, where
@@ -176,6 +178,10 @@ name = "android.permission.FOREGROUND_SERVICE"
 
 [[package.metadata.android.uses_permission]]
 name = "android.permission.FOREGROUND_SERVICE_DATA_SYNC"
+
+# The same for a station or an episode that plays (android/java/.../Playing.java).
+[[package.metadata.android.uses_permission]]
+name = "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
 
 # The notification of a download, and of an install waiting to be confirmed.
 [[package.metadata.android.uses_permission]]

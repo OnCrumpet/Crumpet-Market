@@ -94,6 +94,8 @@ pub struct Options {
     pub heard: Option<Heard>,
     /// Who is told what the music is told, instead of its player. For tests.
     pub tune: Option<crate::music::Tune>,
+    /// What plays stations and podcasts, instead of the real player. For tests.
+    pub plays: Option<crate::listen::Plays>,
     /// How an address is opened in the person's browser. For tests.
     pub browser: Option<Browser>,
     /// How the person is asked for a folder. For tests.

@@ -1622,6 +1622,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "crumpet-fetch-listen"
+version = "0.15.0"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?tag=v0.15.0#1d4512dfd43edb7dfb1ca03912785725d1a0aedc"
+dependencies = [
+ "crumpet-fetch",
+ "jni 0.22.5",
+ "rodio",
+ "symphonia-bundle-mp3",
+ "symphonia-codec-aac",
+ "symphonia-codec-vorbis",
+ "symphonia-core",
+ "symphonia-format-isomp4",
+ "symphonia-format-ogg",
+]
+
+[[package]]
 name = "crumpet-fetch-signin"
 version = "0.15.0"
 source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?tag=v0.15.0#1d4512dfd43edb7dfb1ca03912785725d1a0aedc"
@@ -1651,6 +1667,7 @@ dependencies = [
  "crumpet-fetch",
  "crumpet-fetch-accounts",
  "crumpet-fetch-install",
+ "crumpet-fetch-listen",
  "crumpet-fetch-signin",
  "crumpet-kit",
  "fxtranslate",
@@ -4350,9 +4367,9 @@ checksum = "1d7ec35daa100c021d93d843dffb47767f7a042751403fccb254424fb4ba9252"
 
 [[package]]
 name = "libc"
-version = "0.2.191"
+version = "0.2.192"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a"
+checksum = "8cccbe505377e09edd634cc071be482879f2a2c6e8503a71693da34dba924308"
 
 [[package]]
 name = "libdbus-sys"
@@ -7923,6 +7940,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "symphonia-bundle-mp3"
+version = "0.6.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "98ea5ffc8716bff677dfb3b01b420c7b758de901a72b8c330bf2040ab74b4add"
+dependencies = [
+ "lazy_static",
+ "log",
+ "symphonia-core",
+]
+
+[[package]]
 name = "symphonia-codec-aac"
 version = "0.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -7968,6 +7996,18 @@ dependencies = [
  "log",
  "num-complex 0.4.6",
  "smallvec",
+]
+
+[[package]]
+name = "symphonia-format-isomp4"
+version = "0.6.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0e681a70e1870d34e02abf1dbc51e4267c3f1827801474e8870be8c689fc4dc3"
+dependencies = [
+ "log",
+ "symphonia-common",
+ "symphonia-core",
+ "symphonia-metadata",
 ]
 
 [[package]]
@@ -8145,9 +8185,9 @@ checksum = "55937e1799185b12863d447f42597ed69d9928686b8d88a1df17376a097d8369"
 
 [[package]]
 name = "tar"
-version = "0.4.46"
+version = "0.4.47"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3f6221d9a6003c78398e3b239969f352578258df48c8eb051caadae0015bc840"
+checksum = "371538b942cd836601a670383ddda29bd103594ebfeec5b0aa66e3de8365287c"
 dependencies = [
  "filetime",
  "libc",

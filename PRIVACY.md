@@ -78,11 +78,18 @@ from other people's. The
 - the Internet Archive, with every search, unless switched off;
 - when you open an app's page, places that know more about it: Wikidata, Wikipedia
   (and Wikimedia behind it), OSV.dev, OpenSSF Scorecard, Repology, endoflife.date,
-  GitLab and GitHub, and SteamGridDB and IsThereAnyDeal only with a key of your own.
-  They learn which app it was. Apps from lists you added yourself are never asked about,
-  and each place has a switch of its own (Plugins, Information about apps). On a Mac with
-  one of Apple's chips, Does It ARM's list is fetched from GitHub as well, which is not
-  told which app you look at;
+  GitLab, GitHub, ToS;DR and, for an Android app, Codeberg, and SteamGridDB and
+  IsThereAnyDeal only with a key of your own. They learn which app it was (ToS;DR, its
+  website). Apps from lists you added yourself are never asked about, and each place has
+  a switch of its own (Plugins, Information about apps). On a Mac with one of Apple's
+  chips, Does It ARM's list is fetched from GitHub as well, which is not told which app you
+  look at;
+- CISA, Have I Been Pwned, 2FA Directory and, at GitHub, JustDeleteMe, for their whole
+  lists, about once a day, each with a switch there too. The lists are searched on your
+  device, so none of them learns which app you looked at. Who signed a Windows program and
+  the trackers in an Android app are also looked for on your device, and sent to nobody.
+  A small part of an Android app's file is fetched from its own source, to see which app
+  it is, whether it suits a TV and which trackers it names;
 - when you open Plugins, the website of each plugin that is switched on (GitHub, for a
   few and for those people share there), for its icon, which is then kept; and when you
   open the page of one, Wikidata and Wikipedia, for what it is, unless they are switched
@@ -119,6 +126,15 @@ from other people's. The
   languages (the review itself is translated on your device and goes nowhere);
 - GitHub, for the music, once, the first time it is on (on a TV it is from the start):
   GitHub learns that this device fetched it;
+- Radio Browser, a public directory of radio stations, when you open Music or search it:
+  your country, the words you search for (on the front of Music those you look for a
+  podcast with too), the kind of station you pick and the number of a station you start.
+  The station itself, and wherever stations and shows keep their pictures, see your
+  network address as any website does;
+- GitHub, for the list of podcasts, once a week while you use them: that this device
+  fetched it. The list is searched on your device. A show's own servers learn that this
+  device opened it and which episode you play; what you follow and how far you listened
+  stays on your device;
 - GitHub Pages, when you sign in to a store on a TV with your phone: your phone
   opens a small page kept there for Crumpet Market. The page is sent nothing of yours; what
   it hands your TV is sealed with a key shown only in the code on your TV's screen;

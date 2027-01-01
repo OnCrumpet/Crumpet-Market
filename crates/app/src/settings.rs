@@ -249,9 +249,7 @@ impl App {
                 }
                 app.winget_missing.store(false, Ordering::SeqCst);
                 app.rebuild_catalog();
-                app.collections.lock().unwrap().clear();
-                app.giveaways.lock().unwrap().clear();
-                app.load_collections(ui);
+                app.lists_changed(ui);
                 app.refresh_settings(ui);
                 app.refresh(ui);
                 app.toast(ui, "winget is set up. Its apps are searched now.", false);
@@ -623,9 +621,7 @@ impl App {
     pub(crate) fn offers_changed(self: &Arc<Self>, ui: &AppWindow) {
         self.rebuild_catalog();
         // (Sources have rows of their own on the home page, and theirs come and go too.)
-        self.collections.lock().unwrap().clear();
-        self.giveaways.lock().unwrap().clear();
-        self.load_collections(ui);
+        self.lists_changed(ui);
         self.refresh_settings(ui);
         self.refresh(ui);
         let query = ui.global::<Store>().get_query().to_string();
@@ -745,6 +741,27 @@ impl App {
         self.share_theirs(&self.state());
     }
 
+    /// What may be listed has changed (a source, Family mode, the device's shape), and the
+    /// catalog with it: the lists fetched before are put away and fetched again.
+    pub(crate) fn lists_changed(self: &Arc<Self>, ui: &AppWindow) {
+        self.row_in_full_again(ui);
+        self.collections.lock().unwrap().clear();
+        self.giveaways.lock().unwrap().clear();
+        self.load_collections(ui);
+    }
+
+    /// A row of Home shown in full is fetched again too: it would else be shown as it was, now
+    /// or on the way back from a search (see `leave_search`), with what may no longer be.
+    fn row_in_full_again(self: &Arc<Self>, ui: &AppWindow) {
+        if self.browsing_page.load(Ordering::SeqCst) {
+            return; // (A category's own page, not Home.)
+        }
+        let row = self.browsing.lock().unwrap().take();
+        if let Some((title, _)) = row {
+            self.browse_category(ui, &title, false);
+        }
+    }
+
     /// Use the desktop or the TV layout, now and from the next start on. `mode` is 0 to
     /// let the store decide, 1 for desktop, 2 for TV, 3 for the phone's layout.
     /// Choose the layout. Leaving the TV layout is asked about first: the one it
@@ -806,14 +823,13 @@ impl App {
             // What suits a TV differs (TV builds first, websites on Linux), so the lists
             // are fetched again for the new shape.
             self.rebuild_catalog();
-            self.collections.lock().unwrap().clear();
-            self.giveaways.lock().unwrap().clear();
-            self.load_collections(ui);
+            self.lists_changed(ui);
             let platform = self.platform.read().unwrap().clone();
             store.set_platform_title(l(platform.title()));
             store.set_device_name(l(platform.friendly()));
             self.refresh(ui);
         }
+        self.listening_if_due(ui);
         self.refresh_settings(ui);
     }
 
@@ -854,6 +870,7 @@ impl App {
         self.show_system(ui, 0, "");
         self.load_collections(ui);
         self.refresh(ui);
+        self.near_changed(ui);
         if store.get_details_open() {
             let id = store.get_app().id.to_string();
             self.open(ui, &id);
@@ -916,10 +933,14 @@ impl App {
         *self.country_cleared.lock().unwrap() = guarded.then(|| std::time::Instant::now() + COUNTRY_CLEARED_FOR);
         self.update_state(ui, |state| state.settings.country = code.to_string());
         // The stores are asked afresh: what is on screen carries the old prices.
+        // (And another country's board may rate them for other ages.)
         self.rebuild_catalog();
+        self.found_again(ui);
+        self.row_in_full_again(ui);
         self.refresh_settings(ui);
         self.load_collections(ui);
         self.refresh(ui);
+        self.near_changed(ui);
         let store = ui.global::<Store>();
         if store.get_details_open() {
             let id = store.get_app().id.to_string();
@@ -1408,9 +1429,7 @@ impl App {
         }
         // What is listed depends on it: build the catalog again and redraw.
         self.rebuild_catalog();
-        self.collections.lock().unwrap().clear();
-        self.giveaways.lock().unwrap().clear();
-        self.load_collections(ui);
+        self.lists_changed(ui);
         self.refresh(ui);
         self.refresh_settings(ui);
     }
@@ -1546,12 +1565,19 @@ impl App {
     /// What is listed depends on Family mode and what is chosen for adults' things:
     /// build the catalog again and redraw.
     pub(crate) fn show_what_may_be_shown(self: &Arc<Self>, ui: &AppWindow) {
+        let store = ui.global::<Store>();
+        let open = store.get_details_open().then(|| store.get_app().id.to_string()).filter(|id| !id.is_empty());
         self.rebuild_catalog();
-        self.collections.lock().unwrap().clear();
-        self.giveaways.lock().unwrap().clear();
-        self.load_collections(ui);
+        self.found_again(ui);
+        self.lists_changed(ui);
         self.refresh_settings(ui);
         self.refresh(ui);
         self.community_may_be_shown(ui);
+        self.listening_may_be_shown(ui);
+        // So does an app's open page: put away, and opened again if it may be.
+        if let Some(id) = open {
+            self.close_details(ui);
+            self.choose_source(ui, &id);
+        }
     }
 }

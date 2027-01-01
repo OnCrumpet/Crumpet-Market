@@ -356,6 +356,12 @@ pub(crate) fn screenshot_after_script(
                                 let shown = store.get_app().id.to_string();
                                 app.show_borrowed(&store, &shown, &crate::borrowed::made_up_safety(), None);
                             }
+                            // What is known of its file, and of its service and an
+                            // account there. (Made up.)
+                            "known" => {
+                                let shown = store.get_app().id.to_string();
+                                app.show_borrowed(&store, &shown, &crate::app_safety::made_up(), None);
+                            }
                             // A TV's sign-in screen with a code to type, which a machine
                             // that is on no home network has none of. (Made up.)
                             "sign-in" => {
