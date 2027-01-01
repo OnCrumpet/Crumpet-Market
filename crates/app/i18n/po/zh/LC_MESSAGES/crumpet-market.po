@@ -7170,7 +7170,7 @@ msgstr "打开应用页面时，它可能会得知是哪个应用，有些还会
 
 msgctxt "SettingsWords"
 msgid "When you set up Google Play: your system's software sources and Droidloom's, for what it needs. From then on Google Play talks to Google itself, as it does on a phone. Crumpet Market tells Google nothing."
-msgstr "当你设置 Google Play 时：你的系统和 Droidloom 的软件源，用于获取所需内容。此后 Google Play 会像在手机上一样自行与 Google 通信。Crumpet Market 不会向 Google 透露任何信息。"
+msgstr "当你设置 Google Play 时：你的系统和 Droidloom 的软件源，用于获取所需内容。此后 Google Play 会像在手机上一样自行与 Google 通信。Crumpet Market 不会向 Google 发送任何信息。"
 
 msgctxt "TorrentsPanel"
 msgid "Where it came from"

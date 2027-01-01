@@ -235,22 +235,25 @@ fn microg_being_added_is_an_install_under_way() {
 /// was meant for that one presses nothing else.
 #[test]
 fn the_remote_stays_on_its_row_as_microgs_comes_and_goes() {
-    let s = on("linux-tv+android+play", ABSENT, Shell::Tv);
-    s.tv_tab("Plugins");
-    s.tv_down_to("Offer Android apps, set up to run here through Teacake");
-    s.press(Key::DownArrow);
-    settle();
-    let below = s.focused().unwrap();
-    for is in [MicroG::CanBeAdded, MicroG::NotOffered] {
-        s.app.pretend_microg(&s.ui, is);
+    // (Windows programs have rows between microG's and the accounts'.)
+    for device in ["linux-tv+android+play", "linux-tv+windows+android+play"] {
+        let s = on(device, ABSENT, Shell::Tv);
+        s.tv_tab("Plugins");
+        s.tv_down_to("Offer Android apps, set up to run here through Teacake");
+        s.press(Key::DownArrow);
         settle();
-        assert_eq!(s.focused().as_deref(), Some(below.as_str()), "{is:?}");
+        let below = s.focused().unwrap();
+        for is in [MicroG::CanBeAdded, MicroG::NotOffered] {
+            s.app.pretend_microg(&s.ui, is);
+            settle();
+            assert_eq!(s.focused().as_deref(), Some(below.as_str()), "{device} {is:?}");
+        }
+        s.app.pretend_microg(&s.ui, MicroG::CanBeAdded);
+        settle();
+        s.press(Key::UpArrow);
+        settle();
+        assert!(s.tv_on("Add microG"), "{:?}", s.focused());
     }
-    s.app.pretend_microg(&s.ui, MicroG::CanBeAdded);
-    settle();
-    s.press(Key::UpArrow);
-    settle();
-    assert!(s.tv_on("Add microG"), "{:?}", s.focused());
 }
 
 /// An app from Google Play that is installed again, where Google Play is not here any more,
@@ -266,6 +269,20 @@ fn installing_again_asks_before_google_play_is_set_up_again() {
     std::fs::create_dir_all(&folder).unwrap();
     std::fs::write(folder.join("run"), "").unwrap();
     assert_eq!(s.app.state().installed(ID).unwrap().path.as_deref(), folder.join("run").to_str());
+    s.store().invoke_open(ID.into());
+    s.store().invoke_install(0);
+    assert_eq!(s.store().get_gate_title(), "Set up Google Play?");
+}
+
+/// One that came with a copy of the library, from another computer, is not here yet: it is
+/// installed like any other, and not taken for a version made for Linux.
+#[test]
+fn an_app_of_a_library_from_another_computer_can_be_installed() {
+    let seed = format!(
+        r#"{{"settings":{{"welcomed":true}},"library":[{{"id":"{ID}","name":"Duolingo","version":"latest","file":"Google Play",
+           "label":"Installed by its store","store_managed":true,"installed_at":1700000000}}]}}"#
+    );
+    let s = start_with("linux-x64-arch+android+noplay", Shell::Desktop, Some(&seed));
     s.store().invoke_open(ID.into());
     s.store().invoke_install(0);
     assert_eq!(s.store().get_gate_title(), "Set up Google Play?");
