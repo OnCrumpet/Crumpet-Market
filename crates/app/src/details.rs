@@ -410,6 +410,8 @@ impl App {
                 match result {
                     Ok((details, seen, known)) => {
                         let id = details.summary.id.to_string();
+                        // (One for all three: each looks for what the others found.)
+                        let known_as = crate::borrowed::known_as(&about_id, &details.summary.id);
                         // Opened under a name its project no longer has: what the
                         // library knows of it is known of this page too.
                         let from = known.as_ref().unwrap_or(&about_id);
@@ -453,9 +455,9 @@ impl App {
                         app.load_news(generation);
                         app.load_art(about_id.clone(), generation, ui.window().size().width);
                         app.load_tags(about_id.clone(), generation);
-                        app.load_borrowed(about_id.clone(), generation);
-                        app.load_needs(about_id.clone(), generation);
-                        app.load_made(about_id.clone(), generation);
+                        app.load_borrowed(known_as.clone(), generation);
+                        app.load_needs(known_as.clone(), generation);
+                        app.load_made(known_as, generation);
                         app.load_about(about_id, generation);
                         // Asked for from a list: carry on to the install.
                         let direct = {
@@ -592,9 +594,10 @@ impl App {
                 self.clear_compare();
             }
             self.ask_prices_again();
+            // (A page whose source cannot be read shows nothing of the last one either.)
+            self.forget_borrowed(&store);
             store.set_about(SharedString::new());
             store.set_about_lead(SharedString::new());
-            crate::borrowed::clear(&store);
             store.set_hero(slint::Image::default());
             store.set_hero_backdrop(slint::Image::default());
             store.set_poster(slint::Image::default());
@@ -2048,6 +2051,7 @@ impl App {
         }
         self.show_release(ui);
         self.show_safety(ui);
+        self.show_safety_of_version(&ui.global::<Store>());
     }
 
     /// Back, from an app's page: to the page it was opened from, where it was opened

@@ -84,6 +84,11 @@ PUT_TOGETHER = [
     "Players", "Trailer", "On Apple's chips",
     # Under the two figures beside an app's main button, and where a log was saved.
     "reviews on {}", "stars on {}", "votes on {}", "installs a month", "downloads", "recommend it",
+    # Crumpet Fetch 0.14's `install/signature.rs`, where it stands below what is only for
+    # tests, which the gathering stops at.
+    "This file was changed after its maker signed it, so it was not opened. Try again, or get it from another source.",
+    # What a leak held, in one word (see `app_safety`).
+    "names", "passwords", "purchases",
     "sharing it", "downloading it", "Saved to {}", "Made for this system",
     # The steps of a new image of the whole system, two of them in one word (Crumpet
     # Fetch's `os::image_steps`).

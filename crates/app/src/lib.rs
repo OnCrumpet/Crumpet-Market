@@ -66,6 +66,7 @@ mod wiring;
 // What the pages show.
 mod absent;
 mod achievements;
+mod app_safety;
 mod borrowed;
 mod cards;
 pub mod carried;

@@ -1382,6 +1382,10 @@ msgctxt "SettingsWords"
 msgid "Crumpet Market fetches a list that is the same for everyone, from GitHub. Which app you are looking at is not told. Switched off, the list is not fetched, and nothing from it is shown."
 msgstr "Crumpet Market 会从 GitHub 获取一份对所有人都相同的列表，不会告知你正在查看哪个应用。关闭后，不会获取该列表，也不会显示其中的任何内容。"
 
+msgctxt "SettingsWords"
+msgid "Crumpet Market fetches its whole list, about once a day, and searches it on this device. Which app you are looking at is not told. Switched off, the list is not fetched, and nothing from it is shown."
+msgstr "Crumpet Market 大约每天获取一次完整列表，并在此设备上搜索。不会告知你正在查看哪个应用。关闭后，不会获取该列表，也不会显示其中的任何内容。"
+
 msgctxt "SettingsCards"
 msgid "Crumpet Market goes by what its sources say: Steam's adult-only marks, an app's own age rating, and its list of well-known adult sites. A site it has never heard of is not recognised, and most sources say nothing about age at all."
 msgstr "Crumpet Market 依据来源提供的信息判断：Steam 的仅限成人标记、应用自身的年龄分级，以及它收录的知名成人网站列表。它没听说过的网站无法识别，而且大多数来源根本不提供年龄信息。"
@@ -7285,8 +7289,16 @@ msgid "When two listings are one app, Crumpet Market should show them as one. Fi
 msgstr "如果两个条目是同一个应用，Crumpet Market 应该把它们显示为一个。找到另一个条目，Crumpet Market 会替你告诉它的制作者。"
 
 msgctxt "SettingsWords"
+msgid "When you open an Android app's page, Crumpet Market fetches a small part of its file from where the app is downloaded, and looks in it for known trackers on this device. Nobody else is asked. Switched off, trackers are not looked for there, but that part may still be fetched to see which app it is or whether it suits a TV. A file you download is still looked through, on this device."
+msgstr "当你打开 Android 应用的页面时，Crumpet Market 会从该应用的下载处获取其文件的一小部分，并在此设备上查找其中的已知跟踪器。不会询问其他任何人。关闭后，不会在其中查找跟踪器，但仍可能获取这一部分，以确定是哪个应用或它是否适合电视。你下载的文件仍会在此设备上检查。"
+
+msgctxt "SettingsWords"
 msgid "When you open an app's page, it may be told which app it is, and some also its version or your language. Like any website it sees this device's network address. Switched off, it is not asked, and nothing from it is shown."
 msgstr "打开应用页面时，它可能会得知是哪个应用，有些还会得知其版本或你的语言。与任何网站一样，它能看到此设备的网络地址。关闭后，不会向它查询，也不会显示其任何内容。"
+
+msgctxt "SettingsWords"
+msgid "When you open the page of an app that has a website, it is told that website. Like any website it sees this device's network address. Switched off, it is not asked, and nothing from it is shown."
+msgstr "当你打开有网站的应用的页面时，会告知它该网站。与任何网站一样，它能看到此设备的网络地址。关闭后，不会向它查询，也不会显示来自它的任何内容。"
 
 msgctxt "TorrentsPanel"
 msgid "Where it came from"
@@ -7491,6 +7503,14 @@ msgstr "你见过"
 msgctxt "ProtonCards"
 msgid "Your Windows apps"
 msgstr "你的 Windows 应用"
+
+msgctxt "BorrowedSafety"
+msgid "Your account and privacy"
+msgstr "你的账户与隐私"
+
+msgctxt "TvSecurity"
+msgid "Your account and privacy"
+msgstr "你的账户与隐私"
 
 msgctxt "VotePanel"
 msgid "Your answer helps the next person choose. Crumpet Market posts it on GitHub for you, under your GitHub name, with the kind of system and the Proton you ran it on. Anyone can read it."
@@ -7901,6 +7921,10 @@ msgstr "{}。显示的内容都能在这里使用。"
 msgctxt "DetailsBody"
 msgid "{}: see it in full below"
 msgstr "{}：在下方查看全部"
+
+msgctxt "SettingsWords"
+msgid "{}: whole lists about safety and accounts, about once a day. Which app you are looking at is not told."
+msgstr "{}：关于安全和账户的完整列表，大约每天一次。不会告知你正在查看哪个应用。"
 
 msgctxt "TvShell"
 msgid "★  In favourites"

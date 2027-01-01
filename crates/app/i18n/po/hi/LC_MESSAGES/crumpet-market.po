@@ -1384,6 +1384,10 @@ msgctxt "SettingsWords"
 msgid "Crumpet Market fetches a list that is the same for everyone, from GitHub. Which app you are looking at is not told. Switched off, the list is not fetched, and nothing from it is shown."
 msgstr "Crumpet Market, GitHub से एक सूची लाता है जो सबके लिए एक जैसी है। आप कौन-सा ऐप देख रहे हैं, यह नहीं बताया जाता। बंद करने पर सूची नहीं लाई जाती और उसमें से कुछ नहीं दिखाया जाता।"
 
+msgctxt "SettingsWords"
+msgid "Crumpet Market fetches its whole list, about once a day, and searches it on this device. Which app you are looking at is not told. Switched off, the list is not fetched, and nothing from it is shown."
+msgstr "Crumpet Market इसकी पूरी सूची दिन में लगभग एक बार लाता है और इसी डिवाइस पर उसमें खोजता है। आप कौन-सा ऐप देख रहे हैं, यह नहीं बताया जाता। बंद करने पर सूची नहीं लाई जाती और उसमें से कुछ नहीं दिखाया जाता।"
+
 msgctxt "SettingsCards"
 msgid "Crumpet Market goes by what its sources say: Steam's adult-only marks, an app's own age rating, and its list of well-known adult sites. A site it has never heard of is not recognised, and most sources say nothing about age at all."
 msgstr "Crumpet Market वही मानता है जो उसके स्रोत बताते हैं: Steam के केवल-वयस्क चिह्न, ऐप की अपनी आयु रेटिंग, और जानी-मानी वयस्क साइटों की उसकी सूची। जिस साइट के बारे में उसने कभी नहीं सुना, उसे वह नहीं पहचानता, और ज़्यादातर स्रोत आयु के बारे में कुछ बताते ही नहीं।"
@@ -7293,8 +7297,16 @@ msgid "When two listings are one app, Crumpet Market should show them as one. Fi
 msgstr "जब दो लिस्टिंग एक ही ऐप हों, तो Crumpet Market को उन्हें एक दिखाना चाहिए। दूसरी लिस्टिंग खोजें और Crumpet Market आपकी ओर से अपने निर्माताओं को बता देगा।"
 
 msgctxt "SettingsWords"
+msgid "When you open an Android app's page, Crumpet Market fetches a small part of its file from where the app is downloaded, and looks in it for known trackers on this device. Nobody else is asked. Switched off, trackers are not looked for there, but that part may still be fetched to see which app it is or whether it suits a TV. A file you download is still looked through, on this device."
+msgstr "जब आप किसी Android ऐप का पेज खोलते हैं, तो Crumpet Market उसकी फ़ाइल का छोटा-सा हिस्सा वहीं से लाता है जहाँ से ऐप डाउनलोड होता है, और इसी डिवाइस पर उसमें जाने-पहचाने ट्रैकर खोजता है। और किसी से नहीं पूछा जाता। बंद करने पर उसमें ट्रैकर नहीं खोजे जाते, पर वह हिस्सा फिर भी लाया जा सकता है, यह जानने के लिए कि ऐप कौन-सा है या वह टीवी के लिए ठीक है या नहीं। आपकी डाउनलोड की हुई फ़ाइल फिर भी इसी डिवाइस पर जाँची जाती है।"
+
+msgctxt "SettingsWords"
 msgid "When you open an app's page, it may be told which app it is, and some also its version or your language. Like any website it sees this device's network address. Switched off, it is not asked, and nothing from it is shown."
 msgstr "जब आप किसी ऐप का पेज खोलते हैं, तो इसे पता चल सकता है कि कौन-सा ऐप है, और कुछ को उसका संस्करण या आपकी भाषा भी। हर वेबसाइट की तरह इसे इस डिवाइस का नेटवर्क पता दिखता है। बंद करने पर इससे नहीं पूछा जाता और इसका कुछ नहीं दिखाया जाता।"
+
+msgctxt "SettingsWords"
+msgid "When you open the page of an app that has a website, it is told that website. Like any website it sees this device's network address. Switched off, it is not asked, and nothing from it is shown."
+msgstr "जब आप ऐसे ऐप का पेज खोलते हैं जिसकी वेबसाइट है, तो इसे वह वेबसाइट बताई जाती है। किसी भी वेबसाइट की तरह यह इस डिवाइस का नेटवर्क पता देखती है। बंद करने पर इससे नहीं पूछा जाता और इसका कुछ नहीं दिखाया जाता।"
 
 msgctxt "TorrentsPanel"
 msgid "Where it came from"
@@ -7499,6 +7511,14 @@ msgstr "आपने देखा"
 msgctxt "ProtonCards"
 msgid "Your Windows apps"
 msgstr "आपके Windows ऐप"
+
+msgctxt "BorrowedSafety"
+msgid "Your account and privacy"
+msgstr "आपका खाता और निजता"
+
+msgctxt "TvSecurity"
+msgid "Your account and privacy"
+msgstr "आपका खाता और निजता"
 
 msgctxt "VotePanel"
 msgid "Your answer helps the next person choose. Crumpet Market posts it on GitHub for you, under your GitHub name, with the kind of system and the Proton you ran it on. Anyone can read it."
@@ -7927,6 +7947,10 @@ msgstr "{}। यहाँ दिख रहा सब कुछ इस पर �
 msgctxt "DetailsBody"
 msgid "{}: see it in full below"
 msgstr "{}: पूरा नीचे देखें"
+
+msgctxt "SettingsWords"
+msgid "{}: whole lists about safety and accounts, about once a day. Which app you are looking at is not told."
+msgstr "{}: सुरक्षा और खातों की पूरी सूचियाँ, दिन में लगभग एक बार। आप कौन-सा ऐप देख रहे हैं, यह नहीं बताया जाता।"
 
 msgctxt "TvShell"
 msgid "★  In favourites"

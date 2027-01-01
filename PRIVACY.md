@@ -78,11 +78,18 @@ from other people's. The
 - the Internet Archive, with every search, unless switched off;
 - when you open an app's page, places that know more about it: Wikidata, Wikipedia
   (and Wikimedia behind it), OSV.dev, OpenSSF Scorecard, Repology, endoflife.date,
-  GitLab and GitHub, and SteamGridDB and IsThereAnyDeal only with a key of your own.
-  They learn which app it was. Apps from lists you added yourself are never asked about,
-  and each place has a switch of its own (Plugins, Information about apps). On a Mac with
-  one of Apple's chips, Does It ARM's list is fetched from GitHub as well, which is not
-  told which app you look at;
+  GitLab, GitHub, ToS;DR and, for an Android app, Codeberg, and SteamGridDB and
+  IsThereAnyDeal only with a key of your own. They learn which app it was (ToS;DR, its
+  website). Apps from lists you added yourself are never asked about, and each place has
+  a switch of its own (Plugins, Information about apps). On a Mac with one of Apple's
+  chips, Does It ARM's list is fetched from GitHub as well, which is not told which app you
+  look at;
+- CISA, Have I Been Pwned, 2FA Directory and, at GitHub, JustDeleteMe, for their whole
+  lists, about once a day, each with a switch there too. The lists are searched on your
+  device, so none of them learns which app you looked at. Who signed a Windows program and
+  the trackers in an Android app are also looked for on your device, and sent to nobody.
+  A small part of an Android app's file is fetched from its own source, to see which app
+  it is, whether it suits a TV and which trackers it names;
 - when you open Plugins, the website of each plugin that is switched on (GitHub, for a
   few and for those people share there), for its icon, which is then kept; and when you
   open the page of one, Wikidata and Wikipedia, for what it is, unless they are switched

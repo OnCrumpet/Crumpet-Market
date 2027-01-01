@@ -256,6 +256,152 @@ fn the_first_release_is_said_where_it_is_older_than_the_pages_date() {
     assert!(facts.iter().any(|f| f.name == "First released" && f.value == "2020-09-17"));
 }
 
+fn said(notes: Vec<CreditedNote>) -> Vec<(i32, String, String)> {
+    notes.into_iter().map(|note| (note.mark, note.title.to_string(), note.text.to_string())).collect()
+}
+
+/// 2026-12-29.
+const NOW: u64 = 1_798_502_400;
+
+/// What is known of the service, in plain words, each with its place's page to open; one
+/// place each in the credits.
+#[test]
+fn what_is_known_of_its_service_is_said_with_its_date_and_its_place() {
+    let found = known::made_up();
+    let notes = known::of_its_service(&found, NOW);
+    assert!(notes.iter().all(|note| note.link.starts_with("https://") && !note.credit.link.is_empty()));
+    let rows = said(notes);
+    let titles: Vec<&str> = rows.iter().map(|(_, title, _)| title.as_str()).collect();
+    assert_eq!(
+        titles,
+        [
+            "Accounts at lumen.example leaked in 2024",
+            "Two-step sign-in at lumen.example",
+            "Terms of Lumen: grade D",
+            "Deleting an account at lumen.example",
+            "Recommended by Privacy Guides",
+        ]
+    );
+    assert_eq!(
+        rows[0].2,
+        "1.4M accounts: passwords, email addresses, names. If you had one then, change its password."
+    );
+    assert_eq!(rows[1].2, "With a code from an app, a security key, a text message.");
+    assert!(rows[2].2.contains("E: 15 points for, 28 against. The entry last changed on 2026-06-17."), "{}", rows[2].2);
+    assert_eq!(rows.iter().map(|row| row.0).collect::<Vec<_>>(), [1, 0, 1, 1, 0]);
+    let named: Vec<String> = credits_of(&found).iter().map(|c| c.source.to_string()).collect();
+    assert_eq!(
+        named,
+        [
+            "CISA",
+            "IzzyOnDroid",
+            "Exodus Privacy",
+            "Have I Been Pwned",
+            "2FA Directory",
+            "ToS;DR",
+            "JustDeleteMe",
+            "Privacy Guides"
+        ]
+    );
+    // A leak of the last twelve months is a risk, and a service with no second step is told.
+    let mut found = found;
+    found.breaches.as_mut().unwrap().found[0].date = "2026-03-01".to_string();
+    found.two_step.as_mut().unwrap().methods.clear();
+    let rows = said(known::of_its_service(&found, NOW));
+    assert_eq!(rows[0].0, 2);
+    assert_eq!((rows[1].0, rows[1].1.as_str()), (1, "No two-step sign-in listed for lumen.example"));
+    // A second step of a kind that has no words here is said without them.
+    found.two_step.as_mut().unwrap().methods = vec!["carrier-pigeon".to_string()];
+    let rows = said(known::of_its_service(&found, NOW));
+    assert_eq!((rows[1].1.as_str(), rows[1].2.as_str()), ("Two-step sign-in at lumen.example", ""));
+    // What a list says can't be done is said as the list's word.
+    found.leaving.as_mut().unwrap().difficulty = meta::leaving::Difficulty::Impossible;
+    let rows = said(known::of_its_service(&found, NOW));
+    assert_eq!((rows[3].0, rows[3].2.as_str()), (2, "Listed as not possible."));
+    // Nothing known is nothing said: least of all that it is safe.
+    assert!(
+        known::of_its_service(&Meta::default(), NOW).is_empty() && known::of_this_file(&Meta::default()).is_empty()
+    );
+}
+
+/// The file's own: a flaw under attack in this version stands beside the button and first
+/// among its vulnerabilities; what was seen in the file itself goes before what its
+/// manifest named; and who signed it is Windows' word.
+#[test]
+fn what_is_known_of_the_file_says_no_more_than_was_seen() {
+    use crumpet_fetch::looked::{Looked, Signature};
+    use crumpet_fetch::meta::attacked::Attacked;
+    let mut found = known::made_up();
+    let rows = said(known::of_this_file(&found));
+    let titles: Vec<&str> = rows.iter().map(|(_, title, _)| title.as_str()).collect();
+    assert_eq!(titles, ["Attackers have used a flaw in this app", "Matches its published code", "2 known trackers"]);
+    assert_eq!(rows[2].2, "Example Ads, Example Analytics. There may be more that show only once it is downloaded.");
+    assert!(known::attacked_now(&found).is_none());
+
+    // A rebuild that came out different is told as that, and as no risk.
+    found.rebuilt.as_mut().unwrap().same = false;
+    let differs = &said(known::of_this_file(&found))[1];
+    assert_eq!((differs.0, differs.1.as_str()), (1, "A rebuild from its code came out different"));
+    found.rebuilt.as_mut().unwrap().same = true;
+
+    let flaw = found.attacked.take().unwrap().before.unwrap();
+    let flaw_credit = flaw.credit.clone();
+    found.attacked = Some(Attacked { here: vec![flaw], before: None });
+    found.security = Some(crumpet_fetch::meta::security::Security {
+        version: "1.4.2".to_string(),
+        asked: Vec::new(),
+        advisories: Vec::new(),
+        credit: flaw_credit,
+    });
+    let now = known::attacked_now(&found).unwrap();
+    assert_eq!((now.mark, now.title.as_str()), (2, "Version 1.4.2 has a flaw attackers have used"));
+    assert!(now.text.contains("CVE-0000-0001") && now.text.contains("since 2026-11-20"));
+
+    let trackers =
+        crumpet_fetch::trackers::Trackers { found: Vec::new(), whole: true, ..found.trackers.clone().unwrap() };
+    let looked = |signature: Signature| Looked {
+        date: "2026-12-29".to_string(),
+        signature: Some(signature),
+        trackers: Some(trackers.clone()),
+        ..Looked::default()
+    };
+    let mut rows = |signature: Signature| {
+        found.looked = Some(looked(signature));
+        said(known::of_this_file(&found))
+    };
+    let by = rows(Signature::By("Igor Pavlov".to_string()));
+    assert_eq!(by[0], (0, "Signed by Igor Pavlov".into(), "Windows checked the file you got on 2026-12-29.".into()));
+    assert_eq!(by[2].1, "No known trackers", "the whole file was gone through");
+    assert!(by[2].2.contains("428") && by[2].2.contains("2026-12-29"));
+    assert_eq!(rows(Signature::None)[0].0, 1, "many good programs are not signed");
+    assert_eq!(rows(Signature::Unproven("My Own".to_string()))[0].0, 1);
+    assert_eq!(rows(Signature::Broken("VideoLAN".to_string()))[0].0, 2);
+    // Code for crash reports alone is not called a tracker.
+    found.looked = None;
+    let trackers = found.trackers.as_mut().unwrap();
+    trackers.found.truncate(1);
+    trackers.found[0].name = "ACRA".to_string();
+    trackers.found[0].kinds = vec!["Crash reporting".to_string()];
+    assert_eq!(said(known::of_this_file(&found)).last().unwrap().1, "Can send crash reports");
+    // Of one Exodus Privacy gives no kind of, it is not known that it is harmless.
+    found.trackers.as_mut().unwrap().found[0].kinds.clear();
+    assert_eq!(said(known::of_this_file(&found)).last().unwrap().1, "1 known tracker");
+}
+
+/// The name of an app in a repository, a list or a store the person added is told to nobody.
+#[test]
+fn an_app_from_what_the_person_added_is_asked_of_nobody() {
+    for (id, asked) in [
+        ("repo:izzyondroid/org.example.app", true),
+        ("repo:ourcompany/org.example.app", false),
+        ("own:list/app", false),
+        ("fdroid:org.example.app", true),
+        ("github:a/b", true),
+    ] {
+        assert_eq!(!private(&AppId::parse(id).unwrap()), asked, "{id}");
+    }
+}
+
 /// How many people read about it is said in whole months, credited to Wikimedia; the
 /// pages that take money for it are credited too.
 #[test]
@@ -313,4 +459,16 @@ fn what_was_kept_of_a_source_is_only_nothing_where_nobody_said_anything() {
     assert!(nobody_said(&Meta { recommended: recommended.clone(), ..Meta::default() }), "the device's own list");
     let hole = Meta { security: made_up_safety().security, recommended, ..Meta::default() };
     assert!(hole.identity.is_none() && !nobody_said(&hole));
+}
+
+/// What is found of a page's app is kept and looked for under one name, its own, whatever
+/// name the page was opened by: under two, one part took the place of the others.
+#[test]
+fn what_is_known_goes_by_the_apps_own_name() {
+    let id = |id: &str| AppId::parse(id).unwrap();
+    let own = id("github:kestrel-sh/kestrel");
+    for asked in ["github:kestrel-was/windhover", "github:Kestrel-SH/Kestrel", "github:kestrel-sh/kestrel"] {
+        assert_eq!(known_as(&id(asked), &own).to_string(), "github:kestrel-sh/kestrel", "{asked}");
+    }
+    assert_eq!(known_as(&own, &id("torrent:abc")), own, "a torrent on a project's page is the project's");
 }

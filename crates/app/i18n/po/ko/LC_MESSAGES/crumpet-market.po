@@ -1382,6 +1382,10 @@ msgctxt "SettingsWords"
 msgid "Crumpet Market fetches a list that is the same for everyone, from GitHub. Which app you are looking at is not told. Switched off, the list is not fetched, and nothing from it is shown."
 msgstr "Crumpet Market은 모두에게 똑같은 목록을 GitHub에서 가져옵니다. 어떤 앱을 보고 있는지는 알리지 않습니다. 끄면 목록을 가져오지 않고 그 내용도 표시하지 않습니다."
 
+msgctxt "SettingsWords"
+msgid "Crumpet Market fetches its whole list, about once a day, and searches it on this device. Which app you are looking at is not told. Switched off, the list is not fetched, and nothing from it is shown."
+msgstr "Crumpet Market은 전체 목록을 하루에 한 번쯤 가져와 이 기기에서 검색합니다. 어떤 앱을 보고 있는지는 알리지 않습니다. 끄면 목록을 가져오지 않고 그 내용도 표시하지 않습니다."
+
 msgctxt "SettingsCards"
 msgid "Crumpet Market goes by what its sources say: Steam's adult-only marks, an app's own age rating, and its list of well-known adult sites. A site it has never heard of is not recognised, and most sources say nothing about age at all."
 msgstr "Crumpet Market는 소스가 알려 주는 정보를 따릅니다. Steam의 성인 전용 표시, 앱 자체의 연령 등급, 그리고 잘 알려진 성인 사이트 목록입니다. 처음 보는 사이트는 알아보지 못하며, 대부분의 소스는 연령 정보를 전혀 제공하지 않습니다."
@@ -7285,8 +7289,16 @@ msgid "When two listings are one app, Crumpet Market should show them as one. Fi
 msgstr "두 항목이 같은 앱이라면 Crumpet Market는 하나로 보여 줘야 합니다. 다른 항목을 찾으면 Crumpet Market가 대신 제작자에게 알립니다."
 
 msgctxt "SettingsWords"
+msgid "When you open an Android app's page, Crumpet Market fetches a small part of its file from where the app is downloaded, and looks in it for known trackers on this device. Nobody else is asked. Switched off, trackers are not looked for there, but that part may still be fetched to see which app it is or whether it suits a TV. A file you download is still looked through, on this device."
+msgstr "Android 앱의 페이지를 열면 Crumpet Market이 앱을 내려받는 곳에서 파일의 작은 일부를 가져와 이 기기에서 알려진 추적기를 찾습니다. 다른 누구에게도 묻지 않습니다. 끄면 추적기를 찾지 않지만, 어떤 앱인지 또는 TV에 맞는지 알아보려고 그 부분을 가져올 수는 있습니다. 내려받은 파일은 계속 이 기기에서 살펴봅니다."
+
+msgctxt "SettingsWords"
 msgid "When you open an app's page, it may be told which app it is, and some also its version or your language. Like any website it sees this device's network address. Switched off, it is not asked, and nothing from it is shown."
 msgstr "앱 페이지를 열면 이 서비스가 어떤 앱인지(일부는 앱 버전이나 사용 언어도) 알게 될 수 있습니다. 다른 웹사이트처럼 이 기기의 네트워크 주소도 봅니다. 끄면 물어보지 않고 그곳의 내용도 표시하지 않습니다."
+
+msgctxt "SettingsWords"
+msgid "When you open the page of an app that has a website, it is told that website. Like any website it sees this device's network address. Switched off, it is not asked, and nothing from it is shown."
+msgstr "웹사이트가 있는 앱의 페이지를 열면 그 웹사이트를 알립니다. 다른 웹사이트와 마찬가지로 이 기기의 네트워크 주소를 볼 수 있습니다. 끄면 묻지 않고 그 내용도 표시하지 않습니다."
 
 msgctxt "TorrentsPanel"
 msgid "Where it came from"
@@ -7491,6 +7503,14 @@ msgstr "내가 본 가격"
 msgctxt "ProtonCards"
 msgid "Your Windows apps"
 msgstr "내 Windows 앱"
+
+msgctxt "BorrowedSafety"
+msgid "Your account and privacy"
+msgstr "내 계정과 개인정보"
+
+msgctxt "TvSecurity"
+msgid "Your account and privacy"
+msgstr "내 계정과 개인정보"
 
 msgctxt "VotePanel"
 msgid "Your answer helps the next person choose. Crumpet Market posts it on GitHub for you, under your GitHub name, with the kind of system and the Proton you ran it on. Anyone can read it."
@@ -7901,6 +7921,10 @@ msgstr "{}. 표시된 항목은 모두 이 기기에서 작동합니다."
 msgctxt "DetailsBody"
 msgid "{}: see it in full below"
 msgstr "{}: 아래에서 자세히 보기"
+
+msgctxt "SettingsWords"
+msgid "{}: whole lists about safety and accounts, about once a day. Which app you are looking at is not told."
+msgstr "{}: 보안과 계정에 관한 전체 목록, 하루에 한 번쯤. 어떤 앱을 보고 있는지는 알리지 않습니다."
 
 msgctxt "TvShell"
 msgid "★  In favourites"

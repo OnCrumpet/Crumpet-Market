@@ -1384,6 +1384,10 @@ msgctxt "SettingsWords"
 msgid "Crumpet Market fetches a list that is the same for everyone, from GitHub. Which app you are looking at is not told. Switched off, the list is not fetched, and nothing from it is shown."
 msgstr "Crumpet Market holt von GitHub eine Liste, die für alle gleich ist. Welche App du gerade ansiehst, wird nicht mitgeteilt. Ausgeschaltet wird die Liste nicht geholt und nichts daraus gezeigt."
 
+msgctxt "SettingsWords"
+msgid "Crumpet Market fetches its whole list, about once a day, and searches it on this device. Which app you are looking at is not told. Switched off, the list is not fetched, and nothing from it is shown."
+msgstr "Crumpet Market lädt die ganze Liste etwa einmal am Tag und durchsucht sie auf diesem Gerät. Welche App du dir ansiehst, wird nicht mitgeteilt. Ausgeschaltet wird die Liste nicht geladen und nichts daraus angezeigt."
+
 msgctxt "SettingsCards"
 msgid "Crumpet Market goes by what its sources say: Steam's adult-only marks, an app's own age rating, and its list of well-known adult sites. A site it has never heard of is not recognised, and most sources say nothing about age at all."
 msgstr "Crumpet Market richtet sich nach den Angaben seiner Quellen: den Kennzeichnungen „nur für Erwachsene“ von Steam, der Altersfreigabe der App selbst und seiner Liste bekannter Websites für Erwachsene. Eine Website, die Crumpet Market nicht kennt, wird nicht erkannt, und die meisten Quellen machen gar keine Altersangaben."
@@ -7293,8 +7297,16 @@ msgid "When two listings are one app, Crumpet Market should show them as one. Fi
 msgstr "Wenn zwei Einträge dieselbe App sind, sollte Crumpet Market sie als einen zeigen. Such den anderen Eintrag, und Crumpet Market sagt es seinen Machern für dich."
 
 msgctxt "SettingsWords"
+msgid "When you open an Android app's page, Crumpet Market fetches a small part of its file from where the app is downloaded, and looks in it for known trackers on this device. Nobody else is asked. Switched off, trackers are not looked for there, but that part may still be fetched to see which app it is or whether it suits a TV. A file you download is still looked through, on this device."
+msgstr "Wenn du die Seite einer Android-App öffnest, lädt Crumpet Market einen kleinen Teil ihrer Datei von dort, wo die App heruntergeladen wird, und sucht darin auf diesem Gerät nach bekannten Trackern. Sonst wird niemand gefragt. Ausgeschaltet wird dort nicht nach Trackern gesucht, dieser Teil aber womöglich trotzdem geladen, um zu sehen, welche App es ist oder ob sie sich für einen Fernseher eignet. Eine Datei, die du herunterlädst, wird weiterhin auf diesem Gerät durchsucht."
+
+msgctxt "SettingsWords"
 msgid "When you open an app's page, it may be told which app it is, and some also its version or your language. Like any website it sees this device's network address. Switched off, it is not asked, and nothing from it is shown."
 msgstr "Wenn du die Seite einer App öffnest, erfährt diese Stelle möglicherweise, um welche App es geht, manche auch ihre Version oder deine Sprache. Wie jede Website sieht sie die Netzwerkadresse dieses Geräts. Ausgeschaltet wird dort nicht gefragt und nichts von dort gezeigt."
+
+msgctxt "SettingsWords"
+msgid "When you open the page of an app that has a website, it is told that website. Like any website it sees this device's network address. Switched off, it is not asked, and nothing from it is shown."
+msgstr "Wenn du die Seite einer App öffnest, die eine Website hat, wird diese Website mitgeteilt. Wie jede Website sieht der Dienst die Netzwerkadresse dieses Geräts. Ausgeschaltet wird er nicht gefragt und nichts von ihm angezeigt."
 
 msgctxt "TorrentsPanel"
 msgid "Where it came from"
@@ -7499,6 +7511,14 @@ msgstr "Von dir gesehen"
 msgctxt "ProtonCards"
 msgid "Your Windows apps"
 msgstr "Deine Windows-Apps"
+
+msgctxt "BorrowedSafety"
+msgid "Your account and privacy"
+msgstr "Dein Konto und deine Privatsphäre"
+
+msgctxt "TvSecurity"
+msgid "Your account and privacy"
+msgstr "Dein Konto und deine Privatsphäre"
 
 msgctxt "VotePanel"
 msgid "Your answer helps the next person choose. Crumpet Market posts it on GitHub for you, under your GitHub name, with the kind of system and the Proton you ran it on. Anyone can read it."
@@ -7927,6 +7947,10 @@ msgstr "{}. Alles Gezeigte läuft hier."
 msgctxt "DetailsBody"
 msgid "{}: see it in full below"
 msgstr "{}: weiter unten ganz lesen"
+
+msgctxt "SettingsWords"
+msgid "{}: whole lists about safety and accounts, about once a day. Which app you are looking at is not told."
+msgstr "{}: ganze Listen zu Sicherheit und Konten, etwa einmal am Tag. Welche App du dir ansiehst, wird nicht mitgeteilt."
 
 msgctxt "TvShell"
 msgid "★  In favourites"
