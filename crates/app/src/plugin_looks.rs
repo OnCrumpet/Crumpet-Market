@@ -97,6 +97,8 @@ const LOOKS: &[Look] = &[
     look("repo", From::Mark(4), "", ""),                                            // (not shown)
     look("retro", From::Mark(5), "", ""),                                           // (not shown)
     look("launcher", From::Mark(5), "", ""),                                        // (not shown)
+    look("addon", From::Mark(5), "", ""),                                           // (not shown)
+    look("ext", From::Letters, "", ""),                                             // (not shown)
     look("epic", From::At("https://github.com/EpicGames.png"), "https://store.epicgames.com/", "Q59510068"), // (not shown)
     look("amazon", From::Site("www.amazon.com"), "", ""), // (not shown)
     look("xcloud", From::Site("www.xbox.com"), "https://www.xbox.com/play", "Q64487188"), // (not shown)

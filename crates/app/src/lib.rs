@@ -257,6 +257,8 @@ struct MakesWay {
     line: slint::SharedString,
     /// Those it may take the place of, as the line says.
     names: Vec<String>,
+    /// How often that was asked: an earlier question's late answer is not the page's.
+    asked: u32,
 }
 
 /// The app currently on the details page.

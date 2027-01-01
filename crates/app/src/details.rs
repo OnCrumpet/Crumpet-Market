@@ -631,6 +631,8 @@ impl App {
         let adds = AppId::parse(id).is_some_and(|id| has_add_ons(id.source));
         if !(switching && adds) {
             store.set_add_ons(ModelRc::default());
+            store.set_made_for_it(ModelRc::default());
+            store.set_made_for_it_more(SharedString::new());
         }
         store.set_is_favourite(self.state().is_favourite(id));
         let name = known.as_ref().map(|card| card.name.to_string()).unwrap_or_default();
@@ -700,9 +702,6 @@ impl App {
         store.set_license_kind(SharedString::new());
         store.set_technical(ModelRc::default());
         store.set_reviews_more(false);
-        store.set_add_ons(ModelRc::default());
-        store.set_made_for_it(ModelRc::default());
-        store.set_made_for_it_more(SharedString::new());
         store.set_add_ons_free(false);
         store.set_add_on_to(AppCard::default());
         self.clear_same(ui);
@@ -1339,13 +1338,15 @@ impl App {
     pub(crate) fn say_what_makes_way(self: &Arc<Self>, ui: &AppWindow) {
         let store = ui.global::<Store>();
         let id = store.get_app().id.to_string();
-        {
+        let asked = {
             let mut said = self.makes_way_said.lock().unwrap();
             if said.id != id {
                 *said = crate::MakesWay { id: id.clone(), ..Default::default() };
                 store.set_makes_way(SharedString::new());
             }
-        }
+            said.asked += 1;
+            said.asked
+        };
         let Some(name) = id.strip_prefix("aur:").map(str::to_string) else { return };
         self.job(
             move |app| {
@@ -1370,8 +1371,13 @@ impl App {
                 let store = ui.global::<Store>();
                 let options = store.get_options();
                 let Some(mut row) = options.row_data(0).filter(|_| store.get_app().id == id.as_str()) else { return };
-                let now = crate::MakesWay { id: id.clone(), line: line.clone(), names };
-                let before = std::mem::replace(&mut *app.makes_way_said.lock().unwrap(), now).line;
+                let mut said = app.makes_way_said.lock().unwrap();
+                if said.id != id || said.asked != asked {
+                    return;
+                }
+                said.names = names;
+                let before = std::mem::replace(&mut said.line, line.clone());
+                drop(said);
                 store.set_makes_way(line.clone());
                 let mut steps: Vec<SharedString> = row.steps.iter().filter(|step| *step != before).collect();
                 if !line.is_empty() {
@@ -1801,10 +1807,12 @@ impl App {
             move |app| app.catalog().community_add_ons(&id),
             move |app, ui, found| {
                 let store = ui.global::<Store>();
-                if found.apps.is_empty() || store.get_app().id != shown.as_str() {
+                if store.get_app().id != shown.as_str() {
                     return;
                 }
                 let more = match (found.whole, found.more) {
+                    // (Nothing to have more of. What another source had is taken away.)
+                    _ if found.apps.is_empty() => SharedString::new(),
                     (false, _) => l("Not every site answered, so there may be more."),
                     (true, true) => l("There are more. Search for one by its name to find it."),
                     (true, false) => SharedString::new(),
