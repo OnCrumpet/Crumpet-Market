@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/social-preview.png" width="880" alt="Banner: Crumpet Market, the app store for every app store, beside its Discover page">
+  <img src="docs/social-preview.png" width="880" alt="Banner: Crumpet Market. Every app. Every screen. The app store for every app store, beside its Discover page">
 </p>
 
 <h1 align="center">
@@ -12,7 +12,8 @@ It works on Linux, Windows, macOS and Android, on a desktop, a phone or a TV, wi
 and no tracking. (Formerly Crumpet Store, and before that Bilby.)
 
 <p align="center">
-  <b>One store for all your software, wherever it comes from.</b><br>
+  <b>Every app. Every screen.</b><br>
+  One store for all your software, wherever it comes from.<br>
   Stores, package managers, developers' release pages and torrents, in one place,<br>
   with a plain word on how far each of them can be trusted.<br>
   For Linux, Windows, macOS and Android, on a desktop, a phone or a TV.<br>

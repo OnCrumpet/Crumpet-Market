@@ -66,7 +66,8 @@ Questions that find the most faults in apps like this one.
 - Closing a page does not lose what it started: an install, an update, the busy mark.
 - Desk, phone and TV can all do it, in twelve languages, with a name for screen readers.
 - `Cargo.toml` names one Fetch commit in every line, and not an older one than `main` does.
-- No file for another system or processor is offered, and every hidden file has its reason.
+- No file that won't run on the device is offered, the page says plainly when an app runs
+  through a helper such as Proton or Teacake, and every hidden file has its reason.
 
 ## Two reviewers
 

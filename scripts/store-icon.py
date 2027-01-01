@@ -165,7 +165,7 @@ def banner(inner):
 
 def social(inner):
     """The README's banner and GitHub's link preview (1280 x 640): the icon, the name
-    and what it is (the app store for every app store), beside the Discover page (docs/screenshots/desktop-discover.png,
+    its slogan and what it is (the app store for every app store), beside the Discover page (docs/screenshots/desktop-discover.png,
     taken first)."""
     import base64
 
@@ -176,11 +176,12 @@ def social(inner):
     words = "".join(
         f'<text x="80" y="{y}" font-family="Rubik" font-weight="{w}" font-size="{size}" fill="{c}">{t}</text>'
         for y, w, size, c, t in [
-            (318, 700, 48, "#eceef3", "The app store for"),
-            (376, 700, 48, "#eceef3", "every app store."),
-            (466, 400, 25, "#aab2c5", "Flathub · Steam · GOG · GitHub and more"),
-            (502, 400, 25, "#aab2c5", "Only what runs on your device"),
-            (538, 400, 25, "#aab2c5", "Linux · Windows · macOS · Android · TV"),
+            (318, 700, 48, "#eceef3", "Every app."),
+            (376, 700, 48, "#eceef3", "Every screen."),
+            (440, 400, 25, "#eceef3", "The app store for every app store"),
+            (486, 400, 25, "#aab2c5", "Flathub · Steam · GOG · GitHub and more"),
+            (522, 400, 25, "#aab2c5", "Only what runs on your device"),
+            (558, 400, 25, "#aab2c5", "Linux · Windows · macOS · Android · TV"),
         ]
     )
     return (
