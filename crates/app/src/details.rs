@@ -323,6 +323,11 @@ impl App {
             store.set_query(query.into());
             return self.search(ui, query);
         }
+        // Every page is come to through here, also from what another Crumpet app wrote in the
+        // library they share.
+        if AppId::parse(id).is_some_and(|id| crate::not_yet::is(id.source)) {
+            return self.toast(ui, "Crumpet Market has no page for this yet.", true);
+        }
         // Something for adults: ask first, once, or for the PIN; never in Family mode.
         let listed_adult = find_card(&store, id).is_some_and(|card| card.adult)
             || id.strip_prefix("web:").and_then(crumpet_fetch::source::web::listed).is_some_and(|site| site.adult)

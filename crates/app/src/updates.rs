@@ -566,6 +566,8 @@ impl App {
         library
             .filter(|a| !(self.kept_by.is_some() && is_own(self.store_app.as_ref(), &a.id)) && !a.without_updates())
             .filter_map(|a| Some((AppId::parse(&a.id)?, a.version.clone())))
+            // (Of a source that is not offered yet: the Crumpet app that put it here asks.)
+            .filter(|(id, _)| !crate::not_yet::is(id.source))
             .collect()
     }
 

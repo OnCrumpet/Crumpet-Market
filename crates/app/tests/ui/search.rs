@@ -1945,3 +1945,25 @@ fn a_link_to_what_has_no_page_yet_is_searched_for() {
     s.app.open_target(&s.ui, "flathub:io.quillpad.Quillpad");
     assert!(s.store().get_details_open());
 }
+
+/// The same of what another Crumpet app wrote in the library they share, and of an id that
+/// is not put right: no page opens, and its source is not asked about newer versions.
+#[test]
+fn what_another_crumpet_app_saved_is_listed_but_has_no_page_yet() {
+    let seed = r#"{"settings":{"welcomed":true},
+        "library":[{"id":"itch:quillworks/lantern-hollow","name":"Lantern Hollow","version":"1"}],
+        "favourites":[{"id":"freetogame:1","name":"Tidewater"}]}"#;
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = start_with("linux-x64-debian", shell, Some(seed));
+        assert_eq!(s.store().get_library().row_count(), 1, "{shell:?}");
+        for id in ["itch:quillworks/lantern-hollow", "freetogame:1"] {
+            s.app.open(&s.ui, id);
+            assert!(!s.store().get_details_open(), "{shell:?}: {id}");
+            assert_eq!(s.store().get_toast(), "Crumpet Market has no page for this yet.", "{shell:?}: {id}");
+        }
+        s.app.open_target(&s.ui, "freetogame:abc");
+        assert!(!s.store().get_details_open(), "{shell:?}");
+        s.app.check_updates(&s.ui, true);
+        assert!(!s.store().get_toast().contains("check 1 app"), "{shell:?}: {}", s.store().get_toast());
+    }
+}

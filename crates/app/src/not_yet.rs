@@ -1,6 +1,7 @@
 //! What Crumpet Fetch can find and Crumpet Market has no page, button or switch for yet. It
 //! stays off, so that nothing is offered that cannot be installed from here. Whoever builds
-//! the interface for one takes its line out.
+//! the interface for one takes its line out. (Another Crumpet app may have put one in the
+//! library they share: it is listed, and neither opened nor asked about.)
 
 use crumpet_fetch::model::SourceKind;
 

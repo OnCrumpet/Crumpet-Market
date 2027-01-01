@@ -439,6 +439,10 @@ impl App {
                 let catalog = app.catalog();
                 let (mut ready, mut left) = (Vec::new(), Vec::new());
                 for (id, name, brought) in wanted {
+                    if crate::not_yet::is(id.source) {
+                        left.push(name);
+                        continue;
+                    }
                     // What the Install button on its page would ask first is not skipped
                     // here: a source nobody vets needs its warning read, and anything
                     // from one that came by a list needs a look at its page; licences it
