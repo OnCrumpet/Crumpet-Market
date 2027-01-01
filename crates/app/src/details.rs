@@ -464,7 +464,7 @@ impl App {
                         // For one from the AUR: which other package of the app it replaces.
                         app.say_what_makes_way(ui);
                         // And what is sold to add to it, or the game it adds to.
-                        app.load_add_ons(ui);
+                        app.load_add_ons();
                         // A torrent the chosen client already has: how far it has got.
                         // (Its own page, or a project's that offers one Crumpet Market is fetching.)
                         let fetching = app.torrents.as_ref().is_some_and(|client| client.progress(&id).is_some());
@@ -1777,7 +1777,7 @@ impl App {
 
     /// A game's or an app's add-ons, and for an add-on what it is for. Extra: without an
     /// answer the page has neither.
-    pub(crate) fn load_add_ons(self: &Arc<Self>, ui: &AppWindow) {
+    pub(crate) fn load_add_ons(self: &Arc<Self>) {
         let Some(id) = self.current.lock().unwrap().details.as_ref().map(|d| d.summary.id.clone()) else { return };
         self.load_made_for_it(id.clone());
         let known = crumpet_fetch_install::community::is_one(&id);
