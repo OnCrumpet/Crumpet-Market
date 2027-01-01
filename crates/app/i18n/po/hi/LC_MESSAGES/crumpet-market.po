@@ -2164,10 +2164,6 @@ msgctxt "SettingsWords"
 msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown, except from GitHub, GitLab and Codeberg, where anyone can publish: from there, only what people picked is offered."
 msgstr "बड़े बच्चों के लिए रेटेड गेम और ऐप भी नहीं दिखाए जाते, आपके देश की रेटिंग (PEGI, ESRB, USK) या ऐप की अपनी रेटिंग के अनुसार। बहुत से ऐप की कोई रेटिंग नहीं होती, और वे दिखाए जाते हैं। GitHub, GitLab और Codeberg इसका अपवाद हैं, जहाँ कोई भी प्रकाशित कर सकता है: वहाँ से केवल लोगों के चुने हुए ऐप दिखाए जाते हैं।"
 
-msgctxt "OwnedGames"
-msgid "Games you own there and have not installed. Open one to install it."
-msgstr "वे गेम जो वहाँ आपके हैं और आपने इंस्टॉल नहीं किए हैं। इंस्टॉल करने के लिए कोई एक खोलें।"
-
 msgctxt "SettingsWords"
 msgid "Games you put on your Steam or GOG wishlist are added to your Favourites, where Crumpet Market shows their price and tells you when one goes on sale. Crumpet Market looks when you sign in, then again from time to time: GOG's a few times a day, and Steam's whenever your Steam library is brought up to date. A game you take out of your Favourites is not added again."
 msgstr "आप अपनी Steam या GOG विशलिस्ट में जो गेम डालते हैं, वे आपके पसंदीदा में जुड़ जाते हैं, जहाँ Crumpet Market उनकी कीमत दिखाता है और किसी के सेल पर आने पर आपको बताता है। Crumpet Market आपके साइन इन करने पर देखता है, फिर समय-समय पर: GOG की दिन में कुछ बार, और Steam की हर बार जब आपकी Steam लाइब्रेरी अपडेट होती है। जो गेम आप पसंदीदा से हटा देते हैं, वह फिर से नहीं जोड़ा जाता।"
@@ -2251,6 +2247,10 @@ msgstr "पिछले सिस्टम पर वापस जाएँ"
 msgctxt "ListenBody"
 msgid "Go on listening"
 msgstr "सुनना जारी रखें"
+
+msgctxt "ShelfLetters"
+msgid "Go to {}"
+msgstr "{} पर जाएँ"
 
 msgctxt "CheckSaid"
 msgid "Good"
@@ -2515,6 +2515,10 @@ msgid "Installed"
 msgstr "इंस्टॉल है"
 
 msgctxt "DetailsBody"
+msgid "Installed"
+msgstr "इंस्टॉल है"
+
+msgctxt "ShelfTile"
 msgid "Installed"
 msgstr "इंस्टॉल है"
 
@@ -3915,6 +3919,14 @@ msgstr "या फ़ोल्डर का पूरा पाथ लिखे�
 msgctxt "PluginsBody"
 msgid "Order"
 msgstr "क्रम"
+
+msgctxt "ShelfBody"
+msgid "Order: {}"
+msgstr "क्रम: {}"
+
+msgctxt "TvShelf"
+msgid "Order: {}"
+msgstr "क्रम: {}"
 
 msgctxt "SettingsCards"
 msgid "Other devices"
@@ -5464,14 +5476,6 @@ msgctxt "LibraryBody"
 msgid "Show all installed apps"
 msgstr "सभी इंस्टॉल किए गए ऐप दिखाएँ"
 
-msgctxt "LibraryBody"
-msgid "Show all of your Epic games"
-msgstr "अपने सभी Epic गेम दिखाएँ"
-
-msgctxt "LibraryBody"
-msgid "Show all of your GOG games"
-msgstr "अपने सभी GOG गेम दिखाएँ"
-
 msgctxt "Clamped"
 msgid "Show all of {}"
 msgstr "{} पूरा दिखाएँ"
@@ -5496,10 +5500,6 @@ msgctxt "MobileShell"
 msgid "Show all {}"
 msgstr "सभी {} दिखाएँ"
 
-msgctxt "OwnedGames"
-msgid "Show all {}"
-msgstr "सभी {} दिखाएँ"
-
 msgctxt "SystemBody"
 msgid "Show all {}"
 msgstr "सभी {} दिखाएँ"
@@ -5512,10 +5512,6 @@ msgctxt "LibraryBody"
 msgid "Show fewer"
 msgstr "कम दिखाएँ"
 
-msgctxt "OwnedGames"
-msgid "Show fewer"
-msgstr "कम दिखाएँ"
-
 msgctxt "SystemBody"
 msgid "Show fewer"
 msgstr "कम दिखाएँ"
@@ -5523,14 +5519,6 @@ msgstr "कम दिखाएँ"
 msgctxt "LibraryBody"
 msgid "Show fewer installed apps"
 msgstr "कम इंस्टॉल किए गए ऐप दिखाएँ"
-
-msgctxt "LibraryBody"
-msgid "Show fewer of your Epic games"
-msgstr "अपने कम Epic गेम दिखाएँ"
-
-msgctxt "LibraryBody"
-msgid "Show fewer of your GOG games"
-msgstr "अपने कम GOG गेम दिखाएँ"
 
 msgctxt "ActivityBox"
 msgid "Show in folder"
@@ -6668,7 +6656,15 @@ msgctxt "PluginsBody"
 msgid "Try again"
 msgstr "फिर कोशिश करें"
 
+msgctxt "ShelfBody"
+msgid "Try again"
+msgstr "फिर कोशिश करें"
+
 msgctxt "SoundSection"
+msgid "Try again"
+msgstr "फिर कोशिश करें"
+
+msgctxt "TvShelf"
 msgid "Try again"
 msgstr "फिर कोशिश करें"
 
@@ -7699,14 +7695,6 @@ msgstr "आपके सिस्टम की कीरिंग लॉक ह�
 msgctxt "ComparePanel"
 msgid "Yours"
 msgstr "आपका"
-
-msgctxt "LibraryBody"
-msgid "Yours on Epic"
-msgstr "Epic पर आपके गेम"
-
-msgctxt "LibraryBody"
-msgid "Yours on GOG"
-msgstr "GOG पर आपके गेम"
 
 msgctxt "ExtrasPanel"
 msgid "Yours with the game on GOG. Each is saved to your downloads folder."

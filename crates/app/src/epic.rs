@@ -10,7 +10,7 @@
 
 use crate::accounts::{close_signin_window, ViaBrowser, SIGNIN_WINDOW};
 use crate::i18n::trn;
-use crate::{App, AppCard, AppWindow, Shell, Store};
+use crate::{App, AppWindow, Shell, Store};
 use crumpet_fetch::account::EpicAccount;
 use crumpet_fetch::library::{Library, Opened};
 use crumpet_fetch::model::{AppId, AppSummary, SourceKind};
@@ -302,10 +302,5 @@ impl App {
         let mut seen = std::collections::HashSet::new();
         games.retain(|game| seen.insert(game.id.clone()));
         games
-    }
-
-    /// Those that are not on this device: each opens its page, to install it from there.
-    pub(crate) fn epic_owned_cards(&self, state: &crate::state::State) -> Vec<AppCard> {
-        self.not_here_yet(state, SourceKind::Epic, self.epic_owned())
     }
 }

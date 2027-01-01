@@ -52,6 +52,7 @@ mod reviews;
 mod sales;
 mod search;
 mod settings;
+mod shelf;
 mod sideways;
 mod spoken;
 mod switching;

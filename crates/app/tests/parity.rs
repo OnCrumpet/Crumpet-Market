@@ -43,7 +43,7 @@ fn used(files: &[&str]) -> BTreeSet<String> {
 }
 
 /// What the desktop and the phone layouts are both built from.
-const SHARED: [&str; 13] = [
+const SHARED: [&str; 14] = [
     "categories.slint",
     "details.slint",
     "home-tabs.slint",
@@ -54,6 +54,7 @@ const SHARED: [&str; 13] = [
     "plugins.slint",
     "plugin-settings.slint",
     "library.slint",
+    "shelf.slint",
     "system.slint",
     "tips.slint",
     "widgets.slint",
@@ -131,6 +132,21 @@ fn a_tv_can_do_with_radio_and_podcasts_what_the_others_can() {
     assert!(seen > 10, "only {seen} were found");
 }
 
+/// What the person owns in a store has a store of its own too, `Shelf`, and a page of its own on
+/// a TV: whatever the computer's and the phone's can ask of it, the TV's can.
+#[test]
+fn a_tv_can_do_with_the_stores_pages_what_the_others_can() {
+    let (shown, tv) = (ui("shelf.slint"), ui("tv-shelf.slint") + &ui("tv.slint"));
+    let (asked, missing): (Vec<&str>, Vec<&str>) = shown
+        .lines()
+        .filter_map(|line| line.trim().strip_prefix("callback ")?.split_once('('))
+        .map(|(name, _)| name)
+        .filter(|name| shown.contains(&format!("Shelf.{name}(")))
+        .partition(|name| tv.contains(&format!("Shelf.{name}(")));
+    assert!(missing.is_empty(), "a TV cannot do {missing:?}");
+    assert!(asked.len() > 5, "only {asked:?} were found");
+}
+
 /// The desktop and the phone draw text in the sizes of one scale (`Theme.text-*`), and
 /// their boxes with its corners: a size typed in by hand drifts from the rest. Only
 /// the few large titles, each in one place, are sized by themselves.
@@ -142,6 +158,7 @@ fn text_and_corners_keep_to_the_theme() {
         "details",
         "home-tabs",
         "library",
+        "shelf",
         "settings",
         "dropdown",
         "plugins",

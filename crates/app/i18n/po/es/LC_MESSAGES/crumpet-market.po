@@ -2164,10 +2164,6 @@ msgctxt "SettingsWords"
 msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown, except from GitHub, GitLab and Codeberg, where anyone can publish: from there, only what people picked is offered."
 msgstr "También se dejan fuera los juegos y apps clasificados para niños mayores, según la clasificación de tu país (PEGI, ESRB, USK) o la de la propia app. Muchas apps no tienen clasificación, y esas se muestran. La excepción son GitHub, GitLab y Codeberg, donde cualquiera puede publicar: de ahí solo se ofrece lo que han elegido personas."
 
-msgctxt "OwnedGames"
-msgid "Games you own there and have not installed. Open one to install it."
-msgstr "Juegos que tienes allí y no has instalado. Abre uno para instalarlo."
-
 msgctxt "SettingsWords"
 msgid "Games you put on your Steam or GOG wishlist are added to your Favourites, where Crumpet Market shows their price and tells you when one goes on sale. Crumpet Market looks when you sign in, then again from time to time: GOG's a few times a day, and Steam's whenever your Steam library is brought up to date. A game you take out of your Favourites is not added again."
 msgstr "Los juegos que pones en tu lista de deseos de Steam o GOG se añaden a tus Favoritos, donde Crumpet Market muestra su precio y te avisa cuando alguno está en oferta. Crumpet Market mira cuando inicias sesión y luego de vez en cuando: la de GOG varias veces al día, y la de Steam cada vez que se actualiza tu biblioteca de Steam. Un juego que quitas de tus Favoritos no se vuelve a añadir."
@@ -2251,6 +2247,10 @@ msgstr "Volver al sistema anterior"
 msgctxt "ListenBody"
 msgid "Go on listening"
 msgstr "Seguir escuchando"
+
+msgctxt "ShelfLetters"
+msgid "Go to {}"
+msgstr "Ir a {}"
 
 msgctxt "CheckSaid"
 msgid "Good"
@@ -2515,6 +2515,10 @@ msgid "Installed"
 msgstr "Instalada"
 
 msgctxt "DetailsBody"
+msgid "Installed"
+msgstr "Instalada"
+
+msgctxt "ShelfTile"
 msgid "Installed"
 msgstr "Instalada"
 
@@ -3915,6 +3919,14 @@ msgstr "O escribe la ruta completa de una carpeta y pulsa Enter"
 msgctxt "PluginsBody"
 msgid "Order"
 msgstr "Orden"
+
+msgctxt "ShelfBody"
+msgid "Order: {}"
+msgstr "Orden: {}"
+
+msgctxt "TvShelf"
+msgid "Order: {}"
+msgstr "Orden: {}"
 
 msgctxt "SettingsCards"
 msgid "Other devices"
@@ -5464,14 +5476,6 @@ msgctxt "LibraryBody"
 msgid "Show all installed apps"
 msgstr "Mostrar todas las apps instaladas"
 
-msgctxt "LibraryBody"
-msgid "Show all of your Epic games"
-msgstr "Mostrar todos tus juegos de Epic"
-
-msgctxt "LibraryBody"
-msgid "Show all of your GOG games"
-msgstr "Mostrar todos tus juegos de GOG"
-
 msgctxt "Clamped"
 msgid "Show all of {}"
 msgstr "Mostrar todo: {}"
@@ -5496,10 +5500,6 @@ msgctxt "MobileShell"
 msgid "Show all {}"
 msgstr "Mostrar todo ({})"
 
-msgctxt "OwnedGames"
-msgid "Show all {}"
-msgstr "Mostrar todo ({})"
-
 msgctxt "SystemBody"
 msgid "Show all {}"
 msgstr "Mostrar todo ({})"
@@ -5512,10 +5512,6 @@ msgctxt "LibraryBody"
 msgid "Show fewer"
 msgstr "Mostrar menos"
 
-msgctxt "OwnedGames"
-msgid "Show fewer"
-msgstr "Mostrar menos"
-
 msgctxt "SystemBody"
 msgid "Show fewer"
 msgstr "Mostrar menos"
@@ -5523,14 +5519,6 @@ msgstr "Mostrar menos"
 msgctxt "LibraryBody"
 msgid "Show fewer installed apps"
 msgstr "Mostrar menos apps instaladas"
-
-msgctxt "LibraryBody"
-msgid "Show fewer of your Epic games"
-msgstr "Mostrar menos de tus juegos de Epic"
-
-msgctxt "LibraryBody"
-msgid "Show fewer of your GOG games"
-msgstr "Mostrar menos de tus juegos de GOG"
 
 msgctxt "ActivityBox"
 msgid "Show in folder"
@@ -6668,7 +6656,15 @@ msgctxt "PluginsBody"
 msgid "Try again"
 msgstr "Reintentar"
 
+msgctxt "ShelfBody"
+msgid "Try again"
+msgstr "Reintentar"
+
 msgctxt "SoundSection"
+msgid "Try again"
+msgstr "Reintentar"
+
+msgctxt "TvShelf"
 msgid "Try again"
 msgstr "Reintentar"
 
@@ -7699,14 +7695,6 @@ msgstr "El llavero de tu sistema está bloqueado o no respondió. Los inicios de
 msgctxt "ComparePanel"
 msgid "Yours"
 msgstr "Tuyo"
-
-msgctxt "LibraryBody"
-msgid "Yours on Epic"
-msgstr "Tuyos en Epic"
-
-msgctxt "LibraryBody"
-msgid "Yours on GOG"
-msgstr "Tuyos en GOG"
 
 msgctxt "ExtrasPanel"
 msgid "Yours with the game on GOG. Each is saved to your downloads folder."
