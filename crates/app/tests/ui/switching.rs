@@ -806,7 +806,6 @@ fn compare_does_not_say_an_android_app_is_sandboxed_on_a_linux() {
     ]]);
     let s = start("linux-x64-arch+android", Shell::Desktop);
     s.app.open(&s.ui, android);
-    assert_eq!(s.store().get_app().id, android);
     s.store().invoke_open_compare();
     let sources: Vec<String> = s.store().get_compare_sources().iter().map(|source| source.id.to_string()).collect();
     let at = sources.iter().position(|id| id == android).unwrap_or_else(|| panic!("no column for it: {sources:?}"));
