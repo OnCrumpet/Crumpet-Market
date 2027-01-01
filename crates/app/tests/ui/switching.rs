@@ -63,15 +63,11 @@ fn watched(shell: Shell) -> Session {
 }
 
 fn asking(shell: Shell, http: Arc<dyn Http>) -> Session {
-    asking_on("linux-x64-arch", shell, http)
-}
-
-fn asking_on(preset: &str, shell: Shell, http: Arc<dyn Http>) -> Session {
     let made: crumpet_market::CatalogFactory = Arc::new(move |platform, _, _, _| {
         Arc::new(crumpet_fetch::Catalog::new(platform.clone(), http.clone(), crumpet_fetch::demo::index()))
     });
     CATALOG.with(|catalog| *catalog.borrow_mut() = Some(made));
-    let s = start(preset, shell);
+    let s = start("linux-x64-arch", shell);
     CATALOG.with(|catalog| *catalog.borrow_mut() = None);
     s
 }
@@ -265,20 +261,11 @@ impl Http for Almanac {
 /// Its page on GitHub, and its id on Flathub. (Which entries are one app is known to the whole
 /// program: another test's search may take the made-up network's own apps apart meanwhile.)
 fn almanac(shell: Shell) -> (Session, String) {
-    almanac_on("linux-x64-arch", shell)
-}
-
-/// The same on another computer: where Android apps run, F-Droid has it too.
-fn almanac_on(preset: &str, shell: Shell) -> (Session, String) {
     use crumpet_fetch::merge::Member;
     let (first, other) = ("github:lumen-labs/almanac", "flathub:org.halyard.Almanac");
-    let s = asking_on(preset, shell, Arc::new(Almanac));
+    let s = asking(shell, Arc::new(Almanac));
     let member = |id: &str, label: &str, named_by| Member { id: id.into(), label: label.into(), named_by };
-    let one = vec![
-        member(first, "GitHub", vec![other.to_string()]),
-        member(other, "Flathub", Vec::new()),
-        member("fdroid:org.halyard.almanac", "F-Droid", Vec::new()),
-    ];
+    let one = vec![member(first, "GitHub", vec![other.to_string()]), member(other, "Flathub", Vec::new())];
     crumpet_fetch::merge::restore(vec![one]);
     s.app.open(&s.ui, first);
     assert_eq!(s.store().get_app().id, first, "{shell:?}");
@@ -806,8 +793,20 @@ fn a_source_is_chosen_in_compare() {
 /// it is sandboxed there.
 #[test]
 fn compare_does_not_say_an_android_app_is_sandboxed_on_a_linux() {
-    let android = "fdroid:org.halyard.almanac";
-    let (s, _) = almanac_on("linux-x64-arch+android", Shell::Desktop);
+    // (Nobody answers for this one: what kind of place each source is, is known all the same.)
+    let android = "fdroid:org.halyard.tidebook";
+    let member = |id: &str, label: &str| crumpet_fetch::merge::Member {
+        id: id.into(),
+        label: label.into(),
+        named_by: Vec::new(),
+    };
+    crumpet_fetch::merge::restore(vec![vec![
+        member(android, "F-Droid"),
+        member("flathub:org.halyard.Tidebook", "Flathub"),
+    ]]);
+    let s = start("linux-x64-arch+android", Shell::Desktop);
+    s.app.open(&s.ui, android);
+    assert_eq!(s.store().get_app().id, android);
     s.store().invoke_open_compare();
     let sources: Vec<String> = s.store().get_compare_sources().iter().map(|source| source.id.to_string()).collect();
     let at = sources.iter().position(|id| id == android).unwrap_or_else(|| panic!("no column for it: {sources:?}"));
