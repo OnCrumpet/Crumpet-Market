@@ -177,6 +177,10 @@ impl App {
             return self.open_torrent_file(ui, target);
         }
         match AppId::from_user_input(target) {
+            Some(id) if crate::not_yet::is(id.source) => {
+                ui.global::<Store>().set_query(target.into());
+                self.search(ui, target);
+            }
             Some(id) => self.open_named(ui, &id.to_string()),
             None => self.open_named(ui, target),
         }

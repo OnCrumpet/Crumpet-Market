@@ -1533,6 +1533,7 @@ mod tests {
             installed_size: None,
             links: Vec::new(),
             agreements: Vec::new(),
+            owned: false,
             rating: None,
             icon_url: None,
             downloads: None,

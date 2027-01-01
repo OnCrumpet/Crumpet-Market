@@ -164,6 +164,9 @@ impl App {
         }
         let page = crumpet_fetch_accounts::handoff::Page {
             what: l("Type it here, and it goes to the TV.").to_string(),
+            into: String::new(),
+            lines: true,
+            language: crate::i18n::language().to_string(),
             send: l("Send to the TV").to_string(),
             done: l("Sent. You can put your phone away.").to_string(),
             sealed: false,

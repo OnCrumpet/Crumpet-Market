@@ -117,6 +117,8 @@ pub(crate) fn source_hue(kind: SourceKind) -> i32 {
         SourceKind::HuggingFace => 8,
         // The person's own games for older consoles: Crumpet Games shows them, not this.
         SourceKind::Retro => 0,
+        // (Not offered yet: see `not_yet`.)
+        SourceKind::Itch | SourceKind::Elsewhere | SourceKind::FreeToGame => 0,
         // (No device has both: these run on Linux, and that is a Mac's store.)
         SourceKind::Server => 16,
         // (Of these, too, no device has both: Scoop is Windows', the Snap Store Linux's;

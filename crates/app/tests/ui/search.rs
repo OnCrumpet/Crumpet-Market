@@ -1929,3 +1929,19 @@ fn a_link_to_a_font_opens_it() {
     assert!(s.store().get_details_open());
     assert_eq!(s.store().get_app().id, "font:meadow-sans");
 }
+
+/// What Crumpet Fetch can find and Crumpet Market has no page for yet: no link opens it, typed
+/// or given at the start (see `not_yet`).
+#[test]
+fn a_link_to_what_has_no_page_yet_is_searched_for() {
+    let s = start("linux-x64-debian", Shell::Desktop);
+    let game = "https://quillworks.itch.io/lantern-hollow";
+    assert!(crumpet_fetch::model::AppId::from_user_input(game).is_some());
+    s.app.search(&s.ui, game);
+    assert!(!s.store().get_details_open(), "{}", s.store().get_app().id);
+    s.app.open_target(&s.ui, game);
+    assert!(!s.store().get_details_open(), "{}", s.store().get_app().id);
+    assert_eq!((s.store().get_page(), s.store().get_query().as_str()), (1, game));
+    s.app.open_target(&s.ui, "flathub:io.quillpad.Quillpad");
+    assert!(s.store().get_details_open());
+}
