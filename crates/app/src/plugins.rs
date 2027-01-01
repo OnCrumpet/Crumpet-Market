@@ -48,6 +48,7 @@ pub(crate) const REPOSITORY: &str = "repo:"; // (not shown)
 pub(crate) const THEME: &str = "theme:"; // (not shown)
 /// What runs apps made for other systems.
 const RUNNER: &str = "run:"; // (not shown)
+const LISTENING: &str = "listen:"; // (not shown)
 const TEACAKE: &str = "run:teacake"; // (not shown)
 const PROTON: &str = "run:proton"; // (not shown)
 
@@ -360,9 +361,11 @@ impl App {
         let open = store.get_plugin().id;
         let mut still_there = false;
         let themes = self.theme_rows();
+        let listening = self.listening_plugins();
         let information = self.information_rows(store);
         let runners = self.runner_rows(store);
-        for row in rows.iter().map(|(_, row)| row).chain(&runners).chain(&information).chain(&themes) {
+        let own = rows.iter().map(|(_, row)| row).chain(&runners).chain(&listening);
+        for row in own.chain(&information).chain(&themes) {
             if row.id == open {
                 still_there = true;
                 store.set_plugin(row.clone());
@@ -385,6 +388,10 @@ impl App {
                 accounts: false,
             });
         }
+        if let Some(ui) = self.ui.upgrade() {
+            ui.global::<crate::Air>().set_plugins(list(listening.clone()));
+        }
+        groups.push(PluginGroup { title: l("Radio and podcasts"), rows: list(listening), accounts: false });
         groups.push(PluginGroup { title: information::title(), rows: list(information), accounts: false });
         let themes = self.theme_rows();
         if !themes.is_empty() {
@@ -471,7 +478,7 @@ impl App {
             store.set_plugin_page(plugin.page.into());
             return;
         }
-        if id.starts_with(INFORMATION) || id.starts_with(RUNNER) {
+        if [INFORMATION, RUNNER, LISTENING].iter().any(|kind| id.starts_with(kind)) {
             store.set_plugin_facts(ModelRc::default());
             store.set_plugin_store(StoreRow::default());
             store.set_plugin_warning(SharedString::new());
@@ -534,6 +541,9 @@ impl App {
             return self.use_theme(ui, theme, on);
         }
         // (Nor does any of these bring in an app.)
+        if id.starts_with(LISTENING) {
+            return self.switch_listening(ui, id, on);
+        }
         if let Some(place) = id.strip_prefix(INFORMATION) {
             return self.ask_place(ui, place, on);
         }

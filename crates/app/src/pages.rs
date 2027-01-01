@@ -73,6 +73,20 @@ fn told_in_full(pick: &AppSummary, own_rows: &[CoreSection], lists: &[CoreSectio
     app
 }
 
+/// A pick with what its own page said of it: that stays, too, when the lists come after it.
+/// Nothing where the page says it is for adults, or for a family to go without: no list had
+/// said so when it was chosen, and such a thing is not put forward.
+fn with_its_page(mut app: AppSummary, page: Option<&AppSummary>) -> Option<AppSummary> {
+    if let Some(page) = page {
+        if page.adult || page.restricted {
+            return None;
+        }
+        crate::cards::filled_from(&mut app, page);
+        priced_from(&mut app, page);
+    }
+    Some(app)
+}
+
 /// What another entry of the same app says it costs, and what people think of it, where this
 /// one says neither. (The price and what it was before belong together.)
 fn priced_from(app: &mut AppSummary, other: &AppSummary) {
@@ -294,17 +308,13 @@ impl App {
             .iter()
             // (The day's are the day's, on every tab: each shows those that belong there.)
             .filter(|pick| here.holds(&pick.app, true))
-            .map(|pick| {
-                let mut app = told_in_full(&pick.app, own_rows, &lists);
-                // (What its own page said stays, too, when the lists come after it.)
-                if let Some(page) = self.pick_listed(&app.id.to_string()) {
-                    crate::cards::filled_from(&mut app, &page);
-                    priced_from(&mut app, &page);
-                }
-                AppCard {
+            .filter_map(|pick| {
+                let page = self.pick_listed(&pick.app.id.to_string());
+                let app = with_its_page(told_in_full(&pick.app, own_rows, &lists), page.as_ref())?;
+                Some(AppCard {
                     picked_for: picked_for(&pick.why, no_ratings),
                     ..self.filled_pick(at_the_top(self.card(&app)))
-                }
+                })
             })
             // (On the device after all, by what only a card finds out.)
             .filter(|card| !card.installed)
@@ -354,7 +364,7 @@ impl App {
             }
         }
         let later = self.later.lock().unwrap().clone();
-        // The sources' lists say more of many of them than the hand-kept rows do.
+        // The sources' lists say more of many of them than Crumpet Market's own rows do.
         {
             let collections = self.collections.lock().unwrap();
             let listed: HashMap<&AppId, &AppSummary> =
@@ -1151,7 +1161,14 @@ impl App {
         store.set_browsed(shown.map(|(title, _)| categories::card_of(title)).unwrap_or_default());
         // The kinds of app there are, each one a way in to all of that kind. They have a
         // page of their own, behind a button at the top: they are not a row among the rows.
-        let kinds: Vec<AppCard> = self.catalog().categories().iter().map(|title| categories::card_of(title)).collect();
+        let mut kinds: Vec<AppCard> =
+            self.catalog().categories().iter().map(|title| categories::card_of(title)).collect();
+        // Among them radio and podcasts, after the three that come first (videos, music and
+        // games: a TV's first line).
+        if self.listens() && !kinds.is_empty() {
+            let games = kinds.iter().position(|kind| kind.id == categories::card_of("Games").id);
+            kinds.insert(games.map_or(kinds.len(), |at| at + 1), categories::card_of(categories::LISTENING));
+        }
         if store.get_tv_categories().iter().ne(kinds.iter().cloned()) {
             self.decode_ahead(&kinds);
             store.set_tv_categories(ModelRc::new(VecModel::from(kinds)));
@@ -2263,6 +2280,20 @@ mod tests {
         let bare = app("org.example.Lantern", "Lantern");
         let lantern = told_in_full(&bare, &[row("Most popular", vec![bare.clone()])], &lists);
         assert_eq!((lantern.price.as_deref(), lantern.discount.map(|cut| cut.percent)), (Some("$4.99"), Some(50)));
+    }
+
+    /// What only a pick's own page knows is for adults, or not for a family, is a pick no more.
+    #[test]
+    fn a_pick_whose_page_says_it_is_for_adults_is_put_forward_no_more() {
+        let pick = AppSummary::new(AppId::new(SourceKind::Flathub, "org.example.Harbor"), "Harbor");
+        let mut page = pick.clone();
+        page.installed_size = Some(48_000_000);
+        page.price = Some("$4.99".into());
+        assert_eq!(with_its_page(pick.clone(), None).unwrap().installed_size, None);
+        let told = with_its_page(pick.clone(), Some(&page)).unwrap();
+        assert_eq!((told.installed_size, told.price.as_deref()), (Some(48_000_000), Some("$4.99")));
+        assert!(with_its_page(pick.clone(), Some(&AppSummary { adult: true, ..page.clone() })).is_none());
+        assert!(with_its_page(pick, Some(&AppSummary { restricted: true, ..page })).is_none());
     }
 
     /// With ratings switched off, no pick says that it is there for them.

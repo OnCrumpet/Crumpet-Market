@@ -817,6 +817,7 @@ impl App {
             store.set_device_name(l(platform.friendly()));
             self.refresh(ui);
         }
+        self.listening_if_due(ui);
         self.refresh_settings(ui);
     }
 
@@ -857,6 +858,7 @@ impl App {
         self.show_system(ui, 0, "");
         self.load_collections(ui);
         self.refresh(ui);
+        self.near_changed(ui);
         if store.get_details_open() {
             let id = store.get_app().id.to_string();
             self.open(ui, &id);
@@ -926,6 +928,7 @@ impl App {
         self.refresh_settings(ui);
         self.load_collections(ui);
         self.refresh(ui);
+        self.near_changed(ui);
         let store = ui.global::<Store>();
         if store.get_details_open() {
             let id = store.get_app().id.to_string();
@@ -1556,6 +1559,7 @@ impl App {
         self.refresh_settings(ui);
         self.refresh(ui);
         self.community_may_be_shown(ui);
+        self.listening_may_be_shown(ui);
         // So does an app's open page: put away, and opened again if it may be.
         if let Some(id) = open {
             self.close_details(ui);

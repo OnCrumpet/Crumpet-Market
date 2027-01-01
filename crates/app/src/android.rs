@@ -131,6 +131,21 @@ pub fn view(url: &str) -> Result<()> {
     if !url.starts_with("https://") || url.chars().any(|c| c.is_whitespace() || c.is_control()) {
         return Err(Error::Unsupported(format!("Refusing to open \"{url}\": not an https link")));
     }
+    show(url, None)
+}
+
+/// Hand a station or an episode to the player the person has for it. (Some stations have
+/// no https address.)
+pub(crate) fn play(url: &str) -> Result<()> {
+    let web = url.starts_with("https://") || url.starts_with("http://");
+    if !web || url.chars().any(|c| c.is_whitespace() || c.is_control()) {
+        return Err(Error::Unsupported(format!("Refusing to open \"{url}\": not a web address")));
+    }
+    show(url, Some("audio/*")) // (not shown)
+}
+
+/// Start whatever shows this address, as this kind of thing where one is given.
+fn show(url: &str, kind: Option<&str>) -> Result<()> {
     let app = here().ok_or_else(|| Error::Unsupported("Android is not ready to open things yet.".to_string()))?;
     let outcome = with_java(&app, |env, activity| {
         let address = env.new_string(url)?;
@@ -148,6 +163,15 @@ pub fn view(url: &str) -> Result<()> {
             jni_sig!("(Ljava/lang/String;Landroid/net/Uri;)V"),
             &[JValue::Object(&action), JValue::Object(&uri)],
         )?;
+        if let Some(kind) = kind {
+            let kind = env.new_string(kind)?;
+            env.call_method(
+                &intent,
+                jni_str!("setDataAndType"),
+                jni_sig!("(Landroid/net/Uri;Ljava/lang/String;)Landroid/content/Intent;"),
+                &[JValue::Object(&uri), JValue::Object(&kind)],
+            )?;
+        }
         // A new task: the page belongs to the app that shows it, not to the store.
         const NEW_TASK: i32 = 0x1000_0000;
         env.call_method(
@@ -620,6 +644,76 @@ pub fn working(title: &str, text: &str, percent: i32) {
         )?;
         Ok(())
     });
+}
+
+/// A station or an episode is on, heard or paused: Android is told, with a notification,
+/// so that it plays on when the person leaves, and other apps' sound makes way for it.
+pub(crate) fn playing(name: &str, line: &str, heard: bool) {
+    static TOLD: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+    let Some(app) = here() else { return };
+    let _ = with_java(&app, |env, activity| {
+        let class = our_class(env, activity, "Playing")?; // (not shown)
+        if !TOLD.swap(true, std::sync::atomic::Ordering::SeqCst) {
+            let notices = our_class(env, activity, "Notices")?; // (not shown)
+            let channel = env.new_string(crate::text::l("Radio and podcasts").as_str())?;
+            env.call_static_method(
+                &notices,
+                jni_str!("playWord"),
+                jni_sig!("(Ljava/lang/String;)V"),
+                &[JValue::Object(&channel)],
+            )?;
+            let mut words = Vec::new();
+            for word in [crate::text::l("Play"), crate::text::l("Pause"), crate::text::l("Stop")] {
+                words.push(env.new_string(word.as_str())?);
+            }
+            env.call_static_method(
+                &class,
+                jni_str!("words"),
+                jni_sig!("(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V"),
+                &[JValue::Object(&words[0]), JValue::Object(&words[1]), JValue::Object(&words[2])],
+            )?;
+            env.call_static_method(
+                &notices,
+                jni_str!("askLeave"),
+                jni_sig!("(Landroid/app/Activity;)V"),
+                &[JValue::Object(activity)],
+            )?;
+        }
+        let (name, line) = (env.new_string(name)?, env.new_string(line)?);
+        env.call_static_method(
+            &class,
+            jni_str!("show"),
+            jni_sig!("(Landroid/app/Activity;Ljava/lang/String;Ljava/lang/String;Z)Z"),
+            &[JValue::Object(activity), JValue::Object(&name), JValue::Object(&line), JValue::Bool(heard)],
+        )?;
+        Ok(())
+    });
+}
+
+/// Nothing is on any more.
+pub(crate) fn playing_done() {
+    let Some(app) = here() else { return };
+    let _ = with_java(&app, |env, activity| {
+        let class = our_class(env, activity, "Playing")?; // (not shown)
+        env.call_static_method(
+            &class,
+            jni_str!("stop"),
+            jni_sig!("(Landroid/app/Activity;)V"),
+            &[JValue::Object(activity)],
+        )?;
+        Ok(())
+    });
+}
+
+/// What was pressed outside Crumpet Market since this was last asked, on a headset or in
+/// the notification: 1 go on, 2 pause, 3 stop.
+pub(crate) fn playing_pressed() -> i32 {
+    let Some(app) = here() else { return 0 };
+    with_java(&app, |env, activity| {
+        let class = our_class(env, activity, "Playing")?; // (not shown)
+        env.call_static_method(&class, jni_str!("pressed"), jni_sig!("()I"), &[])?.i()
+    })
+    .unwrap_or(0)
 }
 
 /// Is Crumpet Market on screen?

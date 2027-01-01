@@ -6,6 +6,7 @@ import { Store } from "types.slint";
 import { Busy, ChipRow, ChoiceChip, EmptyState, SearchField, Appear, FadeIn, Press, InstallCorner, LimitBanner } from "widgets.slint";
 import { ActivityStrip, OnePick, AppRow, NotOffered, RowPanel, KindFilter, ResultOrder, SourceBrowser, SourceFilter, Picks, SaleBanner, NewVersionBanner, SideBySide, NewsPanel, ReviewPanel, SourcesPanel, RoomPanel, TopChart, UpdatesBanner, Welcome } from "lists.slint";
 import { HomeTabs } from "home-tabs.slint";
+import { Air, ListenBody, SoundBar } from "listen.slint";
 import { CategoryBanner, CategoryGrid, CategoryMark, GameKinds } from "categories.slint";
 import { DetailsBody } from "details.slint";
 import { LibraryBody } from "library.slint";
@@ -148,6 +149,11 @@ export component MobileShell inherits Rectangle {
                 root.close-row();
                 return accept;
             }
+            // (Within radio and podcasts, one step first.)
+            if ((event.text == Key.Escape || event.text == Key.Back) && Store.page == 0 && Store.home-tab == 4 && Air.view != 0) {
+                Air.back();
+                return accept;
+            }
             if ((event.text == Key.Escape || event.text == Key.Back) && Store.page == 0 && Store.home-tab != 0) {
                 Store.show-home-tab(0);
                 return accept;
@@ -286,8 +292,11 @@ export component MobileShell inherits Rectangle {
                             padding-bottom: 8px;
                             HomeTabs { inset: 16px; }
                         }
+                        if Store.home-tab == 4 : ListenBody { compact: true; shown: Store.page == 0 && !Store.details-open; vertical-stretch: 1; }
                         home-flick := Flickable {
-                            vertical-stretch: 1;
+                            vertical-stretch: Store.home-tab == 4 ? 0 : 1;
+                            max-height: Store.home-tab == 4 ? 0px : 100000px;
+                            visible: Store.home-tab != 4;
                             // "Refresh" at the end of the page starts it again from the top.
                             property <int> top-tick: Store.home-top-tick;
                             changed top-tick => {
@@ -651,6 +660,10 @@ export component MobileShell inherits Rectangle {
                 }
             }
 
+            // What is playing, over the bar at the bottom.
+            sound := SoundBar { compact: true; }
+            if Store.details-open && Air.on.state != 0 : Rectangle { height: root.inset-bottom; background: Theme.surface; }
+
             // ---- bottom navigation ----
             if !Store.details-open : Rectangle {
                 height: 68px + root.inset-bottom;
@@ -720,13 +733,13 @@ export component MobileShell inherits Rectangle {
             progress: Store.corner-progress;
             failed: Store.corner-failed;
             x: parent.width - self.width - 12px;
-            y: parent.height - self.height - (Store.details-open ? 16px : 80px) - root.inset-bottom;
+            y: parent.height - self.height - (Store.details-open ? 16px : 80px) - root.inset-bottom - sound.preferred-height;
             clicked => { Store.open(Store.corner-id); }
             Press {
                 ring-radius: Theme.corner-large;
                 clicked => { Store.open(Store.corner-id); }
             }
         }
-        Toast { bottom: Store.details-open ? 24px + root.inset-bottom : 84px + root.inset-bottom; }
+        Toast { bottom: (Store.details-open ? 24px : 84px) + root.inset-bottom + sound.preferred-height; }
     }
 }

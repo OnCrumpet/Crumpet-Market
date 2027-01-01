@@ -550,6 +550,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         heard: options.heard.clone(),
         player: std::sync::OnceLock::new(),
         music: crate::music::Music::told_to(options.tune.clone()),
+        listening: crate::listen::Listening::told_to(options.plays.clone()),
         silent: options.inline || options.screenshot.is_some(),
         browser: options.browser.clone().unwrap_or_else(|| Arc::new(install::open_url)),
         picker: options.picker.clone().unwrap_or_else(|| Arc::new(system_picker)),
@@ -634,6 +635,8 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         let out = crate::device::logs_folder(&app.dirs).join("steam-start.out"); // (not shown)
         install::steam_link::keep_start_output(out);
     }
+    // (Before the first look at anything: which of radio and podcasts are on is read here.)
+    crate::listen::wire(&ui, &app);
     app.refresh(&ui);
     // A sign-in read from the settings file moves into the keyring now, not at some
     // later save: what Settings says of where sign-ins are kept is then true.

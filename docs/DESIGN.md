@@ -80,9 +80,10 @@ that idea and takes it further in four directions:
 ## 2. Architecture
 
 Two repositories. This one is the window (`crates/app`). Crumpet Fetch, the engine,
-is [its own](https://github.com/OnCrumpet/Crumpet-Fetch), built in from a tag: three
+is [its own](https://github.com/OnCrumpet/Crumpet-Fetch), built in from a tag: four
 crates (`crumpet-fetch` for finding, `crumpet-fetch-accounts` for the person's
-accounts, `crumpet-fetch-install` for installing), with the `crumpet-fetch` command
+accounts, `crumpet-fetch-install` for installing, `crumpet-fetch-listen` for playing
+radio stations and podcasts), with the `crumpet-fetch` command
 and the sign-in window beside them. Where a heading below names a file (`platform.rs`,
 `install/`), it is in one of Fetch's crates unless it says `app/`; the
 [code map](DEVELOPMENT.md#where-the-code-is) says which.
@@ -117,6 +118,9 @@ and the sign-in window beside them. Where a heading below names a file (`platfor
 │  install, needs   plan an install; carry it out; what it requires            │
 │  os               the operating system's own updates                         │
 │  winrun, torrent_client, storage                                             │
+│ crumpet-fetch-listen                                                         │
+│  player, decode, speakers   a station or an episode, from its address to     │
+│                             the sound device                                 │
 └──────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -745,6 +749,31 @@ The pictures (`crates/app/art/`) are the project's own work, drawn by the script
 each, so that a new category's picture is made in the same light and from the same side
 as the others. They are WebP, about 20 KB each, and are read off the drawing thread as
 they come on the screen.
+
+### Radio and podcasts (`app/src/listen.rs`, `listen_tv.rs`, `ui/listen.slint`, `ui/tv-listen.slint`)
+
+Stations and shows are no apps: nothing is installed and nothing is in the library. They
+are under the tab Music on Home, and on a TV on a page of their own among the categories.
+
+- **Where they come from.** Stations from Radio Browser, a directory anyone can add to,
+  asked over its own interface. Podcasts from a list made each week of Podcast Index's
+  public download and searched on the device, so what somebody looks for is told to
+  nobody; a show's episodes are read from its makers' own feed. Terms, what each address
+  may be and how a stream is read are Crumpet Fetch's (`listen/`), playing is its
+  `crumpet-fetch-listen`, and the tiles, rows and buttons are Crumpet Kit's
+  (`ui/listen.slint`), so that another Crumpet app can have the same.
+- **What plays, plays on.** The bar is along the bottom of every page on a desk and a
+  phone; on a TV a mark in the corner says so and leads back to the buttons. On Android a
+  notification with the same buttons keeps it going once the app is left. The store's own
+  music makes way for it.
+- **What is kept is every Crumpet app's.** Stations kept, shows followed and how far an
+  episode was heard are in `listening.json` beside the library, read anew before each
+  change.
+- **Over https, or asked first.** An address is tried over https whatever it says. Where
+  there is only plain http the person is told who can listen along, and asked once for
+  each station.
+- **Each can be switched off** on the page of plugins, beside what it is sent. With both
+  off the tab and the tile are gone.
 
 ### Motion
 

@@ -586,6 +586,10 @@ msgctxt "TvShell"
 msgid "Automatic"
 msgstr "자동"
 
+msgctxt "BackMark"
+msgid "Back"
+msgstr "뒤로"
+
 msgctxt "DesktopShell"
 msgid "Back"
 msgstr "뒤로"
@@ -1716,6 +1720,10 @@ msgctxt "TvShell"
 msgid "Epic Games"
 msgstr "Epic Games"
 
+msgctxt "ListenBody"
+msgid "Episodes"
+msgstr "에피소드"
+
 msgctxt "TvShell"
 msgid "Event"
 msgstr "이벤트"
@@ -1728,6 +1736,10 @@ msgctxt "TvShell"
 msgid "Every 4 hours"
 msgstr "4시간마다"
 
+msgctxt "ListenBody"
+msgid "Every country"
+msgstr "모든 나라"
+
 msgctxt "SettingsCards"
 msgid "Every day"
 msgstr "매일"
@@ -1743,6 +1755,10 @@ msgstr "매시간"
 msgctxt "TvShell"
 msgid "Every hour"
 msgstr "매시간"
+
+msgctxt "ListenBody"
+msgid "Every language"
+msgstr "모든 언어"
 
 msgctxt "DetailsBody"
 msgid "Every way to install on {}"
@@ -1891,6 +1907,14 @@ msgstr "Flatpak"
 msgctxt "SettingsCards"
 msgid "Folder kept in sync between your devices"
 msgstr "기기 간에 동기화되는 폴더"
+
+msgctxt "ListenBody"
+msgid "Follow"
+msgstr "팔로우"
+
+msgctxt "ListenBody"
+msgid "Following"
+msgstr "팔로우 중"
 
 msgctxt "SettingsCards"
 msgid "For ages"
@@ -2176,6 +2200,10 @@ msgctxt "TvShell"
 msgid "Go back to the previous system"
 msgstr "이전 시스템으로 되돌리기"
 
+msgctxt "ListenBody"
+msgid "Go on listening"
+msgstr "이어서 듣기"
+
 msgctxt "CheckSaid"
 msgid "Good"
 msgstr "좋음"
@@ -2205,6 +2233,10 @@ msgid "Heard"
 msgstr "들음"
 
 msgctxt "SoundRow"
+msgid "Heard: press if it was not"
+msgstr "들음: 아니라면 누르세요"
+
+msgctxt "TvListen"
 msgid "Heard: press if it was not"
 msgstr "들음: 아니라면 누르세요"
 
@@ -2815,6 +2847,14 @@ msgid "List every repository"
 msgstr "모든 저장소 보기"
 
 msgctxt "SettingsCards"
+msgid "Listening to radio and podcasts"
+msgstr "라디오와 팟캐스트 듣기"
+
+msgctxt "TvShell"
+msgid "Listening to radio and podcasts"
+msgstr "라디오와 팟캐스트 듣기"
+
+msgctxt "SettingsCards"
 msgid "Lists that are the same for everyone"
 msgstr "모두에게 똑같은 목록"
 
@@ -2987,6 +3027,10 @@ msgid "Many apps come more than one way. Choose which Crumpet Market offers firs
 msgstr "많은 앱이 여러 형태로 제공됩니다. 선택할 수 있을 때 Crumpet Market가 무엇을 먼저 제안할지 고르세요. 자동은 이 시스템에 맞는 것을 고릅니다. 대부분은 시스템 자체 패키지를, Fedora Kinoite 같은 읽기 전용 시스템에서는 Flatpak을 고릅니다. 앱 페이지에서 언제든지 다른 것을 고를 수 있습니다."
 
 msgctxt "SoundRow"
+msgid "Mark as heard"
+msgstr "들은 것으로 표시"
+
+msgctxt "TvListen"
 msgid "Mark as heard"
 msgstr "들은 것으로 표시"
 
@@ -3202,6 +3246,14 @@ msgctxt "PluginsBody"
 msgid "No one has shared a plugin that works on this device."
 msgstr "이 기기에서 작동하는 플러그인을 공유한 사람이 아직 없습니다."
 
+msgctxt "ListenBody"
+msgid "No podcast of that name"
+msgstr "그 이름의 팟캐스트가 없습니다"
+
+msgctxt "ListenBody"
+msgid "No station of that name"
+msgstr "그 이름의 방송국이 없습니다"
+
 msgctxt "LibraryBody"
 msgid "No updates found"
 msgstr "업데이트가 없습니다"
@@ -3395,6 +3447,10 @@ msgid "Now playing: {}"
 msgstr "지금 재생 중: {}"
 
 msgctxt "SoundNow"
+msgid "Now playing: {}"
+msgstr "지금 재생 중: {}"
+
+msgctxt "TvSoundMark"
 msgid "Now playing: {}"
 msgstr "지금 재생 중: {}"
 
@@ -4070,6 +4126,26 @@ msgctxt "TvShell"
 msgid "Plugins other people share"
 msgstr "다른 사람들이 공유한 플러그인"
 
+msgctxt "ListenBody"
+msgid "Podcasts"
+msgstr "팟캐스트"
+
+msgctxt "TvListen"
+msgid "Podcasts"
+msgstr "팟캐스트"
+
+msgctxt "ListenBody"
+msgid "Podcasts you follow"
+msgstr "팔로우하는 팟캐스트"
+
+msgctxt "Credits"
+msgid "Podcasts: {}"
+msgstr "팟캐스트: {}"
+
+msgctxt "TvListen"
+msgid "Podcasts: {}"
+msgstr "팟캐스트: {}"
+
 msgctxt "TvShell"
 msgid "Point your phone's camera at the code. What you type there appears on this TV. Your phone must be on the same network as this TV."
 msgstr "휴대폰 카메라로 코드를 비추세요. 거기서 입력한 내용이 이 TV에 나타납니다. 휴대폰이 이 TV와 같은 네트워크에 있어야 합니다."
@@ -4269,6 +4345,30 @@ msgstr "대기 중 · {} 빼기"
 msgctxt "StoreTray"
 msgid "Quit Crumpet Market"
 msgstr "Crumpet Market 종료"
+
+msgctxt "ListenBody"
+msgid "Radio"
+msgstr "라디오"
+
+msgctxt "TvListen"
+msgid "Radio"
+msgstr "라디오"
+
+msgctxt "SettingsWords"
+msgid "Radio Browser is told your country, what you search for in Music, the kind of station you pick and which station you started. The station you listen to and the sites that keep the pictures see this device's network address, as any website does."
+msgstr "Radio Browser는 사용자의 나라, 음악에서 검색한 내용, 고른 방송국 종류, 재생한 방송국을 알게 됩니다. 듣고 있는 방송국과 그림을 보관하는 사이트는 어느 웹사이트나 그렇듯 이 기기의 네트워크 주소를 봅니다."
+
+msgctxt "SettingsWords"
+msgid "Radio Browser: your country, what you search for, the kind of station you pick and which station you started. Podcasts: GitHub, that this device fetched the list. The stations and shows themselves, once their pictures are shown or you open or play them"
+msgstr "Radio Browser: 나라, 검색한 내용, 고른 방송국 종류, 재생한 방송국. 팟캐스트: GitHub에 이 기기가 목록을 받았다는 사실. 방송국과 프로그램 자체에는 그림이 표시되거나 열거나 재생할 때"
+
+msgctxt "TvListen"
+msgid "Radio and podcasts"
+msgstr "라디오와 팟캐스트"
+
+msgctxt "TvShell"
+msgid "Radio and podcasts"
+msgstr "라디오와 팟캐스트"
 
 msgctxt "SideBySide"
 msgid "Rating"
@@ -4906,6 +5006,22 @@ msgctxt "TvShell"
 msgid "Search plugins need Python. It is installed with the first one you add."
 msgstr "검색 플러그인에는 Python이 필요합니다. 처음 추가하는 플러그인과 함께 설치됩니다."
 
+msgctxt "ListenBody"
+msgid "Search podcasts"
+msgstr "팟캐스트 검색"
+
+msgctxt "ListenBody"
+msgid "Search stations"
+msgstr "방송국 검색"
+
+msgctxt "ListenBody"
+msgid "Search stations and podcasts"
+msgstr "방송국과 팟캐스트 검색"
+
+msgctxt "TvShell"
+msgid "Search stations and podcasts"
+msgstr "방송국과 팟캐스트 검색"
+
 msgctxt "PluginPanel"
 msgid "Search the Internet Archive"
 msgstr "Internet Archive 검색"
@@ -5246,6 +5362,10 @@ msgctxt "TvShell"
 msgid "Show adult content uncovered, with no question"
 msgstr "성인 콘텐츠를 묻지 않고 가리지 않은 채 표시"
 
+msgctxt "SoundSection"
+msgid "Show all"
+msgstr "모두 보기"
+
 msgctxt "AchievementsPanel"
 msgid "Show all ({})"
 msgstr "모두 보기 ({})"
@@ -5365,6 +5485,10 @@ msgstr "로그 보기"
 msgctxt "TvShell"
 msgid "Show log"
 msgstr "로그 보기"
+
+msgctxt "ListenBody"
+msgid "Show more"
+msgstr "더 보기"
 
 msgctxt "ProtonCards"
 msgid "Show performance figures"
@@ -5868,6 +5992,18 @@ msgctxt "TvShell"
 msgid "Starting Steam…"
 msgstr "Steam 시작 중…"
 
+msgctxt "TvListen"
+msgid "Stations from around the world, and shows straight from the people who make them."
+msgstr "전 세계의 방송국과, 만든 사람에게서 바로 오는 프로그램."
+
+msgctxt "Credits"
+msgid "Stations: {}"
+msgstr "방송국: {}"
+
+msgctxt "TvListen"
+msgid "Stations: {}"
+msgstr "방송국: {}"
+
 msgctxt "SteamAccount"
 msgid "Steam"
 msgstr "Steam"
@@ -6161,6 +6297,10 @@ msgid "The list couldn't be fetched"
 msgstr "목록을 가져오지 못했습니다"
 
 msgctxt "SettingsWords"
+msgid "The list of podcasts is fetched once a week and searched on this device. (What you type on the front of Music is looked for among radio stations too, for as long as Radio is on.) A show's own servers see this device's network address when its picture is shown and when you open the show or listen to it."
+msgstr "팟캐스트 목록은 일주일에 한 번 받아 이 기기에서 검색합니다. (라디오가 켜져 있는 동안에는 음악의 첫 페이지에 입력한 내용을 라디오 방송국에서도 찾습니다.) 프로그램의 그림이 표시될 때, 그리고 프로그램을 열거나 들을 때 그 프로그램의 서버가 이 기기의 네트워크 주소를 봅니다."
+
+msgctxt "SettingsWords"
 msgid "The list of reported plugins couldn't be read, so one that was reported may be among these."
 msgstr "신고된 플러그인 목록을 읽지 못해 신고된 것이 이 중에 있을 수 있습니다."
 
@@ -6416,13 +6556,25 @@ msgctxt "DetailsBody"
 msgid "Try again"
 msgstr "다시 시도"
 
+msgctxt "ListenBody"
+msgid "Try again"
+msgstr "다시 시도"
+
 msgctxt "PluginsBody"
+msgid "Try again"
+msgstr "다시 시도"
+
+msgctxt "SoundSection"
 msgid "Try again"
 msgstr "다시 시도"
 
 msgctxt "TvShell"
 msgid "Try again"
 msgstr "다시 시도"
+
+msgctxt "ListenBody"
+msgid "Try another name, or another kind."
+msgstr "다른 이름이나 다른 종류를 시도해 보세요."
 
 msgctxt "PluginsBody"
 msgid "Turn on"
@@ -6960,6 +7112,10 @@ msgctxt "SettingsCards"
 msgid "Web apps open in"
 msgstr "웹 앱을 여는 브라우저"
 
+msgctxt "ListenBody"
+msgid "Website"
+msgstr "웹사이트"
+
 msgctxt "TvShell"
 msgid "Welcome to Crumpet Market"
 msgstr "Crumpet Market에 오신 것을 환영합니다"
@@ -7387,6 +7543,10 @@ msgstr "내 리뷰 작성자 번호"
 msgctxt "SettingsWords"
 msgid "Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Market's own files."
 msgstr "로그인 정보는 시스템 키링에 암호화되어 보관되며 Crumpet Market 자체 파일에는 저장되지 않습니다."
+
+msgctxt "ListenBody"
+msgid "Your stations"
+msgstr "내 방송국"
 
 msgctxt "SettingsCards"
 msgid "Your system asks for less motion, so it stays on."

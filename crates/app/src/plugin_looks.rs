@@ -49,7 +49,7 @@ enum From {
 }
 
 struct Look {
-    /// A source's short name, or `info:` and a place's.
+    /// A source's short name, or `info:`, `listen:` or `run:` and a place's.
     id: &'static str,
     from: From,
     /// Its website, where a place's own is not the one.
@@ -109,6 +109,8 @@ const LOOKS: &[Look] = &[
         "https://github.com/ValveSoftware/Proton",        // (not shown)
         "Q60982120",                                      // (not shown)
     ),
+    look("listen:radio", From::Site("www.radio-browser.info"), "", ""), // (not shown)
+    look("listen:podcasts", From::Site("podcastindex.org"), "", ""),    // (not shown)
     look("info:wikidata", From::Site("www.wikidata.org"), "", "Q2013"), // (not shown)
     look("info:wikipedia", From::Site("www.wikipedia.org"), "", "Q52"), // (not shown)
     look("info:doesitarm", From::At("https://doesitarm.com/images/mark.png"), "", ""), // (not shown)
@@ -227,7 +229,10 @@ fn page_of(id: &str) -> String {
     match look_of(id) {
         Some(Look { from: From::System, .. }) => system_page(),
         Some(look) if !look.page.is_empty() => look.page.to_string(),
-        _ => id.strip_prefix(INFORMATION).map(information_page).unwrap_or_default().to_string(),
+        _ => match crumpet_fetch::listen::credits(id) {
+            Some((_, page)) => page.to_string(),
+            None => id.strip_prefix(INFORMATION).map(information_page).unwrap_or_default().to_string(),
+        },
     }
 }
 
@@ -392,6 +397,9 @@ impl App {
         put(&store.get_app_plugins());
         put(&store.get_source_plugins());
         put(&store.get_runner_plugins());
+        if let Some(ui) = self.ui.upgrade() {
+            put(&ui.global::<crate::Air>().get_plugins());
+        }
         let community = store.get_community();
         for n in 0..community.row_count() {
             if let Some(mut row) = community.row_data(n).filter(|row| row.id == id) {
