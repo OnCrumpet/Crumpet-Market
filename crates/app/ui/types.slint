@@ -1675,11 +1675,6 @@ export global Store {
     in property <string> updating-id;
     // Apps marked to come back to; kept on this device like everything else.
     in property <[AppCard]> favourites;
-    // Games the person owns in a store they are signed in to (GOG) and has not
-    // installed: each opens its page, to install from there.
-    in property <[AppCard]> owned;
-    // The same, of Epic.
-    in property <[AppCard]> owned-epic;
 
     // --- this device ------------------------------------------------------------
     // Its name alone ("Ubuntu"), its version ("24.04.1 LTS"), and version and edition as
@@ -2221,6 +2216,9 @@ export global Store {
     callback similar-seen(int);
     // A row of apps (by its title) has come into view: its websites' icons may be fetched.
     callback row-seen(string);
+    // This tile of a row in a TV's Library (by the row's title) is at the left of the screen:
+    // the pictures about it are wanted.
+    callback tiles-near(string, int);
     // The home page has gone on to its end: every source has said it has no more.
     // The page then closes with a way back to its top, and one to fetch everything
     // afresh (`home-refresh`, which also goes to the top). `home-top-tick` changes

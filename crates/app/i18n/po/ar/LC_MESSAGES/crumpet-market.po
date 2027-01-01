@@ -2164,10 +2164,6 @@ msgctxt "SettingsWords"
 msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown, except from GitHub, GitLab and Codeberg, where anyone can publish: from there, only what people picked is offered."
 msgstr "تُستبعد أيضًا الألعاب والتطبيقات المصنفة لأطفال أكبر سنًا، حسب التصنيف في بلدك (PEGI أو ESRB أو USK) أو تصنيف التطبيق نفسه. كثير من التطبيقات بلا تصنيف، وتلك تُعرض. ويُستثنى من ذلك GitHub وGitLab وCodeberg، حيث يمكن لأي شخص النشر: لا يُعرض منها إلا ما اختاره أشخاص."
 
-msgctxt "OwnedGames"
-msgid "Games you own there and have not installed. Open one to install it."
-msgstr "ألعاب تملكها هناك ولم تثبتها. افتح واحدة لتثبيتها."
-
 msgctxt "SettingsWords"
 msgid "Games you put on your Steam or GOG wishlist are added to your Favourites, where Crumpet Market shows their price and tells you when one goes on sale. Crumpet Market looks when you sign in, then again from time to time: GOG's a few times a day, and Steam's whenever your Steam library is brought up to date. A game you take out of your Favourites is not added again."
 msgstr "الألعاب التي تضعها في قائمة رغباتك على Steam أو GOG تُضاف إلى مفضلتك، حيث يعرض Crumpet Market سعرها ويخبرك عندما تُخفَّض إحداها. يتحقق Crumpet Market عند تسجيل دخولك، ثم من حين لآخر: قائمة GOG بضع مرات يوميًا، وقائمة Steam كلما حُدّثت مكتبتك على Steam. اللعبة التي تزيلها من مفضلتك لا تُضاف مرة أخرى."
@@ -2251,6 +2247,10 @@ msgstr "الرجوع إلى النظام السابق"
 msgctxt "ListenBody"
 msgid "Go on listening"
 msgstr "واصل الاستماع"
+
+msgctxt "ShelfLetters"
+msgid "Go to {}"
+msgstr "الانتقال إلى {}"
 
 msgctxt "CheckSaid"
 msgid "Good"
@@ -2519,6 +2519,10 @@ msgid "Installed"
 msgstr "مثبّت"
 
 msgctxt "DetailsBody"
+msgid "Installed"
+msgstr "مثبّت"
+
+msgctxt "ShelfTile"
 msgid "Installed"
 msgstr "مثبّت"
 
@@ -3907,6 +3911,14 @@ msgstr "أو اكتب المسار الكامل لمجلد واضغط Enter"
 msgctxt "PluginsBody"
 msgid "Order"
 msgstr "الترتيب"
+
+msgctxt "ShelfBody"
+msgid "Order: {}"
+msgstr "الترتيب: {}"
+
+msgctxt "TvShelf"
+msgid "Order: {}"
+msgstr "الترتيب: {}"
 
 msgctxt "SettingsCards"
 msgid "Other devices"
@@ -5432,14 +5444,6 @@ msgctxt "LibraryBody"
 msgid "Show all installed apps"
 msgstr "عرض كل التطبيقات المثبّتة"
 
-msgctxt "LibraryBody"
-msgid "Show all of your Epic games"
-msgstr "عرض كل ألعابك على Epic"
-
-msgctxt "LibraryBody"
-msgid "Show all of your GOG games"
-msgstr "عرض كل ألعابك على GOG"
-
 msgctxt "Clamped"
 msgid "Show all of {}"
 msgstr "عرض {} كاملًا"
@@ -5464,10 +5468,6 @@ msgctxt "MobileShell"
 msgid "Show all {}"
 msgstr "عرض كل {}"
 
-msgctxt "OwnedGames"
-msgid "Show all {}"
-msgstr "عرض كل {}"
-
 msgctxt "SystemBody"
 msgid "Show all {}"
 msgstr "عرض كل {}"
@@ -5480,10 +5480,6 @@ msgctxt "LibraryBody"
 msgid "Show fewer"
 msgstr "عرض أقل"
 
-msgctxt "OwnedGames"
-msgid "Show fewer"
-msgstr "عرض أقل"
-
 msgctxt "SystemBody"
 msgid "Show fewer"
 msgstr "عرض أقل"
@@ -5491,14 +5487,6 @@ msgstr "عرض أقل"
 msgctxt "LibraryBody"
 msgid "Show fewer installed apps"
 msgstr "عرض تطبيقات مثبّتة أقل"
-
-msgctxt "LibraryBody"
-msgid "Show fewer of your Epic games"
-msgstr "عرض عدد أقل من ألعابك على Epic"
-
-msgctxt "LibraryBody"
-msgid "Show fewer of your GOG games"
-msgstr "عرض عدد أقل من ألعابك على GOG"
 
 msgctxt "ActivityBox"
 msgid "Show in folder"
@@ -6636,7 +6624,15 @@ msgctxt "PluginsBody"
 msgid "Try again"
 msgstr "حاول مجددًا"
 
+msgctxt "ShelfBody"
+msgid "Try again"
+msgstr "حاول مجددًا"
+
 msgctxt "SoundSection"
+msgid "Try again"
+msgstr "حاول مجددًا"
+
+msgctxt "TvShelf"
 msgid "Try again"
 msgstr "حاول مجددًا"
 
@@ -7655,14 +7651,6 @@ msgstr "حلقة مفاتيح نظامك مقفلة أو لم تستجب. بيا
 msgctxt "ComparePanel"
 msgid "Yours"
 msgstr "لك"
-
-msgctxt "LibraryBody"
-msgid "Yours on Epic"
-msgstr "ألعابك على Epic"
-
-msgctxt "LibraryBody"
-msgid "Yours on GOG"
-msgstr "ألعابك على GOG"
 
 msgctxt "ExtrasPanel"
 msgid "Yours with the game on GOG. Each is saved to your downloads folder."

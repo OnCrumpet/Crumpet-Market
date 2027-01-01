@@ -2144,10 +2144,6 @@ msgctxt "SettingsWords"
 msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown, except from GitHub, GitLab and Codeberg, where anyone can publish: from there, only what people picked is offered."
 msgstr "为较大儿童评级的游戏和应用也会被排除，依据你所在国家的评级（PEGI、ESRB、USK）或应用自身的评级。许多应用没有评级，这些应用会显示。但 GitHub、GitLab 和 Codeberg 除外，因为任何人都可以在那里发布：来自这些地方的，只提供由人挑选的应用。"
 
-msgctxt "OwnedGames"
-msgid "Games you own there and have not installed. Open one to install it."
-msgstr "你在那里拥有但尚未安装的游戏。打开其中一个即可安装。"
-
 msgctxt "SettingsWords"
 msgid "Games you put on your Steam or GOG wishlist are added to your Favourites, where Crumpet Market shows their price and tells you when one goes on sale. Crumpet Market looks when you sign in, then again from time to time: GOG's a few times a day, and Steam's whenever your Steam library is brought up to date. A game you take out of your Favourites is not added again."
 msgstr "你加入 Steam 或 GOG 愿望单的游戏会加入你的收藏，Crumpet Market 会在那里显示价格，并在有游戏促销时告诉你。Crumpet Market 会在你登录时查看，之后不时再看：GOG 的每天几次，Steam 的则在你的 Steam 库更新时。你从收藏中移除的游戏不会再被加入。"
@@ -2231,6 +2227,10 @@ msgstr "退回到之前的系统"
 msgctxt "ListenBody"
 msgid "Go on listening"
 msgstr "继续收听"
+
+msgctxt "ShelfLetters"
+msgid "Go to {}"
+msgstr "跳到 {}"
 
 msgctxt "CheckSaid"
 msgid "Good"
@@ -2494,6 +2494,10 @@ msgid "Installed"
 msgstr "已安装"
 
 msgctxt "DetailsBody"
+msgid "Installed"
+msgstr "已安装"
+
+msgctxt "ShelfTile"
 msgid "Installed"
 msgstr "已安装"
 
@@ -3877,6 +3881,14 @@ msgstr "或输入文件夹的完整路径并按 Enter"
 msgctxt "PluginsBody"
 msgid "Order"
 msgstr "排序"
+
+msgctxt "ShelfBody"
+msgid "Order: {}"
+msgstr "顺序：{}"
+
+msgctxt "TvShelf"
+msgid "Order: {}"
+msgstr "顺序：{}"
 
 msgctxt "SettingsCards"
 msgid "Other devices"
@@ -5402,14 +5414,6 @@ msgctxt "LibraryBody"
 msgid "Show all installed apps"
 msgstr "显示所有已安装的应用"
 
-msgctxt "LibraryBody"
-msgid "Show all of your Epic games"
-msgstr "显示你的全部 Epic 游戏"
-
-msgctxt "LibraryBody"
-msgid "Show all of your GOG games"
-msgstr "显示你的全部 GOG 游戏"
-
 msgctxt "Clamped"
 msgid "Show all of {}"
 msgstr "显示 {} 的全部内容"
@@ -5434,10 +5438,6 @@ msgctxt "MobileShell"
 msgid "Show all {}"
 msgstr "显示全部 {}"
 
-msgctxt "OwnedGames"
-msgid "Show all {}"
-msgstr "显示全部 {}"
-
 msgctxt "SystemBody"
 msgid "Show all {}"
 msgstr "显示全部 {}"
@@ -5450,10 +5450,6 @@ msgctxt "LibraryBody"
 msgid "Show fewer"
 msgstr "显示更少"
 
-msgctxt "OwnedGames"
-msgid "Show fewer"
-msgstr "显示更少"
-
 msgctxt "SystemBody"
 msgid "Show fewer"
 msgstr "显示更少"
@@ -5461,14 +5457,6 @@ msgstr "显示更少"
 msgctxt "LibraryBody"
 msgid "Show fewer installed apps"
 msgstr "显示较少已安装的应用"
-
-msgctxt "LibraryBody"
-msgid "Show fewer of your Epic games"
-msgstr "显示较少的 Epic 游戏"
-
-msgctxt "LibraryBody"
-msgid "Show fewer of your GOG games"
-msgstr "显示较少的 GOG 游戏"
 
 msgctxt "ActivityBox"
 msgid "Show in folder"
@@ -6596,7 +6584,15 @@ msgctxt "PluginsBody"
 msgid "Try again"
 msgstr "重试"
 
+msgctxt "ShelfBody"
+msgid "Try again"
+msgstr "重试"
+
 msgctxt "SoundSection"
+msgid "Try again"
+msgstr "重试"
+
+msgctxt "TvShelf"
 msgid "Try again"
 msgstr "重试"
 
@@ -7615,14 +7611,6 @@ msgstr "系统的密钥环已锁定或没有响应。在密钥环解锁的情况
 msgctxt "ComparePanel"
 msgid "Yours"
 msgstr "已拥有"
-
-msgctxt "LibraryBody"
-msgid "Yours on Epic"
-msgstr "你在 Epic 上的游戏"
-
-msgctxt "LibraryBody"
-msgid "Yours on GOG"
-msgstr "你在 GOG 上的游戏"
 
 msgctxt "ExtrasPanel"
 msgid "Yours with the game on GOG. Each is saved to your downloads folder."
