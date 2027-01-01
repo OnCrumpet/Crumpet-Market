@@ -107,6 +107,7 @@ mod keyboard;
 mod library;
 #[cfg(target_os = "linux")]
 mod maliit;
+mod needs;
 mod outside;
 mod plugin_looks;
 mod plugins;
@@ -532,6 +533,11 @@ pub struct App {
     /// Kept apart from the page's details, which the column beside the button may be
     /// drawn while they are held.
     also_needs: Mutex<Option<(String, crumpet_fetch::model::AlsoNeeds)>>,
+    /// Whether this computer is strong enough for the open page's game, by the page's app
+    /// id (see `needs`).
+    can_run: Mutex<Option<(String, crumpet_fetch::needs::Answer)>>,
+    /// What the files of the game on the page say it is made with, by its id.
+    made: Mutex<Option<(String, crumpet_fetch::made::Made)>>,
     /// The window is closed and the store is in the system tray.
     in_tray: std::sync::atomic::AtomicBool,
     /// "Finish the updates now?" has been asked since the window was last opened.

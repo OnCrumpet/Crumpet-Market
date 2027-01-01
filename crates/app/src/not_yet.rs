@@ -38,9 +38,7 @@ pub(crate) fn is(kind: SourceKind, os: Os) -> bool {
 }
 
 /// What is not asked about an app: nothing here shows what these say.
-pub(crate) const PLACES: [Section; 8] = [
-    // How it runs on Macs with Apple's chips.
-    Section::AppleChips,
+pub(crate) const PLACES: [Section; 7] = [
     // Its safety: leaks, terms, accounts, attacks, builds made again, trackers.
     Section::Breaches,
     Section::Terms,

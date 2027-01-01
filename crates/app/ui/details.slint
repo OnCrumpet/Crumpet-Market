@@ -2518,9 +2518,10 @@ export component DetailsBody inherits Rectangle {
     // A phone, or a desk window too narrow for the checks to stand beside the
     // band: they go under it, and the band's figures under its button.
     property <bool> tight: root.compact || root.width < 900px;
-    // Nothing to show or tell under Overview (a website, say): what is known of
-    // it stands there too, so the first tab is not an empty page.
-    property <bool> bare: Store.screenshots.length == 0 && Store.videos.length == 0 && Store.about == "" && Store.unavailable == "" && !Store.details-loading;
+    // Its store says nothing of what it is (a website, or a game whose pictures are
+    // another edition's): what is known of it stands under Overview too, so the first tab
+    // is not an empty page.
+    property <bool> untold: Store.about == "" && Store.unavailable == "" && !Store.details-loading;
     pure function tab-there(t: int) -> bool {
         return t == 0 || t == 4
             || (t == 7 && Store.add-ons.length > 0)
@@ -4230,7 +4231,7 @@ export component DetailsBody inherits Rectangle {
             // in words for everyone. What only some people ask for (the exact
             // licence, the file, its checksum) is one press below it.
             // (Where it comes from, its price, licence and size are said near the top.)
-            if (root.tab == 4 || (root.tab == 0 && root.bare)) && ((Store.app.author != "" && Store.app.author != Store.app.source) || Store.release-date != "" || root.has-option || Store.app.installed-size != "" || Store.technical.length > 0 || (root.tab == 4 && (Store.borrowed-facts.length > 0 || Store.matched-by != "" || Store.match-choices.length > 0))) : VerticalLayout {
+            if (root.tab == 4 || (root.tab == 0 && root.untold)) && ((Store.app.author != "" && Store.app.author != Store.app.source) || Store.release-date != "" || root.has-option || Store.app.installed-size != "" || Store.technical.length > 0 || Store.borrowed-facts.length > 0 || Store.matched-by != "" || Store.match-choices.length > 0) : VerticalLayout {
                 spacing: 0px;
                 Text { text: @tr("Information"); color: Theme.text; font-size: Theme.text-heading; font-weight: 700; }
                 Rectangle { height: 6px; }
@@ -4239,7 +4240,7 @@ export component DetailsBody inherits Rectangle {
                 if root.has-option && !root.blocked : InfoRow { name: @tr("Works on"); value: Store.platform-title; }
                 if Store.app.installed-size != "" : InfoRow { name: @tr("Size once installed"); value: Store.app.installed-size; }
                 // What other places say of it, in the same list, each with where it is from.
-                if root.tab == 4 : FactsPanel { }
+                FactsPanel { }
                 if Store.technical.length > 0 : Rectangle {
                     height: 38px;
                     accessible-role: button;
