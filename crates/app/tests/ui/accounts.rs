@@ -1344,6 +1344,26 @@ fn a_library_being_read_is_said_on_a_desk_and_a_phone_too() {
     }
 }
 
+/// Asked to sign in again while the library is read (an install that failed for want of a
+/// sign-in says so with a button): what is being read is not thrown away for it.
+#[test]
+fn a_library_being_read_is_not_thrown_away_for_another_sign_in() {
+    use crumpet_fetch::model::SourceKind;
+    for shell in [Shell::Tv, Shell::Desktop] {
+        let s = start("linux-x64-debian+windows", shell);
+        let store = s.store();
+        store.set_gog_state(4);
+        store.set_gog_reading_behind(true);
+        s.app.sign_in_to(&s.ui, SourceKind::Gog);
+        assert_eq!((store.get_gog_state(), store.get_gog_reading_behind()), (4, false), "{shell:?}");
+        store.set_gog_state(0);
+        store.set_epic_state(4);
+        store.set_epic_reading_behind(true);
+        s.app.sign_in_to(&s.ui, SourceKind::Epic);
+        assert_eq!((store.get_epic_state(), store.get_epic_reading_behind()), (4, false), "{shell:?}");
+    }
+}
+
 /// Steam's, away from a TV: Settings has its two ways, and what each reads.
 #[test]
 fn a_steam_games_page_leads_to_the_two_ways_to_sign_in_to_steam() {

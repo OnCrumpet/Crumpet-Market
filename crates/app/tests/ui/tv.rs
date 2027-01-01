@@ -1200,6 +1200,14 @@ fn a_tv_takes_a_late_ok_for_nothing_and_asks_before_it_stops_reading() {
     store.set_epic_state(4);
     settle();
     assert!(s.tv_on("Carry on meanwhile"), "{:?}", s.focused());
+    // Two quick presses: the second is not for the row behind it, where it would ask to stop.
+    s.press(Key::Return);
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
+    s.press(Key::Return);
+    assert!(!s.has("Press OK again") && store.get_epic_state() == 4, "pressed for what stood behind");
+    settle();
+    store.set_epic_reading_behind(false);
+    settle();
     // (Signed in, the row asks before it signs out, which shows whether it took a press. What
     // a sign-in starts is over at once here, with nobody to scan its codes, and shows nothing.)
     let it_ends = || {
