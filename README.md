@@ -439,6 +439,7 @@ from other people's, since few people use it.
 | Have Crumpet Market set up winget, on a Windows without it | Microsoft, and its PowerShell Gallery, where the module that installs winget is published | That this device fetched them |
 | Install or update an app for a home server | GitHub, whose registry its makers publish it on, and your system's repositories where Podman is needed for it | That the app was fetched. What it keeps stays on the computer it runs on |
 | Add another computer at home for server apps | That computer alone | Your name and password there, once, over an encrypted connection. The password is not kept: a key of this device's is left there instead, until you take the computer off the list |
+| Open Crumpet Market once you have added one | That computer alone | It is asked which server apps are on it and whether they run |
 | Install the first Android app on Linux (off until you switch it on) | GitHub, where Teacake's makers publish it and the engine the apps run in; and Flathub, for what that engine needs | That this device fetched them: up to about 650 MB. Which app it is for is not told. The same places are asked again when Teacake has a newer engine |
 | Report a problem with a recipe, or vote on one | GitHub, in public, on the recipes' repository | Your GitHub name, and what the window says it will send before it does: the kind of system, and the Proton used |
 

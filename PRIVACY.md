@@ -190,7 +190,8 @@ from other people's. The
   library and its accounts, is on the computer it runs on. Which computers of yours it can run on
   (their names and addresses, and your name there) is kept in Crumpet's own files. Your password
   there is used once and not kept: a key of this device's takes its place on that computer
-  until you take the computer off the list;
+  until you take the computer off the list. Each time Crumpet Market opens, it asks those
+  computers, and nobody else, which server apps are on them and whether they run;
 - for a torrent, everyone else sharing it: they see your network address and which
   torrent you are fetching, in public;
 - Steam, GOG and Epic, for the games of theirs among your favourites that you do not have
