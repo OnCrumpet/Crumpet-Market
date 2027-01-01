@@ -56,6 +56,8 @@ mod spoken;
 mod switching;
 mod tested;
 mod tips;
+#[cfg(target_os = "linux")]
+mod try_system;
 mod tv;
 mod tv_remote;
 mod updates;

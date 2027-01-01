@@ -250,6 +250,7 @@ impl App {
         if let Some(gone) = gone {
             store.set_queued(false);
             self.not_coming(ui, &here);
+            self.no_try_after_all(ui);
             self.show_activity(ui);
             self.toast(ui, &format!("{} is no longer queued", gone.name), false);
             return;
@@ -355,6 +356,7 @@ impl App {
             only_first: false,
             updates: false,
         };
+        self.make_way(ui, &here);
         // One at a time: behind another app's download, this one waits its turn.
         let busy = self.installing.lock().unwrap().as_ref().map(|(_, name)| name.clone());
         if let Some(busy) = busy {
@@ -1037,6 +1039,7 @@ impl App {
                 let updating_in_place = !store.get_updating_id().is_empty();
                 store.set_updating_id(SharedString::new());
                 *app.installing.lock().unwrap() = None;
+                app.tries_go_on(ui);
                 // (Installed again: no longer on its way out.)
                 app.leaving.lock().unwrap().remove(&details.summary.id.key.to_lowercase());
                 // It stopped at something that is missing: that is put in, and this begun

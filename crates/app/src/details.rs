@@ -450,6 +450,8 @@ impl App {
                         }
                         // Whether it is shared, with the switch for it.
                         app.show_sharing(ui);
+                        // An operating system: whether it can be tried in a window here.
+                        app.load_try(ui, generation);
                         app.load_safety(about_id.clone(), generation);
                         app.load_similar(generation);
                         app.load_news(generation);
@@ -664,6 +666,8 @@ impl App {
         store.set_torrent_progress(-1.0);
         store.set_torrent_place(SharedString::new());
         store.set_torrent_offer(SharedString::new());
+        store.set_try_state(0);
+        store.set_try_note(SharedString::new());
         store.set_torrent_detail(SharedString::new());
         store.set_torrent_files(ModelRc::default());
         store.set_torrent_files_more(0);
@@ -678,7 +682,7 @@ impl App {
         store.set_removal_label(removal_label.into());
         let official = id.strip_prefix("torrent:").and_then(crumpet_fetch::torrent::remembered).map(|t| t.official);
         store.set_torrent_official(official.unwrap_or_default().into());
-        let (state, said) = id.strip_prefix("torrent:").map(crate::torrents::check_state).unwrap_or_default();
+        let (state, said) = self.torrent_of(id).map(|hash| crate::torrents::check_state(&hash)).unwrap_or_default();
         store.set_torrent_check(state);
         store.set_torrent_check_said(said.into());
         store.set_safety(ModelRc::default());

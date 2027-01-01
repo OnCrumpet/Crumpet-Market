@@ -981,6 +981,8 @@ component TvMoreRow inherits Rectangle {
     in property <int> layer: TvTold.page;
     // In a menu, narrower than the page: its words may take two lines.
     in property <bool> snug;
+    // What it says is a sentence, and its name is short.
+    in property <bool> wordy;
     callback clicked;
     // (Room for two lines over that line, also in Japanese, whose lines are taller.)
     height: root.snug && root.waiting ? 44 * u : 40 * u;
@@ -1006,7 +1008,7 @@ component TvMoreRow inherits Rectangle {
         if root.choice : Text { text: root.chosen ? "●" : "○"; color: Theme.text; font-size: 13 * u; font-weight: 600; vertical-alignment: center; }
         Text { text: root.name + (root.outside ? "  ↗" : ""); color: Theme.text; font-size: 13 * u; font-weight: 600; vertical-alignment: center; overflow: elide; wrap: root.snug ? word-wrap : no-wrap; horizontal-stretch: root.was != "" ? 0 : 1; }
         if root.was != "" : PriceTag { price: root.price; was: root.was; off: root.off; at-start: true; font-size: 12 * u; horizontal-stretch: 1; }
-        if root.note != "" : Text { text: root.note; color: Theme.text-dim; font-size: 12 * u; vertical-alignment: center; horizontal-alignment: right; overflow: elide; wrap: root.snug ? word-wrap : no-wrap; max-width: (root.snug ? 190 : 380) * u; }
+        if root.note != "" : Text { text: root.note; color: Theme.text-dim; font-size: 12 * u; vertical-alignment: center; horizontal-alignment: right; overflow: elide; wrap: root.snug ? word-wrap : no-wrap; max-width: (root.snug ? 190 : root.wordy ? 600 : 380) * u; }
     }
     if root.waiting : Rectangle {
         x: 14 * u;
@@ -3670,6 +3672,8 @@ export component TvShell inherits Rectangle {
     property <int> c-toffer: Store.torrent-offer != "" ? 1 : 0;
     // (What it brought did not match its maker's checksum: a row to delete it.)
     property <int> c-tdelete: Store.torrent-check == 3 ? 1 : 0;
+    // An operating system, tried in a window; or why it can't be.
+    property <int> c-try: Store.try-state > 0 ? 1 : 0;
     // In groups, each under its heading. This app as it is here: the game it is an
     // add-on to, its run recipe, "did it work?", keeping this version, passing over
     // the update that is waiting, connecting Steam for a Steam game's reviews, and
@@ -3690,7 +3694,8 @@ export component TvShell inherits Rectangle {
     property <int> c-remove: root.removable ? 1 : 0;
     // What its last install did, line by line: kept for when something went wrong.
     property <int> c-ilog: Store.install-log != "" ? 1 : 0;
-    property <int> o-ilog: root.o-tor + root.c-tfiles + root.c-tplace + root.c-toffer + root.c-tdelete;
+    property <int> o-try: root.o-tor + root.c-tfiles + root.c-tplace + root.c-toffer + root.c-tdelete;
+    property <int> o-ilog: root.o-try + root.c-try;
     property <int> o-remove: root.o-ilog + root.c-ilog;
     // This app set beside the ones that do the same job, under "More like this".
     property <int> c-weigh: Store.weighed.length > 1 ? 1 : 0;
@@ -3734,15 +3739,15 @@ export component TvShell inherits Rectangle {
     pure function m-start(group: int) -> int {
         return group <= 0 ? 0 : group == 1 ? root.o-rec : group == 2 ? root.o-vote : group == 3 ? root.o-pause : group == 4 ? root.o-hold : group == 5 ? root.o-cloud : group == 6 ? root.o-skip : group == 7 ? root.o-steam
             : group == 8 ? root.o-tor : group == 9 ? root.o-tor + root.c-tfiles : group == 10 ? root.o-tor + root.c-tfiles + root.c-tplace : group == 11 ? root.o-tor + root.c-tfiles + root.c-tplace + root.c-toffer
-            : group == 12 ? root.o-ilog : group == 13 ? root.o-remove : group == 14 ? root.o-weigh : group == 15 ? root.o-add : group == 16 ? root.o-news : group == 17 ? root.o-sim
-            : group == 18 ? root.o-tech : group == 19 ? root.o-src : group == 20 ? root.o-home : group == 21 ? root.o-links : group == 22 ? root.o-pick : group == 23 ? root.o-cred : group == 24 ? root.o-same
-            : group == 25 ? root.o-hid : group == 26 ? root.o-ext : group == 27 ? root.o-plug : root.m-count;
+            : group == 12 ? root.o-try : group == 13 ? root.o-ilog : group == 14 ? root.o-remove : group == 15 ? root.o-weigh : group == 16 ? root.o-add : group == 17 ? root.o-news : group == 18 ? root.o-sim
+            : group == 19 ? root.o-tech : group == 20 ? root.o-src : group == 21 ? root.o-home : group == 22 ? root.o-links : group == 23 ? root.o-pick : group == 24 ? root.o-cred : group == 25 ? root.o-same
+            : group == 26 ? root.o-hid : group == 27 ? root.o-ext : group == 28 ? root.o-plug : root.m-count;
     }
     // The last group that starts at or before a row: the one it is in.
     pure function m-group-of(row: int) -> int {
-        return row >= root.m-start(27) ? 27 : row >= root.m-start(26) ? 26 : row >= root.m-start(25) ? 25 : row >= root.m-start(24) ? 24 : row >= root.m-start(23) ? 23 : row >= root.m-start(22) ? 22 : row >= root.m-start(21) ? 21 :
-            row >= root.m-start(20) ? 20 : row >= root.m-start(19) ? 19 : row >= root.m-start(18) ? 18 : row >= root.m-start(17) ? 17 : row >= root.m-start(16) ? 16 : row >= root.m-start(15) ? 15 :
-            row >= root.m-start(14) ? 14 : row >= root.m-start(13) ? 13 : row >= root.m-start(12) ? 12 : row >= root.m-start(11) ? 11 : row >= root.m-start(10) ? 10 : row >= root.m-start(9) ? 9 :
+        return row >= root.m-start(28) ? 28 : row >= root.m-start(27) ? 27 : row >= root.m-start(26) ? 26 : row >= root.m-start(25) ? 25 : row >= root.m-start(24) ? 24 : row >= root.m-start(23) ? 23 : row >= root.m-start(22) ? 22 :
+            row >= root.m-start(21) ? 21 : row >= root.m-start(20) ? 20 : row >= root.m-start(19) ? 19 : row >= root.m-start(18) ? 18 : row >= root.m-start(17) ? 17 : row >= root.m-start(16) ? 16 :
+            row >= root.m-start(15) ? 15 : row >= root.m-start(14) ? 14 : row >= root.m-start(13) ? 13 : row >= root.m-start(12) ? 12 : row >= root.m-start(11) ? 11 : row >= root.m-start(10) ? 10 : row >= root.m-start(9) ? 9 :
             row >= root.m-start(8) ? 8 : row >= root.m-start(7) ? 7 : row >= root.m-start(6) ? 6 : row >= root.m-start(5) ? 5 : row >= root.m-start(4) ? 4 : row >= root.m-start(3) ? 3 :
             row >= root.m-start(2) ? 2 : row >= root.m-start(1) ? 1 : 0;
     }
@@ -3753,7 +3758,7 @@ export component TvShell inherits Rectangle {
         root.m-place = root.m - root.m-start(root.m-group);
     }
     // Every group's start in one: this changes when any of them does.
-    property <string> m-starts: root.o-rec + " " + root.o-vote + " " + root.o-pause + " " + root.o-hold + " " + root.o-cloud + " " + root.o-skip + " " + root.o-steam + " " + root.o-tor + " " + root.c-tfiles + " " + root.c-tplace + " " + root.c-toffer + " " + root.o-ilog + " " + root.o-remove + " " + root.o-weigh + " " + root.o-add + " " + root.o-news + " " + root.o-sim + " " + root.o-tech + " " + root.o-src + " " + root.o-home + " " + root.o-links + " " + root.o-pick + " " + root.o-cred + " " + root.o-same + " " + root.o-hid + " " + root.o-ext + " " + root.o-plug + " " + root.m-count;
+    property <string> m-starts: root.o-rec + " " + root.o-vote + " " + root.o-pause + " " + root.o-hold + " " + root.o-cloud + " " + root.o-skip + " " + root.o-steam + " " + root.o-tor + " " + root.c-tfiles + " " + root.c-tplace + " " + root.c-toffer + " " + root.o-try + " " + root.o-ilog + " " + root.o-remove + " " + root.o-weigh + " " + root.o-add + " " + root.o-news + " " + root.o-sim + " " + root.o-tech + " " + root.o-src + " " + root.o-home + " " + root.o-links + " " + root.o-pick + " " + root.o-cred + " " + root.o-same + " " + root.o-hid + " " + root.o-ext + " " + root.o-plug + " " + root.m-count;
     // The remote is on one of the rows, under a tab or in the menu of Manage; and which of
     // them are there.
     property <bool> m-on: root.manage-open || (root.sec == 8 && root.zone != 1);
@@ -3852,6 +3857,7 @@ export component TvShell inherits Rectangle {
         if (i == root.o-tor + root.c-tfiles && root.c-tplace > 0) { return @tr("Show the downloaded files in their folder"); }
         if (i == root.o-tor + root.c-tfiles + root.c-tplace && root.c-toffer > 0) { return @tr("Install from what it brought"); }
         if (i == root.o-tor + root.c-tfiles + root.c-tplace + root.c-toffer && root.c-tdelete > 0) { return @tr("Delete what it brought"); }
+        if (i == root.o-try && root.c-try > 0) { return Store.try-state == 2 ? @tr("Can't be tried in a window here") : @tr("Try it in a window"); }
         return "";
     }
     pure function own-note(i: int) -> string {
@@ -3865,6 +3871,7 @@ export component TvShell inherits Rectangle {
         if (i == root.o-steam && root.c-steam > 0) { return Store.page-sign-in-state != 0 ? "" : @tr("Already own it on {}? Sign in to see if you can install it here.", root.sign-in-name); }
         if (i == root.o-tor + root.c-tfiles && root.c-tplace > 0) { return Store.torrent-place; }
         if (i == root.o-tor + root.c-tfiles + root.c-tplace + root.c-toffer && root.c-tdelete > 0) { return Store.torrent-check-said; }
+        if (i == root.o-try && root.c-try > 0) { return Store.try-note; }
         return "";
     }
     // OK in that menu. What only changes something here leaves it open, to be seen
@@ -3956,6 +3963,8 @@ export component TvShell inherits Rectangle {
             Store.open(Store.torrent-offer);
         } else if (root.m == root.o-tor + root.c-tfiles + root.c-tplace + root.c-toffer && root.c-tdelete > 0) {
             Store.ask-delete-download();
+        } else if (root.m == root.o-try && root.c-try > 0) {
+            Store.try-system();
         } else if (root.m >= root.o-add && root.m < root.o-news) {
             Store.open(Store.add-ons[root.m - root.o-add].id);
         } else if (root.m >= root.o-news && root.m < root.o-sim) {
@@ -10259,6 +10268,7 @@ export component TvShell inherits Rectangle {
                         focused: root.sec == 8 && root.m == i && !root.manage-open;
                         name: root.own-name(i);
                         note: root.own-note(i);
+                        wordy: root.c-try > 0 && i == root.o-try;
                         waiting: root.remove-armed && root.c-remove > 0 && i == root.o-remove;
                         aside: self.waiting ? Store.uninstall-note-whole : "";
                         clicked => { root.m = i; root.sec-go(8); root.more-ok(); }

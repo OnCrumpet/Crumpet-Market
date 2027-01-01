@@ -102,7 +102,7 @@ impl App {
         self.stand_ins.lock().unwrap().extend(AppId::parse(id).map(|id| (name.to_string(), id)));
     }
 
-    fn or_stand_in(&self, mut first: First) -> First {
+    pub(crate) fn or_stand_in(&self, mut first: First) -> First {
         let other = self.stand_ins.lock().unwrap().iter().find(|(name, _)| *name == first.name).cloned();
         if let Some((_, id)) = other {
             first.any = vec![id];
@@ -722,5 +722,6 @@ impl App {
         let busy = self.installing.lock().unwrap().is_some();
         store.set_helper_queued(now.is_some() && !running && busy);
         store.set_helper_locked(running && self.install_changes_system.load(Ordering::SeqCst));
+        self.show_try_in(store);
     }
 }

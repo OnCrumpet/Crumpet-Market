@@ -408,6 +408,7 @@ impl App {
         self.forget_answers();
         *self.new_pin.lock().unwrap() = None;
         self.close_gate(ui);
+        self.no_try_after_all(ui);
         self.refresh_settings(ui);
         self.next_question(ui);
     }
@@ -431,6 +432,9 @@ impl App {
             self.stepped_back(ui);
         }
         self.take_answer_to_gate(ui, yes);
+        if !yes {
+            self.no_try_after_all(ui);
+        }
         self.next_question(ui);
     }
 
