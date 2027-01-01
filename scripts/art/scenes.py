@@ -24,6 +24,27 @@ def _cross(size, loc, colour, thick=0.3, deep=0.14):
 # --- to watch, hear and play --------------------------------------------------------
 
 
+def listen():
+    """Radio and podcasts, which are the store's own and no category of apps."""
+    parts = [
+        box((2.3, 0.7, 1.35), (0, 0, 0), 0.24, "coral"),
+        box((2.06, 0.1, 1.11), (0, -0.33, 0), 0.05, "cream"),
+        disc(0.44, 0.1, (-0.5, -0.4, -0.02), 0.04, "navy"),
+        *[ring(r, 0.03, (-0.5, -0.46, -0.02), "steel") for r in (0.12, 0.22, 0.32)],
+        box((0.82, 0.06, 0.3), (0.5, -0.4, 0.28), 0.03, "white"),
+        box((0.05, 0.05, 0.26), (0.62, -0.45, 0.28), 0.02, "red"),
+        *[box((0.03, 0.03, 0.1), (0.2 + i * 0.12, -0.43, 0.22), 0.01, "steel") for i in range(6)],
+        *[disc(0.15, 0.16, (x, -0.42, -0.24), 0.04, colour) for x, colour in ((0.3, "teal"), (0.72, "yellow"))],
+        tube([(-0.8, 0.62), (-0.8, 0.86), (0.8, 0.86), (0.8, 0.62)], 0.06, "white", smooth=0),
+        tube([(0.95, 0.6), (1.32, 1.55)], 0.035, "steel", (0, 0.15, 0), smooth=0),
+        ball(0.09, (1.32, 0.15, 1.55), "yellow"),
+    ]
+    group(parts, (0, 0, -0.2))
+    for r in (0.26, 0.44):
+        for side in (0, 180):
+            tube([(r * cos(radians(a + side)), r * sin(radians(a + side))) for a in range(-40, 41, 10)], 0.045, "sky", (1.32, 0.15, 1.35))
+
+
 def video():
     slate = [box((2.1, 0.3, 1.3), (0, 0, -0.35), 0.12, "navy")]
     for z, tilt, y in ((0.42, 0, 0), (0.62, -17, 0)):
@@ -900,7 +921,7 @@ def game_fighting():
 
 
 CATEGORIES = [
-    video, music, games, chat, ai, news, reading, shopping, travel, food, finance, health, sports,
+    listen, video, music, games, chat, ai, news, reading, shopping, travel, food, finance, health, sports,
     browsers, office, planning, photos, graphics, studio, learning, science,
     files, privacy, themes, access, develop, utilities, systems,
 ]  # fmt: skip

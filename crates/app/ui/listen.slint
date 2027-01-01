@@ -1,0 +1,435 @@
+// Radio and podcasts on a computer and a phone: what the tab Music shows, and the bar of
+// what is playing. (A TV has a page of its own for them, tv-listen.slint.) The tiles, the
+// episodes and the bar are Crumpet Kit's.
+import { Theme } from "theme.slint";
+import { PlayerBar, SoundButton, SoundOn, SoundRow, SoundTile } from "@CrumpetKit";
+import { AppIcon, Busy, Button, ChipRow, ChoiceChip, EmptyState, Press, ProblemLine, SearchField } from "widgets.slint";
+import { PluginRow, Store } from "types.slint";
+
+// A station, a show, or an episode somebody began.
+export struct SoundCard {
+    id: string,
+    // 0 a station, 1 a show, 2 an episode
+    kind: int,
+    name: string,
+    line: string,
+    // Its picture's address, and the picture once it is here.
+    art: string,
+    picture: image,
+    initials: string,
+    tint: color,
+    kept: bool,
+    // It is what is on now.
+    on: bool,
+}
+
+export struct EpisodeLine {
+    id: string,
+    name: string,
+    line: string,
+    about: string,
+    at: float,
+    heard: bool,
+    // 0 not this one, else as the bar's (`SoundOn.state`)
+    state: int,
+}
+
+// A button of the TV's page: what it does (its number, `listen_tv.rs`), and whether it is
+// what is chosen.
+export struct SoundAct {
+    id: int,
+    text: string,
+    on: bool,
+}
+
+// A line of the TV's page: things beside each other, which the remote goes along.
+export struct TvAirLine {
+    // 0 the buttons of what is on, 1 buttons with words, 2 tiles, 3 an episode, 4 words
+    kind: int,
+    title: string,
+    cards: [SoundCard],
+    acts: [SoundAct],
+    episode: EpisodeLine,
+    // In the TV's units.
+    top: float,
+    height: float,
+}
+
+export global Air {
+    // 0 the front, 1 every station, 2 every podcast, 3 one show; and where the show was
+    // opened from.
+    in-out property <int> view;
+    in-out property <int> from;
+    // Told apart from their being empty: switched off, there is no row for them.
+    in property <bool> radio;
+    in property <bool> podcasts;
+    // Their switches among the plugins, for a TV's one list of them.
+    in property <[PluginRow]> plugins;
+    // Go back to the top of the page.
+    in-out property <int> top-tick;
+    // ---- the front ----
+    in property <[SoundCard]> begun;
+    in property <[SoundCard]> kept-stations;
+    in property <[SoundCard]> followed;
+    in property <[SoundCard]> stations;
+    in property <bool> radio-busy;
+    in property <string> radio-trouble;
+    in property <[SoundCard]> shows;
+    in property <bool> podcasts-busy;
+    in property <string> podcasts-trouble;
+    // ---- a whole list ----
+    in-out property <string> words;
+    in property <[string]> kinds;
+    in-out property <int> kind;
+    // Only those of the person's country, or in their language, by this name.
+    in-out property <bool> near: true;
+    in property <string> near-name;
+    in property <[SoundCard]> found;
+    in property <bool> more;
+    in-out property <bool> busy;
+    in property <string> trouble;
+    // ---- a show ----
+    in-out property <SoundCard> show;
+    in property <string> show-about;
+    in property <string> show-site;
+    in property <[EpisodeLine]> episodes;
+    in property <bool> more-episodes;
+    // ---- what is on ----
+    in property <SoundOn> on;
+    // Its picture's address.
+    in property <string> on-art;
+
+    // ---- the TV's page ----
+    // It is open; how much room its lines have, across and down, in the TV's units.
+    in-out property <bool> tv;
+    in-out property <float> tv-room: 612;
+    in-out property <float> tv-high: 400;
+    in-out property <[TvAirLine]> tv-lines;
+    // Where the remote is, and how far the lines are pushed up for it.
+    in property <int> tv-line;
+    in property <int> tv-column;
+    in-out property <float> tv-scroll;
+    in property <float> tv-tile: 116;
+    // Counts up when something else came to be where the remote is, with no arrow pressed.
+    in property <int> tv-moved;
+    // What the side of the page says of what the remote is on.
+    in property <SoundCard> tv-seen;
+    in property <string> tv-about;
+    // The tile on the page of categories that opens it.
+    in property <string> tile;
+    callback tv-open(bool);
+    // Up, down, left, right, OK, Back. Answers 1 to go to the top bar, 2 to leave the page,
+    // 3 to type what to look for.
+    callback tv-key(int) -> int;
+    callback tv-press(int, int) -> int;
+    callback tv-measured();
+
+    callback go(int);
+    callback back();
+    // The words, the kind or where they are from changed.
+    callback look();
+    callback see-more();
+    callback pick(SoundCard);
+    callback play-episode(string);
+    callback mark-episode(string, bool);
+    callback follow();
+    callback toggle();
+    callback skip(int);
+    callback sought(float);
+    callback keep();
+    callback show-it();
+    callback elsewhere();
+    callback stop();
+}
+
+// Rows of tiles, as many beside each other as there is room for.
+component SoundGrid inherits Rectangle {
+    in property <[SoundCard]> cards;
+    in property <bool> compact;
+    // 0 for all of them.
+    in property <int> rows;
+    property <length> gap: root.compact ? 2px : 6px;
+    property <int> across: max(root.compact ? 3 : 4, floor((root.width + root.gap) / ((root.compact ? 116px : 152px) + root.gap)));
+    property <length> tile: (root.width - root.gap * (root.across - 1)) / root.across;
+    // (A name, a line and what is around them.)
+    property <length> pitch: root.tile + 44px;
+    out property <int> shown: root.rows == 0 ? root.cards.length : min(root.cards.length, root.rows * root.across);
+    height: ceil(root.shown / root.across) * root.pitch;
+    accessible-role: list;
+    for at in root.shown : SoundTile {
+        property <SoundCard> card: root.cards[at];
+        x: mod(at, root.across) * (root.tile + root.gap);
+        y: floor(at / root.across) * root.pitch;
+        width: root.tile;
+        name: self.card.name;
+        line: self.card.line;
+        picture: self.card.picture;
+        initials: self.card.initials;
+        tint: self.card.tint;
+        playing: self.card.on;
+        kept: self.card.kept;
+        clicked => { Air.pick(root.cards[at]); }
+    }
+}
+
+component Title inherits Text {
+    in property <bool> compact;
+    color: Theme.text;
+    font-size: root.compact ? 18px : 20px;
+    font-weight: 700;
+    overflow: elide;
+}
+
+// One row of the front: its name, and the way to all of them.
+component SoundSection inherits VerticalLayout {
+    in property <string> title;
+    in property <[SoundCard]> cards;
+    in property <bool> compact;
+    in property <int> rows: 1;
+    // Where all of them are. 0: these are all.
+    in property <int> all;
+    in property <bool> busy;
+    in property <string> trouble;
+    spacing: 6px;
+    HorizontalLayout {
+        // (In line with the pictures, which stand in a little.)
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 12px;
+        Title { compact: root.compact; text: root.title; horizontal-stretch: 1; min-width: 0px; vertical-alignment: center; }
+        if root.all != 0 && root.cards.length > 0 : ChoiceChip {
+            text: @tr("Show all");
+            choice: false;
+            selected: false;
+            accessible-label: root.title + ": " + @tr("Show all");
+            clicked => { Air.go(root.all); }
+        }
+    }
+    if root.busy && root.cards.length == 0 : VerticalLayout { padding: 10px; Busy { } }
+    if root.trouble != "" : HorizontalLayout {
+        padding-left: 10px;
+        spacing: 12px;
+        Text { text: root.trouble; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; horizontal-stretch: 1; min-width: 0px; vertical-alignment: center; accessible-live-region: AccessibleLiveness.polite; }
+        VerticalLayout { alignment: center; Button { text: @tr("Try again"); clicked => { Air.look(); } } }
+    }
+    SoundGrid { cards: root.cards; compact: root.compact; rows: root.rows; }
+}
+
+component About inherits Text {
+    text: Air.show-about;
+    color: Theme.text-dim;
+    font-size: Theme.text-body;
+    wrap: word-wrap;
+    max-lines: 6;
+    overflow: elide;
+}
+
+component BackMark inherits Rectangle {
+    width: 42px;
+    height: 42px;
+    border-radius: 21px;
+    background: press.has-hover ? Theme.surface-2 : Theme.surface;
+    border-width: 1px;
+    border-color: Theme.stroke;
+    accessible-role: button;
+    accessible-label: @tr("Back");
+    accessible-action-default => { Air.back(); }
+    press := Press {
+        ring-radius: 21px;
+        clicked => { Air.back(); }
+    }
+    Image { source: @image-url("icons/back.svg"); colorize: Theme.text; width: 18px; height: 18px; accessible-role: none; }
+}
+
+component Credits inherits Text {
+    text: (Air.radio && Air.view != 2 ? @tr("Stations: {}", "Radio Browser") : "") + (Air.radio && Air.podcasts && Air.view == 0 ? "  ·  " : "") + (Air.podcasts && Air.view != 1 ? @tr("Podcasts: {}", "Podcast Index") : "");
+    color: Theme.text-dim;
+    font-size: Theme.text-small;
+    wrap: word-wrap;
+}
+
+export component ListenBody inherits Rectangle {
+    in property <bool> compact;
+    in property <bool> shown;
+    min-width: 0px;
+    min-height: 0px;
+    page := Flickable {
+        property <length> side: root.compact ? 6px : max(22px, (self.width - min(1240px, self.width * 0.94)) / 2);
+        property <int> top-tick: Air.top-tick;
+        changed top-tick => { self.content-y = 0; }
+        property <int> turn-tick: Store.turn-tick;
+        changed turn-tick => {
+            if (root.shown) {
+                self.content-y = Store.turned(self.content-y, self.height, self.content-height);
+            }
+        }
+        VerticalLayout {
+            alignment: start;
+            padding-left: page.side;
+            padding-right: page.side;
+            padding-top: root.compact ? 4px : 10px;
+            padding-bottom: 28px;
+            spacing: root.compact ? 18px : 26px;
+
+            // ---- what to look for, on every page but a show's ----
+            if Air.view != 3 : HorizontalLayout {
+                padding-left: 10px;
+                padding-right: 10px;
+                spacing: 12px;
+                if Air.view != 0 : BackMark { }
+                if Air.view != 0 && !root.compact : Title { text: Air.view == 1 ? @tr("Radio") : @tr("Podcasts"); vertical-alignment: center; }
+                field := SearchField {
+                    horizontal-stretch: 1;
+                    max-width: 460px;
+                    text <=> Air.words;
+                    placeholder: Air.view == 1 || !Air.podcasts ? @tr("Search stations") : Air.view == 2 || !Air.radio ? @tr("Search podcasts") : @tr("Search stations and podcasts");
+                    accepted => { Air.look(); }
+                    edited => { typed.running = false; typed.running = true; }
+                    typed := Timer {
+                        interval: 500ms;
+                        running: false;
+                        triggered => { self.running = false; Air.look(); }
+                    }
+                }
+                if !root.compact : Rectangle { horizontal-stretch: 1; }
+            }
+
+            // ---- the front ----
+            if Air.view == 0 && Air.words == "" && Air.begun.length > 0 : SoundSection { compact: root.compact; title: @tr("Go on listening"); cards: Air.begun; }
+            if Air.view == 0 && Air.words == "" && Air.kept-stations.length > 0 : SoundSection { compact: root.compact; title: @tr("Your stations"); cards: Air.kept-stations; rows: 0; }
+            if Air.view == 0 && Air.words == "" && Air.followed.length > 0 : SoundSection { compact: root.compact; title: @tr("Podcasts you follow"); cards: Air.followed; rows: 0; }
+            if Air.view == 0 && Air.radio : SoundSection {
+                compact: root.compact;
+                title: @tr("Radio");
+                cards: Air.stations;
+                rows: 2;
+                all: 1;
+                busy: Air.radio-busy;
+                trouble: Air.radio-trouble != "" ? Air.radio-trouble : !Air.radio-busy && Air.words != "" && Air.stations.length == 0 ? @tr("No station of that name") : "";
+            }
+            if Air.view == 0 && Air.podcasts : SoundSection {
+                compact: root.compact;
+                title: @tr("Podcasts");
+                cards: Air.shows;
+                rows: 2;
+                all: 2;
+                busy: Air.podcasts-busy;
+                trouble: Air.podcasts-trouble != "" ? Air.podcasts-trouble : !Air.podcasts-busy && Air.words != "" && Air.shows.length == 0 ? @tr("No podcast of that name") : "";
+            }
+
+            // ---- all stations, all podcasts ----
+            if Air.view == 1 || Air.view == 2 : VerticalLayout {
+                spacing: 10px;
+                ChipRow {
+                    height: 36px;
+                    inset-left: 10px;
+                    inset-right: 10px;
+                    for name[at] in Air.kinds : ChoiceChip {
+                        text: name;
+                        selected: Air.kind == at;
+                        clicked => { Air.kind = at; Air.look(); }
+                    }
+                }
+                if Air.near-name != "" && Air.words == "" : ChipRow {
+                    height: 36px;
+                    inset-left: 10px;
+                    inset-right: 10px;
+                    ChoiceChip { text: Air.near-name; selected: Air.near; clicked => { Air.near = true; Air.look(); } }
+                    ChoiceChip { text: Air.view == 1 ? @tr("Every country") : @tr("Every language"); selected: !Air.near; clicked => { Air.near = false; Air.look(); } }
+                }
+                SoundGrid { cards: Air.found; compact: root.compact; }
+                if Air.busy : VerticalLayout { padding: 10px; Busy { } }
+                if Air.trouble != "" : EmptyState { title: Air.trouble; error: true; action: @tr("Try again"); acted => { Air.look(); } }
+                if !Air.busy && Air.trouble == "" && Air.found.length == 0 : EmptyState {
+                    title: Air.view == 1 ? @tr("No station of that name") : @tr("No podcast of that name");
+                    body: @tr("Try another name, or another kind.");
+                }
+                if Air.more && !Air.busy : HorizontalLayout {
+                    alignment: center;
+                    Button { text: @tr("Show more"); clicked => { Air.see-more(); } }
+                }
+            }
+
+            // ---- one show ----
+            if Air.view == 3 : VerticalLayout {
+                padding-left: 10px;
+                padding-right: 10px;
+                spacing: 16px;
+                HorizontalLayout {
+                    alignment: start;
+                    BackMark { }
+                }
+                HorizontalLayout {
+                    spacing: root.compact ? 14px : 22px;
+                    VerticalLayout {
+                        alignment: start;
+                        AppIcon { size: root.compact ? 92px : 148px; border-radius: Theme.corner-large; icon: Air.show.picture; initials: Air.show.initials; tint: Air.show.tint; }
+                    }
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        min-width: 0px;
+                        alignment: start;
+                        spacing: 6px;
+                        Text { text: Air.show.name; color: Theme.text; font-size: root.compact ? 20px : 26px; font-weight: 800; wrap: word-wrap; }
+                        if Air.show.line != "" : Text { text: Air.show.line; color: Theme.text-dim; font-size: Theme.text-label; wrap: word-wrap; }
+                        HorizontalLayout {
+                            padding-top: 6px;
+                            spacing: 10px;
+                            alignment: start;
+                            Button { text: Air.show.kept ? @tr("Following") : @tr("Follow"); primary: !Air.show.kept; accessible-checkable: true; accessible-checked: Air.show.kept; clicked => { Air.follow(); } }
+                            if Air.show-site != "" : Button { text: @tr("Website") + "  ↗"; clicked => { Store.open-url(Air.show-site); } }
+                        }
+                        if Air.show-about != "" && !root.compact : About { }
+                    }
+                }
+                if Air.show-about != "" && root.compact : About { }
+                if Air.busy && Air.episodes.length == 0 : Busy { }
+                if Air.trouble != "" : EmptyState { title: Air.trouble; error: true; action: @tr("Try again"); acted => { Air.look(); } }
+                if Air.episodes.length > 0 : Title { compact: root.compact; text: @tr("Episodes"); }
+                VerticalLayout {
+                    for one in Air.episodes : VerticalLayout {
+                        Rectangle { height: 1px; background: Theme.stroke; }
+                        SoundRow {
+                            name: one.name;
+                            line: one.line;
+                            about: one.about;
+                            at: one.at;
+                            heard: one.heard;
+                            state: one.state;
+                            play => { Air.play-episode(one.id); }
+                            mark(heard) => { Air.mark-episode(one.id, heard); }
+                        }
+                    }
+                }
+                if Air.more-episodes : HorizontalLayout {
+                    alignment: center;
+                    Button { text: @tr("Show more"); clicked => { Air.see-more(); } }
+                }
+            }
+
+            // Where they are from, which both ask to be said.
+            if Air.view != 3 : HorizontalLayout {
+                padding-left: 10px;
+                Credits { }
+            }
+        }
+    }
+}
+
+// The bar, where there is something on.
+export component SoundBar inherits VerticalLayout {
+    in property <bool> compact;
+    in-out property <bool> open;
+    if Air.on.state != 0 : PlayerBar {
+        on: Air.on;
+        compact: root.compact;
+        open <=> root.open;
+        toggle => { Air.toggle(); }
+        skip(by) => { Air.skip(by); }
+        sought(to) => { Air.sought(to); }
+        keep => { Air.keep(); }
+        show => { Air.show-it(); }
+        elsewhere => { Air.elsewhere(); }
+        stop => { Air.stop(); }
+    }
+}

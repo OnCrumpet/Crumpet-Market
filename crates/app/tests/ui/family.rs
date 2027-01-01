@@ -324,6 +324,106 @@ fn family_mode_for_an_age_leaves_out_what_is_rated_older() {
     assert_eq!(s.saved().settings.family_age, Some(7));
 }
 
+/// A row of Home shown in full goes by it too: what is rated older is gone from it when an age
+/// is chosen, also on the way back from a search begun there.
+#[test]
+fn family_mode_for_an_age_goes_for_a_row_shown_in_full() {
+    for (shell, title) in [(Shell::Desktop, "Popular on Flathub"), (Shell::Mobile, "Utilities")] {
+        for searched in [true, false] {
+            let s = start("linux-x64-arch", shell);
+            let shown = || -> Vec<String> {
+                let row = s.store().get_sections().iter().find(|row| row.title == title);
+                row.map(|row| row.apps.iter().map(|card| card.id.to_string()).collect()).unwrap_or_default()
+            };
+            let show = |title: &str| {
+                s.store().set_category(title.into());
+                s.store().invoke_browse_category(title.into());
+            };
+            show(title);
+            let all = shown();
+            if searched {
+                s.store().invoke_search("relay".into());
+                assert_eq!(s.store().get_page(), 1);
+            }
+            s.store().invoke_set_family_mode(true);
+            s.store().invoke_set_family_age(12);
+            if searched {
+                s.press(Key::Escape);
+            }
+            assert_eq!((s.store().get_page(), s.store().get_category().as_str()), (0, title));
+            let now = shown();
+            // What somebody finds who opens the row only now.
+            show("");
+            show(title);
+            let allowed = shown();
+            assert!(!allowed.is_empty() && allowed.len() < all.len(), "{all:?} {allowed:?}");
+            assert_eq!(now, allowed, "{shell:?}, {title}, searched: {searched}");
+        }
+    }
+}
+
+/// And so does the search page: a category, a source or a search that is open there is fetched
+/// again for whoever is looking at it, and put away where the age is chosen from elsewhere.
+#[test]
+fn family_mode_for_an_age_goes_for_what_the_search_page_holds() {
+    what_the_search_page_holds("linux-x64-arch", Shell::Desktop);
+}
+
+#[test]
+fn family_mode_for_an_age_goes_for_what_a_phones_search_page_holds() {
+    what_the_search_page_holds("linux-x64-arch", Shell::Mobile);
+}
+
+#[test]
+fn family_mode_for_an_age_goes_for_what_a_tvs_search_page_holds() {
+    what_the_search_page_holds("linux-tv", Shell::Tv);
+}
+
+fn what_the_search_page_holds(preset: &str, shell: Shell) {
+    type Open = fn(&Session);
+    let pages: [(&str, Open); 3] = [
+        ("a category", |s| s.store().invoke_open("category:Utilities".into())),
+        ("a source", |s| s.app.browse_source(&s.ui, "flathub")),
+        ("a search", |s| s.store().invoke_search("reel".into())),
+    ];
+    for (what, open) in pages {
+        for looking in [true, false] {
+            let told = format!("{shell:?}, {what}, looking at it: {looking}");
+            let s = start(preset, shell);
+            let shown = || -> Vec<String> {
+                let rows = s.store().get_tv_rows();
+                let rows =
+                    rows.iter().filter(|_| shell == Shell::Tv).flat_map(|row| row.apps.iter().collect::<Vec<_>>());
+                s.store().get_results().iter().chain(rows).map(|card| card.id.to_string()).collect()
+            };
+            let state = || (s.store().get_page(), s.store().get_query(), s.store().get_browsed().id);
+            open(&s);
+            assert_eq!(s.store().get_page(), 1, "{told}");
+            let before = shown();
+            if !looking {
+                s.store().set_page(3);
+            }
+            s.store().invoke_set_family_mode(true);
+            s.store().invoke_set_family_age(12);
+            assert!(!s.store().get_searching(), "{told}");
+            let (now, stands) = (shown(), state());
+            if !looking {
+                assert_eq!(stands, (3, "".into(), "".into()), "{told}: left where they are");
+                assert_eq!(s.store().get_results().row_count(), 0, "{told}");
+            }
+            // What somebody finds who opens it only now.
+            open(&s);
+            let allowed = shown();
+            let gone: Vec<&String> = before.iter().filter(|id| !allowed.contains(id)).collect();
+            assert!(!gone.is_empty(), "{told}: {before:?} {allowed:?}");
+            assert!(!now.iter().any(|id| gone.contains(&id)), "{told}: {gone:?} {now:?}");
+            if looking {
+                assert_eq!((stands, now), (state(), allowed), "{told}");
+            }
+        }
+    }
+}
+
 /// GitHub says of nothing for whom it is: with an age chosen, its apps are not offered. One
 /// that is installed already keeps its page and its updates.
 #[test]
@@ -383,6 +483,37 @@ fn family_mode_and_the_pin_are_shared_with_other_crumpet_apps() {
     // Which the other app finds, with the PIN still set.
     assert!(theirs.take_in(&file, &mut theirs.clone()));
     assert!(!theirs.family_mode && theirs.is_the_pin("2580"));
+}
+
+/// Nor does an app's page that is open here stay as it was: with an age chosen in another
+/// app, one rated older has no pictures and nothing to install any more, and one for adults
+/// is closed. What may be shown is still there.
+#[test]
+fn an_age_chosen_in_another_crumpet_app_goes_for_the_page_that_is_open() {
+    use crumpet_fetch::parental::Family;
+    let adult = format!("web:{}", adult_site().host);
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        for (id, open, installs) in [
+            ("flathub:org.reelstudio.Reel", true, false),
+            (&adult, false, false),
+            ("flathub:org.sundial.Sundial", true, true),
+        ] {
+            let seed = r#"{"settings":{"welcomed":true,"adult_confirmed":true}}"#;
+            let s = start_with("linux-x64-arch", shell, Some(seed));
+            s.app.open(&s.ui, id);
+            assert!(s.store().get_details_open() && s.store().get_options().row_count() > 0, "{shell:?}, {id}");
+            let mut theirs = Family { family_mode: true, family_age: Some(12), ..Family::default() };
+            theirs.save_beside(&s.dirs.config.join("demo-family.json"), &mut Family::default()).unwrap();
+            s.app.look_at_library(&s.ui);
+            assert_eq!(s.store().get_details_open(), open, "{shell:?}, {id}");
+            if open {
+                assert_eq!(s.store().get_app().id, id, "{shell:?}");
+                assert_eq!(s.store().get_options().row_count() > 0, installs, "{shell:?}, {id}");
+                assert_eq!(s.store().get_details_error().contains("Family mode"), !installs, "{shell:?}, {id}");
+                assert!(installs || s.store().get_screenshots().row_count() == 0, "{shell:?}, {id}");
+            }
+        }
+    }
 }
 
 /// The wait after wrong PINs outlasts the program: closed and opened again, it goes on.

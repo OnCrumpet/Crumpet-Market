@@ -304,9 +304,7 @@ impl App {
     /// The stores changed: the catalog uses them as they are now.
     pub(crate) fn stores_changed(self: &Arc<Self>, ui: &AppWindow) {
         self.rebuild_catalog();
-        self.collections.lock().unwrap().clear();
-        self.giveaways.lock().unwrap().clear();
-        self.load_collections(ui);
+        self.lists_changed(ui);
         self.refresh_settings(ui);
         self.refresh(ui);
         self.ask_store_accounts();

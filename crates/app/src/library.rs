@@ -3,6 +3,7 @@
 #[cfg(target_os = "linux")]
 use crate::activation::wayland_activation;
 use crate::gate::Guarded;
+use crate::home_tabs::{is_a_game, HomeTab, Narrowed};
 use crate::state::{InstalledApp, State};
 use crate::text::{l, plain, plural};
 use crate::{App, AppCard, AppWindow, Elsewhere, Section, Store};
@@ -35,6 +36,22 @@ fn its_android_version_goes() -> SharedString {
 /// An app that is being put on the device is not taken off at the same time.
 fn wait_to_remove(name: &str) -> String {
     format!("{name} is being installed or updated. Remove it when that has finished.")
+}
+
+/// How many of the person's own Home shows at most.
+const MOST_YOURS: usize = 12;
+
+/// The first dozen, and as many of those that are no games even where the games that lead
+/// the list are more than that: under Home's tab of apps they are what is shown.
+fn first_of_each_kind(mut found: Vec<crumpet_fetch::model::AppSummary>) -> Vec<crumpet_fetch::model::AppSummary> {
+    let (mut all, mut apps) = (0, 0);
+    found.retain(|app| {
+        let is_app = !is_a_game(app);
+        all += 1;
+        apps += usize::from(is_app);
+        all <= MOST_YOURS || (is_app && apps <= MOST_YOURS)
+    });
+    found
 }
 
 impl App {
@@ -1366,12 +1383,13 @@ impl App {
     /// A new major version of an app the person has (2.8 to 3.0), worth more than the
     /// mark on its card: a banner of its own on the home page, which opens its page.
     /// The newest such of them, if any; a smaller update is only marked on its card.
-    pub(crate) fn big_update_row(&self) -> Option<Section> {
+    pub(crate) fn big_update_row(&self, here: &Narrowed) -> Option<Section> {
         let state = self.state();
         let updates = self.updates.lock().unwrap();
         let (app, version) = state
             .library
             .iter()
+            .filter(|app| here.holds_id(&app.id))
             .filter_map(|app| match updates.get(&app.id) {
                 Some(crumpet_fetch::catalog::UpdateStatus::Available { version, .. })
                     if crumpet_fetch::version::is_major_step(&app.version, version) =>
@@ -1526,7 +1544,6 @@ impl App {
     /// of whether they are for adults, and whoever is using the device then did not
     /// choose them.
     fn yours(&self) -> Vec<crumpet_fetch::model::AppSummary> {
-        const MOST: usize = 12;
         let state = self.state();
         if state.settings.family_mode {
             return Vec::new();
@@ -1591,20 +1608,21 @@ impl App {
             }
             found.push(app);
         }
-        found.truncate(MOST);
-        found
+        first_of_each_kind(found)
     }
 
     /// "Yours, not on this device" on Home, its cards as full as any other row's:
     /// once its source has been asked (see `load_yours`), each says what that says.
-    pub(crate) fn yours_row(&self) -> Option<Section> {
+    pub(crate) fn yours_row(&self, here: &Narrowed) -> Option<Section> {
         let listed = self.yours_listed.lock().unwrap().clone();
         let on_tv = self.platform.read().unwrap().form_factor == crumpet_fetch::platform::FormFactor::Tv;
         let cards: Vec<AppCard> = self
             .yours()
             .into_iter()
+            .take(if here.tab == HomeTab::Everything { MOST_YOURS } else { usize::MAX })
             .map(|mine| {
                 let full = listed.get(&mine.id.to_string()).cloned().flatten();
+                let known = full.is_some();
                 let mut app = full.unwrap_or_else(|| mine.clone());
                 // The name the person knows it by, and its own picture where the
                 // source gave none; the price watched, where the store said one.
@@ -1620,11 +1638,12 @@ impl App {
                 if app.summary.is_empty() {
                     app.summary = mine.summary.clone();
                 }
-                app
+                (app, known)
             })
             // A TV recommends only what belongs on a TV, even of the person's own: by
             // what its source says of it, so a favourite waits for that.
-            .filter(|app| !on_tv || app.suits_tv())
+            .filter(|(app, known)| here.holds(app, *known) && (!on_tv || app.suits_tv()))
+            .map(|(app, _)| app)
             // A game known so far only by its number waits for its name; one its
             // store says does not run here is not offered.
             .filter(|app| {
@@ -1650,7 +1669,16 @@ impl App {
                 .into_iter()
                 .map(|app| app.id)
                 .filter(|id| match listed.entry(id.to_string()) {
-                    std::collections::hash_map::Entry::Occupied(_) => false,
+                    // (One that could not be had is asked for again after a while.)
+                    std::collections::hash_map::Entry::Occupied(asked) => {
+                        let failed = self.yours_failed.lock().unwrap().get(&id.to_string()).copied();
+                        let again = asked.get().is_none()
+                            && failed.is_some_and(|at| at.elapsed() > std::time::Duration::from_secs(600));
+                        if again {
+                            self.yours_failed.lock().unwrap().remove(&id.to_string());
+                        }
+                        again
+                    }
                     std::collections::hash_map::Entry::Vacant(asked) => {
                         asked.insert(None);
                         true
@@ -1667,6 +1695,9 @@ impl App {
                 wanted.into_iter().map(|id| (id.to_string(), catalog.source_summary(&id).ok())).collect::<Vec<_>>()
             },
             |app, ui, said| {
+                let now = std::time::Instant::now();
+                let failed = said.iter().filter(|(_, found)| found.is_none()).map(|(id, _)| (id.clone(), now));
+                app.yours_failed.lock().unwrap().extend(failed);
                 app.yours_listed.lock().unwrap().extend(said);
                 app.refresh(ui);
                 app.load_pictures(ui);
@@ -2289,7 +2320,7 @@ impl App {
 
     /// "Top this week" on Home: the first few of the stores' rankings taken in turn,
     /// numbered. On a TV, only what belongs on a TV.
-    pub(crate) fn top_row(&self) -> Option<Section> {
+    pub(crate) fn top_row(&self, here: &Narrowed) -> Option<Section> {
         const SHOWN: usize = 6;
         let top = self.top_this_week.lock().unwrap().clone();
         let on_tv = self.platform.read().unwrap().form_factor == crumpet_fetch::platform::FormFactor::Tv;
@@ -2297,6 +2328,7 @@ impl App {
         let cards: Vec<AppCard> = top
             .into_iter()
             .filter(|(app, _)| !crumpet_fetch::model::is_itself(&app.id) && (!on_tv || app.suits_tv()))
+            .filter(|(app, _)| here.holds(app, true))
             .map(|(app, order)| {
                 if !orders.contains(&order) {
                     orders.push(order);
@@ -2321,8 +2353,8 @@ impl App {
 
     /// "Like Krita, side by side" on Home: the app the person has first, then the
     /// others, each with what people choose by. Three at least, or nothing.
-    pub(crate) fn side_by_side_row(&self) -> Option<Section> {
-        let (seed, found) = self.side_by_side.lock().unwrap().clone()?;
+    pub(crate) fn side_by_side_row(&self, here: &Narrowed) -> Option<Section> {
+        let (seed, found) = self.side_by_side.lock().unwrap().clone().filter(|(seed, _)| here.holds(seed, true))?;
         let cards: Vec<AppCard> = std::iter::once(&seed)
             .chain(found.apps.iter())
             .map(|app| self.card(app))
@@ -2961,6 +2993,18 @@ pub(crate) fn not_again(id: &str) -> &'static str {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Twenty games of the person's own leave room for the apps they saved.
+    #[test]
+    fn many_games_do_not_crowd_out_the_apps_a_person_saved() {
+        let of = |id: String| crumpet_fetch::model::AppSummary::new(AppId::parse(&id).unwrap(), id.clone());
+        let games = (0..20).map(|n| of(format!("gog:{n}")));
+        let apps = (0..15).map(|n| of(format!("flathub:org.a.App{n}")));
+        let kept = first_of_each_kind(games.chain(apps).collect());
+        assert_eq!(kept.iter().filter(|app| is_a_game(app)).count(), 12);
+        assert_eq!(kept.iter().filter(|app| !is_a_game(app)).count(), 12);
+        assert!(kept[..12].iter().all(is_a_game), "and Home's first dozen are what they were");
+    }
 
     #[test]
     fn a_review_without_a_title_is_short_enough_for_a_tv() {

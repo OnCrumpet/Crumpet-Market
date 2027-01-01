@@ -70,7 +70,7 @@ fn does_it_arm_is_a_plugin_on_a_mac_with_apples_chips() {
     assert_eq!(s.saved().settings.not_asked, ["doesitarm"]);
     assert!(!row(&s, "info:doesitarm").on && !s.store().get_asks_apples_chips());
     // What leaves this device says so, as long as it is asked.
-    const LISTS: &str = "GitHub: how to set apps up, which websites suit a TV and, if you added a plugin from Community, which plugins were reported. Which app you are looking at is not told.\nGitHub, for which apps Crumpet's testers tried\nGitHub, for which games' anti-cheat stops them on Linux";
+    const LISTS: &str = "GitHub: how to set apps up, which websites suit a TV and, if you added a plugin from Community, which plugins were reported. Which app you are looking at is not told.\nGitHub, for which apps Crumpet's testers tried\nCISA, Have I Been Pwned, 2FA Directory, JustDeleteMe's list at GitHub: whole lists about safety and accounts, about once a day. Which app you are looking at is not told.\nGitHub, for which games' anti-cheat stops them on Linux";
     let with_it = format!("{LISTS}\nGitHub, for which apps run on Apple's chips");
     tall(&s);
     s.click("Settings");
@@ -294,6 +294,45 @@ fn a_plugin_that_is_off_is_asked_for_its_picture_once_it_is_on() {
     assert_eq!(wide("flathub"), 64);
 }
 
+/// Where what is known of an app's safety and its service comes from: a row each, that says
+/// what the place learns. The ones whose whole list is fetched are not named among those
+/// told which app is looked at.
+#[test]
+fn the_places_that_know_of_an_apps_safety_are_plugins_too() {
+    const LIST: &str = "Crumpet Market fetches its whole list, about once a day, and searches it on this device. Which app you are looking at is not told. Switched off, the list is not fetched, and nothing from it is shown.";
+    const SITE: &str = "When you open the page of an app that has a website, it is told that website. Like any website it sees this device's network address. Switched off, it is not asked, and nothing from it is shown.";
+    const FILE: &str = "When you open an Android app's page, Crumpet Market fetches a small part of its file from where the app is downloaded, and looks in it for known trackers on this device. Nobody else is asked. Switched off, trackers are not looked for there, but that part may still be fetched to see which app it is or whether it suits a TV. A file you download is still looked through, on this device.";
+    let android = ["info:izzyondroid-rebuilt", "info:trackers"];
+    for shell in [Shell::Desktop, Shell::Mobile] {
+        let s = start("linux-x64-arch", shell);
+        s.click("Plugins");
+        assert!(rows(&s, PLACES).iter().all(|row| !android.contains(&row.id.as_str())), "{shell:?}: no Android apps");
+        let asked = s.store().get_places_asked();
+        assert!(asked.contains("ToS;DR") && !asked.contains("CISA") && !asked.contains("Pwned"), "{shell:?}: {asked}");
+        let lists = "CISA, Have I Been Pwned, 2FA Directory, JustDeleteMe's list at GitHub";
+        assert_eq!(s.store().get_lists_asked(), lists, "{shell:?}");
+        for id in ["cisa", "haveibeenpwned", "2fa-directory", "justdeleteme"] {
+            s.open_plugin(&format!("info:{id}"));
+            assert!(!s.labelled(LIST).is_empty(), "{shell:?}: {id}");
+            s.store().invoke_switch_plugin(format!("info:{id}").into(), false);
+        }
+        assert_eq!(s.store().get_lists_asked(), "", "{shell:?}");
+        s.open_plugin("info:tosdr");
+        assert!(!s.labelled(SITE).is_empty(), "{shell:?}");
+        s.store().invoke_switch_plugin("info:tosdr".into(), false);
+        assert!(!s.store().get_places_asked().contains("ToS;DR"), "{shell:?}");
+    }
+    let s = start("android-arm64", Shell::Mobile);
+    s.click("Plugins");
+    for id in android {
+        assert!(row(&s, id).on, "{id}");
+    }
+    let asked = s.store().get_places_asked();
+    assert!(asked.contains("IzzyOnDroid's records at Codeberg") && !asked.contains("Trackers"), "{asked}");
+    s.open_plugin("info:trackers");
+    assert!(!s.labelled(FILE).is_empty());
+}
+
 /// Switched off, what the ratings service said goes from Home as well.
 #[test]
 fn home_shows_no_review_once_the_ratings_service_is_off() {
@@ -323,7 +362,7 @@ const RUNNERS: &str = "Apps made for other systems";
 const OFFER: &str = "Offer Windows apps, set up to run here through Proton";
 
 /// Only what is in view can be found: a window with room for the whole page.
-fn tall(s: &Session) {
+pub(crate) fn tall(s: &Session) {
     let width = s.ui.window().size().to_logical(s.ui.window().scale_factor()).width;
     s.ui.window().set_size(slint::LogicalSize::new(width, 4000.0));
 }

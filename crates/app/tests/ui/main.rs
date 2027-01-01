@@ -13,7 +13,7 @@ use crumpet_fetch::Platform;
 use crumpet_fetch_install::install::Dirs;
 use crumpet_market::state::State;
 use crumpet_market::{
-    build, App, AppCard, AppWindow, Options, PickLook, Shell, SourceChoice, Store, Theme, VersionChoice,
+    build, App, AppCard, AppWindow, HomeTabChoice, Options, PickLook, Shell, SourceChoice, Store, Theme, VersionChoice,
 };
 use i_slint_backend_testing::{ElementHandle, ElementRoot};
 use slint::platform::{Key, PointerEventButton, WindowEvent};
@@ -37,6 +37,7 @@ mod fuse;
 mod keyboard;
 mod layouts;
 mod library;
+mod listen;
 mod music;
 mod outside;
 mod plugin_pages;
@@ -75,6 +76,8 @@ struct Session {
     awake: Arc<Mutex<Vec<bool>>>,
     /// What the music was told.
     told: Arc<Mutex<Vec<crumpet_market::music::Say>>>,
+    /// What the player of stations and podcasts was asked for.
+    sound: Arc<Mutex<Vec<crumpet_fetch_listen::Do>>>,
 }
 
 /// A session's folder goes with it: a few hundred of them, left behind by every
@@ -147,6 +150,7 @@ fn start_on(
     crumpet_fetch::demo::DOWNLOAD_STEP_MS.store(0, Ordering::Relaxed);
     let awake: Arc<Mutex<Vec<bool>>> = Arc::default();
     let told: Arc<Mutex<Vec<crumpet_market::music::Say>>> = Arc::default();
+    let sound: Arc<Mutex<Vec<crumpet_fetch_listen::Do>>> = Arc::default();
     let root = temp_root();
     let dirs = dirs_in(&root);
     let state_file = dirs.config.join("market").join("demo-settings.json");
@@ -368,6 +372,15 @@ fn start_on(
             let told = told.clone();
             Arc::new(move |what| told.lock().unwrap().push(what))
         }),
+        // Nor for stations and podcasts: what was asked for is noted, and a test answers
+        // in the player's place (`App::heard_of`).
+        plays: Some({
+            let sound = sound.clone();
+            Arc::new(move |_| {
+                let sound = sound.clone();
+                Box::new(move |what| sound.lock().unwrap().push(what))
+            })
+        }),
         awake: Some({
             let asked = awake.clone();
             Arc::new(move |on| asked.lock().unwrap().push(on))
@@ -385,7 +398,7 @@ fn start_on(
     };
     ui.window().set_size(slint::LogicalSize::new(w, h));
     ui.show().unwrap();
-    Session { ui, app, dirs, state_file, opened, web_opened, notified, awake, told }
+    Session { ui, app, dirs, state_file, opened, web_opened, notified, awake, told, sound }
 }
 
 thread_local! {
@@ -653,6 +666,7 @@ fn start_as_store_in(dirs: Dirs, preset: &str, store_app: &str, seed: &str) -> S
         notified: Arc::default(),
         awake: Arc::default(),
         told: Arc::default(),
+        sound: Arc::default(),
     }
 }
 
@@ -666,13 +680,8 @@ fn assert_fits(s: &Session, what: &str) {
         for element in root.query_descendants().match_accessible_role(role).find_all() {
             let right = element.absolute_position().x + element.size().width;
             let label = element.accessible_label().unwrap_or_default();
-            // The row of filters above the lists scrolls sideways: its chips may run
-            // past the edge, and how many fit depends on the font.
-            if s.store().get_categories().iter().any(|name| name == label) {
-                continue;
-            }
-            // So do the rows under a search: the orders to sort by, and the sources
-            // that can be browsed by themselves.
+            // The rows under a search scroll sideways, and how many fit depends on the
+            // font: the orders to sort by, and the sources that can be browsed by themselves.
             let sideways = ["Best match", "Most popular", "Lowest price", "Highest price", "Free only", "All sources"];
             if sideways.contains(&label.as_str()) || label.starts_with("Browse ") {
                 continue;
@@ -681,6 +690,10 @@ fn assert_fits(s: &Session, what: &str) {
             let parts =
                 ["Your plugins", "Community", "Add by address", "Recently updated", "Stars on GitHub", "By name"];
             if s.store().get_page() == 6 && parts.contains(&label.as_str()) {
+                continue;
+            }
+            // And the kinds of stations and of podcasts.
+            if s.ui.global::<crumpet_market::Air>().get_kinds().iter().any(|kind| kind == label) {
                 continue;
             }
             // And the row of Settings' sections.

@@ -44,12 +44,15 @@ enum From {
     System,
     /// Crumpet Market's.
     Own,
+    /// None, and its letters stand for it: CISA's list is anyone's to use, and its logo and
+    /// its department's seal are not.
+    Letters,
     /// No one place: a drawing (`Marks` in ui/plugin-settings.slint).
     Mark(i32),
 }
 
 struct Look {
-    /// A source's short name, or `info:` and a place's.
+    /// A source's short name, or `info:`, `listen:` or `run:` and a place's.
     id: &'static str,
     from: From,
     /// Its website, where a place's own is not the one.
@@ -109,6 +112,8 @@ const LOOKS: &[Look] = &[
         "https://github.com/ValveSoftware/Proton",        // (not shown)
         "Q60982120",                                      // (not shown)
     ),
+    look("listen:radio", From::Site("www.radio-browser.info"), "", ""), // (not shown)
+    look("listen:podcasts", From::Site("podcastindex.org"), "", ""),    // (not shown)
     look("info:wikidata", From::Site("www.wikidata.org"), "", "Q2013"), // (not shown)
     look("info:wikipedia", From::Site("www.wikipedia.org"), "", "Q52"), // (not shown)
     look("info:doesitarm", From::At("https://doesitarm.com/images/mark.png"), "", ""), // (not shown)
@@ -117,6 +122,13 @@ const LOOKS: &[Look] = &[
     look("info:endoflife", From::Site("endoflife.date"), "", ""),       // (not shown)
     look("info:fdroid", From::Site("f-droid.org"), "", "Q1386210"),     // (not shown)
     look("info:scorecard", From::At("https://github.com/ossf.png"), "", ""), // (not shown)
+    look("info:cisa", From::Letters, "", "Q5205058"),                   // (not shown)
+    look("info:izzyondroid-rebuilt", From::Site("izzyondroid.org"), "", "Q114865093"), // (not shown)
+    look("info:trackers", From::At("https://github.com/Exodus-Privacy.png"), "", "Q60348651"), // (not shown)
+    look("info:haveibeenpwned", From::Site("haveibeenpwned.com"), "", "Q23214788"), // (not shown)
+    look("info:tosdr", From::At("https://github.com/tosdr.png"), "", "Q17085066"), // (not shown)
+    look("info:2fa-directory", From::Site("2fa.directory"), "", ""),    // (not shown)
+    look("info:justdeleteme", From::Site("justdeleteme.xyz"), "", ""),  // (not shown)
     look("info:repology", From::Site("repology.org"), "", "Q107409859"), // (not shown)
     look("info:protondb", From::Site("www.protondb.com"), "", "Q111496408"), // (not shown)
     look("info:steamgriddb", From::Site("www.steamgriddb.com"), "", "Q125001208"), // (not shown)
@@ -227,7 +239,10 @@ fn page_of(id: &str) -> String {
     match look_of(id) {
         Some(Look { from: From::System, .. }) => system_page(),
         Some(look) if !look.page.is_empty() => look.page.to_string(),
-        _ => id.strip_prefix(INFORMATION).map(information_page).unwrap_or_default().to_string(),
+        _ => match crumpet_fetch::listen::credits(id) {
+            Some((_, page)) => page.to_string(),
+            None => id.strip_prefix(INFORMATION).map(information_page).unwrap_or_default().to_string(),
+        },
     }
 }
 
@@ -285,7 +300,7 @@ impl App {
             From::Site(host) => Some(Picture::Site(host.to_string())),
             From::At(url) => Some(Picture::At(url.to_string())),
             From::System => Some(Picture::System),
-            From::Own | From::Mark(_) => None,
+            From::Own | From::Letters | From::Mark(_) => None,
         }
     }
 
@@ -392,6 +407,9 @@ impl App {
         put(&store.get_app_plugins());
         put(&store.get_source_plugins());
         put(&store.get_runner_plugins());
+        if let Some(ui) = self.ui.upgrade() {
+            put(&ui.global::<crate::Air>().get_plugins());
+        }
         let community = store.get_community();
         for n in 0..community.row_count() {
             if let Some(mut row) = community.row_data(n).filter(|row| row.id == id) {
@@ -548,6 +566,12 @@ mod tests {
             assert!(LOOKS[..n].iter().all(|other| other.id != look.id), "{}", look.id);
             assert!(look.item.is_empty() || meta::wikidata::is_item(look.item), "{}", look.item);
         }
+    }
+
+    /// CISA lets anyone use its list, and nobody its logo: no picture is fetched for it.
+    #[test]
+    fn cisa_goes_by_its_letters() {
+        assert!(matches!(look_of("info:cisa").unwrap().from, From::Letters));
     }
 
     #[test]
