@@ -21,7 +21,8 @@ a problem"). For these:
   searches, sign-ins, list of apps, or anything that says two reports came from the same
   device.
 - If an app did not install, its name goes along only if you tick that. Of the error, only
-  Crumpet Market's own fixed sentence is sent, without the names that were filled in.
+  Crumpet Market's own fixed sentence and the kind of error are sent, without the names that
+  were filled in.
 - What you write yourself is sent as you wrote it, so leave out what you would not want us
   to read.
 - Reports go to `reports.oncrumpet.com`, a small inbox of ours that runs at Cloudflare.
