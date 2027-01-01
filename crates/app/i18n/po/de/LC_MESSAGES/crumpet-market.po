@@ -1192,6 +1192,10 @@ msgctxt "TvShell"
 msgid "Confirm"
 msgstr "Bestätigen"
 
+msgctxt "TasteCard"
+msgid "Confirm deleting everything your suggestions go by"
+msgstr "Löschen von allem bestätigen, wonach sich deine Vorschläge richten"
+
 msgctxt "PluginPanel"
 msgid "Confirm forgetting this Prowlarr or Jackett"
 msgstr "Vergessen dieses Prowlarr oder Jackett bestätigen"
@@ -1516,6 +1520,14 @@ msgctxt "ThemePictures"
 msgid "Dark pages"
 msgstr "Dunkle Seiten"
 
+msgctxt "TasteCard"
+msgid "Delete everything"
+msgstr "Alles löschen"
+
+msgctxt "TvShell"
+msgid "Delete everything"
+msgstr "Alles löschen"
+
 msgctxt "DetailsBody"
 msgid "Delete what it brought"
 msgstr "Löschen, was es gebracht hat"
@@ -1772,6 +1784,10 @@ msgctxt "SettingsWords"
 msgid "Everything works without signing in, but GitHub then allows only 60 requests an hour for your whole network, which a few searches can use up. Signing in raises that to 5,000. Crumpet Market asks for no access to your account."
 msgstr "Alles funktioniert auch ohne Anmeldung, aber GitHub erlaubt dann nur 60 Anfragen pro Stunde für dein ganzes Netzwerk – ein paar Suchen können das aufbrauchen. Mit Anmeldung sind es 5.000. Crumpet Market verlangt keinen Zugriff auf dein Konto."
 
+msgctxt "SettingsWords"
+msgid "Everything you see here is deleted from this device. Your library and your favourites stay."
+msgstr "Alles, was du hier siehst, wird von diesem Gerät gelöscht. Deine Bibliothek und deine Favoriten bleiben."
+
 msgctxt "SettingsCards"
 msgid "Extra pictures and prices"
 msgstr "Zusätzliche Bilder und Preise"
@@ -1945,6 +1961,10 @@ msgid "Forget"
 msgstr "Vergessen"
 
 msgctxt "PluginPanel"
+msgid "Forget"
+msgstr "Vergessen"
+
+msgctxt "SettingsWords"
 msgid "Forget"
 msgstr "Vergessen"
 
@@ -2269,6 +2289,10 @@ msgstr "Höchster Preis"
 msgctxt "TvShell"
 msgid "Home"
 msgstr "Start"
+
+msgctxt "SettingsWords"
+msgid "Home then suggests things by what you liked, what you have and play, your favourites and the pages you come back to. All of that stays in one file on this device. None of it is ever sent to us, and we make no money from your data. Pictures of what is suggested come from its store, as they do for any app."
+msgstr "Die Startseite schlägt dann Dinge vor nach dem, was dir gefällt, was du hast und spielst, nach deinen Favoriten und den Seiten, zu denen du zurückkommst. All das bleibt in einer Datei auf diesem Gerät. Nichts davon wird je an uns gesendet, und wir verdienen kein Geld mit deinen Daten. Bilder zu Vorschlägen kommen aus dem jeweiligen Store, wie bei jeder App."
 
 msgctxt "ProtonCards"
 msgid "How Windows apps run"
@@ -2750,6 +2774,10 @@ msgctxt "TvShell"
 msgid "Left and Right to change"
 msgstr "Links und rechts zum Ändern"
 
+msgctxt "SettingsWords"
+msgid "Less"
+msgstr "Weniger"
+
 msgctxt "DetailsBody"
 msgid "Less info"
 msgstr "Weniger Infos"
@@ -2823,6 +2851,14 @@ msgstr "Hell"
 msgctxt "ThemePictures"
 msgid "Light pages"
 msgstr "Helle Seiten"
+
+msgctxt "DetailsBody"
+msgid "Like"
+msgstr "Gefällt mir"
+
+msgctxt "TvShell"
+msgid "Like"
+msgstr "Gefällt mir"
 
 msgctxt "PluginPanel"
 msgid "List every repository"
@@ -3040,6 +3076,10 @@ msgctxt "SourceChip"
 msgid "Mobile"
 msgstr "Mobil"
 
+msgctxt "SettingsWords"
+msgid "More"
+msgstr "Mehr"
+
 msgctxt "SettingsCards"
 msgid "More about an app"
 msgstr "Mehr über eine App"
@@ -3152,6 +3192,10 @@ msgctxt "DetailsBody"
 msgid "Never"
 msgstr "Nie"
 
+msgctxt "SettingsWords"
+msgid "Never"
+msgstr "Nie"
+
 msgctxt "TvShell"
 msgid "Never"
 msgstr "Nie"
@@ -3216,6 +3260,10 @@ msgctxt "PluginsBody"
 msgid "No one has shared a plugin that works on this device."
 msgstr "Niemand hat ein Plugin geteilt, das auf diesem Gerät funktioniert."
 
+msgctxt "TipsBanners"
+msgid "No thanks"
+msgstr "Nein danke"
+
 msgctxt "LibraryBody"
 msgid "No updates found"
 msgstr "Keine Updates gefunden"
@@ -3252,6 +3300,10 @@ msgctxt "SettingsWords"
 msgid "None yet. When an install accepts a licence for you (winget, or a Windows program set up through Proton), Crumpet Market shows it first and asks, then lists it here to read again."
 msgstr "Noch keine. Wenn eine Installation eine Lizenz für dich akzeptiert (winget oder ein Windows-Programm, das über Proton eingerichtet wird), zeigt Crumpet Market sie zuerst und fragt, dann steht sie hier zum erneuten Lesen."
 
+msgctxt "SettingsWords"
+msgid "Normal"
+msgstr "Normal"
+
 msgctxt "DetailsBody"
 msgid "Not available here"
 msgstr "Hier nicht verfügbar"
@@ -3275,6 +3327,14 @@ msgstr "Nicht für dieses Gerät"
 msgctxt "TvShell"
 msgid "Not for this device"
 msgstr "Nicht für dieses Gerät"
+
+msgctxt "DetailsBody"
+msgid "Not interested"
+msgstr "Kein Interesse"
+
+msgctxt "TvShell"
+msgid "Not interested"
+msgstr "Kein Interesse"
 
 msgctxt "PluginsBody"
 msgid "Not known until it is added"
@@ -3372,6 +3432,14 @@ msgctxt "TvShell"
 msgid "Nothing here yet"
 msgstr "Noch nichts hier"
 
+msgctxt "SettingsWords"
+msgid "Nothing is remembered and nothing personal is suggested until you switch this off again."
+msgstr "Nichts wird gemerkt und nichts Persönliches vorgeschlagen, bis du das wieder ausschaltest."
+
+msgctxt "SettingsWords"
+msgid "Nothing is remembered yet. Press Like or Not interested on an app's page, or open the pages of things you care about."
+msgstr "Noch ist nichts gemerkt. Drücke auf der Seite einer App „Gefällt mir“ oder „Kein Interesse“, oder öffne die Seiten von Dingen, die dich interessieren."
+
 msgctxt "SettingsCards"
 msgid "Nothing of Crumpet Market's takes any room yet."
 msgstr "Noch belegt nichts von Crumpet Market Platz."
@@ -3383,6 +3451,10 @@ msgstr "Nichts davon wird an irgendwen gesendet"
 msgctxt "SettingsWords"
 msgid "Nothing: it is switched off"
 msgstr "Nichts: es ist ausgeschaltet"
+
+msgctxt "SettingsWords"
+msgid "Nothing: they are picked on this device, and what they go by stays on it"
+msgstr "Nichts: Sie werden auf diesem Gerät ausgewählt, und wonach sie sich richten, bleibt darauf"
 
 msgctxt "SettingsCards"
 msgid "Nothing: they are switched off"
@@ -3479,6 +3551,10 @@ msgstr "Aus"
 msgctxt "TvShell"
 msgid "Off"
 msgstr "Aus"
+
+msgctxt "SettingsWords"
+msgid "Off while Family mode is on."
+msgstr "Aus, solange der Familienmodus an ist."
 
 msgctxt "SettingsWords"
 msgid "Off, a search finds only what can be installed here. On, it also finds apps made for other devices and systems: marked “Not for this device”, listed last, and not installable here. The home page keeps to what runs here."
@@ -4113,6 +4189,10 @@ msgid "Press OK again"
 msgstr "Noch einmal OK drücken"
 
 msgctxt "TvShell"
+msgid "Press OK again to delete"
+msgstr "Zum Löschen noch einmal OK drücken"
+
+msgctxt "TvShell"
 msgid "Press OK again to remove {} from this TV"
 msgstr "Drücke erneut OK, um {} von diesem Fernseher zu entfernen"
 
@@ -4135,6 +4215,10 @@ msgstr "OK drücken zum Schreiben"
 msgctxt "TvShell"
 msgid "Press Right to read on"
 msgstr "Zum Weiterlesen Rechts drücken"
+
+msgctxt "TasteCard"
+msgid "Press again to delete"
+msgstr "Zum Löschen noch einmal drücken"
 
 msgctxt "PluginPanel"
 msgid "Press again to forget it"
@@ -5260,6 +5344,14 @@ msgctxt "TvShell"
 msgid "Show adult content uncovered, with no question"
 msgstr "Inhalte für Erwachsene unverdeckt und ohne Nachfrage zeigen"
 
+msgctxt "SettingsWords"
+msgid "Show again"
+msgstr "Wieder zeigen"
+
+msgctxt "SettingsWords"
+msgid "Show all"
+msgstr "Alle zeigen"
+
 msgctxt "AchievementsPanel"
 msgid "Show all ({})"
 msgstr "Alle zeigen ({})"
@@ -5804,6 +5896,14 @@ msgctxt "SettingsWords"
 msgid "Some games, apps and websites are meant for adults. They are kept apart: in a search they have a section of their own, each one covered until you choose it, and you are asked to confirm you are an adult before one opens."
 msgstr "Manche Spiele, Apps und Websites sind für Erwachsene gedacht. Sie werden getrennt gehalten: In der Suche haben sie einen eigenen Abschnitt, jeder Eintrag ist verdeckt, bis du ihn auswählst, und vor dem Öffnen wirst du gebeten zu bestätigen, dass du erwachsen bist."
 
+msgctxt "TasteCard"
+msgid "Someone else is using this"
+msgstr "Jemand anderes benutzt das Gerät"
+
+msgctxt "TvShell"
+msgid "Someone else is using this"
+msgstr "Jemand anderes benutzt das Gerät"
+
 msgctxt "SettingsWords"
 msgid "Someone's uploads on the Internet Archive. Crumpet Market doesn't host them."
 msgstr "Uploads anderer Leute im Internet Archive. Crumpet Market hostet sie nicht."
@@ -6015,6 +6115,22 @@ msgstr "Shop-Seite"
 msgctxt "SettingsWords"
 msgid "Stores are asked for this country's prices, in its own money."
 msgstr "Die Stores werden nach den Preisen dieses Landes gefragt, in dessen eigener Währung."
+
+msgctxt "TasteCard"
+msgid "Suggest things from what I use"
+msgstr "Dinge nach dem vorschlagen, was ich benutze"
+
+msgctxt "TvShell"
+msgid "Suggest things from what I use"
+msgstr "Dinge nach dem vorschlagen, was ich benutze"
+
+msgctxt "SettingsCards"
+msgid "Suggesting things from what you use"
+msgstr "Dinge nach dem vorschlagen, was du benutzt"
+
+msgctxt "TvShell"
+msgid "Suggesting things from what you use"
+msgstr "Dinge nach dem vorschlagen, was du benutzt"
 
 msgctxt "TvShell"
 msgid "Switch"
@@ -7403,6 +7519,10 @@ msgstr "Deine Rezensentennummer"
 msgctxt "SettingsWords"
 msgid "Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Market's own files."
 msgstr "Deine Anmeldungen werden im Schlüsselbund deines Systems aufbewahrt, verschlüsselt, und nicht in Crumpet Markets eigenen Dateien."
+
+msgctxt "TasteCard"
+msgid "Your suggestions"
+msgstr "Deine Vorschläge"
 
 msgctxt "SettingsCards"
 msgid "Your system asks for less motion, so it stays on."

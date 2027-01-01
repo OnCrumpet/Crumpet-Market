@@ -45,9 +45,12 @@ const ACCOUNT: i32 = 0;
 const PLUGINS: i32 = 1;
 const DEVICE: i32 = 2;
 const MORE: i32 = 3;
+/// (4 is the page of all of them.)
+const LIKES: i32 = 5;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Suggestion {
+    Taste,
     GitHub,
     Updates,
     TvLayout,
@@ -68,7 +71,8 @@ pub(crate) enum Suggestion {
 }
 
 /// What each is kept under in the settings, and pressed by.
-const NAMED: [(Suggestion, &str); 17] = [
+const NAMED: [(Suggestion, &str); 18] = [
+    (Suggestion::Taste, "taste"),         // (not shown)
     (Suggestion::GitHub, "github"),       // (not shown)
     (Suggestion::Updates, "updates"),     // (not shown)
     (Suggestion::TvLayout, "tv"),         // (not shown)
@@ -118,6 +122,8 @@ impl PutAway {
 /// What was noticed about this device and its settings.
 #[derive(Debug, Clone, Default)]
 pub(crate) struct Noticed {
+    /// Nobody has said yet whether suggestions may go by what the person likes.
+    pub taste: bool,
     /// GitHub is searched, and nobody is signed in to it.
     pub github_unsigned: bool,
     /// Few of the hour's requests to it are left.
@@ -157,6 +163,8 @@ pub(crate) struct Noticed {
 fn all(noticed: &Noticed) -> Vec<Suggestion> {
     let when = |helps: bool, one: Suggestion| helps.then_some(one);
     let first = [
+        // (A question, asked once: it is out of the way as soon as it is answered.)
+        when(noticed.taste, Suggestion::Taste),
         when(noticed.github_unsigned && noticed.github_low, Suggestion::GitHub),
         when(noticed.updates_by_hand > 0, Suggestion::Updates),
         when(noticed.controller, Suggestion::TvLayout),
@@ -246,6 +254,7 @@ impl App {
         let on_tv = store.get_shell() == Shell::Tv;
         let browser_here = |name: &str| name.eq_ignore_ascii_case("Crumpet Browser"); // (not shown)
         Noticed {
+            taste: self.taste_unasked(settings.family_mode),
             github_unsigned: used(SourceKind::GitHub) && !github_signed,
             github_low: catalog.quota().is_some_and(|quota| {
                 quota.resets_at > now_unix() && quota.remaining < quota.limit / 3
@@ -338,6 +347,7 @@ impl App {
             title: plugin.name,
             action: l("Look at it"),
             kind: PLUGINS,
+            no: SharedString::new(),
         };
         (shown.into_iter().map(tip).collect(), hidden.len())
     }
@@ -349,12 +359,16 @@ impl App {
         let store = ui.global::<Store>();
         let on_tv = store.get_shell() == Shell::Tv;
         let tips: Vec<Tip> = store.get_tips().iter().collect();
-        let mut cards: Vec<AppCard> = (tips.iter().take(ON_HOME))
+        // The question is there by itself until it is answered, with room for the whole of it.
+        // (A TV says a tile's words above the row, and has both answers a press away.)
+        let asks = !on_tv && tips.first().is_some_and(|tip| tip.id == Suggestion::Taste.id());
+        let mut cards: Vec<AppCard> = (tips.iter().take(if asks { 1 } else { ON_HOME }))
             .map(|tip| AppCard {
                 id: format!("{}{}", crate::cards::TIP_CARD, tip.id).into(),
                 name: tip.title.clone(),
                 summary: tip.about.clone(),
-                badge: tip.action.clone(),
+                // (A TV's tile leads to where both answers are, and answers nothing itself.)
+                badge: if on_tv && tip.id == Suggestion::Taste.id() { l("Look at it") } else { tip.action.clone() },
                 icon: crate::pictures::own_icon(),
                 // Which picture it has (see `Tip.kind`).
                 fit: tip.kind,
@@ -377,12 +391,19 @@ impl App {
             title: l("Make Crumpet better"),
             apps: slint::ModelRc::new(slint::VecModel::from(cards)),
             look: 14,
+            marked: asks,
             ..Default::default()
         })
     }
 
     fn tip(&self, one: Suggestion, noticed: &Noticed) -> Tip {
         let (title, about, action, kind): (SharedString, SharedString, SharedString, i32) = match one {
+            Suggestion::Taste => (
+                l("Suggest things you may like?"),
+                l("It can go by what you like, have and play. That stays on this device: none of it is ever sent to us, and we make no money from your data. You can see, change and delete all of it in Settings."),
+                l("Yes, suggest things"),
+                LIKES,
+            ),
             Suggestion::GitHub => {
                 let mut about = i18n::tr("A search then checks up to 20 projects there instead of 5, and GitHub answers 5,000 requests an hour instead of 60. Crumpet Market asks for no access to your account.");
                 if let Some(quota) = self.catalog().quota().filter(|_| noticed.github_low) {
@@ -487,7 +508,8 @@ impl App {
                 DEVICE,
             ),
         };
-        Tip { id: one.id().into(), title, about, action, kind }
+        let no = if one == Suggestion::Taste { l("No thanks") } else { SharedString::new() };
+        Tip { id: one.id().into(), title, about, action, kind, no }
     }
 
     /// The page was opened: look again for a controller (one plugged in after the start),
@@ -541,6 +563,12 @@ impl App {
         }
         let store = ui.global::<Store>();
         match Suggestion::named(id) {
+            // (From a TV's Home, to where both answers are: a tile there has one press.)
+            Some(Suggestion::Taste) if store.get_shell() == Shell::Tv && store.get_page() != PAGE => self.open_tips(ui),
+            Some(Suggestion::Taste) => {
+                self.set_taste(ui, true);
+                self.tip_answered(id);
+            }
             // Where the code, the window or what went wrong is shown.
             Some(Suggestion::GitHub) => self.github_signin_shown(ui),
             Some(Suggestion::Steam) => self.sign_in_from_a_tip(ui, SourceKind::Steam, store.get_steam_state()),
@@ -597,6 +625,11 @@ impl App {
         if (Suggestion::named(id).is_none() && !id.starts_with(PLUGIN)) || self.pressed_twice(id) {
             return;
         }
+        // (A question answered with No is answered: for good, and for every Crumpet app here.)
+        if id == Suggestion::Taste.id() {
+            self.set_taste(ui, false);
+            return self.tip_answered(id);
+        }
         self.update_state(ui, |state| {
             put_away(&mut state.settings.tips_away, id, now_unix());
             // Come back, it is new again.
@@ -605,8 +638,12 @@ impl App {
         self.show_tips(ui);
         // Home's banners of them.
         self.refresh(ui);
-        // (Counted from when the next one is there to be pressed: drawing Home can take a
-        // slow device longer than a double press does.)
+        self.tip_answered(id);
+    }
+
+    /// Counted from when the next one is there to be pressed: drawing Home can take a slow
+    /// device longer than a double press does.
+    fn tip_answered(&self, id: &str) {
         *self.tip_pressed.lock().unwrap() = Some((id.to_string(), std::time::Instant::now()));
     }
 

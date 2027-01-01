@@ -41,6 +41,10 @@ fn picked_for(why: &Why, no_ratings: bool) -> SharedString {
         Why::Popular => l("Among the most used"),
         Why::Rising(store) => l(format!("On the rise at {store}")),
         Why::Because(name) => l(format!("Because you have {name}")),
+        Why::Liked(name) => l(format!("Because you liked {name}")),
+        Why::Played(name) => l(format!("Because you play {name}")),
+        Why::Wanted(name) => l(format!("Because {name} is among your favourites")),
+        Why::Looked(name) => l(format!("Because you came back to {name}")),
         Why::Updated => l("Updated lately and rated well"),
         Why::Gem => l("Known to few, rated very highly"),
         Why::Any => SharedString::new(),
@@ -269,6 +273,7 @@ impl App {
             have.extend(AppId::parse(id).map(|id| (id, name.clone())));
         }
         let lists = self.collections.lock().unwrap().clone();
+        let signs = self.taste_signs();
         let from = crumpet_fetch::picks::From {
             rows: own_rows,
             lists: &lists,
@@ -279,6 +284,7 @@ impl App {
             // tests run.)
             day: if self.inline { 0 } else { now_unix() / (24 * 60 * 60) },
             how_many: PICKS,
+            taste: Some(&signs),
         };
         // (The made-up catalog has nothing to say of the days: its apps are not the device's.)
         let kept = (self.real_device && !demo).then_some(self.dirs.cache.as_path());
@@ -295,6 +301,7 @@ impl App {
                 }
                 AppCard {
                     picked_for: picked_for(&pick.why, no_ratings),
+                    wanted: pick.strong,
                     ..self.filled_pick(at_the_top(self.card(&app)))
                 }
             })
@@ -557,9 +564,17 @@ impl App {
             for (n, at) in [4, 9, 14].into_iter().enumerate() {
                 let Some(pick) = picks.get(n + 1).filter(|_| at < shown.len()) else { break };
                 let one = ModelRc::new(VecModel::from(vec![pick.clone()]));
+                let marked = pick.wanted;
                 shown.insert(
                     at,
-                    Section { title: pick.name.clone(), apps: one, look: 4, pick: n as i32 + 1, ..Default::default() },
+                    Section {
+                        title: pick.name.clone(),
+                        apps: one,
+                        look: 4,
+                        pick: n as i32 + 1,
+                        marked,
+                        ..Default::default()
+                    },
                 );
             }
         }
@@ -2216,6 +2231,7 @@ mod tests {
                 all_here: true,
                 day: 20_000,
                 how_many: PICKS,
+                taste: None,
             };
             Catalog::demo(platform.clone()).picks_of_the_day(Some(&dir), from)
         };

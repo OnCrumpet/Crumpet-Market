@@ -123,6 +123,7 @@ pub mod stderr;
 mod steam_key;
 mod system_changes;
 mod system_face;
+mod taste;
 mod tested;
 mod torrents;
 mod updates;
@@ -551,6 +552,11 @@ pub struct App {
     /// The page each source was switched to on, by the source that page was opened on
     /// (`Store.page-key`): so that it is known for the same page when it is come back to.
     page_keys: Mutex<HashMap<String, String>>,
+    /// What suggestions go by, as its file has it (`taste.rs`); whether the person asked to
+    /// see the whole of its lists; and the pages already noted on this visit.
+    taste: Mutex<crumpet_fetch::taste::Taste>,
+    taste_whole: AtomicBool,
+    taste_visit: Mutex<HashSet<String>>,
     /// What the source of the app on screen says of that one app's safety.
     safety_own: Mutex<Vec<crumpet_fetch::safety::Fact>>,
     /// The app on screen is an AppImage and this system lacks the FUSE it would use.
@@ -1069,6 +1075,7 @@ impl App {
         }
         self.look_at_family(ui);
         self.look_at_switches(ui);
+        self.look_at_taste(ui);
         let path = &self.state_path.library;
         let mut before = self.library_stale.lock().unwrap().take();
         let stamp = std::fs::metadata(path).ok().and_then(|file| Some((file.modified().ok()?, file.len())));

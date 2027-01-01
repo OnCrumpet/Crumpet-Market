@@ -495,6 +495,73 @@ component PrivacyRow inherits Rectangle {
 
 // The settings of one section, as cards. Which section is chosen beside them
 // (settings-page.slint).
+// "Your suggestions": whether Home goes by what the person likes, and everything it goes by,
+// each line of it to change or have forgotten.
+component TasteCard inherits SettingsCard {
+    in property <bool> compact;
+    title: @tr("Your suggestions");
+    ToggleRow {
+        title: @tr("Suggest things from what I use");
+        about: SettingsWords.taste;
+        checked: Store.taste-on;
+        toggled(on) => { Store.set-taste(on); }
+    }
+    if Store.family-mode : Text { text: SettingsWords.taste-family; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; }
+    if Store.taste-on : ToggleRow {
+        title: @tr("Someone else is using this");
+        about: SettingsWords.taste-paused;
+        checked: Store.taste-paused;
+        toggled(on) => { Store.set-taste-paused(on); }
+    }
+    if Store.taste-on && Store.taste-rows.length == 0 : Text { text: SettingsWords.taste-empty; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; }
+    for row in Store.taste-rows : VerticalLayout {
+        spacing: 6px;
+        if row.heading != "" : Text { text: row.heading; color: Theme.text-dim; font-size: Theme.text-small; font-weight: 700; wrap: word-wrap; }
+        // A kind's name, and under it on a phone how much of it is wanted.
+        if row.what == 0 && root.compact : Text { text: row.name; color: Theme.text; font-size: Theme.text-body; wrap: word-wrap; }
+        if row.what == 0 : FlexboxLayout {
+            spacing: 6px;
+            accessible-role: groupbox;
+            accessible-label: row.name;
+            if !root.compact : Text { min-width: 190px; text: row.name; color: Theme.text; font-size: Theme.text-body; vertical-alignment: center; wrap: word-wrap; }
+            for word[i] in SettingsWords.leanings : ChoiceChip {
+                text: word;
+                selected: row.leaning == i;
+                accessible-label: row.name + ": " + word;
+                clicked => { Store.change-taste-row(row, i); }
+            }
+        }
+        if row.what != 0 : HorizontalLayout {
+            spacing: 10px;
+            VerticalLayout {
+                horizontal-stretch: 1;
+                min-width: 0px;
+                alignment: center;
+                Text { text: row.name; color: Theme.text; font-size: Theme.text-body; wrap: word-wrap; }
+                if row.note != "" : Text { text: row.note; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
+            }
+            VerticalLayout {
+                alignment: center;
+                Button {
+                    text: SettingsWords.taste-does(row.what);
+                    accessible-label: self.text + ": " + row.name;
+                    clicked => { Store.change-taste-row(row, 0); }
+                }
+            }
+        }
+    }
+    if Store.taste-kept : Text { text: SettingsWords.taste-delete; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
+    if Store.taste-kept : HorizontalLayout {
+        alignment: start;
+        ConfirmButton {
+            label: @tr("Delete everything");
+            ask: @tr("Press again to delete");
+            ask-name: @tr("Confirm deleting everything your suggestions go by");
+            confirmed => { Store.delete-taste(); }
+        }
+    }
+}
+
 export component SettingsCards inherits Rectangle {
     // How wide what is on the page may be. The page itself fills the window, so the
     // wheel scrolls it wherever the pointer is, also beside what it shows.
@@ -748,6 +815,8 @@ export component SettingsCards inherits Rectangle {
                 }
             }
 
+            if Store.settings-section == 3 : TasteCard { compact: root.compact; }
+
             // Which places are asked about an app is chosen where the sources are.
             if Store.settings-section == 3 : SettingsCard {
                 title: @tr("More about an app");
@@ -854,6 +923,7 @@ export component SettingsCards inherits Rectangle {
                     PrivacyRow { compact: root.compact; name: @tr("Ratings and reviews"); value: Store.show-ratings ? @tr("The service GNOME and KDE use") : @tr("Nothing: they are switched off"); }
                     PrivacyRow { compact: root.compact; name: @tr("Opening a Steam game on Linux"); value: SettingsWords.leaves-proton; }
                     PrivacyRow { compact: root.compact; name: @tr("Opening the home page"); value: @tr("The stores switched on, for what is popular and for news and reviews of some apps"); }
+                    PrivacyRow { compact: root.compact; name: @tr("Suggesting things from what you use"); value: SettingsWords.taste-nothing; }
                     PrivacyRow { compact: root.compact; name: @tr("Signing in"); value: @tr("Only the store signed in to"); }
                     if Store.plays-trailers : PrivacyRow {
                         compact: root.compact;

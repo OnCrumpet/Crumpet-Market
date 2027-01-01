@@ -37,6 +37,17 @@ in files only you can read:
   one file, so the `crumpet-fetch` command sees the same library as the store.
 - **What you switched on and off in Plugins**, in `switches.json`: other Crumpet apps on the
   device go by it too, so a place you do not want asked is asked by none of them.
+- **What your suggestions go by**, in `taste.json`, if you said yes to them: what you liked,
+  what you do not want suggested, which apps' pages you opened and when, what you removed
+  within a day, and how much you want of each kind of app. Nothing is written there before you
+  say yes, while Family mode is on, or while you have set it to wait. It never holds what you
+  searched for, torrents, or anything for adults. Other Crumpet apps on the device go by the
+  same file. **None of it is ever sent to us or to anyone else, and we make no money from it**:
+  the affiliate links and sponsored apps planned above will not use it either. Suggestions are
+  picked on the device, from lists that are the same for everyone; as with any app shown, the
+  picture of a suggested one is fetched from its store. Settings › Privacy shows all of it, to
+  change line by line or delete at once. Switching it off stops both the remembering and the
+  suggesting; what was remembered stays until you delete it.
 
 If you signed in to Epic, what Epic says of the games you own is also kept by Legendary, the
 program that speaks to Epic for you, in the folder `Epic` where the programs Crumpet Market

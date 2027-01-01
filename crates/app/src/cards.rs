@@ -694,6 +694,7 @@ impl App {
         let figure = |n: usize| figures.get(n).cloned().unwrap_or_default();
         AppCard {
             picked_for: SharedString::new(),
+            wanted: false,
             proton: SharedString::new(),
             tested: SharedString::new(),
             tested_short: SharedString::new(),
@@ -808,6 +809,7 @@ impl App {
         let filled = fillers_of(&app.id, &app.name, &app.author, &version);
         AppCard {
             picked_for: SharedString::new(),
+            wanted: false,
             proton: SharedString::new(),
             tested: SharedString::new(),
             tested_short: SharedString::new(),
@@ -890,6 +892,7 @@ impl App {
         let filled = fillers_of(&favourite.id, &favourite.name, &favourite.author, &version);
         AppCard {
             picked_for: SharedString::new(),
+            wanted: false,
             proton: SharedString::new(),
             tested: SharedString::new(),
             tested_short: SharedString::new(),

@@ -53,6 +53,7 @@ mod settings;
 mod sideways;
 mod spoken;
 mod switching;
+mod taste;
 mod tested;
 mod tips;
 mod tv;

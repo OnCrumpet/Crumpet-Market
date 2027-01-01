@@ -2660,6 +2660,7 @@ impl App {
         });
         // Not the store's own: something else put it on the device.
         let Some(entry) = removed else { return self.uninstall_outside(ui, id) };
+        self.taste_removed(ui, &entry);
         // A Steam game the library kept: Steam itself still has it, and is asked to
         // take it off, as for one the store found there. (Only out of the library,
         // the page went on saying it was installed, and nothing reached Steam.)
