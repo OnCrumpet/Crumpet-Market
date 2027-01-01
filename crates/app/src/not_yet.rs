@@ -8,9 +8,6 @@ use crumpet_fetch::platform::Os;
 /// The sources of `os` that are left out: not searched, and not in the lists to choose from.
 pub(crate) fn sources(os: Os) -> Vec<SourceKind> {
     let mut all = vec![
-        // What players and others made for a game or an app.
-        SourceKind::AddOns,
-        SourceKind::Extensions,
         // Apps for a home server.
         SourceKind::Server,
         // AI models.

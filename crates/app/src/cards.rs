@@ -101,9 +101,7 @@ pub(crate) fn source_hue(kind: SourceKind) -> i32 {
         // The person's own games for older consoles: Crumpet Games shows them, not this.
         SourceKind::Retro => 0,
         // (Not offered yet: see `not_yet`.)
-        SourceKind::AddOns
-        | SourceKind::Extensions
-        | SourceKind::Server
+        SourceKind::Server
         | SourceKind::HuggingFace
         | SourceKind::Scoop
         | SourceKind::AppImageHub
