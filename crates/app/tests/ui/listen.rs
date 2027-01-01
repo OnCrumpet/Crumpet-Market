@@ -421,7 +421,7 @@ fn the_mark_of_what_plays_leads_to_nothing_family_mode_hides() {
     assert!(!names(air(&s).get_shows()).contains(&explicit), "nothing of it is kept for later");
     air(&s).invoke_tv_open(true);
     wait(900);
-    assert!(s.has("Night Train Jazz"), "it may be heard, and plays on");
+    assert_eq!(air(&s).get_on().name, "Night Train Jazz", "what plays goes on");
     let shows = names(air(&s).get_shows());
     assert!(!shows.is_empty() && !shows.contains(&explicit), "{shows:?}");
     let lines = air(&s).get_tv_lines();
