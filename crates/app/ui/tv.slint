@@ -6822,7 +6822,7 @@ export component TvShell inherits Rectangle {
                     if root.c-micro > 0 : TvSetting {
                         u: root.u;
                         label: @tr("Add microG");
-                        explain: Store.microg == 3 ? SettingsWords.microg-next : SettingsWords.microg;
+                        explain: Store.microg == 3 && Store.microg-settings ? SettingsWords.microg-next : SettingsWords.microg;
                         value: Store.microg == 1 ? "›" : Store.microg == 2 ? @tr("Adding microG…") : @tr("Added");
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-micro;
                         clicked => { root.sys-row = root.r-micro; Store.add-microg(); }

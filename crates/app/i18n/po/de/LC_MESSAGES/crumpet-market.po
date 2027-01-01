@@ -240,6 +240,14 @@ msgctxt "TvShell"
 msgid "Add games on your Steam and GOG wishlists to Favourites"
 msgstr "Spiele von deinen Steam- und GOG-Wunschlisten zu den Favoriten hinzufügen"
 
+msgctxt "MicroGCard"
+msgid "Add microG"
+msgstr "microG hinzufügen"
+
+msgctxt "TvShell"
+msgid "Add microG"
+msgstr "microG hinzufügen"
+
 msgctxt "PluginPanel"
 msgid "Add this plugin"
 msgstr "Dieses Plugin hinzufügen"
@@ -307,6 +315,14 @@ msgstr "Hinzugefügt"
 msgctxt "TvShell"
 msgid "Added"
 msgstr "Hinzugefügt"
+
+msgctxt "MicroGCard"
+msgid "Adding microG…"
+msgstr "microG wird hinzugefügt…"
+
+msgctxt "TvShell"
+msgid "Adding microG…"
+msgstr "microG wird hinzugefügt…"
 
 msgctxt "PluginPanel"
 msgid "Address of Prowlarr or Jackett"
@@ -515,6 +531,10 @@ msgstr "Apps für dieses Gerät"
 msgctxt "TvShell"
 msgid "Apps made for other systems"
 msgstr "Apps für andere Systeme"
+
+msgctxt "MicroGCard"
+msgid "Apps that need Google's services"
+msgstr "Apps, die Googles Dienste brauchen"
 
 msgctxt "LibraryBody"
 msgid "Apps you install from the store show up here, and the store can tell you when they have a new release."
@@ -1919,6 +1939,10 @@ msgstr "Für das Alter: Was für ältere Kinder eingestuft ist, wird auch ausgel
 msgctxt "TvShell"
 msgid "For example"
 msgstr "Zum Beispiel"
+
+msgctxt "SettingsWords"
+msgid "For messages to arrive, open microG settings from your app menu and switch on “Google device registration” and “Cloud Messaging”. An app that still asks for Google Play can be installed from there instead."
+msgstr "Damit Nachrichten ankommen, öffne „microG settings“ in deinem App-Menü und schalte „Google device registration“ und „Cloud Messaging“ ein. Eine App, die trotzdem nach Google Play fragt, kannst du stattdessen von dort installieren."
 
 msgctxt "SettingsWords"
 msgid "For the first Android app, GitHub and Flathub: that this device fetched what runs it"
@@ -5801,6 +5825,10 @@ msgid "Sold separately, to add to {}. Each needs the game itself."
 msgstr "Separat erhältlich, als Ergänzung zu {}. Jede braucht das Spiel selbst."
 
 msgctxt "SettingsWords"
+msgid "Some Android apps only work where Google's services are. microG is a free, open-source stand-in for them, so more of those apps work here. It has no app store of its own."
+msgstr "Manche Android-Apps funktionieren nur, wo es Googles Dienste gibt. microG ist ein freier, quelloffener Ersatz dafür, sodass hier mehr dieser Apps funktionieren. Einen eigenen App Store hat es nicht."
+
+msgctxt "SettingsWords"
 msgid "Some games, apps and websites are meant for adults. They are kept apart: in a search they have a section of their own, each one covered until you choose it, and you are asked to confirm you are an adult before one opens."
 msgstr "Manche Spiele, Apps und Websites sind für Erwachsene gedacht. Sie werden getrennt gehalten: In der Suche haben sie einen eigenen Abschnitt, jeder Eintrag ist verdeckt, bis du ihn auswählst, und vor dem Öffnen wirst du gebeten zu bestätigen, dass du erwachsen bist."
 
@@ -7148,6 +7176,10 @@ msgctxt "SettingsWords"
 msgid "When you open an app's page, it may be told which app it is, and some also its version or your language. Like any website it sees this device's network address. Switched off, it is not asked, and nothing from it is shown."
 msgstr "Wenn du die Seite einer App öffnest, erfährt diese Stelle möglicherweise, um welche App es geht, manche auch ihre Version oder deine Sprache. Wie jede Website sieht sie die Netzwerkadresse dieses Geräts. Ausgeschaltet wird dort nicht gefragt und nichts von dort gezeigt."
 
+msgctxt "SettingsWords"
+msgid "When you set up Google Play: your system's software sources and Droidloom's, for what it needs. From then on Google Play talks to Google itself, as it does on a phone. Crumpet Market tells Google nothing."
+msgstr "Wenn du Google Play einrichtest: die Softwarequellen deines Systems und die von Droidloom, für das, was es braucht. Von da an spricht Google Play selbst mit Google, wie auf einem Handy. Crumpet Market teilt Google nichts mit."
+
 msgctxt "TorrentsPanel"
 msgid "Where it came from"
 msgstr "Woher es kommt"
@@ -7459,6 +7491,10 @@ msgstr "zuletzt aktualisiert"
 msgctxt "Figures"
 msgid "licence"
 msgstr "Lizenz"
+
+msgctxt "MicroGCard"
+msgid "microG is added."
+msgstr "microG ist hinzugefügt."
 
 msgctxt "TvShell"
 msgid "newest"

@@ -42,6 +42,10 @@ const WITHOUT: &str = r#"{"state":"not_added","problem":null,"running":false,"st
 const READY: &str = r#"{"state":"ready","problem":null,"running":false,"start_over":false}"#;
 const FULL: &str = r#"{"state":"needs_new_storage","problem":null,"running":false,"start_over":true}"#;
 
+fn settle() {
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(450));
+}
+
 fn asked(s: &Session) -> String {
     std::fs::read_to_string(s.dirs.programs[0].join("asked")).unwrap_or_default()
 }
@@ -204,6 +208,67 @@ fn adding_microg_is_one_press_and_waits_for_nothing_else_to_finish() {
         assert_eq!(s.store().get_toast(), "microG is added.");
         assert!(!s.store().get_activity_install(), "nothing is under way any more");
     }
+}
+
+/// While it is added, what is pressed waits its turn and it cannot be stopped half way.
+#[test]
+fn microg_being_added_is_an_install_under_way() {
+    let s = on("linux-x64-arch+android+play", READY, Shell::Desktop);
+    s.app.pretend_microg(&s.ui, MicroG::CanBeAdded);
+    s.app.microg_begins(&s.ui);
+    let row = s.store().get_activity().row_data(0).unwrap();
+    assert_eq!((row.name.as_str(), row.status.as_str()), ("microG", "Adding microG…"));
+    s.store().invoke_open(ID.into());
+    s.store().invoke_install(0);
+    assert!(s.store().get_queued() && s.app.state().installed(ID).is_none());
+    s.store().invoke_cancel_install();
+    assert_eq!(s.store().get_microg(), 2);
+    // Opened from the list, it is Teacake's page.
+    s.store().invoke_open(row.id);
+    assert!(!s.store().get_details_open() && s.store().get_plugin().id == "run:teacake");
+    s.app.microg_ended(&s.ui, Ok(false));
+    assert!(s.app.state().installed(ID).is_some(), "what waited goes on");
+    assert!(!s.store().get_activity_install());
+}
+
+/// The remote stays on the row it was on as microG's comes and goes above it, and an OK that
+/// was meant for that one presses nothing else.
+#[test]
+fn the_remote_stays_on_its_row_as_microgs_comes_and_goes() {
+    let s = on("linux-tv+android+play", ABSENT, Shell::Tv);
+    s.tv_tab("Plugins");
+    s.tv_down_to("Offer Android apps, set up to run here through Teacake");
+    s.press(Key::DownArrow);
+    settle();
+    let below = s.focused().unwrap();
+    for is in [MicroG::CanBeAdded, MicroG::NotOffered] {
+        s.app.pretend_microg(&s.ui, is);
+        settle();
+        assert_eq!(s.focused().as_deref(), Some(below.as_str()), "{is:?}");
+    }
+    s.app.pretend_microg(&s.ui, MicroG::CanBeAdded);
+    settle();
+    s.press(Key::UpArrow);
+    settle();
+    assert!(s.tv_on("Add microG"), "{:?}", s.focused());
+}
+
+/// An app from Google Play that is installed again, where Google Play is not here any more,
+/// is asked about like the first one.
+#[test]
+fn installing_again_asks_before_google_play_is_set_up_again() {
+    let seed = format!(
+        r#"{{"settings":{{"welcomed":true}},"library":[{{"id":"{ID}","name":"Duolingo","version":"","file":"Google Play",
+           "path":"{{root}}/Applications/Android/{PACKAGE}/run","store_managed":true,"installed_at":1700000000}}]}}"#
+    );
+    let s = start_with("linux-x64-arch+android+noplay", Shell::Desktop, Some(&seed));
+    let folder = s.dirs.applications.join("Android").join(PACKAGE);
+    std::fs::create_dir_all(&folder).unwrap();
+    std::fs::write(folder.join("run"), "").unwrap();
+    assert_eq!(s.app.state().installed(ID).unwrap().path.as_deref(), folder.join("run").to_str());
+    s.store().invoke_open(ID.into());
+    s.store().invoke_install(0);
+    assert_eq!(s.store().get_gate_title(), "Set up Google Play?");
 }
 
 /// An app that is here from elsewhere is not set up for, only to be refused.

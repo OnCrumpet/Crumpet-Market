@@ -9,7 +9,7 @@ use crate::state::now_unix;
 use crate::text::l;
 use crate::{App, AppWindow, Store};
 use crumpet_fetch::teacake::{before_a_fresh_android, before_google_play, googles_terms, PlayHere, STARTS_OVER};
-use crumpet_fetch_install::install::Action;
+use crumpet_fetch_install::install::{Action, ForApp};
 use crumpet_fetch_install::teacake::{self, MicroG, With};
 use slint::{ComponentHandle, ModelRc, VecModel};
 use std::sync::atomic::Ordering;
@@ -57,8 +57,12 @@ impl App {
         let platform = self.platform.read().unwrap().clone();
         // (Set up for another app since this page was read, there is nothing to ask. Nor where
         // the install will only say that the app is here already, from elsewhere.)
-        let id = crumpet_fetch::model::AppId::parse(here);
-        let refused = id.is_some_and(|id| teacake::not_from_elsewhere(&self.dirs, None, &id.key).is_err());
+        let refused = sets_up && {
+            let state = self.state();
+            let app = ForApp { id: here, here: state.installed(here) };
+            let package = here.rsplit(':').next().unwrap_or_default();
+            teacake::not_from_elsewhere(&self.dirs, Some(app), package).is_err()
+        };
         if !sets_up || refused || platform.google_play_here() == PlayHere::Ready {
             return false;
         }
@@ -149,7 +153,7 @@ impl App {
 
     /// An install by way of Google Play has ended, whichever way: what is here may have
     /// changed, and the app may still come.
-    pub(crate) fn play_install_ended(self: &Arc<Self>, action: &Action) {
+    pub(crate) fn play_install_ended(self: &Arc<Self>, ui: &AppWindow, action: &Action) {
         if !matches!(action, Action::GooglePlay | Action::SetUpGooglePlay) {
             return;
         }
@@ -157,6 +161,8 @@ impl App {
         if *action == Action::SetUpGooglePlay {
             self.know_google_play();
             self.rebuild_catalog();
+            // (It may have taken microG's place.)
+            self.look_at_microg(ui);
         }
     }
 
@@ -225,6 +231,8 @@ impl App {
             return;
         }
         let offered = self.android_offered.load(Ordering::SeqCst);
+        // (In Droidloom it has no settings of its own in the app menu.)
+        store.set_microg_settings(!teacake::droidloom_is_here(&self.dirs));
         store.set_microg(match *self.play.microg.lock().unwrap() {
             _ if !offered => microg::NOT_OFFERED,
             MicroG::NotOffered => microg::NOT_OFFERED,
@@ -242,6 +250,10 @@ impl App {
 
     /// "Add microG" was pressed: a question first where the system is changed for it.
     pub(crate) fn add_microg(self: &Arc<Self>, ui: &AppWindow) {
+        // (On a TV its row is there to press also once it is added.)
+        if ui.global::<Store>().get_microg() != microg::CAN_BE_ADDED {
+            return;
+        }
         let said = teacake::before_microg(&self.dirs, &self.platform.read().unwrap());
         if said.is_empty() {
             return self.microg_wanted(ui);
@@ -260,14 +272,7 @@ impl App {
         if self.working(ui) {
             return self.toast(ui, "Something is still being installed. Try again when it has finished.", true);
         }
-        store.set_microg(microg::BEING_ADDED);
-        // An install under way like any other: what is pressed meanwhile waits its turn, and
-        // it is let finish, since the system may be at work.
-        *self.installing.lock().unwrap() = Some((MICROG_CARD.to_string(), "microG".to_string()));
-        self.install_changes_system.store(true, Ordering::SeqCst);
-        store.set_install_progress(0.0);
-        store.set_install_step(l("Adding microG…"));
-        self.show_activity(ui);
+        self.microg_begins(ui);
         self.job(
             |app| {
                 let done = teacake::set_up(app.catalog().http().as_ref(), &app.dirs, With::MicroG, &mut |_, _| true);
@@ -276,32 +281,48 @@ impl App {
                 }
                 done
             },
-            |app, ui, done| {
-                let store = ui.global::<Store>();
-                store.set_microg(microg::CAN_BE_ADDED);
-                app.show_microg(&store);
-                *app.installing.lock().unwrap() = None;
-                app.install_changes_system.store(false, Ordering::SeqCst);
-                store.set_install_step(Default::default());
-                match done {
-                    Ok(false) => app.toast(ui, "microG is added.", false),
-                    Ok(true) => {
-                        app.toast(ui, "microG is added. It starts working after you restart this computer.", false)
-                    }
-                    Err(crumpet_fetch::Error::Cancelled) => app.toast(ui, "microG was not added.", false),
-                    Err(e) => {
-                        let told = e.told("microG");
-                        let why = match told.detail.is_empty() {
-                            true => tr(&told.summary),
-                            false => format!("{} {}", tr(&told.summary), tr(&told.detail)),
-                        };
-                        app.toast(ui, &why, true);
-                    }
-                }
-                app.show_activity(ui);
-                app.next_in_line(ui);
-                app.when_idle(ui);
-            },
+            |app, ui, done| app.microg_ended(ui, done),
         );
+    }
+
+    /// An install under way like any other: what is pressed meanwhile waits its turn, and it is
+    /// let finish, since the system may be at work.
+    #[doc(hidden)]
+    pub fn microg_begins(&self, ui: &AppWindow) {
+        let store = ui.global::<Store>();
+        store.set_microg(microg::BEING_ADDED);
+        *self.installing.lock().unwrap() = Some((MICROG_CARD.to_string(), "microG".to_string()));
+        self.install_changes_system.store(true, Ordering::SeqCst);
+        store.set_install_progress(0.0);
+        store.set_install_step(l("Adding microG…"));
+        self.show_activity(ui);
+    }
+
+    /// What came of it (`true`: after a restart). What waited goes on.
+    #[doc(hidden)]
+    pub fn microg_ended(self: &Arc<Self>, ui: &AppWindow, done: crumpet_fetch::Result<bool>) {
+        let app = self;
+        let store = ui.global::<Store>();
+        store.set_microg(microg::CAN_BE_ADDED);
+        app.show_microg(&store);
+        *app.installing.lock().unwrap() = None;
+        app.install_changes_system.store(false, Ordering::SeqCst);
+        store.set_install_step(Default::default());
+        match done {
+            Ok(false) => app.toast(ui, "microG is added.", false),
+            Ok(true) => app.toast(ui, "microG is added. It starts working after you restart this computer.", false),
+            Err(crumpet_fetch::Error::Cancelled) => app.toast(ui, "microG was not added.", false),
+            Err(e) => {
+                let told = e.told("microG");
+                let why = match told.detail.is_empty() {
+                    true => tr(&told.summary),
+                    false => format!("{} {}", tr(&told.summary), tr(&told.detail)),
+                };
+                app.toast(ui, &why, true);
+            }
+        }
+        app.show_activity(ui);
+        app.next_in_line(ui);
+        app.when_idle(ui);
     }
 }

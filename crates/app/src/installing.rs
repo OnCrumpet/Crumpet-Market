@@ -1097,7 +1097,7 @@ impl App {
                     store.set_install_state(0);
                 }
                 let from_aur = option.plan.action == Action::BuildFromAur;
-                app.play_install_ended(&option.plan.action);
+                app.play_install_ended(ui, &option.plan.action);
                 // How it ended is kept for the Activity list, whatever page is open.
                 // (One the person stopped is not an ending worth keeping.)
                 let whose = (details.summary.id.to_string(), app.name_on_page(&store, &details.summary));

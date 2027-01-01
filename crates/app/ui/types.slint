@@ -1933,6 +1933,8 @@ export global Store {
     in property <bool> google-play-offered;
     // microG, for those Android apps: 0 not offered, 1 can be added, 2 being added, 3 here.
     in property <int> microg;
+    // It has settings of its own, in the app menu.
+    in property <bool> microg-settings;
     callback add-microg();
     // Which part of the settings is showing: 0 general, 1 stores, 2 accounts,
     // 3 Windows apps, 4 family, 5 updates, 6 storage and about.

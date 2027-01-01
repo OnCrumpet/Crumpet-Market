@@ -240,6 +240,14 @@ msgctxt "TvShell"
 msgid "Add games on your Steam and GOG wishlists to Favourites"
 msgstr "अपनी Steam और GOG विशलिस्ट के गेम पसंदीदा में जोड़ें"
 
+msgctxt "MicroGCard"
+msgid "Add microG"
+msgstr "microG जोड़ें"
+
+msgctxt "TvShell"
+msgid "Add microG"
+msgstr "microG जोड़ें"
+
 msgctxt "PluginPanel"
 msgid "Add this plugin"
 msgstr "यह प्लगइन जोड़ें"
@@ -307,6 +315,14 @@ msgstr "जोड़ा गया"
 msgctxt "TvShell"
 msgid "Added"
 msgstr "जोड़ा गया"
+
+msgctxt "MicroGCard"
+msgid "Adding microG…"
+msgstr "microG जोड़ा जा रहा है…"
+
+msgctxt "TvShell"
+msgid "Adding microG…"
+msgstr "microG जोड़ा जा रहा है…"
 
 msgctxt "PluginPanel"
 msgid "Address of Prowlarr or Jackett"
@@ -515,6 +531,10 @@ msgstr "इस डिवाइस के लिए ऐप"
 msgctxt "TvShell"
 msgid "Apps made for other systems"
 msgstr "दूसरे सिस्टम के लिए बने ऐप"
+
+msgctxt "MicroGCard"
+msgid "Apps that need Google's services"
+msgstr "ऐप जिन्हें Google की सेवाएँ चाहिए"
 
 msgctxt "LibraryBody"
 msgid "Apps you install from the store show up here, and the store can tell you when they have a new release."
@@ -1919,6 +1939,10 @@ msgstr "किस उम्र के लिए: बड़े बच्चों
 msgctxt "TvShell"
 msgid "For example"
 msgstr "उदाहरण के लिए"
+
+msgctxt "SettingsWords"
+msgid "For messages to arrive, open microG settings from your app menu and switch on “Google device registration” and “Cloud Messaging”. An app that still asks for Google Play can be installed from there instead."
+msgstr "संदेश पाने के लिए ऐप मेन्यू से “microG settings” खोलें और “Google device registration” और “Cloud Messaging” चालू करें। जो ऐप फिर भी Google Play माँगे, उसे वहाँ से इंस्टॉल किया जा सकता है।"
 
 msgctxt "SettingsWords"
 msgid "For the first Android app, GitHub and Flathub: that this device fetched what runs it"
@@ -5801,6 +5825,10 @@ msgid "Sold separately, to add to {}. Each needs the game itself."
 msgstr "अलग से बिकते हैं, {} में जोड़ने के लिए। हर एक के लिए मूल गेम चाहिए।"
 
 msgctxt "SettingsWords"
+msgid "Some Android apps only work where Google's services are. microG is a free, open-source stand-in for them, so more of those apps work here. It has no app store of its own."
+msgstr "कुछ Android ऐप वहीं चलते हैं जहाँ Google की सेवाएँ हों। microG उनकी जगह लेने वाला मुफ़्त, ओपन सोर्स विकल्प है, इसलिए ऐसे ज़्यादा ऐप यहाँ चलते हैं। इसका अपना ऐप स्टोर नहीं है।"
+
+msgctxt "SettingsWords"
 msgid "Some games, apps and websites are meant for adults. They are kept apart: in a search they have a section of their own, each one covered until you choose it, and you are asked to confirm you are an adult before one opens."
 msgstr "कुछ गेम, ऐप और वेबसाइटें वयस्कों के लिए होती हैं। इन्हें अलग रखा जाता है: खोज में इनका अपना हिस्सा होता है, हर एक चुनने तक ढका रहता है, और खोलने से पहले आपसे पुष्टि माँगी जाती है कि आप वयस्क हैं।"
 
@@ -7148,6 +7176,10 @@ msgctxt "SettingsWords"
 msgid "When you open an app's page, it may be told which app it is, and some also its version or your language. Like any website it sees this device's network address. Switched off, it is not asked, and nothing from it is shown."
 msgstr "जब आप किसी ऐप का पेज खोलते हैं, तो इसे पता चल सकता है कि कौन-सा ऐप है, और कुछ को उसका संस्करण या आपकी भाषा भी। हर वेबसाइट की तरह इसे इस डिवाइस का नेटवर्क पता दिखता है। बंद करने पर इससे नहीं पूछा जाता और इसका कुछ नहीं दिखाया जाता।"
 
+msgctxt "SettingsWords"
+msgid "When you set up Google Play: your system's software sources and Droidloom's, for what it needs. From then on Google Play talks to Google itself, as it does on a phone. Crumpet Market tells Google nothing."
+msgstr "जब आप Google Play सेट करते हैं: ज़रूरी चीज़ों के लिए आपके सिस्टम के और Droidloom के सॉफ़्टवेयर स्रोत। उसके बाद Google Play खुद Google से बात करता है, जैसे फ़ोन पर। Crumpet Market, Google को कुछ नहीं बताता।"
+
 msgctxt "TorrentsPanel"
 msgid "Where it came from"
 msgstr "यह कहाँ से आया"
@@ -7459,6 +7491,10 @@ msgstr "पिछला अपडेट"
 msgctxt "Figures"
 msgid "licence"
 msgstr "लाइसेंस"
+
+msgctxt "MicroGCard"
+msgid "microG is added."
+msgstr "microG जुड़ गया है।"
 
 msgctxt "TvShell"
 msgid "newest"
