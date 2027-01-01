@@ -21,11 +21,13 @@ publish = false
 #     crumpet-fetch = { path = "../Crumpet-Fetch/crates/fetch" }
 #     crumpet-fetch-accounts = { path = "../Crumpet-Fetch/crates/accounts" }
 #     crumpet-fetch-install = { path = "../Crumpet-Fetch/crates/install" }
+#     crumpet-fetch-listen = { path = "../Crumpet-Fetch/crates/listen" }
 #     crumpet-fetch-signin = { path = "../Crumpet-Fetch/crates/signin" }
 [workspace.dependencies]
 crumpet-fetch = { path = "../Crumpet-Fetch/crates/fetch" }
 crumpet-fetch-accounts = { path = "../Crumpet-Fetch/crates/accounts" }
 crumpet-fetch-install = { path = "../Crumpet-Fetch/crates/install" }
+crumpet-fetch-listen = { path = "../Crumpet-Fetch/crates/listen" }
 crumpet-fetch-signin = { path = "../Crumpet-Fetch/crates/signin" }
 # What Crumpet Market and Crumpet Games have in common, from its own repository at a tag
 # (or a commit, as above), and worked on beside this one in the same way:
@@ -62,6 +64,8 @@ opt-level = 3
 [profile.dev.package.symphonia-core]
 opt-level = 3
 [profile.dev.package.symphonia-codec-aac]
+opt-level = 3
+[profile.dev.package.symphonia-bundle-mp3]
 opt-level = 3
 [profile.dev.package.symphonia-codec-vorbis]
 opt-level = 3

@@ -570,6 +570,11 @@ component BorrowedSafety inherits VerticalLayout {
         for check in Store.scorecard-weakest : NoteLine { note: check; credited: false; }
     }
     for note in Store.borrowed-safety : NoteLine { note: note; }
+    if Store.service-safety.length > 0 : VerticalLayout {
+        padding-top: 10px;
+        Text { text: @tr("Your account and privacy"); color: Theme.text-dim; font-size: Theme.text-small; font-weight: 700; wrap: word-wrap; }
+    }
+    for note in Store.service-safety : NoteLine { note: note; }
 }
 
 // Every place something on the page was borrowed from, once each, at the end of
@@ -3276,7 +3281,7 @@ export component DetailsBody inherits Rectangle {
             // What other places know of its safety, credited.
             // (Always there, to be gone to from the list above; empty but for Safety.)
             borrowed-safety := BorrowedSafety {
-                visible: root.tab == 2 && (Store.vulnerable != "" || Store.scorecard-line != "" || Store.borrowed-safety.length > 0);
+                visible: root.tab == 2 && (Store.vulnerable != "" || Store.scorecard-line != "" || Store.borrowed-safety.length > 0 || Store.service-safety.length > 0);
                 height: self.visible ? self.preferred-height : 0px;
             }
             // What installing it will do, where it comes one way only (where there

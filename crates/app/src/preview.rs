@@ -56,7 +56,7 @@ pub(crate) fn split_figure(said: &str, label: &str) -> PreviewFigure {
 }
 
 /// How long, said short: "100 h", "1 h 20 min", "25 min".
-fn hours(seconds: u64) -> Option<SharedString> {
+pub(crate) fn hours(seconds: u64) -> Option<SharedString> {
     let (h, m) = (seconds / 3600, seconds % 3600 / 60);
     match (h, m) {
         (0, 0) => None,

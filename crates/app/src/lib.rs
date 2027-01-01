@@ -66,6 +66,7 @@ mod wiring;
 // What the pages show.
 mod absent;
 mod achievements;
+mod app_safety;
 mod borrowed;
 mod cards;
 pub mod carried;
@@ -78,7 +79,10 @@ mod extras;
 mod first;
 mod focus;
 mod giveaways;
+mod home_tabs;
 mod information;
+pub mod listen;
+mod listen_tv;
 mod models;
 pub mod music;
 mod not_yet;
@@ -461,6 +465,8 @@ pub struct App {
     /// That category has a page to itself, which its picture heads. It has none where it is
     /// what the home page was narrowed to, nor once something is searched for.
     browsing_page: std::sync::atomic::AtomicBool,
+    /// How often a category has been asked for: only the last answer counts.
+    browsing_asked: AtomicU64,
     /// The same apps as each source listed them, under what its order is: a TV shows
     /// a row for each.
     browsing_lists: Mutex<Vec<crumpet_fetch::index::Section>>,
@@ -604,6 +610,8 @@ pub struct App {
     /// its name and a few words. `None` while it is being asked, or when it could
     /// not be had.
     yours_listed: Mutex<HashMap<String, Option<crumpet_fetch::model::AppSummary>>>,
+    /// Those of them that could not be had, and when that was found out.
+    yours_failed: Mutex<HashMap<String, std::time::Instant>>,
     /// Home's "Side by side": an app the person has, and the apps its sources file
     /// with it, once they are found. Looked for once there is something installed
     /// to start from.
@@ -648,6 +656,8 @@ pub struct App {
     player: std::sync::OnceLock<sound::Player>,
     /// The music, and what it has been told (see `music.rs`).
     music: music::Music,
+    /// Radio and podcasts.
+    listening: listen::Listening,
     /// Never play through the speakers: a test, or a run that only takes a picture.
     silent: bool,
     /// How an address is opened in the person's browser. Tests record it instead.
@@ -1075,6 +1085,7 @@ impl App {
         }
         self.look_at_family(ui);
         self.look_at_switches(ui);
+        self.look_at_listening(ui);
         let path = &self.state_path.library;
         let mut before = self.library_stale.lock().unwrap().take();
         let stamp = std::fs::metadata(path).ok().and_then(|file| Some((file.modified().ok()?, file.len())));
@@ -1482,6 +1493,7 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
         screenshot_after_script(&ui, app.clone(), script, options.settle_ms, path, options.report.clone());
     }
     let ran = ui.run();
+    app.end_sound(&ui);
     // On Android the program can go on without its window, and so does an install.
     #[cfg(target_os = "android")]
     app.window_gone();

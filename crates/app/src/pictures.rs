@@ -1132,11 +1132,16 @@ impl App {
                         about.is_err() || desk && page.is_none() && crate::preview::may_ask(&catalog, id.source);
                     let about = about.ok().flatten().unwrap_or_default();
                     let about = crate::text::about_brief(&about, &summary);
-                    let listed = match (bare, &page) {
-                        (false, _) => None,
-                        (true, Some((page, _))) => Some(page.clone()),
-                        (true, None) => catalog.source_summary(&id).ok(),
+                    let listed = match &page {
+                        Some((page, _)) => Some(page.clone()),
+                        None if bare || !desk && crate::preview::may_ask(&catalog, id.source) => {
+                            catalog.source_summary(&id).ok()
+                        }
+                        None => None,
                     };
+                    // (Of one with figures already only that it is not to be put forward after
+                    // all counts: see `pages::with_its_page`.)
+                    let listed = listed.filter(|listed| bare || listed.adult || listed.restricted);
                     // What kind of thing it is, for its banner (see `tags::shown`).
                     let tags = catalog.tags_of(&id);
                     ((shape, shots, trailer), (listed, page, failed), tags, about)
@@ -1158,11 +1163,15 @@ impl App {
                         told: ModelRc::default(),
                     };
                     let again = failed.then(|| std::time::Instant::now() + crate::preview::AGAIN);
+                    let no_pick = listed.as_ref().is_some_and(|listed| listed.adult || listed.restricted);
                     if let Some(listed) = listed {
                         PICK_LISTED.with(|kept| kept.borrow_mut().insert(named.clone(), listed));
                     }
                     let found = PickFound { look, page, failed, again };
                     PICK_LOOKS.with(|looks| looks.borrow_mut().insert(named + kind, Some(found)));
+                    if no_pick {
+                        app.refresh(ui);
+                    }
                     app.show_pick_looks(ui);
                 },
             );
