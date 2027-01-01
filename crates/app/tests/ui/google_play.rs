@@ -1,0 +1,172 @@
+//! Apps from Google Play on a Linux, and microG, with a stand-in for Teacake.
+
+use super::*;
+use crumpet_fetch_install::teacake::MicroG;
+use std::os::unix::fs::PermissionsExt;
+
+const ID: &str = "play:com.duolingo";
+const PACKAGE: &str = "com.duolingo";
+
+/// As `start`, with a Teacake whose Google Play is in `state` and installs what it opens.
+fn on(preset: &str, state: &str, shell: Shell) -> Session {
+    let s = start(preset, shell);
+    let programs = s.dirs.programs[0].clone();
+    std::fs::create_dir_all(&programs).unwrap();
+    let at = programs.display();
+    std::fs::write(programs.join("state"), state).unwrap();
+    std::fs::write(
+        programs.join("teacake"),
+        format!(
+            r#"#!/bin/sh
+echo "$*" >> '{at}/asked'
+here='{{"ok":true,"data":[{{"package":"{PACKAGE}","label":"Duolingo","engine":"droidloom"}}]}}'
+case "$*" in
+"--json google-play") echo "{{\"ok\":true,\"data\":$(cat '{at}/state')}}" ;;
+"--json google-play "*) [ -e '{at}/slow' ] || : > '{at}/came'; echo '{{"ok":true,"data":{{}}}}' ;;
+"--json list --no-start") if [ -e '{at}/came' ]; then echo "$here"; else echo '{{"ok":true,"data":[]}}'; fi ;;
+"--json launch "*) [ -e '{at}/came' ] && echo '{{"ok":true,"data":{{}}}}' || {{ echo '{{"ok":false,"error":{{"code":"not_installed","message":"gone"}}}}'; exit 9; }} ;;
+"--json setup "*) [ -e '{at}/refused' ] && {{ echo '{{"ok":false,"error":{{"code":"cancelled","message":""}}}}'; exit 15; }}
+    echo '{{"ok":true,"data":{{"engine":"droidloom","restart":'$([ -e '{at}/restart' ] && echo true || echo false)'}}}}' ;;
+*) echo usage >&2; exit 2 ;;
+esac
+"#
+        ),
+    )
+    .unwrap();
+    std::fs::set_permissions(programs.join("teacake"), std::fs::Permissions::from_mode(0o755)).unwrap();
+    s
+}
+
+const ABSENT: &str = r#"{"state":"no_droidloom","problem":null,"running":false,"start_over":false}"#;
+const READY: &str = r#"{"state":"ready","problem":null,"running":false,"start_over":false}"#;
+const FULL: &str = r#"{"state":"needs_new_storage","problem":null,"running":false,"start_over":true}"#;
+
+fn asked(s: &Session) -> String {
+    std::fs::read_to_string(s.dirs.programs[0].join("asked")).unwrap_or_default()
+}
+
+fn is(s: &Session, what: &str) {
+    std::fs::write(s.dirs.programs[0].join(what), "").unwrap();
+}
+
+/// Its button says what every other one says, and the app is in the library once it has come.
+#[test]
+fn an_app_from_google_play_installs_as_any_other() {
+    for (preset, shell) in [
+        ("linux-x64-arch+android+play", Shell::Desktop),
+        ("linux-x64-arch+android+play", Shell::Mobile),
+        ("linux-tv+android+play", Shell::Tv),
+    ] {
+        let s = on(preset, READY, shell);
+        s.store().invoke_open(ID.into());
+        assert_eq!(s.store().get_options().row_data(0).unwrap().verb, "Install", "{preset}");
+        s.store().invoke_install(0);
+        assert_eq!(s.store().get_gate(), 0, "nothing to ask");
+        assert!(asked(&s).contains(&format!("google-play {PACKAGE}")));
+        let entry = s.app.state().installed(ID).cloned().unwrap();
+        assert_eq!(entry.name, "Duolingo");
+        assert!(!s.store().get_installed_version().is_empty(), "its page offers Open now");
+        assert!(!asked(&s).contains("setup"));
+    }
+}
+
+/// Setting it up is one question, with No first. Without a yes nothing is done, and it is
+/// asked again after a setup that did not go through.
+#[test]
+fn google_play_is_set_up_after_one_question() {
+    let s = on("linux-x64-arch+android+noplay", ABSENT, Shell::Desktop);
+    s.store().invoke_open(ID.into());
+    s.store().invoke_install(0);
+    assert_eq!((s.store().get_gate(), s.store().get_gate_title().as_str()), (1, "Set up Google Play?"));
+    let said = s.store().get_gate_text();
+    for part in ["1.3 GB", "password", "waiting system updates", "never sees your account"] {
+        assert!(said.contains(part), "{part}: {said}");
+    }
+    assert_eq!(s.store().get_gate_links().row_count(), 1, "Google's terms, to read");
+    s.store().invoke_gate_answer(false);
+    assert!(!asked(&s).contains("setup") && s.app.state().shared.accepted.is_empty());
+
+    is(&s, "refused");
+    s.store().invoke_install(0);
+    s.store().invoke_gate_answer(true);
+    assert!(asked(&s).contains("setup droidloom --with google-play --agreed"));
+    assert!(s.app.state().installed(ID).is_none());
+    std::fs::remove_file(s.dirs.programs[0].join("refused")).unwrap();
+    s.store().invoke_install(0);
+    assert_eq!(s.store().get_gate(), 1, "asked again");
+    s.store().invoke_gate_answer(true);
+    assert!(s.app.state().installed(ID).is_some());
+    assert!(!asked(&s).contains("start-over"));
+    assert_eq!(s.app.state().shared.accepted.len(), 1, "listed in Settings, once");
+}
+
+/// Android with apps in it is emptied only after a second question of its own.
+#[test]
+fn android_starts_empty_only_after_a_question_of_its_own() {
+    let s = on("linux-x64-arch+android+oldandroid", FULL, Shell::Desktop);
+    s.store().invoke_open(ID.into());
+    s.store().invoke_install(0);
+    assert!(!s.store().get_gate_careful());
+    s.store().invoke_gate_answer(true);
+    assert_eq!(s.store().get_gate_title(), "Start with an empty Android?");
+    assert!(s.store().get_gate_careful() && s.store().get_gate_text().contains("will no longer be there"));
+    s.store().invoke_gate_answer(false);
+    assert!(!asked(&s).contains("setup"));
+    // Nothing of the first yes is left.
+    s.store().invoke_install(0);
+    assert_eq!(s.store().get_gate_title(), "Set up Google Play?");
+    s.store().invoke_gate_answer(true);
+    s.store().invoke_gate_answer(true);
+    assert!(asked(&s).contains("setup droidloom --with google-play --agreed --start-over"));
+}
+
+#[test]
+fn a_restart_that_is_needed_first_is_said_with_its_button() {
+    let s = on("linux-x64-arch+android+noplay", ABSENT, Shell::Desktop);
+    is(&s, "restart");
+    s.store().invoke_open(ID.into());
+    s.store().invoke_install(0);
+    s.store().invoke_gate_answer(true);
+    let problem = s.store().get_install_problem();
+    assert_eq!(problem.summary, "Restart this computer, then install Duolingo.");
+    assert_eq!(problem.action_label, "Restart now");
+}
+
+/// One that came after Crumpet Market had stopped waiting is found, and one that the person
+/// removed inside Android is gone from the library when it is started.
+#[test]
+fn what_comes_later_is_found_and_what_is_gone_is_taken_out() {
+    let s = on("linux-x64-arch+android+play", READY, Shell::Desktop);
+    let awaited = s.dirs.applications.join("Android/.runner/from-play");
+    std::fs::create_dir_all(&awaited).unwrap();
+    std::fs::write(awaited.join(PACKAGE), ID).unwrap();
+    is(&s, "came");
+    s.app.look_at_library(&s.ui);
+    assert_eq!(s.app.state().installed(ID).unwrap().name, "Duolingo");
+    assert_eq!(s.store().get_toast(), "Duolingo is in your library");
+
+    s.store().invoke_open(ID.into());
+    s.store().invoke_launch();
+    assert!(s.app.state().installed(ID).is_some());
+    std::fs::remove_file(s.dirs.programs[0].join("came")).unwrap();
+    s.store().invoke_launch();
+    assert!(s.app.state().installed(ID).is_none());
+    assert!(s.store().get_installed_version().is_empty(), "Install again");
+    assert!(s.store().get_toast().contains("isn't in Android any more"));
+}
+
+/// microG is on Teacake's own page; on a TV, in its row in Plugins.
+#[test]
+fn microg_is_added_from_teacakes_page() {
+    let s = on("linux-x64-arch+android+play", ABSENT, Shell::Desktop);
+    s.open_plugin("run:teacake");
+    assert!(!s.has("Add microG"), "not where it cannot be had");
+    s.app.pretend_microg(&s.ui, MicroG::CanBeAdded);
+    assert!(s.has("Add microG"));
+    s.app.pretend_microg(&s.ui, MicroG::Here);
+    assert!(!s.has("Add microG"));
+    // With Android apps switched off there is nothing it would be for.
+    s.app.pretend_microg(&s.ui, MicroG::CanBeAdded);
+    s.store().invoke_set_android_apps(false);
+    assert_eq!(s.store().get_microg(), 0);
+}

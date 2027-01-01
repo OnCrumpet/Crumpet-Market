@@ -101,6 +101,7 @@ mod cloud_saves;
 mod epic;
 mod gate;
 mod gog_play;
+mod google_play;
 mod installing;
 mod keyboard;
 mod library;
@@ -230,6 +231,8 @@ struct Waiting {
     seen: Option<crumpet_fetch::guard::Seen>,
     /// The Flatpak app (its id) the person said this file may take the place of.
     replaces: Option<String>,
+    /// What else the person allowed for this install alone (`App::play_allows`).
+    allows: Option<String>,
     /// What was put in first for it already (see `first`): each once.
     got: Vec<String>,
     /// Begun by the store itself, with nobody there to ask: nothing is put in for it.
@@ -758,6 +761,8 @@ pub struct App {
     /// stores in one process (the tests) do not answer for each other.
     proton: Mutex<(std::collections::BTreeMap<String, String>, std::collections::BTreeSet<String>)>,
     source_accepted: Mutex<Option<String>>,
+    /// What is known of Google Play and microG, on a Linux.
+    play: google_play::Play,
     /// The person said that the file of this app (its id here) may take the place of
     /// the Flatpak app of that id, for the install that is about to happen.
     replace_accepted: Mutex<Option<(String, String)>>,
@@ -1064,6 +1069,7 @@ impl App {
     /// in the Library page without a restart, and one it removed is gone from it.
     /// Costs one look at the file's date where nothing changed.
     pub fn look_at_library(self: &Arc<Self>, ui: &AppWindow) {
+        self.look_for_play();
         if self.state_unreadable.is_some() {
             return;
         }

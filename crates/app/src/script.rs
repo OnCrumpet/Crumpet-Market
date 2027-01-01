@@ -155,6 +155,7 @@ pub(crate) fn screenshot_after_script(
                                     ));
                                 }
                             }
+                            "microg" => store.set_microg(1),
                             "paused" => {
                                 store.set_install_state(4);
                                 store.set_install_progress(0.41);

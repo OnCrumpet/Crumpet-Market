@@ -559,6 +559,9 @@ impl App {
             let (me, timed_id) = (self.clone(), id.clone());
             let app_name = name;
             let started_from = path.clone();
+            // (Removed inside Android: see `teacake::start_in_droidloom`.)
+            let gone = Arc::new(std::sync::atomic::AtomicBool::new(false));
+            let gone_there = gone.clone();
             self.job(
                 move |app| {
                     // As when installing: FUSE where it can be had, else unpack the app.
@@ -575,6 +578,11 @@ impl App {
                     }
                     if unpack {
                         program = install::unpack_appimage(&path)?;
+                    }
+                    // An app in Droidloom: started by asking, which says why where it does not.
+                    if let Some(started) = crumpet_fetch_install::teacake::start_in_droidloom(&app.dirs, &program) {
+                        gone_there.store(!started?, Ordering::SeqCst);
+                        return Ok(None);
                     }
                     // A GOG game's saves come from GOG's cloud first, where they changed
                     // there. Where they changed on both sides, it is not started: the
@@ -655,6 +663,7 @@ impl App {
                         app.show_app_sources(ui);
                         app.note_played(ui, &app_id, 0);
                     }
+                    Ok(None) if gone.load(Ordering::SeqCst) => app.gone_from_android(ui, &app_id, &app_name),
                     Ok(None) => app.note_played(ui, &app_id, 0),
                     // An AppImage that turns out to need FUSE after all: unpacked, which needs
                     // nothing, and started again.

@@ -162,6 +162,9 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         None if android_stand_in => {}
         None => platform.offer_android(looked_after),
     }
+    if !android_stand_in && platform.runs_android() {
+        platform.know_google_play(crumpet_fetch_install::teacake::google_play_here(&dirs));
+    }
     let android_offered = Arc::new(AtomicBool::new(android_offered));
     // A controller with nothing else pointing at a TV: worth one question. (A gaming
     // handheld has one built in, and is not a TV.)
@@ -524,6 +527,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         guard: Mutex::new(None),
         change_accepted: Mutex::new(None),
         source_accepted: Mutex::new(None),
+        play: Default::default(),
         store_offer: Mutex::new(None),
         shared_plugins: Default::default(),
         plugin_looks: Default::default(),
@@ -589,6 +593,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     app.restore_known_sources();
     app.take_over(&ui);
     app.scan_installed(&ui);
+    app.look_at_microg(&ui);
     *app.steam.write().unwrap() = app.state().shared.steam;
     *app.gog.write().unwrap() = app.state().shared.gog;
     *app.epic.write().unwrap() = app.state().shared.epic;
@@ -1265,6 +1270,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     on!(on_set_auto_update, |app, ui, on| { app.request_setting(ui, Change::AutoUpdate(on)) });
     on!(on_set_windows_apps, |app, ui, on| { app.request_setting(ui, Change::WindowsApps(on)) });
     on!(on_set_android_apps, |app, ui, on| { app.request_setting(ui, Change::AndroidApps(on)) });
+    on!(on_add_microg, |app, ui| { app.request_setting(ui, Change::AddMicroG) });
     on!(on_set_windows_proton, |app, ui, which| {
         use crumpet_fetch_install::winrun::Proton;
         let proton = match which {

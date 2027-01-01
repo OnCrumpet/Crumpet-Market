@@ -34,6 +34,8 @@ mod family;
 mod first;
 mod flatpak;
 mod fuse;
+#[cfg(target_os = "linux")]
+mod google_play;
 mod keyboard;
 mod layouts;
 mod library;
@@ -172,7 +174,7 @@ fn start_on(
     }
     // Android apps are off until somebody switches them on: on such a computer they have, where
     // the seed does not say.
-    if state.is_object() && preset.ends_with("+android") && state.pointer("/settings/show_android_apps").is_none() {
+    if state.is_object() && preset.contains("+android") && state.pointer("/settings/show_android_apps").is_none() {
         state["settings"]["show_android_apps"] = true.into();
         std::fs::write(&state_file, state.to_string()).unwrap();
     }
@@ -217,6 +219,20 @@ fn start_on(
                 Some(preset) => (preset, true),
                 None => (preset, false),
             };
+            // And what Google Play is there (see `google_play`).
+            use crumpet_fetch::teacake::PlayHere;
+            let (preset, play) = match preset.split_once("+android+") {
+                Some((_, state)) => {
+                    let play = match state {
+                        "play" => PlayHere::Ready,
+                        "noplay" => PlayHere::CanBeSetUp,
+                        "oldandroid" => PlayHere::StartsOver,
+                        other => panic!("no such Google Play: {other}"),
+                    };
+                    (&preset[..preset.len() - state.len() - 1], play)
+                }
+                None => (preset, PlayHere::Unknown),
+            };
             // A Linux computer on which Android apps are offered (see `teacake`).
             let (preset, android) = match preset.strip_suffix("+android") {
                 Some(preset) => (preset, true),
@@ -234,6 +250,7 @@ fn start_on(
             if android {
                 platform.linux.as_mut().unwrap().android = true;
             }
+            platform.know_google_play(play);
             if no_flatpak {
                 platform.linux.as_mut().unwrap().flatpak = false;
             }

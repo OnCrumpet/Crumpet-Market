@@ -2271,11 +2271,14 @@ export component TvShell inherits Rectangle {
     // runs them, two general choices, then four rows for each that is installed.
     property <int> c-droid: Store.android-possible ? 1 : 0;
     property <int> r-droid: root.r-winget + root.c-winget;
-    property <int> win-row: Store.windows-possible ? root.r-droid + root.c-droid : -1;
+    // (microG, for Android apps.)
+    property <int> c-micro: root.c-droid > 0 && Store.microg > 0 ? 1 : 0;
+    property <int> r-micro: root.r-droid + root.c-droid;
+    property <int> win-row: Store.windows-possible ? root.r-micro + root.c-micro : -1;
     // (Those that are here still run with the switch off, which only stops offering more.)
     property <int> c-win: Store.windows-possible && (Store.windows-apps || Store.windows-installed.length > 0) ? 1 : 0;
     property <int> proton-row: root.c-win > 0 ? root.win-row + 1 : -1;
-    property <int> r-gm: root.r-droid + root.c-droid + (Store.windows-possible ? 1 : 0) + root.c-win;
+    property <int> r-gm: root.r-micro + root.c-micro + (Store.windows-possible ? 1 : 0) + root.c-win;
     property <int> r-wa: root.r-gm + 2 * root.c-win;
     property <int> n-wa: root.c-win * Store.windows-installed.length;
     property <int> c-runs: root.r-accounts - root.r-droid;
@@ -5131,6 +5134,8 @@ export component TvShell inherits Rectangle {
                         Store.set-show-everything(!Store.show-everything);
                     } else if (root.sys-row == root.r-droid && root.c-droid > 0) {
                         Store.set-android-apps(!Store.android-apps);
+                    } else if (root.sys-row == root.r-micro && root.c-micro > 0) {
+                        Store.add-microg();
                     } else if (root.sys-row == root.win-row) {
                         Store.set-windows-apps(!Store.windows-apps);
                     } else if (root.sys-row == root.proton-row) {
@@ -6800,10 +6805,18 @@ export component TvShell inherits Rectangle {
                         u: root.u;
                         plugin: Store.runner-plugins[0];
                         label: @tr("Offer Android apps, set up to run here through Teacake");
-                        explain: SettingsWords.android + "\n" + @tr("What it is sent") + "\n" + SettingsWords.teacake-sent;
+                        explain: SettingsWords.android + "\n" + @tr("What it is sent") + "\n" + SettingsWords.teacake-sent + (Store.google-play-offered ? "\n" + SettingsWords.google-play-sent : "");
                         on: Store.android-apps;
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-droid;
                         clicked => { Store.set-android-apps(!Store.android-apps); }
+                    }
+                    if root.c-micro > 0 : TvSetting {
+                        u: root.u;
+                        label: @tr("Add microG");
+                        explain: SettingsWords.microg;
+                        value: Store.microg == 1 ? "›" : Store.microg == 2 ? @tr("Adding microG…") : @tr("Added");
+                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-micro;
+                        clicked => { root.sys-row = root.r-micro; Store.add-microg(); }
                     }
                     if Store.windows-possible : TvSetting {
                         u: root.u;
@@ -12230,7 +12243,7 @@ export component TvShell inherits Rectangle {
                 spacing: 14 * u;
                 padding-top: 10 * u;
                 TvButton { u: root.u; layer: TvTold.top; text: Store.gate-no; focused: root.gate-choice == 0; clicked => { Store.gate-answer(false); } }
-                TvButton { u: root.u; layer: TvTold.top; text: Store.gate-yes; primary: Store.gate-yes != @tr("Share"); focused: root.gate-choice == 1; clicked => { Store.gate-answer(true); } }
+                TvButton { u: root.u; layer: TvTold.top; text: Store.gate-yes; primary: Store.gate-yes != @tr("Share") && !Store.gate-careful; focused: root.gate-choice == 1; clicked => { Store.gate-answer(true); } }
             }
             if Store.gate >= 2 : HorizontalLayout {
                 alignment: center;

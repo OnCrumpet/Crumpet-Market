@@ -49,6 +49,8 @@ pub enum Change {
     Source(String, bool),
     /// Android apps offered on this Linux.
     AndroidApps(bool),
+    /// microG, for the Android apps here.
+    AddMicroG,
     /// The Internet Archive's torrents searched, and those with no rights stated.
     ArchiveSearch(bool, bool),
     /// Flatpak or snapd installed, and with it the apps of Flathub or the Snap Store.
@@ -154,7 +156,8 @@ pub(crate) fn source_named(name: &str) -> Option<SourceKind> {
 }
 
 /// The sources that have nothing but Android apps.
-const ANDROIDS_OWN: [SourceKind; 2] = [SourceKind::FDroid, SourceKind::Repo];
+/// (Google Play has Android's own, and is one on a Linux alone.)
+const ANDROIDS_OWN: [SourceKind; 3] = [SourceKind::FDroid, SourceKind::Repo, SourceKind::GooglePlay];
 
 pub(crate) fn make_catalog(
     platform: &Platform,
@@ -365,6 +368,8 @@ impl App {
         store.set_fallback_kernel(kernel.unwrap_or_default().into());
         store.set_windows_apps(possible && !settings.hide_windows_apps);
         store.set_android_possible(self.android_possible);
+        store.set_google_play_offered(self.platform.read().unwrap().offers_google_play());
+        self.show_microg(&store);
         store.set_android_apps(self.android_offered.load(Ordering::SeqCst));
         // How they run: in general, and what each installed one does differently.
         use crumpet_fetch_install::winrun::{self, Choices, Proton};
@@ -637,6 +642,7 @@ impl App {
         self.update_state(ui, |state| state.settings.show_android_apps = on);
         self.offer_android_apps(on);
         self.offers_changed(ui);
+        self.look_at_microg(ui);
     }
 
     /// Go by the switch for Android apps, as it now is.
@@ -654,6 +660,10 @@ impl App {
             (true, _) => platform.offer_android(looked_after),
             (false, Some(linux)) => linux.android = looked_after,
             (false, None) => {}
+        }
+        drop(platform);
+        if on {
+            self.know_google_play();
         }
     }
 
@@ -693,7 +703,9 @@ impl App {
         let mut kinds = self.sources_here();
         if self.android_possible {
             kinds.retain(|kind| !ANDROIDS_OWN.contains(kind));
-            kinds.extend(ANDROIDS_OWN);
+            // (Google Play only where it can be had.)
+            let play = self.platform.read().unwrap().offers_google_play();
+            kinds.extend(ANDROIDS_OWN.into_iter().filter(|kind| play || *kind != SourceKind::GooglePlay));
         }
         kinds
     }
@@ -1305,6 +1317,7 @@ impl App {
             Change::WindowsApps(on) => !on,
             Change::Source(_, on) | Change::Repository(_, on) | Change::Store(_, on) => !on,
             Change::AndroidApps(on) => !on,
+            Change::AddMicroG => false,
             Change::ArchiveSearch(on, unstated) => {
                 (!on || !settings.archive_off) && (!unstated || settings.archive_unstated)
             }
@@ -1463,6 +1476,7 @@ impl App {
             Change::ConnectIndexers(address, key) => return self.connect_indexers(ui, &address, &key),
             Change::Source(name, on) => return self.set_source(ui, &name, on),
             Change::AndroidApps(on) => return self.set_android_apps(ui, on),
+            Change::AddMicroG => return self.add_microg(ui),
             Change::ArchiveSearch(on, unstated) => return self.set_archive_search(ui, on, unstated),
             Change::SetUp(helper, page) => return self.set_up(ui, helper, page),
             Change::SetUpWinget => return self.set_up_winget(ui),

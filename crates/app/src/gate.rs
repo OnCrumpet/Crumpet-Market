@@ -30,6 +30,13 @@ pub(crate) enum Guarded {
     /// Not a guard: installing option `.0` sets up its maker's own software source,
     /// and the question is whether to go on.
     AddsSource(i32),
+    /// Not a guard: option `.0` comes from Google Play, which has to be set up first, and the
+    /// question is whether to.
+    SetsUpPlay(i32),
+    /// Not a guard: the same, and Android has to start empty for it.
+    StartsOver(i32),
+    /// Not a guard: whether microG goes into the Android on this computer.
+    AddsMicroG,
     /// Not a guard: the store at an address was fetched and checked, and the question
     /// is whether to add it (the offer is `App::store_offer`).
     AddStore,
@@ -115,6 +122,8 @@ impl Guarded {
                 | Guarded::ShareFirst(_)
                 | Guarded::Changed(_)
                 | Guarded::AddsSource(_)
+                | Guarded::SetsUpPlay(_)
+                | Guarded::StartsOver(_)
                 | Guarded::Replaces(..)
                 | Guarded::Accept(..)
                 | Guarded::PlainHttp(_, AfterPlainHttp::Install(_))
@@ -193,6 +202,7 @@ impl App {
         *self.program_confirmed.lock().unwrap() = None;
         *self.change_accepted.lock().unwrap() = None;
         *self.source_accepted.lock().unwrap() = None;
+        self.forget_play_answer();
         *self.replace_accepted.lock().unwrap() = None;
     }
 
@@ -249,6 +259,7 @@ impl App {
         store.set_gate_title(l(title));
         store.set_gate_text(l(text));
         store.set_gate_error(SharedString::new());
+        store.set_gate_careful(false);
         store.set_gate_no(l("No"));
         store.set_gate_yes(l("Yes, I am 18 or over"));
         store.set_gate(kind);
@@ -544,6 +555,32 @@ impl App {
                 // Asked again at the next install, if it is still not what was seen.
                 *self.change_accepted.lock().unwrap() = Some(self.current.lock().unwrap().id.clone());
                 self.install(ui, index);
+            }
+            return;
+        }
+        let playing = match &*self.pending.lock().unwrap() {
+            Some(Guarded::SetsUpPlay(index)) => Some(*index),
+            _ => None,
+        };
+        if let Some(index) = playing {
+            *self.pending.lock().unwrap() = None;
+            self.close_gate(ui);
+            return self.play_answered(ui, index, yes);
+        }
+        let emptying = match &*self.pending.lock().unwrap() {
+            Some(Guarded::StartsOver(index)) => Some(*index),
+            _ => None,
+        };
+        if let Some(index) = emptying {
+            *self.pending.lock().unwrap() = None;
+            self.close_gate(ui);
+            return self.fresh_android_answered(ui, index, yes);
+        }
+        if matches!(&*self.pending.lock().unwrap(), Some(Guarded::AddsMicroG)) {
+            *self.pending.lock().unwrap() = None;
+            self.close_gate(ui);
+            if yes {
+                self.microg_wanted(ui);
             }
             return;
         }
@@ -857,6 +894,9 @@ impl App {
             | Guarded::PlainHttp(..)
             | Guarded::Changed(..)
             | Guarded::AddsSource(..)
+            | Guarded::SetsUpPlay(..)
+            | Guarded::StartsOver(..)
+            | Guarded::AddsMicroG
             | Guarded::Replaces(..)
             | Guarded::AddStore
             | Guarded::SharedPlugin(..)

@@ -108,6 +108,6 @@ impl App {
     }
 }
 
-fn link_row(agreement: &Agreement) -> LinkRow {
+pub(crate) fn link_row(agreement: &Agreement) -> LinkRow {
     LinkRow { label: l(&agreement.name), url: agreement.url.as_str().into() }
 }
