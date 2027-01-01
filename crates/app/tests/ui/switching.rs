@@ -6,6 +6,7 @@ use crumpet_fetch::demo::DemoHttp;
 use crumpet_fetch::http::Http;
 use crumpet_fetch::meta::{two_step::TwoStep, Credit, Matched, Meta};
 use crumpet_market::{CompareRow, SourceTab};
+use slint::{ModelRc, VecModel};
 use std::cell::Cell;
 use std::rc::Rc;
 
