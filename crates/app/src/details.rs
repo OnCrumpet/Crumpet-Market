@@ -1333,7 +1333,8 @@ impl App {
         let asked = {
             let mut said = self.makes_way_said.lock().unwrap();
             if said.id != id {
-                *said = crate::MakesWay { id: id.clone(), ..Default::default() };
+                // (Counted on from page to page: one that is come back to is not told an older answer.)
+                *said = crate::MakesWay { id: id.clone(), asked: said.asked, ..Default::default() };
                 store.set_makes_way(SharedString::new());
             }
             said.asked += 1;
