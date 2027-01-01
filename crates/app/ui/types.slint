@@ -1781,6 +1781,8 @@ export global Store {
     in property <image> steam-qr;
     // The Steam app has read the code; the person has yet to approve.
     in property <bool> steam-qr-scanned;
+    // Why there is no code to scan; the other way to sign in is there all the same.
+    in property <string> steam-qr-problem;
     in property <bool> steam-available;
     in property <bool> steam-signed-in;
     // The app on the page is a Steam game.
@@ -1811,10 +1813,11 @@ export global Store {
     // GOG: 0 idle, 1 waiting for the sign-in window (or Crumpet Browser), 3 showing a
     // code for the person's phone to scan, 4 signed in and reading what they own.
     in property <int> gog-state;
-    // How much of the library being read there is so far, where the store tells it bit by bit.
+    // How much of the Epic library being read there is so far (GOG's comes all at once).
     in property <int> reading-count;
-    // On a TV: the person went on with something else while it is read.
-    in property <bool> reading-behind;
+    // On a TV: the person went on with something else while that store's is read.
+    in property <bool> gog-reading-behind;
+    in property <bool> epic-reading-behind;
     // A TV's web pages open in Crumpet Browser, which can be typed in from a phone.
     in property <bool> tv-browser;
     // Signing in to GOG, Epic or Steam on a TV from another device: what to scan

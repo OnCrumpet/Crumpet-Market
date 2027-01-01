@@ -78,8 +78,8 @@ export global SettingsWords {
     // After signing in, while the store is asked what the person owns.
     pure public function reading(store: string) -> string { return @tr("Reading your {} library…", store); }
     out property <string> read-so-far: @tr("Read so far: {}", Store.reading-count);
-    out property <string> reading-long: @tr("A large library takes a few minutes. You can carry on: it goes on by itself, and you are told when it is done.");
-    pure public function reading-now(store: string) -> string { return root.reading(store) + (Store.reading-count > 0 ? "  " + root.read-so-far : ""); }
+    out property <string> reading-long: @tr("A large library takes a few minutes. You can carry on: it goes on by itself, and you are told when it is done. Keep Crumpet Market open until then.");
+    pure public function reading-now(store: string) -> string { return root.reading(store) + (store == "Epic" && Store.reading-count > 0 ? "  " + root.read-so-far : ""); }
     out property <string> steam: @tr("Sign in to see which Steam games you already own and how long you have played them. Crumpet Market keeps that list on this device.");
     out property <string> gog: @tr("Sign in to see which GOG games you already own. Crumpet Market keeps the key GOG gives it, in the same place as your other sign-ins, so that it can fetch your games; signing out removes it.");
     // (Where the store's page opens in a window of its own: not on a TV.)

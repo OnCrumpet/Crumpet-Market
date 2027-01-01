@@ -135,7 +135,7 @@ component WayIn inherits Rectangle {
 component SteamByApp inherits WayIn {
     name: @tr("With the Steam app");
     about: SettingsWords.steam-phone;
-    HorizontalLayout {
+    if Store.steam-qr-problem == "" : HorizontalLayout {
         alignment: start;
         Rectangle {
             width: 196px;
@@ -153,8 +153,13 @@ component SteamByApp inherits WayIn {
             if Store.steam-qr.width == 0 : Busy { }
         }
     }
-    Text { text: Store.steam-qr-scanned ? @tr("Scanned. Approve it in the Steam app.") : @tr("Waiting for the Steam app…"); color: Theme.text; font-size: Theme.text-label; font-weight: 600; wrap: word-wrap; accessible-live-region: polite; }
-    Text { text: @tr("The code refreshes by itself."); color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
+    if Store.steam-qr-problem != "" : Text { text: Store.steam-qr-problem; color: Theme.warn; font-size: Theme.text-label; wrap: word-wrap; accessible-live-region: polite; }
+    if Store.steam-qr-problem != "" : HorizontalLayout {
+        alignment: start;
+        Button { text: @tr("Try again"); primary: false; clicked => { Store.steam-signin-qr(); } }
+    }
+    if Store.steam-qr-problem == "" : Text { text: Store.steam-qr-scanned ? @tr("Scanned. Approve it in the Steam app.") : @tr("Waiting for the Steam app…"); color: Theme.text; font-size: Theme.text-label; font-weight: 600; wrap: word-wrap; accessible-live-region: polite; }
+    if Store.steam-qr-problem == "" : Text { text: @tr("The code refreshes by itself."); color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
 }
 
 component SteamByPage inherits WayIn {
@@ -169,6 +174,8 @@ component SteamByPage inherits WayIn {
 // The accounts, each a card: in Settings, and on the page of the plugin each belongs to.
 export component SteamAccount inherits SettingsCard {
     in property <bool> compact;
+    // Room for the two ways beside one another: the code to scan alone is 196 pixels.
+    property <bool> beside: !root.compact && root.width >= 560px;
     title: @tr("Steam");
     Text {
         text: Store.steam-signed-in ? @tr("Signed in. Crumpet Market knows {} in your Steam library, marks them Owned, and shows how long you have played them.", Store.steam-summary) : Store.steam-state == 1 ? @tr("Sign in on Steam's page in the window that opened. Close it to stop.") : Store.steam-state == 2 ? @tr("Sign in on Steam's page in Crumpet Browser, then choose to share your library.") : Store.steam-state == 3 ? @tr("Choose how to sign in:") : SettingsWords.steam;
@@ -209,13 +216,13 @@ export component SteamAccount inherits SettingsCard {
         alignment: start;
         Button { primary: true; text: @tr("Sign in to Steam"); clicked => { Store.steam-signin-qr(); } }
     }
-    // The two ways there are: side by side, and on a phone one under the other.
-    if Store.steam-state == 3 && !compact : HorizontalLayout {
+    // The two ways there are: side by side, and where there is no room for that one under the other.
+    if Store.steam-state == 3 && root.beside : HorizontalLayout {
         spacing: 16px;
         SteamByApp { horizontal-stretch: 1; }
         SteamByPage { horizontal-stretch: 1; }
     }
-    if Store.steam-state == 3 && compact : VerticalLayout {
+    if Store.steam-state == 3 && !root.beside : VerticalLayout {
         spacing: 12px;
         SteamByApp { }
         SteamByPage { }

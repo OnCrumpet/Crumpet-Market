@@ -1092,6 +1092,8 @@ component SignInNotice inherits Rectangle {
             horizontal-stretch: 1;
             text: !root.waiting ? @tr("Already own it on {}? Sign in to see if you can install it here.", root.store) : Store.page-sign-in-state == 4 ? SettingsWords.reading-now(root.store) : Store.page-sign-in == 4 ? @tr("Sign in on GOG's page in the window that opened. Close it to stop.") : @tr("Sign in on Epic's page in the window that opened. Close it to stop.");
             accessible-live-region: polite;
+            // (Without the count: a screen reader would say each new one.)
+            accessible-label: root.waiting && Store.page-sign-in-state == 4 ? SettingsWords.reading(root.store) : self.text;
             color: Theme.text;
             font-size: Theme.text-label;
             wrap: word-wrap;

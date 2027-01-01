@@ -252,7 +252,8 @@ export component PluginPanel inherits VerticalLayout {
         // Its code, to type at the store's own page on any device, or to scan.
         if Store.store-signin-id == Store.plugin-store.id && Store.store-signin-state == 2 : HorizontalLayout {
             spacing: 16px;
-            VerticalLayout {
+            // (A phone cannot scan its own screen, and the address needs the room.)
+            if !root.compact : VerticalLayout {
                 alignment: start;
                 Rectangle {
                     width: 136px;
@@ -273,7 +274,7 @@ export component PluginPanel inherits VerticalLayout {
                 horizontal-stretch: 1;
                 alignment: center;
                 spacing: 8px;
-                Text { text: @tr("Scan this with your phone, or open this page on any device:"); color: Theme.text; font-size: Theme.text-body; wrap: word-wrap; }
+                Text { text: root.compact ? @tr("Open this page:") : @tr("Scan this with your phone, or open this page on any device:"); color: Theme.text; font-size: Theme.text-body; wrap: word-wrap; }
                 WholeLine { text: Store.store-signin-page; size: 20px; colour: Theme.accent; }
                 Text { text: @tr("Then enter this code:"); color: Theme.text; font-size: Theme.text-body; wrap: word-wrap; }
                 Text {

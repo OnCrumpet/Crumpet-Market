@@ -286,6 +286,8 @@ export component WholeLine inherits Rectangle {
     in property <string> told: root.text;
     // (Measured at its full size, so that the size drawn does not hang on itself.)
     whole := Text {
+        // (With a place of its own, its width is not asked for by what it stands in.)
+        x: 0;
         visible: false;
         text: root.text;
         font-size: root.size;
@@ -293,6 +295,7 @@ export component WholeLine inherits Rectangle {
         accessible-role: AccessibleRole.none;
     }
     height: whole.preferred-height;
+    min-width: 0px;
     Text {
         x: 0;
         width: parent.width;

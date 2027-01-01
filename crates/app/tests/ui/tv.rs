@@ -848,13 +848,13 @@ fn on_a_tv_the_remote_signs_in_to_epic_through_the_browser_and_out_again() {
     s.store().set_epic_state(3);
     settle();
     assert!(s.has("Sign in on this TV"));
-    s.store().set_reading_behind(true);
+    s.store().set_epic_reading_behind(true);
     s.press(Key::Return);
     let (_, args) = s.web_opened.lock().unwrap().last().cloned().expect("Crumpet Browser was started");
     assert!(args.starts_with("--hand-back=epic-sign-in --hand-back-to="), "{args}");
     assert!(s.store().get_epic_signed_in(), "{}", s.store().get_toast());
     // The library being read was shown, from the start, with how much of it had come.
-    assert!(!s.store().get_reading_behind());
+    assert!(!s.store().get_epic_reading_behind());
     assert_eq!(s.store().get_reading_count(), 2);
     assert!(!s.dirs.config.join("epic-session").exists(), "the store's own window was not opened");
     let left = s.dirs.cache.join("hand-back");
@@ -1135,7 +1135,9 @@ fn a_tv_says_that_a_library_is_being_read_and_lets_the_person_go_on() {
         let state = || if name == "Epic" { store.get_epic_state() } else { store.get_gog_state() };
         set(4);
         settle();
-        assert!(s.has(&format!("Reading your {name} library…")) && s.has("Read so far: 412"), "{name}");
+        assert!(s.has(&format!("Reading your {name} library…")), "{name}");
+        // (The count is of Epic's alone.)
+        assert_eq!(s.has("Read so far: 412"), name == "Epic", "{name}");
         assert!(s.tv_on("Carry on meanwhile"), "{name}: {:?}", s.focused());
         assert!(!s.has("Press Back to stop."), "{name}");
         s.press(key);
@@ -1147,6 +1149,70 @@ fn a_tv_says_that_a_library_is_being_read_and_lets_the_person_go_on() {
         settle();
         assert!(!s.has(&format!("Reading your {name} library…")), "{name}");
     }
+}
+
+/// Two at once: what is done on the screen of the one is not done to the other.
+#[test]
+fn a_tv_keeps_two_sign_ins_apart() {
+    for key in [Key::Return, Key::Escape] {
+        let s = tv();
+        let store = s.store();
+        store.set_page(3);
+        // Epic's library is being read behind what the person does, which is signing in to GOG.
+        store.set_epic_state(4);
+        store.set_epic_reading_behind(true);
+        store.set_gog_state(4);
+        settle();
+        assert!(s.has("Reading your GOG library…"));
+        s.press(key);
+        settle();
+        assert!(!s.has("Carry on meanwhile"), "{key:?}: neither comes back");
+        store.set_gog_state(0);
+        settle();
+        assert!(!s.has("Carry on meanwhile"), "{key:?}: nor when the other is done");
+        // GOG's is read while Epic's codes wait under it: the press is for what is seen.
+        store.set_gog_reading_behind(false);
+        store.set_gog_state(4);
+        store.set_epic_state(3);
+        settle();
+        std::thread::sleep(std::time::Duration::from_millis(750));
+        s.press(key);
+        settle();
+        assert!(store.get_gog_reading_behind(), "{key:?}");
+        assert_eq!((store.get_gog_state(), store.get_epic_state()), (4, 3), "{key:?}");
+        assert!(s.has("Sign in to Epic"), "{key:?}");
+    }
+}
+
+/// An OK on its way to the library being read, as that ends, is not for what stood behind it;
+/// and one OK on a store's row does not throw the finished sign-in away.
+#[cfg(target_os = "linux")]
+#[test]
+fn a_tv_takes_a_late_ok_for_nothing_and_asks_before_it_stops_reading() {
+    let s = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
+    if !crate::accounts::legendary_for(&s.dirs) {
+        return;
+    }
+    let store = s.store();
+    store.set_page(3);
+    s.press(Key::DownArrow);
+    s.tv_down_to("Epic Games");
+    store.set_epic_state(4);
+    settle();
+    assert!(s.tv_on("Carry on meanwhile"), "{:?}", s.focused());
+    store.set_epic_state(0);
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
+    s.press(Key::Return);
+    assert!(store.get_epic_state() == 0 && !store.get_epic_signed_in(), "pressed for the screen that has gone");
+    settle();
+    store.set_epic_reading_behind(true);
+    store.set_epic_state(4);
+    settle();
+    s.press(Key::Return);
+    assert_eq!(store.get_epic_state(), 4, "one press only asks");
+    settle();
+    s.press(Key::Return);
+    assert_eq!(store.get_epic_state(), 0);
 }
 
 /// What there is to read in a TV's Settings is beside the list, never a stop in it.

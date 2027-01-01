@@ -99,7 +99,14 @@ impl App {
                     }
                 }
             };
-            app.reading(move |app| app.epic_goes_on(generation), |store| store.set_epic_state(READING));
+            app.reading(
+                move |app| app.epic_goes_on(generation),
+                |store| {
+                    store.set_reading_count(0);
+                    store.set_epic_reading_behind(false);
+                    store.set_epic_state(READING);
+                },
+            );
             // (A large library takes minutes: how much of it has come is shown as it comes.)
             let mut shown = 0;
             let mut going = || {

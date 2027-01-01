@@ -1093,6 +1093,8 @@ component TvSignIn inherits Rectangle {
     in property <bool> sealed;
     // No phone can reach this device.
     in property <bool> unreachable;
+    // Why there is no code: signing in here is still possible.
+    in property <string> problem;
     // Signed in, and the library is being read.
     in property <bool> reading;
     // Which of the other two ways there are, once their codes have come.
@@ -1112,7 +1114,7 @@ component TvSignIn inherits Rectangle {
         alignment: center;
         spacing: 12 * u;
         Text { text: SettingsWords.reading(root.store); color: Theme.text; font-size: 30 * u; font-weight: 800; wrap: word-wrap; horizontal-alignment: center; accessible-live-region: polite; }
-        if Store.reading-count > 0 : Text { text: SettingsWords.read-so-far; color: Theme.accent; font-size: 18 * u; font-weight: 700; horizontal-alignment: center; }
+        if root.store == "Epic" && Store.reading-count > 0 : Text { text: SettingsWords.read-so-far; color: Theme.accent; font-size: 18 * u; font-weight: 700; horizontal-alignment: center; }
         HorizontalLayout { alignment: center; Busy { } }
         Text { text: SettingsWords.reading-long; color: Theme.text; font-size: 14 * u; wrap: word-wrap; horizontal-alignment: center; }
         HorizontalLayout {
@@ -1214,7 +1216,7 @@ component TvSignIn inherits Rectangle {
             spacing: 6 * u;
             if root.unreachable : Text { text: Store.handheld ? @tr("A phone cannot reach this handheld: no home network was found. Sign in on this handheld instead.") : @tr("A phone cannot reach this TV: no home network was found. Sign in on this TV instead."); color: Theme.warn; font-size: 14 * u; wrap: word-wrap; horizontal-alignment: center; }
             if !root.unreachable || root.by-steam : Text {
-                text: !root.ready || Store.sign-in-fetching || (root.picture.width == 0 && root.code == "") ? @tr("One moment…")
+                text: root.problem != "" ? root.problem : !root.ready || Store.sign-in-fetching || (root.picture.width == 0 && root.code == "") ? @tr("One moment…")
                     : root.by-steam && Store.steam-qr-scanned ? @tr("Scanned. Approve it in the Steam app.")
                     : @tr("Waiting for you. This page updates by itself.");
                 color: Theme.accent;
@@ -2442,6 +2444,16 @@ export component TvShell inherits Rectangle {
     pure function signing-in(id: string) -> bool {
         return id == "github" ? Store.signin-state != 0 : id == "steam" ? Store.steam-state != 0 : id == "gog" ? Store.gog-state != 0 : id == "epic" ? Store.epic-state != 0 : false;
     }
+    // Is its library being read? Stopping that throws a finished sign-in away: it takes two presses.
+    pure function reading-it(id: string) -> bool {
+        return id == "gog" ? Store.gog-state == 4 : id == "epic" ? Store.epic-state == 4 : false;
+    }
+    property <int> read-now: (Store.gog-state == 4 ? 1 : 0) + (Store.epic-state == 4 ? 2 : 0);
+    // (Read meanwhile: the second press was not for signing out.)
+    changed read-now => {
+        root.armed = -1;
+        root.just-moved = true;
+    }
     // The same for the places asked about an app: F-Droid's is there with F-Droid.
     property <int> info-here: Store.information.length;
     property <int> info-before: 0;
@@ -2877,7 +2889,11 @@ export component TvShell inherits Rectangle {
             Store.open-plugin(Store.app-plugins[root.sys-row - root.r-apps].id);
             root.tab-go(10);
         } else if (root.sys-row >= root.r-accounts && root.sys-row < root.r-apps) {
-            if (Store.account-plugins[root.sys-row - root.r-accounts].account != 2 || root.signing-in(Store.account-plugins[root.sys-row - root.r-accounts].id)) {
+            if (root.reading-it(Store.account-plugins[root.sys-row - root.r-accounts].id)) {
+                if (root.confirmed(root.sys-row)) {
+                    Store.plugin-sign-in(Store.account-plugins[root.sys-row - root.r-accounts].id);
+                }
+            } else if (Store.account-plugins[root.sys-row - root.r-accounts].account != 2 || root.signing-in(Store.account-plugins[root.sys-row - root.r-accounts].id)) {
                 Store.plugin-sign-in(Store.account-plugins[root.sys-row - root.r-accounts].id);
             } else if (root.confirmed(root.sys-row)) {
                 Store.plugin-sign-out(Store.account-plugins[root.sys-row - root.r-accounts].id);
@@ -2937,7 +2953,11 @@ export component TvShell inherits Rectangle {
         } else if (root.sys-row >= root.r-wa && root.sys-row < root.r-accounts) {
             root.windows-ok(Math.floor((root.sys-row - root.r-wa) / 4), Math.mod(root.sys-row - root.r-wa, 4));
         } else if (root.sys-row == root.r-epic && root.c-epic > 0) {
-            if (Store.epic-state != 0) {
+            if (Store.epic-state == 4) {
+                if (root.confirmed(root.r-epic)) {
+                    Store.epic-cancel();
+                }
+            } else if (Store.epic-state != 0) {
                 Store.epic-cancel();
             } else if (Store.epic-signed-in) {
                 if (root.confirmed(root.r-epic)) {
@@ -2947,7 +2967,11 @@ export component TvShell inherits Rectangle {
                 Store.epic-signin-phone();
             }
         } else if (root.sys-row == root.r-gog && root.c-gog > 0) {
-            if (Store.gog-state != 0) {
+            if (Store.gog-state == 4) {
+                if (root.confirmed(root.r-gog)) {
+                    Store.gog-cancel();
+                }
+            } else if (Store.gog-state != 0) {
                 Store.gog-cancel();
             } else if (Store.gog-signed-in) {
                 if (root.confirmed(root.r-gog)) {
@@ -3447,7 +3471,7 @@ export component TvShell inherits Rectangle {
     property <int> first-act: root.main-idle && root.n-second > 0 ? 1 : 0;
     property <int> eff-act: max(root.act, root.first-act);
     pure function second-text(kind: int) -> string {
-        return kind == 1 ? @tr("Open") : kind == 2 ? @tr("Pause") : kind == 3 || kind == 4 ? @tr("Cancel") : kind == 5 ? (root.need-base ? (Store.app.price == "" || Store.app.price == @tr("Free") ? @tr("Get anyway") : @tr("Buy anyway")) : root.main-action == @tr("Open its store page") ? @tr("Store page") : root.main-action) : kind == 6 ? @tr("Store page") : kind == 7 ? @tr("Resume") : kind == 8 ? @tr("Take it out") : kind == 9 ? @tr("See the log") : kind == 11 ? @tr("More ways") : kind == 12 ? (Store.page-sign-in-state != 0 ? @tr("Stop waiting") : @tr("Own it on {}? Sign in", root.sign-in-name)) : kind == 10 ? @tr("Manage") : "";
+        return kind == 1 ? @tr("Open") : kind == 2 ? @tr("Pause") : kind == 3 || kind == 4 ? @tr("Cancel") : kind == 5 ? (root.need-base ? (Store.app.price == "" || Store.app.price == @tr("Free") ? @tr("Get anyway") : @tr("Buy anyway")) : root.main-action == @tr("Open its store page") ? @tr("Store page") : root.main-action) : kind == 6 ? @tr("Store page") : kind == 7 ? @tr("Resume") : kind == 8 ? @tr("Take it out") : kind == 9 ? @tr("See the log") : kind == 11 ? @tr("More ways") : kind == 12 ? (Store.page-sign-in-state == 4 ? SettingsWords.reading(root.sign-in-name) : Store.page-sign-in-state != 0 ? @tr("Stop waiting") : @tr("Own it on {}? Sign in", root.sign-in-name)) : kind == 10 ? @tr("Manage") : "";
     }
     function second-press(kind: int) {
         root.remove-armed = false;
@@ -3877,7 +3901,7 @@ export component TvShell inherits Rectangle {
         if (i == root.o-cloud + 1 && root.c-cloud > 1) { return @tr("Keep this device's saves"); }
         if (i == root.o-cloud + 2 && root.c-cloud > 2) { return @tr("Keep the cloud's saves"); }
         if (i == root.o-skip && root.c-skip > 0) { return @tr("Skip this update of {}", Store.app.name); }
-        if (i == root.o-steam && root.c-steam > 0) { return Store.page-sign-in-state != 0 ? @tr("Stop waiting") : @tr("Sign in to {}", root.sign-in-name); }
+        if (i == root.o-steam && root.c-steam > 0) { return Store.page-sign-in-state == 4 ? SettingsWords.reading(root.sign-in-name) : Store.page-sign-in-state != 0 ? @tr("Stop waiting") : @tr("Sign in to {}", root.sign-in-name); }
         if (i == root.o-tor && root.c-tfiles > 0) { return @tr("What it brought"); }
         if (i == root.o-tor + root.c-tfiles && root.c-tplace > 0) { return @tr("Show the downloaded files in their folder"); }
         if (i == root.o-tor + root.c-tfiles + root.c-tplace && root.c-toffer > 0) { return @tr("Install from what it brought"); }
@@ -4600,8 +4624,8 @@ export component TvShell inherits Rectangle {
     property <int> signing: Store.signin-state != 0 ? 1
         : Store.store-signin-state == 2 ? 2
         : Store.steam-state == 3 ? 3
-        : Store.gog-state == 3 || (Store.gog-state == 4 && !Store.reading-behind) ? 4
-        : Store.epic-state == 3 || (Store.epic-state == 4 && !Store.reading-behind) ? 5 : 0;
+        : Store.gog-state == 3 || (Store.gog-state == 4 && !Store.gog-reading-behind) ? 4
+        : Store.epic-state == 3 || (Store.epic-state == 4 && !Store.epic-reading-behind) ? 5 : 0;
     // What is read fills the screen no more, by itself: an OK that was on its way to it is not
     // for what stood behind it.
     property <bool> lib-reading: (root.signing == 4 && Store.gog-state == 4) || (root.signing == 5 && Store.epic-state == 4);
@@ -6995,7 +7019,7 @@ export component TvShell inherits Rectangle {
                         note: (source.mark == 2 ? source.status + "\n" : "") + (source.account == 2 ? "" : root.ways) + root.keys-note;
                         wrong: Store.keys-trouble;
                         waiting: root.armed == root.r-accounts + i;
-                        value: root.signing-in(source.id) ? @tr("Stop waiting") : source.account != 2 ? @tr("Sign in") : root.armed == root.r-accounts + i ? @tr("Press OK again") : @tr("Sign out");
+                        value: root.reading-it(source.id) && root.armed == root.r-accounts + i ? @tr("Press OK again") : root.signing-in(source.id) ? @tr("Stop waiting") : source.account != 2 ? @tr("Sign in") : root.armed == root.r-accounts + i ? @tr("Press OK again") : @tr("Sign out");
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-accounts + i;
                         clicked => { root.sys-row = root.r-accounts + i; root.extra-ok(); }
                     }
@@ -7490,7 +7514,7 @@ export component TvShell inherits Rectangle {
                         label: Store.gog-signed-in ? @tr("Signed in. Crumpet Market knows {} in your GOG library and marks them Owned.", Store.gog-summary) : Store.gog-state == 4 ? SettingsWords.reading-now("GOG") : "GOG";
                         explain: SettingsWords.gog;
                         waiting: root.armed == root.r-gog;
-                        value: Store.gog-state != 0 ? @tr("Stop waiting") : Store.gog-signed-in ? (root.armed == root.r-gog ? @tr("Press OK again") : @tr("Sign out")) : @tr("Sign in to GOG");
+                        value: Store.gog-state == 4 && root.armed == root.r-gog ? @tr("Press OK again") : Store.gog-state != 0 ? @tr("Stop waiting") : Store.gog-signed-in ? (root.armed == root.r-gog ? @tr("Press OK again") : @tr("Sign out")) : @tr("Sign in to GOG");
                         note: (Store.gog-signed-in ? "" : root.ways) + root.keys-note;
                         wrong: Store.keys-trouble;
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-gog;
@@ -7543,7 +7567,7 @@ export component TvShell inherits Rectangle {
                         label: Store.epic-signed-in ? @tr("Signed in. Crumpet Market knows {} in your Epic library and marks them Owned.", Store.epic-summary) : Store.epic-state == 4 ? SettingsWords.reading-now("Epic") : @tr("Epic Games");
                         explain: SettingsWords.epic;
                         waiting: root.armed == root.r-epic;
-                        value: Store.epic-state != 0 ? @tr("Stop waiting") : Store.epic-signed-in ? (root.armed == root.r-epic ? @tr("Press OK again") : @tr("Sign out")) : @tr("Sign in to Epic");
+                        value: Store.epic-state == 4 && root.armed == root.r-epic ? @tr("Press OK again") : Store.epic-state != 0 ? @tr("Stop waiting") : Store.epic-signed-in ? (root.armed == root.r-epic ? @tr("Press OK again") : @tr("Sign out")) : @tr("Sign in to Epic");
                         note: (Store.epic-signed-in ? "" : root.ways) + root.keys-note;
                         wrong: Store.keys-trouble;
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-epic;
@@ -12292,6 +12316,7 @@ export component TvShell inherits Rectangle {
         by-steam: root.signing == 3;
         sealed: root.signing > 3;
         unreachable: root.signing > 2 && Store.phone-unreachable;
+        problem: root.signing == 3 ? Store.steam-qr-problem : "";
         reading: root.lib-reading;
     }
     // ---- a question in front of everything: "are you 18 or over?", or the PIN ----

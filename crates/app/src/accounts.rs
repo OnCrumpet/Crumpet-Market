@@ -325,6 +325,9 @@ impl App {
             STEAM_PAGE if !tv => self.steams_ways(ui),
             STEAM_PAGE if waiting => self.steam_cancel(ui),
             STEAM_PAGE => self.steam_signin_qr(ui),
+            // (Being read: how far it is, on the whole screen again.)
+            GOG_PAGE if tv && store.get_gog_state() == READING => store.set_gog_reading_behind(false),
+            EPIC_PAGE if tv && store.get_epic_state() == READING => store.set_epic_reading_behind(false),
             GOG_PAGE if waiting => self.gog_cancel(ui),
             GOG_PAGE if tv => self.gog_signin_phone(ui),
             GOG_PAGE => self.gog_signin(ui),
@@ -508,7 +511,13 @@ impl App {
 
     /// GOG's sign-in is done, whichever way, and what the person owns is being read.
     fn reading_gog(&self, generation: u64) {
-        self.reading(move |app| app.gog_play.keys.sign_in() == generation, |store| store.set_gog_state(READING));
+        self.reading(
+            move |app| app.gog_play.keys.sign_in() == generation,
+            |store| {
+                store.set_gog_reading_behind(false);
+                store.set_gog_state(READING);
+            },
+        );
     }
 
     /// A store's sign-in is done and its library is being read, which is shown from now on
@@ -523,10 +532,7 @@ impl App {
         let Some(app) = self.me.get().and_then(std::sync::Weak::upgrade) else { return };
         self.on_ui(move |ui| {
             if going(&app) {
-                let store = ui.global::<Store>();
-                store.set_reading_count(0);
-                store.set_reading_behind(false);
-                show(&store);
+                show(&ui.global::<Store>());
             }
         });
     }
@@ -660,11 +666,12 @@ impl App {
             self.steam_signin(ui);
         } else if store.get_gog_state() == 3 {
             self.gog_signin(ui);
+        } else if leave_reading(&store, SourceKind::Gog) {
+            // The library is being read, and goes on by itself.
         } else if store.get_epic_state() == 3 {
             self.epic_signin(ui);
         } else {
-            // The library is being read, and goes on by itself.
-            store.set_reading_behind(true);
+            leave_reading(&store, SourceKind::Epic);
         }
     }
 
@@ -681,12 +688,14 @@ impl App {
             self.steam_cancel(ui);
         } else if store.get_gog_state() == 3 {
             self.gog_cancel(ui);
+        } else if leave_reading(&store, SourceKind::Gog) {
+            // Back from the library being read stops nothing: the person is signed in.
+            self.sign_in_asked();
         } else if store.get_epic_state() == 3 {
             self.epic_cancel(ui);
         } else {
-            // Back from the library being read stops nothing: the person is signed in.
+            leave_reading(&store, SourceKind::Epic);
             self.sign_in_asked();
-            store.set_reading_behind(true);
         }
     }
 
@@ -754,7 +763,16 @@ impl App {
     /// among the plugins where that is open.
     fn steams_ways(self: &Arc<Self>, ui: &AppWindow) {
         let store = ui.global::<Store>();
-        if store.get_page() != crate::plugins::PAGE || store.get_plugin().id != "steam" {
+        let there = match store.get_details_open() {
+            // (Steam itself is an app as well, whose page is that plugin's.)
+            true => store.get_page_plugin() == "steam", // (not shown)
+            false => {
+                store.get_page() == crate::plugins::PAGE
+                    && store.get_plugins_view() == crate::plugins::view::ONE
+                    && store.get_plugin().id == "steam" // (not shown)
+            }
+        };
+        if !there {
             self.show_settings(ui, 4, 9);
         }
         if store.get_steam_state() == 0 {
@@ -1214,6 +1232,7 @@ impl App {
         let store = ui.global::<Store>();
         store.set_steam_qr(slint::Image::default());
         store.set_steam_qr_scanned(false);
+        store.set_steam_qr_problem(SharedString::new());
         // On a TV there is a code to type as well, for a phone whose camera is not to hand:
         // it holds the very address the picture does.
         self.phone_sheet(ui);
@@ -1230,12 +1249,24 @@ impl App {
                         app.steam_qr_wait(session, generation, std::time::Instant::now());
                     }
                     Err(e) => {
-                        ui.global::<Store>().set_steam_state(0);
-                        app.toast(ui, &format!("Could not start signing in to Steam: {e}"), true);
+                        app.no_steams_code(ui, &format!("Could not start signing in to Steam: {e}"), true);
                     }
                 }
             },
         );
+    }
+
+    /// There is no code to scan, or none any more. `stays`: the step does, with the other way
+    /// to sign in on it, which needs no code.
+    fn no_steams_code(&self, ui: &AppWindow, why: &str, stays: bool) {
+        let store = ui.global::<Store>();
+        store.set_steam_qr(slint::Image::default());
+        store.set_phone_code(SharedString::new());
+        store.set_steam_qr_problem(crate::text::l(why));
+        if !stays {
+            store.set_steam_state(0);
+        }
+        self.toast(ui, why, true);
     }
 
     /// Draw Steam's code, and on a TV put the letters to type beside it.
@@ -1275,11 +1306,8 @@ impl App {
                     return;
                 }
                 let store = ui.global::<Store>();
-                let stop = |message: &str| {
-                    store.set_steam_state(0);
-                    store.set_steam_qr(slint::Image::default());
-                    app.toast(ui, message, true);
-                };
+                let on_tv = store.get_shell() == Shell::Tv;
+                let stop = |message: &str| app.no_steams_code(ui, message, !on_tv);
                 match answer {
                     Ok(Poll::Done(account)) => {
                         store.set_steam_state(0);
@@ -1384,6 +1412,21 @@ impl App {
         store.set_signin_state(0);
         store.set_signin_code(SharedString::new());
     }
+}
+
+/// On a TV: the person goes on with something else while this store's library is read.
+/// False when the screen that says so is not showing for it.
+fn leave_reading(store: &Store, kind: SourceKind) -> bool {
+    let shown = match kind {
+        SourceKind::Gog => store.get_gog_state() == READING && !store.get_gog_reading_behind(),
+        _ => store.get_epic_state() == READING && !store.get_epic_reading_behind(),
+    };
+    match kind {
+        _ if !shown => {}
+        SourceKind::Gog => store.set_gog_reading_behind(true),
+        _ => store.set_epic_reading_behind(true),
+    }
+    shown
 }
 
 #[cfg(test)]

@@ -33,8 +33,8 @@ msgid "A game controller is connected. Crumpet Market has a layout with large te
 msgstr "गेम कंट्रोलर जुड़ा है। Crumpet Market में सोफ़े से इस्तेमाल के लिए बड़े अक्षरों वाला लेआउट है, जो रिमोट या कीबोर्ड के तीर बटनों से चलता है। इसे बाद में सेटिंग्स में बदल सकते हैं।"
 
 msgctxt "SettingsWords"
-msgid "A large library takes a few minutes. You can carry on: it goes on by itself, and you are told when it is done."
-msgstr "बड़ी लाइब्रेरी में कुछ मिनट लगते हैं। आप कुछ और कर सकते हैं: यह अपने-आप चलता रहता है, और पूरा होने पर आपको बताया जाता है।"
+msgid "A large library takes a few minutes. You can carry on: it goes on by itself, and you are told when it is done. Keep Crumpet Market open until then."
+msgstr "बड़ी लाइब्रेरी में कुछ मिनट लगते हैं। आप कुछ और कर सकते हैं: यह अपने-आप चलता रहता है, और पूरा होने पर आपको बताया जाता है। तब तक Crumpet Market खुला रखें।"
 
 msgctxt "TvSignIn"
 msgid "A phone cannot reach this TV: no home network was found. Sign in on this TV instead."
@@ -6489,6 +6489,10 @@ msgid "Try again"
 msgstr "फिर कोशिश करें"
 
 msgctxt "PluginsBody"
+msgid "Try again"
+msgstr "फिर कोशिश करें"
+
+msgctxt "SteamByApp"
 msgid "Try again"
 msgstr "फिर कोशिश करें"
 
