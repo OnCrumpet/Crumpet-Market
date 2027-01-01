@@ -137,7 +137,8 @@ fn fillers(card: &AppCard, page: Option<&(AppSummary, String)>) -> Vec<PreviewFi
     let size = app.and_then(|app| app.installed_size.or(app.space)).map(crumpet_fetch::model::human_size);
     add(size.map_or(card.size.clone(), SharedString::from), "installed size");
     add(app.and_then(|app| app.min_age).map(|age| format!("{age}+")).unwrap_or_default().into(), "age rating");
-    let version = app.and_then(|app| app.version.clone()).unwrap_or_default();
+    let version = app.and_then(|app| Some(crate::cards::version_known(&app.id, app.version.as_deref()?)));
+    let version = version.unwrap_or_default();
     add(if version.is_empty() { card.version.clone() } else { version.into() }, "newest version");
     let licence = app.and_then(|app| app.license.as_deref()).map(crate::text::plain_licence);
     add(licence.map(l).unwrap_or_default(), "licence");
@@ -559,7 +560,7 @@ impl App {
         // With nothing else known, what is here: the version installed, or the room
         // it takes. (Not where it is from: its chip says that beside it.)
         if figures.is_empty() {
-            let version = mine.as_ref().map(|mine| mine.version.clone()).filter(|v| !v.is_empty());
+            let version = mine.as_ref().map(|mine| mine.version_to_show().to_string()).filter(|v| !v.is_empty());
             if let Some(version) = version {
                 figures.push(figure(version, l("installed")));
             } else if !card.installed_size.is_empty() {
@@ -702,6 +703,18 @@ mod tests {
         assert_eq!(day(90).as_deref(), Some("comes out"));
         assert_eq!(day(0).as_deref(), Some("released"));
         assert_eq!(day(-400).as_deref(), Some("released"));
+    }
+
+    #[test]
+    fn what_stands_in_for_a_version_is_not_among_the_facts() {
+        let newest = |id: &str, version: &str| {
+            let mut app = AppSummary::new(AppId::parse(id).unwrap(), "Tidewater");
+            app.version = Some(version.into());
+            let facts = fillers(&AppCard::default(), Some(&(app, String::new())));
+            said(&facts).into_iter().find(|(_, label)| *label == "newest version").map(|(value, _)| value.to_string())
+        };
+        assert_eq!(newest("play:org.example.tide", "latest"), None);
+        assert_eq!(newest("github:example/tide", "v1.2").as_deref(), Some("v1.2"));
     }
 
     #[test]

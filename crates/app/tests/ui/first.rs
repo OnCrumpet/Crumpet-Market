@@ -380,10 +380,9 @@ fn a_store_sign_in_on_a_tv_waits_for_the_browser_and_the_pin() {
     let at = |s: &Session, store: &str, state: i32| match store {
         "steam" => s.store().set_steam_state(state),
         "gog" => s.store().set_gog_state(state),
-        "epic" => s.store().set_epic_state(state),
-        _ => s.store().set_amazon_state(state),
+        _ => s.store().set_epic_state(state),
     };
-    for (store, ended) in [("steam", false), ("gog", false), ("epic", false), ("amazon", false), ("gog", true)] {
+    for (store, ended) in [("steam", false), ("gog", false), ("epic", false), ("gog", true)] {
         let s = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true}}"#));
         s.app.stand_in("Crumpet Browser", "github:OnCrumpet/Crumpet-Browser");
         let enter = |pin: &str| s.store().invoke_gate_pin(pin.into());

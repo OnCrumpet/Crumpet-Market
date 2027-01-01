@@ -7,7 +7,7 @@ use super::*;
 /// other stores are off, Family mode is on and Crumpet Browser is there, so that nothing
 /// else is suggested: a short list to move about in.
 const GAMES: &str = r#"{"settings":{"welcomed":true,"reduce_motion":true,"family_mode":true,
-    "disabled_sources":["epic","amazon"]},"library":[
+    "disabled_sources":["epic"]},"library":[
     {"id":"github:OnCrumpet/Crumpet-Browser","name":"Crumpet Browser","version":"v99","held":true}],"favourites":[
     {"id":"steam:440","name":"Hat Game"},{"id":"gog:1","name":"Old Game"}]}"#;
 
@@ -19,7 +19,7 @@ fn with_an_update() -> String {
 
 /// The same with no games, and those stores off too.
 const PLAIN: &str = r#"{"settings":{"welcomed":true,"reduce_motion":true,"family_mode":true,
-    "disabled_sources":["steam","gog","epic","amazon"]},"library":[
+    "disabled_sources":["steam","gog","epic"]},"library":[
     {"id":"github:OnCrumpet/Crumpet-Browser","name":"Crumpet Browser","version":"v99","held":true}]}"#;
 
 /// A device as it is at first, with everything there is to suggest.
@@ -43,16 +43,14 @@ fn only_what_would_help_here_is_suggested() {
     assert_eq!(ids(&s), ["steam", "gog", "github"]);
     // A source that is switched off is not one to sign in to, nor is one whose games do
     // not run here, nor one the person is signed in to.
-    let off = GAMES.replace(r#"["epic","amazon"]"#, r#"["epic","amazon","steam","github"]"#);
+    let off = GAMES.replace(r#"["epic"]"#, r#"["epic","steam","github"]"#);
     assert_eq!(ids(&start_with("linux-x64-arch", Shell::Desktop, Some(&off))), ["gog"]);
     assert_eq!(ids(&start_with("android-arm64", Shell::Mobile, Some(GAMES))), ["github"]);
     let s = start_with("linux-x64-arch", Shell::Desktop, Some(PLAIN));
     s.store().invoke_save_token("ghp_made_up".into());
     assert!(ids(&s).is_empty());
     // What is played first, then what changes most; each store there is to sign in to.
-    // (Amazon where Nile has a program for the computer this runs on: not on a Mac, nor on ARM.)
-    let mut all = vec!["github", "community", "steam", "gog", "epic", "amazon", "family"];
-    all.retain(|id| *id != "amazon" || crumpet_fetch_install::nile::release().is_some());
+    let all = ["github", "community", "steam", "gog", "epic", "family"];
     assert_eq!(ids(&start_with("linux-x64-arch", Shell::Desktop, Some(NEW))), all);
 }
 
@@ -110,7 +108,7 @@ fn signing_in_starts_where_its_code_is_shown() {
 
 #[test]
 fn updates_waiting_suggest_updating_by_themselves_behind_the_pin() {
-    let seed = r#"{"settings":{"welcomed":true,"family_mode":true,"disabled_sources":["steam","gog","epic","amazon"]},
+    let seed = r#"{"settings":{"welcomed":true,"family_mode":true,"disabled_sources":["steam","gog","epic"]},
         "library":[{"id":"github:kestrel-sh/kestrel","name":"Kestrel","version":"v0.1.0"}]}"#;
     let s = start_with("linux-x64-arch", Shell::Desktop, Some(seed));
     s.app.check_updates(&s.ui, false);
@@ -253,7 +251,7 @@ fn what_comes_up_while_the_page_is_open_goes_last_and_counts_as_seen() {
 
 #[test]
 fn an_app_that_is_never_to_update_by_itself_suggests_nothing() {
-    let seed = r#"{"settings":{"welcomed":true,"family_mode":true,"disabled_sources":["steam","gog","epic","amazon"]},"library":[
+    let seed = r#"{"settings":{"welcomed":true,"family_mode":true,"disabled_sources":["steam","gog","epic"]},"library":[
         {"id":"github:kestrel-sh/kestrel","name":"Kestrel","version":"v0.1.0","auto_update":false}]}"#;
     let s = start_with("linux-x64-arch", Shell::Desktop, Some(seed));
     s.app.check_updates(&s.ui, false);

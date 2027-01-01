@@ -649,6 +649,44 @@ fn button_keeps_its_words(s: &Session, said: &str, price: &str, what: &str) {
     assert!(words < button.size().height - 0.5, "{what}: {said:?} is {words} high in {}", button.size().height);
 }
 
+/// The figures beside a computer's main button, which carries the price before the sale too, stay
+/// clear of the checks beside them: where there is no room for both, they are under the button.
+#[test]
+fn the_figures_beside_a_sale_stay_clear_of_the_checks() {
+    let (mut beside, mut below) = (0, 0);
+    for width in [1000.0, 1100.0, 1280.0, 1440.0, 1920.0] {
+        let s = a_games_page(Shell::Desktop, width, 800.0);
+        for (now, was, off) in [HOLLOW_PEAKS, LONG] {
+            let app = s.store().get_app();
+            let (fig1, fig2) = ("96%".into(), "920k".into());
+            let (fig1_note, fig2_note) = ("say it is good".into(), "reviews on Steam".into());
+            let sale = AppCard { price: now.into(), was: was.into(), discount: off.into(), ..app };
+            s.store().set_app(AppCard { fig1, fig1_note, fig2, fig2_note, ..sale });
+            for language in ["en", "ru"] {
+                button_says(&s, language);
+                let what = format!("{width}, {now}, {language}");
+                let all = s.store().get_glance_all().row_count();
+                assert!(all > 1, "{what}: there are checks");
+                let checks = s.labelled(&format!("All {all} things about it"));
+                let checks = checks.first().unwrap_or_else(|| panic!("{what}: no checks"));
+                let edge = checks.absolute_position().x;
+                let drawn =
+                    |words: &str| s.labelled(words).first().cloned().unwrap_or_else(|| panic!("{what}: {words}"));
+                let last = drawn("reviews on Steam");
+                let right = last.absolute_position().x + last.size().width;
+                // (In a narrow window the checks are a line of their own, under all of this.)
+                let over = last.absolute_position().y + last.size().height <= checks.absolute_position().y;
+                assert!(right <= edge || over, "{what}: to {right}, and the checks begin at {edge}");
+                let bars = s.ui.root_element().query_descendants().match_inherits("MainBar").find_all();
+                let bar = bars.first().unwrap();
+                let under = last.absolute_position().y > bar.absolute_position().y + bar.size().height;
+                *(if under { &mut below } else { &mut beside }) += 1;
+            }
+        }
+    }
+    assert!(beside > 0 && below > 0, "{beside} beside it, {below} below");
+}
+
 /// The bar that stays on a computer while reading down an app's page: its button is inside the
 /// window, and has the whole sale or, where there is no room for it, no price at all.
 #[test]
