@@ -609,7 +609,7 @@ impl App {
                                 if let Some(ui) = app.ui.upgrade() {
                                     if seconds > 0 {
                                         app.note_played(&ui, &id, seconds);
-                                        app.just_opened.lock().unwrap().remove(&id);
+                                        app.just_opened.lock().unwrap().remove(&id.to_lowercase());
                                     }
                                     if ended {
                                         app.playing.lock().unwrap().remove(&id);
@@ -626,7 +626,8 @@ impl App {
                             });
                         };
                         // Gone again with an error soon after: said, and not counted.
-                        let (told, closed_id) = (me_too, gone_at_once.clone());
+                        let (told, closed_id) = (me_too.clone(), gone_at_once.clone());
+                        let failed = me_too;
                         let closed = move |_| {
                             let _ = slint::invoke_from_event_loop(move || {
                                 if let Some(ui) = told.ui.upgrade() {
@@ -637,9 +638,17 @@ impl App {
                         app.opens(&gone_at_once);
                         match install::launch_told(&program, &words, Box::new(played), Some(Box::new(closed))) {
                             Ok(true) => {}
-                            Ok(false) => app.gog_play.comet_done(&gone_at_once),
+                            Ok(false) => {
+                                app.just_opened.lock().unwrap().remove(&gone_at_once.to_lowercase());
+                                app.gog_play.comet_done(&gone_at_once);
+                            }
                             Err(e) => {
                                 app.gog_play.comet_done(&gone_at_once);
+                                let _ = slint::invoke_from_event_loop(move || {
+                                    if let Some(ui) = failed.ui.upgrade() {
+                                        failed.came_to_nothing(&ui, &gone_at_once);
+                                    }
+                                });
                                 return Err(e);
                             }
                         }
@@ -1109,29 +1118,37 @@ impl App {
     #[doc(hidden)]
     pub fn opens(&self, id: &str) {
         let before = self.state().installed(id).map_or(0, |entry| entry.last_played);
-        self.just_opened.lock().unwrap().entry(id.to_string()).or_insert((0, before)).0 += 1;
+        self.just_opened.lock().unwrap().entry(id.to_lowercase()).or_insert((0, before)).0 += 1;
     }
 
-    /// An app that was opening closed with an error before it can have been used. That is
-    /// said, and with no other copy of it open, when it was last played is again what it was.
+    /// One start of an app came to nothing: with no other copy of it open, when it was last
+    /// played is again what it was.
+    #[doc(hidden)]
+    pub fn came_to_nothing(&self, ui: &AppWindow, id: &str) {
+        let before = {
+            let mut opened = self.just_opened.lock().unwrap();
+            // (Nothing is known of it: another copy ran on, and that was playing it.)
+            let Some((copies, before)) = opened.get_mut(&id.to_lowercase()) else { return };
+            *copies -= 1;
+            if *copies > 0 {
+                return;
+            }
+            let before = *before;
+            opened.remove(&id.to_lowercase());
+            before
+        };
+        self.update_state(ui, |state| {
+            if let Some(entry) = state.library.iter_mut().find(|app| app.id.eq_ignore_ascii_case(id)) {
+                entry.last_played = before;
+            }
+        });
+    }
+
+    /// An app that was opening closed with an error before it can have been used: said, and
+    /// not counted as played.
     #[doc(hidden)]
     pub fn closed_soon(&self, ui: &AppWindow, id: &str) {
-        let before = {
-            let mut opening = self.just_opened.lock().unwrap();
-            // (None: another copy ran on, and that was playing it.)
-            opening.get_mut(id).map(|(copies, before)| {
-                *copies -= 1;
-                (*copies, *before)
-            })
-        };
-        if let Some((0, before)) = before {
-            self.just_opened.lock().unwrap().remove(id);
-            self.update_state(ui, |state| {
-                if let Some(entry) = state.library.iter_mut().find(|app| app.id.eq_ignore_ascii_case(id)) {
-                    entry.last_played = before;
-                }
-            });
-        }
+        self.came_to_nothing(ui, id);
         let store = ui.global::<Store>();
         if store.get_app().id.as_str().eq_ignore_ascii_case(id) {
             store.set_played(self.played_text(id));

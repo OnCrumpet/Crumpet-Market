@@ -1733,6 +1733,12 @@ fn a_game_that_closed_at_once_was_not_played() {
         assert!(kept().1 > 1_700_000_000, "{shell:?}: the other may be running");
         s.app.closed_soon(&s.ui, "gog:1207658924");
         assert_eq!(kept(), (7200, 1_700_000_000), "{shell:?}");
+        // One that never got as far as opening leaves nothing behind for the next.
+        s.app.opens("gog:1207658924");
+        s.app.came_to_nothing(&s.ui, "gog:1207658924");
+        open();
+        s.app.closed_soon(&s.ui, "GOG:1207658924");
+        assert_eq!(kept(), (7200, 1_700_000_000), "{shell:?}");
     }
 }
 
