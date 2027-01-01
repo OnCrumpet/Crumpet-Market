@@ -629,6 +629,8 @@ impl App {
         let adds = AppId::parse(id).is_some_and(|id| has_add_ons(id.source));
         if !(switching && adds) {
             store.set_add_ons(ModelRc::default());
+            store.set_made_for_it(ModelRc::default());
+            store.set_made_for_it_more(SharedString::new());
         }
         store.set_is_favourite(self.state().is_favourite(id));
         let name = known.as_ref().map(|card| card.name.to_string()).unwrap_or_default();
@@ -698,9 +700,6 @@ impl App {
         store.set_license_kind(SharedString::new());
         store.set_technical(ModelRc::default());
         store.set_reviews_more(false);
-        store.set_add_ons(ModelRc::default());
-        store.set_made_for_it(ModelRc::default());
-        store.set_made_for_it_more(SharedString::new());
         store.set_add_ons_free(false);
         store.set_add_on_to(AppCard::default());
         self.clear_same(ui);
@@ -1802,10 +1801,12 @@ impl App {
             move |app| app.catalog().community_add_ons(&id),
             move |app, ui, found| {
                 let store = ui.global::<Store>();
-                if found.apps.is_empty() || store.get_app().id != shown.as_str() {
+                if store.get_app().id != shown.as_str() {
                     return;
                 }
                 let more = match (found.whole, found.more) {
+                    // (Nothing to have more of. What another source had is taken away.)
+                    _ if found.apps.is_empty() => SharedString::new(),
                     (false, _) => l("Not every site answered, so there may be more."),
                     (true, true) => l("There are more. Search for one by its name to find it."),
                     (true, false) => SharedString::new(),

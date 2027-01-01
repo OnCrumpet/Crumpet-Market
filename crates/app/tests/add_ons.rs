@@ -135,6 +135,9 @@ fn an_add_on_goes_into_its_game_and_comes_out_again() {
     assert_eq!(s.problem(), ("Balatro wasn't found on this device.".to_string(), "Open its page".to_string()));
     s.store().invoke_problem_action();
     assert_eq!(s.store().get_app().id, "steam:2379780");
+    // And the game's page lists it among what other players made.
+    let made: Vec<String> = s.store().get_made_for_it().iter().map(|card| card.id.to_string()).collect();
+    assert!(made.contains(&MOD.to_string()), "{made:?}");
 
     // It is: the add-on goes in, and what it needs before it.
     let steam = root.join("home/.local/share/Steam/steamapps");

@@ -231,6 +231,40 @@ fn what_others_say_of_a_game_stays_while_its_next_source_is_asked() {
     }
 }
 
+/// The add-ons stay on the page until the source chosen has said which it has: taken down for
+/// that moment, they threw a TV's remote off their tab.
+#[test]
+fn add_ons_stay_while_another_source_is_asked_for_its_own() {
+    for shell in [Shell::Desktop, Shell::Tv] {
+        let s = watched(shell);
+        let mut other = lumen(&s);
+        if !other.starts_with("flathub:") {
+            s.store().invoke_switch_source(other.as_str().into());
+            other = tabs(&s).iter().find(|tab| tab.id.starts_with("flathub:")).expect("Flathub has it").id.to_string();
+        }
+        assert!(!s.store().get_app().id.starts_with("flathub:"), "{shell:?}");
+        let card = s.store().get_app();
+        s.store().set_add_ons(ModelRc::new(VecModel::from(vec![card.clone()])));
+        s.store().set_made_for_it(ModelRc::new(VecModel::from(vec![card])));
+        let during: Rc<std::cell::RefCell<Vec<(usize, usize)>>> = Rc::default();
+        let (seen, ui, to) = (during.clone(), s.ui.as_weak(), other.clone());
+        LOOK.with(|look| {
+            *look.borrow_mut() = Some(Rc::new(move |_| {
+                let ui = ui.unwrap();
+                let store = ui.global::<Store>();
+                if store.get_app().id == to.as_str() {
+                    seen.borrow_mut().push((store.get_add_ons().row_count(), store.get_made_for_it().row_count()));
+                }
+            }))
+        });
+        s.store().invoke_switch_source(other.as_str().into());
+        LOOK.with(|look| *look.borrow_mut() = None);
+        assert_eq!(during.borrow().first(), Some(&(1, 1)), "{shell:?}");
+        // Then they are those of the source that was chosen: it has none that others made.
+        assert_eq!(s.store().get_made_for_it().row_count(), 0, "{shell:?}");
+    }
+}
+
 /// A source that does not answer once it has been chosen: the page says so, with nothing on
 /// it of the source before; Compare says which did not answer, and asks it again later.
 #[test]

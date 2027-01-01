@@ -94,7 +94,7 @@ pub(crate) fn source_hue(kind: SourceKind) -> i32 {
         SourceKind::Amazon => 14,
         // (Nor Google Play and a computer's launchers.)
         SourceKind::Launchers => 19,
-        // (Nor what other people made for a game or an app, and the makers' own websites.)
+        // (Nor what other people made for a game or an app.)
         SourceKind::AddOns | SourceKind::Extensions => 13,
         // (The Microsoft Store's: it is the same shop's.)
         SourceKind::XboxCloud => 17,

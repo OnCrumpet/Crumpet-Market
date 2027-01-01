@@ -119,6 +119,10 @@ from other people's. The
 - GitHub, on a TV, for the site profiles of Crumpet Browser, once a day;
 - GitHub, for the list of which apps Crumpet's testers tried, once a day, unless
   "Crumpet's own tests" is switched off in Plugins;
+- the places that keep add-ons for games and apps (GitHub, SpaceDock, Luanti's, Open VSX, Blender's,
+  Kodi's and GNOME's), when you open the page of a game or an app that has some, or look for
+  one: which game, app or add-on it was. "Game add-ons" and "App add-ons" in Plugins switch
+  them off;
 - ProtonDB, the ratings service GNOME and KDE use, and Cisco (once, for the trailer
   decoder), as described there;
 - GitHub, for a language pack, the first time you ask for a review to be translated
