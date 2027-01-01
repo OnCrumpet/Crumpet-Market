@@ -260,6 +260,7 @@ fn add_ons_stay_while_another_source_is_asked_for_its_own() {
         s.store().invoke_switch_source(other.as_str().into());
         LOOK.with(|look| *look.borrow_mut() = None);
         assert_eq!(during.borrow().first(), Some(&(1, 1)), "{shell:?}");
+        assert!(s.store().get_add_ons_free(), "{shell:?}: Flathub's are not sold");
         // Then they are those of the source that was chosen: it has none that others made.
         assert_eq!(s.store().get_made_for_it().row_count(), 0, "{shell:?}");
     }
