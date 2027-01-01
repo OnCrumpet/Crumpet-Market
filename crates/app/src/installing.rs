@@ -1371,6 +1371,8 @@ impl App {
                     // where the reason, the button for it and the log are. (The whole
                     // error after the name was cut off, and gone in seven seconds.)
                     Err(e) if !on_page => {
+                        let (of, way) = (&details.summary.id, &option.plan.action);
+                        app.install_failed(ui, &e, of, &asked_name, way, false);
                         let id = details.summary.id.to_string();
                         app.failed_away.lock().unwrap().insert(id.to_lowercase(), e.told(&asked_name));
                         app.toast_about(ui, &format!("{asked_name} could not be installed."), &id);

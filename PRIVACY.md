@@ -11,13 +11,15 @@ Nothing, unless you send us a report. No usage figures, no device id, no account
 whether you want to tell us. You can also write to us yourself (Settings › Privacy, "Report
 a problem"). For these:
 
-- It asks each time, and shows the whole report first. What you see is all that is sent.
+- It asks each time, and you can read the whole report first (on a TV under "See what is in
+  it"). What you read there is all that is sent.
 - "Always send" is a choice you make, never one made for you. So is "Never send, and
   don't ask".
 - A report says what went wrong and where in Crumpet Market's own code, its version, how it
   was installed, your system and its version, the kind of processor, the layout
-  (desktop, phone or TV), and which page was open. It does not hold your name, files, searches, sign-ins,
-  list of apps, or anything that says two reports came from the same device.
+  (desktop, phone or TV), and which page was open. It does not hold your name, files,
+  searches, sign-ins, list of apps, or anything that says two reports came from the same
+  device.
 - If an app did not install, its name goes along only if you tick that.
 - What you write yourself is sent as you wrote it, so leave out what you would not want us
   to read.
@@ -26,7 +28,8 @@ a problem"). For these:
   a moment, to stop floods, and does not keep it.
 - A report is deleted after 90 days. You can delete it sooner from the list of reports you
   sent (Settings › Privacy). Each has a random number of its own, kept on your device, which
-  is the only way to find it again.
+  is the only way to find it again. Cloudflare can bring back what the inbox held up to 7
+  days ago, which we cannot switch off, so it is gone for good a week after that.
 - Reports are used to mend Crumpet's apps and for nothing else. They are never sold or shared.
 
 Everything in Crumpet Market works the same if you never send one. A copy that somebody else
@@ -58,8 +61,9 @@ in files only you can read:
   torrents you brought, the licences you accepted, and, if you signed in to Steam, GOG
   or Epic, the list of what you own there. Every Crumpet program on the device reads this
   one file, so the `crumpet-fetch` command sees the same library as the store.
-- **Reports**, in `market/reports`: one that waits for your answer, and those you sent, for
-  as long as the inbox keeps them.
+- **Reports**, in `market/reports`: one that waits for your answer, those you sent, for as
+  long as the inbox keeps them, and which faults you were already asked about (the error's
+  own words, as a report would have them), so that you are not asked twice.
 - **What you switched on and off in Plugins**, in `switches.json`: other Crumpet apps on the
   device go by it too, so a place you do not want asked is asked by none of them.
 

@@ -685,7 +685,10 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     on!(on_search, |app, ui, query| { app.search(ui, &query) });
     on!(on_open_tag, |app, ui, tag, id| { app.open_tag(ui, &tag, &id) });
     on!(on_layout_changed, |app, ui| { app.load_pick_looks(ui) });
-    on!(on_leave_search, |app, ui| { app.leave_search(ui) });
+    on!(on_leave_search, |app, ui| {
+        app.leave_search(ui);
+        app.ask_about_failed_install(ui);
+    });
     on!(on_set_language, |app, ui, code| { app.set_language(ui, &code) });
     on!(on_next_language, |app, ui| { app.next_language(ui) });
     on!(on_set_country, |app, ui, code| { app.set_country(ui, &code) });
@@ -769,7 +772,10 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         app.close_details(ui);
         app.ask_about_failed_install(ui);
     });
-    on!(on_details_back, |app, ui| { app.details_back(ui) });
+    on!(on_details_back, |app, ui| {
+        app.details_back(ui);
+        app.ask_about_failed_install(ui);
+    });
     on!(on_install_helper, |app, ui| { app.install_helper(ui) });
     on!(on_problem_action, |app, ui| { app.problem_action(ui) });
     on!(on_retry_details, |app, ui| {
@@ -1389,6 +1395,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     on!(on_set_reports, |app, ui, which| {
         app.request_setting(ui, Change::Reports(crate::reports::choice_of(which)))
     });
+    on!(on_next_reports, |app, ui| { app.next_reports(ui) });
     on!(on_report_problem, |app, ui, words| { app.report_problem(ui, &words) });
     on!(on_open_sent_report, |app, ui, key| { app.open_sent_report(ui, &key) });
     on!(on_gate_pin, |app, ui, entry| { app.gate_pin(ui, &entry) });

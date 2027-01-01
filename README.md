@@ -370,7 +370,7 @@ Each source only appears on devices it applies to. A Windows user never sees the
 
 Crumpet Market runs entirely on your device, with no account of its own and no server of ours
 between you and the stores. An inbox receives only the reports you choose to send, about a
-crash or a problem: you are asked each time and shown all of it first
+crash or a problem: you are asked each time, unless you chose to always send them, and can read all of it first
 ([what a report holds](PRIVACY.md#what-crumpet-markets-makers-learn)). Your library and your settings are
 files on your device ([which, and where sign-ins are kept](PRIVACY.md#what-stays-on-your-device)).
 Crumpet Market talks directly to the sources, and what leaves your device is what those

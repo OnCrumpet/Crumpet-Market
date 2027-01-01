@@ -38,14 +38,34 @@ impl Inbox {
 
 /// A store with an inbox, which ended with this crash the last time.
 fn start_after(crash: Option<&str>, shell: Shell, settings: &str) -> (Session, Arc<Inbox>) {
+    start_finding(crash.map(|crash| ("crash.json", crash.to_string())), shell, settings)
+}
+
+fn start_finding(file: Option<(&'static str, String)>, shell: Shell, settings: &str) -> (Session, Arc<Inbox>) {
     let inbox = Arc::new(Inbox::default());
     INBOX.with(|set| *set.borrow_mut() = Some(inbox.clone()));
-    CRASH.with(|set| *set.borrow_mut() = crash.map(str::to_string));
+    REPORTS.with(|set| *set.borrow_mut() = file.into_iter().collect());
     let seed = format!(r#"{{"settings":{{"welcomed":true{settings}}}}}"#);
     let s = start_with("linux-x64-fedora", shell, Some(&seed));
     INBOX.with(|set| *set.borrow_mut() = None);
-    CRASH.with(|set| *set.borrow_mut() = None);
+    REPORTS.with(|set| set.borrow_mut().clear());
     (s, inbox)
+}
+
+/// Settings with the PIN 2468.
+fn with_a_pin() -> String {
+    format!(r#","pin_hash":"{}","pin_salt":"00""#, crumpet_fetch::parental::hash_pin("00", "2468"))
+}
+
+/// The report as it is on screen, and not only as it was handed over to be.
+fn on_screen(s: &Session) -> String {
+    let found = s.labelled("The whole report");
+    let text = found.first().expect("the report is on screen");
+    text.accessible_value().or_else(|| text.accessible_description()).unwrap_or_default().to_string()
+}
+
+fn ticks(s: &Session) -> Vec<String> {
+    s.store().get_gate_ticks().iter().map(|tick| tick.label.to_string()).collect()
 }
 
 fn waits(s: &Session) -> bool {
@@ -59,8 +79,12 @@ fn a_crash_is_asked_about_and_nothing_is_sent_before_the_yes() {
         assert_eq!(s.store().get_gate_title(), "Crumpet Market closed unexpectedly last time", "{shell:?}");
         assert!(inbox.got().is_empty(), "{shell:?}");
         // All of it is there to be read.
+        if shell == Shell::Tv {
+            s.store().invoke_gate_read(0);
+        }
+        let shown = on_screen(&s);
         for fact in ["0.12.0", "Fedora Linux 43", "library", "index out of bounds", "crates/app/src/library.rs:214"] {
-            assert!(s.store().get_gate_report().contains(fact), "{shell:?}: {fact}");
+            assert!(shown.contains(fact), "{shell:?}: {fact} in {shown}");
         }
         assert!(!s.store().get_gate_ticks().row_data(0).unwrap().on, "{shell:?}: \"always\" is never ticked already");
         s.click("Send report");
@@ -130,9 +154,9 @@ fn always_sends_without_asking_and_never_does_neither() {
 #[test]
 fn a_copy_with_no_inbox_says_nothing_of_reports() {
     for shell in LAYOUTS {
-        CRASH.with(|set| *set.borrow_mut() = Some(CRASH_LAST_TIME.to_string()));
+        REPORTS.with(|set| *set.borrow_mut() = vec![("crash.json", CRASH_LAST_TIME.to_string())]);
         let s = start("linux-x64-fedora", shell);
-        CRASH.with(|set| *set.borrow_mut() = None);
+        REPORTS.with(|set| set.borrow_mut().clear());
         assert_eq!(s.store().get_gate(), 0);
         assert!(!s.store().get_reports_here());
         s.store().invoke_report_problem("It is slow.".into());
@@ -155,10 +179,72 @@ fn always_send_is_behind_the_pin() {
     s.store().invoke_set_reports(1);
     s.store().invoke_gate_pin("2468".into());
     assert_eq!(s.store().get_reports_choice(), 1);
-    // And the question itself has no tick for it.
-    s.store().invoke_report_problem("It is slow.".into());
-    let ticks: Vec<String> = s.store().get_gate_ticks().iter().map(|tick| tick.label.to_string()).collect();
-    assert_eq!(ticks, ["Add the version and your system"]);
+}
+
+/// Nor is there a tick for it under the question, for whoever answers that.
+#[test]
+fn with_a_pin_the_question_has_no_tick_for_always() {
+    for shell in LAYOUTS {
+        let (s, inbox) = start_after(Some(CRASH_LAST_TIME), shell, &with_a_pin());
+        assert_eq!((s.store().get_gate(), ticks(&s).len()), (1, 0), "{shell:?}: {:?}", ticks(&s));
+        s.store().invoke_gate_tick(0);
+        s.click("Send report");
+        assert_eq!((inbox.got().len(), s.store().get_reports_choice()), (1, 0), "{shell:?}");
+    }
+}
+
+/// OK on a TV's row goes round the three, and comes to "never" before "always". Without the
+/// PIN, "always" is passed over, and no choice is a dead end.
+#[test]
+fn a_tv_goes_round_the_choices_with_a_pin_and_without() {
+    let on_the_row = |settings: &str| {
+        let (s, _) = start_after(None, Shell::Tv, settings);
+        s.store().set_page(3);
+        s.store().set_tv_settings_at(3);
+        s.tv_down_to("Crash and problem reports");
+        s
+    };
+    let press = |s: &Session| {
+        s.press(Key::Return);
+        (s.store().get_reports_choice(), s.store().get_gate())
+    };
+    let s = on_the_row("");
+    assert_eq!([press(&s), press(&s), press(&s)], [(2, 0), (1, 0), (0, 0)]);
+    let s = on_the_row(&with_a_pin());
+    assert_eq!([press(&s), press(&s)], [(2, 0), (0, 2)], "the PIN is asked for");
+    s.press(Key::Escape);
+    assert_eq!((s.store().get_reports_choice(), s.store().get_gate()), (0, 0));
+    assert_eq!([press(&s), press(&s)], [(2, 0), (0, 2)]);
+    s.store().invoke_gate_pin("2468".into());
+    assert_eq!(s.store().get_reports_choice(), 1);
+}
+
+/// What did not get through the last time goes at the next start, where the person said yes
+/// to it, and is deleted where they deleted it since.
+#[test]
+fn what_was_left_over_is_finished_at_the_next_start() {
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs();
+    let left = |agreed: bool, deleted: bool| {
+        let sent = format!(
+            r#"[{{"key":"ab","at":{now},"report":{CRASH_LAST_TIME},"arrived":false,"agreed":{agreed},"deleted":{deleted}}}]"#
+        );
+        Some(("sent.json", sent))
+    };
+    let asked = |inbox: &Inbox| -> Vec<String> {
+        inbox.got().iter().map(|(url, _)| url.rsplit('/').next().unwrap().to_string()).collect()
+    };
+    let never = r#","reports":"never""#;
+    let (s, inbox) = start_finding(left(true, false), Shell::Desktop, never);
+    assert_eq!(asked(&inbox), ["report"]);
+    assert_eq!(s.store().get_reports_sent().row_data(0).unwrap().when, "Today");
+    let (s, inbox) = start_finding(left(true, true), Shell::Desktop, never);
+    assert_eq!((asked(&inbox), s.store().get_reports_sent().row_count()), (vec!["delete".to_string()], 0));
+    for settings in ["", never] {
+        let (s, inbox) = start_finding(left(false, false), Shell::Desktop, settings);
+        assert!(inbox.got().is_empty(), "nobody said yes to this one");
+        s.store().invoke_open_sent_report("ab".into());
+        assert!(s.store().get_gate_text().starts_with("It may not have arrived."));
+    }
 }
 
 #[test]
@@ -218,20 +304,27 @@ fn a_problem_is_told_from_a_tv_with_the_remote() {
     assert_eq!(inbox.got()[0].1["report"]["words"], "hi");
 }
 
+/// An app's page after its install failed, in a store with these settings.
+#[cfg(unix)]
+fn failed(s: &Session) {
+    use std::os::unix::fs::PermissionsExt;
+    std::fs::create_dir_all(s.dirs.flatpak.parent().unwrap()).unwrap();
+    std::fs::write(&s.dirs.flatpak, "#!/bin/sh\necho 'error: io.quillpad.Quillpad is odd' >&2\nexit 1\n").unwrap();
+    std::fs::set_permissions(&s.dirs.flatpak, std::fs::Permissions::from_mode(0o755)).unwrap();
+    s.app.open(&s.ui, "flathub:io.quillpad.Quillpad");
+    s.store().invoke_install(0);
+    assert_eq!(s.store().get_install_state(), 3, "{}", s.store().get_install_message());
+}
+
 #[test]
 #[cfg(unix)]
 fn a_failed_install_is_asked_about_once_its_page_is_left() {
-    use std::os::unix::fs::PermissionsExt;
     for shell in LAYOUTS {
         let (s, inbox) = start_after(None, shell, "");
-        std::fs::create_dir_all(s.dirs.flatpak.parent().unwrap()).unwrap();
-        std::fs::write(&s.dirs.flatpak, "#!/bin/sh\necho 'error: io.quillpad.Quillpad is odd' >&2\nexit 1\n").unwrap();
-        std::fs::set_permissions(&s.dirs.flatpak, std::fs::Permissions::from_mode(0o755)).unwrap();
-        s.app.open(&s.ui, "flathub:io.quillpad.Quillpad");
-        s.store().invoke_install(0);
-        assert_eq!(s.store().get_install_state(), 3, "{shell:?}: {}", s.store().get_install_message());
+        failed(&s);
         assert_eq!(s.store().get_gate(), 0, "{shell:?}: not over what went wrong");
-        s.store().invoke_close_details();
+        s.press(Key::Escape);
+        assert!(!s.store().get_details_open(), "{shell:?}");
         assert_eq!(s.store().get_gate_title(), "Report that an app did not install?", "{shell:?}");
         assert!(!s.store().get_gate_report().to_lowercase().contains("quillpad"), "{}", s.store().get_gate_report());
         // Its name goes along only if the person says so, and is then seen to.
@@ -242,4 +335,43 @@ fn a_failed_install_is_asked_about_once_its_page_is_left() {
         let sent = inbox.got()[0].1["report"].to_string();
         assert!(sent.contains("flathub") && !sent.to_lowercase().contains("quillpad"), "{shell:?}: {sent}");
     }
+}
+
+#[test]
+#[cfg(unix)]
+fn the_name_of_an_app_goes_along_when_it_is_ticked() {
+    let (s, inbox) = start_after(None, Shell::Desktop, "");
+    failed(&s);
+    s.store().invoke_details_back();
+    s.click(&ticks(&s)[0]);
+    s.click("Send report");
+    assert_eq!(inbox.got()[0].1["report"]["about"], "Quillpad");
+}
+
+#[test]
+#[cfg(unix)]
+fn the_same_failed_install_is_asked_about_once() {
+    let (s, inbox) = start_after(None, Shell::Desktop, "");
+    failed(&s);
+    s.store().invoke_details_back();
+    s.click("Don't send");
+    failed(&s);
+    s.store().invoke_details_back();
+    assert_eq!((s.store().get_gate(), inbox.got().len()), (0, 0));
+}
+
+/// Without asking, and never with the app's name: there was nobody to tick it.
+#[test]
+#[cfg(unix)]
+fn a_failed_install_goes_without_its_name_where_all_are_sent() {
+    let (s, inbox) = start_after(None, Shell::Desktop, r#","reports":"always""#);
+    failed(&s);
+    let sent = inbox.got()[0].1["report"].to_string();
+    assert!(sent.contains("\"install\"") && !sent.to_lowercase().contains("quillpad"), "{sent}");
+    s.store().invoke_details_back();
+    assert_eq!((s.store().get_gate(), inbox.got().len()), (0, 1));
+    let (s, inbox) = start_after(None, Shell::Desktop, r#","reports":"never""#);
+    failed(&s);
+    s.store().invoke_details_back();
+    assert_eq!((s.store().get_gate(), inbox.got().len()), (0, 0));
 }

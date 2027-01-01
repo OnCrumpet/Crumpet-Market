@@ -1511,8 +1511,8 @@ msgid "Crumpet Market {0} is available. You have {1}."
 msgstr "Crumpet Market {0}을(를) 사용할 수 있습니다. 현재 버전은 {1}입니다."
 
 msgctxt "SettingsCards"
-msgid "Crumpet Market {}. Everything runs on this device: there is no account and no server of ours. The store talks directly to the places apps come from, and keeps your library and settings in a file on this device."
-msgstr "Crumpet Market {}. 모든 것이 이 기기에서 실행됩니다. 계정도 없고 저희 서버도 없습니다. 스토어는 앱을 제공하는 곳과 직접 통신하며, 라이브러리와 설정을 이 기기의 파일에 보관합니다."
+msgid "Crumpet Market {}. Everything runs on this device: there is no account, and no server of ours between you and the stores. The store talks directly to the places apps come from, and keeps your library and settings in a file on this device."
+msgstr "Crumpet Market {}. 모든 것이 이 기기에서 실행됩니다. 계정도 없고, 사용자와 스토어 사이에 저희 서버도 없습니다. 스토어는 앱을 제공하는 곳과 직접 통신하며, 라이브러리와 설정을 이 기기의 파일에 보관합니다."
 
 msgctxt "RecipePanel"
 msgid "Crumpet Market's choice"
@@ -7217,7 +7217,7 @@ msgid "What's new in {}"
 msgstr "{}의 새로운 기능"
 
 msgctxt "SettingsWords"
-msgid "When Crumpet Market crashes, or an app does not install, it can ask you to send a report. You see all of it first, and nothing is sent unless you say so. A report never has your name, what you searched for, a list of your apps or anything that ties two reports together. Reports are deleted after 90 days, or when you delete them here."
+msgid "When Crumpet Market crashes, or an app does not install, it can ask you to send a report. You can read all of it first, and nothing is sent unless you say so. A report never has your name, what you searched for, a list of your apps or anything that ties two reports together. Reports are deleted after 90 days, or when you delete them here."
 msgstr "Crumpet Market이 비정상 종료되거나 앱이 설치되지 않으면 보고를 보낼지 물을 수 있습니다. 먼저 전체 내용을 볼 수 있고, 동의하지 않으면 아무것도 보내지 않습니다. 보고에는 이름, 검색한 내용, 앱 목록, 두 보고를 서로 연결하는 정보가 절대 들어가지 않습니다. 보고는 90일 후 또는 여기에서 삭제할 때 삭제됩니다."
 
 msgctxt "SettingsWords"

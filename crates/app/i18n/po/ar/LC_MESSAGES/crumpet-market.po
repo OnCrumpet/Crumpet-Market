@@ -1521,8 +1521,8 @@ msgid "Crumpet Market {0} is available. You have {1}."
 msgstr "يتوفر Crumpet Market {0}. لديك {1}."
 
 msgctxt "SettingsCards"
-msgid "Crumpet Market {}. Everything runs on this device: there is no account and no server of ours. The store talks directly to the places apps come from, and keeps your library and settings in a file on this device."
-msgstr "‏Crumpet Market {}. كل شيء يعمل على هذا الجهاز: لا حساب ولا خادم تابع لنا. يتصل المتجر مباشرة بالأماكن التي تأتي منها التطبيقات، ويحفظ مكتبتك وإعداداتك في ملف على هذا الجهاز."
+msgid "Crumpet Market {}. Everything runs on this device: there is no account, and no server of ours between you and the stores. The store talks directly to the places apps come from, and keeps your library and settings in a file on this device."
+msgstr "‏Crumpet Market {}. كل شيء يعمل على هذا الجهاز: لا حساب، ولا خادم تابع لنا بينك وبين المتاجر. يتصل المتجر مباشرة بالأماكن التي تأتي منها التطبيقات، ويحفظ مكتبتك وإعداداتك في ملف على هذا الجهاز."
 
 msgctxt "RecipePanel"
 msgid "Crumpet Market's choice"
@@ -7257,8 +7257,8 @@ msgid "What's new in {}"
 msgstr "ما الجديد في {}"
 
 msgctxt "SettingsWords"
-msgid "When Crumpet Market crashes, or an app does not install, it can ask you to send a report. You see all of it first, and nothing is sent unless you say so. A report never has your name, what you searched for, a list of your apps or anything that ties two reports together. Reports are deleted after 90 days, or when you delete them here."
-msgstr "عندما يتعطل Crumpet Market أو لا يُثبَّت تطبيق، يمكنه أن يسألك إن كنت تريد إرسال تقرير. تراه كاملًا أولًا، ولا يُرسل شيء ما لم توافق. لا يحتوي التقرير أبدًا على اسمك أو ما بحثت عنه أو قائمة بتطبيقاتك أو أي شيء يربط بين تقريرين. تُحذف التقارير بعد 90 يومًا، أو عندما تحذفها هنا."
+msgid "When Crumpet Market crashes, or an app does not install, it can ask you to send a report. You can read all of it first, and nothing is sent unless you say so. A report never has your name, what you searched for, a list of your apps or anything that ties two reports together. Reports are deleted after 90 days, or when you delete them here."
+msgstr "عندما يتعطل Crumpet Market أو لا يُثبَّت تطبيق، يمكنه أن يسألك إن كنت تريد إرسال تقرير. يمكنك قراءته كاملًا أولًا، ولا يُرسل شيء ما لم توافق. لا يحتوي التقرير أبدًا على اسمك أو ما بحثت عنه أو قائمة بتطبيقاتك أو أي شيء يربط بين تقريرين. تُحذف التقارير بعد 90 يومًا، أو عندما تحذفها هنا."
 
 msgctxt "SettingsWords"
 msgid "When a GOG game you started from Crumpet Market ends, Crumpet Market tells GOG when you played it and for how many minutes, as GOG Galaxy does, so that the time shows in your GOG account. If GOG cannot be reached, Crumpet Market tells it the next time it can. Nothing else about the game is sent."

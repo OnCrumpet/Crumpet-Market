@@ -127,13 +127,16 @@ impl App {
         let page = if store.get_details_open() {
             "an app's page" // (not shown)
         } else {
+            // (Left by another road than Back or a tab, for a search above all: a question
+            // in the middle of that would be in the way, and later nobody knows what of.)
+            self.forget_failed_install();
             crate::options::page_name(store.get_page()).unwrap_or_default()
         };
         troubles::now_on(page, layout(ui.get_effective()));
     }
 
     /// At the start: a crash the last time is asked about, or sent where the person chose
-    /// that; and what did not get through the last time is sent.
+    /// that; and what did not get through the last time is sent, or deleted.
     pub(crate) fn reports_at_start(self: &Arc<Self>, ui: &AppWindow) {
         let Some(reports) = &self.reports else { return };
         self.showing(ui);
@@ -145,9 +148,9 @@ impl App {
             Some(Next::Send(report)) => self.send_report(ui, report, false),
             None => {}
         }
-        if choice != Choice::Never && reports.sent().iter().any(|sent| !sent.arrived) {
+        if reports.unfinished(choice) {
             let (reports, http) = (reports.clone(), self.reports_http.clone());
-            self.job(move |_| reports.send_waiting(http.as_ref()), |app, ui, ()| app.show_reports(ui));
+            self.job(move |_| reports.finish(http.as_ref(), choice), |app, ui, ()| app.show_reports(ui));
         }
     }
 
@@ -189,8 +192,12 @@ impl App {
         *self.failed_install.lock().unwrap() = None;
     }
 
-    /// The page of an app that did not install was left.
+    /// The page of an app that did not install was left, by Back or by a tab. (Back to the
+    /// page of another app is not out of them yet.)
     pub(crate) fn ask_about_failed_install(self: &Arc<Self>, ui: &AppWindow) {
+        if ui.global::<Store>().get_details_open() {
+            return;
+        }
         let Some((report, name)) = self.failed_install.lock().unwrap().take() else { return };
         self.when_answered(ui, move |app, ui| app.ask_to_send(ui, Draft::of(report, &name)));
     }
@@ -311,7 +318,7 @@ impl App {
             self.toast(ui, "Sending the report…", false);
         }
         self.job(
-            move |_| reports.send(http.as_ref(), &report),
+            move |_| reports.send(http.as_ref(), &report, asked),
             move |app, ui, done| {
                 app.show_reports(ui);
                 match done {
@@ -332,6 +339,23 @@ impl App {
         self.show_reports(ui);
     }
 
+    /// The next of the three choices, round and round: ask, never, always. With a PIN, the
+    /// one that needs it is passed over unless the PIN is given: who does not have it still
+    /// gets from "never" back to "ask".
+    pub fn next_reports(self: &Arc<Self>, ui: &AppWindow) {
+        let next = match self.state().settings.reports {
+            Choice::Ask => Choice::Never,
+            Choice::Always => Choice::Ask,
+            Choice::Never => {
+                if !self.may_choose_always() {
+                    self.choose_reports(ui, Choice::Ask);
+                }
+                Choice::Always
+            }
+        };
+        self.request_setting(ui, crate::settings::Change::Reports(next));
+    }
+
     /// What Settings says of reports.
     pub(crate) fn show_reports(&self, ui: &AppWindow) {
         let store = ui.global::<Store>();
@@ -342,6 +366,7 @@ impl App {
         let sent = reports.sent().into_iter().map(|sent| {
             let days = (now.saturating_sub(sent.at) / (24 * 60 * 60)) as usize;
             let when = match days {
+                _ if sent.deleted => l("Waiting to be deleted"),
                 _ if !sent.arrived => l("Not sent yet"),
                 0 => l("Today"),
                 _ => crate::i18n::trn("{n} day ago", "{n} days ago", days).into(),
@@ -356,10 +381,14 @@ impl App {
         let Some(reports) = &self.reports else { return };
         let Some(sent) = reports.sent().into_iter().find(|sent| sent.key() == key) else { return };
         let text = "This is all of it. It is deleted by itself after 90 days.";
-        let text = if sent.arrived {
+        let text = if sent.deleted {
+            troubles::DELETED_LATER
+        } else if sent.arrived {
             text
-        } else {
+        } else if sent.goes_again(self.state().settings.reports) {
             "It did not get through yet. It is sent again when Crumpet Market starts."
+        } else {
+            "It may not have arrived. It is not sent again unless you choose to always send reports."
         };
         self.ask(ui, 1, "A report you sent", text, Guarded::DeleteReport(key.to_string()));
         let store = ui.global::<Store>();

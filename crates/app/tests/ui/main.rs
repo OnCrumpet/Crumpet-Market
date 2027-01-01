@@ -192,9 +192,9 @@ fn start_on(
         let entry = "[Desktop Entry]\nType=Application\nName=Crumpet Browser\nExec=crumpet-browser %U\n";
         std::fs::write(dirs.menu.join("io.github.oncrumpet.browser.desktop"), entry).unwrap();
     }
-    if let Some(crash) = CRASH.with(|crash| crash.borrow().clone()) {
+    for (name, text) in REPORTS.with(|files| files.borrow().clone()) {
         std::fs::create_dir_all(dirs.config.join("market/reports")).unwrap();
-        std::fs::write(dirs.config.join("market/reports/crash.json"), crash).unwrap();
+        std::fs::write(dirs.config.join("market/reports").join(name), text).unwrap();
     }
     let opened: Arc<Mutex<Vec<PathBuf>>> = Arc::default();
     let record = opened.clone();
@@ -399,8 +399,9 @@ thread_local! {
     /// Steam's libraries for the next store this test starts: its own stand-in folder,
     /// where it writes Steam's manifests. (Unset: wherever Steam keeps them here.)
     static STEAM_LIBRARY: std::cell::RefCell<Option<Vec<PathBuf>>> = const { std::cell::RefCell::new(None) };
-    /// The crash the next store this test starts ended with the last time.
-    static CRASH: std::cell::RefCell<Option<String>> = const { std::cell::RefCell::new(None) };
+    /// What the next store this test starts finds in its folder of reports: a crash the last
+    /// time, above all.
+    static REPORTS: std::cell::RefCell<Vec<(&'static str, String)>> = const { std::cell::RefCell::new(Vec::new()) };
     /// The inbox reports go to from the next store this test starts. (Unset: it has none.)
     static INBOX: std::cell::RefCell<Option<Arc<dyn crumpet_fetch::http::Http>>> = const { std::cell::RefCell::new(None) };
     /// What makes the catalog of the next store this test starts, where the made-up one is

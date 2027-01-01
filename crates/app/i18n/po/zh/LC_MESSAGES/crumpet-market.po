@@ -1511,8 +1511,8 @@ msgid "Crumpet Market {0} is available. You have {1}."
 msgstr "Crumpet Market {0} 已推出。你当前的版本是 {1}。"
 
 msgctxt "SettingsCards"
-msgid "Crumpet Market {}. Everything runs on this device: there is no account and no server of ours. The store talks directly to the places apps come from, and keeps your library and settings in a file on this device."
-msgstr "Crumpet Market {}。一切都在此设备上运行：没有账户，也没有我们的服务器。商店直接与应用的来源通信，并把你的应用库和设置保存在此设备的一个文件中。"
+msgid "Crumpet Market {}. Everything runs on this device: there is no account, and no server of ours between you and the stores. The store talks directly to the places apps come from, and keeps your library and settings in a file on this device."
+msgstr "Crumpet Market {}。一切都在此设备上运行：没有账户，你与各商店之间也没有我们的服务器。商店直接与应用的来源通信，并把你的应用库和设置保存在此设备的一个文件中。"
 
 msgctxt "RecipePanel"
 msgid "Crumpet Market's choice"
@@ -7217,8 +7217,8 @@ msgid "What's new in {}"
 msgstr "{} 的更新内容"
 
 msgctxt "SettingsWords"
-msgid "When Crumpet Market crashes, or an app does not install, it can ask you to send a report. You see all of it first, and nothing is sent unless you say so. A report never has your name, what you searched for, a list of your apps or anything that ties two reports together. Reports are deleted after 90 days, or when you delete them here."
-msgstr "当 Crumpet Market 崩溃或应用未能安装时，它可以询问你是否发送报告。你会先看到全部内容，未经你同意不会发送任何内容。报告中绝不会有你的姓名、你搜索的内容、你的应用列表，也没有任何能把两份报告联系起来的信息。报告会在 90 天后删除，或在你于此处删除时删除。"
+msgid "When Crumpet Market crashes, or an app does not install, it can ask you to send a report. You can read all of it first, and nothing is sent unless you say so. A report never has your name, what you searched for, a list of your apps or anything that ties two reports together. Reports are deleted after 90 days, or when you delete them here."
+msgstr "当 Crumpet Market 崩溃或应用未能安装时，它可以询问你是否发送报告。你可以先阅读全部内容，未经你同意不会发送任何内容。报告中绝不会有你的姓名、你搜索的内容、你的应用列表，也没有任何能把两份报告联系起来的信息。报告会在 90 天后删除，或在你于此处删除时删除。"
 
 msgctxt "SettingsWords"
 msgid "When a GOG game you started from Crumpet Market ends, Crumpet Market tells GOG when you played it and for how many minutes, as GOG Galaxy does, so that the time shows in your GOG account. If GOG cannot be reached, Crumpet Market tells it the next time it can. Nothing else about the game is sent."
