@@ -37,6 +37,13 @@ impl App {
     }
 }
 
+/// Can a file that is not for this device be fetched all the same? Not an AI model: it is
+/// of many gigabytes, for the app that cannot open it here.
+pub(crate) fn can_be_fetched(asset: &crumpet_fetch::model::Asset) -> bool {
+    use crumpet_fetch::asset::Format::{AiModel, NewerAiModel};
+    !asset.info.as_ref().is_some_and(|info| matches!(info.format, AiModel | NewerAiModel))
+}
+
 /// Would installing this accept licences the person has not read yet?
 fn owes_licences(
     app: &crumpet_fetch::model::AppSummary,
@@ -70,6 +77,9 @@ impl App {
             let current = self.current.lock().unwrap();
             let Some(release) = current.release() else { return };
             let Some(hidden) = release.hidden.get(index.max(0) as usize) else { return };
+            if !can_be_fetched(&hidden.asset) {
+                return;
+            }
             hidden.asset.clone()
         };
         // Past any real option's index, so no install button takes it for its own.
@@ -1356,7 +1366,8 @@ impl App {
                                 Step::RemoveOld(old) => {
                                     // (Not one that another app is started by: earlier
                                     // versions could put two in one place.)
-                                    install::remove_replaced(&app.dirs, &app.state().shared, &id, old);
+                                    let library = app.state().shared;
+                                    install::replace_old(&app.dirs, &library, &mut finished.entry, old);
                                 }
                             }
                         }

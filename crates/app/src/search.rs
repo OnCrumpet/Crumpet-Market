@@ -122,7 +122,7 @@ impl App {
         store.set_searching(true);
         self.refresh(ui);
         self.job(
-            move |app| app.catalog().browse(kind, 60),
+            move |app| app.catalog().browse_or_why(kind, 60),
             move |app, ui, apps| {
                 // Only if this is still the source that is wanted, and nothing was searched meanwhile.
                 let store = ui.global::<Store>();
@@ -131,7 +131,16 @@ impl App {
                     return;
                 }
                 store.set_searching(false);
-                store.set_searched(!apps.is_empty());
+                let (apps, failed) = match apps {
+                    Ok(apps) => (apps, None),
+                    Err(why) => (Vec::new(), Some(why)),
+                };
+                store.set_searched(!apps.is_empty() || failed.is_some());
+                if let Some(why) = failed {
+                    store.set_search_error(l(why));
+                    *app.results.lock().unwrap() = (String::new(), apps);
+                    return app.refresh(ui);
+                }
                 store.set_search_note(l(match apps.len() {
                     0 => format!(
                         "{} has no list of its own to browse. Search, and only what it has is shown.",

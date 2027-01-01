@@ -8,8 +8,6 @@ use crumpet_fetch::platform::Os;
 /// The sources of `os` that are left out: not searched, and not in the lists to choose from.
 pub(crate) fn sources(os: Os) -> Vec<SourceKind> {
     let mut all = vec![
-        // AI models.
-        SourceKind::HuggingFace,
         // More places for apps, and fonts.
         SourceKind::Scoop,
         SourceKind::AppImageHub,

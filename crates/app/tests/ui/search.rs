@@ -1913,13 +1913,13 @@ fn the_box_over_results_that_keep_their_places_says_nothing_of_the_first() {
 #[test]
 fn a_link_to_what_has_no_page_yet_is_searched_for() {
     let s = start("linux-x64-debian", Shell::Desktop);
-    let model = "https://huggingface.co/meadow/tiny-model";
-    assert!(crumpet_fetch::model::AppId::from_user_input(model).is_some());
-    s.app.search(&s.ui, model);
+    let font = "https://fontsource.org/fonts/meadow-sans";
+    assert!(crumpet_fetch::model::AppId::from_user_input(font).is_some());
+    s.app.search(&s.ui, font);
     assert!(!s.store().get_details_open(), "{}", s.store().get_app().id);
-    s.app.open_target(&s.ui, model);
+    s.app.open_target(&s.ui, font);
     assert!(!s.store().get_details_open(), "{}", s.store().get_app().id);
-    assert_eq!((s.store().get_page(), s.store().get_query().as_str()), (1, model));
+    assert_eq!((s.store().get_page(), s.store().get_query().as_str()), (1, font));
     s.app.open_target(&s.ui, "flathub:io.quillpad.Quillpad");
     assert!(s.store().get_details_open());
 }
