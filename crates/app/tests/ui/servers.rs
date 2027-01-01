@@ -340,6 +340,16 @@ fn a_computer_an_app_waits_to_go_on_stays_on_the_list() {
     assert!(!keys(&s).contains(&"forget:cellar.local".to_string()), "{:?}", keys(&s));
     s.app.press_server(&s.ui, "forget:cellar.local");
     assert_eq!(s.saved().settings.computers.len(), 1, "nor by a press that came too late");
+    // Nor while it is paused; and carried on, it goes where it was to go.
+    s.app.press_server(&s.ui, "stop");
+    s.app.pause_the_next_download();
+    s.app.hold_download(&s.ui, None);
+    assert_eq!(s.store().get_install_state(), 4, "paused");
+    s.app.press_server(&s.ui, "where");
+    assert!(!keys(&s).contains(&"forget:cellar.local".to_string()), "{:?}", keys(&s));
+    s.app.press_server(&s.ui, "stop");
+    s.store().invoke_resume_install("server:reel".into());
+    assert!(home.at("cellar.local").find("reel").unwrap().is_some());
 }
 
 /// The same with the remote: three questions, one after the other, on the keyboard.

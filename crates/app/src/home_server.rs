@@ -440,13 +440,15 @@ impl App {
         Some(known.map(|one| one.name.clone()).unwrap_or_default())
     }
 
-    /// The addresses of those that something runs on, is being set up on, or waits its turn
-    /// for: taken off the list, it would be set up on this computer instead.
+    /// The addresses of those that something runs on, is being set up on, or waits to go
+    /// on, in the line or paused: taken off the list, it would be set up on this computer instead.
     fn computers_in_use(&self) -> Vec<String> {
         let coming = self.installing.lock().unwrap().as_ref().and_then(|(id, _)| server_id(id));
         let waiting: Vec<String> = {
             let queue = self.download_queue.lock().unwrap();
-            queue.iter().filter_map(|one| server_id(&one.details.summary.id.to_string())).collect()
+            let paused = self.paused.lock().unwrap();
+            let both = queue.iter().chain(paused.iter());
+            both.filter_map(|one| server_id(&one.details.summary.id.to_string())).collect()
         };
         let state = self.state();
         let there = state.library.iter().filter_map(|app| server_id(&app.id)).chain(coming).chain(waiting);
