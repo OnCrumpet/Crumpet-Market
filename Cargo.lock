@@ -4642,7 +4642,7 @@ dependencies = [
 [[package]]
 name = "librqbit-tracker-comms"
 version = "9.1.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?tag=v0.15.0#1d4512dfd43edb7dfb1ca03912785725d1a0aedc"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=cd16c3b2d664f347cc16d7b99588c0bed03c7871#cd16c3b2d664f347cc16d7b99588c0bed03c7871"
 dependencies = [
  "anyhow",
  "async-stream",

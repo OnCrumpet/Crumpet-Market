@@ -40,7 +40,7 @@ crumpet-kit = { git = "https://github.com/OnCrumpet/Crumpet-Kit", tag = "v0.6.0"
 # no IPv6. Fetch has a copy that does, which only the program that is built can choose: at
 # the same commit or tag as the lines above.
 [patch.crates-io]
-librqbit-tracker-comms = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", tag = "v0.15.0" }
+librqbit-tracker-comms = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "cd16c3b2d664f347cc16d7b99588c0bed03c7871" }
 
 # The same few extra checks for every crate. `cargo clippy -- -D warnings` in CI makes
 # them errors.
