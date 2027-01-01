@@ -25,8 +25,8 @@ from crates import folder
 sys.path.insert(0, os.path.join(folder("crumpet-kit"), "scripts"))
 import words
 
-# Crumpet Fetch's crates, whose words the store shows: finding, accounts, installing.
-FETCH = ("crumpet-fetch", "crumpet-fetch-accounts", "crumpet-fetch-install")
+# Crumpet Fetch's crates, whose words the store shows: finding, accounts, installing, playing.
+FETCH = ("crumpet-fetch", "crumpet-fetch-accounts", "crumpet-fetch-install", "crumpet-fetch-listen")
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APP = os.path.join(ROOT, "crates/app")
@@ -84,6 +84,11 @@ PUT_TOGETHER = [
     "Players", "Trailer", "On Apple's chips",
     # Under the two figures beside an app's main button, and where a log was saved.
     "reviews on {}", "stars on {}", "votes on {}", "installs a month", "downloads", "recommend it",
+    # Crumpet Fetch 0.14's `install/signature.rs`, where it stands below what is only for
+    # tests, which the gathering stops at.
+    "This file was changed after its maker signed it, so it was not opened. Try again, or get it from another source.",
+    # What a leak held, in one word (see `app_safety`).
+    "names", "passwords", "purchases",
     "sharing it", "downloading it", "Saved to {}", "Made for this system",
     # The steps of a new image of the whole system, two of them in one word (Crumpet
     # Fetch's `os::image_steps`).
@@ -221,6 +226,11 @@ def data_strings():
         data = json.load(open(os.path.join(folder("crumpet-fetch"), "data", name + ".json"), encoding="utf-8"))
         data.pop("_comment", None) if isinstance(data, dict) else None
         walk(data, keys)
+    # The kinds of station and of podcast, most of them one word.
+    for of in ("radio", "podcasts"):
+        source = open(os.path.join(folder("crumpet-fetch"), "src", "listen", of + ".rs"), encoding="utf-8").read()
+        kinds = source.split("pub const KINDS", 1)[1].split("];", 1)[0]
+        found += re.findall(r"""\((?:"[^"]*"|'.'), "([^"]*)"\)""", kinds)
     # What each group of apps of a kind is called ("Video players"), not its members' names.
     alike = json.load(open(os.path.join(folder("crumpet-fetch"), "data", "alike.json"), encoding="utf-8"))
     found += [group["name"] for group in alike.get("groups", [])]

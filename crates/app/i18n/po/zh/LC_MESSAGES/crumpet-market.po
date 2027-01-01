@@ -342,14 +342,6 @@ msgctxt "VideosAsk"
 msgid "Agree and show videos"
 msgstr "同意并显示视频"
 
-msgctxt "DesktopShell"
-msgid "All"
-msgstr "全部"
-
-msgctxt "MobileShell"
-msgid "All"
-msgstr "全部"
-
 msgctxt "SourceFilter"
 msgid "All"
 msgstr "全部"
@@ -593,6 +585,10 @@ msgstr "自动"
 msgctxt "TvShell"
 msgid "Automatic"
 msgstr "自动"
+
+msgctxt "BackMark"
+msgid "Back"
+msgstr "返回"
 
 msgctxt "DesktopShell"
 msgid "Back"
@@ -1390,6 +1386,10 @@ msgctxt "SettingsWords"
 msgid "Crumpet Market fetches a list that is the same for everyone, from GitHub. Which app you are looking at is not told. Switched off, the list is not fetched, and nothing from it is shown."
 msgstr "Crumpet Market 会从 GitHub 获取一份对所有人都相同的列表，不会告知你正在查看哪个应用。关闭后，不会获取该列表，也不会显示其中的任何内容。"
 
+msgctxt "SettingsWords"
+msgid "Crumpet Market fetches its whole list, about once a day, and searches it on this device. Which app you are looking at is not told. Switched off, the list is not fetched, and nothing from it is shown."
+msgstr "Crumpet Market 大约每天获取一次完整列表，并在此设备上搜索。不会告知你正在查看哪个应用。关闭后，不会获取该列表，也不会显示其中的任何内容。"
+
 msgctxt "SettingsCards"
 msgid "Crumpet Market goes by what its sources say: Steam's adult-only marks, an app's own age rating, and its list of well-known adult sites. A site it has never heard of is not recognised, and most sources say nothing about age at all."
 msgstr "Crumpet Market 依据来源提供的信息判断：Steam 的仅限成人标记、应用自身的年龄分级，以及它收录的知名成人网站列表。它没听说过的网站无法识别，而且大多数来源根本不提供年龄信息。"
@@ -1736,6 +1736,10 @@ msgctxt "TvShell"
 msgid "Epic Games"
 msgstr "Epic Games"
 
+msgctxt "ListenBody"
+msgid "Episodes"
+msgstr "单集"
+
 msgctxt "TvShell"
 msgid "Event"
 msgstr "活动"
@@ -1748,6 +1752,10 @@ msgctxt "TvShell"
 msgid "Every 4 hours"
 msgstr "每 4 小时"
 
+msgctxt "ListenBody"
+msgid "Every country"
+msgstr "所有国家/地区"
+
 msgctxt "SettingsCards"
 msgid "Every day"
 msgstr "每天"
@@ -1763,6 +1771,10 @@ msgstr "每小时"
 msgctxt "TvShell"
 msgid "Every hour"
 msgstr "每小时"
+
+msgctxt "ListenBody"
+msgid "Every language"
+msgstr "所有语言"
 
 msgctxt "DetailsBody"
 msgid "Every way to install on {}"
@@ -1915,6 +1927,14 @@ msgstr "Flatpak"
 msgctxt "SettingsCards"
 msgid "Folder kept in sync between your devices"
 msgstr "在你的设备之间同步的文件夹"
+
+msgctxt "ListenBody"
+msgid "Follow"
+msgstr "关注"
+
+msgctxt "ListenBody"
+msgid "Following"
+msgstr "已关注"
 
 msgctxt "SettingsCards"
 msgid "For ages"
@@ -2204,6 +2224,10 @@ msgctxt "TvShell"
 msgid "Go back to the previous system"
 msgstr "退回到之前的系统"
 
+msgctxt "ListenBody"
+msgid "Go on listening"
+msgstr "继续收听"
+
 msgctxt "CheckSaid"
 msgid "Good"
 msgstr "良好"
@@ -2233,6 +2257,10 @@ msgid "Heard"
 msgstr "已听过"
 
 msgctxt "SoundRow"
+msgid "Heard: press if it was not"
+msgstr "已听过：如果没有请按此处"
+
+msgctxt "TvListen"
 msgid "Heard: press if it was not"
 msgstr "已听过：如果没有请按此处"
 
@@ -2859,6 +2887,14 @@ msgid "List every repository"
 msgstr "列出所有软件库"
 
 msgctxt "SettingsCards"
+msgid "Listening to radio and podcasts"
+msgstr "收听电台和播客"
+
+msgctxt "TvShell"
+msgid "Listening to radio and podcasts"
+msgstr "收听电台和播客"
+
+msgctxt "SettingsCards"
 msgid "Lists that are the same for everyone"
 msgstr "对所有人都相同的列表"
 
@@ -3031,6 +3067,10 @@ msgid "Many apps come more than one way. Choose which Crumpet Market offers firs
 msgstr "许多应用有不止一种获取方式。请选择有多种选择时 Crumpet Market 优先提供哪一种。“自动”会选择适合此系统的方式：多数系统用其自带的软件包，Fedora Kinoite 这类只读系统用 Flatpak。你随时可以在应用页面上另选。"
 
 msgctxt "SoundRow"
+msgid "Mark as heard"
+msgstr "标记为已听"
+
+msgctxt "TvListen"
 msgid "Mark as heard"
 msgstr "标记为已听"
 
@@ -3254,6 +3294,14 @@ msgctxt "PluginsBody"
 msgid "No one has shared a plugin that works on this device."
 msgstr "还没有人分享能在此设备上使用的插件。"
 
+msgctxt "ListenBody"
+msgid "No podcast of that name"
+msgstr "没有这个名称的播客"
+
+msgctxt "ListenBody"
+msgid "No station of that name"
+msgstr "没有这个名称的电台"
+
 msgctxt "TipsBanners"
 msgid "No thanks"
 msgstr "不用了"
@@ -3475,6 +3523,10 @@ msgid "Now playing: {}"
 msgstr "正在播放：{}"
 
 msgctxt "SoundNow"
+msgid "Now playing: {}"
+msgstr "正在播放：{}"
+
+msgctxt "TvSoundMark"
 msgid "Now playing: {}"
 msgstr "正在播放：{}"
 
@@ -4154,6 +4206,26 @@ msgctxt "TvShell"
 msgid "Plugins other people share"
 msgstr "其他人分享的插件"
 
+msgctxt "ListenBody"
+msgid "Podcasts"
+msgstr "播客"
+
+msgctxt "TvListen"
+msgid "Podcasts"
+msgstr "播客"
+
+msgctxt "ListenBody"
+msgid "Podcasts you follow"
+msgstr "你关注的播客"
+
+msgctxt "Credits"
+msgid "Podcasts: {}"
+msgstr "播客：{}"
+
+msgctxt "TvListen"
+msgid "Podcasts: {}"
+msgstr "播客：{}"
+
 msgctxt "TvShell"
 msgid "Point your phone's camera at the code. What you type there appears on this TV. Your phone must be on the same network as this TV."
 msgstr "用手机摄像头对准此码。您在手机上输入的内容会显示在这台电视上。手机必须与这台电视在同一网络中。"
@@ -4361,6 +4433,30 @@ msgstr "排队中 · 移出 {}"
 msgctxt "StoreTray"
 msgid "Quit Crumpet Market"
 msgstr "退出 Crumpet Market"
+
+msgctxt "ListenBody"
+msgid "Radio"
+msgstr "电台"
+
+msgctxt "TvListen"
+msgid "Radio"
+msgstr "电台"
+
+msgctxt "SettingsWords"
+msgid "Radio Browser is told your country, what you search for in Music, the kind of station you pick and which station you started. The station you listen to and the sites that keep the pictures see this device's network address, as any website does."
+msgstr "Radio Browser 会得知你所在的国家/地区、你在“音乐”中搜索的内容、你选择的电台类型以及你开始播放的电台。你收听的电台和存放图片的网站会看到此设备的网络地址，与任何网站一样。"
+
+msgctxt "SettingsWords"
+msgid "Radio Browser: your country, what you search for, the kind of station you pick and which station you started. Podcasts: GitHub, that this device fetched the list. The stations and shows themselves, once their pictures are shown or you open or play them"
+msgstr "Radio Browser：你所在的国家/地区、你搜索的内容、你选择的电台类型以及你开始播放的电台。播客：GitHub 会得知此设备获取了列表。电台和节目本身，在显示它们的图片或你打开、播放它们时"
+
+msgctxt "TvListen"
+msgid "Radio and podcasts"
+msgstr "电台和播客"
+
+msgctxt "TvShell"
+msgid "Radio and podcasts"
+msgstr "电台和播客"
 
 msgctxt "SideBySide"
 msgid "Rating"
@@ -4998,6 +5094,22 @@ msgctxt "TvShell"
 msgid "Search plugins need Python. It is installed with the first one you add."
 msgstr "搜索插件需要 Python。添加第一个插件时会一并安装。"
 
+msgctxt "ListenBody"
+msgid "Search podcasts"
+msgstr "搜索播客"
+
+msgctxt "ListenBody"
+msgid "Search stations"
+msgstr "搜索电台"
+
+msgctxt "ListenBody"
+msgid "Search stations and podcasts"
+msgstr "搜索电台和播客"
+
+msgctxt "TvShell"
+msgid "Search stations and podcasts"
+msgstr "搜索电台和播客"
+
 msgctxt "PluginPanel"
 msgid "Search the Internet Archive"
 msgstr "搜索 Internet Archive"
@@ -5346,6 +5458,10 @@ msgctxt "SettingsWords"
 msgid "Show all"
 msgstr "全部显示"
 
+msgctxt "SoundSection"
+msgid "Show all"
+msgstr "全部显示"
+
 msgctxt "AchievementsPanel"
 msgid "Show all ({})"
 msgstr "全部显示（{}）"
@@ -5465,6 +5581,10 @@ msgstr "显示日志"
 msgctxt "TvShell"
 msgid "Show log"
 msgstr "显示日志"
+
+msgctxt "ListenBody"
+msgid "Show more"
+msgstr "显示更多"
 
 msgctxt "ProtonCards"
 msgid "Show performance figures"
@@ -5976,6 +6096,18 @@ msgctxt "TvShell"
 msgid "Starting Steam…"
 msgstr "正在启动 Steam…"
 
+msgctxt "TvListen"
+msgid "Stations from around the world, and shows straight from the people who make them."
+msgstr "来自世界各地的电台，以及直接来自制作者的节目。"
+
+msgctxt "Credits"
+msgid "Stations: {}"
+msgstr "电台：{}"
+
+msgctxt "TvListen"
+msgid "Stations: {}"
+msgstr "电台：{}"
+
 msgctxt "SteamAccount"
 msgid "Steam"
 msgstr "Steam"
@@ -6285,6 +6417,10 @@ msgid "The list couldn't be fetched"
 msgstr "无法获取列表"
 
 msgctxt "SettingsWords"
+msgid "The list of podcasts is fetched once a week and searched on this device. (What you type on the front of Music is looked for among radio stations too, for as long as Radio is on.) A show's own servers see this device's network address when its picture is shown and when you open the show or listen to it."
+msgstr "播客列表每周获取一次，并在此设备上搜索。（只要“电台”处于开启状态，你在“音乐”首页输入的内容也会在电台中查找。）当显示某个节目的图片，或你打开、收听该节目时，该节目自己的服务器会看到此设备的网络地址。"
+
+msgctxt "SettingsWords"
 msgid "The list of reported plugins couldn't be read, so one that was reported may be among these."
 msgstr "无法读取被举报插件的列表，因此这里面可能有被举报的插件。"
 
@@ -6540,13 +6676,25 @@ msgctxt "DetailsBody"
 msgid "Try again"
 msgstr "重试"
 
+msgctxt "ListenBody"
+msgid "Try again"
+msgstr "重试"
+
 msgctxt "PluginsBody"
+msgid "Try again"
+msgstr "重试"
+
+msgctxt "SoundSection"
 msgid "Try again"
 msgstr "重试"
 
 msgctxt "TvShell"
 msgid "Try again"
 msgstr "重试"
+
+msgctxt "ListenBody"
+msgid "Try another name, or another kind."
+msgstr "试试其他名称或其他类型。"
 
 msgctxt "PluginsBody"
 msgid "Turn on"
@@ -7084,6 +7232,10 @@ msgctxt "SettingsCards"
 msgid "Web apps open in"
 msgstr "网页应用的打开方式"
 
+msgctxt "ListenBody"
+msgid "Website"
+msgstr "网站"
+
 msgctxt "TvShell"
 msgid "Welcome to Crumpet Market"
 msgstr "欢迎使用 Crumpet Market"
@@ -7253,8 +7405,16 @@ msgid "When two listings are one app, Crumpet Market should show them as one. Fi
 msgstr "如果两个条目是同一个应用，Crumpet Market 应该把它们显示为一个。找到另一个条目，Crumpet Market 会替你告诉它的制作者。"
 
 msgctxt "SettingsWords"
+msgid "When you open an Android app's page, Crumpet Market fetches a small part of its file from where the app is downloaded, and looks in it for known trackers on this device. Nobody else is asked. Switched off, trackers are not looked for there, but that part may still be fetched to see which app it is or whether it suits a TV. A file you download is still looked through, on this device."
+msgstr "当你打开 Android 应用的页面时，Crumpet Market 会从该应用的下载处获取其文件的一小部分，并在此设备上查找其中的已知跟踪器。不会询问其他任何人。关闭后，不会在其中查找跟踪器，但仍可能获取这一部分，以确定是哪个应用或它是否适合电视。你下载的文件仍会在此设备上检查。"
+
+msgctxt "SettingsWords"
 msgid "When you open an app's page, it may be told which app it is, and some also its version or your language. Like any website it sees this device's network address. Switched off, it is not asked, and nothing from it is shown."
 msgstr "打开应用页面时，它可能会得知是哪个应用，有些还会得知其版本或你的语言。与任何网站一样，它能看到此设备的网络地址。关闭后，不会向它查询，也不会显示其任何内容。"
+
+msgctxt "SettingsWords"
+msgid "When you open the page of an app that has a website, it is told that website. Like any website it sees this device's network address. Switched off, it is not asked, and nothing from it is shown."
+msgstr "当你打开有网站的应用的页面时，会告知它该网站。与任何网站一样，它能看到此设备的网络地址。关闭后，不会向它查询，也不会显示来自它的任何内容。"
 
 msgctxt "TorrentsPanel"
 msgid "Where it came from"
@@ -7460,6 +7620,14 @@ msgctxt "ProtonCards"
 msgid "Your Windows apps"
 msgstr "你的 Windows 应用"
 
+msgctxt "BorrowedSafety"
+msgid "Your account and privacy"
+msgstr "你的账户与隐私"
+
+msgctxt "TvSecurity"
+msgid "Your account and privacy"
+msgstr "你的账户与隐私"
+
 msgctxt "VotePanel"
 msgid "Your answer helps the next person choose. Crumpet Market posts it on GitHub for you, under your GitHub name, with the kind of system and the Proton you ran it on. Anyone can read it."
 msgstr "你的回答会帮助下一个人做选择。Crumpet Market 会替你把它发布到 GitHub，署你的 GitHub 名称，并附上你运行时的系统类型和 Proton。任何人都能阅读。"
@@ -7511,6 +7679,10 @@ msgstr "你的评价者编号"
 msgctxt "SettingsWords"
 msgid "Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Market's own files."
 msgstr "您的登录信息加密保存在系统的密钥环中，而不在 Crumpet Market 自己的文件里。"
+
+msgctxt "ListenBody"
+msgid "Your stations"
+msgstr "你的电台"
 
 msgctxt "TasteCard"
 msgid "Your suggestions"
@@ -7869,6 +8041,10 @@ msgstr "{}。显示的内容都能在这里使用。"
 msgctxt "DetailsBody"
 msgid "{}: see it in full below"
 msgstr "{}：在下方查看全部"
+
+msgctxt "SettingsWords"
+msgid "{}: whole lists about safety and accounts, about once a day. Which app you are looking at is not told."
+msgstr "{}：关于安全和账户的完整列表，大约每天一次。不会告知你正在查看哪个应用。"
 
 msgctxt "TvShell"
 msgid "★  In favourites"

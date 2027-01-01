@@ -126,6 +126,9 @@ fn the_tests_can_be_switched_off() {
     // The switch itself, as a person presses it.
     for shell in [Shell::Desktop, Shell::Mobile] {
         let s = start(DESK.0, shell);
+        // (Of a height that has the whole list in sight: at the end of a phone's, the bar at the
+        // bottom may lie over the switch, where a person would scroll on.)
+        super::plugin_pages::tall(&s);
         s.click("Plugins");
         for off in [true, false] {
             s.click_further_down("Use Crumpet's own tests");

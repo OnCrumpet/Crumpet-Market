@@ -29,7 +29,7 @@ def characters():
     files += glob.glob(os.path.join(ROOT, "crates/app/src/*.rs"))
     files += glob.glob(os.path.join(folder("crumpet-kit"), "i18n/*.json"))
     files += glob.glob(os.path.join(folder("crumpet-kit"), "ui/*.slint"))
-    for crate in ("crumpet-kit", "crumpet-fetch", "crumpet-fetch-accounts", "crumpet-fetch-install"):
+    for crate in ("crumpet-kit", "crumpet-fetch", "crumpet-fetch-accounts", "crumpet-fetch-install", "crumpet-fetch-listen"):
         files += glob.glob(os.path.join(folder(crate), "src/**/*.rs"), recursive=True)
     # The countries, each under its own name ("日本", "대한민국").
     files += glob.glob(os.path.join(folder("crumpet-fetch"), "data/*.json"))

@@ -13,6 +13,8 @@ export global SettingsWords {
     out property <string> app-menu: @tr("Crumpet Market adds itself to this device's list of apps the first time it runs, so it can be started like any other app. If you move its file, start it once from the new place.");
     out property <string> sources: @tr("Switch off any place you do not want apps from. It is then left out of searches and the home page; an app from it can still be opened by its link.");
     out property <string> source-sent: @tr("Switched on, it may be told what you search for or open and, where it sells things, your country. Like any website it sees this device's network address. Switched off, it is left out of searches and the home page; an app from it can still be opened by its link.");
+    out property <string> radio-sent: @tr("Radio Browser is told your country, what you search for in Music, the kind of station you pick and which station you started. The station you listen to and the sites that keep the pictures see this device's network address, as any website does.");
+    out property <string> podcasts-sent: @tr("The list of podcasts is fetched once a week and searched on this device. (What you type on the front of Music is looked for among radio stations too, for as long as Radio is on.) A show's own servers see this device's network address when its picture is shown and when you open the show or listen to it.");
     out property <string> community: @tr("Anyone can publish here, and Crumpet Market doesn't check these plugins. None of them can run a program of its own, but the apps they offer you can.");
     out property <string> community-unchecked: @tr("The list of reported plugins couldn't be read, so one that was reported may be among these.");
     out property <string> community-more: @tr("GitHub has more than these. The ones changed lately are listed.");
@@ -38,9 +40,12 @@ export global SettingsWords {
     out property <string> information-list: @tr("Crumpet Market fetches a list that is the same for everyone, from GitHub. Which app you are looking at is not told. Switched off, the list is not fetched, and nothing from it is shown.");
     out property <string> information-key: @tr("Once you give Crumpet Market your key for it: the game, that key and, for prices, your country. Switched off, it is not asked, and nothing from it is shown.");
     out property <string> information-pictures: @tr("When a system package's page opens, or it is shown among others, its pictures are fetched from your distribution's picture server or GitHub, which can tell from them which app it is. Like any website, they see this device's network address. Switched off, these pictures are not fetched.");
+    out property <string> information-whole-list: @tr("Crumpet Market fetches its whole list, about once a day, and searches it on this device. Which app you are looking at is not told. Switched off, the list is not fetched, and nothing from it is shown.");
+    out property <string> information-site: @tr("When you open the page of an app that has a website, it is told that website. Like any website it sees this device's network address. Switched off, it is not asked, and nothing from it is shown.");
+    out property <string> information-trackers: @tr("When you open an Android app's page, Crumpet Market fetches a small part of its file from where the app is downloaded, and looks in it for known trackers on this device. Nobody else is asked. Switched off, trackers are not looked for there, but that part may still be fetched to see which app it is or whether it suits a TV. A file you download is still looked through, on this device.");
     // What one of those plugins is sent, by its id.
     public pure function sent-to(id: string) -> string {
-        id == "info:ratings" ? self.ratings : id == "info:tests" ? self.own-tests : id == "info:anticheat" || id == "info:doesitarm" ? self.information-list : id == "info:package-pictures" ? self.information-pictures : id == "info:steamgriddb" || id == "info:isthereanydeal" ? self.information-key : self.information-sent
+        id == "listen:radio" ? self.radio-sent : id == "listen:podcasts" ? self.podcasts-sent : id == "info:ratings" ? self.ratings : id == "info:tests" ? self.own-tests : id == "info:anticheat" || id == "info:doesitarm" ? self.information-list : id == "info:package-pictures" ? self.information-pictures : id == "info:tosdr" ? self.information-site : id == "info:trackers" ? self.information-trackers : id == "info:cisa" || id == "info:haveibeenpwned" || id == "info:2fa-directory" || id == "info:justdeleteme" ? self.information-whole-list : id == "info:steamgriddb" || id == "info:isthereanydeal" ? self.information-key : self.information-sent
     }
     out property <string> licences: @tr("None yet. When an install accepts a licence for you (winget, or a Windows program set up through Proton), Crumpet Market shows it first and asks, then lists it here to read again.");
     out property <string> trailers: @tr("Their pictures are decoded by OpenH264, which Crumpet Market fetches from Cisco the first time a trailer plays, as Cisco's licence for it asks. Cisco learns that this device fetched it. Switched off, trailers open in another player.");
@@ -69,6 +74,7 @@ export global SettingsWords {
     out property <string> own-tests: @tr("Crumpet's testers, people and AI, try apps on real devices and virtual machines, and say how it went, also when it did not work. Nobody can pay for a test. On, an app that worked on a device like yours is placed a little higher in a search, and a version that did not work there lower. Off, the tests are not shown, not counted and not fetched.");
     out property <string> leaves-lists: @tr("GitHub: how to set apps up, which websites suit a TV and, if you added a plugin from Community, which plugins were reported. Which app you are looking at is not told.")
         + (Store.asks-tests ? "\n" + @tr("GitHub, for which apps Crumpet's testers tried") : "")
+        + (Store.lists-asked != "" ? "\n" + @tr("{}: whole lists about safety and accounts, about once a day. Which app you are looking at is not told.", Store.lists-asked) : "")
         + (Store.asks-anticheat ? "\n" + @tr("GitHub, for which games' anti-cheat stops them on Linux") : "")
         + (Store.asks-apples-chips ? "\n" + @tr("GitHub, for which apps run on Apple's chips") : "");
     out property <string> leaves-torrents: @tr("The sites and programs you added, and the Internet Archive until you switch it off. A torrent that is downloading also reaches its trackers and the people who share it.");
@@ -77,6 +83,7 @@ export global SettingsWords {
         // (Only where they can be set up. In that place for want of a row of their own.)
         + (Store.android-possible ? "\n" + root.teacake-sent : "");
     out property <string> leaves-music: @tr("GitHub, once, the first time the music is on: that this device fetched it");
+    out property <string> leaves-listen: @tr("Radio Browser: your country, what you search for, the kind of station you pick and which station you started. Podcasts: GitHub, that this device fetched the list. The stations and shows themselves, once their pictures are shown or you open or play them");
     out property <string> leaves-system: @tr("This system's own update servers, and on Arch and CachyOS their news pages")
         // (Only Crumpet OS is changed from here. A line of its own in that place.)
         + (Store.system-changeable ? "\n" + @tr("Looking for one of Arch Linux's packages asks archlinux.org, which is told the words you type") : "");

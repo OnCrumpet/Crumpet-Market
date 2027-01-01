@@ -342,14 +342,6 @@ msgctxt "VideosAsk"
 msgid "Agree and show videos"
 msgstr "同意して動画を表示"
 
-msgctxt "DesktopShell"
-msgid "All"
-msgstr "すべて"
-
-msgctxt "MobileShell"
-msgid "All"
-msgstr "すべて"
-
 msgctxt "SourceFilter"
 msgid "All"
 msgstr "すべて"
@@ -593,6 +585,10 @@ msgstr "自動"
 msgctxt "TvShell"
 msgid "Automatic"
 msgstr "自動"
+
+msgctxt "BackMark"
+msgid "Back"
+msgstr "戻る"
 
 msgctxt "DesktopShell"
 msgid "Back"
@@ -1390,6 +1386,10 @@ msgctxt "SettingsWords"
 msgid "Crumpet Market fetches a list that is the same for everyone, from GitHub. Which app you are looking at is not told. Switched off, the list is not fetched, and nothing from it is shown."
 msgstr "Crumpet Market は、全員に共通のリストを GitHub から取得します。どのアプリを見ているかは伝わりません。オフにするとリストは取得されず、その内容も表示されません。"
 
+msgctxt "SettingsWords"
+msgid "Crumpet Market fetches its whole list, about once a day, and searches it on this device. Which app you are looking at is not told. Switched off, the list is not fetched, and nothing from it is shown."
+msgstr "Crumpet Market はリスト全体をおよそ 1 日 1 回取得し、このデバイス上で検索します。どのアプリを見ているかは伝わりません。オフにすると、リストは取得されず、その内容も表示されません。"
+
 msgctxt "SettingsCards"
 msgid "Crumpet Market goes by what its sources say: Steam's adult-only marks, an app's own age rating, and its list of well-known adult sites. A site it has never heard of is not recognised, and most sources say nothing about age at all."
 msgstr "Crumpet Market は提供元の情報をもとに判断します。Steam の成人向け表示、アプリ自身の年齢区分、そしてよく知られた成人向けサイトの一覧です。Crumpet Market が知らないサイトは判別できず、ほとんどの提供元は年齢について何も示していません。"
@@ -1736,6 +1736,10 @@ msgctxt "TvShell"
 msgid "Epic Games"
 msgstr "Epic Games"
 
+msgctxt "ListenBody"
+msgid "Episodes"
+msgstr "エピソード"
+
 msgctxt "TvShell"
 msgid "Event"
 msgstr "イベント"
@@ -1748,6 +1752,10 @@ msgctxt "TvShell"
 msgid "Every 4 hours"
 msgstr "4 時間ごと"
 
+msgctxt "ListenBody"
+msgid "Every country"
+msgstr "すべての国"
+
 msgctxt "SettingsCards"
 msgid "Every day"
 msgstr "毎日"
@@ -1763,6 +1771,10 @@ msgstr "1 時間ごと"
 msgctxt "TvShell"
 msgid "Every hour"
 msgstr "1 時間ごと"
+
+msgctxt "ListenBody"
+msgid "Every language"
+msgstr "すべての言語"
 
 msgctxt "DetailsBody"
 msgid "Every way to install on {}"
@@ -1915,6 +1927,14 @@ msgstr "Flatpak"
 msgctxt "SettingsCards"
 msgid "Folder kept in sync between your devices"
 msgstr "デバイス間で同期しているフォルダー"
+
+msgctxt "ListenBody"
+msgid "Follow"
+msgstr "フォロー"
+
+msgctxt "ListenBody"
+msgid "Following"
+msgstr "フォロー中"
 
 msgctxt "SettingsCards"
 msgid "For ages"
@@ -2204,6 +2224,10 @@ msgctxt "TvShell"
 msgid "Go back to the previous system"
 msgstr "以前のシステムに戻す"
 
+msgctxt "ListenBody"
+msgid "Go on listening"
+msgstr "続きを聴く"
+
 msgctxt "CheckSaid"
 msgid "Good"
 msgstr "良い点"
@@ -2233,6 +2257,10 @@ msgid "Heard"
 msgstr "再生済み"
 
 msgctxt "SoundRow"
+msgid "Heard: press if it was not"
+msgstr "再生済み：違う場合は押してください"
+
+msgctxt "TvListen"
 msgid "Heard: press if it was not"
 msgstr "再生済み：違う場合は押してください"
 
@@ -2859,6 +2887,14 @@ msgid "List every repository"
 msgstr "すべてのリポジトリを表示"
 
 msgctxt "SettingsCards"
+msgid "Listening to radio and podcasts"
+msgstr "ラジオとポッドキャストを聴く"
+
+msgctxt "TvShell"
+msgid "Listening to radio and podcasts"
+msgstr "ラジオとポッドキャストを聴く"
+
+msgctxt "SettingsCards"
 msgid "Lists that are the same for everyone"
 msgstr "全員に同じ内容のリスト"
 
@@ -3031,6 +3067,10 @@ msgid "Many apps come more than one way. Choose which Crumpet Market offers firs
 msgstr "多くのアプリは複数の形式で提供されています。選べるときに Crumpet Market が最初に提案する形式を選んでください。「自動」はこのシステムに合ったものを選びます。多くのシステムではシステム自身のパッケージ、Fedora Kinoite のような読み取り専用のシステムでは Flatpak です。アプリのページではいつでも別の形式を選べます。"
 
 msgctxt "SoundRow"
+msgid "Mark as heard"
+msgstr "再生済みにする"
+
+msgctxt "TvListen"
 msgid "Mark as heard"
 msgstr "再生済みにする"
 
@@ -3254,6 +3294,14 @@ msgctxt "PluginsBody"
 msgid "No one has shared a plugin that works on this device."
 msgstr "このデバイスで使えるプラグインは、まだ共有されていません。"
 
+msgctxt "ListenBody"
+msgid "No podcast of that name"
+msgstr "その名前のポッドキャストはありません"
+
+msgctxt "ListenBody"
+msgid "No station of that name"
+msgstr "その名前の放送局はありません"
+
 msgctxt "TipsBanners"
 msgid "No thanks"
 msgstr "いいえ"
@@ -3475,6 +3523,10 @@ msgid "Now playing: {}"
 msgstr "再生中：{}"
 
 msgctxt "SoundNow"
+msgid "Now playing: {}"
+msgstr "再生中：{}"
+
+msgctxt "TvSoundMark"
 msgid "Now playing: {}"
 msgstr "再生中：{}"
 
@@ -4154,6 +4206,26 @@ msgctxt "TvShell"
 msgid "Plugins other people share"
 msgstr "ほかの人が共有しているプラグイン"
 
+msgctxt "ListenBody"
+msgid "Podcasts"
+msgstr "ポッドキャスト"
+
+msgctxt "TvListen"
+msgid "Podcasts"
+msgstr "ポッドキャスト"
+
+msgctxt "ListenBody"
+msgid "Podcasts you follow"
+msgstr "フォロー中のポッドキャスト"
+
+msgctxt "Credits"
+msgid "Podcasts: {}"
+msgstr "ポッドキャスト: {}"
+
+msgctxt "TvListen"
+msgid "Podcasts: {}"
+msgstr "ポッドキャスト: {}"
+
 msgctxt "TvShell"
 msgid "Point your phone's camera at the code. What you type there appears on this TV. Your phone must be on the same network as this TV."
 msgstr "スマートフォンのカメラをコードに向けてください。そこで入力した内容がこのテレビに表示されます。スマートフォンはこのテレビと同じネットワークにある必要があります。"
@@ -4361,6 +4433,30 @@ msgstr "待機中 · {} を取り消す"
 msgctxt "StoreTray"
 msgid "Quit Crumpet Market"
 msgstr "Crumpet Market を終了"
+
+msgctxt "ListenBody"
+msgid "Radio"
+msgstr "ラジオ"
+
+msgctxt "TvListen"
+msgid "Radio"
+msgstr "ラジオ"
+
+msgctxt "SettingsWords"
+msgid "Radio Browser is told your country, what you search for in Music, the kind of station you pick and which station you started. The station you listen to and the sites that keep the pictures see this device's network address, as any website does."
+msgstr "Radio Browser には、国、「ミュージック」で検索した内容、選んだ放送局の種類、再生した放送局が伝わります。聴いている放送局と、画像を置いているサイトには、どのウェブサイトとも同じく、このデバイスのネットワークアドレスが見えます。"
+
+msgctxt "SettingsWords"
+msgid "Radio Browser: your country, what you search for, the kind of station you pick and which station you started. Podcasts: GitHub, that this device fetched the list. The stations and shows themselves, once their pictures are shown or you open or play them"
+msgstr "Radio Browser: 国、検索した内容、選んだ放送局の種類、再生した放送局。ポッドキャスト: GitHub に、このデバイスが一覧を取得したこと。放送局や番組そのものには、画像を表示したり、開いたり再生したりしたとき"
+
+msgctxt "TvListen"
+msgid "Radio and podcasts"
+msgstr "ラジオとポッドキャスト"
+
+msgctxt "TvShell"
+msgid "Radio and podcasts"
+msgstr "ラジオとポッドキャスト"
 
 msgctxt "SideBySide"
 msgid "Rating"
@@ -4998,6 +5094,22 @@ msgctxt "TvShell"
 msgid "Search plugins need Python. It is installed with the first one you add."
 msgstr "検索プラグインには Python が必要です。最初のプラグインを追加するときに一緒にインストールされます。"
 
+msgctxt "ListenBody"
+msgid "Search podcasts"
+msgstr "ポッドキャストを検索"
+
+msgctxt "ListenBody"
+msgid "Search stations"
+msgstr "放送局を検索"
+
+msgctxt "ListenBody"
+msgid "Search stations and podcasts"
+msgstr "放送局とポッドキャストを検索"
+
+msgctxt "TvShell"
+msgid "Search stations and podcasts"
+msgstr "放送局とポッドキャストを検索"
+
 msgctxt "PluginPanel"
 msgid "Search the Internet Archive"
 msgstr "Internet Archive を検索"
@@ -5346,6 +5458,10 @@ msgctxt "SettingsWords"
 msgid "Show all"
 msgstr "すべて表示"
 
+msgctxt "SoundSection"
+msgid "Show all"
+msgstr "すべて表示"
+
 msgctxt "AchievementsPanel"
 msgid "Show all ({})"
 msgstr "すべて表示（{}）"
@@ -5465,6 +5581,10 @@ msgstr "ログを表示"
 msgctxt "TvShell"
 msgid "Show log"
 msgstr "ログを表示"
+
+msgctxt "ListenBody"
+msgid "Show more"
+msgstr "もっと見る"
 
 msgctxt "ProtonCards"
 msgid "Show performance figures"
@@ -5976,6 +6096,18 @@ msgctxt "TvShell"
 msgid "Starting Steam…"
 msgstr "Steam を起動しています…"
 
+msgctxt "TvListen"
+msgid "Stations from around the world, and shows straight from the people who make them."
+msgstr "世界中の放送局と、制作者から直接届く番組。"
+
+msgctxt "Credits"
+msgid "Stations: {}"
+msgstr "放送局: {}"
+
+msgctxt "TvListen"
+msgid "Stations: {}"
+msgstr "放送局: {}"
+
 msgctxt "SteamAccount"
 msgid "Steam"
 msgstr "Steam"
@@ -6285,6 +6417,10 @@ msgid "The list couldn't be fetched"
 msgstr "一覧を取得できませんでした"
 
 msgctxt "SettingsWords"
+msgid "The list of podcasts is fetched once a week and searched on this device. (What you type on the front of Music is looked for among radio stations too, for as long as Radio is on.) A show's own servers see this device's network address when its picture is shown and when you open the show or listen to it."
+msgstr "ポッドキャストの一覧は週に一度取得し、検索はこのデバイス上で行います。（「ラジオ」がオンの間は、「ミュージック」の最初のページに入力した内容がラジオ局からも検索されます。）番組の画像を表示したとき、番組を開いたり聴いたりしたときに、その番組のサーバーにこのデバイスのネットワークアドレスが見えます。"
+
+msgctxt "SettingsWords"
 msgid "The list of reported plugins couldn't be read, so one that was reported may be among these."
 msgstr "報告されたプラグインの一覧を読み取れなかったため、報告されたものがこの中にあるかもしれません。"
 
@@ -6540,13 +6676,25 @@ msgctxt "DetailsBody"
 msgid "Try again"
 msgstr "もう一度試す"
 
+msgctxt "ListenBody"
+msgid "Try again"
+msgstr "もう一度試す"
+
 msgctxt "PluginsBody"
+msgid "Try again"
+msgstr "もう一度試す"
+
+msgctxt "SoundSection"
 msgid "Try again"
 msgstr "もう一度試す"
 
 msgctxt "TvShell"
 msgid "Try again"
 msgstr "もう一度試す"
+
+msgctxt "ListenBody"
+msgid "Try another name, or another kind."
+msgstr "別の名前か、別の種類をお試しください。"
 
 msgctxt "PluginsBody"
 msgid "Turn on"
@@ -7084,6 +7232,10 @@ msgctxt "SettingsCards"
 msgid "Web apps open in"
 msgstr "Web アプリを開くブラウザー"
 
+msgctxt "ListenBody"
+msgid "Website"
+msgstr "ウェブサイト"
+
 msgctxt "TvShell"
 msgid "Welcome to Crumpet Market"
 msgstr "Crumpet Market へようこそ"
@@ -7253,8 +7405,16 @@ msgid "When two listings are one app, Crumpet Market should show them as one. Fi
 msgstr "2 つの掲載が同じアプリなら、Crumpet Market は 1 つとして表示すべきです。もう一方の掲載を見つければ、Crumpet Market が代わりに作者へ伝えます。"
 
 msgctxt "SettingsWords"
+msgid "When you open an Android app's page, Crumpet Market fetches a small part of its file from where the app is downloaded, and looks in it for known trackers on this device. Nobody else is asked. Switched off, trackers are not looked for there, but that part may still be fetched to see which app it is or whether it suits a TV. A file you download is still looked through, on this device."
+msgstr "Android アプリのページを開くと、Crumpet Market はアプリのダウンロード元からファイルの一部だけを取得し、既知のトラッカーがないかこのデバイス上で調べます。ほかの誰にも問い合わせません。オフにするとトラッカーは調べませんが、どのアプリか、テレビに向いているかを確かめるために、その部分を取得することはあります。ダウンロードしたファイルは、引き続きこのデバイス上で調べます。"
+
+msgctxt "SettingsWords"
 msgid "When you open an app's page, it may be told which app it is, and some also its version or your language. Like any website it sees this device's network address. Switched off, it is not asked, and nothing from it is shown."
 msgstr "アプリのページを開くと、どのアプリか、問い合わせ先によってはバージョンや言語も伝わることがあります。ほかのウェブサイトと同じく、このデバイスのネットワークアドレスも伝わります。オフにすると問い合わせず、そこからの情報も表示しません。"
+
+msgctxt "SettingsWords"
+msgid "When you open the page of an app that has a website, it is told that website. Like any website it sees this device's network address. Switched off, it is not asked, and nothing from it is shown."
+msgstr "Web サイトのあるアプリのページを開くと、その Web サイトが伝わります。ほかの Web サイトと同じく、このデバイスのネットワークアドレスも見えます。オフにすると、問い合わせは行われず、その内容も表示されません。"
 
 msgctxt "TorrentsPanel"
 msgid "Where it came from"
@@ -7460,6 +7620,14 @@ msgctxt "ProtonCards"
 msgid "Your Windows apps"
 msgstr "あなたの Windows アプリ"
 
+msgctxt "BorrowedSafety"
+msgid "Your account and privacy"
+msgstr "アカウントとプライバシー"
+
+msgctxt "TvSecurity"
+msgid "Your account and privacy"
+msgstr "アカウントとプライバシー"
+
 msgctxt "VotePanel"
 msgid "Your answer helps the next person choose. Crumpet Market posts it on GitHub for you, under your GitHub name, with the kind of system and the Proton you ran it on. Anyone can read it."
 msgstr "あなたの回答は次の人が選ぶ助けになります。Crumpet Market があなたに代わって、あなたの GitHub 名で、実行したシステムの種類と Proton を添えて GitHub に投稿します。誰でも読めます。"
@@ -7511,6 +7679,10 @@ msgstr "あなたのレビュー投稿者番号"
 msgctxt "SettingsWords"
 msgid "Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Market's own files."
 msgstr "サインイン情報はシステムのキーリングに暗号化して保存され、Crumpet Market 自身のファイルには保存されません。"
+
+msgctxt "ListenBody"
+msgid "Your stations"
+msgstr "あなたの放送局"
 
 msgctxt "TasteCard"
 msgid "Your suggestions"
@@ -7869,6 +8041,10 @@ msgstr "{}。表示中のものはすべてここで使えます。"
 msgctxt "DetailsBody"
 msgid "{}: see it in full below"
 msgstr "{}：下で詳しく見る"
+
+msgctxt "SettingsWords"
+msgid "{}: whole lists about safety and accounts, about once a day. Which app you are looking at is not told."
+msgstr "{}：セキュリティとアカウントに関するリスト全体を、およそ 1 日 1 回。どのアプリを見ているかは伝わりません。"
 
 msgctxt "TvShell"
 msgid "★  In favourites"

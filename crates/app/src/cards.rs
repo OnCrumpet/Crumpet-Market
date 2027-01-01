@@ -234,7 +234,7 @@ pub(crate) fn fillers_of(id: &str, name: &str, author: &str, version: &str) -> F
     fillers(&app, false, "")
 }
 
-/// What a source's own list says of an app that Crumpet Market's hand-kept rows name with
+/// What a source's own list says of an app that Crumpet Market's own rows name with
 /// little more than its name: its maker, its licence, how many use it. The list is on the
 /// device already, but its entry gives way to the row's, and what it said went with it.
 pub(crate) fn filled_from(app: &mut AppSummary, listed: &AppSummary) {
@@ -246,6 +246,7 @@ pub(crate) fn filled_from(app: &mut AppSummary, listed: &AppSummary) {
     app.popularity = app.popularity.or(listed.popularity);
     app.downloads = app.downloads.or(listed.downloads);
     app.space = app.space.or(listed.space);
+    app.installed_size = app.installed_size.or(listed.installed_size);
     app.game_kind = app.game_kind.or(listed.game_kind);
     app.verified |= listed.verified;
 }
@@ -1089,7 +1090,7 @@ mod tests {
             (byline, foot, more)
         };
         let texts = |a: &str, b: &str, c: &str| (a.to_string(), b.to_string(), c.to_string());
-        // A website of the hand-kept rows: its address for its maker, and where it opens.
+        // A website of Crumpet Market's own rows: its address for its maker, and where it opens.
         let mut web = AppSummary::new(AppId::new(SourceKind::Web, "www.netflix.com"), "Netflix");
         assert_eq!(said(&web, false, ""), texts("netflix.com", "Opens in a browser", ""));
         web.author = "Netflix, Inc.".into();
@@ -1140,14 +1141,16 @@ mod tests {
     }
 
     #[test]
-    fn a_hand_kept_row_says_what_the_sources_list_knows() {
+    fn a_row_of_our_own_says_what_the_sources_list_knows() {
         let mut kept = AppSummary::new(AppId::new(SourceKind::Flathub, "org.videolan.VLC"), "VLC");
         kept.summary = "Plays anything".into();
         let mut listed = kept.clone();
         listed.author = "VideoLAN".into();
         listed.summary = "VLC media player, the open source multimedia player".into();
         listed.license = Some("GPL-2.0".into());
+        listed.installed_size = Some(48_000_000);
         filled_from(&mut kept, &listed);
+        assert_eq!(kept.installed_size, Some(48_000_000), "a package's size, from its distribution");
         assert_eq!((kept.author.as_str(), kept.license.as_deref()), ("VideoLAN", Some("GPL-2.0")));
         assert_eq!(kept.summary, "Plays anything", "the row's own words stay");
         // What the row says itself stays too.
