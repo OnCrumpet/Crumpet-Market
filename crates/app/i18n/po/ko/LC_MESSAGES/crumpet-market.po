@@ -32,6 +32,10 @@ msgctxt "TvQuestion"
 msgid "A game controller is connected. Crumpet Market has a layout with large text for the sofa, driven with the arrow keys of a remote or keyboard. You can change this later in Settings."
 msgstr "게임 컨트롤러가 연결되어 있습니다. Crumpet Market에는 소파에서 보기 좋게 글자가 큰 레이아웃이 있으며, 리모컨이나 키보드의 방향키로 조작합니다. 나중에 설정에서 바꿀 수 있습니다."
 
+msgctxt "SettingsWords"
+msgid "A large library takes a few minutes. You can carry on: it goes on by itself, and you are told when it is done. Keep Crumpet Market open until then."
+msgstr "라이브러리가 크면 몇 분이 걸립니다. 다른 일을 해도 읽기는 저절로 계속되며, 끝나면 알려 드립니다. 그때까지 Crumpet Market을 열어 두세요."
+
 msgctxt "TvSignIn"
 msgid "A phone cannot reach this TV: no home network was found. Sign in on this TV instead."
 msgstr "휴대폰이 이 TV에 연결할 수 없습니다. 가정 내 네트워크를 찾지 못했습니다. 대신 이 TV에서 로그인하세요."
@@ -251,6 +255,22 @@ msgstr "이 스토어 추가"
 msgctxt "DetailsBody"
 msgid "Add to favourites"
 msgstr "즐겨찾기에 추가"
+
+msgctxt "DetailsBody"
+msgid "Add to the app"
+msgstr "앱에 추가"
+
+msgctxt "OptionCard"
+msgid "Add to the app"
+msgstr "앱에 추가"
+
+msgctxt "DetailsBody"
+msgid "Add to the game"
+msgstr "게임에 추가"
+
+msgctxt "OptionCard"
+msgid "Add to the game"
+msgstr "게임에 추가"
 
 msgctxt "SettingsCards"
 msgid "Add wishlist games to Favourites"
@@ -766,6 +786,10 @@ msgctxt "TvShell"
 msgid "By name"
 msgstr "이름순"
 
+msgctxt "CardSaid"
+msgid "Came out {}"
+msgstr "{} 출시"
+
 msgctxt "ActivityBox"
 msgid "Cancel"
 msgstr "취소"
@@ -826,6 +850,10 @@ msgctxt "PluginPanel"
 msgid "Cancel signing in"
 msgstr "로그인 취소"
 
+msgctxt "SteamAccount"
+msgid "Cancel signing in"
+msgstr "로그인 취소"
+
 msgctxt "TvShell"
 msgid "Cancel signing in"
 msgstr "로그인 취소"
@@ -845,6 +873,10 @@ msgstr "{} 업데이트 취소"
 msgctxt "DetailsBody"
 msgid "Cancel {}"
 msgstr "{} 취소"
+
+msgctxt "TvSignIn"
+msgid "Carry on meanwhile"
+msgstr "그동안 다른 일 하기"
 
 msgctxt "CategoryGrid"
 msgid "Categories"
@@ -998,6 +1030,10 @@ msgctxt "TvShell"
 msgid "Choose enter when it is typed. Back cancels."
 msgstr "다 입력했으면 '확인'을 선택하세요. 뒤로 버튼을 누르면 취소됩니다."
 
+msgctxt "SteamAccount"
+msgid "Choose how to sign in:"
+msgstr "로그인 방법을 선택하세요:"
+
 msgctxt "SettingsCards"
 msgid "Choose in Plugins"
 msgstr "‘플러그인’에서 선택"
@@ -1129,6 +1165,10 @@ msgstr "출시 예정"
 msgctxt "TvFacts"
 msgid "Comes out"
 msgstr "출시 예정"
+
+msgctxt "CardSaid"
+msgid "Comes out {}"
+msgstr "{} 출시 예정"
 
 msgctxt "ExtrasPanel"
 msgid "Comes with it"
@@ -2028,6 +2068,10 @@ msgctxt "ResultOrder"
 msgid "Free only"
 msgstr "무료만"
 
+msgctxt "AddOnsPanel"
+msgid "Free, to add to {0}. The makers of {0} didn't make or check these."
+msgstr "{0}에 무료로 추가할 수 있습니다. {0} 제작사가 만들거나 확인한 것이 아닙니다."
+
 msgctxt "SideBySide"
 msgid "From"
 msgstr "제공"
@@ -2453,10 +2497,6 @@ msgctxt "LibraryBody"
 msgid "Install them all"
 msgstr "모두 설치"
 
-msgctxt "AddOnsPanel"
-msgid "Installed"
-msgstr "설치됨"
-
 msgctxt "CardSaid"
 msgid "Installed"
 msgstr "설치됨"
@@ -2478,10 +2518,6 @@ msgid "Installed"
 msgstr "설치됨"
 
 msgctxt "TvBesideBanner"
-msgid "Installed"
-msgstr "설치됨"
-
-msgctxt "TvShell"
 msgid "Installed"
 msgstr "설치됨"
 
@@ -2994,6 +3030,14 @@ msgctxt "TvFacts"
 msgid "Made by"
 msgstr "제작"
 
+msgctxt "AddOnsPanel"
+msgid "Made by other people"
+msgstr "다른 사람들이 제작"
+
+msgctxt "TvShell"
+msgid "Made by other people"
+msgstr "다른 사람들이 제작"
+
 msgctxt "PluginsBody"
 msgid "Made by other people and shared on GitHub."
 msgstr "다른 사람들이 만들어 GitHub에 공유했습니다."
@@ -3358,6 +3402,10 @@ msgctxt "TipsBanners"
 msgid "Not now: {}"
 msgstr "나중에: {}"
 
+msgctxt "CardSaid"
+msgid "Not out yet"
+msgstr "아직 출시되지 않음"
+
 msgctxt "DetailsBody"
 msgid "Not playable here"
 msgstr "여기서는 플레이할 수 없음"
@@ -3470,6 +3518,10 @@ msgctxt "SteamAccount"
 msgid "OK"
 msgstr "확인"
 
+msgctxt "TvSignIn"
+msgid "OK"
+msgstr "확인"
+
 msgctxt "TvShell"
 msgid "OK changes it"
 msgstr "OK로 바꾸기"
@@ -3578,6 +3630,10 @@ msgctxt "PluginsBody"
 msgid "On GitHub since"
 msgstr "GitHub에 올라온 때"
 
+msgctxt "TvSignIn"
+msgid "On any other device"
+msgstr "다른 기기에서"
+
 msgctxt "SaleBanner"
 msgid "On sale now"
 msgstr "지금 할인 중"
@@ -3594,17 +3650,21 @@ msgctxt "SoundNow"
 msgid "On the air"
 msgstr "방송 중"
 
+msgctxt "SteamByPage"
+msgid "On this device"
+msgstr "이 기기에 있음"
+
 msgctxt "GitHubAccount"
-msgid "On this or any other device, open github.com/login/device and enter this code:"
-msgstr "이 기기나 다른 기기에서 github.com/login/device를 열고 이 코드를 입력하세요:"
+msgid "On this or any other device, open this page:"
+msgstr "이 기기나 다른 기기에서 이 페이지를 여세요:"
 
 msgctxt "GitHubLeave"
-msgid "On this or any other device, open github.com/login/device and enter this code:"
-msgstr "이 기기나 다른 기기에서 github.com/login/device를 열고 이 코드를 입력하세요:"
+msgid "On this or any other device, open this page:"
+msgstr "이 기기나 다른 기기에서 이 페이지를 여세요:"
 
 msgctxt "TvShell"
-msgid "On this or any other device, open github.com/login/device and enter this code:"
-msgstr "이 기기나 다른 기기에서 github.com/login/device를 열고 이 코드를 입력하세요:"
+msgid "On this or any other device, open this page:"
+msgstr "이 기기나 다른 기기에서 이 페이지를 여세요:"
 
 msgctxt "ComparePanel"
 msgid "On this page"
@@ -3673,6 +3733,10 @@ msgstr "열기"
 msgctxt "StoreTray"
 msgid "Open Crumpet Market"
 msgstr "Crumpet Market 열기"
+
+msgctxt "SteamByPage"
+msgid "Open Steam's page"
+msgstr "Steam 페이지 열기"
 
 msgctxt "SettingsCards"
 msgid "Open downloads folder"
@@ -3770,11 +3834,15 @@ msgctxt "SystemBody"
 msgid "Open the full log"
 msgstr "전체 로그 열기"
 
-msgctxt "ActivityBox"
-msgid "Open {}"
-msgstr "{} 열기"
+msgctxt "PluginPanel"
+msgid "Open this page:"
+msgstr "이 페이지를 여세요:"
 
-msgctxt "AddOnsPanel"
+msgctxt "TvSignIn"
+msgid "Open this page:"
+msgstr "이 페이지를 여세요:"
+
+msgctxt "ActivityBox"
 msgid "Open {}"
 msgstr "{} 열기"
 
@@ -4322,13 +4390,17 @@ msgctxt "SafetyRows"
 msgid "Publisher"
 msgstr "게시자"
 
-msgctxt "SteamAccount"
+msgctxt "SteamByApp"
 msgid "QR code to scan with the Steam app"
 msgstr "Steam 앱으로 스캔할 QR 코드"
 
 msgctxt "TvSignIn"
 msgid "QR code to scan with the Steam app"
 msgstr "Steam 앱으로 스캔할 QR 코드"
+
+msgctxt "GitHubAccount"
+msgid "QR code to scan with your phone's camera"
+msgstr "휴대폰 카메라로 스캔할 QR 코드"
 
 msgctxt "PluginPanel"
 msgid "QR code to scan with your phone's camera"
@@ -4454,6 +4526,10 @@ msgctxt "SummaryLines"
 msgid "Read more of what it is"
 msgstr "자세한 소개 읽기"
 
+msgctxt "SettingsWords"
+msgid "Read so far: {}"
+msgstr "지금까지 읽음: {}"
+
 msgctxt "DetailsBody"
 msgid "Read the full review"
 msgstr "리뷰 전체 읽기"
@@ -4493,6 +4569,10 @@ msgstr "{} 읽기"
 msgctxt "TvShell"
 msgid "Reading"
 msgstr "읽는 중"
+
+msgctxt "SettingsWords"
+msgid "Reading your {} library…"
+msgstr "{} 라이브러리를 읽는 중…"
 
 msgctxt "PluginsBody"
 msgid "Ready to set up on this device"
@@ -4906,23 +4986,19 @@ msgctxt "TvShell"
 msgid "Scan a code with your phone, open a link on any device, or sign in on this handheld."
 msgstr "휴대폰으로 코드를 스캔하거나, 아무 기기에서나 링크를 열거나, 이 휴대용 게임기에서 로그인하세요."
 
-msgctxt "SteamAccount"
-msgid "Scan this with the Steam app on your phone and approve the sign-in there."
-msgstr "휴대폰의 Steam 앱으로 이 코드를 스캔하고 앱에서 로그인을 승인하세요."
-
-msgctxt "TvSignIn"
-msgid "Scan this with the Steam app on your phone, or open {} and enter this code:"
-msgstr "휴대폰의 Steam 앱으로 스캔하거나, {}을(를) 열고 이 코드를 입력하세요:"
+msgctxt "GitHubAccount"
+msgid "Scan this with your phone, or open this page on any device:"
+msgstr "휴대전화로 스캔하거나, 아무 기기에서나 이 페이지를 여세요:"
 
 msgctxt "PluginPanel"
-msgid "Scan this with your phone, or open {} and enter this code:"
-msgstr "휴대전화로 스캔하거나 {}을(를) 열고 이 코드를 입력하세요:"
+msgid "Scan this with your phone, or open this page on any device:"
+msgstr "휴대전화로 스캔하거나, 아무 기기에서나 이 페이지를 여세요:"
 
 msgctxt "TvSignIn"
-msgid "Scan this with your phone, or open {} and enter this code:"
-msgstr "휴대전화로 스캔하거나 {}을(를) 열고 이 코드를 입력하세요:"
+msgid "Scan with your phone"
+msgstr "휴대전화로 스캔"
 
-msgctxt "SteamAccount"
+msgctxt "SteamByApp"
 msgid "Scanned. Approve it in the Steam app."
 msgstr "스캔했습니다. Steam 앱에서 승인하세요."
 
@@ -5402,6 +5478,10 @@ msgctxt "MobileShell"
 msgid "Show all {0} in {1}"
 msgstr "{1}의 {0}개 모두 보기"
 
+msgctxt "AddOnsPanel"
+msgid "Show all {}"
+msgstr "{}개 모두 보기"
+
 msgctxt "DesktopShell"
 msgid "Show all {}"
 msgstr "{}개 모두 보기"
@@ -5592,10 +5672,6 @@ msgctxt "TvShell"
 msgid "Sign in"
 msgstr "로그인"
 
-msgctxt "SteamAccount"
-msgid "Sign in in a browser"
-msgstr "브라우저에서 로그인"
-
 msgctxt "EpicAccount"
 msgid "Sign in on Epic's page in the window that opened. Close it to stop."
 msgstr "열린 창의 Epic 페이지에서 로그인하세요. 중지하려면 창을 닫으세요."
@@ -5623,6 +5699,10 @@ msgstr "Crumpet Browser에 열린 Steam 페이지에서 로그인한 다음 라�
 msgctxt "SteamAccount"
 msgid "Sign in on Steam's page in the window that opened. Close it to stop."
 msgstr "열린 창의 Steam 페이지에서 로그인하세요. 중지하려면 창을 닫으세요."
+
+msgctxt "TvSignIn"
+msgid "Sign in on the page it opens. That page tells you what to copy and paste at the end."
+msgstr "열리는 페이지에서 로그인하세요. 마지막에 무엇을 복사해 붙여 넣을지 그 페이지가 알려 줍니다."
 
 msgctxt "TvSignIn"
 msgid "Sign in on this TV"
@@ -5661,12 +5741,8 @@ msgid "Sign in to GitHub for more searches an hour"
 msgstr "GitHub에 로그인해 시간당 검색 횟수 늘리기"
 
 msgctxt "SteamAccount"
-msgid "Sign in to Steam in a browser"
-msgstr "브라우저에서 Steam에 로그인"
-
-msgctxt "SteamAccount"
-msgid "Sign in to Steam with a QR code"
-msgstr "QR 코드로 Steam에 로그인"
+msgid "Sign in to Steam"
+msgstr "Steam에 로그인"
 
 msgctxt "TvShell"
 msgid "Sign in to Steam, to see what you own"
@@ -5677,8 +5753,8 @@ msgid "Sign in to see which GOG games you already own. Crumpet Market keeps the 
 msgstr "로그인하면 이미 보유한 GOG 게임을 확인할 수 있습니다. Crumpet Market는 GOG가 준 키를 다른 로그인 정보와 같은 곳에 보관해 게임을 가져올 수 있게 하며, 로그아웃하면 삭제됩니다."
 
 msgctxt "SettingsWords"
-msgid "Sign in to see which Steam games you already own and how long you have played them. Crumpet Market keeps that list on this device. Choose how:"
-msgstr "로그인하면 이미 보유한 Steam 게임과 각각 플레이한 시간을 볼 수 있습니다. Crumpet Market는 그 목록을 이 기기에 보관합니다. 방법을 선택하세요:"
+msgid "Sign in to see which Steam games you already own and how long you have played them. Crumpet Market keeps that list on this device."
+msgstr "로그인하면 이미 보유한 Steam 게임과 각각 플레이한 시간을 볼 수 있습니다. Crumpet Market는 그 목록을 이 기기에 보관합니다."
 
 msgctxt "SettingsWords"
 msgid "Sign in to see your Epic games here, install them and start them. Epic's own sign-in page opens, and your password goes to Epic alone. Epic has no official way for other apps to do this: Crumpet Market uses Legendary, an open program made for it, which is fetched when you first sign in. It can stop working when Epic changes something. Your sign-in is kept in the same place as your others; signing out removes it."
@@ -5707,10 +5783,6 @@ msgstr "{}에 로그인"
 msgctxt "GitHubAccount"
 msgid "Sign in with GitHub"
 msgstr "GitHub로 로그인"
-
-msgctxt "SteamAccount"
-msgid "Sign in with a QR code"
-msgstr "QR 코드로 로그인"
 
 msgctxt "EpicAccount"
 msgid "Sign out"
@@ -5940,6 +6012,10 @@ msgctxt "SettingsWords"
 msgid "Sounds: a quiet tick or pop as you move about and press things."
 msgstr "소리: 이동하거나 누를 때 조용한 틱 또는 팝 소리가 납니다."
 
+msgctxt "CardSaid"
+msgid "Soundtrack"
+msgstr "사운드트랙"
+
 msgctxt "SettingsSections"
 msgid "Sources"
 msgstr "소스"
@@ -6012,7 +6088,7 @@ msgctxt "TvSignIn"
 msgid "Steam gives Crumpet Market a key to your account. Crumpet Market uses it once to read what you own, then throws it away."
 msgstr "Steam이 Crumpet Market에 계정 키를 줍니다. Crumpet Market는 보유 목록을 읽는 데 한 번만 쓰고 버립니다."
 
-msgctxt "SteamAccount"
+msgctxt "SteamByPage"
 msgid "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself, and stays signed in so that it can bring them up to date about once a day, unseen. Your Steam sign-in stays in that window: Crumpet Market never gets it."
 msgstr "Steam의 자체 로그인 페이지가 작은 창에서 열립니다. 창이 직접 Steam에 보유 게임과 플레이 시간을 묻고, 로그인 상태를 유지해 하루에 한 번쯤 보이지 않게 업데이트합니다. Steam 로그인은 그 창 안에 머물며 Crumpet Market는 절대 받지 않습니다."
 
@@ -6260,7 +6336,7 @@ msgctxt "Welcome"
 msgid "The apps come from many different places, and Crumpet Market does not review them. Only install what you trust."
 msgstr "앱은 여러 곳에서 제공되며 Crumpet Market는 앱을 검토하지 않습니다. 믿을 수 있는 앱만 설치하세요."
 
-msgctxt "SteamAccount"
+msgctxt "SteamByApp"
 msgid "The code refreshes by itself."
 msgstr "코드는 자동으로 새로 고쳐집니다."
 
@@ -6397,8 +6473,32 @@ msgid "Themes"
 msgstr "테마"
 
 msgctxt "TvSignIn"
-msgid "There, you are asked for the code above: note it first."
-msgstr "거기서 위의 코드를 묻습니다. 먼저 적어 두세요."
+msgid "Then enter the code on this screen."
+msgstr "그런 다음 이 화면의 코드를 입력하세요."
+
+msgctxt "GitHubAccount"
+msgid "Then enter this code:"
+msgstr "그런 다음 이 코드를 입력하세요:"
+
+msgctxt "GitHubLeave"
+msgid "Then enter this code:"
+msgstr "그런 다음 이 코드를 입력하세요:"
+
+msgctxt "PluginPanel"
+msgid "Then enter this code:"
+msgstr "그런 다음 이 코드를 입력하세요:"
+
+msgctxt "TvShell"
+msgid "Then enter this code:"
+msgstr "그런 다음 이 코드를 입력하세요:"
+
+msgctxt "TvSignIn"
+msgid "Then enter this code:"
+msgstr "그런 다음 이 코드를 입력하세요:"
+
+msgctxt "TvSignIn"
+msgid "There, you are asked for the code on this screen: note it first."
+msgstr "거기서 이 화면의 코드를 묻습니다. 먼저 적어 두세요."
 
 msgctxt "ProtonCards"
 msgid "These apply to every Windows app, unless an app below says otherwise."
@@ -6564,6 +6664,10 @@ msgctxt "SoundSection"
 msgid "Try again"
 msgstr "다시 시도"
 
+msgctxt "SteamByApp"
+msgid "Try again"
+msgstr "다시 시도"
+
 msgctxt "TvShelf"
 msgid "Try again"
 msgstr "다시 시도"
@@ -6635,6 +6739,10 @@ msgstr "이름을 입력하고 Enter를 누르거나 프로젝트 링크를 붙�
 msgctxt "TvShell"
 msgid "Type a name, then press OK"
 msgstr "이름을 입력한 다음 OK를 누르세요"
+
+msgctxt "TvSignIn"
+msgid "Type here, or on your phone."
+msgstr "여기나 휴대전화에서 입력하세요."
 
 msgctxt "DetailsBody"
 msgid "UNSUPPORTED ON STEAM DECK"
@@ -7036,7 +7144,7 @@ msgctxt "TvShell"
 msgid "WORKS ON TVS"
 msgstr "TV에서 사용 가능"
 
-msgctxt "SteamAccount"
+msgctxt "SteamByApp"
 msgid "Waiting for the Steam app…"
 msgstr "Steam 앱을 기다리는 중…"
 
@@ -7367,6 +7475,14 @@ msgstr "Windows 설정"
 msgctxt "SettingsCards"
 msgid "Wishlists"
 msgstr "찜 목록"
+
+msgctxt "SteamByApp"
+msgid "With the Steam app"
+msgstr "Steam 앱으로"
+
+msgctxt "TvSignIn"
+msgid "With the Steam app"
+msgstr "Steam 앱으로"
 
 msgctxt "ComparePanel"
 msgid "With your own IsThereAnyDeal key, in Settings › Accounts, every authorised store's price and the lowest it has been are shown here too."
@@ -7893,6 +8009,10 @@ msgstr "별 5개 중 {}개"
 msgctxt "TvReviewBanner"
 msgid "{} stars out of 5"
 msgstr "별 5개 중 {}개"
+
+msgctxt "TvSignIn"
+msgid "{}'s own page opens here."
+msgstr "{} 페이지가 여기에서 열립니다."
 
 msgctxt "RecipePanel"
 msgid "{}, chosen"

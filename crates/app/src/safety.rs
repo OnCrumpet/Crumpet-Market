@@ -172,7 +172,8 @@ fn origin_fact(summary: &AppSummary) -> Option<SafetyFact> {
 
 /// The repository a pacman tab names ("pacman · chaotic-aur"; see `merge::source_label`).
 pub(crate) fn repo_of(label: &str) -> Option<&str> {
-    label.strip_prefix("pacman · ") // (not shown)
+    // (After it may come which of an app's packages it is: "pacman · extra · prebuilt".)
+    label.strip_prefix("pacman · ").and_then(|rest| rest.split(" · ").next()) // (not shown)
 }
 
 /// Show the source the page is changing to (`Store.switching-to`) as the one chosen, in
@@ -699,7 +700,8 @@ impl App {
         if !base.id.is_empty() {
             let name = base.name.to_string();
             if base.installed {
-                said.push((0, -1, tr("You have the game"), name, String::new()));
+                let title = if store.get_add_ons_free() { tr("You have the app") } else { tr("You have the game") };
+                said.push((0, -1, title, name, String::new()));
             } else {
                 said.push((2, -1, tr("Needs {}").replace("{}", &name), tr("It is not on this device"), String::new()));
             }

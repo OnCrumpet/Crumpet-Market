@@ -235,6 +235,9 @@ struct Waiting {
     seen: Option<crumpet_fetch::guard::Seen>,
     /// The Flatpak app (its id) the person said this file may take the place of.
     replaces: Option<String>,
+    /// The packages that the page said this one of the AUR takes the place of, when Install
+    /// was pressed: nothing else goes for it. None for an update.
+    replacing: Vec<String>,
     /// What was put in first for it already (see `first`): each once.
     got: Vec<String>,
     /// Begun by the store itself, with nobody there to ask: nothing is put in for it.
@@ -243,6 +246,18 @@ struct Waiting {
     only_first: bool,
     /// The update of an app from the Library, which says so while it goes on.
     updates: bool,
+}
+
+/// What a page of the AUR's says of the installed packages in its package's way.
+#[derive(Default)]
+struct MakesWay {
+    /// The app the page is of.
+    id: String,
+    line: slint::SharedString,
+    /// Those it may take the place of, as the line says.
+    names: Vec<String>,
+    /// How often that was asked: an earlier question's late answer is not the page's.
+    asked: u32,
 }
 
 /// The app currently on the details page.
@@ -269,6 +284,9 @@ impl Current {
 /// picture where it has one.
 type HomePost =
     (crumpet_fetch::model::AppSummary, crumpet_fetch::model::News, Option<slint::SharedPixelBuffer<slint::Rgba8Pixel>>);
+
+/// The words of a search, its order and "Free only", one source and one kind.
+type LaidOutFor = (String, (i32, bool), Option<SourceKind>, Option<&'static str>);
 
 pub struct App {
     ui: slint::Weak<AppWindow>,
@@ -371,6 +389,12 @@ pub struct App {
     switch_generation: AtomicU64,
     /// An app whose install was asked for from a list, before its files were known.
     install_when_loaded: Mutex<Option<String>>,
+    /// The package of the AUR whose update was asked for, from when its page is opened for it
+    /// until its install begins or waits in line: it takes the place of no other.
+    aur_update: Mutex<Option<String>>,
+    /// The page that says what makes way for its package, and what it says (see
+    /// `say_what_makes_way`).
+    makes_way_said: Mutex<MakesWay>,
     toast_generation: Arc<AtomicU64>,
     /// What a search found with the likeliest first, and the words it was for, while it is
     /// shown in another order (see `App::show_search`).
@@ -908,6 +932,9 @@ pub struct App {
     /// The order the person asked to see results in (`refine::Order`, by number)
     /// and whether only what costs nothing is shown. Kept while the store is open.
     result_refine: Mutex<(i32, bool)>,
+    /// What the results on screen were last laid out for: the words, and all they were narrowed
+    /// and ordered by. While that is the same, what is there can be held in its place.
+    laid_out_for: Mutex<LaidOutFor>,
     /// The page's app and the source its tags were taken from, where that is another of
     /// the app's sources (see `load_tags`).
     tags_from: Mutex<Option<(String, AppId)>>,

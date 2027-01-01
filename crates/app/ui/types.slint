@@ -143,6 +143,17 @@ export struct AppCard {
     tested: string,
     tested-short: string,
     tested-bad: bool,
+    // Where it is an add-on: what it is to its game ("Add-on", "Soundtrack") and the game
+    // it is for. "" for everything else.
+    adds-as: string,
+    adds-to: string,
+    // In a list, straight under the game it is for, which stands before it.
+    under: bool,
+    // The day it came out, as people write it ("26 September 2023"); or, where it is
+    // still to come, the day it is to. "" where its store does not say.
+    released: string,
+    // It is not out yet, by its store's word.
+    to-come: bool,
 }
 
 // What a pick at the top of the home page is shown with. A game's store has a wide
@@ -1501,6 +1512,10 @@ export global Store {
     // What is sold to add to the open game (its DLC), each opened like any app; and,
     // on an add-on's own page, the game it is for (no id where it is not one).
     in property <[AppCard]> add-ons;
+    // What other people made for it, each with a page of its own.
+    in property <[AppCard]> made-for-it;
+    // That there are more than these, where it is known or may be.
+    in property <string> made-for-it-more;
     // They cost nothing and are installed like apps (Flathub's), not sold (a game's).
     in property <bool> add-ons-free;
     in property <AppCard> add-on-to;
@@ -1596,6 +1611,9 @@ export global Store {
     // The source this app is installed from, where the page is on another source
     // of it that is not installed ("Flathub"): said beside that source's Install.
     in property <string> installed-elsewhere;
+    // What installing from this page takes the place of, or what is in its way ("It
+    // replaces wowup, another package of this app"): said in the same spot, before that.
+    in property <string> makes-way;
     callback problem-action();
     // What an install that goes in steps is doing right now ("Building it…"). Empty
     // for a plain download.
@@ -1792,6 +1810,8 @@ export global Store {
     in property <image> steam-qr;
     // The Steam app has read the code; the person has yet to approve.
     in property <bool> steam-qr-scanned;
+    // Why there is no code to scan; the other way to sign in is there all the same.
+    in property <string> steam-qr-problem;
     in property <bool> steam-available;
     in property <bool> steam-signed-in;
     // The app on the page is a Steam game.
@@ -1820,8 +1840,15 @@ export global Store {
     // 1 yes, 0 not now, 2 accept the terms, 3 stop or close, 4 remove, 5 read the terms.
     callback steam-key-answer(int);
     // GOG: 0 idle, 1 waiting for the sign-in window (or Crumpet Browser), 3 showing a
-    // code for the person's phone to scan.
+    // code for the person's phone to scan, 4 signed in and reading what they own.
     in property <int> gog-state;
+    // How much of the Epic library being read there is so far (GOG's comes all at once).
+    in property <int> reading-count;
+    // On a TV: the person went on with something else while that store's is read.
+    in property <bool> gog-reading-behind;
+    in property <bool> epic-reading-behind;
+    // A TV's web pages open in Crumpet Browser, which can be typed in from a phone.
+    in property <bool> tv-browser;
     // Signing in to GOG, Epic or Steam on a TV from another device: what to scan
     // (Steam has its own), the same as sixteen letters to type, and the page to open for
     // them. `phone-unreachable`: no other device can reach this one.
@@ -1833,7 +1860,7 @@ export global Store {
     in property <bool> sign-in-fetching;
     in property <bool> gog-available;
     // Epic: 0 idle, 1 waiting for the sign-in window (or Crumpet Browser) and for Epic, 3
-    // showing the codes for another device.
+    // showing the codes for another device, 4 signed in and reading what they own.
     in property <int> epic-state;
     in property <bool> epic-available;
     in property <bool> epic-signed-in;

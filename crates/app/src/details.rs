@@ -372,6 +372,7 @@ impl App {
         let here = self.state().of_project(&app_id);
         // Taken now, so it applies to this opening only and never to a later visit.
         let auto_install = self.install_when_loaded.lock().unwrap().take();
+        self.aur_update.lock().unwrap().take_if(|update| auto_install.as_ref() != Some(update));
         self.job(
             move |app| {
                 let catalog = app.catalog();
@@ -440,8 +441,10 @@ impl App {
                         app.ask_what_pacman_brings(ui);
                         // For one from Flathub: the same, of the parts it shares.
                         app.ask_what_flatpak_brings(ui);
+                        // For one from the AUR: which other package of the app it replaces.
+                        app.say_what_makes_way(ui);
                         // And what is sold to add to it, or the game it adds to.
-                        app.load_add_ons(ui);
+                        app.load_add_ons();
                         // A torrent the chosen client already has: how far it has got.
                         // (Its own page, or a project's that offers one Crumpet Market is fetching.)
                         let fetching = app.torrents.as_ref().is_some_and(|client| client.progress(&id).is_some());
@@ -626,6 +629,9 @@ impl App {
         let adds = AppId::parse(id).is_some_and(|id| has_add_ons(id.source));
         if !(switching && adds) {
             store.set_add_ons(ModelRc::default());
+            store.set_add_ons_free(false);
+            store.set_made_for_it(ModelRc::default());
+            store.set_made_for_it_more(SharedString::new());
         }
         store.set_is_favourite(self.state().is_favourite(id));
         let name = known.as_ref().map(|card| card.name.to_string()).unwrap_or_default();
@@ -695,7 +701,6 @@ impl App {
         store.set_license_kind(SharedString::new());
         store.set_technical(ModelRc::default());
         store.set_reviews_more(false);
-        store.set_add_ons_free(false);
         store.set_add_on_to(AppCard::default());
         self.clear_same(ui);
         self.clear_recipes(ui);
@@ -1320,6 +1325,65 @@ impl App {
         );
     }
 
+    /// An AUR package that takes the place of another of its app's says so by its button and
+    /// among its steps, before anything is done; or that it cannot, before a long build that would end so.
+    /// Asked of the AUR and pacman once the page has loaded, and again when more of the app's
+    /// sources, or what is installed, are known: what was said before is said no more.
+    pub(crate) fn say_what_makes_way(self: &Arc<Self>, ui: &AppWindow) {
+        let store = ui.global::<Store>();
+        let id = store.get_app().id.to_string();
+        let asked = {
+            let mut said = self.makes_way_said.lock().unwrap();
+            if said.id != id {
+                // (Counted on from page to page: one that is come back to is not told an older answer.)
+                *said = crate::MakesWay { id: id.clone(), asked: said.asked, ..Default::default() };
+                store.set_makes_way(SharedString::new());
+            }
+            said.asked += 1;
+            said.asked
+        };
+        let Some(name) = id.strip_prefix("aur:").map(str::to_string) else { return };
+        self.job(
+            move |app| {
+                use crumpet_fetch_install::install::aur::in_the_way;
+                let found = in_the_way(app.host.as_ref(), app.catalog().http().as_ref(), &name);
+                // (Not known, where the AUR or pacman does not answer: then nothing is said, and
+                // an install that would take something away stops and says what.)
+                let found = found.unwrap_or_default();
+                let others = found.names.join(", ");
+                match found.may_go {
+                    _ if others.is_empty() => (SharedString::new(), Vec::new()),
+                    true => (l(format!("It replaces {others}, another package of this app")), found.names),
+                    false => (
+                        l(format!(
+                            "Remove {others} first: something else needs it, or it is held back, so this cannot replace it"
+                        )),
+                        Vec::new(),
+                    ),
+                }
+            },
+            move |app, ui, (line, names)| {
+                let store = ui.global::<Store>();
+                let options = store.get_options();
+                let Some(mut row) = options.row_data(0).filter(|_| store.get_app().id == id.as_str()) else { return };
+                let mut said = app.makes_way_said.lock().unwrap();
+                if said.id != id || said.asked != asked {
+                    return;
+                }
+                said.names = names;
+                let before = std::mem::replace(&mut said.line, line.clone());
+                drop(said);
+                store.set_makes_way(line.clone());
+                let mut steps: Vec<SharedString> = row.steps.iter().filter(|step| *step != before).collect();
+                if !line.is_empty() {
+                    steps.push(line);
+                }
+                row.steps = ModelRc::new(VecModel::from(steps));
+                options.set_row_data(0, row);
+            },
+        );
+    }
+
     /// A Flathub app's button says the size of all that comes down for it, and its
     /// steps that some of it is shared: VLC says 55 MB, and a device without what it
     /// runs on fetched some 950 MB. Asked of Flatpak once the page has loaded.
@@ -1683,23 +1747,32 @@ impl App {
 
     /// A game's or an app's add-ons, and for an add-on what it is for. Extra: without an
     /// answer the page has neither.
-    pub(crate) fn load_add_ons(self: &Arc<Self>, ui: &AppWindow) {
+    pub(crate) fn load_add_ons(self: &Arc<Self>) {
         let Some(id) = self.current.lock().unwrap().details.as_ref().map(|d| d.summary.id.clone()) else { return };
-        if !has_add_ons(id.source) {
+        self.load_made_for_it(id.clone());
+        let known = crumpet_fetch_install::community::is_one(&id);
+        if !known && !has_add_ons(id.source) {
             return;
         }
         // Flathub's are not sold, and are for apps as much as for games: the page
-        // words them so.
-        ui.global::<Store>().set_add_ons_free(id.source == SourceKind::Flathub);
+        // words them so. (An extension is always an app's.)
+        let of_apps = matches!(id.source, SourceKind::Flathub | SourceKind::Extensions);
         let shown = id.to_string();
         self.job(
             move |app| {
                 let catalog = app.catalog();
-                Ok((catalog.add_ons(&id), catalog.add_on_to(&id)))
+                let game = catalog.add_on_to(&id);
+                // (A game that no store here put on the device is in no list of installed
+                // apps: World of Warcraft.)
+                let platform = app.platform.read().unwrap().clone();
+                let here = known
+                    && game
+                        .as_ref()
+                        .is_some_and(|game| crumpet_fetch_install::addons::is_here(&app.dirs, &platform, &game.id));
+                (catalog.add_ons(&id), game, here)
             },
-            move |app, ui, found: crumpet_fetch::Result<(Vec<AppSummary>, Option<AppSummary>)>| {
+            move |app, ui, (add_ons, game, here): (Vec<AppSummary>, Option<AppSummary>, bool)| {
                 let store = ui.global::<Store>();
-                let Ok((add_ons, game)) = found else { return };
                 if store.get_app().id != shown.as_str() {
                     return;
                 }
@@ -1711,9 +1784,36 @@ impl App {
                     }
                 }
                 store.set_add_ons(ModelRc::new(VecModel::from(cards)));
-                if let Some(card) = game.and_then(|game| app.cards(&[game]).iter().next()) {
+                store.set_add_ons_free(of_apps);
+                if let Some(mut card) = game.and_then(|game| app.cards(&[game]).iter().next()) {
+                    card.installed |= here;
                     store.set_add_on_to(card);
                 }
+                app.load_pictures(ui);
+            },
+        );
+    }
+
+    /// What other people made for it, which takes longer to ask for: several sites, one of
+    /// them for each add-on.
+    fn load_made_for_it(self: &Arc<Self>, id: AppId) {
+        let shown = id.to_string();
+        self.job(
+            move |app| app.catalog().community_add_ons(&id),
+            move |app, ui, found| {
+                let store = ui.global::<Store>();
+                if store.get_app().id != shown.as_str() {
+                    return;
+                }
+                let more = match (found.whole, found.more) {
+                    // (Nothing to have more of. What another source had is taken away.)
+                    _ if found.apps.is_empty() => SharedString::new(),
+                    (false, _) => l("Not every site answered, so there may be more."),
+                    (true, true) => l("There are more. Search for one by its name to find it."),
+                    (true, false) => SharedString::new(),
+                };
+                store.set_made_for_it_more(more);
+                store.set_made_for_it(app.cards(&found.apps));
                 app.load_pictures(ui);
             },
         );
@@ -1948,6 +2048,8 @@ impl App {
                 if here {
                     // Another source found, where the one shown has nothing here.
                     app.lead_elsewhere_if_better(ui);
+                    // One of them may be here already, and make way for this one.
+                    app.say_what_makes_way(ui);
                     app.show_app_sources(ui);
                     // A game now known to be on Steam too: what its page there asks of a computer.
                     if others.iter().any(|other| other.id.source == SourceKind::Steam) {

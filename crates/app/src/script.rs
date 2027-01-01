@@ -244,19 +244,36 @@ pub(crate) fn screenshot_after_script(
                                 let rows = vec![
                                     // One on sale.
                                     crate::AppCard {
-                                        was: "$29.99".into(),     // (not shown)
-                                        discount: "−30%".into(), // (not shown)
-                                        ..one("Phantom Liberty", "A spy-thriller expansion.", "$20.99", false) // (not shown)
+                                        was: "$29.99".into(),        // (not shown)
+                                        discount: "−30%".into(),    // (not shown)
+                                        released: "2023-09-26".into(), // (not shown)
+                                        rating: "92%".into(),        // (not shown)
+                                        rating_mark: "👍 92%".into(), // (not shown)
+                                        rating_said: "👍 92%  ·  61K reviews".into(), // (not shown)
+                                        ..one("Phantom Liberty", "A spy-thriller expansion: return as cyber-enhanced mercenary V and embark on a high-stakes mission of espionage and survival to save the NUSA President.", "$20.99", false) // (not shown)
                                     },
                                     one("Bonus content", "Soundtrack, art booklet and wallpapers.", "Free", false), // (not shown)
                                     one("REDmod", "The official tools for making mods.", "", true), // (not shown)
+                                    // One that is still to come.
+                                    crate::AppCard {
+                                        to_come: true,
+                                        ..one("The next chapter", "Where the story goes from here.", "", false) // (not shown)
+                                    },
                                     // One bought and not yet fetched.
                                     crate::AppCard {
                                         price: crate::l("Yours"),
-                                        ..one("Soundtrack", "The whole score.", "", false) // (not shown)
+                                        adds_as: crate::l("Soundtrack"),
+                                        released: "2020-12-10".into(), // (not shown)
+                                        ..one("Original score", "The whole score.", "", false) // (not shown)
                                     },
                                 ];
                                 store.set_add_ons(slint::ModelRc::new(slint::VecModel::from(rows)));
+                                let made = |at: usize| crate::AppCard {
+                                    byline: "someone".into(), // (not shown)
+                                    ..one(&format!("Made by a player {at}"), "Puts a map of everything you have not found yet on the screen.", "Free", at == 1) // (not shown)
+                                };
+                                let rows: Vec<crate::AppCard> = (1..15).map(made).collect();
+                                store.set_made_for_it(slint::ModelRc::new(slint::VecModel::from(rows)));
                             }
                             "news" => {
                                 // (not shown)
@@ -368,6 +385,11 @@ pub(crate) fn screenshot_after_script(
                                 store.set_phone_picture(crate::pictures::code_image("https://example.com/")); // (not shown)
                                 store.set_phone_page("oncrumpet.github.io/Crumpet-Market/signin".into()); // (not shown)
                                 store.set_epic_state(3);
+                            }
+                            // Signed in there, with a large library on its way. (Made up.)
+                            "reading" => {
+                                store.set_reading_count(412);
+                                store.set_epic_state(4);
                             }
                             // Steam's, which the demo's Steam approves at once.
                             "steam-sign-in" => {

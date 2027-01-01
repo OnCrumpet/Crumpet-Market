@@ -500,6 +500,7 @@ impl App {
                     lacks_fuse: false,
                     seen: Some(seen),
                     replaces: None,
+                    replacing: Vec::new(),
                     got: Vec::new(),
                     unattended: quiet,
                     only_first: false,

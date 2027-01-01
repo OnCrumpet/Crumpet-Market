@@ -3,11 +3,12 @@
 
 import { Sounds } from "@CrumpetKit";
 import { Theme } from "theme.slint";
+import { SettingsWords } from "settings-words.slint";
 import { Brief, Credit, CreditedNote, Detail, FactRow, OptionRow, SameRow, SourceSafety, SourceTab, Store, Weighed, CompareCell } from "types.slint";
-import { AppIcon, Chip, ChipRow, ChoiceChip, Button, ConfirmButton, SecondRing, Busy, ProblemLine, ProgressBar, DoneMark, Toggle, EmptyState, LimitBanner, SafetyMark, SafetyRows, SafetyTally, SearchField, Press, TextField, Callout, SummaryLines, ToggleRow, ChipRow, Strip } from "widgets.slint";
+import { AppIcon, Chip, ChipRow, ChoiceChip, Button, ConfirmButton, SecondRing, Busy, ProblemLine, ProgressBar, DoneMark, Toggle, EmptyState, LimitBanner, SafetyMark, SafetyRows, SafetyTally, SearchField, Press, TextField, Callout, SummaryLines, ToggleRow, ChipRow, Strip, WholeLine } from "widgets.slint";
 import { FamilyPanel } from "settings.slint";
 import { PluginPanel } from "plugin-settings.slint";
-import { AppArtCard, CardSaid, CheckSaid, OriginMark, Price, PriceTag, StarsSaid, TagChips, TorrentChip, SourceFit, SourceWords } from "lists.slint";
+import { AddOnCards, AppArtCard, CardSaid, CheckSaid, OriginMark, Price, PriceTag, StarsSaid, TagChips, TorrentChip, SourceFit, SourceWords } from "lists.slint";
 
 // Another source the same app can come from: the same five things about it, and
 // the way over to it.
@@ -207,7 +208,7 @@ export component OptionCard inherits Rectangle {
             VerticalLayout {
                 alignment: center;
                 Button {
-                    text: mine && busy ? @tr("Cancel") : option.handover ? option.verb : recommended && Store.installed-version != "" && Store.installed-version != "installed" && Store.newer(Store.app.id, Store.app.version, Store.installed-version) ? @tr("Update") : recommended && Store.installed-version != "" && option.verb == @tr("Install") ? @tr("Reinstall") : option.verb;
+                    text: mine && busy ? @tr("Cancel") : option.handover ? option.verb : recommended && Store.installed-version != "" && Store.installed-version != "installed" && Store.newer(Store.app.id, Store.app.version, Store.installed-version) ? @tr("Update") : recommended && Store.installed-version != "" && (option.verb == @tr("Install") || option.verb == @tr("Add to the game") || option.verb == @tr("Add to the app")) ? @tr("Reinstall") : option.verb;
                     primary: recommended && !(mine && busy);
                     // (Not from a source that was just left: the one chosen has not answered.)
                     enabled: (!busy && Store.switching-to == "") || mine;
@@ -1094,8 +1095,10 @@ component SignInNotice inherits Rectangle {
         spacing: 12px;
         Text {
             horizontal-stretch: 1;
-            text: !root.waiting ? @tr("Already own it on {}? Sign in to see if you can install it here.", root.store) : Store.page-sign-in == 4 ? @tr("Sign in on GOG's page in the window that opened. Close it to stop.") : @tr("Sign in on Epic's page in the window that opened. Close it to stop.");
+            text: !root.waiting ? @tr("Already own it on {}? Sign in to see if you can install it here.", root.store) : Store.page-sign-in-state == 4 ? SettingsWords.reading-now(root.store) : Store.page-sign-in == 4 ? @tr("Sign in on GOG's page in the window that opened. Close it to stop.") : @tr("Sign in on Epic's page in the window that opened. Close it to stop.");
             accessible-live-region: polite;
+            // (Without the count: a screen reader would say each new one.)
+            accessible-label: root.waiting && Store.page-sign-in-state == 4 ? SettingsWords.reading(root.store) : self.text;
             color: Theme.text;
             font-size: Theme.text-label;
             wrap: word-wrap;
@@ -1154,49 +1157,41 @@ component ExtrasPanel inherits VerticalLayout {
 // What is sold to add to a game, as its store lists it: each with its price, and
 // a page of its own one press away.
 component AddOnsPanel inherits VerticalLayout {
-    spacing: 10px;
-    Text { text: @tr("Add-ons"); color: Theme.text; font-size: Theme.text-heading; font-weight: 700; }
-    Text {
-        text: Store.add-ons-free ? @tr("To add to {}. Each is installed from its own page, and needs the app itself.", Store.app.name) : @tr("Sold separately, to add to {}. Each needs the game itself.", Store.app.name);
-        color: Theme.text-dim;
-        font-size: Theme.text-small;
-        wrap: word-wrap;
-    }
-    for card in Store.add-ons : Rectangle {
-        height: max(64px, row.preferred-height);
-        border-radius: Theme.corner-large;
-        background: touch.has-hover ? Theme.surface-2 : Theme.surface;
-        border-width: 1px;
-        border-color: Theme.stroke;
-        accessible-role: button;
-        accessible-label: @tr("Open {}", card.name);
-        accessible-action-default => { Store.open(card.id); }
-        touch := Press {
-            mouse-cursor: pointer;
-            clicked => { Store.open(card.id); }
+    // What other people made can be dozens: the first few, until all are asked for.
+    property <bool> all;
+    property <int> few: 12;
+    spacing: 12px;
+    if Store.add-ons.length > 0 : VerticalLayout {
+        spacing: 12px;
+        Text { text: @tr("Add-ons"); color: Theme.text; font-size: Theme.text-heading; font-weight: 700; }
+        Text {
+            text: Store.add-ons-free ? @tr("To add to {}. Each is installed from its own page, and needs the app itself.", Store.app.name) : @tr("Sold separately, to add to {}. Each needs the game itself.", Store.app.name);
+            color: Theme.text-dim;
+            font-size: Theme.text-small;
+            wrap: word-wrap;
         }
-        row := HorizontalLayout {
-            padding: 10px;
-            padding-left: 12px;
-            padding-right: 14px;
-            spacing: 12px;
-            VerticalLayout { alignment: center; AppIcon { initials: card.initials; tint: card.tint; icon: card.icon; size: 44px; may-widen: true; } }
-            VerticalLayout {
-                horizontal-stretch: 1;
-                alignment: center;
-                spacing: 2px;
-                HorizontalLayout {
-                    spacing: 8px;
-                    alignment: start;
-                    Text { text: card.name; color: Theme.text; font-size: Theme.text-label; font-weight: 700; overflow: elide; vertical-alignment: center; }
-                    if card.installed : Chip { text: @tr("Installed"); tone: Theme.ok; font-size: Theme.text-tiny; }
-                }
-                if card.summary != "" : Text { text: card.summary; color: Theme.text-dim; font-size: Theme.text-small; overflow: elide; }
-            }
-            VerticalLayout {
-                alignment: center;
-                Price { app: card; font-size: Theme.text-body; }
-            }
+        AddOnCards { cards: Store.add-ons; }
+    }
+    if Store.made-for-it.length > 0 : VerticalLayout {
+        padding-top: Store.add-ons.length > 0 ? 12px : 0px;
+        spacing: 12px;
+        Text { text: @tr("Made by other people"); color: Theme.text; font-size: Theme.text-heading; font-weight: 700; }
+        Text {
+            text: @tr("Free, to add to {0}. The makers of {0} didn't make or check these.", Store.app.name);
+            color: Theme.text-dim;
+            font-size: Theme.text-small;
+            wrap: word-wrap;
+        }
+        AddOnCards { cards: Store.made-for-it; most: root.all ? self.cards.length : root.few; }
+        if !root.all && Store.made-for-it.length > root.few : HorizontalLayout {
+            alignment: start;
+            Button { text: @tr("Show all {}", Store.made-for-it.length); primary: false; clicked => { root.all = true; } }
+        }
+        if Store.made-for-it-more != "" && (root.all || Store.made-for-it.length <= root.few) : Text {
+            text: Store.made-for-it-more;
+            color: Theme.text-dim;
+            font-size: Theme.text-small;
+            wrap: word-wrap;
         }
     }
 }
@@ -1461,12 +1456,9 @@ component GitHubLeave inherits VerticalLayout {
     if Store.signin-state == 1 : Busy { }
     if Store.signin-state == 2 : VerticalLayout {
         spacing: 10px;
-        Text {
-            text: @tr("On this or any other device, open github.com/login/device and enter this code:");
-            color: Theme.text;
-            font-size: Theme.text-body;
-            wrap: word-wrap;
-        }
+        Text { text: @tr("On this or any other device, open this page:"); color: Theme.text; font-size: Theme.text-body; wrap: word-wrap; }
+        WholeLine { text: SettingsWords.github-page; size: 20px; colour: Theme.accent; }
+        Text { text: @tr("Then enter this code:"); color: Theme.text; font-size: Theme.text-body; wrap: word-wrap; }
         Text {
             text: Store.signin-code;
             color: Theme.text;
@@ -2498,7 +2490,7 @@ export component DetailsBody inherits Rectangle {
     property <bool> blocked: Store.app.alert != "";
     // Waiting its turn: a press takes it out of the queue, and the button says so.
     property <bool> paused: mine && Store.install-state == 4;
-    property <string> action: mine && busy ? @tr("Cancel") : paused ? @tr("Resume") : Store.queued ? @tr("Queued · take it out") : outside ? @tr("Update") : open-instead ? @tr("Open") : is-update ? @tr("Update") : Store.installed-version != "" && (best.verb == @tr("Install") || best.verb == @tr("Build and install")) ? @tr("Reinstall") : blocked && best.verb == @tr("Install") ? @tr("Install anyway") : best.verb;
+    property <string> action: mine && busy ? @tr("Cancel") : paused ? @tr("Resume") : Store.queued ? @tr("Queued · take it out") : outside ? @tr("Update") : open-instead ? @tr("Open") : is-update ? @tr("Update") : Store.installed-version != "" && (best.verb == @tr("Install") || best.verb == @tr("Build and install") || best.verb == @tr("Add to the game") || best.verb == @tr("Add to the app")) ? @tr("Reinstall") : blocked && best.verb == @tr("Install") ? @tr("Install anyway") : best.verb;
     function act() {
         if (mine && busy) {
             Store.cancel-install();
@@ -2529,7 +2521,7 @@ export component DetailsBody inherits Rectangle {
     property <bool> untold: Store.about == "" && Store.unavailable == "" && !Store.details-loading;
     pure function tab-there(t: int) -> bool {
         return t == 0 || t == 4
-            || (t == 7 && Store.add-ons.length > 0)
+            || (t == 7 && Store.add-ons.length + Store.made-for-it.length > 0)
             || (t == 8 && (Store.news.length > 0 || Store.notes != ""))
             || (t == 5 && root.has-manage)
             || (t == 6 && Store.achievements-summary != "")
@@ -2705,6 +2697,7 @@ export component DetailsBody inherits Rectangle {
         : root.waiting ? @tr("It starts when the download before it has finished.")
         : root.failed ? Store.install-message
         : root.main-off && Store.unavailable != "" ? Store.unavailable
+        : Store.makes-way != "" && !Store.details-loading ? Store.makes-way
         : Store.installed-elsewhere != "" ? @tr("Installed from {}", Store.installed-elsewhere) : "";
     property <bool> problem-here: root.failed && !root.going && Store.details-error == "" && Store.install-problem.summary != "";
     property <color> band-colour: Theme.surface-2;
@@ -3213,7 +3206,7 @@ export component DetailsBody inherits Rectangle {
                         spacing: compact ? 18px : 24px;
                         TabWord { text: @tr("Overview"); on: root.tab == 0; clicked => { root.tab-go(0); } }
                         if root.tab-there(10) : TabWord { text: @tr("Plugin"); on: root.tab == 10; clicked => { root.tab-go(10); } }
-                        if root.tab-there(7) : TabWord { text: @tr("Add-ons"); count: Store.add-ons.length; on: root.tab == 7; clicked => { root.tab-go(7); } }
+                        if root.tab-there(7) : TabWord { text: @tr("Add-ons"); count: Store.add-ons.length + Store.made-for-it.length; on: root.tab == 7; clicked => { root.tab-go(7); } }
                         if root.tab-there(5) : TabWord { text: @tr("Manage"); on: root.tab == 5; clicked => { root.tab-go(5); } }
                         if root.tab-there(6) : TabWord { text: @tr("Achievements"); on: root.tab == 6; clicked => { root.tab-go(6); } }
                         if root.tab-there(1) : TabWord { text: @tr("Files and versions"); count: Store.options.length + Store.hidden.length > 1 ? Store.options.length + Store.hidden.length : ""; on: root.tab == 1; clicked => { root.tab-go(1); } }
@@ -3952,7 +3945,7 @@ export component DetailsBody inherits Rectangle {
             if root.tab == 10 : PluginPanel { compact: root.compact; on-app: true; }
 
             // What is sold to add to the game.
-            if root.tab == 7 && (Store.add-ons.length > 0) : AddOnsPanel { }
+            if root.tab == 7 && (Store.add-ons.length + Store.made-for-it.length > 0) : AddOnsPanel { }
 
             // Which of its achievements the person has.
             if root.tab == 6 && (Store.achievements-summary != "") : AchievementsPanel { }
