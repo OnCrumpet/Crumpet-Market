@@ -32,6 +32,10 @@ msgctxt "TvQuestion"
 msgid "A game controller is connected. Crumpet Market has a layout with large text for the sofa, driven with the arrow keys of a remote or keyboard. You can change this later in Settings."
 msgstr "已连接游戏手柄。Crumpet Market 有适合在沙发上使用的大字布局，可用遥控器或键盘的方向键操作。之后可在“设置”中更改。"
 
+msgctxt "SettingsWords"
+msgid "A large library takes a few minutes. You can carry on: it goes on by itself, and you are told when it is done. Keep Crumpet Market open until then."
+msgstr "游戏库较大时需要几分钟。你可以先做别的事：读取会自行继续，完成后会通知你。在此之前请不要关闭 Crumpet Market。"
+
 msgctxt "TvSignIn"
 msgid "A phone cannot reach this TV: no home network was found. Sign in on this TV instead."
 msgstr "手机无法连接到这台电视：没有找到家庭网络。请改为在这台电视上登录。"
@@ -846,6 +850,10 @@ msgctxt "PluginPanel"
 msgid "Cancel signing in"
 msgstr "取消登录"
 
+msgctxt "SteamAccount"
+msgid "Cancel signing in"
+msgstr "取消登录"
+
 msgctxt "TvShell"
 msgid "Cancel signing in"
 msgstr "取消登录"
@@ -865,6 +873,10 @@ msgstr "取消更新 {}"
 msgctxt "DetailsBody"
 msgid "Cancel {}"
 msgstr "取消 {}"
+
+msgctxt "TvSignIn"
+msgid "Carry on meanwhile"
+msgstr "先做别的事"
 
 msgctxt "CategoryGrid"
 msgid "Categories"
@@ -1017,6 +1029,10 @@ msgstr "输入完后选择“完成”。按返回可收起键盘。"
 msgctxt "TvShell"
 msgid "Choose enter when it is typed. Back cancels."
 msgstr "输入完成后选择“确定”。按返回键取消。"
+
+msgctxt "SteamAccount"
+msgid "Choose how to sign in:"
+msgstr "选择登录方式："
 
 msgctxt "SettingsCards"
 msgid "Choose in Plugins"
@@ -2148,10 +2164,6 @@ msgctxt "SettingsWords"
 msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown, except from GitHub, GitLab and Codeberg, where anyone can publish: from there, only what people picked is offered."
 msgstr "为较大儿童评级的游戏和应用也会被排除，依据你所在国家的评级（PEGI、ESRB、USK）或应用自身的评级。许多应用没有评级，这些应用会显示。但 GitHub、GitLab 和 Codeberg 除外，因为任何人都可以在那里发布：来自这些地方的，只提供由人挑选的应用。"
 
-msgctxt "OwnedGames"
-msgid "Games you own there and have not installed. Open one to install it."
-msgstr "你在那里拥有但尚未安装的游戏。打开其中一个即可安装。"
-
 msgctxt "SettingsWords"
 msgid "Games you put on your Steam or GOG wishlist are added to your Favourites, where Crumpet Market shows their price and tells you when one goes on sale. Crumpet Market looks when you sign in, then again from time to time: GOG's a few times a day, and Steam's whenever your Steam library is brought up to date. A game you take out of your Favourites is not added again."
 msgstr "你加入 Steam 或 GOG 愿望单的游戏会加入你的收藏，Crumpet Market 会在那里显示价格，并在有游戏促销时告诉你。Crumpet Market 会在你登录时查看，之后不时再看：GOG 的每天几次，Steam 的则在你的 Steam 库更新时。你从收藏中移除的游戏不会再被加入。"
@@ -2235,6 +2247,10 @@ msgstr "退回到之前的系统"
 msgctxt "ListenBody"
 msgid "Go on listening"
 msgstr "继续收听"
+
+msgctxt "ShelfLetters"
+msgid "Go to {}"
+msgstr "跳到 {}"
 
 msgctxt "CheckSaid"
 msgid "Good"
@@ -2494,6 +2510,10 @@ msgid "Installed"
 msgstr "已安装"
 
 msgctxt "DetailsBody"
+msgid "Installed"
+msgstr "已安装"
+
+msgctxt "ShelfTile"
 msgid "Installed"
 msgstr "已安装"
 
@@ -3498,6 +3518,10 @@ msgctxt "SteamAccount"
 msgid "OK"
 msgstr "确定"
 
+msgctxt "TvSignIn"
+msgid "OK"
+msgstr "确定"
+
 msgctxt "TvShell"
 msgid "OK changes it"
 msgstr "确定以更改"
@@ -3606,6 +3630,10 @@ msgctxt "PluginsBody"
 msgid "On GitHub since"
 msgstr "在 GitHub 上的时间"
 
+msgctxt "TvSignIn"
+msgid "On any other device"
+msgstr "在其他任何设备上"
+
 msgctxt "SaleBanner"
 msgid "On sale now"
 msgstr "正在促销"
@@ -3622,17 +3650,21 @@ msgctxt "SoundNow"
 msgid "On the air"
 msgstr "直播中"
 
+msgctxt "SteamByPage"
+msgid "On this device"
+msgstr "在此设备上"
+
 msgctxt "GitHubAccount"
-msgid "On this or any other device, open github.com/login/device and enter this code:"
-msgstr "在此设备或其他任何设备上打开 github.com/login/device 并输入此代码："
+msgid "On this or any other device, open this page:"
+msgstr "在此设备或其他任何设备上打开此页面："
 
 msgctxt "GitHubLeave"
-msgid "On this or any other device, open github.com/login/device and enter this code:"
-msgstr "在此设备或其他任何设备上打开 github.com/login/device 并输入此代码："
+msgid "On this or any other device, open this page:"
+msgstr "在此设备或其他任何设备上打开此页面："
 
 msgctxt "TvShell"
-msgid "On this or any other device, open github.com/login/device and enter this code:"
-msgstr "在此设备或其他任何设备上打开 github.com/login/device 并输入此代码："
+msgid "On this or any other device, open this page:"
+msgstr "在此设备或其他任何设备上打开此页面："
 
 msgctxt "ComparePanel"
 msgid "On this page"
@@ -3701,6 +3733,10 @@ msgstr "打开"
 msgctxt "StoreTray"
 msgid "Open Crumpet Market"
 msgstr "打开 Crumpet Market"
+
+msgctxt "SteamByPage"
+msgid "Open Steam's page"
+msgstr "打开 Steam 的页面"
 
 msgctxt "SettingsCards"
 msgid "Open downloads folder"
@@ -3798,6 +3834,14 @@ msgctxt "SystemBody"
 msgid "Open the full log"
 msgstr "打开完整日志"
 
+msgctxt "PluginPanel"
+msgid "Open this page:"
+msgstr "打开此页面："
+
+msgctxt "TvSignIn"
+msgid "Open this page:"
+msgstr "打开此页面："
+
 msgctxt "ActivityBox"
 msgid "Open {}"
 msgstr "打开{}"
@@ -3881,6 +3925,14 @@ msgstr "或输入文件夹的完整路径并按 Enter"
 msgctxt "PluginsBody"
 msgid "Order"
 msgstr "排序"
+
+msgctxt "ShelfBody"
+msgid "Order: {}"
+msgstr "顺序：{}"
+
+msgctxt "TvShelf"
+msgid "Order: {}"
+msgstr "顺序：{}"
 
 msgctxt "SettingsCards"
 msgid "Other devices"
@@ -4338,13 +4390,17 @@ msgctxt "SafetyRows"
 msgid "Publisher"
 msgstr "发布者"
 
-msgctxt "SteamAccount"
+msgctxt "SteamByApp"
 msgid "QR code to scan with the Steam app"
 msgstr "供 Steam 应用扫描的二维码"
 
 msgctxt "TvSignIn"
 msgid "QR code to scan with the Steam app"
 msgstr "供 Steam 应用扫描的二维码"
+
+msgctxt "GitHubAccount"
+msgid "QR code to scan with your phone's camera"
+msgstr "用手机相机扫描的二维码"
 
 msgctxt "PluginPanel"
 msgid "QR code to scan with your phone's camera"
@@ -4470,6 +4526,10 @@ msgctxt "SummaryLines"
 msgid "Read more of what it is"
 msgstr "阅读更多内容"
 
+msgctxt "SettingsWords"
+msgid "Read so far: {}"
+msgstr "已读取：{}"
+
 msgctxt "DetailsBody"
 msgid "Read the full review"
 msgstr "阅读完整评测"
@@ -4509,6 +4569,10 @@ msgstr "阅读 {}"
 msgctxt "TvShell"
 msgid "Reading"
 msgstr "阅读"
+
+msgctxt "SettingsWords"
+msgid "Reading your {} library…"
+msgstr "正在读取你的 {} 库…"
 
 msgctxt "PluginsBody"
 msgid "Ready to set up on this device"
@@ -4922,23 +4986,19 @@ msgctxt "TvShell"
 msgid "Scan a code with your phone, open a link on any device, or sign in on this handheld."
 msgstr "用手机扫描二维码、在任意设备上打开链接，或在这台掌机上登录。"
 
-msgctxt "SteamAccount"
-msgid "Scan this with the Steam app on your phone and approve the sign-in there."
-msgstr "用手机上的 Steam 应用扫描此码，并在应用中批准登录。"
-
-msgctxt "TvSignIn"
-msgid "Scan this with the Steam app on your phone, or open {} and enter this code:"
-msgstr "用手机上的 Steam 应用扫描，或打开 {} 并输入此代码："
+msgctxt "GitHubAccount"
+msgid "Scan this with your phone, or open this page on any device:"
+msgstr "用手机扫描此码，或在任何设备上打开此页面："
 
 msgctxt "PluginPanel"
-msgid "Scan this with your phone, or open {} and enter this code:"
-msgstr "用手机扫描此码，或打开 {} 并输入此代码："
+msgid "Scan this with your phone, or open this page on any device:"
+msgstr "用手机扫描此码，或在任何设备上打开此页面："
 
 msgctxt "TvSignIn"
-msgid "Scan this with your phone, or open {} and enter this code:"
-msgstr "用手机扫描此码，或打开 {} 并输入此代码："
+msgid "Scan with your phone"
+msgstr "用手机扫描"
 
-msgctxt "SteamAccount"
+msgctxt "SteamByApp"
 msgid "Scanned. Approve it in the Steam app."
 msgstr "已扫描。请在 Steam 应用中批准。"
 
@@ -5406,14 +5466,6 @@ msgctxt "LibraryBody"
 msgid "Show all installed apps"
 msgstr "显示所有已安装的应用"
 
-msgctxt "LibraryBody"
-msgid "Show all of your Epic games"
-msgstr "显示你的全部 Epic 游戏"
-
-msgctxt "LibraryBody"
-msgid "Show all of your GOG games"
-msgstr "显示你的全部 GOG 游戏"
-
 msgctxt "Clamped"
 msgid "Show all of {}"
 msgstr "显示 {} 的全部内容"
@@ -5442,10 +5494,6 @@ msgctxt "MobileShell"
 msgid "Show all {}"
 msgstr "显示全部 {}"
 
-msgctxt "OwnedGames"
-msgid "Show all {}"
-msgstr "显示全部 {}"
-
 msgctxt "SystemBody"
 msgid "Show all {}"
 msgstr "显示全部 {}"
@@ -5458,10 +5506,6 @@ msgctxt "LibraryBody"
 msgid "Show fewer"
 msgstr "显示更少"
 
-msgctxt "OwnedGames"
-msgid "Show fewer"
-msgstr "显示更少"
-
 msgctxt "SystemBody"
 msgid "Show fewer"
 msgstr "显示更少"
@@ -5469,14 +5513,6 @@ msgstr "显示更少"
 msgctxt "LibraryBody"
 msgid "Show fewer installed apps"
 msgstr "显示较少已安装的应用"
-
-msgctxt "LibraryBody"
-msgid "Show fewer of your Epic games"
-msgstr "显示较少的 Epic 游戏"
-
-msgctxt "LibraryBody"
-msgid "Show fewer of your GOG games"
-msgstr "显示较少的 GOG 游戏"
 
 msgctxt "ActivityBox"
 msgid "Show in folder"
@@ -5636,10 +5672,6 @@ msgctxt "TvShell"
 msgid "Sign in"
 msgstr "登录"
 
-msgctxt "SteamAccount"
-msgid "Sign in in a browser"
-msgstr "在浏览器中登录"
-
 msgctxt "EpicAccount"
 msgid "Sign in on Epic's page in the window that opened. Close it to stop."
 msgstr "在打开的窗口中的 Epic 页面上登录。关闭窗口即可停止。"
@@ -5667,6 +5699,10 @@ msgstr "在 Crumpet Browser 中的 Steam 页面登录，然后共享你的 Steam
 msgctxt "SteamAccount"
 msgid "Sign in on Steam's page in the window that opened. Close it to stop."
 msgstr "在打开的窗口中的 Steam 页面上登录。关闭窗口即可停止。"
+
+msgctxt "TvSignIn"
+msgid "Sign in on the page it opens. That page tells you what to copy and paste at the end."
+msgstr "在打开的页面上登录。最后要复制和粘贴什么，该页面会告诉你。"
 
 msgctxt "TvSignIn"
 msgid "Sign in on this TV"
@@ -5705,12 +5741,8 @@ msgid "Sign in to GitHub for more searches an hour"
 msgstr "登录 GitHub，每小时可搜索更多次"
 
 msgctxt "SteamAccount"
-msgid "Sign in to Steam in a browser"
-msgstr "在浏览器中登录 Steam"
-
-msgctxt "SteamAccount"
-msgid "Sign in to Steam with a QR code"
-msgstr "用二维码登录 Steam"
+msgid "Sign in to Steam"
+msgstr "登录 Steam"
 
 msgctxt "TvShell"
 msgid "Sign in to Steam, to see what you own"
@@ -5721,8 +5753,8 @@ msgid "Sign in to see which GOG games you already own. Crumpet Market keeps the 
 msgstr "登录以查看您已拥有哪些 GOG 游戏。Crumpet Market 会把 GOG 给它的密钥与您的其他登录信息保存在同一处，以便获取您的游戏；退出登录会将其删除。"
 
 msgctxt "SettingsWords"
-msgid "Sign in to see which Steam games you already own and how long you have played them. Crumpet Market keeps that list on this device. Choose how:"
-msgstr "登录以查看你已拥有哪些 Steam 游戏以及各玩了多久。Crumpet Market 将该列表保存在此设备上。选择方式："
+msgid "Sign in to see which Steam games you already own and how long you have played them. Crumpet Market keeps that list on this device."
+msgstr "登录以查看你已拥有哪些 Steam 游戏以及各玩了多久。Crumpet Market 将该列表保存在此设备上。"
 
 msgctxt "SettingsWords"
 msgid "Sign in to see your Epic games here, install them and start them. Epic's own sign-in page opens, and your password goes to Epic alone. Epic has no official way for other apps to do this: Crumpet Market uses Legendary, an open program made for it, which is fetched when you first sign in. It can stop working when Epic changes something. Your sign-in is kept in the same place as your others; signing out removes it."
@@ -5751,10 +5783,6 @@ msgstr "登录 {}"
 msgctxt "GitHubAccount"
 msgid "Sign in with GitHub"
 msgstr "使用 GitHub 登录"
-
-msgctxt "SteamAccount"
-msgid "Sign in with a QR code"
-msgstr "用二维码登录"
 
 msgctxt "EpicAccount"
 msgid "Sign out"
@@ -6060,7 +6088,7 @@ msgctxt "TvSignIn"
 msgid "Steam gives Crumpet Market a key to your account. Crumpet Market uses it once to read what you own, then throws it away."
 msgstr "Steam 会给 Crumpet Market 一把访问你账户的密钥。Crumpet Market 只用它读取一次你拥有的内容，随后丢弃。"
 
-msgctxt "SteamAccount"
+msgctxt "SteamByPage"
 msgid "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself, and stays signed in so that it can bring them up to date about once a day, unseen. Your Steam sign-in stays in that window: Crumpet Market never gets it."
 msgstr "Steam 自己的登录页面会在一个小窗口中打开。该窗口自己向 Steam 询问你拥有的游戏和时长，并保持登录，以便大约每天在后台更新一次。你的 Steam 登录留在那个窗口里：Crumpet Market 从不会拿到它。"
 
@@ -6308,7 +6336,7 @@ msgctxt "Welcome"
 msgid "The apps come from many different places, and Crumpet Market does not review them. Only install what you trust."
 msgstr "应用来自许多不同的地方，Crumpet Market 不审核它们。请只安装你信任的应用。"
 
-msgctxt "SteamAccount"
+msgctxt "SteamByApp"
 msgid "The code refreshes by itself."
 msgstr "二维码会自动刷新。"
 
@@ -6445,8 +6473,32 @@ msgid "Themes"
 msgstr "主题"
 
 msgctxt "TvSignIn"
-msgid "There, you are asked for the code above: note it first."
-msgstr "那里会要求输入上面的代码：请先记下来。"
+msgid "Then enter the code on this screen."
+msgstr "然后输入此屏幕上的代码。"
+
+msgctxt "GitHubAccount"
+msgid "Then enter this code:"
+msgstr "然后输入此代码："
+
+msgctxt "GitHubLeave"
+msgid "Then enter this code:"
+msgstr "然后输入此代码："
+
+msgctxt "PluginPanel"
+msgid "Then enter this code:"
+msgstr "然后输入此代码："
+
+msgctxt "TvShell"
+msgid "Then enter this code:"
+msgstr "然后输入此代码："
+
+msgctxt "TvSignIn"
+msgid "Then enter this code:"
+msgstr "然后输入此代码："
+
+msgctxt "TvSignIn"
+msgid "There, you are asked for the code on this screen: note it first."
+msgstr "那里会要求输入此屏幕上的代码：请先记下来。"
 
 msgctxt "ProtonCards"
 msgid "These apply to every Windows app, unless an app below says otherwise."
@@ -6604,7 +6656,19 @@ msgctxt "PluginsBody"
 msgid "Try again"
 msgstr "重试"
 
+msgctxt "ShelfBody"
+msgid "Try again"
+msgstr "重试"
+
 msgctxt "SoundSection"
+msgid "Try again"
+msgstr "重试"
+
+msgctxt "SteamByApp"
+msgid "Try again"
+msgstr "重试"
+
+msgctxt "TvShelf"
 msgid "Try again"
 msgstr "重试"
 
@@ -6675,6 +6739,10 @@ msgstr "输入名称并按 Enter，或粘贴项目链接。仅列出能在此设
 msgctxt "TvShell"
 msgid "Type a name, then press OK"
 msgstr "输入名称，然后按 OK"
+
+msgctxt "TvSignIn"
+msgid "Type here, or on your phone."
+msgstr "可在这里输入，也可在手机上输入。"
 
 msgctxt "DetailsBody"
 msgid "UNSUPPORTED ON STEAM DECK"
@@ -7076,7 +7144,7 @@ msgctxt "TvShell"
 msgid "WORKS ON TVS"
 msgstr "电视可用"
 
-msgctxt "SteamAccount"
+msgctxt "SteamByApp"
 msgid "Waiting for the Steam app…"
 msgstr "正在等待 Steam 应用…"
 
@@ -7408,6 +7476,14 @@ msgctxt "SettingsCards"
 msgid "Wishlists"
 msgstr "愿望单"
 
+msgctxt "SteamByApp"
+msgid "With the Steam app"
+msgstr "使用 Steam 应用"
+
+msgctxt "TvSignIn"
+msgid "With the Steam app"
+msgstr "使用 Steam 应用"
+
 msgctxt "ComparePanel"
 msgid "With your own IsThereAnyDeal key, in Settings › Accounts, every authorised store's price and the lowest it has been are shown here too."
 msgstr "有了你自己的 IsThereAnyDeal 密钥（设置 › 账户），这里还会显示每家授权商店的价格和历史最低价。"
@@ -7619,14 +7695,6 @@ msgstr "系统的密钥环已锁定或没有响应。在密钥环解锁的情况
 msgctxt "ComparePanel"
 msgid "Yours"
 msgstr "已拥有"
-
-msgctxt "LibraryBody"
-msgid "Yours on Epic"
-msgstr "你在 Epic 上的游戏"
-
-msgctxt "LibraryBody"
-msgid "Yours on GOG"
-msgstr "你在 GOG 上的游戏"
 
 msgctxt "ExtrasPanel"
 msgid "Yours with the game on GOG. Each is saved to your downloads folder."
@@ -7941,6 +8009,10 @@ msgstr "{} 星（满分 5 星）"
 msgctxt "TvReviewBanner"
 msgid "{} stars out of 5"
 msgstr "{} 星（满分 5 星）"
+
+msgctxt "TvSignIn"
+msgid "{}'s own page opens here."
+msgstr "{} 自己的页面会在这里打开。"
 
 msgctxt "RecipePanel"
 msgid "{}, chosen"

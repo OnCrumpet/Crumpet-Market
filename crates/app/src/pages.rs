@@ -1181,23 +1181,8 @@ impl App {
             cards.extend(crate::one::once_each(state.favourites.iter().map(|f| self.favourite_card(f)).collect()));
             tv_library.push(section("Favourites", cards));
         }
-        // What the person owns on GOG and has not installed: each opens its page,
-        // where its installer is fetched with their sign-in.
-        let yours = self.gog_owned_cards(&state);
-        if !yours.is_empty() {
-            tv_library.push(section("Yours on GOG", yours.clone()));
-        }
-        if let Some(made) = crate::models::put(store.get_owned(), yours) {
-            store.set_owned(made);
-        }
-        // And on Epic, in the same way.
-        let yours = self.epic_owned_cards(&state);
-        if !yours.is_empty() {
-            tv_library.push(section("Yours on Epic", yours.clone()));
-        }
-        if let Some(made) = crate::models::put(store.get_owned_epic(), yours) {
-            store.set_owned_epic(made);
-        }
+        // What the person owns in a store, here or not, has a page of its own.
+        self.show_shelf(ui);
         if let Some(made) = crate::models::put_sections(store.get_tv_library_rows(), tv_library) {
             store.set_tv_library_rows(made);
         }
