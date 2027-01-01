@@ -3,7 +3,8 @@
 //! the interface for one takes its line out. (Another Crumpet app may have put one in the
 //! library they share: it is listed, and neither opened nor asked about.)
 
-use crumpet_fetch::model::SourceKind;
+use crumpet_fetch::library::InstalledApp;
+use crumpet_fetch::model::{AppId, SourceKind};
 
 /// The sources that are left out: not searched, and not in the lists to choose from.
 pub(crate) const SOURCES: [SourceKind; 3] = [
@@ -18,6 +19,12 @@ pub(crate) const SOURCES: [SourceKind; 3] = [
 /// Is this one of them?
 pub(crate) fn is(kind: SourceKind) -> bool {
     SOURCES.contains(&kind)
+}
+
+/// Does nobody here look for newer versions of it, so that nobody says it is up to date? So of
+/// what has none any more, and of what the Crumpet app that installed it looks after.
+pub(crate) fn unwatched(app: &InstalledApp) -> bool {
+    app.without_updates() || AppId::parse(&app.id).is_some_and(|id| is(id.source))
 }
 
 #[cfg(test)]

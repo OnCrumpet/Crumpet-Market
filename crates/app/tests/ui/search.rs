@@ -1951,11 +1951,14 @@ fn a_link_to_what_has_no_page_yet_is_searched_for() {
 #[test]
 fn what_another_crumpet_app_saved_is_listed_but_has_no_page_yet() {
     let seed = r#"{"settings":{"welcomed":true},
-        "library":[{"id":"itch:quillworks/lantern-hollow","name":"Lantern Hollow","version":"1"}],
+        "library":[{"id":"itch:quillworks/lantern-hollow","name":"Lantern Hollow","version":"1"},
+            {"id":"flathub:io.quillpad.Quillpad","name":"Quillpad","version":"9999"}],
         "favourites":[{"id":"freetogame:1","name":"Tidewater"}]}"#;
     for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
         let s = start_with("linux-x64-debian", shell, Some(seed));
-        assert_eq!(s.store().get_library().row_count(), 1, "{shell:?}");
+        assert_eq!(s.store().get_library().row_count(), 2, "{shell:?}");
+        // Nothing of it can be installed from here, so "Install them all" does not count it.
+        assert_eq!(s.store().get_favourites_to_install(), 0, "{shell:?}");
         for id in ["itch:quillworks/lantern-hollow", "freetogame:1"] {
             s.app.open(&s.ui, id);
             assert!(!s.store().get_details_open(), "{shell:?}: {id}");
@@ -1964,6 +1967,14 @@ fn what_another_crumpet_app_saved_is_listed_but_has_no_page_yet() {
         s.app.open_target(&s.ui, "freetogame:abc");
         assert!(!s.store().get_details_open(), "{shell:?}");
         s.app.check_updates(&s.ui, true);
-        assert!(!s.store().get_toast().contains("check 1 app"), "{shell:?}: {}", s.store().get_toast());
+        // (Not "up to date": nobody looked at the one from elsewhere.)
+        assert_eq!(s.store().get_toast(), "No updates found", "{shell:?}");
+        assert!(s.store().get_some_without_updates(), "{shell:?}");
+        // The page that is open stays, and Back from it does not lead to itself.
+        s.app.open(&s.ui, "flathub:io.quillpad.Quillpad");
+        s.app.open(&s.ui, "freetogame:1");
+        assert_eq!(s.store().get_app().id, "flathub:io.quillpad.Quillpad", "{shell:?}");
+        s.app.details_back(&s.ui);
+        assert!(!s.store().get_details_open(), "{shell:?}");
     }
 }

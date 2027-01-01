@@ -128,6 +128,9 @@ impl App {
     /// Open an app's page. A thing known at several sources opens on the one the
     /// person has (see `lead_of`); [`App::switch_source`] opens the one named.
     pub fn open(self: &Arc<Self>, ui: &AppWindow, id: &str) {
+        if self.has_no_page_yet(ui, id) {
+            return;
+        }
         self.look_for_jan(id);
         // From results narrowed to one source, the person asked for that source's:
         // its page is on that source (see `open_named`).
@@ -164,6 +167,9 @@ impl App {
     /// filter. It opened on whichever source was installed, which is not what was
     /// asked for: the others are a tab away, marked.
     pub fn open_named(self: &Arc<Self>, ui: &AppWindow, id: &str) {
+        if self.has_no_page_yet(ui, id) {
+            return;
+        }
         self.look_for_jan(id);
         self.remember_page_left(ui, id);
         ui.global::<Store>().set_opened_at_for(SharedString::new());
@@ -184,6 +190,16 @@ impl App {
             Some(id) => self.open_named(ui, &id.to_string()),
             None => self.open_named(ui, target),
         }
+    }
+
+    /// Is this of a source whose pages are not built yet (see `not_yet`)? Said so, and the page
+    /// that is open stays as it is.
+    fn has_no_page_yet(&self, ui: &AppWindow, id: &str) -> bool {
+        let none = AppId::parse(id).is_some_and(|id| crate::not_yet::is(id.source));
+        if none {
+            self.toast(ui, "Crumpet Market has no page for this yet.", true);
+        }
+        none
     }
 
     fn remember_page_left(&self, ui: &AppWindow, id: &str) {
@@ -325,8 +341,8 @@ impl App {
         }
         // Every page is come to through here, also from what another Crumpet app wrote in the
         // library they share.
-        if AppId::parse(id).is_some_and(|id| crate::not_yet::is(id.source)) {
-            return self.toast(ui, "Crumpet Market has no page for this yet.", true);
+        if self.has_no_page_yet(ui, id) {
+            return;
         }
         // Something for adults: ask first, once, or for the PIN; never in Family mode.
         let listed_adult = find_card(&store, id).is_some_and(|card| card.adult)

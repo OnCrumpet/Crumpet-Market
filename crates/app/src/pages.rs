@@ -4,7 +4,7 @@
 use crate::cards::{at_the_top, spread_shares, tint_for, version_known};
 use crate::home_tabs::{self, HomeTab, Narrowed};
 use crate::library::no_more_updates;
-use crate::state::{now_unix, InstalledApp};
+use crate::state::now_unix;
 use crate::text::{counted, initials, kind_of, l, ratings_text};
 use crate::{
     categories, i18n, App, AppCard, AppWindow, LibraryRow, Section, Shell, SourceChoice, Store, TvWay, VersionChoice,
@@ -712,7 +712,7 @@ impl App {
         store.set_can_open(self.to_start(store.get_app().id.as_str(), store.get_app().name.as_str()).is_some());
         store.set_in_library(state.installed(store.get_app().id.as_str()).is_some());
         self.show_uninstall_note(&store, state.installed(store.get_app().id.as_str()));
-        store.set_some_without_updates(state.library.iter().any(InstalledApp::without_updates));
+        store.set_some_without_updates(state.library.iter().any(crate::not_yet::unwatched));
         store.set_held(state.installed(store.get_app().id.as_str()).is_some_and(|app| app.held));
         store.set_app_auto_update(auto_choice(state.installed(store.get_app().id.as_str())));
         store.set_can_uninstall(self.can_uninstall(&state, &store));

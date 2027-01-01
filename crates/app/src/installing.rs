@@ -406,7 +406,8 @@ impl App {
     /// Is this favourite one that "Install them all" is for: neither in the library nor
     /// part of the system?
     pub(crate) fn is_missing(&self, state: &crate::state::State, id: &str) -> bool {
-        state.installed(id).is_none() && !AppId::parse(id).is_some_and(|app| self.catalog().is_built_in(&app))
+        let not_from_here = |app: AppId| self.catalog().is_built_in(&app) || crate::not_yet::is(app.source);
+        state.installed(id).is_none() && !AppId::parse(id).is_some_and(not_from_here)
     }
 
     /// Install every favourite that is not installed yet, one after another, each the
@@ -439,10 +440,6 @@ impl App {
                 let catalog = app.catalog();
                 let (mut ready, mut left) = (Vec::new(), Vec::new());
                 for (id, name, brought) in wanted {
-                    if crate::not_yet::is(id.source) {
-                        left.push(name);
-                        continue;
-                    }
                     // What the Install button on its page would ask first is not skipped
                     // here: a source nobody vets needs its warning read, and anything
                     // from one that came by a list needs a look at its page; licences it

@@ -564,10 +564,10 @@ impl App {
         let state = self.state();
         let library = state.shared.library.iter();
         library
-            .filter(|a| !(self.kept_by.is_some() && is_own(self.store_app.as_ref(), &a.id)) && !a.without_updates())
+            .filter(|a| {
+                !(self.kept_by.is_some() && is_own(self.store_app.as_ref(), &a.id)) && !crate::not_yet::unwatched(a)
+            })
             .filter_map(|a| Some((AppId::parse(&a.id)?, a.version.clone())))
-            // (Of a source that is not offered yet: the Crumpet app that put it here asks.)
-            .filter(|(id, _)| !crate::not_yet::is(id.source))
             .collect()
     }
 
@@ -589,7 +589,7 @@ impl App {
             return;
         }
         // (Of an app nobody looks at, nobody says that it is up to date.)
-        let not_all = library.iter().any(InstalledApp::without_updates);
+        let not_all = library.iter().any(crate::not_yet::unwatched);
         store.set_checking_updates(true);
         self.job(
             move |app| {

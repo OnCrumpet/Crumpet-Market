@@ -1831,7 +1831,7 @@ impl App {
             let mut these: Vec<(AppId, String)> = apps
                 .iter()
                 .filter_map(|(id, name)| Some((AppId::parse(id)?, name.clone())))
-                .filter(|(id, _)| !crumpet_fetch::model::is_itself(id))
+                .filter(|(id, _)| !crumpet_fetch::model::is_itself(id) && !crate::not_yet::is(id.source))
                 // A torrent or a website says nothing of what it is like.
                 .filter(|(id, _)| !matches!(id.source, SourceKind::Torrent | SourceKind::Web) && system(id) == packages)
                 .filter(|(id, _)| !seeds.iter().any(|(seen, _)| seen == id))
