@@ -17,6 +17,7 @@ use crumpet_fetch::catalog::UpdateStatus;
 use crumpet_fetch::index::Section as CoreSection;
 use crumpet_fetch::model::{AppDetails, AppId, AppSummary, SourceKind};
 use crumpet_fetch::platform::FormFactor;
+use crumpet_fetch::switches::Switches;
 use crumpet_fetch::{Catalog, Platform};
 use crumpet_fetch_install::install::{self, Dirs};
 use slint::{ComponentHandle, SharedString};
@@ -44,6 +45,7 @@ pub(crate) fn shown_version() -> String {
 mod browsers;
 #[cfg(target_os = "linux")]
 mod contrast;
+mod dropdown;
 // (Only trailers use it, and Android plays none: see `video`.)
 #[cfg(not(target_os = "android"))]
 mod hls;
@@ -64,20 +66,31 @@ mod wiring;
 // What the pages show.
 mod absent;
 mod achievements;
+mod app_safety;
 mod borrowed;
 mod cards;
 pub mod carried;
+mod categories;
+mod compare;
 mod details;
 mod device;
 mod drawing;
 mod extras;
+mod first;
 mod focus;
+mod giveaways;
+mod home_tabs;
+mod information;
+pub mod listen;
+mod listen_tv;
 mod models;
 pub mod music;
+mod not_yet;
 mod one;
 mod pages;
 mod pictures;
 pub mod power;
+mod protons;
 mod recipes;
 mod reopening;
 mod search;
@@ -88,7 +101,6 @@ mod tips;
 mod accounts;
 mod added;
 mod agreements;
-mod amazon;
 mod cloud_saves;
 mod epic;
 mod gate;
@@ -98,7 +110,9 @@ mod keyboard;
 mod library;
 #[cfg(target_os = "linux")]
 mod maliit;
+mod needs;
 mod outside;
+mod plugin_looks;
 mod plugins;
 mod reviews;
 mod safety;
@@ -112,6 +126,7 @@ pub mod sigbus;
 pub mod stderr;
 mod steam_key;
 mod system_changes;
+mod system_face;
 mod tested;
 mod torrents;
 mod updates;
@@ -135,7 +150,6 @@ pub use crumpet_kit::{osk, sound};
 pub use maliit::covers as keyboard_covers;
 pub use options::{Browser, CatalogFactory, Heard, Notifier, Opener, Options, Picked, Picker, Restart, Runner, SignIn};
 pub use settings::Change;
-pub use text::links_in;
 pub use updates::{newer_copy_in, KeptBy};
 pub use wiring::build;
 
@@ -157,8 +171,9 @@ struct Aur {
 }
 
 /// Home's "Room on this device" as measured: the room left on the disk (where the
-/// system says), and each app's id, name and what it takes, largest first.
-type Room = (Option<u64>, Vec<(String, String, u64)>);
+/// system says) and all the room it has, and each app's id, name, what it takes and
+/// whether that is on this disk (and not on another), largest first.
+type Room = (Option<(u64, u64)>, Vec<(String, String, u64, bool)>);
 
 /// Apps on the device that were installed some other way than through the store.
 #[derive(Default)]
@@ -219,9 +234,27 @@ struct Waiting {
     seen: Option<crumpet_fetch::guard::Seen>,
     /// The Flatpak app (its id) the person said this file may take the place of.
     replaces: Option<String>,
-    /// An AUR package that was here when this was asked for: a newer one is wanted, and it
-    /// takes the place of no other, however long it waited or was paused.
-    update: bool,
+    /// The packages that the page said this one of the AUR takes the place of, when Install
+    /// was pressed: nothing else goes for it. None for an update.
+    replacing: Vec<String>,
+    /// What was put in first for it already (see `first`): each once.
+    got: Vec<String>,
+    /// Begun by the store itself, with nobody there to ask: nothing is put in for it.
+    unattended: bool,
+    /// Only here because something else needs it: it goes when that is let go of.
+    only_first: bool,
+    /// The update of an app from the Library, which says so while it goes on.
+    updates: bool,
+}
+
+/// What a page of the AUR's says of the installed packages in its package's way.
+#[derive(Default)]
+struct MakesWay {
+    /// The app the page is of.
+    id: String,
+    line: slint::SharedString,
+    /// Those it may take the place of, as the line says.
+    names: Vec<String>,
 }
 
 /// The app currently on the details page.
@@ -258,6 +291,8 @@ pub struct App {
     real_device: bool,
     /// A stand-in for a Linux on which Windows programs are offered (never the real device).
     windows_stand_in: bool,
+    /// Windows programs could run here but for Python, when this was started (see `first`).
+    lacked_python: bool,
     /// Android apps could be set up here through Teacake, so Settings offers them. Asked
     /// once, as Crumpet Market starts. (A preview says so by its name: `+android`.)
     android_possible: bool,
@@ -265,7 +300,21 @@ pub struct App {
     /// either way, so this says less than [`Platform::runs_android`].
     android_offered: Arc<AtomicBool>,
     /// Tests: play a Windows whose winget is missing or too old.
-    winget_missing: bool,
+    winget_missing: std::sync::atomic::AtomicBool,
+    /// What is to be put in with winget, once that is set up.
+    after_winget: Mutex<Vec<u64>>,
+    /// What is being installed is only installed for something else that needs it.
+    installing_only_first: std::sync::atomic::AtomicBool,
+    /// It is being put in (see `App::set_up_winget`).
+    setting_up_winget: std::sync::atomic::AtomicBool,
+    /// The page whose app is to be installed once its run recipes are read: one was chosen
+    /// that puts something in.
+    install_with_recipe: Mutex<Option<String>>,
+    /// Proton-CachyOS is being fetched; is to stop; and what it was chosen for meanwhile
+    /// (see `protons`).
+    cachyos_coming: std::sync::atomic::AtomicBool,
+    cachyos_stop: std::sync::atomic::AtomicBool,
+    cachyos_chosen: Mutex<Vec<(std::path::PathBuf, crumpet_fetch_install::winrun::Proton)>>,
     /// The system asks for less motion (read once, as Crumpet Market starts; never in a
     /// preview of another device).
     system_motion: bool,
@@ -303,6 +352,11 @@ pub struct App {
     library_on_disk: Mutex<crumpet_fetch::library::Library>,
     /// The same of the family mode and PIN every Crumpet app goes by.
     family_on_disk: Mutex<crumpet_fetch::parental::Family>,
+    /// The same of the switches every Crumpet app goes by (see `crumpet_fetch::switches`).
+    switches_on_disk: Mutex<Switches>,
+    /// The switches as they were here before a save took in what another Crumpet app
+    /// switched meanwhile: what follows from that is done at the next look at the library.
+    switched_elsewhere: Mutex<Option<Switches>>,
     /// When the library file was last changed and how long it was, as last looked
     /// at: a look that finds them the same reads nothing.
     library_stamp: Mutex<Option<(std::time::SystemTime, u64)>>,
@@ -312,7 +366,7 @@ pub struct App {
     library_stale: Mutex<Option<crumpet_fetch::library::Library>>,
     /// Where sign-ins are kept (the system's keyring, or a private file), and what
     /// moves between there and the settings.
-    keeper: crumpet_fetch_accounts::secrets::Keeper,
+    keeper: Arc<crumpet_fetch_accounts::secrets::Keeper>,
     /// No keyring answered on a device that could have one: said in Settings.
     keys_in_file: bool,
     /// The real device runs KDE's Plasma, whose own keyring is then offered first.
@@ -324,14 +378,17 @@ pub struct App {
     /// Bumped per request so a slow, superseded answer is dropped instead of shown.
     search_generation: AtomicU64,
     details_generation: AtomicU64,
+    /// The opening of a page that was only a change to another source of the app whose
+    /// page was open (see `App::is_switch`).
+    switch_generation: AtomicU64,
     /// An app whose install was asked for from a list, before its files were known.
     install_when_loaded: Mutex<Option<String>>,
     /// The package of the AUR whose update was asked for, from when its page is opened for it
-    /// until its install begins or waits in line (see `Waiting::update`).
+    /// until its install begins or waits in line: it takes the place of no other.
     aur_update: Mutex<Option<String>>,
     /// The page that says what makes way for its package, and what it says (see
     /// `say_what_makes_way`).
-    makes_way_said: Mutex<(String, SharedString)>,
+    makes_way_said: Mutex<MakesWay>,
     toast_generation: Arc<AtomicU64>,
     /// What a search found with the likeliest first, and the words it was for, while it is
     /// shown in another order (see `App::show_search`).
@@ -372,9 +429,16 @@ pub struct App {
     /// The app being downloaded and installed right now, if any: its id and name. Its
     /// page shows how far that has got however often it is left and come back to.
     installing: Mutex<Option<(String, String)>>,
-    /// What the open page needs first, being installed from that page (Steam, for a
-    /// Steam game): its id, and the page's.
-    helper_install: Mutex<Option<(String, String)>>,
+    /// What waits for something to be installed first (see `first`), in the order it was
+    /// asked for.
+    afters: Mutex<crumpet_fetch_install::first::Line<first::Then>>,
+    /// Tests: what is installed where one of these is needed, by its name.
+    stand_ins: Mutex<Vec<(String, AppId)>>,
+    /// Those whose wait is over: they go on before anything else that is queued.
+    can_go_on: Mutex<Vec<first::After>>,
+    /// What waits for the answer to the question on screen (the PIN, a licence): what is
+    /// to be installed first, for which page, and what goes on then.
+    first_asked: Mutex<Option<(crumpet_fetch::told::First, String, first::Then)>>,
     /// What the makers of the last few apps looked at had posted, as it was fetched:
     /// a page opened again (Back to it) has its News at once, not when it has been
     /// fetched a second time.
@@ -417,6 +481,11 @@ pub struct App {
     /// The category being browsed in full: its title as the code has it, and its apps
     /// once they have been fetched.
     browsing: Mutex<Option<(String, Vec<AppSummary>)>>,
+    /// That category has a page to itself, which its picture heads. It has none where it is
+    /// what the home page was narrowed to, nor once something is searched for.
+    browsing_page: std::sync::atomic::AtomicBool,
+    /// How often a category has been asked for: only the last answer counts.
+    browsing_asked: AtomicU64,
     /// The same apps as each source listed them, under what its order is: a TV shows
     /// a row for each.
     browsing_lists: Mutex<Vec<crumpet_fetch::index::Section>>,
@@ -488,6 +557,11 @@ pub struct App {
     /// Kept apart from the page's details, which the column beside the button may be
     /// drawn while they are held.
     also_needs: Mutex<Option<(String, crumpet_fetch::model::AlsoNeeds)>>,
+    /// Whether this computer is strong enough for the open page's game, by the page's app
+    /// id (see `needs`).
+    can_run: Mutex<Option<(String, crumpet_fetch::needs::Answer)>>,
+    /// What the files of the game on the page say it is made with, by its id.
+    made: Mutex<Option<(String, crumpet_fetch::made::Made)>>,
     /// The window is closed and the store is in the system tray.
     in_tray: std::sync::atomic::AtomicBool,
     /// "Finish the updates now?" has been asked since the window was last opened.
@@ -499,6 +573,9 @@ pub struct App {
     needed: Mutex<Option<AppId>>,
     /// Where the videos of the app on screen are, in the order its page shows them.
     videos: Mutex<Vec<String>>,
+    /// The page each source was switched to on, by the source that page was opened on
+    /// (`Store.page-key`): so that it is known for the same page when it is come back to.
+    page_keys: Mutex<HashMap<String, String>>,
     /// What the source of the app on screen says of that one app's safety.
     safety_own: Mutex<Vec<crumpet_fetch::safety::Fact>>,
     /// The app on screen is an AppImage and this system lacks the FUSE it would use.
@@ -514,10 +591,6 @@ pub struct App {
     epic: std::sync::RwLock<Option<crumpet_fetch::account::EpicAccount>>,
     epic_asked: Mutex<Option<std::time::Instant>>,
     epic_generation: std::sync::atomic::AtomicU64,
-    /// The Amazon account signed in to for its games, the same three.
-    amazon: std::sync::RwLock<Option<crumpet_fetch::account::AmazonAccount>>,
-    amazon_asked: Mutex<Option<std::time::Instant>>,
-    amazon_generation: std::sync::atomic::AtomicU64,
     /// Playing GOG games, and the keys to the person's GOG account.
     gog_play: crumpet_fetch_install::gog_play::GogPlay,
     /// What each favourite sold on Steam or GOG cost at the last look, by its id.
@@ -550,6 +623,8 @@ pub struct App {
     /// its name and a few words. `None` while it is being asked, or when it could
     /// not be had.
     yours_listed: Mutex<HashMap<String, Option<crumpet_fetch::model::AppSummary>>>,
+    /// Those of them that could not be had, and when that was found out.
+    yours_failed: Mutex<HashMap<String, std::time::Instant>>,
     /// Home's "Side by side": an app the person has, and the apps its sources file
     /// with it, once they are found. Looked for once there is something installed
     /// to start from.
@@ -594,6 +669,8 @@ pub struct App {
     player: std::sync::OnceLock<sound::Player>,
     /// The music, and what it has been told (see `music.rs`).
     music: music::Music,
+    /// Radio and podcasts.
+    listening: listen::Listening,
     /// Never play through the speakers: a test, or a run that only takes a picture.
     silent: bool,
     /// How an address is opened in the person's browser. Tests record it instead.
@@ -671,6 +748,9 @@ pub struct App {
     /// Why the open page's app is not for this device, as Fetch said it (in English):
     /// the main button may be the way out of it (see `compat::fix_for`).
     page_reason: Mutex<Option<String>>,
+    /// The open page's app (its id) and its best file, for the same reason: what it needs
+    /// first is told by that.
+    page_option: Mutex<Option<(String, crumpet_fetch::model::InstallOption)>>,
     steam_watching: std::sync::atomic::AtomicBool,
     /// For the app on the page: what is true of its publisher and build now, and
     /// what of that is different from when the person last installed it (see
@@ -685,6 +765,7 @@ pub struct App {
     store_offer: Mutex<Option<crumpet_fetch::stores::Offer>>,
     /// What people share on GitHub (see `plugins`).
     shared_plugins: plugins::Shared,
+    plugin_looks: plugin_looks::Looks,
     /// What the question says once "More info" under it is pressed.
     gate_more: Mutex<String>,
     /// The added stores that have accounts, and the person's there (see `added`).
@@ -695,7 +776,7 @@ pub struct App {
     /// Counts up whenever those accounts are asked for, so that an earlier answer that
     /// comes late is known for out of date.
     store_accounts_turn: AtomicU64,
-    /// Every Android app repository is listed in Settings, not only those in use:
+    /// Every Android app repository is listed in Plugins, not only those in use:
     /// the person asked for the rest, this time Crumpet Market is open. And those
     /// switched since it opened, which stay listed, so that one switched off does not
     /// vanish under the pointer.
@@ -731,13 +812,17 @@ pub struct App {
     /// Icon addresses the sources gave, by app id.
     icon_urls: Mutex<HashMap<String, String>>,
     /// What each app cost or which version it had when it was last on a card, by
-    /// its id: `(price or version, price before a sale)`. An app's page says it of
-    /// its other sources, whose pages are not open, in the switch between them.
-    source_facts: Mutex<HashMap<String, (String, String)>>,
+    /// its id. An app's page says it of its other sources, whose pages are not open, in
+    /// the switch between them.
+    source_facts: Mutex<HashMap<String, cards::SourceFact>>,
     /// Which of those are prices, by id, and which a page has asked its store for
     /// (once each: see `ask_source_prices`).
     priced: Mutex<std::collections::HashSet<String>>,
     source_prices_asked: Mutex<std::collections::HashSet<String>>,
+    /// The comparison of the open app's sources has been opened, and what each of them
+    /// answered since (see compare.rs), by id.
+    comparing: AtomicBool,
+    compared: Mutex<HashMap<String, compare::Asked>>,
     /// The torrents joined to an app whose page was opened by itself, not from a
     /// search, by its id: asked once each (see `find_page_torrents`).
     page_torrents: Mutex<HashMap<String, Vec<AppSummary>>>,
@@ -751,6 +836,17 @@ pub struct App {
     /// What other places were last found to say of an app, by its id: for the glance
     /// beside its button (see `borrowed::borrowed_glance`).
     borrowed: Mutex<(String, crumpet_fetch::meta::Meta)>,
+    /// Whose lists the page's similar apps were picked with (see
+    /// `App::credit_similar`).
+    similar_from: Mutex<Vec<Credit>>,
+    /// The address of the page's "Donate" button, where it is not from the app's own store
+    /// (see `App::show_funding`).
+    lent_donate: Mutex<String>,
+    /// The description on the page is still the last source's (see `App::show_links`).
+    about_left: AtomicBool,
+    /// What ProtonDB says of the game whose page is shown, by its id (see
+    /// `borrowed::keep_proton`).
+    proton_shown: Mutex<Option<(String, crumpet_fetch::meta::protondb::Proton)>>,
     catalog_factory: CatalogFactory,
     /// The machine itself, what it is, and what the last look for updates found.
     host: Arc<dyn crumpet_fetch_install::os::Host>,
@@ -771,6 +867,9 @@ pub struct App {
     /// Lists fetched from the sources (popular on Flathub, ...), shown under the
     /// bundled ones once they arrive.
     collections: Mutex<Vec<CoreSection>>,
+    /// What the stores give away right now, and which asking of them was the last.
+    giveaways: Mutex<Vec<crumpet_fetch::giveaways::Giveaway>>,
+    giveaways_turn: AtomicU64,
     /// The lists fetched only once the person has come to the end of the home page
     /// (see `Source::later_collections`), kept apart from the others: those arrive in
     /// their own time and must not take these away.
@@ -790,6 +889,14 @@ pub struct App {
     /// then the home page is a few rows whose last is on screen without anyone
     /// having gone to it: not the end of the page, and nothing is fetched for it.
     collections_in: AtomicBool,
+    /// How often they have been asked for: only the last answer counts.
+    collections_asked: AtomicU64,
+    /// So have the stores' numbers, and the ratings, and the device has been looked through
+    /// for what is on it: the day's picks are settled once all of these have (see
+    /// `App::picks_can_settle`).
+    charts_in: AtomicBool,
+    ratings_in: AtomicBool,
+    looked_through: AtomicBool,
     /// The person has come to the end of the home page at some point: after the lists
     /// are made anew (a setting changed), these are fetched again without waiting for
     /// the last row to leave the screen and come back.
@@ -865,6 +972,7 @@ impl App {
         let result = {
             let mut state = self.state.lock().unwrap();
             change(&mut state);
+            self.share_theirs(&state);
             let saved = match &self.state_unreadable {
                 Some(why) => Err(why.clone()),
                 // Sign-ins go to the keyring, where there is one, and not into the file.
@@ -873,8 +981,15 @@ impl App {
                     written.sign_ins = self.keeper.stow(&state.sign_ins);
                     let mut was = self.library_on_disk.lock().unwrap();
                     let mut family_was = self.family_on_disk.lock().unwrap();
-                    let (took_in, saved) = written.save_beside(&self.state_path, &mut was, &mut family_was);
+                    let mut switches_was = self.switches_on_disk.lock().unwrap();
+                    let (took_in, saved) =
+                        written.save_beside(&self.state_path, &mut was, &mut family_was, &mut switches_was);
                     state.settings.set_family(written.settings.family());
+                    let (before, now) = (state.settings.switches(), written.settings.switches());
+                    if before != now {
+                        state.settings.set_switches(&now);
+                        self.switched_elsewhere.lock().unwrap().get_or_insert(before);
+                    }
                     // What `crumpet-fetch` did meanwhile is now this library's too.
                     // The sign-ins stay as they are held here: the file's are the
                     // ones the keyring does not hold. (Also where a file after the library
@@ -947,6 +1062,32 @@ impl App {
         }
     }
 
+    /// Something was switched on or off in another Crumpet app: this one goes by it at
+    /// once, as if it had been switched here. Costs reading one small file.
+    fn look_at_switches(self: &Arc<Self>, ui: &AppWindow) {
+        let before = {
+            let mut state = self.state.lock().unwrap();
+            let mut was = self.switches_on_disk.lock().unwrap();
+            let before = state.settings.switches();
+            let mut switches = before.clone();
+            if switches.take_in(&Switches::file(&self.state_path.library), &mut was) && switches != before {
+                state.settings.set_switches(&switches);
+                state.keep_switches(&self.state_path);
+            }
+            self.switched_elsewhere.lock().unwrap().take().unwrap_or(before)
+        };
+        let now = self.state().settings.switches();
+        if now != before {
+            self.switches_changed(ui, &before, &now);
+        }
+    }
+
+    /// Tell the catalog of the games the person has from places that are no source any more
+    /// (Amazon Games, Xbox's cloud): their pages are made of what the library says of them.
+    pub(crate) fn share_theirs(&self, state: &State) {
+        self.catalog().set_theirs(&state.library, &state.favourites);
+    }
+
     /// Look at the shared library's file, and take in what another Crumpet client
     /// wrote to it while Crumpet Market was open: an app `crumpet-fetch` installed is
     /// in the Library page without a restart, and one it removed is gone from it.
@@ -956,6 +1097,8 @@ impl App {
             return;
         }
         self.look_at_family(ui);
+        self.look_at_switches(ui);
+        self.look_at_listening(ui);
         let path = &self.state_path.library;
         let mut before = self.library_stale.lock().unwrap().take();
         let stamp = std::fs::metadata(path).ok().and_then(|file| Some((file.modified().ok()?, file.len())));
@@ -969,6 +1112,7 @@ impl App {
             if shared.take_in(path, &mut was) {
                 shared.sign_ins = sign_ins;
                 before.get_or_insert(std::mem::replace(&mut state.shared, shared));
+                self.share_theirs(&state);
             }
         }
         let Some(before) = before else { return };
@@ -979,10 +1123,10 @@ impl App {
         let open = store.get_app().id.to_string();
         if !open.is_empty() && store.get_install_state() == 0 {
             let version =
-                |library: &crumpet_fetch::library::Library| library.installed(&open).map(|app| app.version.clone());
+                |library: &crumpet_fetch::library::Library| crate::details::version_on_page(library.installed(&open));
             let (was, now) = (version(&before), version(&self.state.lock().unwrap().shared));
             if was != now {
-                store.set_installed_version(now.unwrap_or_default().into());
+                store.set_installed_version(now);
             }
         }
         self.refresh(ui);
@@ -1159,8 +1303,6 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
     }
     #[cfg(not(target_os = "android"))]
     translate_remote_keys(&ui, &app);
-    #[cfg(not(target_os = "android"))]
-    let the_one = later_starts.is_some();
     if let Some(heard) = later_starts {
         let (app, weak) = (app.clone(), ui.as_weak());
         let hear = move |message: String| {
@@ -1170,12 +1312,7 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
                 let (token, message) = instance::token_of(&message);
                 bring_back(&ui, &app, token);
                 if let Some(target) = message.strip_prefix("open ") {
-                    if torrents::names_a_file(target) {
-                        return app.open_torrent_file(&ui, target);
-                    }
-                    let id =
-                        AppId::from_user_input(target).map(|id| id.to_string()).unwrap_or_else(|| target.to_string());
-                    app.open_named(&ui, &id);
+                    app.open_target(&ui, target);
                 } else if let Some(query) = message.strip_prefix("search ") {
                     ui.global::<Store>().set_query(query.into());
                     app.search(&ui, query);
@@ -1253,13 +1390,7 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
         app.search(&ui, query);
     }
     if let Some(target) = &options.open {
-        // A `.torrent` file opened with the store is read, then shown.
-        if torrents::names_a_file(target) {
-            app.open_torrent_file(&ui, target);
-        } else {
-            let id = AppId::from_user_input(target).map(|id| id.to_string()).unwrap_or_else(|| target.clone());
-            app.open_named(&ui, &id);
-        }
+        app.open_target(&ui, target);
     }
     app.load_ratings(&ui);
     app.load_browser_profiles(&ui);
@@ -1285,7 +1416,6 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
             app.check_prices();
             app.check_gog_wishlist();
             app.refresh_epic_quietly();
-            app.refresh_amazon_quietly();
         });
     }
     // Left open (as on a TV) or in the tray: look again as often as the person chose
@@ -1295,11 +1425,18 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
         let (app, weak) = (app.clone(), ui.as_weak());
         let last = std::cell::Cell::new(std::time::Instant::now());
         let tests_asked = std::cell::Cell::new(std::time::Instant::now());
+        let charts_asked = std::cell::Cell::new(std::time::Instant::now());
         again.start(slint::TimerMode::Repeated, std::time::Duration::from_secs(15 * 60), move || {
             let Some(ui) = weak.upgrade() else { return };
             app.refresh_steam_quietly(&ui);
             app.check_prices();
             app.check_gog_wishlist();
+            // (Which asks nobody while the copy kept is new. Hourly, as there may have been no
+            // network at the start.)
+            if charts_asked.get().elapsed() >= std::time::Duration::from_secs(60 * 60) {
+                charts_asked.set(std::time::Instant::now());
+                app.load_charts(&ui);
+            }
             // (Once a day, also while it cannot be had; and an hour, or the copy kept
             // would be just too new to fetch another.)
             if tests_asked.get().elapsed() >= std::time::Duration::from_secs(25 * 60 * 60) {
@@ -1307,7 +1444,6 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
                 app.load_own_tests();
             }
             app.refresh_epic_quietly();
-            app.refresh_amazon_quietly();
             app.check_reported();
             let hours = app.state().check_every_hours();
             if hours > 0 && last.get().elapsed() >= std::time::Duration::from_secs(u64::from(hours) * 60 * 60) {
@@ -1370,16 +1506,10 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
         screenshot_after_script(&ui, app.clone(), script, options.settle_ms, path, options.report.clone());
     }
     let ran = ui.run();
+    app.end_sound(&ui);
     // On Android the program can go on without its window, and so does an install.
     #[cfg(target_os = "android")]
     app.window_gone();
-    // (Nobody could tell Amazon later. Opened again meanwhile, it is a new start.)
-    #[cfg(not(target_os = "android"))]
-    crumpet_fetch_install::nile::closing(|| {
-        if the_one {
-            let _ = std::fs::remove_file(instance::note(&app.dirs.cache));
-        }
-    });
     ran?;
     Ok(())
 }

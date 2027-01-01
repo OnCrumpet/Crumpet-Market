@@ -1,5 +1,5 @@
 //! The thread the music is mixed on. It is told what happens ([`Say`]), keeps the sound
-//! device only while there is something to hear, and otherwise sleeps until it is told more.
+//! device while there is something to hear or may soon be, and otherwise sleeps until it is told more.
 
 use super::mixer::{End, Mixer};
 use super::speakers::{Listens, Speakers, Took};
@@ -171,7 +171,7 @@ fn run<Device: Listens>(
             Ok(Say::Press(sound)) => {
                 if let Some(speakers) = &speakers {
                     turn += 1;
-                    speakers.press(presses.of(sound, turn), mixer.press_level());
+                    speakers.press(presses.of(sound, turn));
                 }
                 continue;
             }
@@ -247,7 +247,10 @@ fn keep(now: &mut Told, what: &Say) {
     }
 }
 
-/// The sounds of moving about, in the key of the music.
+/// The sounds of moving about, in the key of the music. They are always as loud as they were
+/// made, which is as loud as Crumpet Kit's own, heard where no music plays: they answer the
+/// person, and do not follow the music when it is turned down, fades by itself or steps back
+/// (Andrew's rule, 2026-12-28).
 struct Presses {
     moves: [Arc<[f32]>; 3],
     select: Arc<[f32]>,

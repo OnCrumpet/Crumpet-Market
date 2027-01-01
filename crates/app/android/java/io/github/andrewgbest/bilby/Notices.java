@@ -21,11 +21,16 @@ public class Notices {
     static final String WORK = "work";
     /** The channel for what waits for the person: it may make a sound. */
     static final String ASK = "ask";
+    /** The channel for what plays (Playing.java): as quiet. */
+    static final String PLAY = "play";
     /** The notification of work under way (one at a time). */
     static final int WORKING = 1;
+    /** The notification of what plays. */
+    static final int PLAYING = 2;
     /** The words of the channels, in the person's language (set by Rust; English until then). */
     static String workName = "Downloads and installs";
     static String askName = "Installs waiting for you";
+    static String playName = "Radio and podcasts";
     static String askTitle = "Confirm the install";
     static String askText = "Android asks whether to install it. Tap to answer.";
 
@@ -37,11 +42,17 @@ public class Notices {
         askText = text;
     }
 
+    /** The channel of what plays, in the person's language. */
+    public static void playWord(String play) {
+        playName = play;
+    }
+
     static NotificationManager manager(Context context) {
         NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
         if (Build.VERSION.SDK_INT >= 26 && manager != null) {
             manager.createNotificationChannel(new NotificationChannel(WORK, workName, NotificationManager.IMPORTANCE_LOW));
             manager.createNotificationChannel(new NotificationChannel(ASK, askName, NotificationManager.IMPORTANCE_HIGH));
+            manager.createNotificationChannel(new NotificationChannel(PLAY, playName, NotificationManager.IMPORTANCE_LOW));
         }
         return manager;
     }

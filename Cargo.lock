@@ -965,13 +965,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "776dfebd015e2d8732c684a2c71003674ccb49457b539b9e82151ba38e96dd7c"
 
 [[package]]
-name = "bzip2-rs"
-version = "0.1.2"
+name = "bzip2"
+version = "0.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "beeb59e7e4c811ab37cc73680c798c7a5da77fc9989c62b09138e31ee740f735"
+checksum = "f3a53fac24f34a81bc9954b5d6cfce0c21e18ec6959f44f56e8e90e4bb7c346c"
 dependencies = [
- "crc32fast",
- "tinyvec",
+ "libbz2-rs-sys",
 ]
 
 [[package]]
@@ -1561,14 +1560,15 @@ checksum = "a31eee39dddec8330830986fcd7625edb5a24ec90ea038215273bbc3adb08ac6"
 
 [[package]]
 name = "crumpet-fetch"
-version = "0.13.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=8aa0eedc3269f11755eb0f5c03c9059c5d1d3457#8aa0eedc3269f11755eb0f5c03c9059c5d1d3457"
+version = "0.15.0"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?tag=v0.15.0#1d4512dfd43edb7dfb1ca03912785725d1a0aedc"
 dependencies = [
  "aws-lc-rs",
  "flate2",
  "libc",
  "lz4_flex",
  "md-5",
+ "quick-xml",
  "regex",
  "ruzstd",
  "serde",
@@ -1576,13 +1576,14 @@ dependencies = [
  "sha1",
  "sha2 0.11.3",
  "tar",
+ "unicode-normalization",
  "ureq",
 ]
 
 [[package]]
 name = "crumpet-fetch-accounts"
-version = "0.13.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=8aa0eedc3269f11755eb0f5c03c9059c5d1d3457#8aa0eedc3269f11755eb0f5c03c9059c5d1d3457"
+version = "0.15.0"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?tag=v0.15.0#1d4512dfd43edb7dfb1ca03912785725d1a0aedc"
 dependencies = [
  "aes-gcm",
  "crumpet-fetch",
@@ -1598,10 +1599,10 @@ dependencies = [
 
 [[package]]
 name = "crumpet-fetch-install"
-version = "0.13.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=8aa0eedc3269f11755eb0f5c03c9059c5d1d3457#8aa0eedc3269f11755eb0f5c03c9059c5d1d3457"
+version = "0.15.0"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?tag=v0.15.0#1d4512dfd43edb7dfb1ca03912785725d1a0aedc"
 dependencies = [
- "bzip2-rs",
+ "bzip2",
  "crumpet-fetch",
  "crumpet-fetch-accounts",
  "flate2",
@@ -1610,6 +1611,7 @@ dependencies = [
  "librqbit",
  "lzma-rust2",
  "md-5",
+ "ruzstd",
  "serde",
  "serde_json",
  "sha2 0.11.3",
@@ -1620,21 +1622,35 @@ dependencies = [
 ]
 
 [[package]]
-name = "crumpet-fetch-signin"
-version = "0.13.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=8aa0eedc3269f11755eb0f5c03c9059c5d1d3457#8aa0eedc3269f11755eb0f5c03c9059c5d1d3457"
+name = "crumpet-fetch-listen"
+version = "0.15.0"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?tag=v0.15.0#1d4512dfd43edb7dfb1ca03912785725d1a0aedc"
 dependencies = [
- "getrandom 0.3.4",
+ "crumpet-fetch",
+ "jni 0.22.5",
+ "rodio",
+ "symphonia-bundle-mp3",
+ "symphonia-codec-aac",
+ "symphonia-codec-vorbis",
+ "symphonia-core",
+ "symphonia-format-isomp4",
+ "symphonia-format-ogg",
+]
+
+[[package]]
+name = "crumpet-fetch-signin"
+version = "0.15.0"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?tag=v0.15.0#1d4512dfd43edb7dfb1ca03912785725d1a0aedc"
+dependencies = [
  "serde_json",
- "sha2 0.11.3",
  "tao",
  "wry",
 ]
 
 [[package]]
 name = "crumpet-kit"
-version = "0.5.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Kit?tag=v0.5.0#857772e93a781677c5ca0423d65c850fcc8f81f4"
+version = "0.6.0"
+source = "git+https://github.com/OnCrumpet/Crumpet-Kit?tag=v0.6.0#3429c8849c755a5edaa67ddf62f62d5471f61672"
 dependencies = [
  "gilrs",
  "jni 0.22.5",
@@ -1651,6 +1667,7 @@ dependencies = [
  "crumpet-fetch",
  "crumpet-fetch-accounts",
  "crumpet-fetch-install",
+ "crumpet-fetch-listen",
  "crumpet-fetch-signin",
  "crumpet-kit",
  "fxtranslate",
@@ -3892,6 +3909,7 @@ checksum = "85ab80394333c02fe689eaf900ab500fbd0c2213da414687ebf995a65d5a6104"
 dependencies = [
  "bytemuck",
  "byteorder-lite",
+ "image-webp",
  "moxcms",
  "num-traits",
  "png",
@@ -4342,6 +4360,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "libbz2-rs-sys"
+version = "0.2.8"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1d7ec35daa100c021d93d843dffb47767f7a042751403fccb254424fb4ba9252"
+
+[[package]]
 name = "libc"
 version = "0.2.191"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4618,7 +4642,7 @@ dependencies = [
 [[package]]
 name = "librqbit-tracker-comms"
 version = "9.1.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=8aa0eedc3269f11755eb0f5c03c9059c5d1d3457#8aa0eedc3269f11755eb0f5c03c9059c5d1d3457"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?tag=v0.15.0#1d4512dfd43edb7dfb1ca03912785725d1a0aedc"
 dependencies = [
  "anyhow",
  "async-stream",
@@ -7916,6 +7940,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "symphonia-bundle-mp3"
+version = "0.6.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "98ea5ffc8716bff677dfb3b01b420c7b758de901a72b8c330bf2040ab74b4add"
+dependencies = [
+ "lazy_static",
+ "log",
+ "symphonia-core",
+]
+
+[[package]]
 name = "symphonia-codec-aac"
 version = "0.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -7961,6 +7996,18 @@ dependencies = [
  "log",
  "num-complex 0.4.6",
  "smallvec",
+]
+
+[[package]]
+name = "symphonia-format-isomp4"
+version = "0.6.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0e681a70e1870d34e02abf1dbc51e4267c3f1827801474e8870be8c689fc4dc3"
+dependencies = [
+ "log",
+ "symphonia-common",
+ "symphonia-core",
+ "symphonia-metadata",
 ]
 
 [[package]]
@@ -8656,6 +8703,15 @@ name = "unicode-linebreak"
 version = "0.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3b09c83c3c29d37506a3e260c08c03743a6bb66a9cd432c6934ab501a190571f"
+
+[[package]]
+name = "unicode-normalization"
+version = "0.1.26"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "75cd3fb03d5288b3ba9a1ee103ac7e9cbb59f0b03d64f8ddfcc04dd42758a85d"
+dependencies = [
+ "tinyvec",
+]
 
 [[package]]
 name = "unicode-script"
@@ -9430,7 +9486,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.48.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -10083,9 +10139,9 @@ dependencies = [
 
 [[package]]
 name = "zbus"
-version = "5.19.2"
+version = "5.19.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ab2f4ff70bd33dde7eeb4f4cc8d227d919fdbb45227c26ea72e4e343fb9ffd7b"
+checksum = "02fe17943936ef422f1e867126531aff27e0380c0d7e4485deb083601536085b"
 dependencies = [
  "async-broadcast",
  "async-executor",
@@ -10153,9 +10209,9 @@ dependencies = [
 
 [[package]]
 name = "zbus_macros"
-version = "5.19.2"
+version = "5.19.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c7c03dd632319a517712c52b4839b3ea69b4fe702dc4d695886db808dc5307bd"
+checksum = "3d49a8f2c32a21402df58d0ac294716baf057c957baddef07664074211a2c7cf"
 dependencies = [
  "proc-macro-crate",
  "proc-macro2",

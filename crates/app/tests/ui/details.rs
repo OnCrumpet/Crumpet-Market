@@ -52,7 +52,7 @@ fn install_an_appimage_end_to_end() {
     // Back on Discover the tile now says so.
     s.click("Back");
     assert!(!s.store().get_details_open());
-    let media = s.store().get_sections().row_data(0).unwrap();
+    let media = s.store().get_sections().iter().find(|row| row.look != 15).unwrap();
     assert!(media.apps.row_data(0).unwrap().installed);
 
     // Remove it again from the library page: asks first, then deletes the file.
@@ -273,8 +273,8 @@ fn a_tile_opens_its_page_and_the_page_installs() {
     assert_eq!(s.store().get_install_state(), 0, "opening a page never installs anything by itself");
     assert!(s.saved().shared.library.is_empty());
 
-    // (Its file here is an archive, only fetched: the page says so.)
-    s.click("Download");
+    // (Its file here is an archive, unpacked into a place of its own.)
+    s.click("Install");
     assert_eq!(s.store().get_install_state(), 2, "{}", s.store().get_install_message());
     assert_eq!(s.saved().shared.library[0].id, "github:kestrel-sh/kestrel");
 }
@@ -624,21 +624,20 @@ fn the_safety_lines_follow_the_file_and_the_source_is_a_press_away() {
     let options: Vec<crumpet_market::OptionRow> = s.store().get_options().iter().collect();
     assert!(said(options[0].safety.clone()).is_empty());
     assert_eq!(said(options[1].safety.clone()), ["Not sandboxed. It can access your files and anything else you can."]);
-    assert_eq!(
-        said(options[2].safety.clone()),
-        [
-            "Not sandboxed. It can access your files and anything else you can.",
-            "Crumpet Market downloads new versions. You unpack and run them yourself."
-        ]
-    );
+    // (An archive is unpacked and kept up to date here like the AppImage.)
+    assert_eq!(said(options[2].safety.clone()), said(options[1].safety.clone()));
 
     // The word before a first install ends on the word of the button that was pressed.
-    s.store().invoke_install(2);
-    assert_eq!((s.store().get_gate(), s.store().get_gate_yes().as_str()), (1, "Download"));
-    s.store().invoke_gate_answer(false);
     s.store().invoke_install(0);
-    assert_eq!(s.store().get_gate_yes(), "Install");
+    assert_eq!((s.store().get_gate(), s.store().get_gate_yes().as_str()), (1, "Install"));
     s.store().invoke_gate_answer(false);
+    // (On Windows an archive is still only fetched.)
+    let windows = start_with("windows-x64", Shell::Desktop, unwarned);
+    windows.app.open(&windows.ui, "github:kestrel-sh/kestrel");
+    assert!(windows.option_labels()[0].starts_with("Portable archive"), "{:?}", windows.option_labels());
+    windows.store().invoke_install(0);
+    assert_eq!(windows.store().get_gate_yes(), "Download");
+    windows.store().invoke_gate_answer(false);
 
     // Its page at the source opens in the person's browser.
     s.click("Safety");
@@ -1110,7 +1109,7 @@ fn a_videos_controls_fade_while_it_plays_and_come_back_at_a_touch() {
 /// and offers "Which of these is it?", on a desk, a phone and a TV.
 #[test]
 fn borrowed_facts_are_credited_and_a_match_by_name_can_be_undone() {
-    use crumpet_fetch::meta::wikidata::{AgeRating, Identity, OtherIds};
+    use crumpet_fetch::meta::wikidata::{AgeRating, Identity, OtherIds, Score};
     use crumpet_fetch::meta::wikipedia::About;
     use crumpet_fetch::meta::{Credit, Matched, Meta};
     let credit = |source: &str, licence: &str, matched: Matched| Credit {
@@ -1132,10 +1131,18 @@ fn borrowed_facts_are_credited_and_a_match_by_name_can_be_undone() {
             series: Vec::new(),
             website: String::new(),
             ratings: vec![AgeRating { board: "PEGI".to_string(), rating: "PEGI 3".to_string(), age: Some(3) }],
+            genres: vec!["puzzle game".to_string()],
+            modes: vec!["Single-player".to_string(), "Co-op".to_string()],
+            score: Some(Score { score: 81, by: "OpenCritic".to_string(), reviews: Some(12) }),
+            engines: Vec::new(),
+            composers: Vec::new(),
+            players: None,
+            trailer: String::new(),
             how_long_to_beat: String::new(),
             ids: OtherIds::default(),
             wikipedia: Default::default(),
             game: false,
+            channels_unsure: false,
             credit: credit("Wikidata", "CC0 1.0", Matched::NameAndDeveloper),
         }),
         about: Some(About {
@@ -1152,7 +1159,14 @@ fn borrowed_facts_are_credited_and_a_match_by_name_can_be_undone() {
         s.app.show_borrowed(&s.store(), "github:lumen-labs/lumen", &found, None);
         let facts: Vec<String> =
             s.store().get_borrowed_facts().iter().map(|f| format!("{}: {}", f.name, f.value)).collect();
-        assert_eq!(facts, ["Publisher: Lumen Press", "PEGI: PEGI 3"], "{shell:?}");
+        let every = [
+            "Publisher: Lumen Press",
+            "Genre: Puzzle game",
+            "Ways to play: Single-player, Co-op",
+            "Critics' score: 81/100  ·  OpenCritic  ·  12 reviews",
+            "PEGI: PEGI 3",
+        ];
+        assert_eq!(facts, every, "{shell:?}");
         let credits: Vec<String> = s.store().get_credits().iter().map(|c| c.source.to_string()).collect();
         assert_eq!(credits, ["Wikipedia", "Wikidata"], "{shell:?}");
         assert_eq!(s.store().get_matched_by(), "By its name and developer", "{shell:?}");
@@ -1160,6 +1174,17 @@ fn borrowed_facts_are_credited_and_a_match_by_name_can_be_undone() {
         if shell == Shell::Tv {
             continue;
         }
+        // Under Overview only where its store says nothing of what it is, pictures or not.
+        assert!(!s.has("Genre: Puzzle game"), "{shell:?}: its store's own words are there");
+        let said = s.store().get_about();
+        s.store().set_about(Default::default());
+        assert!(s.store().get_screenshots().row_count() > 0, "{shell:?}: the made-up app has pictures");
+        // (A phone's page is longer than its screen: here the screen is as long as the page.)
+        let now = s.ui.window().size();
+        s.ui.window().set_size(slint::PhysicalSize::new(now.width, now.height * 4));
+        assert!(s.has("Genre: Puzzle game") && s.has("From Wikipedia"), "{shell:?}: in place of its store's");
+        s.ui.window().set_size(now);
+        s.store().set_about(said);
         // (A phone's tab row slides; About is out of sight beyond its edge.)
         if shell == Shell::Desktop {
             s.activate("About");
@@ -1174,6 +1199,78 @@ fn borrowed_facts_are_credited_and_a_match_by_name_can_be_undone() {
         assert!(s.has("Lumen, image viewer, shown now") && s.has("None of these"), "{shell:?}");
         s.activate("None of these");
         assert!(!s.store().get_picker_open(), "{shell:?}: said, it closes");
+    }
+}
+
+/// The first page where its makers take money is the page's "Donate" button, once
+/// however often what was found is shown; the others are lines in About. The lists its
+/// similar apps were picked with stay credited beside whatever else is found.
+#[test]
+fn where_its_makers_take_money_is_a_button_and_lists_stay_credited() {
+    use crumpet_fetch::meta::funding::{Funding, Way};
+    use crumpet_fetch::meta::{Credit, Matched, Meta};
+    let credit = |source: &str| Credit {
+        source: source.to_string(),
+        link: "https://example.org/".to_string(),
+        licence: String::new(),
+        licence_link: String::new(),
+        matched: Matched::Repository,
+        by: String::new(),
+    };
+    let way = |place: &str, link: &str| Way { place: place.to_string(), link: link.to_string() };
+    let ways = vec![
+        way("Liberapay", "https://liberapay.com/lumen"),
+        way("Ko-fi", "https://ko-fi.com/lumen"),
+        way("Patreon", "https://www.patreon.com/lumen"),
+    ];
+    let found = Meta { funding: Some(Funding { ways, credit: credit("its own file") }), ..Meta::default() };
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = start("linux-x64-arch", shell);
+        s.app.open(&s.ui, "github:lumen-labs/lumen");
+        s.app.credit_similar(&s.store(), &[credit("Awesome Privacy")]);
+        let beside = || -> Vec<String> { s.store().get_about_links().iter().map(|url| url.to_string()).collect() };
+        let mut before = beside();
+        for _ in 0..2 {
+            s.app.show_borrowed(&s.store(), "github:lumen-labs/lumen", &found, None);
+        }
+        // (Last: one put before the others would move them under a remote's highlight.)
+        before.push("https://liberapay.com/lumen".to_string());
+        assert!(before.len() > 1, "{shell:?}: there are others");
+        assert_eq!(beside(), before, "{shell:?}");
+        let donate: Vec<String> =
+            s.store().get_links().iter().filter(|l| l.label == "Donate").map(|l| l.url.to_string()).collect();
+        assert_eq!(donate, ["https://liberapay.com/lumen"], "{shell:?}");
+        let facts: Vec<String> =
+            s.store().get_borrowed_facts().iter().map(|f| format!("{}: {}", f.name, f.value)).collect();
+        match shell {
+            // (Nothing opens from there: the address is said, and drawn.)
+            Shell::Tv => {
+                assert_eq!(facts, ["Donate: Ko-fi  ·  ko-fi.com/lumen", "Donate: Patreon  ·  patreon.com/lumen"]);
+                assert!(s.store().get_borrowed_facts().iter().all(|f| f.link.is_empty()), "a TV draws only those");
+            }
+            _ => assert_eq!(facts, ["Donate: Ko-fi", "Donate: Patreon"], "{shell:?}"),
+        }
+        let credits: Vec<String> = s.store().get_credits().iter().map(|c| c.source.to_string()).collect();
+        // (What came first stays first: a remote may be on it.)
+        assert_eq!(credits, ["Awesome Privacy", "its own file"], "{shell:?}");
+        // It was another app after all: its button goes, and the right one's is there.
+        let theirs = vec![way("Liberapay", "https://liberapay.com/other")];
+        let right = Meta { funding: Some(Funding { ways: theirs, credit: credit("its own file") }), ..Meta::default() };
+        s.app.show_borrowed(&s.store(), "github:lumen-labs/lumen", &right, None);
+        let donate = || -> Vec<String> {
+            s.store().get_links().iter().filter(|l| l.label == "Donate").map(|l| l.url.to_string()).collect()
+        };
+        assert_eq!(donate(), ["https://liberapay.com/other"], "{shell:?}");
+        before.pop();
+        assert_eq!(beside().last().unwrap(), "https://liberapay.com/other", "{shell:?}: where a remote picks it");
+        s.app.show_borrowed(&s.store(), "github:lumen-labs/lumen", &Meta::default(), None);
+        assert!(donate().is_empty(), "{shell:?}: none of these, so nobody's");
+        assert_eq!(beside(), before, "{shell:?}: nor beside the description");
+        s.app.show_borrowed(&s.store(), "github:lumen-labs/lumen", &found, None);
+        // Another app's page starts without them.
+        s.app.open(&s.ui, "github:tidewave/tidewave");
+        assert!(!s.store().get_links().iter().any(|l| l.url.contains("liberapay")), "{shell:?}");
+        assert!(!s.store().get_credits().iter().any(|c| c.source == "Awesome Privacy"), "{shell:?}");
     }
 }
 
@@ -1229,6 +1326,86 @@ fn a_known_vulnerability_is_said_under_safety_and_beside_the_button() {
     }
 }
 
+/// What is known of an app's service is shown under Safety with a heading of its own, and
+/// is gone when another app's page opens.
+#[test]
+fn what_is_known_of_its_service_is_under_safety_until_another_page_opens() {
+    use crumpet_fetch::meta::two_step::TwoStep;
+    use crumpet_fetch::meta::{Credit, Matched, Meta};
+    let two_step = TwoStep {
+        site: "lumen.example".to_string(),
+        methods: vec!["totp".to_string()],
+        how: "https://example.com/how".to_string(),
+        credit: Credit {
+            source: "2FA Directory".to_string(),
+            link: "https://2fa.directory/".to_string(),
+            licence: "MIT".to_string(),
+            licence_link: String::new(),
+            matched: Matched::Website,
+            by: String::new(),
+        },
+    };
+    let found = Meta { two_step: Some(two_step), ..Meta::default() };
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = start("linux-x64-arch", shell);
+        s.app.open(&s.ui, "github:lumen-labs/lumen");
+        let id = s.store().get_app().id.to_string();
+        s.app.show_borrowed(&s.store(), &id, &found, None);
+        assert_eq!(s.store().get_service_safety().row_count(), 1, "{shell:?}");
+        assert_eq!(s.store().get_borrowed_safety().row_count(), 0, "{shell:?}: not of its file");
+        if shell == Shell::Desktop {
+            s.activate("Safety");
+            assert!(s.has("Your account and privacy"), "{shell:?}");
+            assert!(s.has("Good: Two-step sign-in at lumen.example. With a code from an app."), "{shell:?}");
+        }
+        s.app.open(&s.ui, "github:kestrel-sh/kestrel");
+        assert_eq!(s.store().get_service_safety().row_count(), 0, "{shell:?}");
+        // Nor on the page of one that cannot be read.
+        let id = s.store().get_app().id.to_string();
+        s.app.show_borrowed(&s.store(), &id, &found, None);
+        assert_eq!(s.store().get_service_safety().row_count(), 1, "{shell:?}");
+        s.app.open(&s.ui, "github:nobody/nothing");
+        assert!(!s.store().get_details_error().is_empty(), "{shell:?}");
+        assert_eq!(s.store().get_service_safety().row_count(), 0, "{shell:?}");
+    }
+}
+
+/// What is known of the file on offer is not said of another version that is chosen; what
+/// is known of the service stays.
+#[test]
+fn what_is_known_of_a_file_is_not_said_of_another_version() {
+    use crumpet_fetch::meta::{rebuilt::Rebuilt, recommended::Recommended, Credit, Matched, Meta};
+    let credit = Credit {
+        source: "IzzyOnDroid".to_string(),
+        link: String::new(),
+        licence: String::new(),
+        licence_link: String::new(),
+        matched: Matched::File,
+        by: String::new(),
+    };
+    let rebuilt = Rebuilt {
+        same: true,
+        version: "1".into(),
+        date: String::new(),
+        credit: Credit { source: "rbtlog".into(), ..credit.clone() },
+    };
+    let found = Meta { rebuilt: Some(rebuilt), recommended: Some(Recommended { credit }), ..Meta::default() };
+    let s = start("linux-x64-arch", Shell::Desktop);
+    s.app.open(&s.ui, "github:kestrel-sh/kestrel");
+    let id = s.store().get_app().id.to_string();
+    s.app.show_borrowed(&s.store(), &id, &found, None);
+    let shown = || (s.store().get_borrowed_safety().row_count(), s.store().get_service_safety().row_count());
+    let credited = || s.store().get_credits().iter().any(|credit| credit.source == "rbtlog");
+    assert_eq!(shown(), (1, 1));
+    assert!(credited());
+    s.store().invoke_select_version(1);
+    assert_eq!(shown(), (0, 1), "another version's file");
+    assert!(!credited(), "credit for what is not shown");
+    s.store().invoke_select_version(0);
+    assert_eq!(shown(), (1, 1));
+    assert!(credited());
+}
+
 /// A Windows game Steam runs through Proton, on Linux: ProtonDB's rating is inside
 /// "Runs well here" (credited, under the ODbL), and its card in a search has a
 /// small ProtonDB badge; which source is best here is not changed by it. Nothing
@@ -1271,6 +1448,16 @@ fn protondb_says_how_a_windows_game_runs_through_proton_on_linux() {
             s.store().get_source_list().iter().map(|tab| format!("{}={}", tab.id, tab.why_mark)).collect();
         assert_eq!(tabs, after, "{shell:?}: best here is as it was");
     }
+    // Each window keeps its own: what another one opens takes nothing off this page. (Tests
+    // run beside each other in one program, and one that opened a page took it off here.)
+    let s = start("linux-x64-arch", Shell::Desktop);
+    s.app.open(&s.ui, "steam:4100020");
+    s.app.show_borrowed(&s.store(), "steam:4100020", &found, None);
+    let other = start("linux-x64-arch", Shell::Desktop);
+    other.app.open(&other.ui, "steam:4100010");
+    other.app.show_borrowed(&other.store(), "steam:4100010", &Meta::default(), None);
+    s.app.show_glance(&s.store());
+    assert!(s.store().get_glance_all().iter().any(|check| check.credit.source == "ProtonDB"), "still its own");
     // Not on Windows, where it runs as it is; nor for a game made for Linux.
     let s = start("windows-x64", Shell::Desktop);
     s.store().invoke_search("copper road".into());
@@ -1287,12 +1474,84 @@ fn protondb_says_how_a_windows_game_runs_through_proton_on_linux() {
     assert_eq!(card.proton, "", "made for Linux");
 }
 
-/// A paid game's Prices tab: each store that sells it at its price, never a torrent;
+/// Whether this computer is strong enough for a game is said beside the button, with every
+/// part compared: enough, too little, or that it cannot be told. What Steam marks the game
+/// with is among its facts. On a desk, a phone and a TV, and only on that game's page.
+#[test]
+fn a_games_page_says_whether_this_computer_is_enough_for_it() {
+    use crumpet_fetch::computer::{Computer, Graphics};
+    use crumpet_fetch::platform::Os;
+    const GB: u64 = 1 << 30;
+    let list = |memory: u32| {
+        format!(
+            "<ul><li>Processor: Dual core at 2.0 GHz</li><li>Graphics: GTX 1060 6GB</li>\
+             <li>Memory: {memory} GB RAM</li><li>Storage: 10 GB available space</li></ul>"
+        )
+    };
+    let needs = crumpet_fetch::needs::read(Os::Linux, &list(8), &list(16)).unwrap();
+    let here = crumpet_fetch::Platform::preset("linux-x64-arch").unwrap();
+    let on = |memory: Option<u64>, free: Option<u64>| {
+        needs.on(&Computer {
+            memory,
+            free,
+            processor: "AMD Ryzen 7 5800X 8-Core Processor".into(),
+            cores: Some(8),
+            mhz: Some(4_850),
+            graphics: vec![Graphics { name: "NVIDIA GeForce RTX 3070".into(), memory: Some(8 * GB) }],
+            ..Computer::unknown(&here)
+        })
+    };
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = start("linux-x64-arch", shell);
+        s.app.open(&s.ui, "steam:4100020");
+        let id = s.store().get_app().id.to_string();
+        let told = |answer| {
+            s.app.show_can_run(&s.store(), &id, answer);
+            let all = s.store().get_glance_all();
+            let row = all.iter().find(|row| row.more.contains("its page at Steam asks for"));
+            row.map(|row| (row.mark, row.title.to_string(), row.note.to_string(), row.more.to_string()))
+        };
+        assert!(told(None).is_none(), "{shell:?}");
+        let (mark, title, _, more) = told(Some(on(Some(32 * GB), Some(100 * GB)))).expect("said");
+        assert_eq!((mark, title.as_str()), (0, "Strong enough to run it well"), "{shell:?}");
+        assert!(more.contains("Memory: asks for 16 GB. Here: 32 GB, enough"), "{shell:?}: {more}");
+        // As much as it asks for at least, and less than is recommended: held against the least.
+        let (mark, title, _, more) = told(Some(on(Some(8 * GB), Some(100 * GB)))).expect("said");
+        assert_eq!((mark, title.as_str()), (0, "Strong enough to run it"), "{shell:?}");
+        assert!(more.contains("Memory: asks for 8 GB. Here: 8 GB, enough"), "{shell:?}: {more}");
+        assert!(!more.contains("not enough"), "{shell:?}: {more}");
+        let (mark, title, note, more) = told(Some(on(Some(4 * GB), Some(100 * GB)))).expect("said");
+        assert_eq!((mark, title.as_str()), (2, "This computer is not enough for it"), "{shell:?}");
+        assert!(note.contains("Memory"), "{shell:?}: {note}");
+        assert!(more.contains("Memory: asks for 8 GB. Here: 4 GB, not enough"), "{shell:?}: {more}");
+        let (mark, title, ..) = told(Some(on(None, None))).expect("said");
+        assert_eq!((mark, title.as_str()), (1, "Cannot tell if this computer is strong enough"), "{shell:?}");
+        let facts: Vec<String> =
+            s.store().get_borrowed_facts().iter().map(|f| format!("{}: {}", f.name, f.value)).collect();
+        assert!(facts.contains(&"Sharing: Can be shared with your Steam family".to_string()), "{shell:?}: {facts:?}");
+
+        // Beside "Will not run here", only what falls short is said.
+        s.store().set_runs("Its anti-cheat does not support Proton.".into());
+        s.store().set_runs_state(3);
+        assert!(told(Some(on(Some(32 * GB), Some(100 * GB)))).is_none(), "{shell:?}");
+        assert!(told(Some(on(Some(32 * GB), Some(GB)))).is_none(), "{shell:?}: no room to be made for it");
+        assert!(told(Some(on(Some(4 * GB), Some(100 * GB)))).is_some(), "{shell:?}");
+
+        // Nothing of it on the next page.
+        s.app.open(&s.ui, "github:lumen-labs/lumen");
+        assert!(s.store().get_glance_all().iter().all(|row| !row.more.contains("its page at Steam asks for")));
+        let marks = ["Sharing", "Accessibility", "Controllers"];
+        assert!(s.store().get_borrowed_facts().iter().all(|fact| !marks.contains(&fact.name.as_str())), "{shell:?}");
+    }
+}
+
+/// What a paid game costs elsewhere, under Compare: each store that sells it at its price,
+/// never a torrent;
 /// with the person's own IsThereAnyDeal key, every authorised store's price and the
 /// lowest it has been, credited; without one, a word on what a key would add. The
 /// keys are kept with the other sign-ins, and forgotten when emptied.
 #[test]
-fn a_paid_games_prices_tab_compares_stores_only() {
+fn a_paid_games_prices_compare_stores_only() {
     use crumpet_fetch::meta::prices::{Deal, Low, Money, Prices};
     use crumpet_fetch::meta::{Credit, Matched, Meta};
     let usd = |hundredths| Money { hundredths, currency: "USD".to_string() };
@@ -1330,14 +1589,31 @@ fn a_paid_games_prices_tab_compares_stores_only() {
         s.app.show_borrowed(&s.store(), "steam:4100020", &found, None);
         let rows: Vec<crumpet_market::PriceRow> = s.store().get_price_rows().iter().collect();
         let shop = rows.iter().find(|row| row.store == "Made-up Shop").expect("IsThereAnyDeal's row");
-        assert_eq!((shop.price.as_str(), shop.was.as_str()), ("$9.99", "$19.99"));
+        assert_eq!((shop.price.as_str(), shop.was.as_str(), shop.off.as_str()), ("$9.99", "$19.99", "−50%"));
         assert_eq!(shop.note, "Lowest there: $7.99");
         assert_eq!(shop.link, "https://isthereanydeal.example/deal");
         assert_eq!(s.store().get_price_lowest(), "Lowest it has been: $5.99");
         assert_eq!(s.store().get_price_credit().source, "IsThereAnyDeal");
         assert!(!s.store().get_price_ask_key());
+        if shell != Shell::Tv {
+            // No tab of its own: beside the sources, one press from them.
+            assert!(s.store().get_price_elsewhere(), "{shell:?}");
+            assert!(!s.has("Also sold at"), "{shell:?}");
+            s.activate(if s.store().get_source_tabs().row_count() > 1 { "Compare" } else { "Prices" });
+            assert!(s.has("Also sold at") && s.has("Lowest it has been: $5.99"), "{shell:?}");
+            let shop = s.ui.root_element();
+            let shop = shop
+                .query_descendants()
+                .match_predicate(|one| one.accessible_label().is_some_and(|label| label.starts_with("Made-up Shop: ")));
+            assert!(shop.find_first().is_some(), "{shell:?}: the other shop is there to press");
+        }
+        // The next page has none of them, not even one that cannot be read.
+        s.app.open(&s.ui, "github:nobody/nothing");
+        assert!(!s.store().get_details_error().is_empty(), "{shell:?}");
+        assert_eq!(s.store().get_price_rows().row_count(), 0, "{shell:?}");
+        assert_eq!((s.store().get_price_lowest().as_str(), s.store().get_price_more()), ("", false), "{shell:?}");
     }
-    // A free app has no Prices tab.
+    // A free app has no prices to compare.
     let s = start("linux-x64-arch", Shell::Desktop);
     s.app.open(&s.ui, "github:lumen-labs/lumen");
     s.app.show_borrowed(&s.store(), "github:lumen-labs/lumen", &crumpet_fetch::meta::Meta::default(), None);
@@ -1397,9 +1673,8 @@ fn an_app_the_store_installed_is_uninstalled_from_its_page() {
     assert!(!s.has("Manage"), "nothing left to manage");
 }
 
-/// What a page needs first is installed from that page, which stays open and is
-/// shown again once it is in. (Here a demo app stands in for Steam, which the demo
-/// catalog does not have.)
+/// What a page needs first is installed from that page, which stays open, and the page's
+/// own app after it. (Here a demo app stands in for one the page needs.)
 #[test]
 fn what_a_page_needs_first_is_installed_without_leaving_it() {
     let s = start("linux-x64-fedora", Shell::Desktop);
@@ -1410,7 +1685,7 @@ fn what_a_page_needs_first_is_installed_without_leaving_it() {
     assert!(s.store().get_details_open());
     assert!(!s.store().get_helper_going(), "done");
     assert!(s.saved().library.iter().any(|app| app.id == "github:relay-app/relay"), "it is installed");
-    assert_eq!(s.store().get_install_state(), 0, "the page's own app is not said to be installing");
+    assert!(s.saved().library.iter().any(|app| app.id == "github:tidewave/tidewave"), "and then the page's own app");
 }
 
 /// Where every choice hands over to another store (a Steam game with Steam here),
@@ -1426,6 +1701,9 @@ fn a_game_another_store_installs_has_its_store_page_beside_the_button_and_no_fil
         s.store().set_handoff_only(true);
         assert!(!s.has("Files and versions"), "{shell:?}: no tab of files for hand-overs");
         assert!(s.has("Store page"), "{shell:?}: its page at the store, beside the button");
+        // Google Play installs from that very page, which the main button opens.
+        s.store().set_handoff_to_page(true);
+        assert!(!s.has("Store page"), "{shell:?}: the same button twice");
     }
 }
 
@@ -1467,10 +1745,10 @@ fn a_page_opens_on_the_copy_that_is_installed_whoever_installed_it() {
 }
 
 /// A game played through its maker's own launcher (see `crumpet_fetch::launchers`): its
-/// button opens the launcher on it, or leads to the launcher's page where it is not here.
+/// button opens the launcher on it.
 #[test]
 #[cfg(target_os = "linux")]
-fn a_game_is_opened_in_its_makers_launcher_which_is_asked_for_first() {
+fn a_game_is_opened_in_its_makers_launcher() {
     use std::os::unix::fs::PermissionsExt;
     for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
         let s = start("linux-x64-debian+windows", shell);
@@ -1481,11 +1759,11 @@ fn a_game_is_opened_in_its_makers_launcher_which_is_asked_for_first() {
         s.app.open(&s.ui, id);
         assert_eq!(s.store().get_app().name, "Copper Tides");
         assert!(s.store().get_handoff_only(), "{shell:?}: nothing to choose between");
-        assert_eq!(s.store().get_options().row_data(0).unwrap().label, "Open in Marlin Launcher");
+        assert_eq!(s.store().get_options().row_data(0).unwrap().label, "Install with Marlin Launcher");
         s.app.install(&s.ui, 0);
         let problem = s.store().get_install_problem();
-        assert_eq!(problem.summary, "Install Marlin Launcher first.", "{shell:?}: {}", s.store().get_toast());
-        assert!(!problem.action_label.is_empty(), "{shell:?}: no way to its page");
+        // (No made-up source has the launcher: that it is put in is tested in `first`.)
+        assert_eq!(problem.summary, "Marlin Launcher could not be installed.", "{shell:?}");
 
         // Set up through Proton: it is started, and the game is not taken for installed.
         let own = s.dirs.applications.join("Windows").join("somewhere-setup");

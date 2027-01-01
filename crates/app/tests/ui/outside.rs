@@ -296,6 +296,9 @@ fn package_in(folder: &str) -> String {
 }
 
 impl crumpet_fetch_install::os::Host for ArchBox {
+    fn is_this_computer(&self) -> bool {
+        self.inner.is_this_computer()
+    }
     fn link(&self, path: &str) -> Option<String> {
         self.inner.link(path)
     }

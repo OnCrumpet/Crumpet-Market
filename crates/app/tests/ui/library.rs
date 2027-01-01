@@ -140,7 +140,7 @@ fn a_favourite_on_sale_shows_its_cut_and_the_person_is_told() {
     };
     let new = vec![price("steam:620", "Portal 2", 50)];
     s.app.show_prices(&s.ui, vec![new[0].clone(), price("gog:7", "Messiah", 0)], new);
-    assert_eq!(s.store().get_toast(), "Portal 2 is on sale: −50%, now $4.99.");
+    assert_eq!(s.store().get_toast(), "Portal 2 is on sale: −50%, now $4.99 instead of $9.99.");
     let cards: Vec<_> = s.store().get_favourites().iter().collect();
     let portal = cards.iter().find(|card| card.id == "steam:620").unwrap();
     assert_eq!((portal.discount.as_str(), portal.was.as_str(), portal.price.as_str()), ("−50%", "$9.99", "$4.99"));
@@ -275,6 +275,11 @@ fn home_sets_apps_that_do_the_same_job_beside_one_the_person_has() {
         assert!(cards[0].installed, "{shell:?}");
         assert!(cards[1..].iter().all(|card| card.id != cards[0].id), "{shell:?}: listed against itself");
     }
+    // What is alike by a list that asks to be credited is left to the app's own page, where
+    // there is room for its licence.
+    let chrome = seed.replace("org.mozilla.firefox", "com.google.Chrome").replace("Firefox", "Google Chrome");
+    let s = start_with("linux-x64-debian", Shell::Desktop, Some(&chrome));
+    assert!(s.store().get_sections().iter().all(|row| row.look != 5));
     // On a TV only something to watch or play is set beside others: not a browser.
     let s = start_with("linux-x64-debian", Shell::Tv, Some(seed));
     assert!(s.store().get_tv_rows().iter().all(|row| row.look != 5));
@@ -412,6 +417,15 @@ fn the_library_shows_the_device_the_store_and_what_was_installed_some_other_way(
     let also = rows.iter().find(|(title, _)| title == "Installed").expect("a row for what came from elsewhere");
     // With it, what the system's own package manager installed.
     assert_eq!(also.1, ["Paint Box", "harbor"]);
+    // Each names where it is from, and the device's own tile says which version it is.
+    let cards: Vec<_> =
+        s.store().get_tv_library_rows().iter().flat_map(|row| row.apps.iter().collect::<Vec<_>>()).collect();
+    let paint = cards.iter().find(|card| card.name == "Paint Box").unwrap();
+    assert!(paint.source == "Flathub" && paint.source_hue > 0, "{} {}", paint.source, paint.source_hue);
+    let device = cards.iter().find(|card| card.id == "crumpet:this-device").unwrap();
+    let version: Vec<_> = s.store().get_system_chips().iter().map(|chip| chip.text.to_string()).collect();
+    assert_eq!(device.byline, version.join(" · "));
+    assert!(!device.byline.is_empty());
     // The same app is marked installed wherever the store shows it.
     assert!(s.app.card(&AppSummary::new(AppId::parse("flathub:org.example.Paint").unwrap(), "Paint Box")).installed);
 
@@ -685,6 +699,7 @@ fn games_on_a_wishlist_join_the_favourites_once() {
         author: String::new(),
         summary: String::new(),
         brought: false,
+        adult: false,
     };
     s.app.show_brought(&s.ui, vec![one]);
     assert_eq!(s.store().get_toast(), "Portal 2 from your wishlist is now in your Favourites.");
@@ -730,14 +745,7 @@ fn the_switch_for_gog_achievements_is_in_settings_once_signed_in_on_every_layout
     assert!(!s.store().get_gog_galaxy() && s.saved().settings.leave_galaxy);
     // On a TV, a row of the settings, reached and switched with the remote.
     let s = start_with("linux-tv", Shell::Tv, Some(signed_in));
-    // Up past today's picks first.
-    s.press(Key::UpArrow);
-    s.press(Key::UpArrow);
-    s.press(Key::UpArrow);
-    for _ in 0..4 {
-        s.press(Key::RightArrow);
-    }
-    s.press(Key::Return);
+    s.tv_tab("Settings");
     assert_eq!(s.store().get_page(), 3);
     s.tv_down_to("Record achievements in GOG games");
     s.press(Key::Return);
@@ -773,14 +781,7 @@ fn the_switch_for_telling_gog_playtime_is_in_settings_once_signed_in_on_every_la
     assert!(!waiting.exists());
     // On a TV, a row of the settings, reached and switched with the remote.
     let s = start_with("linux-tv", Shell::Tv, Some(signed_in));
-    // Up past today's picks first.
-    s.press(Key::UpArrow);
-    s.press(Key::UpArrow);
-    s.press(Key::UpArrow);
-    for _ in 0..4 {
-        s.press(Key::RightArrow);
-    }
-    s.press(Key::Return);
+    s.tv_tab("Settings");
     assert_eq!(s.store().get_page(), 3);
     s.tv_down_to("Tell GOG how long you play");
     s.press(Key::Return);
@@ -817,6 +818,13 @@ fn home_has_news_from_the_persons_apps() {
             // Any other way into a page opens it at its start.
             s.app.open(&s.ui, "steam:4100010");
             assert_eq!(s.store().get_opened_at_for(), "");
+        }
+        // On a TV the post itself is what the remote is on, not a tile of its game.
+        if shell == Shell::Tv {
+            s.tv_down_to("Hollow Peaks: The winter routes are open");
+            assert_eq!(s.ui.root_element().query_descendants().match_inherits("TvNewsBanner").find_all().len(), 1);
+            s.press(Key::Return);
+            assert_eq!(s.store().get_app().id, "steam:4100010");
         }
     }
 }
@@ -875,7 +883,8 @@ fn home_shows_one_review_whole() {
         assert!(row.apps.iter().all(|card| !card.alert.starts_with("For ")), "{}", row.title);
     }
     for shell in [Shell::Desktop, Shell::Mobile] {
-        let s = start("linux-x64-debian", shell);
+        // (High enough for the row to be drawn.)
+        let s = start("linux-x64-debian", shell).tall();
         let review = s.store().get_home_review();
         assert!(!review.app.id.is_empty(), "{shell:?}: no review");
         // The most helpful of four stars or more, as the service gave it.
@@ -921,6 +930,17 @@ fn home_says_what_is_taking_room() {
         let shown: Vec<(String, String)> =
             row.apps.iter().map(|card| (card.name.to_string(), card.size.to_string())).collect();
         assert_eq!(shown, [("Big".to_string(), "3.0 MB".to_string()), ("Small".to_string(), "1.0 MB".to_string())]);
+        // What share of the whole disk each is, and what is free, as a TV's bar shows it.
+        let shares: Vec<f32> = s.store().get_home_room_shares().iter().collect();
+        assert_eq!(shares.len(), 2, "{shell:?}");
+        assert!(shares[0] > shares[1] && shares[1] > 0.0 && shares[0] < 1.0, "{shell:?}: {shares:?}");
+        let free = s.store().get_home_room_free();
+        assert!((0.0..1.0).contains(&free), "{shell:?}: {free}");
+        if shell == Shell::Tv {
+            s.tv_down_to("Big");
+            s.press(Key::RightArrow);
+            assert!(s.tv_on("Small"), "along the banner, app by app");
+        }
     }
     std::fs::remove_dir_all(&folder).unwrap();
 }
@@ -1041,8 +1061,8 @@ fn a_game_steam_installs_shows_its_progress_joins_the_library_and_can_be_uninsta
     // A game that costs money, Steam is here and the store is not signed in to it:
     // whether it is owned is not known, and the page says how to know.
     s.app.open(&s.ui, "steam:4100010");
-    assert!(s.store().get_steam_owned_unknown());
-    assert!(s.has("Sign in to Steam in Settings to see what you own."));
+    assert_eq!(s.store().get_page_sign_in(), 3);
+    assert!(s.has("Already own it on Steam? Sign in to see if you can install it here."));
     // "See it in Steam" opens its page there: nothing is installed, and the Activity
     // list keeps no row for it.
     s.store().invoke_install(0);
@@ -1059,7 +1079,7 @@ fn a_game_steam_installs_shows_its_progress_joins_the_library_and_can_be_uninsta
     account.owned = vec![4_100_010];
     s.app.steam_signed_in(&s.ui, account);
     s.app.open(&s.ui, "steam:4100010");
-    assert!(!s.store().get_steam_owned_unknown(), "signed in: known");
+    assert_eq!(s.store().get_page_sign_in(), 0, "signed in: known");
     s.store().invoke_install(0);
     let opened: Vec<String> = s.opened.lock().unwrap().iter().map(|p| p.display().to_string()).collect();
     assert!(opened.iter().any(|p| p == "steam://install/4100010"), "{opened:?} {:?}", s.store().get_toast());
@@ -1301,6 +1321,10 @@ fn an_android_app_removed_with_its_update_paused_leaves_nothing_to_resume() {
 fn remove_says_what_it_does_to_each_kind_of_app() {
     let seed = r#"{"settings":{"welcomed":true},"library":[
       {"id":"github:a/placed","name":"Placed","version":"1","file":"a.AppImage","store_managed":true},
+      {"id":"github:a/unpacked","name":"Unpacked","version":"1","file":"a.tar.gz","store_managed":true,
+       "path":"{root}/Applications/Unpacked/a-unpacked/run"},
+      {"id":"github:a/windows","name":"Windows","version":"1","file":"a.exe","store_managed":true,
+       "path":"{root}/Applications/Windows/a-windows/run"},
       {"id":"recipe:larkspur","name":"Larkspur","version":"1","package":"apt:larkspur"},
       {"id":"github:a/bundle","name":"Bundle","version":"1","flatpak":"org.example.Bundle"},
       {"id":"flathub:org.example.Paint","name":"Paint","version":"1"},
@@ -1310,6 +1334,31 @@ fn remove_says_what_it_does_to_each_kind_of_app() {
     let rows = s.store().get_everything();
     let said = |id: &str| rows.iter().find(|row| row.card.id == id).expect(id).removal.to_string();
     assert_eq!(said("github:a/placed"), "This deletes the app's file from your Applications folder.");
+    let whole = "This deletes the app's folder, with anything it saved in there.";
+    for id in ["github:a/unpacked", "github:a/windows"] {
+        assert_eq!(said(id), whole, "{id}");
+        // And on its own page, beside the button.
+        s.app.open(&s.ui, id);
+        assert_eq!(
+            (s.store().get_uninstall_note().as_str(), s.store().get_uninstall_note_more().as_str()),
+            (whole, "")
+        );
+    }
+    s.app.open(&s.ui, "github:a/placed");
+    assert_eq!(s.store().get_uninstall_note(), "", "a file is a file");
+    // What an earlier version was unpacked into, or its Windows, is here still: it goes too.
+    // (With a Flatpak that came after it too, and with one that is only kept in the library.)
+    for id in ["github:a/placed", "github:a/bundle", "github:a/known"] {
+        let windows = crumpet_fetch_install::winrun::folder_for_app(&s.dirs, id, None);
+        let unpacked = s.dirs.applications.join("Unpacked").join(windows.file_name().unwrap());
+        for folder in [windows, unpacked] {
+            std::fs::create_dir_all(&folder).unwrap();
+            std::fs::write(folder.join("run"), "").unwrap();
+            s.app.open(&s.ui, id);
+            assert_eq!(s.store().get_uninstall_note(), whole, "{id}, {}", folder.display());
+            std::fs::remove_dir_all(&folder).unwrap();
+        }
+    }
     assert_eq!(
         said("recipe:larkspur"),
         "This uninstalls it, with the settings it keeps on the system. Your own files stay."
@@ -1320,8 +1369,129 @@ fn remove_says_what_it_does_to_each_kind_of_app() {
     assert!(said("github:a/known").starts_with("This only forgets the app here."));
 }
 
+/// An update of a game from GOG can leave saves in a folder beside it, and says where. That one
+/// goes with the game too, so it is named before, in the library and on the game's page.
+#[test]
+fn removing_a_game_says_where_else_its_saves_are() {
+    let seed = r#"{"settings":{"welcomed":true},"library":[
+      {"id":"gog:7","name":"Tidewater","version":"1","file":"tidewater_1.sh","store_managed":true,
+       "path":"{root}/Applications/GOG/7/start.sh"}]}"#;
+    let s = start_with("linux-x64-debian", Shell::Desktop, Some(seed));
+    let said = || {
+        s.app.refresh(&s.ui);
+        s.app.open(&s.ui, "gog:7");
+        let row = s.store().get_everything().iter().find(|row| row.card.id == "gog:7").unwrap();
+        assert_eq!(s.store().get_uninstall_note(), row.removal);
+        row.removal.to_string()
+    };
+    let game = s.dirs.applications.join("GOG").join("7");
+    std::fs::create_dir_all(&game).unwrap();
+    let plain = "Saved games and settings in the game's own folder are removed with it.";
+    assert_eq!(said(), plain);
+    let aside = game.with_extension("kept-1");
+    std::fs::create_dir_all(&aside).unwrap();
+    assert_eq!(said(), format!("{plain} So is what is left in {}.", aside.display()));
+}
+
+/// While a game is installed or updated it is not taken off, nor out of the library: also where
+/// another Crumpet app is at it, which has the turn at its folder.
+#[test]
+fn a_game_that_is_being_updated_is_not_removed() {
+    let seed = r#"{"settings":{"welcomed":true},"library":[
+      {"id":"gog:7","name":"Tidewater","version":"1","file":"tidewater_1.sh","store_managed":true,
+       "path":"{root}/Applications/GOG/7/start.sh"}]}"#;
+    let s = start_with("linux-x64-debian", Shell::Desktop, Some(seed));
+    let game = s.dirs.applications.join("GOG").join("7");
+    std::fs::create_dir_all(&game).unwrap();
+    std::fs::write(game.join("start.sh"), "").unwrap();
+    std::fs::write(game.join("save.dat"), "forty hours").unwrap();
+    let refused = || {
+        s.app.remove_from_library(&s.ui, "gog:7");
+        assert_eq!(s.store().get_toast(), "Tidewater is being installed or updated. Remove it when that has finished.");
+        assert!(s.app.state().installed("gog:7").is_some() && game.join("save.dat").is_file());
+        s.store().set_toast("".into());
+    };
+    let theirs = crumpet_fetch::turn::Turn::now(&game).unwrap();
+    refused();
+    drop(theirs);
+    s.store().set_updating_id("gog:7".into());
+    refused();
+    s.store().set_updating_id("".into());
+    s.app.remove_from_library(&s.ui, "gog:7");
+    assert_eq!(s.store().get_toast(), "Tidewater uninstalled");
+    assert!(s.app.state().installed("gog:7").is_none() && !game.exists());
+}
+
+/// Not all of what is here is looked at, so it is not all said to be up to date; and where
+/// there is nothing to look at, a press on the button is answered all the same.
+#[test]
+fn a_library_with_a_game_nobody_updates_is_not_called_up_to_date() {
+    let entry = |id: &str, name: &str, version: &str| serde_json::json!({ "id": id, "name": name, "version": version });
+    let tide = entry("amazon:tide-1", "Tidewater Lanterns", "latest");
+    let seeded = |library: serde_json::Value| {
+        let seed = serde_json::json!({ "settings": { "welcomed": true }, "library": library }).to_string();
+        let s = start_with("windows-x64", Shell::Desktop, Some(&seed));
+        s.store().set_page(2);
+        s.app.check_updates(&s.ui, true);
+        s
+    };
+    let s = seeded(serde_json::json!([tide]));
+    assert_eq!(s.store().get_toast(), "There is nothing to check for updates.");
+    assert_eq!(s.store().get_last_checked(), "");
+    let current = entry("github:tidewave/tidewave", "Tidewave", "v99.0.0");
+    let s = seeded(serde_json::json!([tide, current]));
+    assert_eq!(
+        (s.store().get_toast().as_str(), s.store().get_last_checked().as_str()),
+        ("No updates found", "just now")
+    );
+    assert!(s.has("No updates found") && !s.has("Everything is up to date"));
+    let s = seeded(serde_json::json!([current]));
+    assert_eq!(s.store().get_toast(), "Everything is up to date");
+}
+
+/// Google Play's own pages are not read, so its well-known apps have their pictures from the
+/// same software on Flathub or from their makers' websites. The rest show their initials.
+#[test]
+fn an_app_on_google_play_has_its_icon_from_its_makers() {
+    let seed = r#"{"settings":{"welcomed":true},"favourites":[
+        {"id":"play:org.mozilla.firefox","name":"Firefox"},{"id":"play:com.netflix.mediaclient","name":"Netflix"},
+        {"id":"play:org.nowhere.nothing","name":"Nothing"}]}"#;
+    let s = start_with("android-arm64", Shell::Mobile, Some(seed));
+    let has_icon = |id: &str| {
+        let row = s.store().get_favourites().iter().find(|card| card.id == id).expect("in the list");
+        row.icon.size().width > 0
+    };
+    assert!(has_icon("play:org.mozilla.firefox"), "from Flathub");
+    assert!(has_icon("play:com.netflix.mediaclient"), "from its website");
+    assert!(!has_icon("play:org.nowhere.nothing"));
+}
+
+/// A website learns that its picture was fetched, so it is asked for one of these apps only
+/// once the app's row has been in view, as for a web app.
+#[test]
+fn a_website_is_not_asked_for_an_app_in_a_row_nobody_has_seen() {
+    let s = start("android-arm64", Shell::Mobile);
+    s.store().set_page(1);
+    let card = |id: &str| AppCard { id: id.into(), name: id.into(), ..Default::default() };
+    let section = crumpet_market::Section {
+        title: "Far down".into(),
+        apps: slint::ModelRc::new(slint::VecModel::from(vec![
+            card("play:com.netflix.mediaclient"),
+            card("play:org.mozilla.firefox"),
+        ])),
+        ..Default::default()
+    };
+    s.store().set_sections(slint::ModelRc::new(slint::VecModel::from(vec![section])));
+    let has_icon =
+        |at: usize| s.store().get_sections().row_data(0).unwrap().apps.row_data(at).unwrap().icon.size().width > 0;
+    s.app.load_pictures(&s.ui);
+    assert!(!has_icon(0), "netflix.com was asked");
+    assert!(has_icon(1), "Flathub is asked for any");
+    s.store().invoke_row_seen("Far down".into());
+    assert!(has_icon(0));
+}
+
 /// An Android app on a Linux takes what was saved in it with it, whichever source it is from.
-/// (On Windows a folder's name cannot stand in the seed as it is.)
 #[test]
 #[cfg(target_os = "linux")]
 fn remove_says_that_what_was_saved_in_an_android_app_goes_too() {
@@ -1335,6 +1505,67 @@ fn remove_says_that_what_was_saved_in_an_android_app_goes_too() {
     for id in ["fdroid:org.example.mines", "github:a/lamp"] {
         let row = rows.iter().find(|row| row.card.id == id).expect(id);
         assert_eq!(row.removal, "This uninstalls it from this device, with everything you saved in it.", "{id}");
+    }
+}
+
+/// Its own page says so too, beside Uninstall and before it is pressed. There is no more to
+/// tell, so no "More info"; and an app that takes nothing with it says nothing.
+#[test]
+#[cfg(target_os = "linux")]
+fn the_page_of_an_android_app_says_that_what_was_saved_in_it_goes_too() {
+    let seed = r#"{"settings":{"welcomed":true},"library":[
+      {"id":"github:tidewave/tidewave","name":"Tidewave","version":"v3.3.0","store_managed":true,
+       "path":"{root}/Applications/PLACE/run","installed_at":1700000000}]}"#;
+    let says = "This uninstalls it from this device, with everything you saved in it.";
+    for (place, takes) in [("Android/org.example.tidewave", true), ("Tidewave", false)] {
+        for shell in [Shell::Desktop, Shell::Mobile] {
+            let s = start_with("linux-x64-arch+android", shell, Some(&seed.replace("PLACE", place)));
+            s.app.open(&s.ui, "github:tidewave/tidewave");
+            // (Tall enough for all of it: what is scrolled out of view is not found.)
+            s.ui.window()
+                .set_size(slint::LogicalSize::new(if shell == Shell::Mobile { 412.0 } else { 1280.0 }, 4000.0));
+            s.click("Manage");
+            assert!(s.has("Uninstall Tidewave"), "{shell:?}, {place}");
+            assert_eq!(s.has(says), takes, "{shell:?}, {place}");
+            assert!(!s.has("More info"), "{shell:?}, {place}");
+        }
+    }
+}
+
+/// An Android app that a version for Linux took the place of goes with that one, and what was
+/// saved in it too. The Library and the page say so, and still what the package takes: they do
+/// not say that what was saved in the version for Linux goes.
+#[test]
+#[cfg(target_os = "linux")]
+fn what_an_android_app_that_was_replaced_takes_with_it_is_said_of_the_one_that_replaced_it() {
+    let too = "The Android version it replaced will be removed, with everything you saved in that one.";
+    let kinds = [
+        (
+            r#""package":"apt:tidewave""#,
+            "This uninstalls it, with the settings it keeps on the system. Your own files stay. ",
+            "This also removes its system settings. ",
+        ),
+        (
+            r#""store_managed":true,"path":"{root}/Applications/Tidewave.AppImage""#,
+            "This deletes the app's file from your Applications folder. ",
+            "",
+        ),
+    ];
+    for (by, row, page) in kinds {
+        let seed = r#"{"settings":{"welcomed":true},"library":[
+          {"id":"github:tidewave/tidewave","name":"Tidewave","version":"v3.3.0",BY,
+           "left_behind":["{root}/Applications/Android/org.example.tidewave/run"]}]}"#;
+        let s = start_with("linux-x64-debian+android", Shell::Desktop, Some(&seed.replace("BY", by)));
+        let said = s.store().get_everything().iter().next().unwrap().removal;
+        assert_eq!(said, format!("{row}{too}"));
+        s.app.open(&s.ui, "github:tidewave/tidewave");
+        s.click("Manage");
+        assert!(s.has(&format!("{page}{too}")), "{by}");
+        assert_eq!(s.has("More info"), by.contains("apt:"), "{by}");
+        // On a TV the reason, which is of the package, comes before the Android version.
+        let whole = s.store().get_uninstall_note_whole();
+        assert!(whole.starts_with(page) && whole.ends_with(too), "{whole}");
+        assert_eq!(whole.contains("Your own files stay. The Android version"), by.contains("apt:"), "{whole}");
     }
 }
 

@@ -1,9 +1,13 @@
 // Mobile: one column, thumb-reachable bottom navigation, full-screen details with the
 // install button on the best option. Built for touch.
+import { GiveawayBanner } from "@CrumpetKit";
 import { Theme } from "theme.slint";
 import { Store } from "types.slint";
 import { Busy, ChipRow, ChoiceChip, EmptyState, SearchField, Appear, FadeIn, Press, InstallCorner, LimitBanner } from "widgets.slint";
-import { ActivityStrip, OnePick, AppRow, NotOffered, RowPanel, GameKinds, KindFilter, ResultOrder, SourceBrowser, SourceFilter, Picks, SaleBanner, NewVersionBanner, SideBySide, NewsPanel, ReviewPanel, SourcesPanel, RoomPanel, TopChart, UpdatesBanner, Welcome } from "lists.slint";
+import { ActivityStrip, OnePick, AppRow, NotOffered, RowPanel, KindFilter, ResultOrder, SourceBrowser, SourceFilter, Picks, SaleBanner, NewVersionBanner, SideBySide, NewsPanel, ReviewPanel, SourcesPanel, RoomPanel, TopChart, UpdatesBanner, Welcome } from "lists.slint";
+import { HomeTabs } from "home-tabs.slint";
+import { Air, ListenBody, SoundBar } from "listen.slint";
+import { CategoryBanner, CategoryGrid, CategoryMark, GameKinds } from "categories.slint";
 import { DetailsBody } from "details.slint";
 import { LibraryBody } from "library.slint";
 import { SettingsBody } from "settings-page.slint";
@@ -66,6 +70,12 @@ export component MobileShell inherits Rectangle {
     in property <length> inset-bottom;
     background: Theme.bg;
 
+    // From one of the home page's rows shown in full, back to all of them.
+    function close-row() {
+        Store.category = "";
+        Store.browse-category("");
+    }
+
     // Android's Back button and Escape leave the details page.
     keys := PageKeys {
         capture-key-pressed(event) => {
@@ -113,14 +123,39 @@ export component MobileShell inherits Rectangle {
                 Store.page = 3;
                 return accept;
             }
-            // And Plugins: a step within it, then back to Settings.
-            if ((event.text == Key.Escape || event.text == Key.Back) && Store.page == 6) {
+            // And Plugins: a step within it.
+            if ((event.text == Key.Escape || event.text == Key.Back) && Store.page == 6 && Store.plugins-view > 1) {
                 Store.plugins-back();
                 return accept;
             }
-            // And a search, back to the front page.
+            // And one of the categories, back to all of them.
+            if ((event.text == Key.Escape || event.text == Key.Back) && Store.page == 1 && Store.browsed.id != "") {
+                Store.show-categories();
+                return accept;
+            }
+            // And a search, back to the front page; one source chosen in Plugins, back there.
+            if ((event.text == Key.Escape || event.text == Key.Back) && Store.page == 1 && Store.from-plugins) {
+                Store.leave-search();
+                Store.page = 6;
+                return accept;
+            }
             if ((event.text == Key.Escape || event.text == Key.Back) && Store.page == 1) {
                 Store.leave-search();
+                return accept;
+            }
+            // On the home page, from a row shown in full to all of them, and from one of the
+            // tabs to everything.
+            if ((event.text == Key.Escape || event.text == Key.Back) && Store.page == 0 && Store.category != "") {
+                root.close-row();
+                return accept;
+            }
+            // (Within radio and podcasts, one step first.)
+            if ((event.text == Key.Escape || event.text == Key.Back) && Store.page == 0 && Store.home-tab == 4 && Air.view != 0) {
+                Air.back();
+                return accept;
+            }
+            if ((event.text == Key.Escape || event.text == Key.Back) && Store.page == 0 && Store.home-tab != 0) {
+                Store.show-home-tab(0);
                 return accept;
             }
             reject
@@ -180,7 +215,7 @@ export component MobileShell inherits Rectangle {
                         }
                         Image { x: 0; source: @image-url("icons/back.svg"); colorize: Theme.text; width: 22px; height: 22px; }
                     }
-                    if Store.page == 6 : Rectangle {
+                    if Store.page == 6 && Store.plugins-view > 1 : Rectangle {
                         width: 44px;
                         accessible-role: button;
                         accessible-label: @tr("Back");
@@ -190,8 +225,28 @@ export component MobileShell inherits Rectangle {
                         }
                         Image { x: 0; source: @image-url("icons/back.svg"); colorize: Theme.text; width: 22px; height: 22px; accessible-role: none; }
                     }
+                    if Store.page == 1 && Store.browsed.id != "" : Rectangle {
+                        width: 44px;
+                        accessible-role: button;
+                        accessible-label: @tr("Back");
+                        accessible-action-default => { Store.show-categories(); }
+                        Press {
+                            clicked => { Store.show-categories(); }
+                        }
+                        Image { x: 0; source: @image-url("icons/back.svg"); colorize: Theme.text; width: 22px; height: 22px; accessible-role: none; }
+                    }
+                    if Store.page == 0 && Store.category != "" : Rectangle {
+                        width: 44px;
+                        accessible-role: button;
+                        accessible-label: @tr("Back");
+                        accessible-action-default => { root.close-row(); }
+                        Press {
+                            clicked => { root.close-row(); }
+                        }
+                        Image { x: 0; source: @image-url("icons/back.svg"); colorize: Theme.text; width: 22px; height: 22px; accessible-role: none; }
+                    }
                     Text {
-                        text: Store.page == 5 ? TipsWords.title : Store.page == 6 ? (Store.plugins-view == 3 ? @tr("Community") : @tr("Plugins")) : Store.page == 0 ? @tr("Discover") : Store.page == 1 ? @tr("Search") : Store.page == 2 ? @tr("Library") : @tr("Settings");
+                        text: Store.page == 1 && Store.browsed.id != "" ? @tr("Categories") : Store.page == 5 ? TipsWords.title : Store.page == 6 ? (Store.plugins-view == 3 ? @tr("Community") : @tr("Plugins")) : Store.page == 0 ? @tr("Discover") : Store.page == 1 ? @tr("Search") : Store.page == 2 ? @tr("Library") : @tr("Settings");
                         color: Theme.text;
                         font-size: 26px;
                         font-weight: 700;
@@ -232,23 +287,34 @@ export component MobileShell inherits Rectangle {
                 Appear {
                     shown: !Store.details-open && Store.page == 0;
                     VerticalLayout {
-                        if Store.categories.length > 1 : ChipRow {
-                            height: 44px;
-                            inset-left: 16px;
-                            inset-right: 16px;
-                            inset-bottom: 12px;
-                            ChoiceChip { text: @tr("All"); selected: Store.category == ""; clicked => { Store.category = ""; Store.browse-category(""); } }
-                            for name in Store.categories : ChoiceChip {
-                                text: name;
-                                selected: Store.category == name;
-                                clicked => { Store.category = name; Store.browse-category(name); }
-                            }
+                        // (Not while one of the rows is shown in full, which has Back instead.)
+                        if Store.home-tabs.length > 0 && Store.category == "" : VerticalLayout {
+                            padding-bottom: 8px;
+                            HomeTabs { inset: 16px; }
                         }
+                        if Store.home-tab == 4 : ListenBody { compact: true; shown: Store.page == 0 && !Store.details-open; vertical-stretch: 1; }
                         home-flick := Flickable {
-                            vertical-stretch: 1;
+                            vertical-stretch: Store.home-tab == 4 ? 0 : 1;
+                            max-height: Store.home-tab == 4 ? 0px : 100000px;
+                            visible: Store.home-tab != 4;
                             // "Refresh" at the end of the page starts it again from the top.
                             property <int> top-tick: Store.home-top-tick;
-                            changed top-tick => { self.content-y = 0; }
+                            changed top-tick => {
+                                self.from = 0;
+                                self.content-y = 0;
+                            }
+                            // A row shown in full starts at its top; back from it, the page is
+                            // where it was left.
+                            // (Kept while every row is shown: once one is open, the page is shorter,
+                            // and is pulled up to its end before anything here is told.)
+                            property <length> from;
+                            changed content-y => {
+                                if (Store.category == "") {
+                                    self.from = self.content-y;
+                                }
+                            }
+                            property <string> opened: Store.category;
+                            changed opened => { self.content-y = self.opened != "" ? 0 : self.from; }
                             property <int> turn-tick: Store.turn-tick;
                             changed turn-tick => {
                                 if (Store.page == 0 && !Store.details-open) {
@@ -282,13 +348,30 @@ export component MobileShell inherits Rectangle {
                                     padding-bottom: 8px;
                                     Picks { picks: Store.picks; looks: Store.pick-looks; compact: true; }
                                 }
-                                for section in Store.sections : VerticalLayout {
+                                for section[at] in Store.sections : VerticalLayout {
                                     property <bool> in-view: Store.page == 0 && !Store.details-open && self.height > 0
                                         && self.absolute-position.y < home-flick.absolute-position.y + home-flick.height
                                         && self.absolute-position.y + self.height > home-flick.absolute-position.y;
                                     // A row that comes into view says so: a website's icon is fetched
                                     // from the site itself, so only for rows the person has seen.
                                     changed in-view => { if (self.in-view) { Store.row-seen(section.title); } }
+                                    // So does another put in its place (one of the tabs was pressed), and one that
+                                    // has become the last: that is what brings the rows after it.
+                                    property <string> row-title: section.title;
+                                    changed row-title => { if (self.in-view) { Store.row-seen(section.title); } }
+                                    property <bool> last-in-view: self.in-view && at == Store.sections.length - 1;
+                                    changed last-in-view => { if (self.last-in-view) { Store.row-seen(section.title); } }
+                                    // What usually costs money and is free for a while.
+                                    if Store.category == "" && section.look == 15 : HorizontalLayout {
+                                        padding: 12px;
+                                        GiveawayBanner {
+                                            games: Store.home-giveaways;
+                                            compact: true;
+                                            art(one, large) => { large ? Store.picture-at(one.id, one.picture, 5, Store.pictures-tick) : one.picture }
+                                            chosen(id) => { Store.open(id); }
+                                            all => { Store.category = section.title; Store.browse-category(section.title); }
+                                        }
+                                    }
                                     // What is on sale, as a banner of its own while every row is shown.
                                     if Store.category == "" && section.look == 1 : HorizontalLayout {
                                         padding: 12px;
@@ -343,7 +426,7 @@ export component MobileShell inherits Rectangle {
                                         padding: 12px;
                                         SideBySide { section: section; compact: true; }
                                     }
-                                    if section.look != 4 && section.look != 14 && ((Store.category == "" && section.look != 1 && section.look != 2 && section.look != 5 && section.look != 6 && section.look != 7 && section.look != 8 && section.look != 9 && section.look != 10 && section.look != 13) || Store.category == section.title) : VerticalLayout {
+                                    if section.look != 4 && section.look != 14 && ((Store.category == "" && section.look != 1 && section.look != 2 && section.look != 5 && section.look != 6 && section.look != 7 && section.look != 8 && section.look != 9 && section.look != 10 && section.look != 13 && section.look != 15) || Store.category == section.title) : VerticalLayout {
                                         HorizontalLayout {
                                             padding-left: 16px;
                                             padding-right: 16px;
@@ -360,7 +443,9 @@ export component MobileShell inherits Rectangle {
                                                     background: Theme.source-hues[section.apps[0].source-hue];
                                                 }
                                             }
+                                            if section.kind != "" : CategoryMark { kind: section.kind; size: 28px; }
                                             VerticalLayout {
+                                                alignment: center;
                                                 spacing: 1px;
                                                 Text {
                                                     text: section.title;
@@ -457,6 +542,12 @@ export component MobileShell inherits Rectangle {
                                 padding: 16px;
                                 Busy { }
                             }
+                            if Store.browsed.id != "" && Store.page == 1 : HorizontalLayout {
+                                padding-left: 16px;
+                                padding-right: 16px;
+                                padding-top: 8px;
+                                CategoryBanner { compact: true; }
+                            }
                             if Store.absent-title != "" && !Store.searching : HorizontalLayout {
                                 padding: 16px;
                                 padding-top: 8px;
@@ -480,10 +571,9 @@ export component MobileShell inherits Rectangle {
                                 padding-right: 16px;
                                 SourceBrowser { }
                             }
-                            if Store.game-kinds.length > 0 && !Store.searching : HorizontalLayout {
-                                padding-left: 16px;
-                                padding-right: 16px;
-                                GameKinds { }
+                            if Store.game-kinds.length > 0 && Store.page == 1 : HorizontalLayout {
+                                padding-bottom: 8px;
+                                GameKinds { inset-left: 16px; inset-right: 16px; }
                             }
                             if Store.result-sources.length > 1 && !Store.searching && Store.pinned-source == "" : HorizontalLayout {
                                 padding-left: 16px;
@@ -507,19 +597,6 @@ export component MobileShell inherits Rectangle {
                                 padding-bottom: 8px;
                                 Text { text: Store.search-error; color: Theme.bad; font-size: Theme.text-body; wrap: word-wrap; accessible-live-region: AccessibleLiveness.assertive; }
                             }
-                            // Every kind of app, for whoever would sooner look than type.
-                            if Store.tv-categories.length > 0 && !Store.searching && Store.results.length == 0 : ChipRow {
-                                height: 44px;
-                                inset-left: 16px;
-                                inset-right: 16px;
-                                inset-bottom: 12px;
-                                for kind in Store.tv-categories : ChoiceChip {
-                                    text: kind.name;
-                                    accessible-label: @tr("Browse {}", kind.name);
-                                    accessible-item-selectable: false;
-                                    clicked => { Store.open(kind.id); }
-                                }
-                            }
                             if Store.recent.length > 0 && !Store.searching && Store.results.length == 0 : ChipRow {
                                 height: 44px;
                                 inset-left: 16px;
@@ -534,6 +611,16 @@ export component MobileShell inherits Rectangle {
                                         Store.search(q);
                                     }
                                 }
+                            }
+                            // Every kind of app, for whoever would sooner look than type.
+                            if Store.tv-categories.length > 0 && !Store.searching && Store.results.length == 0 && Store.page == 1 : VerticalLayout {
+                                padding-left: 16px;
+                                padding-right: 16px;
+                                padding-top: 16px;
+                                padding-bottom: 8px;
+                                spacing: 10px;
+                                Text { text: @tr("Browse by kind"); color: Theme.text-dim; font-size: Theme.text-body; font-weight: 700; }
+                                CategoryGrid { compact: true; }
                             }
                             if Store.results.length > 0 : HorizontalLayout {
                                 padding-left: 12px;
@@ -573,6 +660,10 @@ export component MobileShell inherits Rectangle {
                 }
             }
 
+            // What is playing, over the bar at the bottom.
+            sound := SoundBar { compact: true; }
+            if Store.details-open && Air.on.state != 0 : Rectangle { height: root.inset-bottom; background: Theme.surface; }
+
             // ---- bottom navigation ----
             if !Store.details-open : Rectangle {
                 height: 68px + root.inset-bottom;
@@ -584,7 +675,13 @@ export component MobileShell inherits Rectangle {
                         label: @tr("Discover");
                         icon: @image-url("icons/discover.svg");
                         active: Store.page == 0;
-                        clicked => { Store.leave-search(); }
+                        clicked => {
+                            Store.leave-search();
+                            // All of it: no tab, and no row shown in full.
+                            if (Store.home-tab != 0 || Store.category != "") {
+                                Store.show-home-tab(0);
+                            }
+                        }
                     }
                     Tab {
                         label: @tr("Search");
@@ -603,9 +700,19 @@ export component MobileShell inherits Rectangle {
                         clicked => { Store.close-details(); Store.page = 2; }
                     }
                     Tab {
+                        label: @tr("Plugins");
+                        icon: @image-url("icons/plugins.svg");
+                        active: Store.page == 6;
+                        clicked => {
+                            Store.close-details();
+                            Store.show-plugins(0);
+                            Store.page = 6;
+                        }
+                    }
+                    Tab {
                         label: @tr("Settings");
                         icon: @image-url("icons/settings.svg");
-                        active: Store.page == 3 || Store.page == 5 || Store.page == 6 || (Store.page == 4 && Store.system-from == 3);
+                        active: Store.page == 3 || Store.page == 5 || (Store.page == 4 && Store.system-from == 3);
                         // Settings opens on General, whichever section was open before.
                         // (A tab leaves the pages, and the way back through them, as on a desk.)
                         clicked => {
@@ -626,13 +733,13 @@ export component MobileShell inherits Rectangle {
             progress: Store.corner-progress;
             failed: Store.corner-failed;
             x: parent.width - self.width - 12px;
-            y: parent.height - self.height - (Store.details-open ? 16px : 80px) - root.inset-bottom;
+            y: parent.height - self.height - (Store.details-open ? 16px : 80px) - root.inset-bottom - sound.preferred-height;
             clicked => { Store.open(Store.corner-id); }
             Press {
                 ring-radius: Theme.corner-large;
                 clicked => { Store.open(Store.corner-id); }
             }
         }
-        Toast { bottom: Store.details-open ? 24px + root.inset-bottom : 84px + root.inset-bottom; }
+        Toast { bottom: (Store.details-open ? 24px : 84px) + root.inset-bottom + sound.preferred-height; }
     }
 }

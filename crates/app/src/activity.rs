@@ -40,6 +40,8 @@ pub(crate) enum InstallEvent<'a> {
 pub(crate) fn is_there(action: &Action, source: SourceKind, outcome: &Outcome) -> End {
     let opened = match action {
         Action::OpenFile | Action::Reveal => true,
+        // (An archive with no program in it to start is shown in its folder.)
+        Action::PlaceArchive => !outcome.store_managed,
         Action::GogGame => outcome.file.is_some() && !outcome.store_managed,
         _ => false,
     };
@@ -119,7 +121,9 @@ impl App {
     /// music hears it here as well (its bells, and the chime they end with).
     pub(crate) fn install_event(&self, ui: &AppWindow, id: &str, name: &str, event: InstallEvent) {
         let store = ui.global::<Store>();
-        let on_page = store.get_details_open() && store.get_app().id.as_str().eq_ignore_ascii_case(id);
+        let on_page = store.get_details_open()
+            && !crate::installing::left_already(&store)
+            && store.get_app().id.as_str().eq_ignore_ascii_case(id);
         match event {
             InstallEvent::Started => {
                 self.music_install_started(id);

@@ -14,6 +14,8 @@ use std::sync::{Arc, Mutex};
 pub(crate) enum Guarded {
     OpenAdult(String),
     Setting(Change),
+    /// Installing Crumpet Browser on a TV, for the sign-in page at this address.
+    BrowserForSignIn(String),
     Install(i32),
     /// Not a guard: the first install from a source where nobody checks what is
     /// published, and its short name. The question is whether to go on.
@@ -69,8 +71,16 @@ pub(crate) enum Guarded {
     /// Not a guard: installing option `.0` accepts these agreements for the person,
     /// and the question is whether they accept them.
     Accept(i32, Vec<crumpet_fetch::agreements::Agreement>),
-    /// The same, for what a page needs first: this app id, for that page.
-    AcceptForHelper(String, String, Vec<crumpet_fetch::agreements::Agreement>),
+    /// The same, for what something needs first (see `App::first_asked`).
+    AcceptForFirst(Vec<crumpet_fetch::agreements::Agreement>),
+    /// Not a guard: something needed first (this app's id) changed since it was last
+    /// installed, and the question is whether to install it all the same.
+    ChangedFirst(String),
+    /// Not a guard: a store somebody runs needs Flatpak, which brings more apps with it, and
+    /// the question is whether to set that up.
+    SourceFirst,
+    /// winget, which something needed first comes through (see `App::first_asked`).
+    WingetFirst,
     /// Not a guard: the question is whether to go back to the system image before
     /// this one.
     RollBack,
@@ -80,9 +90,10 @@ pub(crate) enum Guarded {
     /// Not a guard: the system's makers posted news about a package in this update
     /// (the newest item's address), and the question is whether to read it first.
     News(crate::device::SystemPart, String),
-    /// What a page needs first (this app id, for the page of this one), once the PIN is
-    /// given (see `App::install_helper_for`).
-    Helper(String, String),
+    /// Installing what something needs first (see `App::first_asked`), once the PIN is given.
+    First,
+    /// Installing every favourite that is not here, once the PIN is given.
+    Favourites,
     /// Turning on a source of apps the system ships switched off, once the PIN is given.
     TurnOn(crumpet_fetch::told::Switched),
     /// Not a guard: what this torrent (by its hash) brought does not match what its
@@ -124,6 +135,9 @@ pub(crate) enum AfterPlainHttp {
     Plugin(String),
     /// Looking at the store at this address.
     Store(String),
+    /// Playing the station or episode at the address, which is no download: here, or in
+    /// another player.
+    Listen { elsewhere: bool },
 }
 
 /// After three wrong PINs, how long until the next is taken: in seconds under a minute,
@@ -155,6 +169,12 @@ impl App {
     pub(crate) fn needs_pin_to_install(&self, what: &str) -> bool {
         let settings = self.state().settings;
         settings.pin_for_installs && !settings.pin_hash.is_empty() && !self.take_answer(&self.install_cleared, what)
+    }
+
+    /// Does installing ask for the PIN here, whatever was answered so far?
+    pub(crate) fn asks_pin_to_install(&self) -> bool {
+        let settings = self.state().settings;
+        settings.pin_for_installs && !settings.pin_hash.is_empty()
     }
 
     /// An answer the person gave for one thing, used up by that thing alone.
@@ -235,6 +255,17 @@ impl App {
         store.set_gate_no(l("No"));
         store.set_gate_yes(l("Yes, I am 18 or over"));
         store.set_gate(kind);
+    }
+
+    /// It is not what it was when the person installed it (`changes`, a sentence each):
+    /// whether to go on all the same.
+    pub(crate) fn ask_about_changes(&self, ui: &AppWindow, title: &str, changes: &[String], waiting: Guarded) {
+        let said: Vec<String> = changes.iter().map(|change| crate::i18n::tr(change)).collect();
+        let text = format!("{} {}", said.join(" "), crate::i18n::tr("Go on only if you trust the change."));
+        self.ask(ui, 1, title, &text, waiting);
+        let store = ui.global::<Store>();
+        store.set_gate_no(l("Not now"));
+        store.set_gate_yes(l("Install anyway"));
     }
 
     /// What the person asked for comes over plain http from the internet: said
@@ -372,6 +403,7 @@ impl App {
             self.look_cancelled(&ui.global::<Store>());
         }
         *self.pending.lock().unwrap() = None;
+        self.first_refused(ui);
         self.forget_offer();
         self.forget_answers();
         *self.new_pin.lock().unwrap() = None;
@@ -486,16 +518,21 @@ impl App {
             }
             return;
         }
-        let accepting = match &*self.pending.lock().unwrap() {
-            Some(Guarded::AcceptForHelper(helper, page, owed)) => Some((helper.clone(), page.clone(), owed.clone())),
-            _ => None,
-        };
-        if let Some((helper, page, owed)) = accepting {
-            *self.pending.lock().unwrap() = None;
+        let of_first = self.pending.lock().unwrap().take_if(|waiting| {
+            matches!(waiting, Guarded::AcceptForFirst(_) | Guarded::ChangedFirst(_) | Guarded::SourceFirst)
+        });
+        if let Some(asked) = of_first {
             self.close_gate(ui);
-            if yes {
-                self.accept(ui, owed);
-                self.install_helper_cleared(ui, helper, page);
+            match yes {
+                true => {
+                    match asked {
+                        Guarded::AcceptForFirst(owed) => self.accept(ui, owed),
+                        Guarded::ChangedFirst(id) => *self.change_accepted.lock().unwrap() = Some(id),
+                        _ => self.toast(ui, &format!("Setting up {}…", "Flatpak"), false), // (not shown)
+                    }
+                    self.first_allowed(ui);
+                }
+                false => self.first_refused(ui),
             }
             return;
         }
@@ -564,12 +601,15 @@ impl App {
         if let Some((url, then)) = plain {
             *self.pending.lock().unwrap() = None;
             self.close_gate(ui);
-            if yes {
+            if let (true, AfterPlainHttp::Listen { elsewhere }) = (yes, &then) {
+                self.listen_plainly(ui, &url, *elsewhere);
+            } else if yes {
                 crumpet_fetch::http::allow_plain_http(&url);
                 match then {
                     AfterPlainHttp::Install(index) => self.install(ui, index),
                     AfterPlainHttp::Plugin(from) => self.add_torrent_plugin(ui, &from),
                     AfterPlainHttp::Store(address) => self.look_at_store(ui, &address),
+                    AfterPlainHttp::Listen { .. } => {}
                 }
             }
             return;
@@ -783,9 +823,15 @@ impl App {
                 *self.install_cleared.lock().unwrap() = Some(format!("install:{here}"));
                 self.install(ui, index);
             }
-            Guarded::Helper(helper, page) => {
-                *self.install_cleared.lock().unwrap() = Some(format!("install:{helper}"));
-                self.install_helper_for(ui, helper, page);
+            Guarded::First => self.first_allowed(ui),
+            Guarded::WingetFirst => self.winget_allowed(ui),
+            Guarded::BrowserForSignIn(url) => {
+                *self.install_cleared.lock().unwrap() = Some("install:browser".to_string());
+                self.open_on_tv(ui, url);
+            }
+            Guarded::Favourites => {
+                *self.install_cleared.lock().unwrap() = Some("install:favourites".to_string());
+                self.install_favourites(ui);
             }
             Guarded::TurnOn(what) => {
                 *self.install_cleared.lock().unwrap() = Some(TURNING_ON.to_string());
@@ -824,7 +870,9 @@ impl App {
             | Guarded::ShareFirst(..)
             | Guarded::DeleteDownload(..)
             | Guarded::Accept(..)
-            | Guarded::AcceptForHelper(..) => {}
+            | Guarded::ChangedFirst(..)
+            | Guarded::SourceFirst
+            | Guarded::AcceptForFirst(..) => {}
         }
     }
 }

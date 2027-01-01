@@ -109,7 +109,7 @@ impl App {
                         || crate::safety::only_to_look_at(id.source, &self.platform.read().unwrap()),
                     through_proton: self.made_elsewhere(id).is_some(),
                     picked: false,
-                    price: kept.get(&lower).map(|(price, _)| price.clone()).unwrap_or_default(),
+                    price: kept.get(&lower).map(|kept| kept.fact.clone()).unwrap_or_default(),
                     official: false,
                     // (Its repository is not known from here.)
                     third_party: false,
@@ -172,36 +172,6 @@ impl App {
             None => merge::sources_of(id),
         };
         members.into_iter().map(|member| (member.id, in_our_words(&member.label))).collect()
-    }
-
-    /// Is this package of the AUR's on this computer?
-    pub(crate) fn built_here(&self, id: &AppId) -> bool {
-        id.source == SourceKind::Aur && self.aur.lock().unwrap().installed.iter().any(|(name, _)| *name == id.key)
-    }
-
-    /// The Arch packages on this computer, from the AUR or the system's repositories, that
-    /// are of the same app as `id`, one of the AUR's: `id` may take the place of some. None
-    /// where `id` itself is here.
-    pub(crate) fn others_here(&self, id: &str) -> Vec<String> {
-        let Some(name) = id.strip_prefix("aur:") else { return Vec::new() };
-        let catalog = self.catalog();
-        let built: Vec<String> = self.aur.lock().unwrap().installed.iter().map(|(name, _)| name.clone()).collect();
-        let here = |kind: SourceKind, name: &str| {
-            built.iter().any(|one| one == name)
-                || (kind == SourceKind::Pacman && catalog.package_on_device(&AppId::new(kind, name)).is_some())
-        };
-        if here(SourceKind::Pacman, name) {
-            return Vec::new();
-        }
-        let members = merge::sources_of(id).into_iter().filter_map(|member| AppId::parse(&member.id));
-        let mut others: Vec<String> = members
-            .filter(|other| matches!(other.source, SourceKind::Aur | SourceKind::Pacman))
-            .filter(|other| here(other.source, &other.key))
-            .map(|other| other.key)
-            .collect();
-        others.sort();
-        others.dedup();
-        others
     }
 
     /// Which source of a thing its page opens on, when it was not asked for by

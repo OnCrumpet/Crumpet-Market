@@ -371,9 +371,10 @@ fn a_service_with_several_apps_leads_its_results_and_its_page_offers_the_others(
         "whose it is, is always said"
     );
     assert_eq!(vacuum.note, "YouTube's TV interface, as an app");
-    // On the TV they are under a tab of their own, though a website has no files.
-    s.activate("Other ways");
-    assert!(s.has("Other ways to use YouTube"));
+    // On the TV they are behind a button beside the main one.
+    s.activate("More ways");
+    assert!(s.has("Ways to use YouTube"));
+    s.press(Key::Escape);
 
     // An app someone else made names the service's own, once, and not the other players.
     s.app.open(&s.ui, "flathub:rocks.shy.VacuumTube");
@@ -849,7 +850,13 @@ fn open_torrents_tab(s: &Session, shell: Shell) {
     if !matches!(shell, Shell::Tv) {
         // (A torrent that is its page's only source shows its torrents already.)
         if let Some(tab) = s.store().get_source_tabs().iter().find(|tab| tab.torrents > 0) {
-            s.click(&format!("{}, {}", tab.label, tab.fact));
+            let name = format!("{}, {}", tab.label, tab.fact);
+            match shell {
+                // (On a phone the row slides, and with some systems' wider letters this tab
+                // is partly out of it: a person slides it in first.)
+                Shell::Mobile => s.activate(&name),
+                _ => s.click(&name),
+            }
         }
         return;
     }
@@ -1844,4 +1851,20 @@ fn the_box_over_results_that_keep_their_places_says_nothing_of_the_first() {
         store.invoke_order_results(0);
         assert!(store.get_search_note().contains("The first of these"), "{shell:?}: {}", store.get_search_note());
     }
+}
+
+/// What Crumpet Fetch can find and Crumpet Market has no page for yet: no link opens it, typed
+/// or given at the start (see `not_yet`).
+#[test]
+fn a_link_to_what_has_no_page_yet_is_searched_for() {
+    let s = start("linux-x64-debian", Shell::Desktop);
+    let model = "https://huggingface.co/meadow/tiny-model";
+    assert!(crumpet_fetch::model::AppId::from_user_input(model).is_some());
+    s.app.search(&s.ui, model);
+    assert!(!s.store().get_details_open(), "{}", s.store().get_app().id);
+    s.app.open_target(&s.ui, model);
+    assert!(!s.store().get_details_open(), "{}", s.store().get_app().id);
+    assert_eq!((s.store().get_page(), s.store().get_query().as_str()), (1, model));
+    s.app.open_target(&s.ui, "flathub:io.quillpad.Quillpad");
+    assert!(s.store().get_details_open());
 }

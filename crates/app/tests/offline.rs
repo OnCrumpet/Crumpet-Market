@@ -269,3 +269,40 @@ fn a_check_for_updates_made_offline_is_not_said_to_have_been_made() {
     assert_eq!(s.store().get_toast(), "Couldn't check for updates: no internet connection.");
     assert_eq!(s.store().get_last_checked(), "", "no \"Last checked just now\" over a check that was not made");
 }
+
+/// Back from a search, a row that was shown in full is so with what was fetched of it: it is
+/// not asked for again, which without a network would lose it.
+#[test]
+fn back_from_a_search_a_row_in_full_is_not_fetched_again() {
+    let s = start(WELCOMED);
+    let shown = |title: &str| -> Vec<String> {
+        let row = s.store().get_sections().iter().find(|row| row.title == title);
+        row.map(|row| row.apps.iter().map(|card| card.id.to_string()).collect()).unwrap_or_default()
+    };
+    let show = |title: &str| {
+        s.store().set_category(title.into());
+        s.store().invoke_browse_category(title.into());
+    };
+    let titles: Vec<String> = s.store().get_sections().iter().map(|row| row.title.to_string()).collect();
+    // (One of which less is known without a network.)
+    let differs = |title: &String| {
+        s.go(OFFLINE);
+        show(title);
+        let without = shown(title);
+        show("");
+        s.go(ONLINE);
+        show(title);
+        let with = shown(title);
+        show("");
+        with.len() > without.len()
+    };
+    let title = titles.iter().find(|title| differs(title)).expect("a row the network adds to").clone();
+    show(&title);
+    let all = shown(&title);
+    s.go(OFFLINE);
+    s.app.search(&s.ui, "relay");
+    assert_eq!(s.store().get_page(), 1);
+    s.store().invoke_leave_search();
+    assert_eq!((s.store().get_page(), s.store().get_category().as_str()), (0, title.as_str()));
+    assert_eq!(shown(&title), all, "{title}");
+}

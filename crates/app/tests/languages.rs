@@ -5,8 +5,9 @@
 
 use crumpet_fetch::Platform;
 use crumpet_fetch_install::install::Dirs;
-use crumpet_market::{build, i18n, Options, Shell, Store};
+use crumpet_market::{build, i18n, Air, Options, Shell, Store};
 use i_slint_backend_testing::{ElementHandle, ElementRoot};
+use slint::platform::PointerEventButton;
 use slint::private_unstable_api::re_exports::AccessibleRole;
 use slint::{ComponentHandle, Model};
 use std::collections::BTreeMap;
@@ -131,6 +132,7 @@ fn every_language_says_everything_and_the_interface_follows_the_one_chosen() {
     // ---- texts with another text inside them ----
     // Nothing of these may stay in English: a word filled in is a word as well.
     i18n::set_language("de");
+    assert_eq!(i18n::tr("Direct"), "Direkt", "the source of apps from their makers' own websites");
     for (english, german) in [
         ("installed 3 days ago", "installiert vor 3 Tagen"),
         ("installed today", "installiert heute"),
@@ -206,11 +208,31 @@ fn every_language_says_everything_and_the_interface_follows_the_one_chosen() {
     );
 
     // Chosen in Settings: the interface changes at once, and so does what the code says.
-    store.invoke_set_language("de".into());
+    let press = |role: AccessibleRole, label: &str| {
+        let found = ui.root_element().query_descendants().match_accessible_role(role).find_all();
+        let element = found.iter().find(|e| e.accessible_label().as_deref() == Some(label));
+        element.unwrap_or_else(|| panic!("no {label}")).mock_single_click(PointerEventButton::Left);
+        // Until the list that drops down has come to rest.
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(600));
+    };
+    store.set_page(3);
+    store.set_settings_section(0);
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(600));
+    press(AccessibleRole::Combobox, "Language");
+    press(AccessibleRole::ListItem, "Deutsch");
     assert_eq!(i18n::language(), "de");
+    // The field says so, and can still be found by who cannot read German.
+    let fields = ui.root_element().query_descendants().match_accessible_role(AccessibleRole::Combobox).find_all();
+    let field = fields.iter().find(|e| e.accessible_label().unwrap().contains("Language")).expect("still found");
+    assert_eq!(field.accessible_value().unwrap(), "Deutsch");
+    // The browsers to choose from are said in the new language as well.
+    #[cfg(target_os = "linux")]
+    assert_ne!(store.get_browsers().row_data(0).unwrap().name, "Your system's browser");
     assert!(shows(&ui, &library["de"]) && !shows(&ui, "Library"), "the sidebar is in German");
     assert_ne!(store.get_system_headline(), "Not checked yet");
     assert!(store.get_languages().iter().any(|choice| choice.id == "de" && choice.on));
+    // Only one language's answers are kept, so today's picks were asked about again.
+    assert!(store.get_pick_looks().iter().any(|look| !look.about.is_empty()), "asked again");
     assert!(std::fs::read_to_string(&state).unwrap().contains(r#""language": "de""#), "and it is kept");
     drop(ui);
 
@@ -220,9 +242,14 @@ fn every_language_says_everything_and_the_interface_follows_the_one_chosen() {
     drop(ui);
     let (ui, _app) = start(Some("ja"));
     assert!(shows(&ui, &library["ja"]));
+    // (With the tab of radio and podcasts open: the shows put first are of the language.)
+    let podcast = |title: &str| ui.global::<Air>().get_shows().iter().any(|show| show.name == title);
+    ui.global::<Store>().invoke_show_home_tab(4);
+    assert!(podcast("朝の一杯") && !podcast("The Long Kettle"));
     // Back to the system's own, which for a preview is English.
     ui.global::<Store>().invoke_set_language("".into());
     assert!(shows(&ui, "Library") && i18n::language() == "en");
+    assert!(podcast("The Long Kettle") && !podcast("朝の一杯"), "the English ones, without opening the tab again");
     // A remote steps through them in order.
     ui.global::<Store>().invoke_next_language();
     assert_eq!(i18n::language(), "en", "after the system's own comes English by name");
@@ -280,6 +307,44 @@ fn every_language_says_everything_and_the_interface_follows_the_one_chosen() {
             for element in ElementHandle::find_by_accessible_label(&ui, &i18n::tr(wanted)) {
                 let right = element.absolute_position().x + element.size().width;
                 assert!(right <= 360.5, "{code}: {wanted} ends at {right}, of 360");
+            }
+        }
+    }
+    // On a TV and a handheld every entry of the top bar is on the screen, with larger text
+    // chosen on the TV's home screen too.
+    for (code, _) in i18n::languages() {
+        for (width, text_size) in [(1920.0, 1.0), (1280.0, 1.0), (1920.0, 1.3), (1280.0, 1.3)] {
+            let options = Options {
+                demo: true,
+                inline: true,
+                platform: Platform::preset("linux-tv"),
+                shell: Some(Shell::Tv),
+                dirs: Some(dirs.clone()),
+                opener: Some(Arc::new(|_| Ok(()))),
+                language: Some(code.to_string()),
+                text_size: Some(text_size),
+                ..Default::default()
+            };
+            let (ui, app) = build(&options).unwrap();
+            let height = if width > 1300.0 { 1080.0 } else { 800.0 };
+            ui.window().set_size(slint::LogicalSize::new(width, height));
+            ui.show().unwrap();
+            app.check_updates(&ui, true);
+            let tabs: Vec<(String, f32)> = ui
+                .root_element()
+                .query_descendants()
+                .match_accessible_role(AccessibleRole::Tab)
+                .find_all()
+                .iter()
+                .map(|tab| {
+                    (tab.accessible_label().unwrap_or_default().into(), tab.absolute_position().x + tab.size().width)
+                })
+                .collect();
+            assert_eq!(tabs.len(), 7, "{code}: {tabs:?}");
+            // (As far from the edge as everything else: some TVs do not show the outermost part.)
+            let edge = width - 48.0 * height / 540.0 * text_size + 0.5;
+            for (label, right) in tabs {
+                assert!(right <= edge, "{code}, text ×{text_size}: “{label}” ends at {right}, past {edge}");
             }
         }
     }
