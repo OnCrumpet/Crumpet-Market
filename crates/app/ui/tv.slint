@@ -4536,6 +4536,8 @@ export component TvShell inherits Rectangle {
             root.about-scroll = 0;
             root.link = 0;
             root.post-open = false;
+            root.cred-open = false;
+            root.cred-at = 0;
             if (root.sec != 0 && root.sec != 7 && !root.sec-exists(root.sec)) { root.sec-go(7); }
             return;
         }
@@ -10959,12 +10961,16 @@ export component TvShell inherits Rectangle {
             }
             // ---- every place something on the page was borrowed from ----
             if root.cred-open : VerticalLayout {
+                // Longer than the screen where many places know the app, or the text is
+                // large: moved up so far that the one the remote is on is in view.
+                property <length> cred-foot: root.cred-at >= Store.credits.length - 1 ? self.preferred-height : cred-head.preferred-height + (root.cred-at + 1) * 48 * u;
                 x: margin;
-                y: 14 * u;
+                y: 14 * u - max(0px, self.cred-foot + 24 * u - parent.height);
+                animate y { duration: Theme.quick; }
                 width: min(980 * u, parent.width - 2 * margin);
                 spacing: 8 * u;
                 alignment: start;
-                Text { accessible-live-region: polite; text: @tr("Credits"); color: Theme.text; font-size: 16 * u; font-weight: 700; }
+                cred-head := Text { accessible-live-region: polite; text: @tr("Credits"); color: Theme.text; font-size: 16 * u; font-weight: 700; }
                 for credit[i] in Store.credits : TvMoreRow {
                     u: root.u;
                     width: parent.width;

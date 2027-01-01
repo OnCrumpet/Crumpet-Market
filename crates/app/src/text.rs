@@ -507,9 +507,30 @@ pub(crate) fn l(text: impl AsRef<str>) -> SharedString {
     i18n::tr(text.as_ref()).into()
 }
 
-/// Web addresses in a piece of text, in the order they appear: each once, at most six,
-/// without the full stop or bracket that happened to follow.
-pub fn links_in(text: &str) -> Vec<String> {
+/// As many of a text's addresses as are offered beside it.
+const LINKS_SHOWN: usize = 6;
+
+/// The addresses beside a description once `text` is all there is to it: those that are
+/// there `now` stay where they are, or a remote would press another one than the person
+/// picked when more of the page arrives. `lent` (see `App::lent_donate`) goes last, beside
+/// the others and not in place of one.
+pub(crate) fn links_beside(now: &[String], text: &str, lent: &str) -> Vec<String> {
+    let found = every_link_in(text);
+    let mut links: Vec<String> = now.iter().filter(|link| *link == lent || found.contains(link)).cloned().collect();
+    for link in found.into_iter().filter(|link| link != lent) {
+        if links.iter().filter(|link| *link != lent).count() < LINKS_SHOWN && !links.contains(&link) {
+            links.push(link);
+        }
+    }
+    if !lent.is_empty() && !links.iter().any(|link| link == lent) {
+        links.push(lent.to_string());
+    }
+    links
+}
+
+/// Every web address in a text, in the order they appear: each once, without the full stop
+/// or bracket that happened to follow.
+fn every_link_in(text: &str) -> Vec<String> {
     let mut links: Vec<String> = Vec::new();
     for word in text.split(|c: char| c.is_whitespace() || matches!(c, '<' | '>' | '"' | '(' | '[' | ']')) {
         let Some(start) = word.find("https://").or_else(|| word.find("http://")) else { continue };
@@ -517,9 +538,6 @@ pub fn links_in(text: &str) -> Vec<String> {
         let host = link.split("://").nth(1).unwrap_or("").split('/').next().unwrap_or("");
         if host.contains('.') && link.len() <= 300 && !links.iter().any(|seen| seen == link) {
             links.push(link.to_string());
-        }
-        if links.len() == 6 {
-            break;
         }
     }
     links
@@ -577,6 +595,35 @@ pub fn said_date(date: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn links_in_a_description_are_found_for_the_remote() {
+        let links = |text: &str| links_beside(&[], text, "");
+        assert_eq!(
+            links("Docs at https://example.org/docs. Chat (https://chat.example.org/room), again https://example.org/docs and http://old.example.net; not a link: https://nodot or ftp://x.y"),
+            ["https://example.org/docs", "https://chat.example.org/room", "http://old.example.net"]
+        );
+        assert!(links("nothing here").is_empty());
+    }
+
+    #[test]
+    fn what_arrives_late_moves_no_link_under_the_highlight() {
+        let links = |now: &[String], text: &str, lent: &str| super::links_beside(now, text, lent);
+        let url = |n: usize| format!("https://kettle.example/{n}");
+        let first = links(&[], "https://kettle.example/7 https://kettle.example/8", "");
+        assert_eq!(first, [url(7), url(8)]);
+        // Its description comes after its notes, and before them in the text.
+        let all: String = (1..9).map(|n| url(n) + " ").collect();
+        let more = links(&first, &all, "");
+        assert_eq!(more, [url(7), url(8), url(1), url(2), url(3), url(4)], "six, and those two where they were");
+        // Then where to donate: after them, and none of them goes for it.
+        let lent = links(&more, &all, "https://kettle.example/give");
+        assert_eq!((&lent[..6], lent[6].as_str(), lent.len()), (&more[..], "https://kettle.example/give", 7));
+        assert_eq!(links(&lent, &all, "https://kettle.example/give"), lent, "once");
+        assert_eq!(links(&lent, &all, ""), more, "and it goes when it was another app's");
+        // Another page starts with its own.
+        assert_eq!(links(&lent, "https://pot.example/", ""), ["https://pot.example/"]);
+    }
 
     #[test]
     fn about_does_not_open_with_what_is_already_said_under_the_name() {

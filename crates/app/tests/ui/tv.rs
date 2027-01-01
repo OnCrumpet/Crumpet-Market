@@ -1290,16 +1290,6 @@ fn a_tv_app_page_is_sections_to_move_down_through_and_open() {
     );
 }
 
-#[test]
-fn links_in_a_description_are_found_for_the_remote() {
-    let text = "Docs at https://example.org/docs. Chat (https://chat.example.org/room), again https://example.org/docs and http://old.example.net; not a link: https://nodot or ftp://x.y";
-    assert_eq!(
-        crumpet_market::links_in(text),
-        ["https://example.org/docs", "https://chat.example.org/room", "http://old.example.net"]
-    );
-    assert!(crumpet_market::links_in("nothing here").is_empty());
-}
-
 /// On a TV only OK changes a setting: Right, pressed on the way somewhere, leaves it
 /// as it is. Leaving the TV layout is asked about, with "Stay" the answer OK gives.
 #[test]
