@@ -85,7 +85,6 @@ pub mod listen;
 mod listen_tv;
 mod models;
 pub mod music;
-mod not_yet;
 mod one;
 mod pages;
 mod pictures;
@@ -774,6 +773,8 @@ pub struct App {
     /// The person has just said to go on although the app changed hands: its id,
     /// good for that one install.
     change_accepted: Mutex<Option<String>>,
+    /// The Mac app whose new version, one its maker wants chosen, the person has chosen.
+    upgrade_accepted: Mutex<Option<String>>,
     /// The person said yes to the software source this app's package sets up, for
     /// the install that is about to happen.
     /// The store being asked about, until the person answers.

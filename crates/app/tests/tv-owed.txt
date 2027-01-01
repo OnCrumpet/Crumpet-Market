@@ -36,6 +36,7 @@ home-sources = the row "Browse one source": a tile of its own kind per source, s
 gamepad = on a TV the controller is the way in: no switch there to lock oneself out with
 install-favourites = the tile "Install them all" first in the Library's Favourites row (`install:favourites` in src/cards.rs)
 interface-mode = set-interface, from its own button
+has-newest = a TV's page gives the version that is here and Open; and it is said of a Mac's apps alone, which no TV is
 languages = next-language
 other-sources = source-list: "Where to get it", each source with what sets it apart
 picture = video-frame and the pictures row

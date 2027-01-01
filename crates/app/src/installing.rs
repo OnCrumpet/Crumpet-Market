@@ -231,6 +231,13 @@ impl App {
         self.catalog().kept_from_installing(&id, installed, format)
     }
 
+    /// Is this file of the page a version its maker wants chosen by whoever has the app?
+    fn is_to_be_chosen(&self, index: i32) -> bool {
+        let current = self.current.lock().unwrap();
+        let option = current.release().and_then(|release| release.options.get(index.max(0) as usize));
+        option.is_some_and(|option| option.plan.action == Action::UpgradeMacApp)
+    }
+
     pub fn install(self: &Arc<Self>, ui: &AppWindow, index: i32) {
         let store = ui.global::<Store>();
         if store.get_install_state() == 1 {
@@ -316,6 +323,17 @@ impl App {
                 );
                 return;
             }
+        }
+        // A Mac app's version that its maker wants chosen: the one that is here goes, and the
+        // licence for it may not do for the new one. Said nowhere else before the button.
+        if self.is_to_be_chosen(index) && !self.answered(&self.upgrade_accepted, &here) {
+            let name = store.get_app().name.to_string();
+            let title = format!("Replace {name} with its new version?");
+            let text = "Its maker wants you to choose this version yourself: it may need a new licence. The version you have now is replaced.";
+            self.ask(ui, 1, &title, text, Guarded::Upgrade(index));
+            store.set_gate_no(l("Not now"));
+            store.set_gate_yes(l("Update"));
+            return;
         }
         if self.needs_pin_to_install(&format!("install:{here}")) {
             let name = store.get_app().name;
@@ -1250,6 +1268,18 @@ impl App {
                                     app.toast(ui, &format!("{} is installed", details.summary.name), false);
                                     return app.next_in_line(ui);
                                 }
+                                // A Mac app is the version it was just given, and no longer
+                                // one with an update waiting. (No other list says so: it was
+                                // offered again until the next look for updates. Which
+                                // version it is, it says itself.)
+                                // [Fetch's part was tried on a Mac, this not: no test's
+                                // device is one.]
+                                let mac = matches!(option.plan.action, Action::UpdateMacApp | Action::UpgradeMacApp);
+                                let on_disk = || app.catalog().package_on_device(&details.summary.id).map(|(is, _)| is);
+                                let version = mac.then(on_disk).flatten().unwrap_or(version);
+                                if mac {
+                                    app.has_the_newest(ui, &details.summary.id.to_string());
+                                }
                                 if on_page {
                                     store.set_installed_version(if version.is_empty() {
                                         "installed".into()
@@ -1271,7 +1301,11 @@ impl App {
                                     asked_name.clone()
                                 };
                                 // (Flatpak and snapd are said to be set up once they are.)
-                                if !first_of {
+                                if mac && outcome.message == crumpet_fetch::catalog::NEWEST_HERE {
+                                    app.toast(ui, &format!("{name} already has the newest version"), false);
+                                } else if mac {
+                                    app.toast(ui, &format!("{name} updated to {version}"), false);
+                                } else if !first_of {
                                     app.toast(ui, &format!("{name} is installed"), false);
                                 }
                                 return app.next_in_line(ui);

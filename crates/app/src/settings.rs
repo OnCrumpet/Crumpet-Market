@@ -154,7 +154,7 @@ pub(crate) fn source_named(name: &str) -> Option<SourceKind> {
 }
 
 /// The sources that have nothing but Android apps.
-const ANDROIDS_OWN: [SourceKind; 2] = [SourceKind::FDroid, SourceKind::Repo];
+const ANDROIDS_OWN: [SourceKind; 3] = [SourceKind::FDroid, SourceKind::Repo, SourceKind::Obtainium];
 
 pub(crate) fn make_catalog(
     platform: &Platform,
@@ -168,6 +168,8 @@ pub(crate) fn make_catalog(
         let mut catalog = Catalog::demo(platform.clone());
         // What a made-up Crumpet OS has in its image is in the menu of the demo's own folders.
         catalog.look_for_built_in(&dirs.menu);
+        // And its Mac's apps are in its own folder of them.
+        catalog.look_for_mac_apps(&dirs.applications);
         catalog
     } else {
         // A token typed into Settings wins over the environment.
@@ -180,7 +182,6 @@ pub(crate) fn make_catalog(
     catalog.include_prereleases = settings.include_prereleases;
     catalog.show_everything = settings.show_everything;
     catalog.disabled = settings.disabled_sources.iter().filter_map(|name| source_named(name)).collect();
-    catalog.disabled.extend(crate::not_yet::sources(platform.os));
     // Android apps switched off while some are on this Linux: their sources as one that is
     // switched off is, not looked in and still asked about what is installed from it. And
     // projects' own Android apps are updated where they are here, and not offered anew.
@@ -674,8 +675,6 @@ impl App {
     /// where they are switched off, though those already here are still looked after.
     pub(crate) fn sources_here(&self) -> Vec<SourceKind> {
         let mut kinds = self.catalog().available_sources();
-        let os = self.platform.read().unwrap().os;
-        kinds.retain(|kind| !crate::not_yet::is(*kind, os));
         if self.platform.read().unwrap().runs_android() && !self.android_offered.load(Ordering::SeqCst) {
             kinds.retain(|kind| !ANDROIDS_OWN.contains(kind));
         }
@@ -689,7 +688,9 @@ impl App {
         let mut kinds = self.sources_here();
         if self.android_possible {
             kinds.retain(|kind| !ANDROIDS_OWN.contains(kind));
-            kinds.extend(ANDROIDS_OWN);
+            // (Not Obtainium's list, which is asked on Android only: a switch that does
+            // nothing.)
+            kinds.extend(ANDROIDS_OWN.into_iter().filter(|kind| *kind != SourceKind::Obtainium));
         }
         kinds
     }
@@ -1565,5 +1566,48 @@ impl App {
             self.close_details(ui);
             self.choose_source(ui, &id);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crumpet_fetch::platform::PRESETS;
+
+    /// Nothing Crumpet Fetch can find on a device is held back: every source has its page.
+    #[test]
+    fn every_source_of_a_device_is_asked_as_it_comes() {
+        let root = std::env::temp_dir().join(format!("crumpet-all-asked-{}", std::process::id()));
+        let dirs = Dirs {
+            downloads: root.join("downloads"),
+            applications: root.join("applications"),
+            menu: root.join("menu"),
+            flatpak: root.join("flatpak"),
+            elevate: root.join("elevate"),
+            terminal: None,
+            flatpak_roots: Vec::new(),
+            programs: Vec::new(),
+            cache: root.join("cache"),
+            config: root.join("config"),
+            desktop: None,
+        };
+        let asked_on = |preset: &str| {
+            let platform = Platform::preset(preset).unwrap();
+            make_catalog(&platform, false, false, &Default::default(), "", &dirs).active_sources()
+        };
+        use SourceKind::*;
+        for (preset, kinds) in [
+            ("linux-x64-arch", vec![AddOns, Extensions, Server, HuggingFace, Homebrew, AppImageHub, Fonts]),
+            ("linux-x64-debian", vec![DebGet]),
+            ("windows-x64", vec![Scoop]),
+            ("android-arm64", vec![Obtainium]),
+        ] {
+            let asked = asked_on(preset);
+            for kind in kinds {
+                assert!(asked.contains(&kind), "{preset}: {kind:?} is not in {asked:?}");
+            }
+        }
+        assert!(PRESETS.iter().all(|preset| !asked_on(preset).is_empty()));
+        let _ = std::fs::remove_dir_all(root);
     }
 }

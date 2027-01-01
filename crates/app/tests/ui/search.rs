@@ -1920,18 +1920,18 @@ fn a_link_to_an_ai_model_opens_it() {
     assert!(found.iter().any(|id| id.starts_with("hf:heronmark/")), "{found:?}");
 }
 
-/// What Crumpet Fetch can find and Crumpet Market has no page for yet: no link opens it, typed
-/// or given at the start (see `not_yet`).
+/// A font's link opens its page, typed or given at the start.
 #[test]
-fn a_link_to_what_has_no_page_yet_is_searched_for() {
+fn a_link_to_a_font_opens_it() {
     let s = start("linux-x64-debian", Shell::Desktop);
     let font = "https://fontsource.org/fonts/meadow-sans";
-    assert!(crumpet_fetch::model::AppId::from_user_input(font).is_some());
-    s.app.search(&s.ui, font);
-    assert!(!s.store().get_details_open(), "{}", s.store().get_app().id);
-    s.app.open_target(&s.ui, font);
-    assert!(!s.store().get_details_open(), "{}", s.store().get_app().id);
-    assert_eq!((s.store().get_page(), s.store().get_query().as_str()), (1, font));
-    s.app.open_target(&s.ui, "flathub:io.quillpad.Quillpad");
-    assert!(s.store().get_details_open());
+    for given_at_the_start in [false, true] {
+        match given_at_the_start {
+            true => s.app.open_target(&s.ui, font),
+            false => s.app.search(&s.ui, font),
+        }
+        assert!(s.store().get_details_open());
+        assert!(s.store().get_app().id.starts_with("font:"), "{}", s.store().get_app().id);
+        s.store().invoke_close_details();
+    }
 }

@@ -122,6 +122,11 @@ from other people's. The
 - GitHub, on a TV, for the site profiles of Crumpet Browser, once a day;
 - GitHub, for the list of which apps Crumpet's testers tried, once a day, unless
   "Crumpet's own tests" is switched off in Plugins;
+- where these are switched on, GitHub for the lists of Scoop, deb-get and Obtainium's users,
+  Homebrew, AppImageHub and Fontsource: that this device fetched their lists, which are
+  searched here;
+- on a Mac, the makers of the apps you have that say where their newest version is (Sparkle):
+  that this device asked for the newest version of that app, as the app itself does;
 - Hugging Face, where AI models can run on your device: the words you search for, which
   model's page you open and which you install; and Flathub, or GitHub on Android, for how new
   the app that runs them is. "Hugging Face" in Plugins switches it off;

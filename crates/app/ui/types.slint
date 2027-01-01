@@ -1585,6 +1585,8 @@ export global Store {
     in property <bool> homepage-is-source-page;
     // Set when nothing in the app's releases fits this machine.
     in property <string> unavailable;
+    // What it says is only that the app has the newest version: nothing is amiss.
+    in property <bool> has-newest;
     in property <[OptionRow]> options;
     // Every one of them hands over to another store (a Steam game): the page has
     // "Store page" beside its button, and no tab of files and versions.

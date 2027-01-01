@@ -38,6 +38,9 @@ pub(crate) enum Guarded {
     /// Not a guard: the app changed hands since it was installed, and the question
     /// is whether to install it all the same.
     Changed(i32),
+    /// Not a guard: option `.0` is a version of a Mac app that its maker wants chosen, as it
+    /// may need a new licence, and the question is whether to put it in.
+    Upgrade(i32),
     /// Not a guard: installing option `.0` sets up its maker's own software source,
     /// and the question is whether to go on.
     AddsSource(i32),
@@ -125,6 +128,7 @@ impl Guarded {
                 | Guarded::FirstFrom(..)
                 | Guarded::ShareFirst(_)
                 | Guarded::Changed(_)
+                | Guarded::Upgrade(_)
                 | Guarded::AddsSource(_)
                 | Guarded::Replaces(..)
                 | Guarded::Accept(..)
@@ -206,6 +210,7 @@ impl App {
         *self.install_cleared.lock().unwrap() = None;
         *self.program_confirmed.lock().unwrap() = None;
         *self.change_accepted.lock().unwrap() = None;
+        *self.upgrade_accepted.lock().unwrap() = None;
         *self.source_accepted.lock().unwrap() = None;
         *self.replace_accepted.lock().unwrap() = None;
     }
@@ -567,6 +572,19 @@ impl App {
             }
             return;
         }
+        let upgrading = match &*self.pending.lock().unwrap() {
+            Some(Guarded::Upgrade(index)) => Some(*index),
+            _ => None,
+        };
+        if let Some(index) = upgrading {
+            *self.pending.lock().unwrap() = None;
+            self.close_gate(ui);
+            if yes {
+                *self.upgrade_accepted.lock().unwrap() = Some(self.current.lock().unwrap().id.clone());
+                self.install(ui, index);
+            }
+            return;
+        }
         let sourcing = match &*self.pending.lock().unwrap() {
             Some(Guarded::AddsSource(index)) => Some(*index),
             _ => None,
@@ -904,6 +922,7 @@ impl App {
             | Guarded::Interface(..)
             | Guarded::PlainHttp(..)
             | Guarded::Changed(..)
+            | Guarded::Upgrade(..)
             | Guarded::AddsSource(..)
             | Guarded::Replaces(..)
             | Guarded::AddStore

@@ -4,7 +4,6 @@
 use crate::cards::{at_the_top, spread_shares, tint_for, version_known};
 use crate::home_tabs::{self, HomeTab, Narrowed};
 use crate::library::no_more_updates;
-use crate::pictures::picture_for;
 use crate::state::{now_unix, InstalledApp};
 use crate::text::{counted, initials, kind_of, l, ratings_text};
 use crate::{
@@ -18,8 +17,10 @@ use crumpet_fetch::platform::FormFactor;
 use crumpet_fetch::related::Member;
 use crumpet_fetch::source::in_a_browser;
 use crumpet_fetch_install::ai_models;
+use crumpet_fetch_install::install;
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::collections::{HashMap, HashSet};
+use std::path::Path;
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
@@ -202,7 +203,8 @@ fn removal_on(android: bool, id: &str, kept: Option<&crate::state::InstalledApp>
                                                                           // (As `App::android_package` finds it: what neither says which app it is on the device
                                                                           // nor comes from a store that names it so can only be forgotten.)
     let androids = kept.is_some_and(|app| app.package.starts_with("android:")) // (not shown)
-        || matches!(source, Some(SourceKind::FDroid | SourceKind::GooglePlay));
+        || matches!(source, Some(SourceKind::FDroid | SourceKind::GooglePlay | SourceKind::Obtainium));
+    let placed = kept.filter(|app| app.store_managed).and_then(|app| app.path.as_deref()).map(Path::new);
     let model = kept.and_then(|app| app.path.as_deref()).is_some_and(|path| ai_models::is_model(path.as_ref()));
     if matches!(source, Some(SourceKind::AddOns | SourceKind::Extensions)) {
         "This takes it out of what it was added to, with anything that only came along with it."
@@ -217,12 +219,22 @@ fn removal_on(android: bool, id: &str, kept: Option<&crate::state::InstalledApp>
         "This uninstalls it from this device."
     } else if purged {
         "This uninstalls it, with the settings it keeps on the system. Your own files stay."
+    } else if placed.is_some_and(install::unpacked::is_launcher) {
+        // (Its folder goes, and many programs that come in an archive keep things there.)
+        "This uninstalls it from this device, with everything you saved in it."
+    } else if placed.is_some_and(install::fonts::is_font) {
+        "This uninstalls it from this device."
     } else if kept.is_some_and(|app| app.store_managed) {
         "This deletes the app's file from your Applications folder."
     } else if in_a_browser(id, "").is_some() {
         "This removes it from your apps."
     } else if kept.is_some_and(|app| !app.package.is_empty() || !app.flatpak.is_empty())
         || by_windows
+        // (Homebrew's programs are taken off by it. Its Mac apps were only opened for the
+        // person to put in place, as any `.dmg` is.)
+        || AppId::parse(id).is_some_and(|id| {
+            id.source == SourceKind::Homebrew && id.key.starts_with(crumpet_fetch::source::linuxbrew::FORMULA)
+        })
         || matches!(
             source,
             Some(
@@ -232,6 +244,7 @@ fn removal_on(android: bool, id: &str, kept: Option<&crate::state::InstalledApp>
                     | SourceKind::Snap
                     | SourceKind::OpenStore
                     | SourceKind::Winget
+                    | SourceKind::Scoop
                     | SourceKind::Pacman
                     | SourceKind::Apt
                     | SourceKind::Dnf
@@ -665,11 +678,17 @@ impl App {
             .collect();
         // Apps with an update waiting come first; otherwise most recently installed first.
         rows.sort_by_key(|r| r.status != 3);
-        let update_count = rows.iter().filter(|r| r.status == 3).count();
-        store.set_updates_count(update_count as i32);
         let waiting: Vec<AppCard> = rows.iter().filter(|r| r.status == 3).map(|r| r.card.clone()).collect();
-        store.set_updates_names(names_in_a_line(&waiting));
-        store.set_updates_ready(ModelRc::new(VecModel::from(waiting.into_iter().take(3).collect::<Vec<_>>())));
+        // (With them what is on this device from elsewhere and is updated from here all
+        // the same: see `App::looked_after`.)
+        let also = self.elsewhere.read().unwrap().apps.clone();
+        let also = also.into_iter().filter(|(id, _)| self.newer_outside(id).is_some());
+        let update_ready: Vec<AppCard> =
+            waiting.iter().cloned().chain(also.map(|(id, name)| self.outside_card(&state, &id, &name))).collect();
+        let update_count = update_ready.len();
+        store.set_updates_count(update_count as i32);
+        store.set_updates_names(names_in_a_line(&update_ready));
+        store.set_updates_ready(ModelRc::new(VecModel::from(update_ready.into_iter().take(3).collect::<Vec<_>>())));
         // Everything waiting, whoever looks after it: the library's own, what the
         // system's tools have (firmware too), and what came from the AUR. With more
         // than one, there is an "Update all".
@@ -734,6 +753,7 @@ impl App {
         store.set_pinned_source(pinned.map(|kind| l(kind.label())).unwrap_or_default());
         // (The one being browsed leads, so that it is in sight to be let go of.)
         let mut browsable = self.catalog().active_sources();
+        browsable.retain(|kind| !kind.only_updates());
         browsable.sort_by_key(|kind| pinned != Some(*kind));
         store.set_browse_sources(ModelRc::new(VecModel::from(
             browsable
@@ -1084,29 +1104,15 @@ impl App {
             .apps
             .iter()
             .filter(|(id, _)| state.installed(id).is_none())
-            .map(|(id, name)| {
-                let filled = crate::cards::fillers_of(id, name, "", "");
-                AppCard {
-                    id: id.as_str().into(),
-                    name: name.as_str().into(),
-                    source: l(crate::cards::source_name(id, &state.settings)),
-                    source_hue: crate::cards::hue_of(id),
-                    author: l(crate::cards::source_name(id, &state.settings)),
-                    byline: filled.byline.into(),
-                    foot: filled.foot.into(),
-                    more: filled.more.into(),
-                    installed: true,
-                    tint: tint_for(id),
-                    initials: initials(name).into(),
-                    icon: picture_for(id),
-                    ..Default::default()
-                }
-            })
+            .map(|(id, name)| self.outside_card(&state, id, name))
             .collect();
         for card in &mut others {
             if let Some(waiting) = self.outside_update(card.id.as_str()) {
                 card.has_update = true;
                 card.summary = crate::outside::change_of(&waiting).into();
+            } else if let Some(version) = self.newer_outside(card.id.as_str()) {
+                card.has_update = true;
+                card.summary = version.into();
             }
         }
         others.sort_by_key(|card| !card.has_update);
@@ -1513,7 +1519,8 @@ impl App {
     /// nothing is fetched for a tile).
     fn tv_browse_row(&self, ui: &AppWindow, pinned: Option<SourceKind>, known: &[AppCard]) -> Option<Section> {
         let store = ui.global::<Store>();
-        let sources = self.catalog().active_sources();
+        let mut sources = self.catalog().active_sources();
+        sources.retain(|kind| !kind.only_updates());
         if sources.len() < 2 {
             if let Some(made) = crate::models::put_by(store.get_browse_tiles(), Vec::new(), crate::library::same_tile) {
                 store.set_browse_tiles(made);
@@ -2320,6 +2327,13 @@ mod tests {
             assert!(said(false, add_on).starts_with("This takes it out of what it was added to"), "{add_on}");
         }
         assert!(said(false, "github:harbor/harbor").starts_with("This only forgets the app here."));
+        assert_eq!(said(false, "brew:formula/ripgrep"), "This uninstalls it from this device.");
+        assert!(
+            said(false, "brew:rectangle").starts_with("This only forgets the app here."),
+            "a Mac app of Homebrew's"
+        );
+        assert_eq!(said(false, "scoop:main/jq"), "This uninstalls it from this device.");
+        assert_eq!(said(true, "obtainium:org.example.harbor"), "This uninstalls it from this device.");
     }
 
     /// What the banner says of a pick is the same when the day's picks are read back as when

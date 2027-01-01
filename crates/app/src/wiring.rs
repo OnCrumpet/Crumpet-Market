@@ -115,6 +115,12 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     // device asks it: the demo and a preview of another device keep to a file of their
     // own, and a test says where.
     let real = options.platform.is_none() && !options.demo;
+    // A Mac app whose update was cut off between its two moves is in nobody's sight until
+    // it has its name again.
+    if cfg!(target_os = "macos") && real && options.dirs.is_none() && options.carried.first() {
+        let apps = crumpet_fetch::source::sparkle::folders();
+        crumpet_fetch_install::install::sparkle::put_back_what_was_cut_off(&apps);
+    }
     if real && state.sign_ins.keys_id.is_empty() {
         state.sign_ins.keys_id = crumpet_fetch_accounts::sync::new_device_id();
     }
@@ -558,6 +564,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         leftovers: Mutex::new(Vec::new()),
         guard: Mutex::new(None),
         change_accepted: Mutex::new(None),
+        upgrade_accepted: Mutex::new(None),
         source_accepted: Mutex::new(None),
         store_offer: Mutex::new(None),
         shared_plugins: Default::default(),

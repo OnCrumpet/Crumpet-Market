@@ -171,17 +171,12 @@ impl App {
     }
 
     /// Open what Crumpet Market was started with, or told by a second start: a `.torrent`
-    /// file, a link or an app's id. What there is no page for yet is searched for, as it is
-    /// where it is typed.
+    /// file, a link or an app's id.
     pub fn open_target(self: &Arc<Self>, ui: &AppWindow, target: &str) {
         if crate::torrents::names_a_file(target) {
             return self.open_torrent_file(ui, target);
         }
         match AppId::from_user_input(target) {
-            Some(id) if crate::not_yet::is(id.source, self.platform.read().unwrap().os) => {
-                ui.global::<Store>().set_query(target.into());
-                self.search(ui, target);
-            }
             Some(id) => self.open_named(ui, &id.to_string()),
             None => self.open_named(ui, target),
         }
@@ -667,6 +662,7 @@ impl App {
         store.set_details_open(true);
         store.set_details_error(SharedString::new());
         store.set_unavailable(SharedString::new());
+        store.set_has_newest(false);
         *self.page_reason.lock().unwrap() = None;
         store.set_warning(SharedString::new());
         store.set_notes(SharedString::new());
@@ -1089,6 +1085,7 @@ impl App {
         );
         store.set_source_page(source_page.into());
         store.set_unavailable(l(details.unavailable_reason.clone().unwrap_or_default()));
+        store.set_has_newest(details.unavailable_reason.as_deref() == Some(crumpet_fetch::catalog::NEWEST_HERE));
         *self.page_reason.lock().unwrap() = details.unavailable_reason.clone();
         store.set_versions(ModelRc::new(VecModel::from(
             details.versions.iter().map(|r| SharedString::from(&r.version)).collect::<Vec<_>>(),
@@ -2287,7 +2284,9 @@ fn described(kind: SourceKind) -> u8 {
         | SourceKind::Zypper
         | SourceKind::Apk
         | SourceKind::Aur => 2,
-        SourceKind::GitHub | SourceKind::GitLab | SourceKind::Codeberg | SourceKind::Winget | SourceKind::Homebrew => 1,
+        SourceKind::GitHub | SourceKind::GitLab | SourceKind::Codeberg | SourceKind::Winget | SourceKind::Homebrew | SourceKind::Scoop
+        // (Lists that point at a project: what the project says of itself is more.)
+        | SourceKind::AppImageHub | SourceKind::DebGet | SourceKind::Obtainium | SourceKind::Sparkle => 1,
         _ => 0,
     }
 }

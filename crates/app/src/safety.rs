@@ -21,7 +21,7 @@ fn for_another_system(kind: SourceKind, os: crumpet_fetch::platform::Os) -> Opti
     match kind {
         _ if os != crumpet_fetch::platform::Os::Linux => None,
         SourceKind::Winget => Some("Windows version, through Proton"),
-        SourceKind::FDroid | SourceKind::Repo => Some(FOR_ANDROID),
+        SourceKind::FDroid | SourceKind::Repo | SourceKind::Obtainium => Some(FOR_ANDROID),
         _ => None,
     }
 }
@@ -75,7 +75,7 @@ impl App {
 /// Is this a source of Android apps on a Linux where they are not offered? It can be listed
 /// there, among what does not run here, and nothing from it is the best of anything.
 pub(crate) fn only_to_look_at(kind: SourceKind, platform: &crumpet_fetch::Platform) -> bool {
-    matches!(kind, SourceKind::FDroid | SourceKind::Repo)
+    matches!(kind, SourceKind::FDroid | SourceKind::Repo | SourceKind::Obtainium)
         && platform.os == crumpet_fetch::platform::Os::Linux
         && !platform.runs_android()
 }
@@ -975,7 +975,6 @@ impl App {
                     | SourceKind::Dnf
                     | SourceKind::Zypper
                     | SourceKind::Apk
-                    | SourceKind::Homebrew
                     | SourceKind::MicrosoftStore
                     | SourceKind::MacAppStore
                     | SourceKind::GooglePlay
