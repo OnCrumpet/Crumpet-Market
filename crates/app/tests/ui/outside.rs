@@ -526,6 +526,21 @@ fn an_update_that_waited_does_not_take_the_place_of_what_was_chosen_since() {
     assert!(said.contains("lumen-git would replace lumen-bin"), "{said}");
 }
 
+/// An update that stood in the line is no choice of the person's: it says nothing of what it
+/// would replace, and takes no other package's place.
+#[test]
+fn an_update_in_the_line_takes_no_other_packages_place() {
+    let host = arch_box("lumen-bin 9.9-1\n", "");
+    let s = start_on("linux-x64-arch", Shell::Desktop, WELCOMED, Some(host.clone()));
+    looked(&s);
+    assert_eq!(s.app.lead_of("aur:lumen-git"), "aur:lumen-git");
+    s.app.build_in_turn(&s.ui, vec!["aur:lumen-git".into()]);
+    assert_eq!(s.store().get_app().id, "aur:lumen-git", "its turn came");
+    assert_eq!(*host.foreign.lock().unwrap(), "lumen-bin 9.9-1\n");
+    let changed = host.changed.lock().unwrap().clone();
+    assert!(!changed.iter().any(|ran| ran.contains("pacman -U")), "{changed:?}");
+}
+
 /// Two packages of one app are here: each has its own page, whichever is asked for.
 #[test]
 fn each_of_two_packages_of_one_app_that_are_here_opens_as_itself() {
