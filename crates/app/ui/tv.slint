@@ -12,6 +12,8 @@ import { SettingsWords } from "settings-words.slint";
 import { TipsWords, TipPicture } from "tips.slint";
 import { VideoControls } from "overlays.slint";
 import { Air } from "listen.slint";
+import { Shelf } from "shelf.slint";
+import { TvShelf } from "tv-shelf.slint";
 import { TvListen, TvSoundMark } from "tv-listen.slint";
 import { PluginIcon } from "plugin-settings.slint";
 import { SystemBoxes, SystemHero, SystemLook, SystemMark } from "system.slint";
@@ -1649,6 +1651,43 @@ export component TvShell inherits Rectangle {
     property <bool> cats-open: false;
     property <bool> has-cats: Store.tv-categories.length > 1;
     property <bool> on-cats: root.cats-open && root.has-cats && Store.page == 0 && !Store.details-open;
+    // The Library has a page for each store the person is signed in to, with tabs over them
+    // and over this device's own. On a store's page the remote is on what is there; on this
+    // device's it is on the tabs only as `zone` 4.
+    property <bool> has-shelf: root.on-library && Shelf.tabs.length > 0;
+    property <bool> on-shelf: root.has-shelf && Shelf.tab != 0;
+    property <bool> in-shelf: root.on-shelf ? root.zone != 1 : root.has-shelf && root.zone == 4;
+    changed has-shelf => {
+        if (!root.has-shelf && root.zone == 4) {
+            root.zone = 0;
+        }
+    }
+    // The room the tabs take over this device's page. (Where text is drawn so large that the
+    // first row would not fit under them, they are there while the remote is above the apps.)
+    property <length> shelf-tabs-h: !root.has-shelf || (root.height < 470 * u && root.zone == 0) ? 0px : 32 * u;
+    // What its page leaves to the layout.
+    function shelf-then(what: int) {
+        if (what == 1) {
+            root.enter-bar();
+        } else if (what == 2) {
+            root.enter-library();
+        } else if (what == 3) {
+            root.zone = 4;
+            root.type-setting(13, Shelf.query);
+        } else if (what == 4) {
+            root.zone = 0;
+        } else {
+            root.zone = 4;
+            scope.focus();
+        }
+    }
+    function shelf-key(key: int) {
+        root.shelf-told = Shelf.tv-key(key);
+        if (root.shelf-told != 0) {
+            root.shelf-then(root.shelf-told);
+        }
+    }
+    property <int> shelf-told;
     // Radio and podcasts, which one of the tiles there opens: a page over that one.
     property <bool> listen-open: false;
     property <bool> on-listen: root.on-cats && root.listen-open;
@@ -1805,7 +1844,7 @@ export component TvShell inherits Rectangle {
     // (And as a game's wide art is at that width, whole, with two lines under it.)
     // (Lower where text is drawn larger and a row would not fit under the search bar:
     // `Store.text-size`, up to 1.3.)
-    property <length> tile-base: clamp(root.height - root.rows-top - root.bottom - 39 * u, 114 * u, 154 * u);
+    property <length> tile-base: clamp(root.height - root.shelf-tabs-h - root.rows-top - root.bottom - 39 * u, 114 * u, 154 * u);
     // Where the rows begin: under what is said of the app the remote is on, and higher
     // where text is drawn larger, as far as that leaves room for it (and for the note
     // above the rows, where there is one).
@@ -2169,6 +2208,7 @@ export component TvShell inherits Rectangle {
             root.settle();
         } else if (root.tab == 1) {
             Store.page = 2;
+            if (Shelf.tab != 0) { Shelf.choose(0); }
             root.enter-library();
         } else if (root.tab == 2) {
             if (!root.has-search) {
@@ -2737,6 +2777,14 @@ export component TvShell inherits Rectangle {
     // What was typed when Back put the keyboard away, and for which setting: there
     // again when that one is opened again, until Settings is left.
     property <int> kept-for: 0;
+    // (A half-typed search is for the store it was typed in.)
+    property <int> shelf-tab: Shelf.tab;
+    changed shelf-tab => {
+        if (root.kept-for == 13) {
+            root.kept-for = 0;
+            root.kept-words = "";
+        }
+    }
     property <string> kept-words;
     function type-setting(which: int, start: string) {
         root.typing = which;
@@ -2771,6 +2819,8 @@ export component TvShell inherits Rectangle {
         } else if (root.typing == 12) {
             Air.words = Store.tv-typed;
             Air.look();
+        } else if (root.typing == 13) {
+            Shelf.search(Store.tv-typed);
         }
         Store.tv-typed = "";
         root.typing = 0;
@@ -5115,6 +5165,9 @@ export component TvShell inherits Rectangle {
                     } else if (root.has-search) {
                         // On Home, down from any tab is search. Only OK changes page.
                         root.tab = 2;
+                    } else if (root.on-shelf) {
+                        root.zone = 4;
+                        Shelf.tv-enter();
                     } else if (Store.page == 2) {
                         root.enter-library();
                     } else if (root.on-settings) {
@@ -5134,6 +5187,24 @@ export component TvShell inherits Rectangle {
                     }
                     root.tab = 0;
                     root.activate-tab();
+                }
+                return accept;
+            }
+            if (root.in-shelf) {
+                if (event.text == Key.UpArrow) {
+                    root.shelf-key(0);
+                } else if (event.text == Key.DownArrow) {
+                    root.shelf-key(1);
+                } else if (event.text == Key.LeftArrow) {
+                    root.shelf-key(2);
+                } else if (event.text == Key.RightArrow) {
+                    root.shelf-key(3);
+                } else if (event.text == Key.Return || event.text == " ") {
+                    root.shelf-key(4);
+                } else if (event.text == Key.Escape || event.text == Key.Back || event.text == Key.Backspace) {
+                    root.shelf-key(5);
+                } else {
+                    return reject;
                 }
                 return accept;
             }
@@ -6077,6 +6148,9 @@ export component TvShell inherits Rectangle {
                 } else if (event.text == Key.UpArrow && root.lib-line == 1 && root.lib-sys-n > 0) {
                     root.lib-line = 0;
                     root.lib-act = 0;
+                } else if (event.text == Key.UpArrow && root.has-shelf) {
+                    root.zone = 4;
+                    Shelf.tv-enter();
                 } else {
                     root.enter-bar();
                 }
@@ -6118,6 +6192,9 @@ export component TvShell inherits Rectangle {
                     root.zone = 2;
                     root.lib-line = 1;
                     root.lib-act = 0;
+                } else if (root.has-shelf) {
+                    root.zone = 4;
+                    Shelf.tv-enter();
                 } else if (root.site-here) {
                     root.zone = 3;
                 } else {
@@ -8147,7 +8224,21 @@ export component TvShell inherits Rectangle {
             }
         }
 
-        if !Store.details-open && !root.on-system && !root.on-settings && !root.on-tips && !root.on-cats : FadeIn {
+        // ---- what the person owns in a store ----
+        TvShelf {
+            width: parent.width;
+            height: parent.height;
+            u: root.u;
+            margin: root.margin;
+            bottom: root.bottom;
+            shown: root.has-shelf && (root.on-shelf || root.shelf-tabs-h > 0);
+            pointed: root.in-shelf;
+            pressed(what) => { root.shelf-then(what); }
+        }
+
+        if !Store.details-open && !root.on-system && !root.on-settings && !root.on-tips && !root.on-cats && !root.on-shelf : FadeIn {
+            y: root.shelf-tabs-h;
+            height: parent.height - self.y;
             // The highlighted app, large, beside what is said of it: the top of the page
             // shows the one thing pointed at, not a blank beside a line of text.
             // (Under the day's picks it is the first card of the first row: what the
@@ -8567,7 +8658,10 @@ export component TvShell inherits Rectangle {
                         // The rows on screen say so (the one pointed at and the two below):
                         // a website's icon is fetched from the site, so only once seen.
                         property <bool> in-view: r >= root.view-row && r < root.cur-row + 3;
-                        init => { if (self.in-view) { Store.row-seen(section.title); } }
+                        init => {
+                            if (self.in-view) { Store.row-seen(section.title); }
+                            self.say-near();
+                        }
                         changed in-view => { if (self.in-view) { Store.row-seen(section.title); } }
                         // The row the remote is in. Its tiles alone ask which column it
                         // is on: a step along a row is then one row's affair, where it
@@ -8581,6 +8675,15 @@ export component TvShell inherits Rectangle {
                         // while it fades, are drawn at all.
                         property <bool> drawn: r >= root.view-row - 1 && r <= root.view-row + 3;
                         visible: self.drawn;
+                        // In the Library, a row of hundreds has pictures only near the remote.
+                        property <int> wants-from: Store.page == 2 && self.drawn ? shift : -1;
+                        changed wants-from => { self.say-near(); }
+                        // (Another row may come to stand here, as one goes or is new.)
+                        property <string> called: section.title;
+                        changed called => { self.say-near(); }
+                        function say-near() {
+                            if (self.wants-from >= 0) { Store.tiles-near(section.title, self.wants-from); }
+                        }
                         opacity: r < root.view-row ? 0 : 1;
                         animate opacity { duration: Theme.quick; }
                         // What a desktop shows as a panel of its own is a banner here.
@@ -12170,7 +12273,7 @@ export component TvShell inherits Rectangle {
             alignment: start;
             Text {
                 accessible-live-region: polite;
-                text: root.typing == 1 ? @tr("Address of qBittorrent's web interface") : root.typing == 2 ? @tr("Name to sign in to qBittorrent with") : root.typing == 3 ? @tr("Password to sign in to qBittorrent with") : root.typing == 4 ? @tr("Address of Prowlarr or Jackett") : root.typing == 5 ? @tr("API key of Prowlarr or Jackett") : root.typing == 6 ? @tr("A store's address") : root.typing == 8 ? @tr("A synced folder's full path (empty to stop)") : root.typing == 10 ? @tr("Search Arch Linux's packages") : root.typing == 11 ? @tr("Downloads folder path") : root.typing == 12 ? @tr("Search stations and podcasts") : @tr("A plugin's file or address");
+                text: root.typing == 1 ? @tr("Address of qBittorrent's web interface") : root.typing == 2 ? @tr("Name to sign in to qBittorrent with") : root.typing == 3 ? @tr("Password to sign in to qBittorrent with") : root.typing == 4 ? @tr("Address of Prowlarr or Jackett") : root.typing == 5 ? @tr("API key of Prowlarr or Jackett") : root.typing == 6 ? @tr("A store's address") : root.typing == 8 ? @tr("A synced folder's full path (empty to stop)") : root.typing == 10 ? @tr("Search Arch Linux's packages") : root.typing == 11 ? @tr("Downloads folder path") : root.typing == 12 ? @tr("Search stations and podcasts") : root.typing == 13 ? Shelf.search-words : @tr("A plugin's file or address");
                 color: Theme.text-dim;
                 font-size: 13 * u;
                 font-weight: 700;

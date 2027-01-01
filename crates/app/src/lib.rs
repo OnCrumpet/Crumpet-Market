@@ -94,6 +94,7 @@ mod protons;
 mod recipes;
 mod reopening;
 mod search;
+pub mod shelf;
 mod text;
 mod tips;
 
@@ -473,6 +474,12 @@ pub struct App {
     browsing_lists: Mutex<Vec<crumpet_fetch::index::Section>>,
     /// The rows (by title) that have been in view: websites' icons are fetched for these.
     seen_rows: Mutex<HashSet<String>>,
+    /// Where each row of a TV's Library stands (by its title): pictures are fetched for what is
+    /// near.
+    near_tiles: Mutex<HashMap<String, usize>>,
+    /// Apps just started, until it is known that they run: how many copies, and when the app
+    /// was last played before the first of them.
+    just_opened: Mutex<HashMap<String, (u32, u64)>>,
     /// The one kind of app search results are narrowed to (a category's key).
     kind_filter: Mutex<Option<&'static str>>,
     /// Downloads waiting their turn behind the one that is going.
@@ -602,6 +609,12 @@ pub struct App {
     /// its own files on this device, GOG's asked for a game when its page is opened.
     /// An entry with nothing in it says "asked, and nothing known".
     store_played: Mutex<HashMap<String, crumpet_fetch_accounts::steam_played::Played>>,
+    /// What the Steam account owns, by name (see `crumpet_fetch::steam_titles`), once the
+    /// Library was opened; and how far asking the stores for such names is.
+    steam_titles: Mutex<Vec<crumpet_fetch::steam_titles::Title>>,
+    names: Mutex<HashMap<crumpet_fetch::model::SourceKind, shelf::Names>>,
+    /// The Library's page of what the person owns in a store.
+    shelf: Mutex<shelf::Kept>,
     /// What the GOG account owns, by name (see `crumpet_fetch::gog_titles`): for the
     /// Library's list of games that are the person's and not installed yet.
     gog_titles: Mutex<Vec<crumpet_fetch::gog_titles::Title>>,

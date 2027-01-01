@@ -1,0 +1,187 @@
+// What the person owns in a store, on a TV and a handheld: the stores along the top of the
+// Library, and under them that store's games, with the letters beside them. Where the
+// remote is and where it goes is decided in `shelf.rs`.
+import { Theme } from "theme.slint";
+import { Store } from "types.slint";
+import { Busy } from "widgets.slint";
+import { TvTold } from "tv-banners.slint";
+import { Shelf, ShelfLetters, ShelfTile } from "shelf.slint";
+
+component ShelfButton inherits Rectangle {
+    in property <string> text;
+    in property <string> label: root.text;
+    in property <bool> chosen;
+    in property <bool> quiet;
+    in property <bool> focused;
+    in property <bool> is-tab;
+    in property <length> u;
+    callback clicked;
+    height: 28 * u;
+    width: words.preferred-width + 26 * u;
+    border-radius: 8 * u;
+    background: root.chosen ? Theme.accent : Theme.surface-2;
+    border-width: root.focused ? 2.5 * u : Theme.high-contrast && !root.chosen ? 1 * u : 0;
+    border-color: root.focused ? Theme.focus : Theme.edge;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-item-selectable: root.is-tab;
+    accessible-item-selected: root.is-tab && root.chosen;
+    accessible-item-index: root.focused ? TvTold.page : -1;
+    accessible-action-default => { root.clicked(); }
+    // (The accent's own ring would not show on it: a second one inside.)
+    if root.focused && root.chosen : Rectangle { x: 2.5 * u; y: 2.5 * u; width: parent.width - 5 * u; height: parent.height - 5 * u; border-radius: 6 * u; border-width: 1.5 * u; border-color: Theme.bg; }
+    words := Text { x: 13 * u; width: max(0px, root.width - 26 * u); height: parent.height; text: root.text; color: root.chosen ? Theme.on-accent : root.quiet ? Theme.text-dim : Theme.text; font-size: 13 * u; font-weight: 700; vertical-alignment: center; overflow: elide; accessible-role: none; }
+    TouchArea { clicked => { root.clicked(); } }
+}
+
+export component TvShelf inherits Rectangle {
+    in property <length> u;
+    in property <length> margin;
+    in property <length> bottom;
+    // The Library is on the screen; the remote is on what is here, not on the bar above it.
+    in property <bool> shown;
+    in property <bool> pointed;
+    // What a pointer or a finger did, for the layout to go along with (as `Shelf.tv-key`).
+    callback pressed(int);
+    property <length> tools-y: 106 * u;
+    property <length> grid-y: 144 * u;
+    property <length> letters-w: 20 * u;
+    property <length> gap: 14 * u;
+    property <length> grid-x: root.margin + root.letters-w + 14 * u;
+    property <length> grid-w: root.width - root.margin - root.grid-x;
+    property <length> grid-h: root.height - root.grid-y - root.bottom;
+    property <int> across: max(2, floor((root.grid-w + root.gap) / (140 * u + root.gap)));
+    property <length> tile-w: (root.grid-w - (root.across - 1) * root.gap) / root.across;
+    property <length> tile-h: root.tile-w / 1.755 + 42 * u;
+    property <length> step: root.tile-h + 8 * u;
+    property <int> fits: max(1, floor((root.grid-h + 8 * u) / root.step));
+    property <int> measured: root.across * 100 + root.fits;
+    changed measured => { self.measure(); }
+    changed shown => { self.measure(); }
+    init => { self.measure(); }
+    function measure() {
+        if (root.shown) { Shelf.opened(); }
+        if (root.shown && root.width > 100px) {
+            Shelf.tv-measured(root.across, root.fits);
+        }
+    }
+    property <bool> on-store: root.shown && Shelf.tab != 0;
+    visible: root.shown;
+
+    if root.shown && Shelf.tabs.length > 0 : HorizontalLayout {
+        x: root.margin;
+        y: 68 * u;
+        height: 28 * u;
+        width: self.preferred-width;
+        spacing: 8 * u;
+        for one in Shelf.tabs : ShelfButton {
+            u: root.u;
+            is-tab: true;
+            accessible-role: tab;
+            text: one.name;
+            label: one.told;
+            chosen: Shelf.tab == one.id;
+            focused: root.pointed && Shelf.tv-place == 0 && self.chosen;
+            clicked => {
+                Shelf.choose(one.id);
+                root.pressed(0);
+            }
+        }
+    }
+    if root.on-store : Rectangle {
+        find := ShelfButton {
+            x: root.margin;
+            y: root.tools-y;
+            width: min(300 * u, parent.width * 0.4);
+            u: root.u;
+            text: Shelf.query != "" ? Shelf.query : Shelf.search-words;
+            label: Shelf.search-words;
+            accessible-value: Shelf.query;
+            quiet: Shelf.query == "";
+            focused: root.pointed && Shelf.tv-place == 1;
+            clicked => { root.pressed(3); }
+        }
+        order := ShelfButton {
+            x: find.x + find.width + 12 * u;
+            y: root.tools-y;
+            u: root.u;
+            text: Shelf.order;
+            label: @tr("Order: {}", Shelf.order);
+            focused: root.pointed && Shelf.tv-place == 2;
+            clicked => { Shelf.turn-order(); }
+        }
+        if Shelf.some-again : ShelfButton { x: order.x + order.width + 12 * u; y: root.tools-y; u: root.u; text: @tr("Try again"); focused: root.pointed && Shelf.tv-place == 5; clicked => { Shelf.ask-again(); } }
+        if Shelf.some == "" : Text { x: parent.width - root.margin - self.width; y: root.tools-y; width: self.preferred-width; height: 28 * u; text: Shelf.count; color: Theme.text-dim; font-size: 13 * u; vertical-alignment: center; }
+        // (With names missing, the number says nothing: that is said in its place, on two lines.)
+        if Shelf.some != "" : Text { x: parent.width - root.margin - self.width; y: root.tools-y - 2 * u; width: max(0px, parent.width - root.margin - order.x - order.width - (Shelf.some-again ? 130 * u : 12 * u)); height: 32 * u; wrap: word-wrap; overflow: elide; text: Shelf.some; color: Theme.text-dim; font-size: 12 * u; horizontal-alignment: right; vertical-alignment: center; accessible-live-region: polite; }
+        if Shelf.note != "" : VerticalLayout {
+            x: root.margin;
+            y: root.grid-y + 12 * u;
+            width: parent.width - 2 * root.margin;
+            spacing: 14 * u;
+            alignment: start;
+            if Shelf.asking : Busy { width: 360 * u; height: 4 * u; }
+            Text { text: Shelf.note; color: Theme.text-dim; font-size: 15 * u; wrap: word-wrap; accessible-live-region: polite; }
+            if Shelf.failed : HorizontalLayout {
+                alignment: start;
+                ShelfButton { u: root.u; text: @tr("Try again"); focused: root.pointed && Shelf.tv-place == 5; clicked => { Shelf.ask-again(); } }
+            }
+        }
+        if Shelf.note == "" : ShelfLetters {
+            x: root.margin - 3 * u;
+            y: root.grid-y + 2 * u;
+            width: root.letters-w + 6 * u;
+            height: root.grid-h - 2 * u;
+            size: 12 * u;
+            ring: 2 * u;
+            by-keys: false;
+            focused: root.pointed && Shelf.tv-place == 3;
+            told: TvTold.page;
+            chosen(letter) => {
+                Shelf.jump(letter);
+                root.pressed(0);
+            }
+        }
+        if Shelf.note == "" : Rectangle {
+            // (Wider than the tiles: the ring of the one the remote is on goes out over them.)
+            x: root.grid-x - 6 * u;
+            y: root.grid-y - 4 * u;
+            width: root.grid-w + 12 * u;
+            height: root.grid-h + 4 * u;
+            clip: true;
+            Rectangle {
+                x: 6 * u;
+                y: 6 * u - Shelf.tv-top * root.step;
+                width: root.grid-w;
+                height: (ceil(Shelf.games.length / root.across)) * root.step;
+                animate y { duration: Theme.glide; easing: ease-out; }
+                property <int> first: max(0, Shelf.tv-top - 1) * root.across;
+                property <int> many: (root.fits + 3) * root.across;
+                property <int> looked: self.first * 1000 + self.many;
+                changed looked => { Shelf.seen(self.first, self.many, Shelf.tv-top * root.across); }
+                init => { Shelf.seen(self.first, self.many, Shelf.tv-top * root.across); }
+                for n in min(self.many, Shelf.games.length) : Rectangle {
+                    property <int> i: parent.first + Math.mod(n - parent.first, parent.many);
+                    property <bool> there: self.i < Shelf.games.length;
+                    visible: self.there;
+                    x: Math.mod(self.i, root.across) * (root.tile-w + root.gap);
+                    y: floor(self.i / root.across) * root.step;
+                    width: root.tile-w;
+                    height: root.tile-h;
+                    if there : ShelfTile {
+                        game: Shelf.games[i];
+                        picture: Store.picture-at(self.game.id, self.game.icon, 3, Store.pictures-tick);
+                        small: 12 * u;
+                        body: 14 * u;
+                        corner: 9 * u;
+                        ring: 2 * u;
+                        told: TvTold.page;
+                        focused: root.pointed && Shelf.tv-place == 4 && Shelf.tv-at == i;
+                        clicked => { Shelf.open(i); }
+                        TouchArea { clicked => { Shelf.open(i); } }
+                    }
+                }
+            }
+        }
+    }
+}

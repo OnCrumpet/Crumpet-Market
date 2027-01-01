@@ -2148,10 +2148,6 @@ msgctxt "SettingsWords"
 msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown, except from GitHub, GitLab and Codeberg, where anyone can publish: from there, only what people picked is offered."
 msgstr "Игры и приложения, рассчитанные на детей постарше, тоже скрываются — по рейтингу в вашей стране (PEGI, ESRB, USK) или по собственному рейтингу приложения. У многих приложений рейтинга нет, и они показываются. Исключение — GitHub, GitLab и Codeberg, где публиковать может любой: оттуда предлагается только то, что отобрали люди."
 
-msgctxt "OwnedGames"
-msgid "Games you own there and have not installed. Open one to install it."
-msgstr "Игры, которые у вас там есть и ещё не установлены. Откройте игру, чтобы установить её."
-
 msgctxt "SettingsWords"
 msgid "Games you put on your Steam or GOG wishlist are added to your Favourites, where Crumpet Market shows their price and tells you when one goes on sale. Crumpet Market looks when you sign in, then again from time to time: GOG's a few times a day, and Steam's whenever your Steam library is brought up to date. A game you take out of your Favourites is not added again."
 msgstr "Игры, которые вы добавляете в список желаемого Steam или GOG, попадают в избранное, где Crumpet Market показывает их цену и сообщает, когда на какую-то из них скидка. Crumpet Market проверяет при входе, а затем время от времени: список GOG несколько раз в день, а Steam — каждый раз, когда обновляется ваша библиотека Steam. Игра, которую вы убрали из избранного, снова не добавляется."
@@ -2235,6 +2231,10 @@ msgstr "Вернуться к предыдущей системе"
 msgctxt "ListenBody"
 msgid "Go on listening"
 msgstr "Продолжить слушать"
+
+msgctxt "ShelfLetters"
+msgid "Go to {}"
+msgstr "Перейти к {}"
 
 msgctxt "CheckSaid"
 msgid "Good"
@@ -2504,6 +2504,10 @@ msgid "Installed"
 msgstr "Установлено"
 
 msgctxt "DetailsBody"
+msgid "Installed"
+msgstr "Установлено"
+
+msgctxt "ShelfTile"
 msgid "Installed"
 msgstr "Установлено"
 
@@ -3941,6 +3945,14 @@ msgstr "Или введите полный путь к папке и нажми�
 msgctxt "PluginsBody"
 msgid "Order"
 msgstr "Порядок"
+
+msgctxt "ShelfBody"
+msgid "Order: {}"
+msgstr "Порядок: {}"
+
+msgctxt "TvShelf"
+msgid "Order: {}"
+msgstr "Порядок: {}"
 
 msgctxt "SettingsCards"
 msgid "Other devices"
@@ -5482,14 +5494,6 @@ msgctxt "LibraryBody"
 msgid "Show all installed apps"
 msgstr "Показать все установленные приложения"
 
-msgctxt "LibraryBody"
-msgid "Show all of your Epic games"
-msgstr "Показать все ваши игры Epic"
-
-msgctxt "LibraryBody"
-msgid "Show all of your GOG games"
-msgstr "Показать все ваши игры GOG"
-
 msgctxt "Clamped"
 msgid "Show all of {}"
 msgstr "Показать полностью: {}"
@@ -5514,10 +5518,6 @@ msgctxt "MobileShell"
 msgid "Show all {}"
 msgstr "Показать все: {}"
 
-msgctxt "OwnedGames"
-msgid "Show all {}"
-msgstr "Показать все: {}"
-
 msgctxt "SystemBody"
 msgid "Show all {}"
 msgstr "Показать все: {}"
@@ -5530,10 +5530,6 @@ msgctxt "LibraryBody"
 msgid "Show fewer"
 msgstr "Показать меньше"
 
-msgctxt "OwnedGames"
-msgid "Show fewer"
-msgstr "Показать меньше"
-
 msgctxt "SystemBody"
 msgid "Show fewer"
 msgstr "Показать меньше"
@@ -5541,14 +5537,6 @@ msgstr "Показать меньше"
 msgctxt "LibraryBody"
 msgid "Show fewer installed apps"
 msgstr "Показать меньше установленных приложений"
-
-msgctxt "LibraryBody"
-msgid "Show fewer of your Epic games"
-msgstr "Показать меньше ваших игр Epic"
-
-msgctxt "LibraryBody"
-msgid "Show fewer of your GOG games"
-msgstr "Показать меньше ваших игр GOG"
 
 msgctxt "ActivityBox"
 msgid "Show in folder"
@@ -6700,7 +6688,15 @@ msgctxt "PluginsBody"
 msgid "Try again"
 msgstr "Повторить"
 
+msgctxt "ShelfBody"
+msgid "Try again"
+msgstr "Повторить"
+
 msgctxt "SoundSection"
+msgid "Try again"
+msgstr "Повторить"
+
+msgctxt "TvShelf"
 msgid "Try again"
 msgstr "Повторить"
 
@@ -7719,14 +7715,6 @@ msgstr "Связка ключей вашей системы заблокиров
 msgctxt "ComparePanel"
 msgid "Yours"
 msgstr "Ваше"
-
-msgctxt "LibraryBody"
-msgid "Yours on Epic"
-msgstr "Ваши на Epic"
-
-msgctxt "LibraryBody"
-msgid "Yours on GOG"
-msgstr "Ваши на GOG"
 
 msgctxt "ExtrasPanel"
 msgid "Yours with the game on GOG. Each is saved to your downloads folder."
