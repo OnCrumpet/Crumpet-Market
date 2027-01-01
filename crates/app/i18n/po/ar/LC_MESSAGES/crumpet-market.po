@@ -32,6 +32,10 @@ msgctxt "TvQuestion"
 msgid "A game controller is connected. Crumpet Market has a layout with large text for the sofa, driven with the arrow keys of a remote or keyboard. You can change this later in Settings."
 msgstr "تم توصيل ذراع تحكم. لدى Crumpet Market تخطيط بنص كبير يناسب الجلوس على الأريكة، ويُتحكَّم فيه بأسهم جهاز التحكم عن بُعد أو لوحة المفاتيح. يمكنك تغيير ذلك لاحقًا من الإعدادات."
 
+msgctxt "SettingsWords"
+msgid "A large library takes a few minutes. You can carry on: it goes on by itself, and you are told when it is done. Keep Crumpet Market open until then."
+msgstr "تستغرق المكتبة الكبيرة بضع دقائق. يمكنك متابعة ما تريد: تستمر القراءة وحدها، ونخبرك عند انتهائها. أبقِ Crumpet Market مفتوحًا حتى ذلك الحين."
+
 msgctxt "TvSignIn"
 msgid "A phone cannot reach this TV: no home network was found. Sign in on this TV instead."
 msgstr "لا يستطيع الهاتف الوصول إلى هذا التلفاز: لم يُعثر على شبكة منزلية. سجّل الدخول على هذا التلفاز بدلًا من ذلك."
@@ -836,6 +840,10 @@ msgctxt "PluginPanel"
 msgid "Cancel signing in"
 msgstr "إلغاء تسجيل الدخول"
 
+msgctxt "SteamAccount"
+msgid "Cancel signing in"
+msgstr "إلغاء تسجيل الدخول"
+
 msgctxt "TvShell"
 msgid "Cancel signing in"
 msgstr "إلغاء تسجيل الدخول"
@@ -855,6 +863,10 @@ msgstr "إلغاء تحديث {}"
 msgctxt "DetailsBody"
 msgid "Cancel {}"
 msgstr "إلغاء {}"
+
+msgctxt "TvSignIn"
+msgid "Carry on meanwhile"
+msgstr "المتابعة في هذه الأثناء"
 
 msgctxt "CategoryGrid"
 msgid "Categories"
@@ -1007,6 +1019,10 @@ msgstr "اختر «تم» عند الانتهاء من الكتابة. زر ال
 msgctxt "TvShell"
 msgid "Choose enter when it is typed. Back cancels."
 msgstr "اختر «إدخال» بعد كتابتها. زر الرجوع يلغي."
+
+msgctxt "SteamAccount"
+msgid "Choose how to sign in:"
+msgstr "اختر طريقة تسجيل الدخول:"
 
 msgctxt "SettingsCards"
 msgid "Choose in Plugins"
@@ -2140,10 +2156,6 @@ msgctxt "SettingsWords"
 msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown, except from GitHub, GitLab and Codeberg, where anyone can publish: from there, only what people picked is offered."
 msgstr "تُستبعد أيضًا الألعاب والتطبيقات المصنفة لأطفال أكبر سنًا، حسب التصنيف في بلدك (PEGI أو ESRB أو USK) أو تصنيف التطبيق نفسه. كثير من التطبيقات بلا تصنيف، وتلك تُعرض. ويُستثنى من ذلك GitHub وGitLab وCodeberg، حيث يمكن لأي شخص النشر: لا يُعرض منها إلا ما اختاره أشخاص."
 
-msgctxt "OwnedGames"
-msgid "Games you own there and have not installed. Open one to install it."
-msgstr "ألعاب تملكها هناك ولم تثبتها. افتح واحدة لتثبيتها."
-
 msgctxt "SettingsWords"
 msgid "Games you put on your Steam or GOG wishlist are added to your Favourites, where Crumpet Market shows their price and tells you when one goes on sale. Crumpet Market looks when you sign in, then again from time to time: GOG's a few times a day, and Steam's whenever your Steam library is brought up to date. A game you take out of your Favourites is not added again."
 msgstr "الألعاب التي تضعها في قائمة رغباتك على Steam أو GOG تُضاف إلى مفضلتك، حيث يعرض Crumpet Market سعرها ويخبرك عندما تُخفَّض إحداها. يتحقق Crumpet Market عند تسجيل دخولك، ثم من حين لآخر: قائمة GOG بضع مرات يوميًا، وقائمة Steam كلما حُدّثت مكتبتك على Steam. اللعبة التي تزيلها من مفضلتك لا تُضاف مرة أخرى."
@@ -2227,6 +2239,10 @@ msgstr "الرجوع إلى النظام السابق"
 msgctxt "ListenBody"
 msgid "Go on listening"
 msgstr "واصل الاستماع"
+
+msgctxt "ShelfLetters"
+msgid "Go to {}"
+msgstr "الانتقال إلى {}"
 
 msgctxt "CheckSaid"
 msgid "Good"
@@ -2495,6 +2511,10 @@ msgid "Installed"
 msgstr "مثبّت"
 
 msgctxt "DetailsBody"
+msgid "Installed"
+msgstr "مثبّت"
+
+msgctxt "ShelfTile"
 msgid "Installed"
 msgstr "مثبّت"
 
@@ -3496,6 +3516,10 @@ msgctxt "SteamAccount"
 msgid "OK"
 msgstr "حسنًا"
 
+msgctxt "TvSignIn"
+msgid "OK"
+msgstr "حسنًا"
+
 msgctxt "TvShell"
 msgid "OK changes it"
 msgstr "موافق يغيّره"
@@ -3604,6 +3628,10 @@ msgctxt "PluginsBody"
 msgid "On GitHub since"
 msgstr "على GitHub منذ"
 
+msgctxt "TvSignIn"
+msgid "On any other device"
+msgstr "على أي جهاز آخر"
+
 msgctxt "SaleBanner"
 msgid "On sale now"
 msgstr "معروض بتخفيض الآن"
@@ -3620,17 +3648,21 @@ msgctxt "SoundNow"
 msgid "On the air"
 msgstr "على الهواء"
 
+msgctxt "SteamByPage"
+msgid "On this device"
+msgstr "على هذا الجهاز"
+
 msgctxt "GitHubAccount"
-msgid "On this or any other device, open github.com/login/device and enter this code:"
-msgstr "على هذا الجهاز أو أي جهاز آخر، افتح github.com/login/device وأدخل هذا الرمز:"
+msgid "On this or any other device, open this page:"
+msgstr "على هذا الجهاز أو أي جهاز آخر، افتح هذه الصفحة:"
 
 msgctxt "GitHubLeave"
-msgid "On this or any other device, open github.com/login/device and enter this code:"
-msgstr "على هذا الجهاز أو أي جهاز آخر، افتح github.com/login/device وأدخل هذا الرمز:"
+msgid "On this or any other device, open this page:"
+msgstr "على هذا الجهاز أو أي جهاز آخر، افتح هذه الصفحة:"
 
 msgctxt "TvShell"
-msgid "On this or any other device, open github.com/login/device and enter this code:"
-msgstr "على هذا الجهاز أو أي جهاز آخر، افتح github.com/login/device وأدخل هذا الرمز:"
+msgid "On this or any other device, open this page:"
+msgstr "على هذا الجهاز أو أي جهاز آخر، افتح هذه الصفحة:"
 
 msgctxt "ComparePanel"
 msgid "On this page"
@@ -3699,6 +3731,10 @@ msgstr "فتح"
 msgctxt "StoreTray"
 msgid "Open Crumpet Market"
 msgstr "فتح Crumpet Market"
+
+msgctxt "SteamByPage"
+msgid "Open Steam's page"
+msgstr "فتح صفحة Steam"
 
 msgctxt "SettingsCards"
 msgid "Open downloads folder"
@@ -3796,6 +3832,14 @@ msgctxt "SystemBody"
 msgid "Open the full log"
 msgstr "افتح السجل الكامل"
 
+msgctxt "PluginPanel"
+msgid "Open this page:"
+msgstr "افتح هذه الصفحة:"
+
+msgctxt "TvSignIn"
+msgid "Open this page:"
+msgstr "افتح هذه الصفحة:"
+
 msgctxt "ActivityBox"
 msgid "Open {}"
 msgstr "افتح {}"
@@ -3883,6 +3927,14 @@ msgstr "أو اكتب المسار الكامل لمجلد واضغط Enter"
 msgctxt "PluginsBody"
 msgid "Order"
 msgstr "الترتيب"
+
+msgctxt "ShelfBody"
+msgid "Order: {}"
+msgstr "الترتيب: {}"
+
+msgctxt "TvShelf"
+msgid "Order: {}"
+msgstr "الترتيب: {}"
 
 msgctxt "SettingsCards"
 msgid "Other devices"
@@ -4340,13 +4392,17 @@ msgctxt "SafetyRows"
 msgid "Publisher"
 msgstr "الناشر"
 
-msgctxt "SteamAccount"
+msgctxt "SteamByApp"
 msgid "QR code to scan with the Steam app"
 msgstr "رمز QR لمسحه بتطبيق Steam"
 
 msgctxt "TvSignIn"
 msgid "QR code to scan with the Steam app"
 msgstr "رمز QR لمسحه بتطبيق Steam"
+
+msgctxt "GitHubAccount"
+msgid "QR code to scan with your phone's camera"
+msgstr "رمز QR لمسحه بكاميرا هاتفك"
 
 msgctxt "PluginPanel"
 msgid "QR code to scan with your phone's camera"
@@ -4472,6 +4528,10 @@ msgctxt "SummaryLines"
 msgid "Read more of what it is"
 msgstr "اقرأ المزيد عن ماهيته"
 
+msgctxt "SettingsWords"
+msgid "Read so far: {}"
+msgstr "قُرئ حتى الآن: {}"
+
 msgctxt "DetailsBody"
 msgid "Read the full review"
 msgstr "اقرأ المراجعة كاملة"
@@ -4511,6 +4571,10 @@ msgstr "اقرأ {}"
 msgctxt "TvShell"
 msgid "Reading"
 msgstr "القراءة"
+
+msgctxt "SettingsWords"
+msgid "Reading your {} library…"
+msgstr "جارٍ قراءة مكتبتك على {}…"
 
 msgctxt "PluginsBody"
 msgid "Ready to set up on this device"
@@ -4924,23 +4988,19 @@ msgctxt "TvShell"
 msgid "Scan a code with your phone, open a link on any device, or sign in on this handheld."
 msgstr "امسح رمزًا بهاتفك، أو افتح رابطًا على أي جهاز، أو سجّل الدخول على هذا الجهاز المحمول."
 
-msgctxt "SteamAccount"
-msgid "Scan this with the Steam app on your phone and approve the sign-in there."
-msgstr "امسح هذا بتطبيق Steam على هاتفك ووافق على تسجيل الدخول هناك."
-
-msgctxt "TvSignIn"
-msgid "Scan this with the Steam app on your phone, or open {} and enter this code:"
-msgstr "امسح هذا بتطبيق Steam على هاتفك، أو افتح {} وأدخل هذا الرمز:"
+msgctxt "GitHubAccount"
+msgid "Scan this with your phone, or open this page on any device:"
+msgstr "امسح هذا بهاتفك، أو افتح هذه الصفحة على أي جهاز:"
 
 msgctxt "PluginPanel"
-msgid "Scan this with your phone, or open {} and enter this code:"
-msgstr "امسح هذا بهاتفك، أو افتح {} وأدخل هذا الرمز:"
+msgid "Scan this with your phone, or open this page on any device:"
+msgstr "امسح هذا بهاتفك، أو افتح هذه الصفحة على أي جهاز:"
 
 msgctxt "TvSignIn"
-msgid "Scan this with your phone, or open {} and enter this code:"
-msgstr "امسح هذا بهاتفك، أو افتح {} وأدخل هذا الرمز:"
+msgid "Scan with your phone"
+msgstr "المسح بهاتفك"
 
-msgctxt "SteamAccount"
+msgctxt "SteamByApp"
 msgid "Scanned. Approve it in the Steam app."
 msgstr "تم المسح. وافق عليه في تطبيق Steam."
 
@@ -5408,14 +5468,6 @@ msgctxt "LibraryBody"
 msgid "Show all installed apps"
 msgstr "عرض كل التطبيقات المثبّتة"
 
-msgctxt "LibraryBody"
-msgid "Show all of your Epic games"
-msgstr "عرض كل ألعابك على Epic"
-
-msgctxt "LibraryBody"
-msgid "Show all of your GOG games"
-msgstr "عرض كل ألعابك على GOG"
-
 msgctxt "Clamped"
 msgid "Show all of {}"
 msgstr "عرض {} كاملًا"
@@ -5440,10 +5492,6 @@ msgctxt "MobileShell"
 msgid "Show all {}"
 msgstr "عرض كل {}"
 
-msgctxt "OwnedGames"
-msgid "Show all {}"
-msgstr "عرض كل {}"
-
 msgctxt "SystemBody"
 msgid "Show all {}"
 msgstr "عرض كل {}"
@@ -5456,10 +5504,6 @@ msgctxt "LibraryBody"
 msgid "Show fewer"
 msgstr "عرض أقل"
 
-msgctxt "OwnedGames"
-msgid "Show fewer"
-msgstr "عرض أقل"
-
 msgctxt "SystemBody"
 msgid "Show fewer"
 msgstr "عرض أقل"
@@ -5467,14 +5511,6 @@ msgstr "عرض أقل"
 msgctxt "LibraryBody"
 msgid "Show fewer installed apps"
 msgstr "عرض تطبيقات مثبّتة أقل"
-
-msgctxt "LibraryBody"
-msgid "Show fewer of your Epic games"
-msgstr "عرض عدد أقل من ألعابك على Epic"
-
-msgctxt "LibraryBody"
-msgid "Show fewer of your GOG games"
-msgstr "عرض عدد أقل من ألعابك على GOG"
 
 msgctxt "ActivityBox"
 msgid "Show in folder"
@@ -5644,10 +5680,6 @@ msgctxt "TvShell"
 msgid "Sign in"
 msgstr "تسجيل الدخول"
 
-msgctxt "SteamAccount"
-msgid "Sign in in a browser"
-msgstr "تسجيل الدخول في متصفح"
-
 msgctxt "EpicAccount"
 msgid "Sign in on Epic's page in the window that opened. Close it to stop."
 msgstr "سجّل الدخول في صفحة Epic في النافذة التي فُتحت. أغلقها للإيقاف."
@@ -5675,6 +5707,10 @@ msgstr "سجّل الدخول في صفحة Steam داخل Crumpet Browser، ث�
 msgctxt "SteamAccount"
 msgid "Sign in on Steam's page in the window that opened. Close it to stop."
 msgstr "سجّل الدخول في صفحة Steam في النافذة التي فُتحت. أغلقها للإيقاف."
+
+msgctxt "TvSignIn"
+msgid "Sign in on the page it opens. That page tells you what to copy and paste at the end."
+msgstr "سجّل الدخول في الصفحة التي تُفتح. تخبرك تلك الصفحة بما تنسخه وتلصقه في النهاية."
 
 msgctxt "TvSignIn"
 msgid "Sign in on this TV"
@@ -5713,12 +5749,8 @@ msgid "Sign in to GitHub for more searches an hour"
 msgstr "سجّل الدخول إلى GitHub لعمليات بحث أكثر في الساعة"
 
 msgctxt "SteamAccount"
-msgid "Sign in to Steam in a browser"
-msgstr "تسجيل الدخول إلى Steam في متصفح"
-
-msgctxt "SteamAccount"
-msgid "Sign in to Steam with a QR code"
-msgstr "تسجيل الدخول إلى Steam برمز QR"
+msgid "Sign in to Steam"
+msgstr "تسجيل الدخول إلى Steam"
 
 msgctxt "TvShell"
 msgid "Sign in to Steam, to see what you own"
@@ -5729,8 +5761,8 @@ msgid "Sign in to see which GOG games you already own. Crumpet Market keeps the 
 msgstr "سجّل الدخول لترى ألعاب GOG التي تملكها. يحفظ Crumpet Market المفتاح الذي يعطيه إياه GOG في المكان نفسه الذي تُحفظ فيه بيانات تسجيل دخولك الأخرى، ليتمكن من جلب ألعابك؛ وتسجيل الخروج يزيله."
 
 msgctxt "SettingsWords"
-msgid "Sign in to see which Steam games you already own and how long you have played them. Crumpet Market keeps that list on this device. Choose how:"
-msgstr "سجّل الدخول لترى ألعاب Steam التي تملكها بالفعل والمدة التي لعبتها بكل منها. يحتفظ Crumpet Market بهذه القائمة على هذا الجهاز. اختر الطريقة:"
+msgid "Sign in to see which Steam games you already own and how long you have played them. Crumpet Market keeps that list on this device."
+msgstr "سجّل الدخول لترى ألعاب Steam التي تملكها بالفعل والمدة التي لعبتها بكل منها. يحتفظ Crumpet Market بهذه القائمة على هذا الجهاز."
 
 msgctxt "SettingsWords"
 msgid "Sign in to see your Epic games here, install them and start them. Epic's own sign-in page opens, and your password goes to Epic alone. Epic has no official way for other apps to do this: Crumpet Market uses Legendary, an open program made for it, which is fetched when you first sign in. It can stop working when Epic changes something. Your sign-in is kept in the same place as your others; signing out removes it."
@@ -5759,10 +5791,6 @@ msgstr "تسجيل الدخول إلى {}"
 msgctxt "GitHubAccount"
 msgid "Sign in with GitHub"
 msgstr "تسجيل الدخول عبر GitHub"
-
-msgctxt "SteamAccount"
-msgid "Sign in with a QR code"
-msgstr "تسجيل الدخول برمز QR"
 
 msgctxt "EpicAccount"
 msgid "Sign out"
@@ -6064,7 +6092,7 @@ msgctxt "TvSignIn"
 msgid "Steam gives Crumpet Market a key to your account. Crumpet Market uses it once to read what you own, then throws it away."
 msgstr "يعطي Steam لـ Crumpet Market مفتاحًا لحسابك. يستخدمه Crumpet Market مرة واحدة لقراءة ما تملكه، ثم يتخلص منه."
 
-msgctxt "SteamAccount"
+msgctxt "SteamByPage"
 msgid "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself, and stays signed in so that it can bring them up to date about once a day, unseen. Your Steam sign-in stays in that window: Crumpet Market never gets it."
 msgstr "تُفتح صفحة تسجيل الدخول الخاصة بـ Steam في نافذة صغيرة. تسأل النافذة Steam بنفسها عمّا تملكه وعن ساعاتك، وتبقى مسجّلة الدخول لتحدّثها مرة في اليوم تقريبًا دون أن تظهر. يبقى تسجيل دخولك إلى Steam في تلك النافذة: لا يحصل عليه Crumpet Market أبدًا."
 
@@ -6312,7 +6340,7 @@ msgctxt "Welcome"
 msgid "The apps come from many different places, and Crumpet Market does not review them. Only install what you trust."
 msgstr "تأتي التطبيقات من أماكن كثيرة مختلفة، ولا يراجعها Crumpet Market. ثبّت فقط ما تثق به."
 
-msgctxt "SteamAccount"
+msgctxt "SteamByApp"
 msgid "The code refreshes by itself."
 msgstr "يتجدد الرمز تلقائيًا."
 
@@ -6449,8 +6477,32 @@ msgid "Themes"
 msgstr "السمات"
 
 msgctxt "TvSignIn"
-msgid "There, you are asked for the code above: note it first."
-msgstr "سيُطلب منك هناك الرمز أعلاه: دوّنه أولًا."
+msgid "Then enter the code on this screen."
+msgstr "ثم أدخل الرمز الظاهر على هذه الشاشة."
+
+msgctxt "GitHubAccount"
+msgid "Then enter this code:"
+msgstr "ثم أدخل هذا الرمز:"
+
+msgctxt "GitHubLeave"
+msgid "Then enter this code:"
+msgstr "ثم أدخل هذا الرمز:"
+
+msgctxt "PluginPanel"
+msgid "Then enter this code:"
+msgstr "ثم أدخل هذا الرمز:"
+
+msgctxt "TvShell"
+msgid "Then enter this code:"
+msgstr "ثم أدخل هذا الرمز:"
+
+msgctxt "TvSignIn"
+msgid "Then enter this code:"
+msgstr "ثم أدخل هذا الرمز:"
+
+msgctxt "TvSignIn"
+msgid "There, you are asked for the code on this screen: note it first."
+msgstr "سيُطلب منك هناك الرمز الظاهر على هذه الشاشة: دوّنه أولًا."
 
 msgctxt "ProtonCards"
 msgid "These apply to every Windows app, unless an app below says otherwise."
@@ -6608,7 +6660,19 @@ msgctxt "PluginsBody"
 msgid "Try again"
 msgstr "حاول مجددًا"
 
+msgctxt "ShelfBody"
+msgid "Try again"
+msgstr "حاول مجددًا"
+
 msgctxt "SoundSection"
+msgid "Try again"
+msgstr "حاول مجددًا"
+
+msgctxt "SteamByApp"
+msgid "Try again"
+msgstr "حاول مجددًا"
+
+msgctxt "TvShelf"
 msgid "Try again"
 msgstr "حاول مجددًا"
 
@@ -6679,6 +6743,10 @@ msgstr "اكتب اسمًا واضغط Enter، أو الصق رابط مشروع
 msgctxt "TvShell"
 msgid "Type a name, then press OK"
 msgstr "اكتب اسمًا، ثم اضغط OK"
+
+msgctxt "TvSignIn"
+msgid "Type here, or on your phone."
+msgstr "اكتب هنا أو على هاتفك."
 
 msgctxt "DetailsBody"
 msgid "UNSUPPORTED ON STEAM DECK"
@@ -7080,7 +7148,7 @@ msgctxt "TvShell"
 msgid "WORKS ON TVS"
 msgstr "يعمل على التلفاز"
 
-msgctxt "SteamAccount"
+msgctxt "SteamByApp"
 msgid "Waiting for the Steam app…"
 msgstr "في انتظار تطبيق Steam…"
 
@@ -7412,6 +7480,14 @@ msgctxt "SettingsCards"
 msgid "Wishlists"
 msgstr "قوائم الرغبات"
 
+msgctxt "SteamByApp"
+msgid "With the Steam app"
+msgstr "بتطبيق Steam"
+
+msgctxt "TvSignIn"
+msgid "With the Steam app"
+msgstr "بتطبيق Steam"
+
 msgctxt "ComparePanel"
 msgid "With your own IsThereAnyDeal key, in Settings › Accounts, every authorised store's price and the lowest it has been are shown here too."
 msgstr "بمفتاحك الخاص من IsThereAnyDeal، في الإعدادات › الحسابات، يظهر هنا أيضًا سعر كل متجر معتمد وأدنى سعر بلغه."
@@ -7623,14 +7699,6 @@ msgstr "حلقة مفاتيح نظامك مقفلة أو لم تستجب. بيا
 msgctxt "ComparePanel"
 msgid "Yours"
 msgstr "لك"
-
-msgctxt "LibraryBody"
-msgid "Yours on Epic"
-msgstr "ألعابك على Epic"
-
-msgctxt "LibraryBody"
-msgid "Yours on GOG"
-msgstr "ألعابك على GOG"
 
 msgctxt "ExtrasPanel"
 msgid "Yours with the game on GOG. Each is saved to your downloads folder."
@@ -8035,6 +8103,10 @@ msgstr "{} من 5 نجوم"
 msgctxt "TvReviewBanner"
 msgid "{} stars out of 5"
 msgstr "{} من 5 نجوم"
+
+msgctxt "TvSignIn"
+msgid "{}'s own page opens here."
+msgstr "تُفتح صفحة {} هنا."
 
 msgctxt "RecipePanel"
 msgid "{}, chosen"

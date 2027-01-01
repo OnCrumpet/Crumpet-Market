@@ -362,6 +362,8 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         browsing_asked: AtomicU64::new(0),
         browsing_lists: Mutex::new(Vec::new()),
         seen_rows: Mutex::new(Default::default()),
+        near_tiles: Mutex::default(),
+        just_opened: Mutex::default(),
         kind_filter: Mutex::new(None),
         download_queue: Mutex::new(std::collections::VecDeque::new()),
         unattended: std::sync::atomic::AtomicBool::new(false),
@@ -492,6 +494,9 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         key_refused: AtomicBool::new(false),
         store_played: Mutex::new(HashMap::new()),
         gog_titles: Mutex::new(Vec::new()),
+        steam_titles: Mutex::default(),
+        names: Mutex::default(),
+        shelf: Mutex::default(),
         yours_listed: Mutex::new(HashMap::new()),
         yours_failed: Mutex::new(HashMap::new()),
         side_by_side: Mutex::new(None),
@@ -639,6 +644,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     }
     // (Before the first look at anything: which of radio and podcasts are on is read here.)
     crate::listen::wire(&ui, &app);
+    crate::shelf::wire(&ui, &app);
     app.refresh(&ui);
     // A sign-in read from the settings file moves into the keyring now, not at some
     // later save: what Settings says of where sign-ins are kept is then true.
@@ -1266,6 +1272,16 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         };
         if home && app.collections_in.load(Ordering::SeqCst) && last.is_some_and(|last| last == title) {
             app.load_later_collections(ui);
+        }
+    });
+    on!(on_tiles_near, |app, ui, list, at| {
+        let at = usize::try_from(at).unwrap_or(0);
+        let mut near = app.near_tiles.lock().unwrap();
+        // (Not for each step along a row: there are some to spare on both sides.)
+        if near.get(list.as_str()).is_none_or(|was| was.abs_diff(at) >= crate::pictures::TO_SPARE) {
+            near.insert(list.to_string(), at);
+            drop(near);
+            app.load_pictures_soon(ui);
         }
     });
     on!(on_similar_seen, |app, ui, row| { app.load_similar_picture(ui, row as usize) });
