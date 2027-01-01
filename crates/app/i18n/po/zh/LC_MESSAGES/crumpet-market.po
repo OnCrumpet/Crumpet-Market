@@ -240,6 +240,14 @@ msgctxt "TvShell"
 msgid "Add games on your Steam and GOG wishlists to Favourites"
 msgstr "将 Steam 和 GOG 愿望单中的游戏加入收藏"
 
+msgctxt "MicroGCard"
+msgid "Add microG"
+msgstr "添加 microG"
+
+msgctxt "TvShell"
+msgid "Add microG"
+msgstr "添加 microG"
+
 msgctxt "PluginPanel"
 msgid "Add this plugin"
 msgstr "添加此插件"
@@ -305,6 +313,14 @@ msgstr "已添加"
 msgctxt "TvShell"
 msgid "Added"
 msgstr "已添加"
+
+msgctxt "MicroGCard"
+msgid "Adding microG…"
+msgstr "正在添加 microG…"
+
+msgctxt "TvShell"
+msgid "Adding microG…"
+msgstr "正在添加 microG…"
 
 msgctxt "PluginPanel"
 msgid "Address of Prowlarr or Jackett"
@@ -505,6 +521,10 @@ msgstr "适用于此设备的应用"
 msgctxt "TvShell"
 msgid "Apps made for other systems"
 msgstr "为其他系统制作的应用"
+
+msgctxt "MicroGCard"
+msgid "Apps that need Google's services"
+msgstr "需要 Google 服务的应用"
 
 msgctxt "LibraryBody"
 msgid "Apps you install from the store show up here, and the store can tell you when they have a new release."
@@ -1935,6 +1955,10 @@ msgstr "适用年龄：为较大儿童评级的内容也会被排除"
 msgctxt "TvShell"
 msgid "For example"
 msgstr "例如"
+
+msgctxt "SettingsWords"
+msgid "For messages to arrive, open microG settings from your app menu and switch on “Google device registration” and “Cloud Messaging”. An app that still asks for Google Play can be installed from there instead."
+msgstr "要接收消息，请从应用菜单打开“microG settings”，并开启“Google device registration”和“Cloud Messaging”。如果某个应用仍然要求 Google Play，可以改为从那里安装。"
 
 msgctxt "SettingsWords"
 msgid "For the first Android app, GitHub and Flathub: that this device fetched what runs it"
@@ -5901,6 +5925,10 @@ msgid "Sold separately, to add to {}. Each needs the game itself."
 msgstr "单独出售，用于添加到 {}。每一项都需要游戏本体。"
 
 msgctxt "SettingsWords"
+msgid "Some Android apps only work where Google's services are. microG is a free, open-source stand-in for them, so more of those apps work here. It has no app store of its own."
+msgstr "有些 Android 应用只有在有 Google 服务的地方才能使用。microG 是它们的自由开源替代品，让更多这类应用可以在此使用。它没有自己的应用商店。"
+
+msgctxt "SettingsWords"
 msgid "Some games, apps and websites are meant for adults. They are kept apart: in a search they have a section of their own, each one covered until you choose it, and you are asked to confirm you are an adult before one opens."
 msgstr "有些游戏、应用和网站面向成人。它们会被单独存放：搜索时自成一栏，每一项在你选中前都保持遮盖，打开前还会请你确认已成年。"
 
@@ -7296,6 +7324,10 @@ msgctxt "SettingsWords"
 msgid "When you open the page of an app that has a website, it is told that website. Like any website it sees this device's network address. Switched off, it is not asked, and nothing from it is shown."
 msgstr "当你打开有网站的应用的页面时，会告知它该网站。与任何网站一样，它能看到此设备的网络地址。关闭后，不会向它查询，也不会显示来自它的任何内容。"
 
+msgctxt "SettingsWords"
+msgid "When you set up Google Play: your system's software sources and Droidloom's, for what it needs. From then on Google Play talks to Google itself, as it does on a phone. Crumpet Market tells Google nothing."
+msgstr "当你设置 Google Play 时：你的系统和 Droidloom 的软件源，用于获取所需内容。此后 Google Play 会像在手机上一样自行与 Google 通信。Crumpet Market 不会向 Google 发送任何信息。"
+
 msgctxt "TorrentsPanel"
 msgid "Where it came from"
 msgstr "来源"
@@ -7611,6 +7643,10 @@ msgstr "最近更新"
 msgctxt "Figures"
 msgid "licence"
 msgstr "许可证"
+
+msgctxt "MicroGCard"
+msgid "microG is added."
+msgstr "已添加 microG。"
 
 msgctxt "TvShell"
 msgid "newest"

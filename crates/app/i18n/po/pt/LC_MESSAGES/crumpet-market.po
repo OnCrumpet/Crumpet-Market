@@ -240,6 +240,14 @@ msgctxt "TvShell"
 msgid "Add games on your Steam and GOG wishlists to Favourites"
 msgstr "Adicionar aos Favoritos os jogos das suas listas de desejos do Steam e da GOG"
 
+msgctxt "MicroGCard"
+msgid "Add microG"
+msgstr "Adicionar microG"
+
+msgctxt "TvShell"
+msgid "Add microG"
+msgstr "Adicionar microG"
+
 msgctxt "PluginPanel"
 msgid "Add this plugin"
 msgstr "Adicionar este plugin"
@@ -307,6 +315,14 @@ msgstr "Adicionado"
 msgctxt "TvShell"
 msgid "Added"
 msgstr "Adicionado"
+
+msgctxt "MicroGCard"
+msgid "Adding microG…"
+msgstr "Adicionando microG…"
+
+msgctxt "TvShell"
+msgid "Adding microG…"
+msgstr "Adicionando microG…"
 
 msgctxt "PluginPanel"
 msgid "Address of Prowlarr or Jackett"
@@ -507,6 +523,10 @@ msgstr "Apps para este dispositivo"
 msgctxt "TvShell"
 msgid "Apps made for other systems"
 msgstr "Apps feitos para outros sistemas"
+
+msgctxt "MicroGCard"
+msgid "Apps that need Google's services"
+msgstr "Apps que precisam dos serviços do Google"
 
 msgctxt "LibraryBody"
 msgid "Apps you install from the store show up here, and the store can tell you when they have a new release."
@@ -1939,6 +1959,10 @@ msgstr "Para idades: o que é classificado para crianças mais velhas também fi
 msgctxt "TvShell"
 msgid "For example"
 msgstr "Por exemplo"
+
+msgctxt "SettingsWords"
+msgid "For messages to arrive, open microG settings from your app menu and switch on “Google device registration” and “Cloud Messaging”. An app that still asks for Google Play can be installed from there instead."
+msgstr "Para as mensagens chegarem, abra “microG settings” no menu de apps e ative “Google device registration” e “Cloud Messaging”. Um app que ainda peça o Google Play pode ser instalado por lá."
 
 msgctxt "SettingsWords"
 msgid "For the first Android app, GitHub and Flathub: that this device fetched what runs it"
@@ -5909,6 +5933,10 @@ msgid "Sold separately, to add to {}. Each needs the game itself."
 msgstr "Vendidos em separado, para adicionar a {}. Cada um precisa do próprio jogo."
 
 msgctxt "SettingsWords"
+msgid "Some Android apps only work where Google's services are. microG is a free, open-source stand-in for them, so more of those apps work here. It has no app store of its own."
+msgstr "Alguns apps Android só funcionam onde existem os serviços do Google. O microG é um substituto livre e de código aberto, e com ele mais desses apps funcionam aqui. Ele não tem loja de apps própria."
+
+msgctxt "SettingsWords"
 msgid "Some games, apps and websites are meant for adults. They are kept apart: in a search they have a section of their own, each one covered until you choose it, and you are asked to confirm you are an adult before one opens."
 msgstr "Alguns jogos, apps e sites são feitos para adultos. Eles ficam separados: em uma busca têm uma seção própria, cada um coberto até você escolhê-lo, e você precisa confirmar que é adulto antes de abrir um."
 
@@ -7304,6 +7332,10 @@ msgctxt "SettingsWords"
 msgid "When you open the page of an app that has a website, it is told that website. Like any website it sees this device's network address. Switched off, it is not asked, and nothing from it is shown."
 msgstr "Quando você abre a página de um aplicativo que tem um site, esse site é informado a ele. Como qualquer site, ele vê o endereço de rede deste dispositivo. Desativado, ele não é consultado e nada dele é mostrado."
 
+msgctxt "SettingsWords"
+msgid "When you set up Google Play: your system's software sources and Droidloom's, for what it needs. From then on Google Play talks to Google itself, as it does on a phone. Crumpet Market tells Google nothing."
+msgstr "Quando você configura o Google Play: as fontes de software do seu sistema e as do Droidloom, para o que ele precisa. A partir daí o próprio Google Play fala com o Google, como em um celular. O Crumpet Market não conta nada ao Google."
+
 msgctxt "TorrentsPanel"
 msgid "Where it came from"
 msgstr "De onde veio"
@@ -7619,6 +7651,10 @@ msgstr "última atualização"
 msgctxt "Figures"
 msgid "licence"
 msgstr "licença"
+
+msgctxt "MicroGCard"
+msgid "microG is added."
+msgstr "O microG foi adicionado."
 
 msgctxt "TvShell"
 msgid "newest"

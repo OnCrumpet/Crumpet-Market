@@ -106,6 +106,7 @@ mod cloud_saves;
 mod epic;
 mod gate;
 mod gog_play;
+mod google_play;
 mod installing;
 mod keyboard;
 mod library;
@@ -235,6 +236,8 @@ struct Waiting {
     seen: Option<crumpet_fetch::guard::Seen>,
     /// The Flatpak app (its id) the person said this file may take the place of.
     replaces: Option<String>,
+    /// What else the person allowed for this install alone (`App::play_allows`).
+    allows: Option<String>,
     /// What was put in first for it already (see `first`): each once.
     got: Vec<String>,
     /// Begun by the store itself, with nobody there to ask: nothing is put in for it.
@@ -384,7 +387,7 @@ pub struct App {
     cancel_install: Mutex<Arc<AtomicBool>>,
     /// What is being installed is installed by the system's package manager, which
     /// is not stopped half way: Cancel says so instead.
-    install_changes_system: AtomicBool,
+    install_changes_system: Arc<AtomicBool>,
     /// The stop asked for is a pause: what has come is kept, to carry on from.
     pausing: AtomicBool,
     /// What goes on when this window is gone, and how an install ended until it has heard
@@ -781,6 +784,8 @@ pub struct App {
     /// stores in one process (the tests) do not answer for each other.
     proton: Mutex<(std::collections::BTreeMap<String, String>, std::collections::BTreeSet<String>)>,
     source_accepted: Mutex<Option<String>>,
+    /// What is known of Google Play and microG, on a Linux.
+    play: google_play::Play,
     /// The person said that the file of this app (its id here) may take the place of
     /// the Flatpak app of that id, for the install that is about to happen.
     replace_accepted: Mutex<Option<(String, String)>>,
@@ -1090,6 +1095,7 @@ impl App {
         if self.state_unreadable.is_some() {
             return;
         }
+        self.look_for_play();
         self.look_at_family(ui);
         self.look_at_switches(ui);
         self.look_at_listening(ui);

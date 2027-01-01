@@ -118,7 +118,9 @@ fn reviewed(summary: &AppSummary, option: Option<&InstallOption>, own: &[Fact], 
 fn sandbox(summary: &AppSummary, option: Option<&InstallOption>, own: &[Fact], system: &str) -> CompareCell {
     // (By an engine of its own, which is no sandbox of the system's: what it does is said
     // among the page's security details.)
-    if option.is_some_and(|option| option.plan.action == Action::AndroidApp) {
+    let by_teacake =
+        |action: &Action| matches!(action, Action::AndroidApp | Action::GooglePlay | Action::SetUpGooglePlay);
+    if option.is_some_and(|option| by_teacake(&option.plan.action)) {
         return cell(PLAIN, "Through Teacake");
     }
     let facts = safety::of_app(summary, option, own.to_vec(), system);
@@ -208,7 +210,11 @@ fn runs_here(details: &AppDetails, nothing: bool, blocked: Option<&crumpet_fetch
     let through = match summary.id.source {
         SourceKind::Web | SourceKind::XboxCloud => "In a browser",
         _ if summary.through_proton || action == Some(&Action::WindowsApp) || for_windows => "Through Proton",
-        _ if action == Some(&Action::AndroidApp) || for_android => "Through Teacake",
+        _ if matches!(action, Some(Action::AndroidApp | Action::GooglePlay | Action::SetUpGooglePlay))
+            || for_android =>
+        {
+            "Through Teacake"
+        }
         _ => "",
     };
     let runs = advice::runs_line(warning, blocked).map(|(runs, _, _)| runs);
@@ -571,7 +577,7 @@ impl App {
         // (What F-Droid and those like it have is kept apart by Android, which a Linux is not:
         // what stands in for it here is known once there is a file.)
         let for_android = |at: usize| {
-            matches!(summaries[at].id.source, SourceKind::FDroid | SourceKind::Repo)
+            matches!(summaries[at].id.source, SourceKind::FDroid | SourceKind::Repo | SourceKind::GooglePlay)
                 && self.made_elsewhere(&summaries[at].id).is_some()
         };
         row(

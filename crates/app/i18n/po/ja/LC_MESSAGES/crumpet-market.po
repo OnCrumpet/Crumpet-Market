@@ -240,6 +240,14 @@ msgctxt "TvShell"
 msgid "Add games on your Steam and GOG wishlists to Favourites"
 msgstr "Steam と GOG のウィッシュリストのゲームをお気に入りに追加"
 
+msgctxt "MicroGCard"
+msgid "Add microG"
+msgstr "microG を追加"
+
+msgctxt "TvShell"
+msgid "Add microG"
+msgstr "microG を追加"
+
 msgctxt "PluginPanel"
 msgid "Add this plugin"
 msgstr "このプラグインを追加"
@@ -305,6 +313,14 @@ msgstr "追加済み"
 msgctxt "TvShell"
 msgid "Added"
 msgstr "追加済み"
+
+msgctxt "MicroGCard"
+msgid "Adding microG…"
+msgstr "microG を追加しています…"
+
+msgctxt "TvShell"
+msgid "Adding microG…"
+msgstr "microG を追加しています…"
 
 msgctxt "PluginPanel"
 msgid "Address of Prowlarr or Jackett"
@@ -505,6 +521,10 @@ msgstr "このデバイス向けのアプリ"
 msgctxt "TvShell"
 msgid "Apps made for other systems"
 msgstr "ほかのシステム向けのアプリ"
+
+msgctxt "MicroGCard"
+msgid "Apps that need Google's services"
+msgstr "Google のサービスが必要なアプリ"
 
 msgctxt "LibraryBody"
 msgid "Apps you install from the store show up here, and the store can tell you when they have a new release."
@@ -1935,6 +1955,10 @@ msgstr "対象年齢：年上の子ども向けに区分されたものも除外
 msgctxt "TvShell"
 msgid "For example"
 msgstr "たとえば"
+
+msgctxt "SettingsWords"
+msgid "For messages to arrive, open microG settings from your app menu and switch on “Google device registration” and “Cloud Messaging”. An app that still asks for Google Play can be installed from there instead."
+msgstr "メッセージを受け取るには、アプリメニューから「microG settings」を開き、「Google device registration」と「Cloud Messaging」をオンにしてください。それでも Google Play を求めるアプリは、代わりにそこからインストールできます。"
 
 msgctxt "SettingsWords"
 msgid "For the first Android app, GitHub and Flathub: that this device fetched what runs it"
@@ -5901,6 +5925,10 @@ msgid "Sold separately, to add to {}. Each needs the game itself."
 msgstr "別売りで、{} に追加するものです。いずれもゲーム本体が必要です。"
 
 msgctxt "SettingsWords"
+msgid "Some Android apps only work where Google's services are. microG is a free, open-source stand-in for them, so more of those apps work here. It has no app store of its own."
+msgstr "Android アプリの中には、Google のサービスがある場所でしか動かないものがあります。microG はその代わりになる自由なオープンソースソフトウェアで、そうしたアプリがここでより多く動くようになります。独自のアプリストアはありません。"
+
+msgctxt "SettingsWords"
 msgid "Some games, apps and websites are meant for adults. They are kept apart: in a search they have a section of their own, each one covered until you choose it, and you are asked to confirm you are an adult before one opens."
 msgstr "ゲーム、アプリ、ウェブサイトの中には成人向けのものがあります。それらは分けて扱われます。検索では専用のセクションにまとめられ、選ぶまで隠して表示され、開く前に成人であることの確認を求められます。"
 
@@ -7296,6 +7324,10 @@ msgctxt "SettingsWords"
 msgid "When you open the page of an app that has a website, it is told that website. Like any website it sees this device's network address. Switched off, it is not asked, and nothing from it is shown."
 msgstr "Web サイトのあるアプリのページを開くと、その Web サイトが伝わります。ほかの Web サイトと同じく、このデバイスのネットワークアドレスも見えます。オフにすると、問い合わせは行われず、その内容も表示されません。"
 
+msgctxt "SettingsWords"
+msgid "When you set up Google Play: your system's software sources and Droidloom's, for what it needs. From then on Google Play talks to Google itself, as it does on a phone. Crumpet Market tells Google nothing."
+msgstr "Google Play を設定するとき：必要なものを入手するため、お使いのシステムと Droidloom のソフトウェア配布元。以後は、スマートフォンと同じように Google Play 自身が Google と通信します。Crumpet Market が Google に伝えることは何もありません。"
+
 msgctxt "TorrentsPanel"
 msgid "Where it came from"
 msgstr "入手元"
@@ -7611,6 +7643,10 @@ msgstr "最終更新"
 msgctxt "Figures"
 msgid "licence"
 msgstr "ライセンス"
+
+msgctxt "MicroGCard"
+msgid "microG is added."
+msgstr "microG を追加しました。"
 
 msgctxt "TvShell"
 msgid "newest"

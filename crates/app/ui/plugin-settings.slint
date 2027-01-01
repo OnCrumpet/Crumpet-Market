@@ -124,6 +124,19 @@ component AndroidCard inherits SettingsCard {
     Words { text: SettingsWords.android; }
 }
 
+// What apps find in place of Google's services.
+component MicroGCard inherits SettingsCard {
+    title: @tr("Apps that need Google's services");
+    Words { text: SettingsWords.microg; }
+    HorizontalLayout {
+        alignment: start;
+        if Store.microg == 1 : Button { text: @tr("Add microG"); clicked => { Store.add-microg(); } }
+        if Store.microg == 2 : Words { accessible-live-region: polite; text: @tr("Adding microG…"); }
+        if Store.microg == 3 : Words { accessible-live-region: polite; text: @tr("microG is added."); }
+    }
+    if Store.microg == 3 && Store.microg-settings : Words { text: SettingsWords.microg-next; }
+}
+
 // What there is to say and to choose of Proton, which runs Windows apps here.
 component ProtonCards inherits VerticalLayout {
     // (Those that are here still run with Proton switched off, which only stops offering more.)
@@ -237,6 +250,7 @@ export component PluginPanel inherits VerticalLayout {
     if Store.plugin.id == "info:isthereanydeal" : GameKeys { only: 1; }
     if Store.plugin.kind == 4 && Store.plugin.mark == 2 : Callout { tone: Theme.warn; text: Store.plugin.status; }
     if Store.plugin.id == "run:teacake" : AndroidCard { }
+    if Store.plugin.id == "run:teacake" && Store.microg > 0 : MicroGCard { }
     // (Switching one of these on switches them all on, so it says the same.)
     if Store.android-possible && !Store.android-apps && (Store.plugin.id == "fdroid" || Store.plugin.id == "repo") : AndroidCard { }
     if Store.plugin.id == "run:proton" : ProtonCards { }
@@ -555,7 +569,7 @@ export component PluginPanel inherits VerticalLayout {
     }
     if Store.plugin.kind != 3 : SettingsCard {
         title: @tr("What it is sent");
-        Words { text: Store.plugin.kind == 4 || Store.plugin.kind == 6 ? SettingsWords.sent-to(Store.plugin.id) : Store.plugin.id == "run:teacake" ? SettingsWords.teacake-sent : Store.plugin.id == "run:proton" ? SettingsWords.proton-sent : SettingsWords.source-sent; }
+        Words { text: Store.plugin.kind == 4 || Store.plugin.kind == 6 ? SettingsWords.sent-to(Store.plugin.id) : Store.plugin.id == "run:teacake" ? SettingsWords.teacake-sent + (Store.google-play-offered ? "\n" + SettingsWords.google-play-sent : "") : Store.plugin.id == "run:proton" ? SettingsWords.proton-sent : SettingsWords.source-sent; }
     }
     if Store.plugin.kind > 0 && Store.plugin.kind < 4 : HorizontalLayout {
         alignment: start;

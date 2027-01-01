@@ -129,7 +129,10 @@ impl App {
     /// there: the state this window had may be long out of date.
     fn record_unseen(&self, waiting: &Waiting, outcome: &Outcome) -> Result<()> {
         let summary = &waiting.details.summary;
-        if !matches!(finish::keeper_of(&waiting.option.plan.action, summary.id.source), finish::Keeper::Library) {
+        if !matches!(
+            finish::keeper_after(&waiting.option.plan.action, summary.id.source, outcome),
+            finish::Keeper::Library
+        ) {
             return Ok(());
         }
         let (mut library, opened) = Library::open(&self.state_path.library);

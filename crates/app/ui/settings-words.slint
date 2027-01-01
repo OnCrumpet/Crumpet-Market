@@ -71,7 +71,8 @@ export global SettingsWords {
     out property <string> leaves-umu: @tr("The database of umu, which runs Windows games: the game's number at its store")
         + (Store.windows-possible ? "\n" + root.proton-sent : "")
         // (Only where they can be set up. In that place for want of a row of their own.)
-        + (Store.android-possible ? "\n" + root.teacake-sent : "");
+        + (Store.android-possible ? "\n" + root.teacake-sent : "")
+        + (Store.google-play-offered ? "\n" + root.google-play-sent : "");
     out property <string> leaves-music: @tr("GitHub, once, the first time the music is on: that this device fetched it");
     out property <string> leaves-listen: @tr("Radio Browser: your country, what you search for, the kind of station you pick and which station you started. Podcasts: GitHub, that this device fetched the list. The stations and shows themselves, once their pictures are shown or you open or play them");
     out property <string> leaves-system: @tr("This system's own update servers, and on Arch and CachyOS their news pages")
@@ -95,6 +96,9 @@ export global SettingsWords {
     out property <string> windows: @tr("Crumpet Market sets Windows programs up to run here through Proton, each in a folder of its own. Most programs work, not all. The first one needs about 700 MB of downloads.");
     out property <string> android: @tr("Crumpet Market sets up Android apps to run here through Teacake, kept apart from your files. They come from F-Droid, from other repositories like it, and from makers who publish them themselves. They are made for touch screens, so some are hard to use with a mouse, a controller or a remote. The first one needs up to about 650 MB of downloads and 2 GB of room.");
     out property <string> teacake-sent: @tr("For the first Android app, GitHub and Flathub: that this device fetched what runs it");
+    out property <string> google-play-sent: @tr("When you set up Google Play: your system's software sources and Droidloom's, for what it needs. From then on Google Play talks to Google itself, as it does on a phone. Crumpet Market tells Google nothing.");
+    out property <string> microg: @tr("Some Android apps only work where Google's services are. microG is a free, open-source stand-in for them, so more of those apps work here. It has no app store of its own.");
+    out property <string> microg-next: @tr("For messages to arrive, open microG settings from your app menu and switch on “Google device registration” and “Cloud Messaging”. An app that still asks for Google Play can be installed from there instead.");
     out property <string> proton-sent: @tr("GitHub and Valve. For the first Windows app: that this device fetched what runs it. Each time one starts: whether there is a newer Proton. Proton-CachyOS is asked about when you choose it and at each check for updates. Which app it is, is not told.");
     out property <string> proton: @tr("Standard follows Valve's own Proton and is the steady choice. GE-Proton is a community build with newer fixes, which some games need. Proton-CachyOS is another, by the makers of CachyOS: it is fetched as soon as you choose it, and takes about 1.5 GB of room. The others are fetched the first time they are used.");
     out property <string> performance: @tr("Frames a second and temperatures, drawn over the app by MangoHud.");

@@ -1940,6 +1940,13 @@ export global Store {
     in property <bool> android-possible;
     in property <bool> android-apps;
     callback set-android-apps(bool);
+    // Apps from Google Play are offered there too.
+    in property <bool> google-play-offered;
+    // microG, for those Android apps: 0 not offered, 1 can be added, 2 being added, 3 here.
+    in property <int> microg;
+    // It has settings of its own, in the app menu.
+    in property <bool> microg-settings;
+    callback add-microg();
     // Which part of the settings is showing: 0 general, 1 stores, 2 accounts,
     // 3 Windows apps, 4 family, 5 updates, 6 storage and about.
     in-out property <int> settings-section;
@@ -2093,6 +2100,8 @@ export global Store {
     // Things to read before answering (licences an install accepts).
     in property <[LinkRow]> gate-links;
     in property <string> gate-text;
+    // Yes takes something away that cannot be had back: it does not stand out.
+    in property <bool> gate-careful;
     in property <string> gate-error;
     // The two answers to a yes-or-no question.
     in property <string> gate-no: "No";

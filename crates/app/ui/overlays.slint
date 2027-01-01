@@ -440,7 +440,7 @@ export component GateOverlay inherits WindowKeys {
                         text: Store.gate-yes;
                         // Asked whether the person is an adult, or whether to share what
                         // they download, neither answer is drawn as the one expected.
-                        primary: Store.gate-yes != @tr("Yes, I am 18 or over") && Store.gate-yes != @tr("Share");
+                        primary: Store.gate-yes != @tr("Yes, I am 18 or over") && Store.gate-yes != @tr("Share") && !Store.gate-careful;
                         clicked => { Store.gate-answer(true); }
                     }
                 }

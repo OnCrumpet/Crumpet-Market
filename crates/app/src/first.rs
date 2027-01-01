@@ -400,6 +400,7 @@ impl App {
             requirement: need.and_then(|need| need.package).filter(|_| self.layering.is_none()),
             seen: Some(seen),
             replaces: None,
+            allows: None,
             got: Vec::new(),
             unattended: false,
             only_first: true,

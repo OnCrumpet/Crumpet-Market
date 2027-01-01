@@ -15,7 +15,7 @@ use crumpet_fetch::model::{AppId, AppSummary, SourceKind};
 use crumpet_fetch::platform::{FormFactor, Os};
 use crumpet_fetch::told::First;
 use crumpet_fetch::Error;
-use crumpet_fetch_install::install::finish::{self, keeper_of, Keeper, Step};
+use crumpet_fetch_install::install::finish::{self, keeper_after, Keeper, Step};
 use crumpet_fetch_install::install::{self, Action, Dirs};
 use slint::{ComponentHandle, SharedString};
 use std::path::PathBuf;
@@ -278,6 +278,10 @@ impl App {
         if self.asks_to_accept(ui, index) {
             return;
         }
+        // Google Play, put on this computer for it: said before anything is fetched.
+        if self.asks_to_set_up_play(ui, index, &here) {
+            return;
+        }
         // A package that sets up its maker's own software source: from then on the
         // system takes updates from there. Asked before anything is fetched, and so
         // before the password.
@@ -314,6 +318,7 @@ impl App {
         }
         // Every question is answered: those answers are spent on this install.
         let replaces = self.replace_accepted.lock().unwrap().take().filter(|(app, _)| *app == here).map(|(_, id)| id);
+        let allows = self.play_allows(&here);
         self.forget_answers();
         // "Ask where to save each download": now, before anything is fetched.
         let action = {
@@ -350,6 +355,7 @@ impl App {
             lacks_fuse,
             seen,
             replaces,
+            allows,
             got: Vec::new(),
             unattended: false,
             only_first: false,
@@ -449,6 +455,7 @@ impl App {
                                 lacks_fuse: false,
                                 seen,
                                 replaces: None,
+                                allows: None,
                                 got: Vec::new(),
                                 unattended: false,
                                 only_first: false,
@@ -620,6 +627,7 @@ impl App {
             lacks_fuse,
             seen,
             replaces,
+            allows,
             got,
             unattended: _,
             only_first,
@@ -635,6 +643,7 @@ impl App {
         let entry = self.state().installed(&details.summary.id.to_string()).map(|entry| entry.flatpak.clone());
         accepted.extend(entry.filter(|flatpak| !flatpak.is_empty()).map(|flatpak| install::holds(&flatpak)));
         accepted.extend(replaces.map(|flatpak| install::may_replace(&flatpak)));
+        accepted.extend(allows);
         // From the queue, the page that is open may be some other app's: its buttons
         // are left as they are.
         let on_page = store.get_app().id.as_str().eq_ignore_ascii_case(&details.summary.id.to_string());
@@ -751,6 +760,7 @@ impl App {
                 let say_step = {
                     let (weak, by_steps) = (weak.clone(), by_steps.clone());
                     let name = its_name.clone();
+                    let (own_id, lock) = (log_id.to_string(), app.install_changes_system.clone());
                     move |stage: install::stage::Stage| {
                         by_steps.set(true);
                         let mut line = crate::i18n::tr(&stage.line(&name));
@@ -758,9 +768,22 @@ impl App {
                             line = format!("{line}  ·  {size}");
                         }
                         let share = stage.share();
+                        let (id, lock) = (own_id.clone(), lock.clone());
                         let say = move |ui: AppWindow| {
                             let store = ui.global::<Store>();
                             store.set_install_step(line.into());
+                            // (The system is at work, and cannot be stopped half way.)
+                            let locks = match stage {
+                                install::stage::Stage::AddingGooglePlay => Some(true),
+                                install::stage::Stage::InGooglePlay => Some(false),
+                                _ => None,
+                            };
+                            if let Some(locks) = locks {
+                                lock.store(locks, Ordering::SeqCst);
+                                if store.get_app().id.as_str().eq_ignore_ascii_case(&id) {
+                                    store.set_install_locked(locks);
+                                }
+                            }
                             // (Not back from where the download had brought it, for the last step.)
                             let last = stage == install::stage::Stage::Installing;
                             store.set_install_progress(if last {
@@ -1074,6 +1097,7 @@ impl App {
                     store.set_install_state(0);
                 }
                 let from_aur = option.plan.action == Action::BuildFromAur;
+                app.play_install_ended(ui, &option.plan.action);
                 // How it ended is kept for the Activity list, whatever page is open.
                 // (One the person stopped is not an ending worth keeping.)
                 let whose = (details.summary.id.to_string(), app.name_on_page(&store, &details.summary));
@@ -1130,7 +1154,7 @@ impl App {
                         } else if on_page {
                             store.set_install_state(0);
                         }
-                        match keeper_of(&option.plan.action, details.summary.id.source) {
+                        match keeper_after(&option.plan.action, details.summary.id.source, &outcome) {
                             // A command to run, or another store taking over: nothing was
                             // installed by this store, so nothing goes in its library.
                             Keeper::Nobody => {

@@ -250,6 +250,16 @@ impl Options {
                         Some(preset) => (preset, true),
                         None => (name.as_str(), false),
                     };
+                    // "…+android+play": and Google Play is there; "+noplay": it could be added.
+                    use crumpet_fetch::teacake::PlayHere;
+                    // "+oldandroid": the same, in an Android that starts empty.
+                    const STATES: [(&str, PlayHere); 3] = [
+                        ("+play", PlayHere::Ready),
+                        ("+noplay", PlayHere::CanBeSetUp),
+                        ("+oldandroid", PlayHere::StartsOver),
+                    ];
+                    let known = STATES.iter().find_map(|(end, is)| Some((preset.strip_suffix(end)?, *is)));
+                    let (preset, play) = known.unwrap_or((preset, PlayHere::Unknown));
                     let (preset, android) = match preset.strip_suffix("+android") {
                         Some(preset) => (preset, true),
                         None => (preset, false),
@@ -266,6 +276,7 @@ impl Options {
                     if let Some(linux) = platform.linux.as_mut().filter(|_| android) {
                         linux.android = true;
                     }
+                    platform.know_google_play(play);
                     if let Some(linux) = platform.linux.as_mut().filter(|_| no_flatpak) {
                         linux.flatpak = false;
                     }
