@@ -1693,11 +1693,6 @@ export global Store {
     in property <string> updating-id;
     // Apps marked to come back to; kept on this device like everything else.
     in property <[AppCard]> favourites;
-    // Games the person owns in a store they are signed in to (GOG) and has not
-    // installed: each opens its page, to install from there.
-    in property <[AppCard]> owned;
-    // The same, of Epic.
-    in property <[AppCard]> owned-epic;
 
     // --- this device ------------------------------------------------------------
     // Its name alone ("Ubuntu"), its version ("24.04.1 LTS"), and version and edition as
@@ -1815,6 +1810,8 @@ export global Store {
     in property <image> steam-qr;
     // The Steam app has read the code; the person has yet to approve.
     in property <bool> steam-qr-scanned;
+    // Why there is no code to scan; the other way to sign in is there all the same.
+    in property <string> steam-qr-problem;
     in property <bool> steam-available;
     in property <bool> steam-signed-in;
     // The app on the page is a Steam game.
@@ -1843,8 +1840,15 @@ export global Store {
     // 1 yes, 0 not now, 2 accept the terms, 3 stop or close, 4 remove, 5 read the terms.
     callback steam-key-answer(int);
     // GOG: 0 idle, 1 waiting for the sign-in window (or Crumpet Browser), 3 showing a
-    // code for the person's phone to scan.
+    // code for the person's phone to scan, 4 signed in and reading what they own.
     in property <int> gog-state;
+    // How much of the Epic library being read there is so far (GOG's comes all at once).
+    in property <int> reading-count;
+    // On a TV: the person went on with something else while that store's is read.
+    in property <bool> gog-reading-behind;
+    in property <bool> epic-reading-behind;
+    // A TV's web pages open in Crumpet Browser, which can be typed in from a phone.
+    in property <bool> tv-browser;
     // Signing in to GOG, Epic or Steam on a TV from another device: what to scan
     // (Steam has its own), the same as sixteen letters to type, and the page to open for
     // them. `phone-unreachable`: no other device can reach this one.
@@ -1856,7 +1860,7 @@ export global Store {
     in property <bool> sign-in-fetching;
     in property <bool> gog-available;
     // Epic: 0 idle, 1 waiting for the sign-in window (or Crumpet Browser) and for Epic, 3
-    // showing the codes for another device.
+    // showing the codes for another device, 4 signed in and reading what they own.
     in property <int> epic-state;
     in property <bool> epic-available;
     in property <bool> epic-signed-in;
@@ -2230,6 +2234,9 @@ export global Store {
     callback similar-seen(int);
     // A row of apps (by its title) has come into view: its websites' icons may be fetched.
     callback row-seen(string);
+    // This tile of a row in a TV's Library (by the row's title) is at the left of the screen:
+    // the pictures about it are wanted.
+    callback tiles-near(string, int);
     // The home page has gone on to its end: every source has said it has no more.
     // The page then closes with a way back to its top, and one to fetch everything
     // afresh (`home-refresh`, which also goes to the top). `home-top-tick` changes
