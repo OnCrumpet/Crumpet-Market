@@ -10,7 +10,8 @@ import { HomeTabs } from "home-tabs.slint";
 import { Air, ListenBody, SoundBar } from "listen.slint";
 import { CategoryBanner, CategoryGrid, CategoryMark, GameKinds } from "categories.slint";
 import { DetailsBody } from "details.slint";
-import { LibraryBody } from "library.slint";
+import { LibraryPage } from "library.slint";
+import { Shelf } from "shelf.slint";
 import { SettingsBody } from "settings-page.slint";
 import { TipsBody, TipsWords, TipsBanners } from "tips.slint";
 import { PluginsBody } from "plugins.slint";
@@ -242,6 +243,11 @@ export component DesktopShell inherits Rectangle {
                 if (Store.page == 0 && Store.home-tab == 4 && Air.view != 0) {
                     keys.focus();
                     Air.back();
+                    return accept;
+                }
+                // From a store's page of the Library, to this device's.
+                if (Store.page == 2 && Shelf.tab != 0) {
+                    Shelf.choose(0);
                     return accept;
                 }
                 // From one of the tabs, to everything.
@@ -835,7 +841,7 @@ export component DesktopShell inherits Rectangle {
 
                         Appear {
                             shown: !Store.details-open && Store.page == 2;
-                            LibraryBody { compact: false; widest: 860px; }
+                            LibraryPage { compact: false; widest: 860px; shown: parent.shown; }
                         }
                         Appear {
                             shown: !Store.details-open && Store.page == 6;

@@ -1,0 +1,427 @@
+// What the person owns in a store they are signed in to: a page of the Library for each
+// store, with letters to jump to and a search. Which games, in which order and where the
+// remote is among them is decided in `shelf.rs`; the tile here is the TV's as well
+// (tv-shelf.slint).
+import { Theme } from "theme.slint";
+import { ChoiceChip, ChipRow, Press, SearchField, Whole, AppIcon, Busy, ProblemLine, Button } from "widgets.slint";
+import { Store } from "types.slint";
+import { Reach } from "@CrumpetKit";
+
+export struct ShelfTab {
+    // 0 this device, then a store each.
+    id: int,
+    name: string,
+    // What a screen reader says of it ("Steam, 211 games").
+    told: string,
+}
+
+export struct ShelfGame {
+    id: string,
+    name: string,
+    // When it was played, or whether it is here.
+    line: string,
+    here: bool,
+    initials: string,
+    tint: color,
+    icon: image,
+}
+
+export struct ShelfLetter {
+    letter: string,
+    // Where its first game is, A to Z; below zero where there is none.
+    from: int,
+}
+
+export global Shelf {
+    // None while the person is signed in to no store: the Library is one page then.
+    in property <[ShelfTab]> tabs;
+    in property <int> tab;
+    in property <[ShelfGame]> games;
+    in property <[ShelfLetter]> letters;
+    // "211 games", of those the search leaves.
+    in property <string> count;
+    in property <string> search-words;
+    in property <string> order;
+    // Why there is nothing, or what is waited for.
+    in property <string> note;
+    in property <bool> asking;
+    in property <bool> failed;
+    // Said where the names of some did not come, and could be asked for again.
+    in property <string> some;
+    in property <bool> some-again;
+    // What is typed into the search, only shown here: `search` narrows the list by it.
+    in-out property <string> query;
+    // The list goes to this game, whenever `went` is counted up.
+    in property <int> go-to;
+    in property <int> went;
+    // The letter of what is at the top of the screen, or under the remote; -1 for none.
+    in property <int> lit: -1;
+    // The ones with a game on both sides of that; -1 for none.
+    in property <int> next-letter: -1;
+    in property <int> letter-before: -1;
+    // The Library was opened: what is not known yet is asked for.
+    callback opened();
+    callback choose(int);
+    callback search(string);
+    callback turn-order();
+    callback jump(int);
+    callback open(int);
+    callback ask-again();
+    // From which game on, and how many, are drawn, and the first that is really in view.
+    callback seen(int, int, int);
+
+    // ---- a TV's ----
+    // Where the remote is: 0 a store's tab, 1 the search, 2 the order, 3 the letters, 4 a
+    // game, 5 the button under a note.
+    in property <int> tv-place: 4;
+    // The game it is on, the row at the top of the screen, and how many stand side by side.
+    in property <int> tv-at;
+    in property <int> tv-top;
+    callback tv-measured(int, int);
+    // A key (`listen_tv.rs`'s numbers), and what is left to the layout: 1 up to the bar, 2
+    // down to the page of this device, 3 the keyboard, 4 a game was opened.
+    callback tv-key(int) -> int;
+    callback tv-enter();
+}
+
+// One game, in the sizes of the layout it is in.
+export component ShelfTile inherits Rectangle {
+    in property <ShelfGame> game;
+    in property <length> small: Theme.text-small;
+    in property <length> body: Theme.text-body;
+    in property <length> corner: Theme.corner;
+    in property <length> ring: 2px;
+    in property <bool> focused;
+    in property <bool> hovered;
+    // (Its larger picture is asked for only where the tile is seen.)
+    in property <image> picture: root.game.icon;
+    // Where what a screen reader is told of is counted (`TvTold`).
+    in property <int> told: -1;
+    callback clicked;
+    out property <length> art-h: root.width / 1.755;
+    property <bool> wide: root.game.icon.height > 0 && root.game.icon.width > root.game.icon.height * 1.3;
+    accessible-role: button;
+    accessible-label: root.game.name;
+    accessible-description: root.game.line;
+    accessible-item-index: root.focused ? root.told : -1;
+    accessible-action-default => { root.clicked(); }
+    if root.focused : Rectangle {
+        x: -2 * root.ring;
+        y: -2 * root.ring;
+        width: root.width + 4 * root.ring;
+        height: root.art-h + 4 * root.ring;
+        border-width: root.ring;
+        border-color: Theme.focus;
+        border-radius: root.corner + 2 * root.ring;
+    }
+    Rectangle {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.art-h;
+        border-radius: root.corner;
+        clip: true;
+        background: root.wide ? Theme.surface-2 : @linear-gradient(140deg, root.game.tint.darker(40%) 0%, root.game.tint.darker(70%) 100%);
+        if root.wide : Whole { picture: root.picture; corner: root.corner; }
+        if !root.wide : AppIcon { initials: root.game.initials; tint: root.game.tint; icon: root.picture; size: root.art-h * 0.5; }
+        if root.hovered && !root.focused : Rectangle { border-radius: root.corner; border-width: 2px; border-color: Theme.accent; }
+        if root.game.here : Rectangle {
+            x: parent.width - self.width - root.small * 0.5;
+            y: root.small * 0.5;
+            width: min(mark.preferred-width + root.small * 1.2, root.width - root.small);
+            height: mark.preferred-height + root.small * 0.3;
+            border-radius: self.height / 2;
+            background: Theme.accent;
+            mark := Text { text: @tr("Installed"); color: Theme.on-accent; font-size: root.small; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; overflow: elide; accessible-role: none; }
+        }
+    }
+    Text { x: 0; y: root.art-h + root.small * 0.5; width: root.width; text: root.game.name; color: Theme.text; font-size: root.body; font-weight: 600; overflow: elide; accessible-role: none; }
+    Text { x: 0; y: root.art-h + root.small * 0.6 + root.body * 1.35; width: root.width; text: root.game.line; color: Theme.text-dim; font-size: root.small; overflow: elide; accessible-role: none; }
+}
+
+// The letters, one under another: as many as there is room for, about the one that is lit.
+export component ShelfLetters inherits Rectangle {
+    in property <length> size: Theme.text-small;
+    in property <length> ring: 2px;
+    in property <bool> focused;
+    in property <int> told: -1;
+    property <int> many: Shelf.letters.length;
+    property <int> fits: max(1, min(root.many, floor(root.height / (root.size * 1.12))));
+    property <int> from: max(0, min(root.many - root.fits, Shelf.lit - floor(root.fits / 2)));
+    property <length> step: min(root.size * 2, root.height / root.fits);
+    // Whether the keyboard can come to them: one stop for all, Up and Down along them. (A
+    // TV's page has the keys itself.)
+    in property <bool> by-keys: true;
+    callback chosen(int);
+    function go-on(by: int) {
+        // To the next one with a game.
+        if (by > 0) {
+            if (Shelf.next-letter >= 0) { root.chosen(Shelf.next-letter); }
+        } else if (Shelf.letter-before >= 0) {
+            root.chosen(Shelf.letter-before);
+        }
+    }
+    for one[i] in Shelf.letters : Rectangle {
+        property <bool> lit: Shelf.lit == i;
+        property <bool> has: one.from >= 0;
+        visible: i >= root.from && i < root.from + root.fits;
+        x: 0;
+        y: (i - root.from) * root.step;
+        width: root.width;
+        height: root.step;
+        border-radius: root.size * 0.4;
+        background: self.lit ? Theme.surface-2 : transparent;
+        border-width: self.lit && root.focused ? root.ring : 0px;
+        border-color: Theme.focus;
+        accessible-role: button;
+        accessible-label: @tr("Go to {}", one.letter);
+        accessible-enabled: self.has;
+        accessible-item-index: self.lit && root.focused ? root.told : -1;
+        accessible-action-default => { if (self.has) { root.chosen(i); } }
+        // (One with no game is quieter by its weight too, and can still be read.)
+        Text { text: one.letter; color: has ? Theme.text : Theme.text-dim; font-size: root.size; font-weight: has ? 700 : 400; horizontal-alignment: center; vertical-alignment: center; accessible-role: none; }
+    }
+    fs := FocusScope {
+        enabled: root.by-keys;
+        focus-on-click: false;
+        accessible-role: button;
+        accessible-label: @tr("Go to {}", Shelf.letters[max(0, Shelf.lit)].letter);
+        focus-gained => { Reach.to(root.absolute-position.x, root.absolute-position.y, root.width, root.height); }
+        key-pressed(event) => {
+            if (event.text == Key.DownArrow && Shelf.next-letter >= 0) {
+                root.go-on(1);
+                return accept;
+            }
+            if (event.text == Key.UpArrow && Shelf.letter-before >= 0) {
+                root.go-on(-1);
+                return accept;
+            }
+            reject
+        }
+    }
+    if fs.has-focus : Rectangle { border-width: root.ring; border-color: Theme.focus; border-radius: Theme.corner-small; }
+    // One thing to press for all of them: a finger slides along them.
+    touch := TouchArea {
+        property <int> at: max(0, min(root.many - 1, root.from + floor(self.mouse-y / root.step)));
+        property <int> last: -1;
+        function go() {
+            if (self.at != self.last && Shelf.letters[self.at].from >= 0) {
+                self.last = self.at;
+                root.chosen(self.at);
+            }
+        }
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down) {
+                self.last = -1;
+                self.go();
+            }
+        }
+        moved => { self.go(); }
+    }
+}
+
+// The stores, and this device before them.
+export component ShelfTabs inherits Rectangle {
+    in property <length> inset;
+    height: 42px;
+    accessible-role: tab-list;
+    ChipRow {
+        inset-left: root.inset;
+        inset-right: root.inset;
+        for one in Shelf.tabs : Rectangle {
+            property <bool> chosen: Shelf.tab == one.id;
+            height: 42px;
+            border-radius: Theme.corner;
+            background: self.chosen ? Theme.accent.with-alpha(0.16) : press.has-hover ? Theme.surface-2 : transparent;
+            accessible-role: tab;
+            accessible-label: one.told;
+            accessible-item-selectable: true;
+            accessible-item-selected: self.chosen;
+            accessible-action-default => { Shelf.choose(one.id); }
+            press := Press {
+                ring-inside: true;
+                ring-radius: Theme.corner;
+                clicked => { Shelf.choose(one.id); }
+            }
+            HorizontalLayout {
+                padding-left: 16px;
+                padding-right: 16px;
+                Text { text: one.name; color: chosen ? Theme.text : Theme.text-dim; font-size: Theme.text-field; font-weight: 600; vertical-alignment: center; accessible-role: none; }
+            }
+        }
+    }
+}
+
+// A store's games on a computer and a phone.
+export component ShelfBody inherits Rectangle {
+    in property <bool> compact;
+    in property <length> widest: 100000px;
+    property <length> side: max(root.compact ? 16px : 32px, (root.width - root.widest) / 2);
+    property <length> room: root.width - 2 * root.side;
+    property <length> letters-w: root.compact ? 24px : 28px;
+    VerticalLayout {
+        spacing: 10px;
+        HorizontalLayout {
+            vertical-stretch: 0;
+            padding-left: root.side;
+            padding-right: root.side;
+            spacing: 12px;
+            find := SearchField {
+                horizontal-stretch: 1;
+                max-width: 420px;
+                text <=> Shelf.query;
+                placeholder: Shelf.search-words;
+                edited(text) => { Shelf.search(text); }
+                accepted(text) => { Shelf.search(text); }
+            }
+            VerticalLayout {
+                alignment: center;
+                Button {
+                    text: Shelf.order;
+                    accessible-label: @tr("Order: {}", Shelf.order);
+                    clicked => { Shelf.turn-order(); }
+                }
+            }
+            if !root.compact : Text { horizontal-stretch: 1; text: Shelf.count; color: Theme.text-dim; font-size: Theme.text-label; horizontal-alignment: right; vertical-alignment: center; }
+        }
+        if Shelf.some != "" : HorizontalLayout {
+            vertical-stretch: 0;
+            padding-left: root.side;
+            padding-right: root.side;
+            spacing: 12px;
+            Text { horizontal-stretch: 1; text: Shelf.some; color: Theme.text-dim; font-size: Theme.text-label; wrap: word-wrap; vertical-alignment: center; accessible-live-region: polite; }
+            if Shelf.some-again : Button { text: @tr("Try again"); clicked => { Shelf.ask-again(); } }
+        }
+        if Shelf.note != "" : VerticalLayout {
+            vertical-stretch: 1;
+            alignment: start;
+            padding-left: root.side;
+            padding-right: root.side;
+            padding-top: 16px;
+            spacing: 12px;
+            if Shelf.asking : Busy { }
+            Text { text: Shelf.note; color: Theme.text-dim; font-size: Theme.text-field; wrap: word-wrap; accessible-live-region: polite; }
+            if Shelf.failed : HorizontalLayout {
+                alignment: start;
+                Button { text: @tr("Try again"); clicked => { Shelf.ask-again(); } }
+            }
+        }
+        Rectangle {
+            vertical-stretch: 1;
+            min-height: 0px;
+            visible: Shelf.note == "";
+            if Shelf.note == "" : ShelfLetters {
+                // (On a phone on the right, where a thumb reaches them.)
+                x: root.compact ? parent.width - self.width - 4px : root.side;
+                y: 6px;
+                width: root.letters-w;
+                height: parent.height - 12px;
+                size: root.compact ? Theme.text-small : Theme.text-body;
+                chosen(letter) => { Shelf.jump(letter); }
+            }
+            flick := Flickable {
+                // (As wide as the page, so that the wheel turns it wherever the pointer is; but
+                // not over the letters.)
+                x: root.compact ? 0px : root.side + root.letters-w + 4px;
+                width: root.compact ? parent.width - root.letters-w - 8px : parent.width - self.x;
+                property <length> gap: root.compact ? 12px : 16px;
+                property <length> start: root.compact ? root.side : 8px;
+                property <length> grid-w: root.compact ? self.width - root.side - 4px : root.room - root.letters-w - 12px;
+                property <int> across: max(2, floor((self.grid-w + self.gap) / (176px + self.gap)));
+                property <length> tile-w: max(40px, (self.grid-w - (self.across - 1) * self.gap) / self.across);
+                property <length> tile-h: self.tile-w / 1.755 + 42px;
+                property <length> step: self.tile-h + self.gap;
+                property <int> rows: ceil(Shelf.games.length / self.across);
+                content-height: max(self.height, self.rows * self.step + 20px);
+                content-width: self.width;
+                // Only the rows on the screen, and one on either side, are made: an account
+                // can own thousands. A row that goes out at one end comes in at the other.
+                property <int> held: ceil(self.height / self.step) + 3;
+                property <int> first-row: max(0, self.top-row - 1);
+                property <int> first: self.first-row * self.across;
+                property <int> many: self.held * self.across;
+                // The game the keyboard is on.
+                property <int> at;
+                property <int> top-row: max(0, floor((-self.content-y) / self.step + 0.4));
+                property <int> looked: self.top-row * 1000 + self.many;
+                changed looked => { self.look(); }
+                init => { self.look(); }
+                function look() { Shelf.seen(self.first, self.many, self.top-row * self.across); }
+                function go(to: int, top: bool) {
+                    self.at = to;
+                    self.content-y = top ? max(self.height - self.content-height, -floor(to / self.across) * self.step) : Reach.scrolled(self.content-y, self.height, floor(to / self.across) * self.step + self.content-y, (floor(to / self.across) + 1) * self.step + self.content-y);
+                }
+                property <int> turn-tick: Store.turn-tick;
+                changed turn-tick => {
+                    if (Store.page == 2 && !Store.details-open) {
+                        self.content-y = Store.turned(self.content-y, self.height, self.content-height);
+                    }
+                }
+                property <int> went: Shelf.went;
+                changed went => { self.go(Shelf.go-to, true); }
+                grid := FocusScope {
+                    width: flick.width;
+                    height: flick.content-height;
+                    enabled: Shelf.games.length > 0;
+                    focus-on-click: false;
+                    accessible-role: button;
+                    accessible-label: Shelf.games[flick.at].name;
+                    accessible-description: Shelf.games[flick.at].line;
+                    accessible-action-default => { Shelf.open(flick.at); }
+                    focus-gained => {
+                        // (Where it is scrolled to, not where the keyboard last was.)
+                        if (flick.at < flick.first || flick.at >= flick.first + flick.many || flick.at >= Shelf.games.length) {
+                            flick.at = min(Shelf.games.length - 1, flick.first);
+                        }
+                        flick.go(flick.at, false);
+                    }
+                    key-pressed(event) => {
+                        if (event.text == Key.Return || event.text == " ") {
+                            if (!event.repeat) { Shelf.open(flick.at); }
+                            return accept;
+                        }
+                        if (event.text == Key.RightArrow && flick.at + 1 < Shelf.games.length && mod(flick.at, flick.across) < flick.across - 1) {
+                            flick.go(flick.at + 1, false);
+                            return accept;
+                        }
+                        if (event.text == Key.LeftArrow && mod(flick.at, flick.across) > 0) {
+                            flick.go(flick.at - 1, false);
+                            return accept;
+                        }
+                        if (event.text == Key.DownArrow && floor(flick.at / flick.across) < flick.rows - 1) {
+                            flick.go(min(Shelf.games.length - 1, flick.at + flick.across), false);
+                            return accept;
+                        }
+                        if (event.text == Key.UpArrow && flick.at >= flick.across) {
+                            flick.go(flick.at - flick.across, false);
+                            return accept;
+                        }
+                        reject
+                    }
+                    for n in min(flick.many, Shelf.games.length) : Rectangle {
+                        property <int> i: flick.first + mod(n - flick.first, flick.many);
+                        property <bool> there: self.i < Shelf.games.length;
+                        visible: self.there;
+                        x: flick.start + mod(self.i, flick.across) * (flick.tile-w + flick.gap);
+                        y: 6px + floor(self.i / flick.across) * flick.step;
+                        width: flick.tile-w;
+                        height: flick.tile-h;
+                        if there : ShelfTile {
+                            game: Shelf.games[i];
+                            picture: Store.picture-at(self.game.id, self.game.icon, root.compact ? 4 : 3, Store.pictures-tick);
+                            small: Theme.text-small;
+                            body: Theme.text-label;
+                            hovered: ta.has-hover;
+                            focused: grid.has-focus && flick.at == i;
+                            clicked => { Shelf.open(i); }
+                            ta := TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => { Shelf.open(i); }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -2,6 +2,7 @@
 // layouts.
 
 import { Theme } from "theme.slint";
+import { Shelf, ShelfBody, ShelfTabs } from "shelf.slint";
 import { AppCard, LibraryRow, Store } from "types.slint";
 import { AppIcon, Button, Busy, ConfirmButton, ProgressBar, EmptyState, Press, Toggle } from "widgets.slint";
 import { AppRow } from "lists.slint";
@@ -577,63 +578,6 @@ component ActivityBox inherits Rectangle {
     }
 }
 
-// What the person owns in a store they are signed in to, and has not installed: a few,
-// and the rest on asking, as with what is installed.
-component OwnedGames inherits VerticalLayout {
-    in property <bool> compact;
-    in property <string> title;
-    in property <[AppCard]> games;
-    // Which store's, to ask for their pictures by.
-    in property <string> kind;
-    // What the button under a long list is called.
-    in property <string> show-all;
-    in property <string> show-fewer;
-    property <bool> all: false;
-    spacing: compact ? 12px : 16px;
-    Text {
-        text: root.title;
-        color: Theme.text;
-        font-size: compact ? 16px : 20px;
-        font-weight: 700;
-    }
-    Text {
-        text: @tr("Games you own there and have not installed. Open one to install it.");
-        color: Theme.text-dim;
-        font-size: Theme.text-small;
-        wrap: word-wrap;
-    }
-    Rectangle {
-        border-radius: Theme.corner-large;
-        background: Theme.surface;
-        border-width: 1px;
-        border-color: Theme.stroke;
-        clip: true;
-        VerticalLayout {
-            for app[i] in root.games : VerticalLayout {
-                if root.all || i < 12 : AppRow {
-                    app: app;
-                    first: i == 0;
-                    clicked => { Store.open(app.id); }
-                }
-            }
-        }
-    }
-    if root.games.length > 12 : HorizontalLayout {
-        alignment: start;
-        Button {
-            text: root.all ? @tr("Show fewer") : @tr("Show all {}", root.games.length);
-            primary: false;
-            accessible-label: root.all ? root.show-fewer : root.show-all;
-            clicked => {
-                root.all = !root.all;
-                if (root.all) {
-                    Store.tiles-near(root.kind, -1);
-                }
-            }
-        }
-    }
-}
-
 export component LibraryBody inherits Rectangle {
     // How wide what is on the page may be. The page itself fills the window, so the
     // wheel scrolls it wherever the pointer is, also beside what it shows.
@@ -647,13 +591,13 @@ export component LibraryBody inherits Rectangle {
     // "Update all". And "Update apps" where apps wait beside the system or firmware.
     property <int> all-waiting: Store.all-waiting;
     property <bool> apps-apart: Store.updates-count > 0 && Store.system-updates.length > 0;
-    if Store.everything.length == 0 && Store.favourites.length == 0 && Store.owned.length == 0 && Store.owned-epic.length == 0 && !Store.system-supported && Store.downloads.length == 0 && Store.activity.length == 0 : EmptyState {
+    if Store.everything.length == 0 && Store.favourites.length == 0 && !Store.system-supported && Store.downloads.length == 0 && Store.activity.length == 0 : EmptyState {
         title: @tr("Your library is empty");
         body: @tr("Apps you install from the store show up here, and the store can tell you when they have a new release. Favourites are kept here too.");
         action: @tr("Browse apps");
         acted => { Store.page = 0; }
     }
-    if Store.everything.length > 0 || Store.favourites.length > 0 || Store.owned.length > 0 || Store.owned-epic.length > 0 || Store.system-supported || Store.downloads.length > 0 || Store.activity.length > 0 : Flickable {
+    if Store.everything.length > 0 || Store.favourites.length > 0 || Store.system-supported || Store.downloads.length > 0 || Store.activity.length > 0 : Flickable {
         property <int> turn-tick: Store.turn-tick;
         changed turn-tick => {
             if (Store.page == 2 && !Store.details-open) {
@@ -813,22 +757,36 @@ export component LibraryBody inherits Rectangle {
                     }
                 }
             }
-            if Store.owned.length > 0 : OwnedGames {
-                compact: root.compact;
-                games: Store.owned;
-                kind: "gog";
-                title: @tr("Yours on GOG");
-                show-all: @tr("Show all of your GOG games");
-                show-fewer: @tr("Show fewer of your GOG games");
-            }
-            if Store.owned-epic.length > 0 : OwnedGames {
-                compact: root.compact;
-                games: Store.owned-epic;
-                kind: "epic";
-                title: @tr("Yours on Epic");
-                show-all: @tr("Show all of your Epic games");
-                show-fewer: @tr("Show fewer of your Epic games");
-            }
+        }
+    }
+}
+
+// The Library on a computer and a phone: this device's page, and one for each store the
+// person is signed in to.
+export component LibraryPage inherits Rectangle {
+    in property <bool> compact;
+    // It is what the window shows.
+    in property <bool> shown;
+    in property <length> widest: 100000px;
+    changed shown => { self.look(); }
+    init => { self.look(); }
+    function look() {
+        if (root.shown) { Shelf.opened(); }
+    }
+    VerticalLayout {
+        if Shelf.tabs.length > 0 : VerticalLayout {
+            vertical-stretch: 0;
+            padding-top: root.compact ? 0px : 10px;
+            padding-bottom: root.compact ? 8px : 12px;
+            // (At one place whichever of them is chosen.)
+            ShelfTabs { inset: max(root.compact ? 16px : 32px, (root.width - 1240px) / 2); }
+        }
+        Rectangle {
+            vertical-stretch: 1;
+            min-height: 0px;
+            // (Kept while a store's page is shown: come back to, it is where it was.)
+            LibraryBody { visible: Shelf.tab == 0; compact: root.compact; widest: root.widest; }
+            if Shelf.tab != 0 : ShelfBody { compact: root.compact; widest: 1240px; }
         }
     }
 }
