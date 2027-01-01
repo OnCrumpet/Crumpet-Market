@@ -469,6 +469,9 @@ pub struct App {
     /// Where each row of a TV's Library stands (by its title), and which of a computer's lists
     /// of owned games are open in full: pictures are fetched for what is near.
     near_tiles: Mutex<HashMap<String, usize>>,
+    /// Apps just started, until it is known that they run: how many copies, and when the app
+    /// was last played before the first of them.
+    just_opened: Mutex<HashMap<String, (u32, u64)>>,
     /// The one kind of app search results are narrowed to (a category's key).
     kind_filter: Mutex<Option<&'static str>>,
     /// Downloads waiting their turn behind the one that is going.

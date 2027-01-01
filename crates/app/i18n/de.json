@@ -4955,6 +4955,7 @@
  "{} can be installed now.": "{} kann jetzt installiert werden.",
  "{} cannot be asked here.": "{} kann hier nicht abgefragt werden.",
  "{} checks what it downloads": "{} prüft, was es herunterlädt",
+ "{} closed soon after it started, with an error.": "{} wurde kurz nach dem Start mit einem Fehler beendet.",
  "{} comes from a source that signs its apps, and Flatpak does not replace it with a file that source did not sign.": "{} kommt aus einer Quelle, die ihre Apps signiert, und Flatpak ersetzt es nicht durch eine Datei, die diese Quelle nicht signiert hat.",
  "{} could not be built.": "{} konnte nicht gebaut werden.",
  "{} could not be built: its files are signed with a key this computer doesn't know.": "{} konnte nicht gebaut werden: Seine Dateien sind mit einem Schlüssel signiert, den dieser Computer nicht kennt.",

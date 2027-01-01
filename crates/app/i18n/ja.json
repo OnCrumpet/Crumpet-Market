@@ -4880,6 +4880,7 @@
  "{} can be installed now.": "{} をインストールできるようになりました。",
  "{} cannot be asked here.": "{} はここでは問い合わせできません。",
  "{} checks what it downloads": "{} がダウンロードを確認します",
+ "{} closed soon after it started, with an error.": "{} は起動後すぐにエラーで終了しました。",
  "{} comes from a source that signs its apps, and Flatpak does not replace it with a file that source did not sign.": "{} はアプリに署名する提供元のもので、Flatpak はその提供元が署名していないファイルでは置き換えません。",
  "{} could not be built.": "{} をビルドできませんでした。",
  "{} could not be built: its files are signed with a key this computer doesn't know.": "{} をビルドできませんでした。ファイルが、このコンピューターの知らない鍵で署名されています。",

@@ -360,6 +360,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         browsing_lists: Mutex::new(Vec::new()),
         seen_rows: Mutex::new(Default::default()),
         near_tiles: Mutex::default(),
+        just_opened: Mutex::default(),
         kind_filter: Mutex::new(None),
         download_queue: Mutex::new(std::collections::VecDeque::new()),
         unattended: std::sync::atomic::AtomicBool::new(false),
@@ -1263,7 +1264,11 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     });
     on!(on_tiles_near, |app, ui, list, at| {
         let at = usize::try_from(at).unwrap_or(crate::pictures::EVERY);
-        if app.near_tiles.lock().unwrap().insert(list.to_string(), at) != Some(at) {
+        let mut near = app.near_tiles.lock().unwrap();
+        // (Not for each step along a row: there are some to spare on both sides.)
+        if near.get(list.as_str()).is_none_or(|was| was.abs_diff(at) >= crate::pictures::TO_SPARE) {
+            near.insert(list.to_string(), at);
+            drop(near);
             app.load_pictures_soon(ui);
         }
     });

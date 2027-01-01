@@ -5138,6 +5138,7 @@
   "{} can be installed now.",
   "{} cannot be asked here.",
   "{} checks what it downloads",
+  "{} closed soon after it started, with an error.",
   "{} comes from a source that signs its apps, and Flatpak does not replace it with a file that source did not sign.",
   "{} could not be built.",
   "{} could not be built: its files are signed with a key this computer doesn't know.",

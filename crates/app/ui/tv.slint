@@ -8306,7 +8306,7 @@ export component TvShell inherits Rectangle {
                         property <bool> in-view: r >= root.view-row && r < root.cur-row + 3;
                         init => {
                             if (self.in-view) { Store.row-seen(section.title); }
-                            if (self.wants-from >= 0) { Store.tiles-near(section.title, self.wants-from); }
+                            self.say-near();
                         }
                         changed in-view => { if (self.in-view) { Store.row-seen(section.title); } }
                         // The row the remote is in. Its tiles alone ask which column it
@@ -8323,7 +8323,13 @@ export component TvShell inherits Rectangle {
                         visible: self.drawn;
                         // In the Library, a row of hundreds has pictures only near the remote.
                         property <int> wants-from: Store.page == 2 && self.drawn ? shift : -1;
-                        changed wants-from => { if (self.wants-from >= 0) { Store.tiles-near(section.title, self.wants-from); } }
+                        changed wants-from => { self.say-near(); }
+                        // (Another row may come to stand here, as one goes or is new.)
+                        property <string> called: section.title;
+                        changed called => { self.say-near(); }
+                        function say-near() {
+                            if (self.wants-from >= 0) { Store.tiles-near(section.title, self.wants-from); }
+                        }
                         opacity: r < root.view-row ? 0 : 1;
                         animate opacity { duration: Theme.quick; }
                         // What a desktop shows as a panel of its own is a banner here.

@@ -4880,6 +4880,7 @@
  "{} can be installed now.": "이제 {}을(를) 설치할 수 있습니다.",
  "{} cannot be asked here.": "여기서는 {}에 조회할 수 없습니다.",
  "{} checks what it downloads": "{}이(가) 내려받는 것을 확인합니다",
+ "{} closed soon after it started, with an error.": "{}: 시작 직후 오류로 종료되었습니다.",
  "{} comes from a source that signs its apps, and Flatpak does not replace it with a file that source did not sign.": "{}은(는) 앱에 서명하는 소스에서 온 것이며, Flatpak은 그 소스가 서명하지 않은 파일로 바꾸지 않습니다.",
  "{} could not be built.": "{}을(를) 빌드할 수 없습니다.",
  "{} could not be built: its files are signed with a key this computer doesn't know.": "{}을(를) 빌드할 수 없습니다. 파일이 이 컴퓨터가 모르는 키로 서명되어 있습니다.",

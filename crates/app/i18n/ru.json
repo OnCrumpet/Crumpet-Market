@@ -5030,6 +5030,7 @@
  "{} can be installed now.": "{} теперь можно установить.",
  "{} cannot be asked here.": "Здесь нельзя обратиться к {}.",
  "{} checks what it downloads": "{} проверяет то, что скачивает",
+ "{} closed soon after it started, with an error.": "{}: закрылось вскоре после запуска с ошибкой.",
  "{} comes from a source that signs its apps, and Flatpak does not replace it with a file that source did not sign.": "{} — из источника, который подписывает свои приложения, и Flatpak не заменяет его файлом, который этот источник не подписал.",
  "{} could not be built.": "Не удалось собрать {}.",
  "{} could not be built: its files are signed with a key this computer doesn't know.": "Не удалось собрать {}: его файлы подписаны ключом, которого этот компьютер не знает.",

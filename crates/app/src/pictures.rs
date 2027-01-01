@@ -1335,6 +1335,12 @@ impl App {
         });
     }
 
+    /// Where the long lists of the Library are looked at.
+    #[doc(hidden)]
+    pub fn near_tiles_for_tests(&self) -> std::sync::MutexGuard<'_, std::collections::HashMap<String, usize>> {
+        self.near_tiles.lock().unwrap()
+    }
+
     /// Has an app's own picture been asked for? (Public for the tests: a website's comes
     /// from the site, which learns of the visit.)
     #[doc(hidden)]
@@ -1974,14 +1980,17 @@ fn repaint_given(given: &ModelRc<crumpet_kit::ui::Giveaway>, picture_of: impl Fn
 /// How many of a long list in the Library get their pictures before anybody is near them.
 const FIRST_TILES: usize = 12;
 
+/// How many on both sides of what is on the screen have theirs too.
+pub(crate) const TO_SPARE: usize = 8;
+
 /// The apps of a list in the Library whose pictures are wanted: the first few, and those
 /// about the tile that is at the left of the screen, or `EVERY` one.
 fn to_picture(cards: &ModelRc<AppCard>, near: Option<usize>) -> Vec<String> {
     let about = match near {
         None => 0..0,
         Some(EVERY) => 0..usize::MAX,
-        // (Some before it, and more than a screen after: a held button is soon there.)
-        Some(at) => at.saturating_sub(8)..at.saturating_add(24),
+        // (More than a screen after it, beside those to spare: a held button is soon there.)
+        Some(at) => at.saturating_sub(TO_SPARE)..at.saturating_add(TO_SPARE + 16),
     };
     let wanted = cards.iter().enumerate().filter(|(n, _)| *n < FIRST_TILES || about.contains(n));
     wanted.map(|(_, card)| card.id.to_string()).collect()

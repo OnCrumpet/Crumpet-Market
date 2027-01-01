@@ -559,7 +559,6 @@ impl App {
             let (me, timed_id) = (self.clone(), id.clone());
             let app_name = name;
             let started_from = path.clone();
-            let before = self.state().installed(&id).map_or(0, |entry| entry.last_played);
             self.job(
                 move |app| {
                     // As when installing: FUSE where it can be had, else unpack the app.
@@ -610,6 +609,7 @@ impl App {
                                 if let Some(ui) = app.ui.upgrade() {
                                     if seconds > 0 {
                                         app.note_played(&ui, &id, seconds);
+                                        app.just_opened.lock().unwrap().remove(&id);
                                     }
                                     if ended {
                                         app.playing.lock().unwrap().remove(&id);
@@ -627,13 +627,14 @@ impl App {
                         };
                         // Gone again with an error soon after: said, and not counted.
                         let (told, closed_id) = (me_too, gone_at_once.clone());
-                        let closed = move |why: crumpet_fetch::Error| {
+                        let closed = move |_| {
                             let _ = slint::invoke_from_event_loop(move || {
                                 if let Some(ui) = told.ui.upgrade() {
-                                    told.closed_soon(&ui, &closed_id, before, &why);
+                                    told.closed_soon(&ui, &closed_id);
                                 }
                             });
                         };
+                        app.opens(&gone_at_once);
                         match install::launch_told(&program, &words, Box::new(played), Some(Box::new(closed))) {
                             Ok(true) => {}
                             Ok(false) => app.gog_play.comet_done(&gone_at_once),
@@ -1102,22 +1103,44 @@ impl App {
         }
     }
 
-    /// An app that was opening closed with an error before it can have been used: why, and
-    /// when it was last played is again what it was `before`. (Public for the tests, which
-    /// start nothing.)
+    /// An app is being started: when it was last played is remembered, for [`App::closed_soon`].
+    /// One started again before it is known what came of it is one more of the same. (Public
+    /// for the tests, as that one is: they start nothing.)
     #[doc(hidden)]
-    pub fn closed_soon(&self, ui: &AppWindow, id: &str, before: u64, why: &crumpet_fetch::Error) {
-        self.update_state(ui, |state| {
-            if let Some(entry) = state.library.iter_mut().find(|app| app.id.eq_ignore_ascii_case(id)) {
-                entry.last_played = before;
-            }
-        });
+    pub fn opens(&self, id: &str) {
+        let before = self.state().installed(id).map_or(0, |entry| entry.last_played);
+        self.just_opened.lock().unwrap().entry(id.to_string()).or_insert((0, before)).0 += 1;
+    }
+
+    /// An app that was opening closed with an error before it can have been used. That is
+    /// said, and with no other copy of it open, when it was last played is again what it was.
+    #[doc(hidden)]
+    pub fn closed_soon(&self, ui: &AppWindow, id: &str) {
+        let before = {
+            let mut opening = self.just_opened.lock().unwrap();
+            // (None: another copy ran on, and that was playing it.)
+            opening.get_mut(id).map(|(copies, before)| {
+                *copies -= 1;
+                (*copies, *before)
+            })
+        };
+        if let Some((0, before)) = before {
+            self.just_opened.lock().unwrap().remove(id);
+            self.update_state(ui, |state| {
+                if let Some(entry) = state.library.iter_mut().find(|app| app.id.eq_ignore_ascii_case(id)) {
+                    entry.last_played = before;
+                }
+            });
+        }
         let store = ui.global::<Store>();
         if store.get_app().id.as_str().eq_ignore_ascii_case(id) {
             store.set_played(self.played_text(id));
         }
         self.refresh(ui);
-        self.toast_about(ui, &format!("Couldn't open it. {why}"), id);
+        let name = self.state().installed(id).map(|entry| entry.name.clone());
+        if let Some(name) = name {
+            self.toast_about(ui, &format!("{name} closed soon after it started, with an error."), id);
+        }
     }
 
     /// What Steam on this device says of how long its games were played: read from
@@ -1551,8 +1574,8 @@ impl App {
     /// What is the person's and could be on this device but is not, the likeliest
     /// next install of all: games their GOG, Epic and Steam accounts own, and their
     /// favourites from sources this device can use, one of each in turn: an account with
-    /// hundreds of games would otherwise be all there is. Of a store's, those played last
-    /// come first, where it is known. As little as is kept of each: see
+    /// hundreds of games would otherwise be all there is. Steam's are those played last; GOG
+    /// and Epic do not say when that was. As little as is kept of each: see
     /// `yours_listed` for the rest. Nothing in family mode: favourites carry no word
     /// of whether they are for adults, and whoever is using the device then did not
     /// choose them.
@@ -1562,8 +1585,6 @@ impl App {
         if state.settings.family_mode {
             return Vec::new();
         }
-        let played = self.store_played.lock().unwrap().clone();
-        let last = |id: &str| played.get(id).map_or(0, |played| played.last);
         let mut of_gog: Vec<crumpet_fetch::model::AppSummary> = Vec::new();
         // (As the Library's list of them: a GOG sign-in is offered only where its games
         // can be played.)
@@ -1579,9 +1600,6 @@ impl App {
         }
         let mut of_epic = self.epic_owned();
         of_epic.retain(|app| state.installed(&app.id.to_string()).is_none());
-        for owned in [&mut of_gog, &mut of_epic] {
-            owned.sort_by_key(|app| std::cmp::Reverse(last(&app.id.to_string())));
-        }
         let mut of_steam: Vec<crumpet_fetch::model::AppSummary> = Vec::new();
         let here = self.catalog().active_sources();
         // Games the Steam account owns, played last first: Steam gives only their
@@ -1592,6 +1610,8 @@ impl App {
             let owned = self.steam.read().unwrap().as_ref().map(|account| account.owned.clone()).unwrap_or_default();
             let on_device: std::collections::HashSet<String> =
                 self.elsewhere.read().unwrap().apps.iter().map(|(id, _)| id.to_lowercase()).collect();
+            let played = self.store_played.lock().unwrap().clone();
+            let last = |id: &str| played.get(id).map_or(0, |played| played.last);
             let mut games: Vec<String> = owned
                 .iter()
                 .map(|number| format!("steam:{number}"))
@@ -1671,6 +1691,8 @@ impl App {
             .map(|app| self.card(&app))
             .filter(|card| !card.adult)
             .collect();
+        // (Owned in two stores, or saved from one and owned in another: one tile.)
+        let cards = crate::one::once_each(cards);
         (!cards.is_empty()).then(|| Section {
             title: crate::l("Yours, not on this device"),
             note: crate::l("Bought or saved, and not installed here yet"),
