@@ -325,6 +325,56 @@ fn the_links_of_a_description_stay_on_the_screen() {
     assert_eq!(*opened.borrow(), [links[5].clone()]);
 }
 
+/// However many places know an app: the credit the remote is on is in view, and one that
+/// comes later takes nobody's place.
+#[test]
+fn every_credit_can_be_reached_and_stays_where_it_is() {
+    let s = start_with("linux-tv", Shell::Tv, Some(STILL));
+    s.app.open(&s.ui, "github:tidewave/tidewave");
+    let credit = |n: usize| crumpet_market::Credit {
+        source: format!("Place {n}").into(),
+        link: format!("https://example.org/{n}").into(),
+        ..Default::default()
+    };
+    let credits: Vec<_> = (0..16).map(credit).collect();
+    s.store().set_credits(ModelRc::new(VecModel::from(credits)));
+    let opened = Rc::new(RefCell::new(Vec::new()));
+    let seen = opened.clone();
+    s.store().on_open_url(move |url| seen.borrow_mut().push(url.to_string()));
+    s.activate("About");
+    wait(50);
+    for _ in 0..40 {
+        if s.tv_on("Credits") {
+            break;
+        }
+        s.press(Key::DownArrow);
+    }
+    s.press(Key::Return);
+    wait(50);
+    for n in 0..16 {
+        wait(400);
+        let (top, bottom, _, _) = drawn(&s, &format!("Place {n}"));
+        assert!(top >= 0.0 && bottom <= height(&s), "Place {n}: {top} to {bottom} of {}", height(&s));
+        s.press(Key::DownArrow);
+    }
+    s.press(Key::Return);
+    let list = |source: &str| crumpet_fetch::meta::Credit {
+        source: source.to_string(),
+        link: "https://example.org/list".to_string(),
+        licence: String::new(),
+        licence_link: String::new(),
+        matched: crumpet_fetch::meta::Matched::Repository,
+        by: String::new(),
+    };
+    s.app.credit_similar(&s.store(), &[list("One list"), list("Another list")]);
+    s.press(Key::Return);
+    assert_eq!(*opened.borrow(), ["https://example.org/15", "https://example.org/15"]);
+    // Another source's lists are others: only those are credited.
+    s.app.credit_similar(&s.store(), &[list("Another list")]);
+    let named: Vec<String> = s.store().get_credits().iter().skip(16).map(|credit| credit.source.to_string()).collect();
+    assert_eq!(named, ["Another list"]);
+}
+
 #[test]
 fn what_wikipedia_says_can_be_read_to_its_end() {
     let s = start_with("linux-tv", Shell::Tv, Some(STILL));
@@ -356,6 +406,82 @@ fn what_wikipedia_says_can_be_read_to_its_end() {
     // Back is the page again, on the same words.
     s.press(Key::Escape);
     assert!(s.tv_on("From Wikipedia") && s.store().get_details_open());
+}
+
+/// A game in a launcher that only names it: Wikipedia's words and what other places know
+/// are the page's Overview. Where the source has its own words, those are.
+#[test]
+fn what_others_say_stands_where_the_source_says_nothing() {
+    let s = start_with("linux-tv", Shell::Tv, Some(STILL));
+    s.app.open(&s.ui, "github:tidewave/tidewave");
+    let words = "It is a made-up game, described by others.";
+    let credit = |source: &str| crumpet_market::Credit { source: source.into(), ..Default::default() };
+    let known = crumpet_market::FactRow {
+        name: "Genre".into(),
+        value: "Strategy".into(),
+        credit: credit("Wikidata"),
+        ..Default::default()
+    };
+    s.store().set_borrowed_about(words.into());
+    s.store().set_borrowed_about_credit(credit("Wikipedia"));
+    s.store().set_borrowed_facts(ModelRc::new(VecModel::from(vec![known])));
+    s.store().set_about("Its makers' own words.".into());
+    s.activate("Overview");
+    wait(50);
+    let others = || s.has("From Wikipedia") || s.has("Genre: Strategy  ·  Wikidata");
+    assert!(!others(), "its makers' own words come first");
+    // Only its line, or only what its version brought: those are its source's words too.
+    s.store().set_about("".into());
+    s.store().set_about_lead("".into());
+    s.store().set_install_log("".into());
+    s.store().set_notes("".into());
+    wait(50);
+    assert!(!s.store().get_app().summary.is_empty() && !others());
+    let mut told = s.store().get_app();
+    told.summary = "".into();
+    s.store().set_app(told);
+    s.store().set_notes("It starts faster.".into());
+    wait(50);
+    assert!(!others());
+
+    // Nothing: with the text at its largest and pictures above, it is below what the
+    // screen shows, and seen whole once the remote is on it.
+    s.store().set_notes("".into());
+    s.store().set_text_size(1.3);
+    assert!(s.store().get_screenshots().row_count() > 0);
+    wait(50);
+    s.tv_down_to("From Wikipedia");
+    wait(400);
+    let (_, _, left, _) = drawn(&s, "From Wikipedia");
+    let (_, _, right, _) = drawn(&s, "Genre: Strategy  ·  Wikidata");
+    assert!(left < width(&s) / 2.0 && right > width(&s) / 2.0, "read on the left, known on the right");
+    let (_, tabs, ..) = drawn(&s, "Overview");
+    let (top, bottom, ..) = drawn(&s, "From Wikipedia");
+    assert!(top >= tabs && bottom <= height(&s) * 0.95 + 1.0, "seen whole: {top} to {bottom}, under {tabs}");
+    s.press(Key::Return);
+    wait(50);
+    assert!(s.has("OK or Back to close."));
+    s.press(Key::Escape);
+    assert!(s.tv_on("From Wikipedia") && s.store().get_details_open());
+
+    // Gone with the remote on it: the remote is on the tabs, not on nothing.
+    s.store().set_borrowed_about("".into());
+    wait(50);
+    assert!(s.tv_on("Overview"), "{:?}", s.focused());
+
+    // The same under About, where the page is loaded again after an install.
+    s.store().set_borrowed_about(words.into());
+    s.activate("About");
+    s.tv_down_to("From Wikipedia");
+    s.store().set_borrowed_about("".into());
+    wait(50);
+    assert!(s.tv_on("About"), "{:?}", s.focused());
+
+    // The next app's page never opens on the last one's words, also where it cannot load.
+    s.store().set_borrowed_about(words.into());
+    s.app.open(&s.ui, "github:nobody/nothing");
+    assert!(!s.store().get_details_error().is_empty());
+    assert!(s.store().get_borrowed_about().is_empty() && s.store().get_borrowed_facts().row_count() == 0);
 }
 
 #[test]
@@ -452,6 +578,76 @@ fn the_remote_stays_on_its_row_when_others_arrive() {
     s.press(Key::Return);
     assert_eq!(kept.get(), 0);
     assert!(s.store().get_details_open());
+}
+
+/// That the remote is on this row, and that it is whole between the tabs and the end of the page.
+fn on_and_whole(s: &Session, tab: &str, label: &str, when: &str) {
+    assert_eq!(s.focused().as_deref(), Some(label), "{when}");
+    let (_, tabs, ..) = drawn(s, tab);
+    let (top, bottom, ..) = drawn(s, label);
+    assert!(top >= tabs && bottom <= height(s) * 0.95 + 1.0, "{when}: {top} to {bottom}, under {tabs}");
+}
+
+#[test]
+fn similar_apps_that_come_late_leave_the_row_the_remote_is_on_in_view() {
+    // (With two of them there is also a row for comparing them, further down that list.)
+    for compared in [false, true] {
+        let s = start_with("linux-x64-arch", Shell::Tv, Some(STILL));
+        s.app.open(&s.ui, "github:tidewave/tidewave");
+        s.store().set_similar(ModelRc::default());
+        s.store().set_weighed(ModelRc::default());
+        s.store().set_recipe_name("Made up".into());
+        let recipe = crumpet_market::RecipeRow { name: "Made up".into(), chosen: true, ..Default::default() };
+        s.store().set_recipes(ModelRc::new(VecModel::from(vec![recipe])));
+        wait(400);
+        let row = "Set up with: Made up";
+        s.tv_down_to(row);
+        wait(400);
+        on_and_whole(&s, "Overview", row, "before they come");
+        let like = |name: &str| AppCard { name: name.into(), ..Default::default() };
+        s.store().set_similar(ModelRc::new(VecModel::from(vec![like("Alpha"), like("Beta")])));
+        if compared {
+            let two = vec![crumpet_market::Weighed::default(), crumpet_market::Weighed::default()];
+            s.store().set_weighed(ModelRc::new(VecModel::from(two)));
+        }
+        wait(400);
+        wait(400);
+        on_and_whole(&s, "Overview", row, if compared { "with a comparison" } else { "without one" });
+        // They did come in above it.
+        s.press(Key::UpArrow);
+        wait(400);
+        assert_eq!(s.focused().as_deref(), Some("Open Alpha"));
+    }
+}
+
+#[test]
+fn wikipedias_words_that_come_late_leave_the_row_the_remote_is_on_in_view() {
+    let s = start_with("linux-tv", Shell::Tv, Some(STILL));
+    s.app.open(&s.ui, "github:tidewave/tidewave");
+    s.store().set_borrowed_about("".into());
+    let links = (0..12).map(|n| crumpet_market::PageLink { label: format!("Page {n}").into(), ..Default::default() });
+    s.store().set_links(ModelRc::new(VecModel::from(links.collect::<Vec<_>>())));
+    s.activate("About");
+    wait(400);
+    // To the last row of the list, at the end of what is seen.
+    let mut row = String::new();
+    for _ in 0..40 {
+        s.press(Key::DownArrow);
+        wait(400);
+        let on = s.focused().unwrap_or_default();
+        if on == row {
+            break;
+        }
+        row = on;
+    }
+    on_and_whole(&s, "About", &row, "before they come");
+    let credit =
+        crumpet_market::Credit { source: "Wikipedia".into(), licence: "CC BY-SA 4.0".into(), ..Default::default() };
+    s.store().set_borrowed_about_credit(credit);
+    s.store().set_borrowed_about("It is a made-up player, described here at some length. ".repeat(30).trim().into());
+    wait(400);
+    wait(400);
+    on_and_whole(&s, "About", &row, "once they are there");
 }
 
 /// The security review, however long, is read from its first line to its last.

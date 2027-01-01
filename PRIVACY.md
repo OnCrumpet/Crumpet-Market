@@ -32,27 +32,28 @@ in files only you can read:
 - **Crumpet Market's own settings and your recent searches**, in `market/settings.json`
   there.
 - **Your library**, in `library.json`: the apps you installed, your favourites, the
-  torrents you brought, the licences you accepted, and, if you signed in to Steam, GOG,
-  Epic or Amazon, the list of what you own there. Every Crumpet program on the device reads this
+  torrents you brought, the licences you accepted, and, if you signed in to Steam, GOG
+  or Epic, the list of what you own there. Every Crumpet program on the device reads this
   one file, so the `crumpet-fetch` command sees the same library as the store.
+- **What you switched on and off in Plugins**, in `switches.json`: other Crumpet apps on the
+  device go by it too, so a place you do not want asked is asked by none of them.
 
 If you signed in to Epic, what Epic says of the games you own is also kept by Legendary, the
 program that speaks to Epic for you, in the folder `Epic` where the programs Crumpet Market
-installs go (`~/Applications` on Linux). For Amazon it is Nile, in the folder `Amazon`
-there. Signing out removes it.
+installs go (`~/Applications` on Linux). Signing out removes it.
 
 Uninstalling Crumpet Market and removing Crumpet's folder removes the rest. On a computer where
 Bilby (as Crumpet Market was called until 0.5.2) was used, its folder is moved to
 Crumpet's the first time Crumpet Market starts. On Android, Crumpet Market is a new app
 and brings nothing across from Bilby.
 
-Sign-ins (a GitHub sign-in, GOG's, Epic's and Amazon's keys to your accounts there, a Steam Web API key if you
+Sign-ins (a GitHub sign-in, GOG's and Epic's keys to your accounts there, a Steam Web API key if you
 chose to keep one, a torrent client's password, a Prowlarr or Jackett key) are
 kept in your system's keyring where there is one: encrypted, opened by your login, and
 not in Crumpet's own files, so not in a backup or a synced folder of them either. Where
 no keyring answers, they are kept in files only you can read, in the same folder: the
 GitHub sign-in, the torrent client's password and the Prowlarr or Jackett key in
-`library.json`, GOG's, Epic's and Amazon's keys and the Steam key in `secrets.json`. Settings › Accounts
+`library.json`, GOG's and Epic's keys and the Steam key in `secrets.json`. Settings › Accounts
 then says so and shows the keyrings your system can install. (On Android they are
 always in those files, inside the app's own storage, which Android keeps from other
 apps. Android's own backup, to your Google account or to a new phone, is told to leave all
@@ -72,26 +73,52 @@ Few people use it, so together with your network address that can tell your requ
 from other people's. The
 [README](README.md#your-privacy) lists every one, when, and what it learns; in short:
 
-- the stores and sources switched on in Settings, when you search, open, install or
+- the stores and sources switched on in Plugins, when you search, open, install or
   update an app;
 - the Internet Archive, with every search, unless switched off;
-- when you open an app's page, places that know more about it: Wikidata, Wikipedia,
-  OSV.dev, OpenSSF Scorecard, Repology, endoflife.date and GitLab, and SteamGridDB
-  and IsThereAnyDeal only with a key of your own. They learn which app it was. Apps
-  from lists you added yourself are never asked about, and one switch turns all of it
-  off (Settings, Privacy);
+- when you open an app's page, places that know more about it: Wikidata, Wikipedia
+  (and Wikimedia behind it), OSV.dev, OpenSSF Scorecard, Repology, endoflife.date,
+  GitLab, GitHub, ToS;DR and, for an Android app, Codeberg, and SteamGridDB and
+  IsThereAnyDeal only with a key of your own. They learn which app it was (ToS;DR, its
+  website). Apps from lists you added yourself are never asked about, and each place has
+  a switch of its own (Plugins, Information about apps). On a Mac with one of Apple's
+  chips, Does It ARM's list is fetched from GitHub as well, which is not told which app you
+  look at;
+- CISA, Have I Been Pwned, 2FA Directory and, at GitHub, JustDeleteMe, for their whole
+  lists, about once a day, each with a switch there too. The lists are searched on your
+  device, so none of them learns which app you looked at. Who signed a Windows program and
+  the trackers in an Android app are also looked for on your device, and sent to nobody.
+  A small part of an Android app's file is fetched from its own source, to see which app
+  it is, whether it suits a TV and which trackers it names;
+- when you open Plugins, the website of each plugin that is switched on (GitHub, for a
+  few and for those people share there), for its icon, which is then kept; and when you
+  open the page of one, Wikidata and Wikipedia, for what it is, unless they are switched
+  off;
+- when you open a system package's page, your distribution's own picture server or GitHub,
+  for the app's pictures, and for those of one shown on the home page or among similar
+  apps, unless "Pictures of system packages" is switched off in Plugins;
 - for the home page, the stores and code hosts of a few of your games and apps, for
   their news, unless looking for updates at start-up is switched off, and the ratings
   services, for a review, unless ratings are;
+- Epic and Steam, where they are switched on, while Crumpet Market is open, about once an
+  hour, for the games they give away for a while. They learn the country prices are asked
+  for;
+- for the icon of a well-known app from Google Play in the rows you have come to, the
+  day's picks, your library, your favourites or beside an open app: Flathub, or that app's
+  own website, which learns that someone fetched it. It is then kept on your device;
 - YouTube, for the still picture of a video in a Steam news post you see;
 - when you update your system: whatever its own updater contacts, its makers' news,
   Fedora's list of releases, or the place a system's image is kept;
 - when you look for one of Arch Linux's packages to add to Crumpet OS (in Settings):
   archlinux.org, which learns the words you typed;
 - a Linux distribution's own list of torrents, when a search names it;
+- Flathub and Homebrew, for how many install each of their most used apps, once a day and
+  once a week, unless "Recommend the most used apps" or that store is switched off. Every
+  device asks for the same lists (Flathub's in its language); which app is put forward
+  because of one you have is worked out on yours;
 - GitHub, on a TV, for the site profiles of Crumpet Browser, once a day;
-- GitHub, for the list of which apps Crumpet's testers tried, once a day, unless "Show
-  Crumpet's own tests" is switched off;
+- GitHub, for the list of which apps Crumpet's testers tried, once a day, unless
+  "Crumpet's own tests" is switched off in Plugins;
 - ProtonDB, the ratings service GNOME and KDE use, and Cisco (once, for the trailer
   decoder), as described there;
 - GitHub, for a language pack, the first time you ask for a review to be translated
@@ -99,6 +126,15 @@ from other people's. The
   languages (the review itself is translated on your device and goes nowhere);
 - GitHub, for the music, once, the first time it is on (on a TV it is from the start):
   GitHub learns that this device fetched it;
+- Radio Browser, a public directory of radio stations, when you open Music or search it:
+  your country, the words you search for (on the front of Music those you look for a
+  podcast with too), the kind of station you pick and the number of a station you start.
+  The station itself, and wherever stations and shows keep their pictures, see your
+  network address as any website does;
+- GitHub, for the list of podcasts, once a week while you use them: that this device
+  fetched it. The list is searched on your device. A show's own servers learn that this
+  device opened it and which episode you play; what you follow and how far you listened
+  stays on your device;
 - GitHub Pages, when you sign in to a store on a TV with your phone: your phone
   opens a small page kept there for Crumpet Market. The page is sent nothing of yours; what
   it hands your TV is sealed with a key shown only in the code on your TV's screen;
@@ -120,13 +156,20 @@ from other people's. The
   games you install, and, when you start one, a one-time code for it. Legendary, the
   program that does this, comes from GitHub, and asks a server of its makers
   (`api.legendary.gl`), at most once a day, for the numbers Epic's launcher goes by;
-- Amazon, if you sign in to it: what you own there, a few times a day, and the files of the
-  games you install. Nile, the program that does this, comes from GitHub, and signs in as
-  Amazon's own app does, so this device is on your account's list of devices until you
-  sign out;
-- the umu database (Open Wine Components), when a Windows game from your GOG, Epic or Amazon
-  library is installed or updated on Linux: asked, with GOG's or Amazon's number or
+- Amazon, only if you signed in to it with version 0.12 or older: it is asked to take this
+  device off your account's list of devices, and the key to your account is then deleted
+  here. That is tried when Crumpet Market opens, for a week at most; after that the key is
+  deleted without Amazon being told. While your system's keyring is locked the key in it
+  cannot be deleted: that is done when Crumpet Market next opens with the keyring unlocked;
+- the umu database (Open Wine Components), when a Windows game from your GOG or Epic
+  library is installed or updated on Linux: asked, with GOG's number or
   Epic's name for the game, whether it knows that game;
+- GitHub and Valve, when a Windows app is installed or started on Linux: that this device
+  fetched umu, Proton and the Steam Runtime, which run it, and each time whether there is a
+  newer Proton or Steam Runtime; not which app it is for. Where you chose Proton-CachyOS,
+  GitHub is asked for it then, and for a newer one at each check for updates;
+- Microsoft and its PowerShell Gallery, when you have Crumpet Market set up winget on a
+  Windows without it: that this device fetched it;
 - GitHub and Flathub, when the first Android app is installed on Linux, which is off
   until you switch it on: that this device fetched the engine such apps run in,
   and again when there is a newer one;
@@ -142,14 +185,15 @@ from other people's. The
   games cost now, so that you can be told when one goes on sale. The store learns
   which games (by its own numbers for them) and the country prices are asked for; no
   sign-in is sent with it;
-- Steam, GOG, Epic, Amazon and GitHub, only if you sign in to them, and only for what the README
+- Steam, GOG, Epic and GitHub, only if you sign in to them, and only for what the README
   says.
 
 ## Reviews
 
 A review written in Crumpet Market for an app the GNOME and KDE ratings service covers goes to
 that service, with the name you chose and a random number made on your device. To have
-your reviews removed, give the service that number (Settings › Privacy shows it), as
+your reviews removed, give the service that number (Settings › Privacy shows it,
+and on a TV Plugins, under Open Desktop Ratings), as
 [its privacy page](https://odrs.gnome.org/privacy) describes. A review posted on Steam
 or GOG is under your account there, and is removed there.
 

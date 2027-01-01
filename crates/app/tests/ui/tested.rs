@@ -109,38 +109,36 @@ fn a_test_is_told_on_the_tile_and_in_full_on_the_page() {
 fn the_tests_can_be_switched_off() {
     let s = start(DESK.0, Shell::Desktop);
     know(&s);
-    assert!(s.store().get_own_tests(), "on to begin with");
+    assert!(!s.saved().settings.hide_own_tests, "on to begin with");
     assert_ne!(tile(&s, WORKED).tested, "");
     let first = || {
         s.app.search(&s.ui, "notes");
         s.store().get_results().row_data(0).unwrap().id
     };
     assert_ne!(first(), FAILED, "what failed is not the first offered");
-    s.store().invoke_set_own_tests(false);
+    s.store().invoke_switch_plugin("info:tests".into(), false);
     assert_eq!(first(), FAILED, "nor are they counted in a search");
-    assert!(!s.store().get_own_tests() && s.saved().settings.hide_own_tests);
+    assert!(s.saved().settings.hide_own_tests);
     assert_eq!(tile(&s, WORKED).tested, "");
     assert!(page(&s, FAILED).iter().all(|row| !row.title.contains("test")));
-    s.store().invoke_set_own_tests(true);
+    s.store().invoke_switch_plugin("info:tests".into(), true);
     assert_ne!(tile(&s, WORKED).tested, "");
     // The switch itself, as a person presses it.
     for shell in [Shell::Desktop, Shell::Mobile] {
         let s = start(DESK.0, shell);
-        s.store().set_page(3);
+        // (Of a height that has the whole list in sight: at the end of a phone's, the bar at the
+        // bottom may lie over the switch, where a person would scroll on.)
+        super::plugin_pages::tall(&s);
+        s.click("Plugins");
         for off in [true, false] {
-            s.click("Show Crumpet's own tests");
+            s.click_further_down("Use Crumpet's own tests");
             assert_eq!(s.saved().settings.hide_own_tests, off, "{shell:?}");
         }
     }
-    // On a TV it is a row in Settings.
+    // On a TV it is a row in Plugins.
     let tv = start_with(TV.0, Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
-    for key in
-        [Key::UpArrow, Key::UpArrow, Key::UpArrow, Key::RightArrow, Key::RightArrow, Key::RightArrow, Key::RightArrow]
-    {
-        tv.press(key);
-    }
-    tv.press(Key::Return);
-    tv.tv_down_to("Show Crumpet's own tests");
+    tv.tv_tab("Plugins");
+    tv.tv_down_to("Crumpet's own tests");
     tv.press(Key::Return);
     assert!(tv.saved().settings.hide_own_tests, "OK on the row switches it off");
 }

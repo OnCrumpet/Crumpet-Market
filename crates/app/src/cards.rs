@@ -100,6 +100,17 @@ pub(crate) fn source_hue(kind: SourceKind) -> i32 {
         SourceKind::XboxCloud => 17,
         // The person's own games for older consoles: Crumpet Games shows them, not this.
         SourceKind::Retro => 0,
+        // (Not offered yet: see `not_yet`.)
+        SourceKind::AddOns
+        | SourceKind::Extensions
+        | SourceKind::Server
+        | SourceKind::HuggingFace
+        | SourceKind::Scoop
+        | SourceKind::AppImageHub
+        | SourceKind::DebGet
+        | SourceKind::Obtainium
+        | SourceKind::Fonts
+        | SourceKind::Sparkle => 0,
     }
 }
 
@@ -227,7 +238,7 @@ pub(crate) fn fillers_of(id: &str, name: &str, author: &str, version: &str) -> F
     fillers(&app, false, "")
 }
 
-/// What a source's own list says of an app that Crumpet Market's hand-kept rows name with
+/// What a source's own list says of an app that Crumpet Market's own rows name with
 /// little more than its name: its maker, its licence, how many use it. The list is on the
 /// device already, but its entry gives way to the row's, and what it said went with it.
 pub(crate) fn filled_from(app: &mut AppSummary, listed: &AppSummary) {
@@ -239,6 +250,7 @@ pub(crate) fn filled_from(app: &mut AppSummary, listed: &AppSummary) {
     app.popularity = app.popularity.or(listed.popularity);
     app.downloads = app.downloads.or(listed.downloads);
     app.space = app.space.or(listed.space);
+    app.installed_size = app.installed_size.or(listed.installed_size);
     app.game_kind = app.game_kind.or(listed.game_kind);
     app.verified |= listed.verified;
 }
@@ -335,43 +347,6 @@ pub(crate) fn option_row(o: &InstallOption) -> OptionRow {
     }
 }
 
-/// A card for the top of a page: the same app, with its picture at that size.
-/// The app of a day (days counted from 1970): each not yet on the device in turn, one a
-/// day; when all of them are, each of them in turn. `None` when there are none.
-pub(crate) fn of_the_day(cards: &[AppCard], day: u64) -> Option<AppCard> {
-    let new: Vec<&AppCard> = cards.iter().filter(|card| !card.installed).collect();
-    let from: Vec<&AppCard> = if new.is_empty() { cards.iter().collect() } else { new };
-    if from.is_empty() {
-        return None;
-    }
-    // Stepped through by a stride that shares no factor with the count: each comes up
-    // once in so many days, but neighbours in a row are not picked on neighbouring days.
-    let n = from.len() as u64;
-    let stride = [7u64, 5, 3, 1].into_iter().find(|s| !n.is_multiple_of(*s) || *s == 1).unwrap_or(1);
-    Some(from[((day % n) * stride % n) as usize].clone())
-}
-
-/// The day's picks: the app of that day first, then those of the days after it, so
-/// that each comes to the front in its turn and no two are the same. Fewer than `how_many`
-/// when there are not so many to choose from.
-pub(crate) fn picks_of_the_day(cards: &[AppCard], day: u64, how_many: usize) -> Vec<AppCard> {
-    let mut picks: Vec<AppCard> = Vec::new();
-    for next in day..day + cards.len() as u64 {
-        if picks.len() == how_many {
-            break;
-        }
-        match of_the_day(cards, next) {
-            Some(card) if !picks.iter().any(|p| p.id == card.id) => picks.push(card),
-            _ => {}
-        }
-    }
-    // What is installed is a pick only when there is nothing else at all.
-    if picks.iter().any(|p| !p.installed) {
-        picks.retain(|p| !p.installed);
-    }
-    picks
-}
-
 /// Why a search found an app, for its card: what kind of match it was, in a word
 /// ("Tag"), and what matched ("notes").
 pub(crate) fn matched_text(why: &crumpet_fetch::rank::Matched, app: &AppSummary) -> (SharedString, SharedString) {
@@ -416,6 +391,7 @@ pub(crate) fn drawn_large(section: &crate::Section) -> bool {
     matches!(section.look, 2 | 4)
 }
 
+/// A card for the top of a page: the same app, with its picture at that size.
 pub(crate) fn at_the_top(card: AppCard) -> AppCard {
     let large = large_picture_for(&card.id);
     if large.size().width > 0 {
@@ -433,6 +409,7 @@ pub(crate) fn find_card(store: &Store, id: &str) -> Option<AppCard> {
         .or_else(|| store.get_favourites().iter().find(|c| c.id == id))
         .or_else(|| store.get_owned().iter().find(|c| c.id == id))
         .or_else(|| store.get_similar().iter().find(|c| c.id == id))
+        .or_else(|| store.get_tv_ways().iter().map(|way| way.card).find(|c| c.id == id))
 }
 
 /// The id of the Library's card for the device itself, which opens its page.
@@ -499,7 +476,7 @@ impl App {
     /// next where it has not been.
     fn proton_badge(&self, app: &AppSummary) -> String {
         let linux = self.platform.read().unwrap().os == crumpet_fetch::platform::Os::Linux;
-        let asks = !self.state.lock().unwrap().settings.no_look_ups;
+        let asks = self.state.lock().unwrap().settings.asks(crate::information::PROTONDB);
         if !(linux && asks && app.through_proton && app.id.source == SourceKind::Steam) {
             return String::new();
         }
@@ -518,7 +495,11 @@ impl App {
     /// time, each once in a run; the cards are drawn again when they are known.
     pub(crate) fn ask_proton(self: &Arc<Self>, ui: &AppWindow) {
         let wanted: Vec<String> = {
+            let asks = self.state().settings.asks(crate::information::PROTONDB);
             let mut proton = self.proton.lock().unwrap();
+            if !asks {
+                proton.1.clear();
+            }
             let asked: Vec<String> = proton.1.iter().take(16).cloned().collect();
             // (Marked as asked at once, so a card drawn meanwhile does not ask again.)
             for key in &asked {
@@ -646,7 +627,8 @@ impl App {
         }
         // Kept for the switch between an app's sources (see `source_facts`): a
         // price where it has one, else its version.
-        let fact = if price.is_empty() { app.version.clone().unwrap_or_default() } else { i18n::tr(&price) };
+        let version = version_known(&app.id, app.version.as_deref().unwrap_or_default());
+        let fact = if price.is_empty() { version.to_string() } else { i18n::tr(&price) };
         if !fact.is_empty() {
             self.source_facts
                 .lock()
@@ -668,7 +650,8 @@ impl App {
         // TV, what was made for a computer or a phone says so: it may want a mouse and
         // a keyboard, or a touch screen.
         let platform = self.platform.read().unwrap().clone();
-        let alert = crumpet_fetch::anticheat::of(&app.id, &app.name, &platform)
+        let alert = self
+            .kept_away(&app.id, &app.name, &platform)
             .map(|blocked| blocked.alert())
             .unwrap_or_else(|| alert_of(app.warning.as_deref().unwrap_or("")));
         let alert = match app.made_for_other_than_tv() {
@@ -735,6 +718,7 @@ impl App {
         let filled = fillers(app, rating.is_some() || !headline.is_empty() || not_here, used);
         let figure = |n: usize| figures.get(n).cloned().unwrap_or_default();
         AppCard {
+            picked_for: SharedString::new(),
             proton: SharedString::new(),
             tested: SharedString::new(),
             tested_short: SharedString::new(),
@@ -775,9 +759,12 @@ impl App {
             // As its page's button will say: a file that is only fetched is downloaded.
             download_only: app.id.source == SourceKind::Torrent
                 || app.categories.contains(&"systems")
-                || app.install_label.as_deref().is_some_and(install::only_downloaded),
+                || app
+                    .install_label
+                    .as_deref()
+                    .is_some_and(|label| install::only_downloaded(label, self.catalog().platform.os)),
             badge: l(app.install_label.clone().unwrap_or_default()),
-            version: app.version.clone().unwrap_or_default().into(),
+            version: version_known(&app.id, app.version.as_deref().unwrap_or_default()).into(),
             popularity: l(popularity),
             initials: initials(&self.spoken_name(app).unwrap_or_else(|| app.name.clone())).into(),
             installed,
@@ -849,11 +836,12 @@ impl App {
         let update = self.updates.lock().unwrap().get(&app.id).cloned();
         let (version, has_update) = match update {
             Some(UpdateStatus::Available { version, .. }) => (crate::outside::change(&app.version, &version), true),
-            _ => (app.version.clone(), false),
+            _ => (app.version_to_show().to_string(), false),
         };
         let source = source_name(&app.id, &self.state.lock().unwrap().settings);
         let filled = fillers_of(&app.id, &app.name, &app.author, &version);
         AppCard {
+            picked_for: SharedString::new(),
             adds_as: SharedString::new(),
             adds_to: SharedString::new(),
             under: false,
@@ -940,6 +928,7 @@ impl App {
         let version = installed.map(|app| app.version.clone()).unwrap_or_default();
         let filled = fillers_of(&favourite.id, &favourite.name, &favourite.author, &version);
         AppCard {
+            picked_for: SharedString::new(),
             adds_as: SharedString::new(),
             adds_to: SharedString::new(),
             under: false,
@@ -1088,6 +1077,18 @@ pub(crate) fn rating_said(source: SourceKind, rating: Option<&crumpet_fetch::mod
     format!("{mark} · {}", l(rating_count(source, rating))).into()
 }
 
+/// The version an app's source gives it, without what only stands in for one. Which version
+/// Google Play has is not known: "latest" stands for that. A torrent has none: the piece of its
+/// hash that stands in for one means nothing to anybody. (One whose name carries a real version
+/// shows that.)
+pub(crate) fn version_known<'a>(id: &AppId, version: &'a str) -> &'a str {
+    match id.source {
+        SourceKind::GooglePlay => "",
+        SourceKind::Torrent if id.key.starts_with(version) => "",
+        _ => version,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1101,43 +1102,6 @@ mod tests {
         app.controls.needs_touch = true;
         assert_eq!(fit_code(&app, &Platform::preset("android-arm64").unwrap()), 9);
         assert_eq!(fit_code(&app, &Platform::preset("linux-tv").unwrap()), 4);
-    }
-
-    #[test]
-    fn the_pick_of_the_day_goes_round_what_is_not_installed() {
-        let card = |id: &str, installed: bool| AppCard { id: id.into(), installed, ..Default::default() };
-        let cards: Vec<AppCard> = (0..10).map(|n| card(&format!("app:{n}"), n == 3)).collect();
-        let picks: Vec<String> = (0..9).map(|day| of_the_day(&cards, day).unwrap().id.to_string()).collect();
-        let mut each = picks.clone();
-        each.sort();
-        each.dedup();
-        assert_eq!(each.len(), 9, "every one not installed, once in nine days: {picks:?}");
-        assert!(!picks.contains(&"app:3".to_string()));
-        assert_eq!(of_the_day(&cards, 9).unwrap().id, of_the_day(&cards, 0).unwrap().id, "then round again");
-        assert_ne!(picks[1], "app:1", "the next day is not simply the next in the row");
-        // When everything is installed, one of them all the same; with nothing, none.
-        let all: Vec<AppCard> = (0..3).map(|n| card(&format!("app:{n}"), true)).collect();
-        assert!(of_the_day(&all, 5).is_some());
-        assert!(of_the_day(&[], 5).is_none());
-    }
-
-    #[test]
-    fn the_days_picks_are_different_apps_led_by_the_app_of_the_day() {
-        let card = |id: &str, installed: bool| AppCard { id: id.into(), installed, ..Default::default() };
-        let cards: Vec<AppCard> = (0..10).map(|n| card(&format!("app:{n}"), n == 3)).collect();
-        for day in 0..12 {
-            let picks = picks_of_the_day(&cards, day, 5);
-            assert_eq!(picks.len(), 5);
-            assert_eq!(picks[0].id, of_the_day(&cards, day).unwrap().id, "the app of the day comes first");
-            let mut ids: Vec<String> = picks.iter().map(|p| p.id.to_string()).collect();
-            ids.sort();
-            ids.dedup();
-            assert_eq!(ids.len(), 5, "day {day}: {ids:?}");
-            assert!(picks.iter().all(|p| !p.installed));
-        }
-        // Fewer to choose from than asked for: each of them once.
-        assert_eq!(picks_of_the_day(&cards[..3], 4, 5).len(), 3);
-        assert!(picks_of_the_day(&[], 4, 5).is_empty());
     }
 
     #[test]
@@ -1166,7 +1130,7 @@ mod tests {
             (byline, foot, more)
         };
         let texts = |a: &str, b: &str, c: &str| (a.to_string(), b.to_string(), c.to_string());
-        // A website of the hand-kept rows: its address for its maker, and where it opens.
+        // A website of Crumpet Market's own rows: its address for its maker, and where it opens.
         let mut web = AppSummary::new(AppId::new(SourceKind::Web, "www.netflix.com"), "Netflix");
         assert_eq!(said(&web, false, ""), texts("netflix.com", "Opens in a browser", ""));
         web.author = "Netflix, Inc.".into();
@@ -1217,14 +1181,16 @@ mod tests {
     }
 
     #[test]
-    fn a_hand_kept_row_says_what_the_sources_list_knows() {
+    fn a_row_of_our_own_says_what_the_sources_list_knows() {
         let mut kept = AppSummary::new(AppId::new(SourceKind::Flathub, "org.videolan.VLC"), "VLC");
         kept.summary = "Plays anything".into();
         let mut listed = kept.clone();
         listed.author = "VideoLAN".into();
         listed.summary = "VLC media player, the open source multimedia player".into();
         listed.license = Some("GPL-2.0".into());
+        listed.installed_size = Some(48_000_000);
         filled_from(&mut kept, &listed);
+        assert_eq!(kept.installed_size, Some(48_000_000), "a package's size, from its distribution");
         assert_eq!((kept.author.as_str(), kept.license.as_deref()), ("VideoLAN", Some("GPL-2.0")));
         assert_eq!(kept.summary, "Plays anything", "the row's own words stay");
         // What the row says itself stays too.

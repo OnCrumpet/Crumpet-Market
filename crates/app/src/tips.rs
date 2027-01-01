@@ -54,7 +54,6 @@ pub(crate) enum Suggestion {
     Steam,
     Gog,
     Epic,
-    Amazon,
     Flatpak,
     Flathub,
     Kernel,
@@ -69,14 +68,13 @@ pub(crate) enum Suggestion {
 }
 
 /// What each is kept under in the settings, and pressed by.
-const NAMED: [(Suggestion, &str); 18] = [
+const NAMED: [(Suggestion, &str); 17] = [
     (Suggestion::GitHub, "github"),       // (not shown)
     (Suggestion::Updates, "updates"),     // (not shown)
     (Suggestion::TvLayout, "tv"),         // (not shown)
     (Suggestion::Steam, "steam"),         // (not shown)
     (Suggestion::Gog, "gog"),             // (not shown)
     (Suggestion::Epic, "epic"),           // (not shown)
-    (Suggestion::Amazon, "amazon"),       // (not shown)
     (Suggestion::Flatpak, "flatpak"),     // (not shown)
     (Suggestion::Flathub, "flathub"),     // (not shown)
     (Suggestion::Kernel, "kernel"),       // (not shown)
@@ -231,7 +229,7 @@ impl App {
         let plays = matches!(platform.os, Os::Windows | Os::MacOs | Os::Linux);
         // Each store's account: whether it can be signed in to here with nobody signed in, and
         // the program of its own whose being here says its games are played.
-        use Suggestion::{Amazon, Epic, Gog, Steam};
+        use Suggestion::{Epic, Gog, Steam};
         let accounts = [
             (Steam, SourceKind::Steam, store.get_steam_available() && self.steam.read().unwrap().is_none(), "Steam"), // (not shown)
             (Gog, SourceKind::Gog, store.get_gog_available() && self.gog.read().unwrap().is_none(), "GOG GALAXY"), // (not shown)
@@ -240,12 +238,6 @@ impl App {
                 SourceKind::Epic,
                 store.get_epic_available() && self.epic.read().unwrap().is_none(),
                 "Epic Games Launcher",
-            ), // (not shown)
-            (
-                Amazon,
-                SourceKind::Amazon,
-                store.get_amazon_available() && self.amazon.read().unwrap().is_none(),
-                "Amazon Games",
             ), // (not shown)
         ];
         let unsigned = accounts.into_iter().filter(|(_, kind, open, _)| plays && *open && used(*kind));
@@ -428,12 +420,6 @@ impl App {
                 l("Sign in"),
                 ACCOUNT,
             ),
-            Suggestion::Amazon => (
-                l("Sign in to Amazon"),
-                l("The games you got from Amazon, with Prime for instance, show up here to install and start. Your password goes to Amazon alone."),
-                l("Sign in"),
-                ACCOUNT,
-            ),
             Suggestion::Flatpak => (
                 l("Add thousands of apps with Flatpak"),
                 l("This system can run Flatpak apps and has no Flatpak yet. With it come the apps of Flathub, each kept apart from the rest of the system."),
@@ -560,7 +546,6 @@ impl App {
             Some(Suggestion::Steam) => self.sign_in_from_a_tip(ui, SourceKind::Steam, store.get_steam_state()),
             Some(Suggestion::Gog) => self.sign_in_from_a_tip(ui, SourceKind::Gog, store.get_gog_state()),
             Some(Suggestion::Epic) => self.sign_in_from_a_tip(ui, SourceKind::Epic, store.get_epic_state()),
-            Some(Suggestion::Amazon) => self.sign_in_from_a_tip(ui, SourceKind::Amazon, store.get_amazon_state()),
             // (Each as its own button in Settings does it, with whatever it asks first.)
             Some(Suggestion::Flatpak) => store.invoke_set_up("flatpak".into()), // (not shown)
             Some(Suggestion::Flathub) => store.invoke_set_up("flathub".into()), // (not shown)
@@ -594,14 +579,14 @@ impl App {
 
     /// What other people share, where this layout has it.
     fn open_community(self: &Arc<Self>, ui: &AppWindow) {
-        match ui.global::<Store>().get_shell() {
-            Shell::Tv => self.show_settings(ui, 1, 10),
-            _ => {
-                self.close_details(ui);
-                ui.global::<Store>().set_page(crate::plugins::PAGE);
-                self.show_plugins_view(ui, crate::plugins::view::COMMUNITY);
-            }
+        self.close_details(ui);
+        let store = ui.global::<Store>();
+        if store.get_shell() == Shell::Tv {
+            // (Where its remote goes there: see `Store.tv-settings-at`.)
+            store.set_tv_settings_at(10);
         }
+        store.set_page(crate::plugins::PAGE);
+        self.show_plugins_view(ui, crate::plugins::view::COMMUNITY);
         self.ask_community(ui, false);
     }
 

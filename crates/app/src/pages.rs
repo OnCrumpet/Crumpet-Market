@@ -1,15 +1,21 @@
 //! Filling the pages from the catalog and the saved state: home, the library and the
 //! lists that load after the window is up.
 
-use crate::cards::{at_the_top, spread_shares, tint_for, CATEGORY_CARD, SYSTEM_CARD};
+use crate::cards::{at_the_top, spread_shares, tint_for, version_known};
+use crate::home_tabs::{self, HomeTab, Narrowed};
+use crate::library::no_more_updates;
 use crate::pictures::picture_for;
-use crate::state::now_unix;
+use crate::state::{now_unix, InstalledApp};
 use crate::text::{counted, initials, kind_of, l, ratings_text};
-use crate::{i18n, App, AppCard, AppWindow, LibraryRow, Section, SourceChoice, Store, TvChoice, VersionChoice};
+use crate::{
+    categories, i18n, App, AppCard, AppWindow, LibraryRow, Section, Shell, SourceChoice, Store, TvWay, VersionChoice,
+};
 use crumpet_fetch::catalog::UpdateStatus;
 use crumpet_fetch::index::Section as CoreSection;
 use crumpet_fetch::model::{age_label, date_from_unix, AppId, AppSummary, SourceKind};
+use crumpet_fetch::picks::Why;
 use crumpet_fetch::platform::FormFactor;
+use crumpet_fetch::related::Member;
 use crumpet_fetch::source::in_a_browser;
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::collections::{HashMap, HashSet};
@@ -25,13 +31,82 @@ struct Cheaper {
     off: SharedString,
 }
 
-/// How many apps at the start of each home row the day's picks are chosen among.
-const PICKED_FROM_EACH_ROW: usize = 4;
 /// How many picks the top of the home page turns through in a day.
 const PICKS: usize = 5;
-/// The rows a TV's picks come from (Crumpet Market's own, by their titles): what was made
-/// for a TV (on a gaming handheld, under that name), and things to watch and play. Its first row already keeps to those.
-const TV_PICKS_FROM: [&str; 5] = ["Made for TV", "Works on handhelds", "Essentials", "Music and video", "Games"]; // (not shown)
+
+/// Why an app is one of the day's picks, in a few words for its banner. (Nothing of ratings
+/// where the person has switched those off since it was chosen.)
+fn picked_for(why: &Why, no_ratings: bool) -> SharedString {
+    match why {
+        Why::Updated | Why::Gem if no_ratings => SharedString::new(),
+        Why::Popular => l("Among the most used"),
+        Why::Rising(store) => l(format!("On the rise at {store}")),
+        Why::Because(name) => l(format!("Because you have {name}")),
+        Why::Updated => l("Updated lately and rated well"),
+        Why::Gem => l("Known to few, rated very highly"),
+        Why::Any => SharedString::new(),
+    }
+}
+
+/// A pick with all that today's lists say of it. Of a day's picks only what they are is kept
+/// (not how many use one, nor its price), so without this a figure would be on the banner
+/// when they are chosen and gone when Home is put up again. Its words are in the language of
+/// the lists, too, where that was changed since.
+fn told_in_full(pick: &AppSummary, own_rows: &[CoreSection], lists: &[CoreSection]) -> AppSummary {
+    let mut listed = own_rows.iter().chain(lists).flat_map(|row| &row.apps).filter(|app| app.id == pick.id);
+    let Some(mut app) = listed.next().cloned() else { return pick.clone() };
+    for other in listed.chain([pick]) {
+        crate::cards::filled_from(&mut app, other);
+        priced_from(&mut app, other);
+        app.adult |= other.adult;
+        app.restricted |= other.restricted;
+        if app.summary.trim().is_empty() {
+            app.summary = other.summary.clone();
+        }
+        app.icon_url = app.icon_url.take().or_else(|| other.icon_url.clone());
+        app.min_age = app.min_age.or(other.min_age);
+        if app.categories.is_empty() {
+            app.categories = other.categories.clone();
+        }
+        app.controls.join(other.controls);
+    }
+    app
+}
+
+/// A pick with what its own page said of it: that stays, too, when the lists come after it.
+/// Nothing where the page says it is for adults, or for a family to go without: no list had
+/// said so when it was chosen, and such a thing is not put forward.
+fn with_its_page(mut app: AppSummary, page: Option<&AppSummary>) -> Option<AppSummary> {
+    if let Some(page) = page {
+        if page.adult || page.restricted {
+            return None;
+        }
+        crate::cards::filled_from(&mut app, page);
+        priced_from(&mut app, page);
+    }
+    Some(app)
+}
+
+/// What another entry of the same app says it costs, and what people think of it, where this
+/// one says neither. (The price and what it was before belong together.)
+fn priced_from(app: &mut AppSummary, other: &AppSummary) {
+    if app.price.is_none() {
+        app.price = other.price.clone();
+        app.discount = other.discount.clone();
+    }
+    app.rating = app.rating.or(other.rating);
+}
+
+/// How one of Crumpet Market's own rows was made, for the line under its title.
+fn how_made(title: &str) -> &'static str {
+    match title {
+        "Made for TV" => "Made to be used on a TV, the most used first",
+        "Works on handhelds" => "Works with a handheld’s controls, the most used first",
+        "Web apps" => "Websites that open like an app, the most used first",
+        "Operating systems" => "Given away by their makers, for another computer",
+        _ => "What people use most, kept to what runs here",
+    }
+}
 
 /// Apps named in a line: "Quill", "Quill and Handoff", "Quill, Handoff and Tunebox",
 /// and past three, how many more.
@@ -50,6 +125,10 @@ fn names_in_a_line(apps: &[AppCard]) -> SharedString {
     };
     said.into()
 }
+
+/// Where on the TV's Home the row that browses one source stands: after this many of its
+/// rows, without the picks.
+const TV_BROWSE_AFTER: usize = 3;
 
 /// How often the pages have been made again, and how long that took in all, in
 /// thousandths of a millisecond: read by a timed script run (see `script::timings`).
@@ -87,6 +166,11 @@ impl Paging {
 /// shown, and in no title a source gives.
 const NTH: char = '\u{1f}';
 
+/// A row's title without its place in such a run.
+pub(crate) fn plain_title(title: &str) -> &str {
+    title.split(NTH).next().unwrap_or(title)
+}
+
 /// A row's title as it is shown: in the person's language, and with its place in
 /// the run where it is not the first.
 fn row_title(title: &str) -> SharedString {
@@ -100,14 +184,10 @@ fn row_title(title: &str) -> SharedString {
 /// `App::forget_removed`): a file the store placed is deleted, a web app leaves the
 /// person's apps, what Flatpak, Windows, Android or the system's package manager has is
 /// uninstalled by them, and anything else is only forgotten here. `kept` is its entry
-/// in the library (none for one that something else put on the device), and `teacakes` that
-/// it is an Android app on a Linux (see `App::is_teacakes`).
-pub(crate) fn removal(id: &str, kept: Option<&crate::state::InstalledApp>, teacakes: bool) -> &'static str {
-    match teacakes {
-        // (Its app takes its folder with it.)
-        true => "This uninstalls it from this device, with everything you saved in it.",
-        false => removal_on(cfg!(target_os = "android"), id, kept),
-    }
+/// in the library (none for one that something else put on the device); [`App::removal_of`]
+/// knows more of one that has one.
+pub(crate) fn removal(id: &str, kept: Option<&crate::state::InstalledApp>) -> &'static str {
+    removal_on(cfg!(target_os = "android"), id, kept)
 }
 
 /// The same, told whether this is Android, where Android takes apps off.
@@ -159,6 +239,9 @@ fn removal_on(android: bool, id: &str, kept: Option<&crate::state::InstalledApp>
 /// The main button's "what it needs first" where that is turning Flathub on, not
 /// installing a package (see `App::install_helper`).
 pub(crate) const TURN_ON_FLATHUB: &str = "turn-on:flathub"; // (not shown)
+
+/// What Fetch says of a Steam game where there is no Steam.
+pub(crate) const NO_STEAM: &str = "Steam is not installed on this device.";
 /// The same for Arch's multilib (see `installing::turn_on_multilib`).
 pub(crate) const TURN_ON_MULTILIB: &str = "turn-on:multilib"; // (not shown)
 
@@ -192,6 +275,54 @@ impl App {
         self.refresh_timed(ui);
     }
 
+    /// Has all come that the day's picks are chosen from? They are settled for the day then.
+    pub fn picks_can_settle(&self) -> bool {
+        let come = [&self.collections_in, &self.charts_in, &self.ratings_in, &self.looked_through];
+        come.iter().all(|come| come.load(Ordering::SeqCst))
+    }
+
+    /// The day's picks, as cards that say why each is one (see `crumpet_fetch::picks`).
+    fn picks_of_the_day(&self, own_rows: &[CoreSection], demo: bool, here: &Narrowed) -> Vec<AppCard> {
+        let mut have: Vec<(AppId, String)> = Vec::new();
+        for app in &self.state.lock().unwrap().library {
+            have.extend(AppId::parse(&app.id).map(|id| (id, app.name.clone())));
+        }
+        for (id, name) in &self.elsewhere.read().unwrap().apps {
+            have.extend(AppId::parse(id).map(|id| (id, name.clone())));
+        }
+        let lists = self.collections.lock().unwrap().clone();
+        let from = crumpet_fetch::picks::From {
+            rows: own_rows,
+            lists: &lists,
+            all_in: self.picks_can_settle(),
+            have: &have,
+            all_here: self.looked_through.load(Ordering::SeqCst),
+            // (Under test it is always the first day, so the page is the same whenever the
+            // tests run.)
+            day: if self.inline { 0 } else { now_unix() / (24 * 60 * 60) },
+            how_many: PICKS,
+        };
+        // (The made-up catalog has nothing to say of the days: its apps are not the device's.)
+        let kept = (self.real_device && !demo).then_some(self.dirs.cache.as_path());
+        let picks = self.catalog().picks_of_the_day(kept, from);
+        let no_ratings = self.state.lock().unwrap().settings.hide_ratings;
+        picks
+            .iter()
+            // (The day's are the day's, on every tab: each shows those that belong there.)
+            .filter(|pick| here.holds(&pick.app, true))
+            .filter_map(|pick| {
+                let page = self.pick_listed(&pick.app.id.to_string());
+                let app = with_its_page(told_in_full(&pick.app, own_rows, &lists), page.as_ref())?;
+                Some(AppCard {
+                    picked_for: picked_for(&pick.why, no_ratings),
+                    ..self.filled_pick(at_the_top(self.card(&app)))
+                })
+            })
+            // (On the device after all, by what only a card finds out.)
+            .filter(|card| !card.installed)
+            .collect()
+    }
+
     fn refresh_timed(&self, ui: &AppWindow) {
         let began = std::time::Instant::now();
         self.refresh_now(ui);
@@ -208,8 +339,8 @@ impl App {
         for row in &mut featured {
             row.apps.retain(|app| !crumpet_fetch::model::is_itself(&app.id));
         }
-        // Crumpet Market's own rows, before the sources' lists join them: what the pick of the
-        // day is chosen from, so it is never simply what a store is selling this week.
+        // Crumpet Market's own rows, before the sources' lists join them: what the day's picks
+        // are chosen from first, so that they are never simply what a store is selling this week.
         let own_rows = featured.clone();
         // Each app of Crumpet Market's own rows from the source its page would lead
         // with, where it is known at several. (A store's own lists stay that store's.)
@@ -235,7 +366,7 @@ impl App {
             }
         }
         let later = self.later.lock().unwrap().clone();
-        // The sources' lists say more of many of them than the hand-kept rows do.
+        // The sources' lists say more of many of them than Crumpet Market's own rows do.
         {
             let collections = self.collections.lock().unwrap();
             let listed: HashMap<&AppId, &AppSummary> =
@@ -254,6 +385,11 @@ impl App {
         for app in featured.iter().flat_map(|section| &section.apps) {
             seen.first(app);
         }
+        // (Nor in a row what the banner of giveaways has.)
+        let given = self.giveaways_left();
+        for (one, _) in &given {
+            seen.first(&one.app);
+        }
         let on_tv = self.platform.read().unwrap().form_factor == FormFactor::Tv;
         for mut section in self.collections.lock().unwrap().iter().cloned().chain(later) {
             section.apps.retain(|app| !crumpet_fetch::model::is_itself(&app.id) && seen.first(app));
@@ -261,7 +397,7 @@ impl App {
                 continue;
             }
             // A source's list of one kind of app (Flathub's games) joins the row of
-            // that kind, after the names everyone knows.
+            // that kind, after the apps used most.
             match featured.iter_mut().find(|row| row.title == section.title) {
                 Some(row) => row.apps.extend(section.apps),
                 // Nobody writes code from the sofa: a TV gets no rows it did not have.
@@ -299,18 +435,25 @@ impl App {
             // something failed to load. (The starter list's rows keep to the same.)
             featured.retain(|row| row.apps.len() > 1);
         }
+        // Only the apps, or only the games, where the person chose one of the tabs.
+        self.show_home_tabs(&store, &featured);
+        let tab = self.home_tab(ui);
+        let here = Narrowed::new(tab, &featured);
+        let titles: HashSet<String> = own_rows.iter().map(|row| row.title.clone()).collect();
+        home_tabs::narrow(&mut featured, tab, &titles);
         let to_sections = |list: &[CoreSection]| -> Vec<Section> {
             list.iter()
                 .map(|s| {
                     let title = row_title(&s.title);
-                    Section { apps: self.cards_under(&title, &s.apps), title, ..Default::default() }
+                    let kind = categories::row_kind(&s.title);
+                    Section { apps: self.cards_under(&title, &s.apps), title, kind, ..Default::default() }
                 })
                 .collect()
         };
         // Built once and shared with the TV's rows below: the same tiles, not a second set.
         let mut home = to_sections(&featured);
         // What a games store has on sale is a banner of its own on a desktop and a phone,
-        // saying how many there are and from where; a TV shows the row with the same line.
+        // saying how many there are and from where; so it is on a TV, with the same line.
         for (row, list) in home.iter_mut().zip(&featured) {
             if list.title == "On sale" {
                 let mut from: Vec<String> = Vec::new();
@@ -326,9 +469,11 @@ impl App {
                 row.note = said.replace("{}", &from.join(", ")).into();
             }
         }
-        // Every other row says how it was made, under its title: Crumpet Market's own choice,
-        // and whose lists joined it; or a source's own list, marked in its colour.
-        let own: HashMap<&str, HashSet<String>> = own_rows
+        // Every other row says how it was made, under its title: what is most used, and whose
+        // lists joined it; or a source's own list, marked in its colour.
+        let mut mine_here = own_rows.clone();
+        home_tabs::narrow(&mut mine_here, tab, &titles);
+        let own: HashMap<&str, HashSet<String>> = mine_here
             .iter()
             .map(|row| (row.title.as_str(), row.apps.iter().map(|app| app.id.to_string()).collect()))
             .collect();
@@ -343,8 +488,8 @@ impl App {
             }
             let from = joined.iter().map(|label| i18n::tr(label)).collect::<Vec<_>>().join(", ");
             (row.note, row.marked) = match (mine.is_some(), joined.len()) {
-                (true, 0) => (l("Chosen by Crumpet Market, kept to what runs here"), false),
-                (true, _) => (l(format!("Chosen by Crumpet Market, then from {from}")), false),
+                (true, 0) => (l(how_made(&list.title)), false),
+                (true, _) => (l(format!("What people use most, then from {from}")), false),
                 (false, 1) => (l(format!("{from}’s own list, kept to what runs here")), true),
                 (false, _) => (l(format!("From {from}, kept to what runs here")), false),
             };
@@ -353,26 +498,36 @@ impl App {
         // (Not in a category being browsed: that page is the category's.)
         if browsing.is_none() {
             // Then what the person bought or saved and has not installed.
-            let mine: Vec<Section> = [self.continue_row(), self.yours_row()].into_iter().flatten().collect();
+            // (A program used through Steam is among what was played, and is no game.)
+            let played = self.continue_row().filter(|_| tab != HomeTab::Apps).and_then(|mut row| {
+                let cards: Vec<AppCard> = row.apps.iter().filter(|card| here.holds_id(&card.id)).collect();
+                row.apps = ModelRc::new(VecModel::from(cards));
+                (row.apps.row_count() > 0).then_some(row)
+            });
+            let mine: Vec<Section> = [played, self.yours_row(&here)].into_iter().flatten().collect();
             home.splice(0..0, mine);
             // What is popular now across the stores, near the top: a chart, not a row.
-            if let Some(row) = self.top_row() {
+            if let Some(row) = self.top_row(&here) {
                 home.insert(2.min(home.len()), row);
             }
             // A big new version of something the person has, under the first rows.
-            if let Some(row) = self.big_update_row() {
+            if let Some(row) = self.big_update_row(&here) {
                 home.insert(2.min(home.len()), row);
             }
             // Apps that do the same job as one the person has, a little further down:
             // something to weigh, not the first thing seen.
-            if let Some(row) = self.side_by_side_row() {
+            if let Some(row) = self.side_by_side_row(&here) {
                 home.insert(3.min(home.len()), row);
             }
             // A store that said to stop asking, and until when: among the first rows,
             // where what it would have added is missing.
-            if let Some(row) = self.limit_row(ui) {
+            if let Some(row) = self.limit_row(ui, tab) {
                 home.insert(3.min(home.len()), row);
             }
+        }
+        // The panels about the device and about Crumpet Market itself, and what is said of
+        // apps of every kind, are the whole page's.
+        if browsing.is_none() && tab == HomeTab::Everything {
             // A few things that would make Crumpet Market work better here, as small banners.
             if let Some(row) = self.tips_row(ui) {
                 home.insert(1.min(home.len()), row);
@@ -392,7 +547,7 @@ impl App {
                 home.insert(9.min(home.len()), row);
             }
             // What is taking room, largest first: a way in to removing things.
-            if let Some(row) = self.room_row() {
+            if let Some(row) = self.room_row(ui) {
                 home.insert(10.min(home.len()), row);
             }
         }
@@ -407,11 +562,16 @@ impl App {
                 home.insert(0, row);
             }
         }
-        // Set only when they differ: the chips are made again when this is, and the
-        // one just pressed would lose the keyboard's focus.
-        let categories: Vec<SharedString> = featured.iter().map(|s| l(&s.title)).collect();
-        if store.get_categories().iter().ne(categories.iter().cloned()) {
-            store.set_categories(ModelRc::new(VecModel::from(categories)));
+        // What is given away for a while comes before anything that is there every day, but
+        // for what the person was playing (and on a TV the row the page opens on). (Each tab
+        // has what belongs under it, as everywhere: these are games so far.)
+        let given: Vec<_> = given.into_iter().filter(|(one, _)| here.holds(&one.app, true)).collect();
+        if browsing.is_none() {
+            if let Some(row) = self.giveaways_row(ui, given) {
+                let playing = home.iter().take(2).position(|row| row.title == i18n::tr("Continue playing"));
+                let at = playing.map_or(usize::from(on_tv), |at| at + 1);
+                home.insert(at.min(home.len()), row);
+            }
         }
         // A row of Home's own ("Continue playing") shown in full is no category, and
         // stays chosen.
@@ -419,34 +579,7 @@ impl App {
         if !own_row && !featured.iter().any(|s| i18n::tr(&s.title) == store.get_category().as_str()) {
             store.set_category(SharedString::new());
         }
-        // The day's picks: from the first few of each of Crumpet Market's own rows (the names worth
-        // knowing, not the end of a long list), those not on the device already, a
-        // different one first each day. Only when all of those are installed are they
-        // among them.
-        let offered: Vec<AppCard> = {
-            let mut seen = HashSet::new();
-            own_rows
-                .iter()
-                .map(|s| CoreSection {
-                    title: s.title.clone(),
-                    apps: s.apps.iter().filter(|app| !on_tv || app.suits_tv()).cloned().collect(),
-                })
-                .collect::<Vec<_>>()
-                .iter()
-                // A TV's picks are things to watch and play: its other rows are there
-                // to be found, not put first on a screen across the room.
-                .filter(|s| !on_tv || TV_PICKS_FROM.contains(&s.title.as_str()))
-                .flat_map(|s| s.apps.iter().take(PICKED_FROM_EACH_ROW))
-                .filter(|a| !a.adult && seen.insert(a.id.to_string()))
-                .map(|a| self.card(a))
-                .collect()
-        };
-        // (Under test it is always the first day, so the page is the same whenever the
-        // tests run.)
-        let day = if self.inline { 0 } else { now_unix() / (24 * 60 * 60) };
-        let picks: Vec<AppCard> =
-            crate::cards::picks_of_the_day(&offered, day, PICKS).into_iter().map(at_the_top).collect();
-        let picks: Vec<AppCard> = picks.into_iter().map(|pick| self.filled_pick(pick)).collect();
+        let picks = self.picks_of_the_day(&own_rows, store.get_demo(), &here);
         if let Some(made) = crate::models::put(store.get_picks(), picks.clone()) {
             store.set_picks(made);
         }
@@ -487,12 +620,14 @@ impl App {
                 // The kind of file is on the app's page; here the version and age are enough.
                 // (Each put into the person's language by itself: together, with the version
                 // first, no text of ours would be known by its pattern.)
-                let mut detail = l(app.version.as_str()).to_string();
+                let mut detail = l(app.version_to_show()).to_string();
                 if !age.is_empty() {
                     let installed = l(format!("installed {age}"));
                     detail = if detail.is_empty() { installed.into() } else { format!("{detail}  ·  {installed}") };
                 }
                 let (status, status_text) = match updates.get(&app.id) {
+                    // (Nobody looks, so nobody says that it is up to date.)
+                    _ if app.without_updates() => (0, no_more_updates(app).to_string()),
                     None => (0, String::new()),
                     Some(UpdateStatus::UpToDate) if app.held => (2, format!("Kept at {}", app.version)),
                     Some(UpdateStatus::UpToDate) if !app.skipped_version.is_empty() => {
@@ -513,7 +648,7 @@ impl App {
                     status,
                     status_text: l(status_text),
                     store_managed: app.store_managed,
-                    removal: l(removal(&app.id, Some(app), self.is_teacakes(app))),
+                    removal: self.removal_said(app),
                     outside: false,
                 }
             })
@@ -548,6 +683,7 @@ impl App {
         store.set_can_open(self.to_start(store.get_app().id.as_str(), store.get_app().name.as_str()).is_some());
         store.set_in_library(state.installed(store.get_app().id.as_str()).is_some());
         self.show_uninstall_note(&store, state.installed(store.get_app().id.as_str()));
+        store.set_some_without_updates(state.library.iter().any(InstalledApp::without_updates));
         store.set_held(state.installed(store.get_app().id.as_str()).is_some_and(|app| app.held));
         store.set_app_auto_update(auto_choice(state.installed(store.get_app().id.as_str())));
         store.set_can_uninstall(self.can_uninstall(&state, &store));
@@ -754,7 +890,8 @@ impl App {
             .iter()
             .filter(|g| !g.others.is_empty())
             .flat_map(|g| g.members())
-            .filter_map(|m| Some((m.id.to_string(), m.version.clone()?)))
+            .filter_map(|m| Some((m.id.to_string(), version_known(&m.id, m.version.as_deref()?).to_string())))
+            .filter(|(_, version)| !version.is_empty())
             .collect();
         // The kinds of app these results are, for narrowing them by kind: each app
         // counted under each of its kinds, its card's (which has its sources') kinds.
@@ -923,28 +1060,7 @@ impl App {
         // either has an update, whoever installed what.
         let mut device = Vec::new();
         if store.get_system_supported() || !store.get_system_name().is_empty() {
-            device.push(AppCard {
-                id: SYSTEM_CARD.into(),
-                name: if store.get_system_name().is_empty() {
-                    store.get_device_name()
-                } else {
-                    store.get_system_name()
-                },
-                author: "This device's own software".into(),
-                byline: l("This device's own software"),
-                summary: store.get_system_headline(),
-                has_update: store.get_system_state() == 3,
-                installed: true,
-                tint: tint_for(SYSTEM_CARD),
-                // No picture of its own: its initials, like any app without one.
-                initials: initials(&if store.get_system_name().is_empty() {
-                    store.get_device_name()
-                } else {
-                    store.get_system_name()
-                })
-                .into(),
-                ..Default::default()
-            });
+            device.push(self.system_card(ui));
         }
         if !device.is_empty() {
             tv_library.push(section(&store.get_device_name(), device));
@@ -997,7 +1113,7 @@ impl App {
                 (false, _) => SharedString::new(),
             },
             store_managed: false,
-            removal: l(removal(&card.id, None, false)),
+            removal: l(removal(&card.id, None)),
             outside: true,
             card: card.clone(),
         }));
@@ -1074,7 +1190,7 @@ impl App {
         if let Some(made) = crate::models::put(store.get_owned(), yours) {
             store.set_owned(made);
         }
-        // And on Epic and Amazon, in the same way.
+        // And on Epic, in the same way.
         let yours = self.epic_owned_cards(&state);
         if !yours.is_empty() {
             tv_library.push(section("Yours on Epic", yours.clone()));
@@ -1082,43 +1198,39 @@ impl App {
         if let Some(made) = crate::models::put(store.get_owned_epic(), yours) {
             store.set_owned_epic(made);
         }
-        let yours = self.amazon_owned_cards(&state);
-        if !yours.is_empty() {
-            tv_library.push(section("Yours on Amazon", yours.clone()));
-        }
-        if let Some(made) = crate::models::put(store.get_owned_amazon(), yours) {
-            store.set_owned_amazon(made);
-        }
         if let Some(made) = crate::models::put_sections(store.get_tv_library_rows(), tv_library) {
             store.set_tv_library_rows(made);
         }
         // On the Games page and each kind's: the kinds of game, each a way to narrow it.
-        let narrowing = browsing.as_ref().map(|(title, _)| game_kinds(title)).unwrap_or_default();
+        let on_its_page = browsing.as_ref().filter(|_| self.browsing_page.load(Ordering::SeqCst));
+        let narrowing = on_its_page.map(|(title, _)| game_kinds(title)).unwrap_or_default();
         store.set_game_kinds(ModelRc::new(VecModel::from(
-            narrowing
-                .into_iter()
-                .map(|(label, opens, on)| SourceChoice { id: opens.into(), label: l(label), on, count: 0 })
-                .collect::<Vec<_>>(),
+            narrowing.iter().map(|(label, opens)| kind_card(label, opens)).collect::<Vec<_>>(),
         )));
+        // The category or kind of game whose page this is, for what heads it.
+        let shown = on_its_page.filter(|(title, _)| !categories::row_kind(title).is_empty());
+        store.set_browsed(shown.map(|(title, _)| categories::card_of(title)).unwrap_or_default());
         // The kinds of app there are, each one a way in to all of that kind. They have a
         // page of their own, behind a button at the top: they are not a row among the rows.
-        let kinds: Vec<AppCard> = self
-            .catalog()
-            .categories()
-            .iter()
-            .map(|title| {
-                let id = format!("{CATEGORY_CARD}{title}");
-                AppCard { name: l(title), tint: tint_for(&id), id: id.into(), ..Default::default() }
-            })
-            .collect();
+        let mut kinds: Vec<AppCard> =
+            self.catalog().categories().iter().map(|title| categories::card_of(title)).collect();
+        // Among them radio and podcasts, after the three that come first (videos, music and
+        // games: a TV's first line).
+        if self.listens() && !kinds.is_empty() {
+            let games = kinds.iter().position(|kind| kind.id == categories::card_of("Games").id);
+            kinds.insert(games.map_or(kinds.len(), |at| at + 1), categories::card_of(categories::LISTENING));
+        }
         if store.get_tv_categories().iter().ne(kinds.iter().cloned()) {
+            self.decode_ahead(&kinds);
             store.set_tv_categories(ModelRc::new(VecModel::from(kinds)));
         }
         // TV home: search results, then the store.
         // TV: a search is the whole page. The likeliest few first, then the rest by
         // kind, so a game is not buried under packages or the other way round.
         let mut tv = Vec::new();
-        let browsed = browsing.filter(|_| store.get_page() == 1 && found.is_empty());
+        // (Not under a search begun there that found nothing: Home's rows stand under that.)
+        let its_page = self.browsing_page.load(Ordering::SeqCst) && store.get_page() == 1;
+        let browsed = browsing.filter(|_| its_page && found.is_empty());
         if store.get_searching() && found.is_empty() {
             // A search is under way: the page waits for it, empty, however often the
             // rest of the store is redrawn meanwhile (a picture arriving does that).
@@ -1130,16 +1242,11 @@ impl App {
             // under the category's name.
             let kinds = game_kinds(&title);
             if !kinds.is_empty() {
-                let tiles: Vec<AppCard> = kinds
-                    .iter()
-                    .map(|(label, opens, _)| {
-                        let id = format!("{CATEGORY_CARD}{opens}");
-                        AppCard { name: l(*label), tint: tint_for(&id), id: id.into(), ..Default::default() }
-                    })
-                    .collect();
+                let tiles: Vec<AppCard> = kinds.iter().map(|(label, opens)| kind_card(label, opens)).collect();
                 tv.push(Section {
                     title: l("Kinds of game"),
                     apps: ModelRc::new(VecModel::from(tiles)),
+                    look: 16,
                     ..Default::default()
                 });
             }
@@ -1151,14 +1258,16 @@ impl App {
                 for (n, row) in all.chunks(8).enumerate() {
                     tv.push(Section {
                         title: if n == 0 { l(&title) } else { SharedString::new() },
+                        kind: if n == 0 { categories::row_kind(&title) } else { SharedString::new() },
                         apps: ModelRc::new(VecModel::from(row.to_vec())),
                         ..Default::default()
                     });
                 }
             }
-            let kind = l(&title);
+            let heading = l(&title);
             for (n, list) in lists.iter().enumerate() {
                 let order = l(&list.title);
+                let kind = if n == 0 { categories::row_kind(&title) } else { SharedString::new() };
                 // Crumpet Market's own picks are simply the category's; a source's list says whose
                 // it is and in what order.
                 let title = match n {
@@ -1166,7 +1275,7 @@ impl App {
                     0 => format!("{} · {order}", l(&title)).into(),
                     _ => order,
                 };
-                tv.push(Section { title, apps: self.cards_under(&kind, &list.apps), ..Default::default() });
+                tv.push(Section { title, kind, apps: self.cards_under(&heading, &list.apps), ..Default::default() });
             }
         } else if found.is_empty() {
             // The day's picks above everything, turning on their own; the remote starts on
@@ -1221,14 +1330,23 @@ impl App {
                     }
                 })
                 .collect();
+            // Both of these are among the first rows: at the end of the page they could never be
+            // reached, for it grows as the remote comes near its end. (Counted without the
+            // picks, which may come after the rest.)
+            let at = (tv.iter().filter(|row| row.look == 3).count() + TV_BROWSE_AFTER).min(tv.len());
             if !recent.is_empty() {
-                tv.push(Section {
-                    title: l("Recent searches"),
-                    apps: ModelRc::new(VecModel::from(recent)),
-                    ..Default::default()
-                });
+                tv.insert(
+                    at,
+                    Section {
+                        title: l("Recent searches"),
+                        apps: ModelRc::new(VecModel::from(recent)),
+                        ..Default::default()
+                    },
+                );
             }
-            tv.extend(self.tv_browse_row(ui, pinned, &known));
+            if let Some(row) = self.tv_browse_row(ui, pinned, &known) {
+                tv.insert(at, row);
+            }
             // The end of the page, once every source has no more: a way back up, and
             // one to fetch it all afresh.
             if store.get_home_ended() {
@@ -1507,9 +1625,8 @@ impl App {
         // the first this device can use.
         let device = self.platform.read().unwrap().clone();
         let here = family.map(|family| family.here(&available, &device)).unwrap_or_default();
-        let showing = family
-            .and_then(|family| family.members.iter().find(|m| m.id.eq_ignore_ascii_case(&known_as)))
-            .map(|m| m.label.as_str());
+        let own = family.and_then(|family| family.members.iter().find(|m| m.id.eq_ignore_ascii_case(&known_as)));
+        let showing = own.map(|m| m.label.as_str());
         // The other ways to use the service: on the service's own app, everything
         // else; on an app someone else made, the service's own. Never the app being
         // shown, from whichever source: that is a choice of source, made elsewhere.
@@ -1549,22 +1666,29 @@ impl App {
         self.show_source_tabs(&store);
         store.set_app_family_name(family.map(|f| f.name.as_str()).unwrap_or_default().into());
         store.set_app_family(ModelRc::new(VecModel::from(versions)));
+        // A TV lists them behind a button beside the main one, each with its picture and
+        // the few facts of it: all of them, whichever one the page is of.
+        let ways = match own.filter(|_| store.get_shell() == Shell::Tv) {
+            Some(own) => self.ways_of(&store, own, &here, &id),
+            None => Vec::new(),
+        };
+        store.set_tv_ways(ModelRc::new(VecModel::from(ways)));
 
-        // A Steam game without Steam: offer Steam itself, from wherever this device gets it.
+        // What installing it puts in first, which is not here: Steam for a Steam game, the
+        // launcher another maker's game is played through. Its button says so, and does
+        // both (see `first`).
         let mut helper = (String::new(), String::new());
-        if id.starts_with("steam:") {
-            use crumpet_fetch::source::steam;
-            let platform = self.platform.read().unwrap().clone();
-            if self.lacks_steam() {
-                if let Some(steam_app) = steam::steam_itself(&platform, &available) {
-                    helper = (steam_app.to_string(), "Install Steam".to_string());
-                }
+        let mut helper_name = String::new();
+        if let Some(first) = self.page_needs_first(&id) {
+            if let Some(from) = first.any.first() {
+                helper = (from.to_string(), "Install".to_string());
             }
+            helper_name = first.name;
         }
+        self.name_launcher_button(&store, &id, &helper_name);
         // Not for this device until a source it needs is set up or turned on (Flatpak,
         // snapd on Ubuntu, a Flathub that is off): doing that is the main button. Which
         // reasons have a way out, and which, is Fetch's to say (`compat::fix_for`).
-        let mut helper_name = "Steam";
         if helper.0.is_empty() {
             use crumpet_fetch::told::{Action, Helper, Switched};
             // (Kept apart from `current`, which the page's own drawing holds while it
@@ -1573,23 +1697,19 @@ impl App {
             let platform = self.platform.read().unwrap().clone();
             match reason.as_deref().and_then(crumpet_fetch::compat::fix_for) {
                 Some(Action::Install(what @ (Helper::Flatpak | Helper::Snapd))) => {
-                    if let Some(package) = crumpet_fetch_install::needs::set_up_package(&platform, what) {
-                        let (label, name) = match what {
-                            Helper::Snapd => ("Set up snapd", "snapd"),
-                            _ => ("Set up Flatpak", "Flatpak"),
-                        };
-                        helper = (package.to_string(), label.to_string());
-                        helper_name = name;
+                    if let Some(package) = crumpet_fetch_install::needs::to_install(&platform, what).first() {
+                        helper = (package.to_string(), "Install".to_string());
+                        helper_name = crumpet_fetch_install::first::name_of(what).to_string();
                     }
                 }
                 // (Nothing to install: the button turns it on. See `install_helper`.)
                 Some(Action::TurnOn(Switched::Flathub)) => {
                     helper = (TURN_ON_FLATHUB.to_string(), "Turn on Flathub".to_string());
-                    helper_name = "Flathub"; // (not shown)
+                    helper_name = "Flathub".to_string();
                 }
                 Some(Action::TurnOn(Switched::Multilib)) => {
                     helper = (TURN_ON_MULTILIB.to_string(), "Turn on multilib".to_string());
-                    helper_name = "multilib"; // (not shown)
+                    helper_name = "multilib".to_string(); // (not shown)
                 }
                 _ => {}
             }
@@ -1670,25 +1790,77 @@ impl App {
         store.set_need_more(need_more.into());
         store.set_need_restart(need_restart);
         *self.needed.lock().unwrap() = needed;
-        // The same choices as rows for the TV, in two groups that each say what they
-        // are: other apps for the service, then other places to get this one.
-        let mut rows: Vec<TvChoice> = Vec::new();
-        let service = store.get_app_family_name();
-        for (n, other) in store.get_app_family().iter().enumerate() {
-            let whose = if other.official { "official" } else { "unofficial" };
-            rows.push(TvChoice {
-                id: other.id,
-                name: other.name,
-                note: if other.note.is_empty() { whose.into() } else { format!("{}  ·  {whose}", other.note).into() },
-                heading: if n == 0 { format!("Other ways to use {service}").into() } else { SharedString::new() },
-            });
+        // The button says that Steam goes in first: "Steam is not installed on this device."
+        // beside it said one thing twice. (What else there is to know of it stays.)
+        if helper_name == "Steam" {
+            let warned = store.get_warning().to_string();
+            let no_steam = i18n::tr(NO_STEAM);
+            let besides: Vec<&str> = warned.split('\n').filter(|line| *line != no_steam).collect();
+            store.set_warning(besides.join("\n").into());
         }
-        // (Its other sources are in the switch at the top of its page, and the apps
-        // that do the same job under Overview: neither is a choice of file.)
-        store.set_tv_choices(ModelRc::new(VecModel::from(rows)));
         store.set_helper_id(helper.0.into());
         store.set_helper_label(l(helper.1));
         store.set_helper_name(helper_name.into());
+        self.show_first(&store);
+    }
+
+    /// What installing the open page's app would put in first, by its best file.
+    fn page_needs_first(&self, id: &str) -> Option<crumpet_fetch::told::First> {
+        let option = self.page_option.lock().unwrap().clone().filter(|(of, _)| of.eq_ignore_ascii_case(id))?.1;
+        self.missing_for(id, &option)
+    }
+
+    /// The button of a game played through its maker's launcher: "Open in Battle.net" with
+    /// the launcher here, "Install with Battle.net" while that goes in first (`missing`).
+    fn name_launcher_button(&self, store: &Store, id: &str, missing: &str) {
+        use crumpet_fetch_install::install::Action;
+        let option = self.page_option.lock().unwrap().clone();
+        let Some((_, option)) =
+            option.filter(|(of, option)| of.eq_ignore_ascii_case(id) && option.plan.action == Action::OpenLauncher)
+        else {
+            return;
+        };
+        let options = store.get_options();
+        let Some(mut row) = options.row_data(0) else { return };
+        let words = match missing {
+            "" => option.plan.verb,
+            name => format!("Install with {name}"),
+        };
+        // (Not over what is said of one that is part of the system.)
+        if row.label == row.verb {
+            (row.label, row.verb) = (l(&words), l(&words));
+            options.set_row_data(0, row);
+        }
+    }
+
+    /// Every way to use a service on this device: the app the page is of (`own`, its
+    /// entry), then the others in the service's order, each once however many sources have
+    /// it. Nothing where there is no other. (Never `own` by its name alone: a volunteer's
+    /// package of an app is called as its maker's is.)
+    fn ways_of(&self, store: &Store, own: &Member, here: &[&Member], id: &str) -> Vec<TvWay> {
+        let way = |member: &Member, id: &str, here: bool| {
+            let id = AppId::parse(id)?;
+            let mut app = AppSummary::new(id, &member.label);
+            app.summary = i18n::tr(&member.note);
+            // (Its picture large, as the one the remote is on is drawn.)
+            let card = self.card(&app);
+            let card = if card.adult { card } else { at_the_top(card) };
+            Some(TvWay { card, official: member.official, here })
+        };
+        let mut names = vec![own.label.as_str()];
+        let mut ways: Vec<TvWay> = way(own, id, true).into_iter().collect();
+        for member in here {
+            let same = names.contains(&member.label.as_str())
+                || store.get_app_sources().iter().any(|source| source.id.eq_ignore_ascii_case(&member.id));
+            if !same {
+                names.push(&member.label);
+                ways.extend(way(member, &member.id, false));
+            }
+        }
+        if ways.len() < 2 {
+            ways.clear();
+        }
+        ways
     }
 
     /// One more step, said last, for each of the page's files of a kind ("AppImage"):
@@ -1711,18 +1883,26 @@ impl App {
     /// Fetch the lists the sources keep (what is popular on Flathub and the like) and
     /// add them to the home page. The page is usable before they arrive.
     pub fn load_collections(self: &Arc<Self>, ui: &AppWindow) {
-        let _ = ui;
         // What is fetched at the end of the page belonged to the lists as they were.
         self.later.lock().unwrap().clear();
         self.later_asked.store(false, Ordering::SeqCst);
         self.later_paging.lock().unwrap().clear();
         self.later_empty.store(0, Ordering::SeqCst);
+        self.load_giveaways();
+        // (By the same settings: the language, the stores that are on, what is recommended.)
+        self.load_charts(ui);
         // The kinds of app the person has: their sources' lists of those come first
         // at the end of the page.
         self.catalog().set_interests(self.interests());
+        let asked = self.collections_asked.fetch_add(1, Ordering::SeqCst) + 1;
         self.job(
             |app| app.catalog().collections(24),
-            |app, ui, sections| {
+            move |app, ui, sections| {
+                // Asked for again meanwhile (Family mode switched on, then an age chosen):
+                // these are by the settings as they were, and the later ones are on the way.
+                if app.collections_asked.load(Ordering::SeqCst) != asked {
+                    return;
+                }
                 *app.collections.lock().unwrap() = sections;
                 app.collections_in.store(true, Ordering::SeqCst);
                 app.refresh(ui);
@@ -1834,7 +2014,7 @@ impl App {
                                 for mut row in rows.into_iter().filter(|row| !row.apps.is_empty()) {
                                     // A list goes on under its own name: told apart from
                                     // what came before by its place in the run.
-                                    let plain = |title: &str| title.split(NTH).next() == Some(row.title.as_str());
+                                    let plain = |title: &str| plain_title(title) == row.title;
                                     let before = own.iter().filter(|title| plain(title)).count()
                                         + later.iter().filter(|section| plain(&section.title)).count();
                                     if before > 0 {
@@ -1858,13 +2038,14 @@ impl App {
                 app.refresh_timed(ui);
                 // Nothing new came to be shown (a helping of things the page has, or
                 // that do not run here) and the person is still at the end, where no
-                // row will come into view to ask again: the next helping, a few times.
+                // row will come into view to ask again: the next helping, a few times. (More under
+                // a tab, where whole helpings are of the other kind.)
                 app.show_home_end(ui);
                 let shown_more = last(&store) != was;
                 let empty = if shown_more { 0 } else { app.later_empty.fetch_add(1, Ordering::SeqCst) + 1 };
                 if shown_more {
                     app.later_empty.store(0, Ordering::SeqCst);
-                } else if more_to_come && empty < 4 {
+                } else if more_to_come && empty < if app.home_tab(ui) == HomeTab::Everything { 4 } else { 12 } {
                     app.load_later_collections(ui);
                 }
             },
@@ -1942,6 +2123,9 @@ impl App {
         if !self.real_device || self.platform.read().unwrap().os != crumpet_fetch::platform::Os::Linux {
             return;
         }
+        if !self.state().settings.asks(crate::information::ANTICHEAT) {
+            return;
+        }
         self.job(
             |app| crumpet_fetch::anticheat::load(app.catalog().http().as_ref(), &app.dirs.cache),
             |app, ui, loaded| {
@@ -2017,16 +2201,45 @@ impl App {
         );
     }
 
+    /// Bring the stores' numbers of how much each app is used up to date, where the copy kept
+    /// is old, and put the home page in their order (see `crumpet_fetch::charts`). Nothing is
+    /// fetched for a made-up device or catalog.
+    pub fn load_charts(self: &Arc<Self>, ui: &AppWindow) {
+        if !self.real_device || ui.global::<Store>().get_demo() {
+            self.charts_in.store(true, Ordering::SeqCst);
+            return;
+        }
+        self.job(
+            |app| app.catalog().load_charts(&app.dirs.cache),
+            |app, ui, changed| {
+                let first = !app.charts_in.swap(true, Ordering::SeqCst);
+                if changed || first {
+                    app.refresh(ui);
+                }
+            },
+        );
+    }
+
     pub fn load_ratings(self: &Arc<Self>, ui: &AppWindow) {
         let _ = ui;
         if self.state().settings.hide_ratings {
+            self.ratings_in.store(true, Ordering::SeqCst);
             return;
         }
         self.job(
             |app| app.catalog().load_ratings(&app.dirs.cache),
             |app, ui, loaded| {
-                if loaded {
+                // (The day's picks go by them, and are settled once they have come, or have not.)
+                let first = !app.ratings_in.swap(true, Ordering::SeqCst);
+                let hidden = app.state().settings.hide_ratings;
+                if hidden {
+                    // Switched off while they were on their way.
+                    app.catalog().drop_ratings();
+                }
+                if first || (loaded && !hidden) {
                     app.refresh(ui);
+                }
+                if loaded && !hidden {
                     let store = ui.global::<Store>();
                     // Only where the ratings service knows the app: a rating its own
                     // store gave it (Steam's, the Microsoft Store's) is left as it is.
@@ -2044,18 +2257,22 @@ impl App {
     }
 }
 
-/// The kinds of game to narrow the Games page by: what each is called, the page it
-/// opens, and whether it is the one shown. All of them first, then each kind.
-/// Nothing for any other page.
-fn game_kinds(title: &str) -> Vec<(&'static str, &'static str, bool)> {
+/// The kinds of game to narrow the Games page by: what each is called and the page it
+/// opens. All of them first, then each kind. Nothing for any other page.
+fn game_kinds(title: &str) -> Vec<(&'static str, &'static str)> {
     use crumpet_fetch::categories::GAME_KINDS;
     let games = crumpet_fetch::categories::by_key("games").map(|c| c.title).unwrap_or("Games");
     if title != games && !GAME_KINDS.iter().any(|kind| kind.title == title) {
         return Vec::new();
     }
-    let mut kinds = vec![("All games", games, title == games)];
-    kinds.extend(GAME_KINDS.iter().map(|kind| (kind.title, kind.title, kind.title == title)));
+    let mut kinds = vec![("All games", games)];
+    kinds.extend(GAME_KINDS.iter().map(|kind| (kind.title, kind.title)));
     kinds
+}
+
+/// The tile of one of them.
+fn kind_card(label: &str, opens: &str) -> AppCard {
+    AppCard { name: l(label), ..categories::card_of(opens) }
 }
 
 /// An app's own word on updating with nobody asked, as the interface counts it: 0 as
@@ -2086,5 +2303,83 @@ mod tests {
             assert!(said(false, add_on).starts_with("This takes it out of what it was added to"), "{add_on}");
         }
         assert!(said(false, "github:harbor/harbor").starts_with("This only forgets the app here."));
+    }
+
+    /// What the banner says of a pick is the same when the day's picks are read back as when
+    /// they were chosen, though only what they are is kept.
+    #[test]
+    fn a_picks_figures_stay_when_home_is_put_up_again() {
+        use crumpet_fetch::{model::Discount, Catalog, Platform};
+        let app = |key: &str, name: &str| AppSummary::new(AppId::new(SourceKind::Flathub, key), name);
+        let row = |title: &str, apps| CoreSection { title: title.into(), apps };
+        // One of our own rows, which knows little more than names, and a store's list.
+        let rows = [row("Most popular", vec![app("org.example.Quill", "Quill"), app("org.example.Harbor", "Harbor")])];
+        let mut quill = app("org.example.Quill", "Quill");
+        (quill.popularity, quill.author, quill.summary) = (Some(120_000), "Ann".into(), "Schreiben".into());
+        let mut lantern = app("org.example.Lantern", "Lantern");
+        (lantern.price, lantern.discount) = (Some("$4.99".into()), Some(Discount { percent: 50, was: "$9.99".into() }));
+        lantern.popularity = Some(9_000);
+        let lists = [row("Trending on Flathub", vec![quill, lantern])];
+        let dir = std::env::temp_dir().join(format!("crumpet-picks-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let platform = Platform::preset("linux-x64-debian").unwrap();
+        let picks = || {
+            // (A Market started anew each time: what it knows of the day is what was kept.)
+            let from = crumpet_fetch::picks::From {
+                rows: &rows,
+                lists: &lists,
+                all_in: true,
+                have: &[],
+                all_here: true,
+                day: 20_000,
+                how_many: PICKS,
+            };
+            Catalog::demo(platform.clone()).picks_of_the_day(Some(&dir), from)
+        };
+        let told = |picks: Vec<crumpet_fetch::picks::Pick>| -> Vec<_> {
+            let all = picks.iter().map(|pick| told_in_full(&pick.app, &rows, &lists));
+            all.map(|app| (app.name, app.author, app.summary, app.popularity, app.price, app.discount)).collect()
+        };
+        let (chosen, read_back) = (picks(), picks());
+        for name in ["Quill", "Lantern"] {
+            assert!(chosen.iter().any(|pick| pick.app.name == name), "{name}: {chosen:?}");
+        }
+        assert!(read_back.iter().all(|pick| pick.app.popularity.is_none()), "only what it is, is kept");
+        let chosen = told(chosen);
+        assert_eq!(chosen, told(read_back));
+        let quill = chosen.iter().find(|app| app.0 == "Quill").unwrap();
+        assert_eq!((quill.1.as_str(), quill.2.as_str(), quill.3), ("Ann", "Schreiben", Some(120_000)));
+        let _ = std::fs::remove_dir_all(&dir);
+        // One in no list any more is told of by what was kept.
+        let gone = app("org.example.Gone", "Gone");
+        assert_eq!(told_in_full(&gone, &rows, &lists).name, "Gone");
+        // The price and what it was come together, also from a list after one without them.
+        let bare = app("org.example.Lantern", "Lantern");
+        let lantern = told_in_full(&bare, &[row("Most popular", vec![bare.clone()])], &lists);
+        assert_eq!((lantern.price.as_deref(), lantern.discount.map(|cut| cut.percent)), (Some("$4.99"), Some(50)));
+    }
+
+    /// What only a pick's own page knows is for adults, or not for a family, is a pick no more.
+    #[test]
+    fn a_pick_whose_page_says_it_is_for_adults_is_put_forward_no_more() {
+        let pick = AppSummary::new(AppId::new(SourceKind::Flathub, "org.example.Harbor"), "Harbor");
+        let mut page = pick.clone();
+        page.installed_size = Some(48_000_000);
+        page.price = Some("$4.99".into());
+        assert_eq!(with_its_page(pick.clone(), None).unwrap().installed_size, None);
+        let told = with_its_page(pick.clone(), Some(&page)).unwrap();
+        assert_eq!((told.installed_size, told.price.as_deref()), (Some(48_000_000), Some("$4.99")));
+        assert!(with_its_page(pick.clone(), Some(&AppSummary { adult: true, ..page.clone() })).is_none());
+        assert!(with_its_page(pick, Some(&AppSummary { restricted: true, ..page })).is_none());
+    }
+
+    /// With ratings switched off, no pick says that it is there for them.
+    #[test]
+    fn a_pick_says_nothing_of_ratings_that_are_switched_off() {
+        for why in [Why::Gem, Why::Updated] {
+            assert!(!picked_for(&why, false).is_empty());
+            assert!(picked_for(&why, true).is_empty());
+        }
+        assert!(!picked_for(&Why::Popular, true).is_empty());
     }
 }

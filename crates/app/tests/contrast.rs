@@ -16,7 +16,8 @@ const OVERLAYS: &str = include_str!("../ui/overlays.slint");
 const DETAILS: &str = include_str!("../ui/details.slint");
 const WIDGETS: &str = include_str!("../ui/widgets.slint");
 const TV: &str = include_str!("../ui/tv.slint");
-const PLUGINS: &str = include_str!("../ui/plugins.slint");
+const BANNERS: &str = include_str!("../ui/tv-banners.slint");
+const PLUGINS: &str = include_str!("../ui/plugin-settings.slint");
 
 const WHITE: Rgb = [255.0; 3];
 const BLACK: Rgb = [0.0; 3];
@@ -152,7 +153,7 @@ fn banner_grounds(shade: &Shade) -> Vec<Rgb> {
 #[test]
 fn everything_on_an_apps_own_colour_can_be_read_whatever_that_colour_is() {
     for shade in Shade::both() {
-        let (faint, strength) = hex(between(LISTS, "Today’s picks", "color: #", ";"));
+        let (faint, strength) = hex(between(LISTS, "text: PickWords.label(app)", "color: #", ";"));
         let dots =
             number(LISTS, "background: compact ? Theme.text.with-alpha", "white.with-alpha(i == root.at ? 1 : ", ")");
         let label = hex(between(LISTS, "component SourceChip", "background: root.on-picture ? #", " "));
@@ -195,6 +196,51 @@ fn everything_on_an_apps_own_colour_can_be_read_whatever_that_colour_is() {
     }
 }
 
+/// The banners among a TV's rows: each on a ground of its own colour, strongest at the left
+/// while the remote is on it.
+#[test]
+fn a_tvs_banners_can_be_read_on_their_own_colours() {
+    let [_, shade] = Shade::both();
+    let theme = shade.theme();
+    theme.set_far(true);
+    let own = |name: &str| hex(between(BANNERS, &format!("<color> {name}: "), "#", ";")).0;
+    let tones = [
+        ("on sale", plain(theme.get_ok())),
+        ("a new version", plain(theme.get_accent())),
+        ("the chart", plain(theme.get_tv_gold())),
+        ("news", plain(theme.get_tv_violet())),
+        ("side by side", own("beside")),
+        ("room", own("room")),
+    ];
+    let kept = number(BANNERS, "<color> from: ", "root.focused ? ", " :");
+    let mark = number(BANNERS, "background: root.tone", ".with-alpha(", ")");
+    let (theirs, theirs_on) = (
+        number(BANNERS, "ground: i == 0", "Theme.bg.mix(root.tone, ", ")"),
+        number(BANNERS, "ground-on: i == 0", "Theme.surface-2.mix(root.tone, ", ")"),
+    );
+    for (what, tone) in tones {
+        // (`a.mix(b, share)` keeps that share of a.)
+        let ground = over(plain(theme.get_surface()), tone, kept);
+        assert_reads(&format!("{what}: its name"), ground, plain(theme.get_text()), 4.5);
+        assert_reads(&format!("{what}: how it was made"), ground, plain(theme.get_text_dim()), 4.5);
+        assert_reads(&format!("{what}: its mark"), over(tone, ground, mark), tone, 3.0);
+    }
+    // The app the person has, in the banner's colour, with a sale's green on it.
+    for ground in [
+        over(plain(theme.get_bg()), own("beside"), theirs),
+        over(plain(theme.get_surface_2()), own("beside"), theirs_on),
+    ] {
+        for (what, words) in [("a fact", theme.get_text_dim()), ("a price", theme.get_ok())] {
+            assert_reads(&format!("side by side: {what}"), ground, plain(words), 4.5);
+        }
+        assert_reads("side by side: “Installed”", ground, own("beside"), 4.5);
+    }
+    // White words on an app's own colour are no fainter than on the day's picks, which
+    // the test above holds to it.
+    let lightest = number(BANNERS, "from: CardLook.under-words", "root.focused ? ", " :");
+    assert!(lightest >= 0.2, "{lightest}");
+}
+
 #[test]
 fn the_word_for_what_an_app_was_made_for_reads_on_every_sources_colour() {
     for shade in Shade::both() {
@@ -230,7 +276,7 @@ fn a_sources_initials_read_on_its_own_colour() {
     let dark = number(PLUGINS, "Theme.dark ? Theme.source-hues[plugin.hue]", ".darker(", ")");
     // (Said in one place, for a card and for the page it opens.)
     assert_eq!(PLUGINS.matches("Theme.source-hues[").count(), 2);
-    assert_eq!(PLUGINS.matches("tint: Letters.ground(").count(), 2);
+    assert_eq!(PLUGINS.matches("tint: Letters.ground(").count(), 1);
     for shade in Shade::both() {
         for hue in shade.hues() {
             let tint = if shade.name == "dark" { darker(hue, dark) } else { hue };

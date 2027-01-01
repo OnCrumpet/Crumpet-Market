@@ -153,6 +153,9 @@ pub struct AskingHost {
 }
 
 impl crumpet_fetch_install::os::Host for AskingHost {
+    fn is_this_computer(&self) -> bool {
+        self.inner.is_this_computer()
+    }
     fn link(&self, path: &str) -> Option<String> {
         self.inner.link(path)
     }

@@ -136,10 +136,19 @@ fn pictures_appear_are_cached_and_their_absence_is_harmless() {
     assert_eq!(icon_width(&s, "Lumen"), 0);
     assert_eq!(icon_width(&s, "Kestrel"), 0);
     // A pick with no picture of its own is drawn as its icon, at 132: where it has a
-    // picture, it has it at that size, not a tile's drawn three times larger. (The
-    // demo's picks have none here; this is seen in the real app.)
+    // picture, it has it at that size, not a tile's drawn three times larger. (At 128 where
+    // that is all there is of it. The demo's picks have pictures of their own or no icon, so
+    // the size is asked for of an app that has one.)
     let looks = s.ui.global::<Store>().get_pick_looks();
-    assert!(looks.iter().all(|look| [0, 132].contains(&look.icon.size().width)));
+    assert!(looks.row_count() > 0 && looks.iter().all(|look| [0, 128, 132].contains(&look.icon.size().width)));
+    let drawn = |size| {
+        let store = s.ui.global::<Store>();
+        let sections = store.get_sections();
+        let mut cards = sections.iter().flat_map(|section| section.apps.iter().collect::<Vec<_>>());
+        let tile = cards.find(|card| card.name == "Tidewave").unwrap();
+        store.invoke_picture_at(tile.id, tile.icon, size, 0).size().width
+    };
+    assert_eq!((drawn(1), drawn(2)), (88, 128));
     let first_round = s.downloads.load(Ordering::SeqCst);
     assert_eq!(first_round, 9, "one request per owner on screen");
 

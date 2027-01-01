@@ -56,7 +56,7 @@ pub(crate) fn split_figure(said: &str, label: &str) -> PreviewFigure {
 }
 
 /// How long, said short: "100 h", "1 h 20 min", "25 min".
-fn hours(seconds: u64) -> Option<SharedString> {
+pub(crate) fn hours(seconds: u64) -> Option<SharedString> {
     let (h, m) = (seconds / 3600, seconds % 3600 / 60);
     match (h, m) {
         (0, 0) => None,
@@ -114,8 +114,8 @@ fn fillers(card: &AppCard, page: Option<&(AppSummary, String)>) -> Vec<PreviewFi
     // (Its source's own name in the maker's place says nothing: its chip says that.)
     let author: SharedString = match (card.author.is_empty(), app) {
         (true, Some(app)) if app.author != app.id.source.label() => app.author.as_str().into(),
-        // (Nor a website's address where that is its chip; and the system's own card says there what it is.)
-        _ if card.author == card.source || card.id == crate::cards::SYSTEM_CARD => Default::default(),
+        // (Nor a website's address where that is its chip.)
+        _ if card.author == card.source => Default::default(),
         _ => card.author.clone(),
     };
     // A website is listed with its address in the maker's place: "youtube.com" made nothing.
@@ -137,7 +137,8 @@ fn fillers(card: &AppCard, page: Option<&(AppSummary, String)>) -> Vec<PreviewFi
     let size = app.and_then(|app| app.installed_size.or(app.space)).map(crumpet_fetch::model::human_size);
     add(size.map_or(card.size.clone(), SharedString::from), "installed size");
     add(app.and_then(|app| app.min_age).map(|age| format!("{age}+")).unwrap_or_default().into(), "age rating");
-    let version = app.and_then(|app| app.version.clone()).unwrap_or_default();
+    let version = app.and_then(|app| Some(crate::cards::version_known(&app.id, app.version.as_deref()?)));
+    let version = version.unwrap_or_default();
     add(if version.is_empty() { card.version.clone() } else { version.into() }, "newest version");
     let licence = app.and_then(|app| app.license.as_deref()).map(crate::text::plain_licence);
     add(licence.map(l).unwrap_or_default(), "licence");
@@ -421,11 +422,35 @@ impl App {
             store.set_preview_line(card.summary.clone());
             return;
         }
+        // The system itself: which one, whether it is up to date, and the device's own
+        // figures. (Its state was said three times over, and "Installed" beside it.)
+        if card.id == crate::cards::SYSTEM_CARD {
+            use slint::Model;
+            let tone = match store.get_system_state() {
+                2 if !store.get_system_restart() => tone::GOOD,
+                3 | 5 => tone::NOTE,
+                _ if store.get_system_restart() => tone::NOTE,
+                _ => tone::PLAIN,
+            };
+            // (Its state first: a plate that has no room is left out whole.)
+            let state = PreviewChip { text: store.get_system_headline(), tone, hue: -1, ..Default::default() };
+            let chips: Vec<PreviewChip> = std::iter::once(state).chain(store.get_system_chips().iter()).collect();
+            let figures: Vec<PreviewFigure> =
+                crate::system_face::figures(&store).into_iter().map(|(value, label)| figure(value, label)).collect();
+            store.set_preview_chips(ModelRc::new(VecModel::from(chips)));
+            store.set_preview_figures(ModelRc::new(VecModel::from(figures)));
+            store.set_preview_line(store.get_system_tagline());
+            return;
+        }
         // A tile that opens a whole list ("See all 10"): what it opens, and nothing more.
         if card.id.starts_with(crate::cards::CATEGORY_CARD) {
             store.set_preview_chips(ModelRc::new(VecModel::from(Vec::<PreviewChip>::new())));
             store.set_preview_figures(ModelRc::new(VecModel::from(Vec::<PreviewFigure>::new())));
-            store.set_preview_line(l("Everything in this list, one press away"));
+            // (Of a category or a kind of game, what is in it.)
+            store.set_preview_line(match card.summary.is_empty() {
+                true => l("Everything in this list, one press away"),
+                false => card.summary.clone(),
+            });
             return;
         }
         let fit = match card.fit {
@@ -535,7 +560,7 @@ impl App {
         // With nothing else known, what is here: the version installed, or the room
         // it takes. (Not where it is from: its chip says that beside it.)
         if figures.is_empty() {
-            let version = mine.as_ref().map(|mine| mine.version.clone()).filter(|v| !v.is_empty());
+            let version = mine.as_ref().map(|mine| mine.version_to_show().to_string()).filter(|v| !v.is_empty());
             if let Some(version) = version {
                 figures.push(figure(version, l("installed")));
             } else if !card.installed_size.is_empty() {
@@ -678,6 +703,18 @@ mod tests {
         assert_eq!(day(90).as_deref(), Some("comes out"));
         assert_eq!(day(0).as_deref(), Some("released"));
         assert_eq!(day(-400).as_deref(), Some("released"));
+    }
+
+    #[test]
+    fn what_stands_in_for_a_version_is_not_among_the_facts() {
+        let newest = |id: &str, version: &str| {
+            let mut app = AppSummary::new(AppId::parse(id).unwrap(), "Tidewater");
+            app.version = Some(version.into());
+            let facts = fillers(&AppCard::default(), Some(&(app, String::new())));
+            said(&facts).into_iter().find(|(_, label)| *label == "newest version").map(|(value, _)| value.to_string())
+        };
+        assert_eq!(newest("play:org.example.tide", "latest"), None);
+        assert_eq!(newest("github:example/tide", "v1.2").as_deref(), Some("v1.2"));
     }
 
     #[test]

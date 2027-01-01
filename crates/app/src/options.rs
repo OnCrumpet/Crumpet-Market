@@ -24,7 +24,7 @@ OPTIONS:
     --demo                     Built-in fictional catalog, no network
     --open <id or link>        Start on an app's page (github:owner/repo, aur:package, URL)
     --search <words>           Start with a search
-    --page <name>              Start on discover, search, library, settings, system or tips
+    --page <name>              Start on discover, search, library, settings, system, tips, plugins or categories
     --theme <system|light|dark>  Override the saved appearance for this run
     --lang <code>              Override the language for this run (en, es, fr, de, ...)
     --size <WxH>               Initial window size
@@ -94,6 +94,8 @@ pub struct Options {
     pub heard: Option<Heard>,
     /// Who is told what the music is told, instead of its player. For tests.
     pub tune: Option<crate::music::Tune>,
+    /// What plays stations and podcasts, instead of the real player. For tests.
+    pub plays: Option<crate::listen::Plays>,
     /// How an address is opened in the person's browser. For tests.
     pub browser: Option<Browser>,
     /// How the person is asked for a folder. For tests.
@@ -210,7 +212,7 @@ pub type Runner = Arc<dyn Fn(&std::path::Path, &[String]) -> crumpet_fetch::Resu
 pub type CatalogFactory = Arc<dyn Fn(&Platform, &Settings, &str, &Dirs) -> Arc<Catalog> + Send + Sync>;
 
 /// The store's own pages, as `--page` calls them and in the order `Store.page` counts them.
-const PAGES: [&str; 6] = ["discover", "search", "library", "settings", "system", "tips"];
+const PAGES: [&str; 8] = ["discover", "search", "library", "settings", "system", "tips", "plugins", "categories"];
 
 /// The number of the page with this name.
 pub(crate) fn page_named(name: &str) -> Option<i32> {

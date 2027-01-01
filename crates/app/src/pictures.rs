@@ -56,6 +56,9 @@ pub(crate) struct Sizes {
     pub wide: u32,
     /// The shorter side of the same art at the top of a large card (`ArtCard`).
     pub card: u32,
+    /// The same of the first of what is given away, which a phone draws across its page;
+    /// elsewhere the same as `wide`.
+    pub across: u32,
 }
 
 thread_local! {
@@ -85,6 +88,9 @@ thread_local! {
 /// sharp screen: the ones not asked for longest make way. What is on screen is asked
 /// for again at every repaint, so it is never among them.
 const LARGE_KEPT: usize = 128;
+
+/// The stores that say where an app's picture is only when asked for it.
+const ART_FROM: [SourceKind; 4] = [SourceKind::Steam, SourceKind::Gog, SourceKind::OpenStore, SourceKind::Launchers];
 
 thread_local! {
     /// The larger pictures kept, least recently asked for first.
@@ -362,6 +368,8 @@ pub(crate) fn picture_sizes(ui: &AppWindow) -> Sizes {
         // A desk's tile is about 180 high, and a game's art fills it (`AppTile`).
         _ => (44.0 * scale, 88.0 * scale, 132.0 * scale, 180.0 * scale, 200.0 * scale),
     };
+    // The first of what is given away: a phone draws it from side to side of its page.
+    let across = if ui.global::<Store>().get_shell() == Shell::Mobile { 210.0 * scale } else { wide };
     let edge = |size: f32, most: u32| (size.round() as u32).clamp(24, most);
     Sizes {
         small: edge(small, 256),
@@ -369,6 +377,7 @@ pub(crate) fn picture_sizes(ui: &AppWindow) -> Sizes {
         pick: edge(pick, 1024),
         wide: edge(wide, 512),
         card: edge(card, 512),
+        across: edge(across, 640),
     }
 }
 
@@ -417,7 +426,7 @@ thread_local! {
     static PICTURES_AGAIN: slint::Timer = slint::Timer::default();
 }
 
-/// Decode a cached PNG or JPEG at `edge` pixels across, as it is drawn. The drawing code
+/// Decode a cached picture at `edge` pixels across, as it is drawn. The drawing code
 /// scales a picture by picking pixels, which leaves a 128-pixel icon shown at 44 jagged;
 /// scaled here, with care, it is drawn as it is. Absurd sizes are refused before they
 /// are decoded: they would only cost memory. Pixels only, so that any thread can do
@@ -531,6 +540,11 @@ fn social_preview(path: &std::path::Path) -> bool {
 /// light where what is drawn is dark (made for GitHub's white page), dark where it
 /// is light, so that its lettering never vanishes into the screen behind it.
 fn on_plate(picture: image::RgbaImage) -> image::RgbaImage {
+    on_plate_from(picture, 128)
+}
+
+/// The same, on the light plate unless what is drawn is lighter than `light` (0 to 255).
+pub(crate) fn on_plate_from(picture: image::RgbaImage, light: u64) -> image::RgbaImage {
     let mut picture = picture;
     let (mut sum, mut weight) = (0u64, 0u64);
     for p in picture.pixels() {
@@ -541,7 +555,7 @@ fn on_plate(picture: image::RgbaImage) -> image::RgbaImage {
     if weight == picture.pixels().len() as u64 * 255 {
         return picture;
     }
-    let dark = weight > 0 && sum / weight < 128;
+    let dark = weight > 0 && sum / weight < light;
     let plate: [u32; 3] = if dark { [0xee, 0xf0, 0xf3] } else { [0x1b, 0x1f, 0x27] };
     for p in picture.pixels_mut() {
         let a = p[3] as u32;
@@ -637,6 +651,8 @@ pub(crate) enum Drawn {
     Wide,
     /// The same at the top of a large card.
     Card,
+    /// A game's wide art as the first of what is given away.
+    Across,
 }
 
 thread_local! {
@@ -693,6 +709,7 @@ fn at_size(key: String, picture: Picture, drawn: Drawn) -> slint::Image {
         Drawn::Pick => picture.sizes.pick,
         Drawn::Wide => picture.sizes.wide,
         Drawn::Card => picture.sizes.card,
+        Drawn::Across => picture.sizes.across,
     };
     // No larger than it was decoded at the first time: that one.
     if edge <= picture.edge {
@@ -747,10 +764,14 @@ pub(crate) fn picture_drawn(id: &str, given: slint::Image, size: i32) -> slint::
     if given.size().width == 0 {
         return given;
     }
+    if id == crate::cards::SYSTEM_CARD {
+        return crate::system_face::logo_drawn(given, size);
+    }
     let found = picture_at(
         id,
         match size {
             4 => Drawn::Card,
+            5 => Drawn::Across,
             3 => Drawn::Wide,
             2 => Drawn::Pick,
             _ => Drawn::Top,
@@ -875,7 +896,7 @@ fn card_picture(app: &App, id: &AppId, edge: u32) -> Option<slint::SharedPixelBu
     });
     // (Asked for only where the one before it has nothing: each is a question to the source.)
     let shot = preview.flatten().and_then(|path| decode_screenshot(&path)).or_else(|| {
-        let mut urls = catalog.pictures(id);
+        let mut urls = of_app(app, &catalog, id);
         if urls.is_empty() && github {
             urls = crumpet_fetch::screenshots::from_readme(&catalog.about(id).ok().flatten()?, id);
         }
@@ -904,6 +925,28 @@ fn card_shape(width: u32, height: u32, edge: u32) -> (u32, u32) {
     (((w * scale).round() as u32).max(1), ((h * scale).round() as u32).max(1))
 }
 
+/// The pictures of Home's picks and of its new version are looked for anew: another place may
+/// be asked for them now, or one no longer. (What was fetched is kept on disk.)
+pub(crate) fn look_again() {
+    PICK_LOOKS.with(|looks| looks.borrow_mut().clear());
+    UPDATE_LOOKS.with(|looks| looks.borrow_mut().clear());
+}
+
+/// Is this where the system's own packages are from?
+pub(crate) fn are_the_systems(kind: SourceKind) -> bool {
+    matches!(kind, SourceKind::Pacman | SourceKind::Apt | SourceKind::Dnf | SourceKind::Zypper | SourceKind::Apk)
+}
+
+/// Where an app's own pictures are. A system package's are at its distribution's server or
+/// at GitHub, which are asked for nothing else of it: not where the person has switched
+/// that off.
+pub(crate) fn of_app(app: &App, catalog: &crumpet_fetch::Catalog, id: &AppId) -> Vec<String> {
+    match are_the_systems(id.source) && !app.state().settings.asks(crate::information::PACKAGE_PICTURES) {
+        true => Vec::new(),
+        false => catalog.pictures(id),
+    }
+}
+
 /// What a pick is shown with: a game store's wide picture, else up to two of the
 /// source's screenshots (or a GitHub README's), else nothing, which leaves its icon.
 /// Runs off the interface's thread. `desk`: for a computer's window, where a wide banner has
@@ -918,7 +961,7 @@ fn pick_pictures(
     let catalog = app.catalog();
     let http = catalog.http();
     let wide = has_wide_art(id.source);
-    let mut urls = catalog.pictures(id);
+    let mut urls = of_app(app, &catalog, id);
     if urls.is_empty() && id.source == SourceKind::GitHub {
         let readme = catalog.about(id).ok().flatten().unwrap_or_default();
         urls = crumpet_fetch::screenshots::from_readme(&readme, id);
@@ -973,25 +1016,52 @@ fn look_kind(ui: &AppWindow) -> &'static str {
     }
 }
 
+thread_local! {
+    /// The similar apps on the page, by their place, whose picture was asked for.
+    static SIMILAR_ASKED: RefCell<HashSet<usize>> = RefCell::default();
+}
+
+/// Show these similar apps. One that was there already (the page went to another source of
+/// its app, which has much the same ones) keeps its picture, which would go and come back.
+pub(crate) fn show_similar(store: &Store, cards: ModelRc<AppCard>) {
+    let had: Vec<(AppCard, slint::Image)> =
+        store.get_similar().iter().zip(store.get_similar_pictures().iter()).collect();
+    let kept: Vec<slint::Image> = cards
+        .iter()
+        .map(|card| {
+            let before = had.iter().find(|(old, _)| old.id == card.id && !card.adult);
+            before.map(|(_, picture)| picture.clone()).unwrap_or_default()
+        })
+        .collect();
+    let has = |picture: &slint::Image| picture.size().width > 0;
+    // (The others are asked for once they are in view, also those that were on their way:
+    // what was asked for the last source's page is not taken.)
+    SIMILAR_ASKED.with(|asked| {
+        *asked.borrow_mut() = (0..kept.len()).filter(|row| has(&kept[*row])).collect();
+    });
+    let any = kept.iter().any(has);
+    store.set_similar_pictures(if any { ModelRc::new(VecModel::from(kept)) } else { ModelRc::default() });
+    store.set_similar(cards);
+}
+
 impl App {
     /// The large card of this similar app has come into view: a picture is fetched for it,
     /// where it has no wide art of its own. Only now, as it stands at the foot of the page
     /// and maybe far along its row, and once for a page; until it arrives, and where there
     /// is none, its icon is shown.
     pub(crate) fn load_similar_picture(self: &Arc<Self>, ui: &AppWindow, row: usize) {
-        thread_local!(static ASKED: RefCell<HashSet<usize>> = RefCell::default());
         let store = ui.global::<Store>();
         let cards = store.get_similar();
         let Some(card) = cards.row_data(row) else { return };
-        // (Other apps than before: their pictures were let go, see `load_similar`.)
+        // (Other apps than before: their pictures were let go, see `show_similar`.)
         if store.get_similar_pictures().row_count() != cards.row_count() {
             let none = vec![slint::Image::default(); cards.row_count()];
             store.set_similar_pictures(ModelRc::new(VecModel::from(none)));
-            ASKED.with(|asked| asked.borrow_mut().clear());
+            SIMILAR_ASKED.with(|asked| asked.borrow_mut().clear());
         }
         // (Something for adults keeps its cover.)
         let Some(id) = AppId::parse(&card.id).filter(|id| !card.adult && !has_wide_art(id.source)) else { return };
-        if !ASKED.with(|asked| asked.borrow_mut().insert(row)) {
+        if !SIMILAR_ASKED.with(|asked| asked.borrow_mut().insert(row)) {
             return;
         }
         let generation = self.details_generation.load(Ordering::SeqCst);
@@ -1062,11 +1132,16 @@ impl App {
                         about.is_err() || desk && page.is_none() && crate::preview::may_ask(&catalog, id.source);
                     let about = about.ok().flatten().unwrap_or_default();
                     let about = crate::text::about_brief(&about, &summary);
-                    let listed = match (bare, &page) {
-                        (false, _) => None,
-                        (true, Some((page, _))) => Some(page.clone()),
-                        (true, None) => catalog.source_summary(&id).ok(),
+                    let listed = match &page {
+                        Some((page, _)) => Some(page.clone()),
+                        None if bare || !desk && crate::preview::may_ask(&catalog, id.source) => {
+                            catalog.source_summary(&id).ok()
+                        }
+                        None => None,
                     };
+                    // (Of one with figures already only that it is not to be put forward after
+                    // all counts: see `pages::with_its_page`.)
+                    let listed = listed.filter(|listed| bare || listed.adult || listed.restricted);
                     // What kind of thing it is, for its banner (see `tags::shown`).
                     let tags = catalog.tags_of(&id);
                     ((shape, shots, trailer), (listed, page, failed), tags, about)
@@ -1088,11 +1163,15 @@ impl App {
                         told: ModelRc::default(),
                     };
                     let again = failed.then(|| std::time::Instant::now() + crate::preview::AGAIN);
+                    let no_pick = listed.as_ref().is_some_and(|listed| listed.adult || listed.restricted);
                     if let Some(listed) = listed {
                         PICK_LISTED.with(|kept| kept.borrow_mut().insert(named.clone(), listed));
                     }
                     let found = PickFound { look, page, failed, again };
                     PICK_LOOKS.with(|looks| looks.borrow_mut().insert(named + kind, Some(found)));
+                    if no_pick {
+                        app.refresh(ui);
+                    }
                     app.show_pick_looks(ui);
                 },
             );
@@ -1151,11 +1230,16 @@ impl App {
         }
     }
 
+    /// What a pick's source said of it, where that was asked and has answered.
+    pub(crate) fn pick_listed(&self, id: &str) -> Option<AppSummary> {
+        PICK_LISTED.with(|kept| kept.borrow().get(&self.asked_as(id)).cloned())
+    }
+
     /// A pick's card with what its source said of it, where the list it is from knows only its
     /// name (which is what it is again whenever that list is put up anew).
     pub(crate) fn filled_pick(&self, old: AppCard) -> AppCard {
         let bare = old.rating.is_empty() && old.headline.is_empty();
-        let listed = PICK_LISTED.with(|kept| kept.borrow().get(&self.asked_as(&old.id)).filter(|_| bare).cloned());
+        let listed = self.pick_listed(&old.id).filter(|_| bare);
         let Some(listed) = &listed else { return old };
         let fresh = crate::cards::at_the_top(self.card(listed));
         AppCard {
@@ -1207,7 +1291,7 @@ impl App {
             }
             // What is for adults, and covered, shows nothing more than its card does.
             let page = found.as_ref().and_then(|found| found.page.as_ref());
-            let listed = PICK_LISTED.with(|kept| kept.borrow().get(&self.asked_as(&card.id)).cloned());
+            let listed = self.pick_listed(&card.id);
             let adult = listed.as_ref().is_some_and(|app| app.adult);
             let covered = !uncovered && (card.adult || adult || page.is_some_and(|(app, _)| app.adult));
             // Its description was asked for, and there is none.
@@ -1260,6 +1344,14 @@ impl App {
         });
     }
 
+    /// Has an app's own picture been asked for? (Public for the tests: a website's comes
+    /// from the site, which learns of the visit.)
+    #[doc(hidden)]
+    pub fn asked_for_picture(&self, id: &str) -> bool {
+        let key = AppId::parse(id).map(|id| crumpet_fetch::icons::app_key(&id));
+        key.is_some_and(|key| self.pictures_requested.lock().unwrap().contains(&key))
+    }
+
     /// Fetch pictures for every app on screen that does not have one yet. Runs after
     /// each job, so whatever a job put on screen gets its pictures; owners already asked
     /// for are skipped, which is also what ends the chain.
@@ -1272,6 +1364,7 @@ impl App {
         self.load_side_by_side();
         self.load_home_news();
         self.load_home_review(ui);
+        self.load_plugin_pictures(ui);
         self.load_room();
         self.load_top_this_week();
         let store = ui.global::<Store>();
@@ -1310,7 +1403,7 @@ impl App {
         }
         // All that an account owns, which can be a thousand games, nearly all out of view.
         let mut owned: HashSet<String> = HashSet::new();
-        for cards in [store.get_owned(), store.get_owned_epic(), store.get_owned_amazon()] {
+        for cards in [store.get_owned(), store.get_owned_epic()] {
             shown.extend(cards.iter().map(|c| c.id.to_string()));
             owned.extend(cards.iter().map(|c| c.id.to_string()));
         }
@@ -1336,24 +1429,41 @@ impl App {
         }
         shown.push(store.get_app().id.to_string());
         shown.extend(store.get_similar().iter().map(|c| c.id.to_string()));
+        // The other ways to use a service, once their list was opened: a website's picture
+        // is the site's own, and it need not learn of whoever only looked at another app.
+        let ways: Vec<String> = match store.get_ways_seen() == store.get_app().id {
+            true => store.get_tv_ways().iter().map(|way| way.card.id.to_string()).collect(),
+            false => Vec::new(),
+        };
+        shown.extend(ways.iter().cloned());
         // The home page, the library and the open app: few enough that a project's
         // own logo is looked for. A page of search results is not.
         let few: HashSet<String> = shown.iter().cloned().collect();
-        // What is on a page of its own before the person: the open app, its like, the library.
+        // What is on a page of its own before the person: the open app, its like, the
+        // library, and the day's picks at the top of the home page.
         let mut on_a_page: HashSet<String> = HashSet::new();
         on_a_page.extend(store.get_everything().iter().map(|r| r.card.id.to_string()));
+        on_a_page.extend(store.get_picks().iter().map(|c| c.id.to_string()));
         for section in store.get_tv_library_rows().iter() {
             on_a_page.extend(section.apps.iter().map(|c| c.id.to_string()));
         }
         on_a_page.insert(store.get_app().id.to_string());
         on_a_page.extend(store.get_similar().iter().map(|c| c.id.to_string()));
+        on_a_page.extend(ways);
         shown.extend(store.get_results().iter().map(|c| c.id.to_string()));
+        // (And a category's page, whose websites are Crumpet Market's own list. A search's
+        // results are not such a page: anyone's address can be among them.)
+        if self.browsing_page.load(Ordering::SeqCst) && self.browsing.lock().unwrap().is_some() {
+            on_a_page.extend(store.get_results().iter().map(|c| c.id.to_string()));
+        }
         // What the person has just opened or searched for.
         let mut opened: HashSet<String> = HashSet::new();
         for card in store.get_results().iter().chain(store.get_similar().iter()).chain([store.get_app()]) {
             owned.remove(card.id.as_str());
             opened.insert(card.id.to_string());
         }
+
+        let before_them = |id: &AppId| seen.contains(&id.to_string()) || on_a_page.contains(&id.to_string());
 
         // For each app: its own logo (an address the source gave, or one found earlier
         // and kept on disk), and its owner's picture to fall back on.
@@ -1382,8 +1492,7 @@ impl App {
                     // Crumpet Market lists, or one on a page the person has before them. Not
                     // for an address typed into a search: the site would learn of it.
                     None if id.source == SourceKind::Web => {
-                        let before_them = seen.contains(&id.to_string()) || on_a_page.contains(&id.to_string());
-                        if before_them && requested.insert(own.clone()) {
+                        if before_them(&id) && requested.insert(own.clone()) {
                             wanted.push((own, id.clone(), Some(SITE_ICON.to_string())));
                         }
                     }
@@ -1397,7 +1506,7 @@ impl App {
                     }
                     None if requested.contains(&own) => {}
                     None => {
-                        if matches!(id.source, SourceKind::Steam | SourceKind::Gog | SourceKind::OpenStore) {
+                        if ART_FROM.contains(&id.source) {
                             unpictured.push(id.clone());
                         }
                         let kept = crumpet_fetch::icons::cached(&icons, &own);
@@ -1455,7 +1564,18 @@ impl App {
                     .sources_of(&id.to_string())
                     .iter()
                     .filter_map(|(member, _)| AppId::parse(member))
-                    .find_map(|member| crumpet_fetch::icons::own_logo_url(&member).map(|url| (member, url)));
+                    .find_map(|member| crumpet_fetch::icons::own_logo_url(&member).map(|url| (member, url)))
+                    // An app on Google Play, whose own pages are not read: the same
+                    // software's picture on Flathub, or its makers' website's (which
+                    // learns of the visit: asked only as for a web app, see above).
+                    .or_else(|| {
+                        let by = crumpet_fetch::icons::pictured_by(&id)?;
+                        if by.source == SourceKind::Web && !before_them(&id) {
+                            return None;
+                        }
+                        let from = crumpet_fetch::icons::own_logo_url(&by).unwrap_or_else(|| SITE_ICON.to_string());
+                        Some((by, from))
+                    });
                 if let Some((member, url)) = sibling {
                     let key = crumpet_fetch::icons::app_key(&member);
                     let before = BORROWED
@@ -1682,7 +1802,7 @@ impl App {
     /// store would have given, and the picture is then fetched like any other (and
     /// takes the place of a smaller one kept from before).
     fn ask_for_art(self: &Arc<Self>, apps: Vec<AppId>) {
-        for source in [SourceKind::Steam, SourceKind::Gog, SourceKind::OpenStore] {
+        for source in ART_FROM {
             self.ask_for_art_of(source, apps.iter().filter(|app| app.source == source).cloned().collect());
         }
     }
@@ -1762,6 +1882,10 @@ impl App {
             if crate::updates::is_own(own.as_ref(), card.id.as_str()) {
                 return None;
             }
+            // The system's own card has the system's logo, which is not kept with the apps'.
+            if card.id == crate::cards::SYSTEM_CARD {
+                return None;
+            }
             // Something for adults keeps its logo covered in a list.
             if card.adult {
                 return None;
@@ -1802,11 +1926,20 @@ impl App {
                 }
             }
         }
+        repaint_given(&store.get_home_giveaways(), picture_for);
         repaint(store.get_results());
         repaint(store.get_similar());
+        let ways = store.get_tv_ways();
+        for row in 0..ways.row_count() {
+            let Some(mut way) = ways.row_data(row) else { continue };
+            // (Large, as the one the remote is on is drawn.)
+            if let Some(icon) = large(&way.card).filter(|_| !way.card.adult) {
+                way.card.icon = icon;
+                ways.set_row_data(row, way);
+            }
+        }
         repaint(store.get_owned());
         repaint(store.get_owned_epic());
-        repaint(store.get_owned_amazon());
         repaint(store.get_favourites());
         repaint(store.get_add_ons());
         repaint(store.get_made_for_it());
@@ -1828,6 +1961,17 @@ impl App {
         repaint_large(store.get_picks());
         self.show_pick_looks(ui);
         tint_banners(ui);
+    }
+}
+
+/// The same in the banner of what is given away, which has no cards.
+fn repaint_given(given: &ModelRc<crumpet_kit::ui::Giveaway>, picture_of: impl Fn(&str) -> slint::Image) {
+    for row in 0..given.row_count() {
+        let Some(one) = given.row_data(row) else { continue };
+        let picture = picture_of(&one.id);
+        if picture != one.picture {
+            given.set_row_data(row, crumpet_kit::ui::Giveaway { picture, ..one });
+        }
     }
 }
 
@@ -2090,7 +2234,7 @@ mod tests {
             path
         };
         // A 1080p TV: an icon is 64 across, a tile's art 240 high.
-        let tv = Sizes { small: 64, top: 120, pick: 300, wide: 240, card: 252 };
+        let tv = Sizes { small: 64, top: 120, pick: 300, wide: 240, card: 252, across: 240 };
         let capsule = save("capsule.png", 616, 353);
         assert_eq!(first_edge(&capsule, tv), (240, true));
         let pixels = decode_pixels(&capsule, first_edge(&capsule, tv).0).unwrap();
@@ -2102,13 +2246,24 @@ mod tests {
         // An icon is an icon, and a layout with no such tiles treats art as one.
         let logo = save("logo.png", 256, 256);
         assert_eq!(first_edge(&logo, tv).0, 64);
-        let phone = Sizes { small: 48, top: 64, pick: 96, wide: 48, card: 172 };
+        let phone = Sizes { small: 48, top: 64, pick: 96, wide: 48, card: 172, across: 48 };
         assert_eq!(first_edge(&capsule, phone).0, 48);
         // A desk's tile is a game's art too, about 180 high: decoded at that, whole.
-        let desk = Sizes { small: 44, top: 88, pick: 132, wide: 180, card: 200 };
+        let desk = Sizes { small: 44, top: 88, pick: 132, wide: 180, card: 200, across: 180 };
         assert_eq!(first_edge(&capsule, desk), (180, true));
         assert_eq!(first_edge(&logo, desk).0, 44, "an app's icon stays an icon's size");
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_picture_that_arrives_late_is_put_in_the_banner_of_giveaways() {
+        use slint::Model;
+        let one = |id: &str| crumpet_kit::ui::Giveaway { id: id.into(), ..Default::default() };
+        let given = slint::ModelRc::new(slint::VecModel::from(vec![one("epic:a"), one("epic:b")]));
+        let drawn = slint::Image::from_rgba8(slint::SharedPixelBuffer::new(16, 9));
+        super::repaint_given(&given, |id| if id == "epic:b" { drawn.clone() } else { slint::Image::default() });
+        let across: Vec<u32> = given.iter().map(|one| one.picture.size().width).collect();
+        assert_eq!(across, [0, 16]);
     }
 
     /// A picture that could not be had is asked for again, ever more seldom and never

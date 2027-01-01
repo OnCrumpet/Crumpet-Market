@@ -1,16 +1,19 @@
 import { Theme, Sounds, SystemKeyboard } from "@CrumpetKit";
-import { Shell, Store, AppCard, Section, OptionRow, HiddenRow, Fact, LibraryRow, ReviewRow, SourceChoice, Tip, TvChoice, OskKey } from "types.slint";
+import { Dropdown, Shell, Store, AppCard, Section, OptionRow, HiddenRow, Fact, LibraryRow, ReviewRow, SourceChoice, Tip, TvWay, OskKey } from "types.slint";
 import { DesktopShell } from "desktop.slint";
 import { MobileShell } from "mobile.slint";
 import { TvShell } from "tv.slint";
+import { Air, EpisodeLine, SoundCard } from "listen.slint";
 import { BrowserPicker, GateOverlay, MatchPicker, PictureOverlay, SystemLogPanel, VideoOverlay } from "overlays.slint";
+import { DropdownList } from "dropdown.slint";
 // Chinese, Japanese and Korean, for a system that has no font for them: Noto Sans CJK
 // (SIL Open Font License, see fonts/NotoSansCJK-LICENSE.txt), cut down to the
 // characters Crumpet Market's own text uses (scripts/cjk-font.py makes it again).
 import "fonts/NotoSansCJK-Regular-subset.otf";
 import "fonts/NotoSansCJK-Bold-subset.otf";
 
-export { Store, Shell, Theme, Sounds, SystemKeyboard, AppCard, Section, OptionRow, HiddenRow, Fact, LibraryRow, ReviewRow, SourceChoice, Tip, TvChoice, OskKey }
+export { Dropdown, Store, Shell, Theme, Sounds, SystemKeyboard, AppCard, Section, OptionRow, HiddenRow, Fact, LibraryRow, ReviewRow, SourceChoice, Tip, TvWay, OskKey }
+export { Air, EpisodeLine, SoundCard }
 export { SettingsWords } from "settings-words.slint";
 
 // The store in the system tray: it stays there when its window is closed, keeping
@@ -64,7 +67,13 @@ export component AppWindow inherits Window {
     out property <Shell> effective: Store.shell == Shell.tv ? Shell.tv : Store.adaptive ? (self.width < 700px ? Shell.mobile : Shell.desktop) : Store.shell;
 
     // (A tablet turned on its side has the computer's layout, with room for more.)
-    changed effective => { Store.layout-changed(); }
+    // The phone's layout has the categories on its search page, and no page of them.
+    changed effective => {
+        if (root.effective == Shell.mobile && Store.page == 7) {
+            Store.page = 1;
+        }
+        Store.layout-changed();
+    }
     // So wide that Today's picks have room for more pictures (see `Picks.listed`).
     out property <bool> roomy: effective == Shell.desktop && self.width >= 2000px;
     changed roomy => { Store.layout-changed(); }
@@ -78,6 +87,17 @@ export component AppWindow inherits Window {
     // own.)
     property <bool> long-text: effective != Shell.tv && Store.system-log-open;
     changed long-text => { Store.busy(root.long-text); }
+    // Back from one source goes to Plugins when it was chosen there, until another page
+    // was gone to.
+    property <int> page: Store.page;
+    changed page => {
+        if (root.page != 1) {
+            Store.from-plugins = false;
+        }
+        if (root.page == 6) {
+            Store.plugins-shown();
+        }
+    }
     // (A tablet's status bar and gesture bar lie over the window; on a computer both are 0.
     // So may a keyboard, and every page ends where that begins.)
     if effective == Shell.desktop : DesktopShell {
@@ -174,6 +194,16 @@ export component AppWindow inherits Window {
         y: 0;
         width: parent.width;
         height: parent.height;
+    }
+    // The choices of a setting that drops down (a TV steps through them instead).
+    if effective != Shell.tv && Dropdown.which != 0 : DropdownList {
+        x: 0;
+        y: 0;
+        width: parent.width;
+        height: parent.height;
+        compact: effective == Shell.mobile;
+        inset-top: root.safe-area-insets.top;
+        inset-bottom: root.safe-area-insets.bottom;
     }
     // "Which of these is it?", from an app's About (the TV draws its own).
     if effective != Shell.tv && Store.picker-open : MatchPicker {

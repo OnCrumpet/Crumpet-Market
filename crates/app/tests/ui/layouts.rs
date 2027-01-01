@@ -14,12 +14,14 @@ fn escape_leaves_the_app_page_on_desktop() {
 #[test]
 fn desktop_works_without_a_mouse() {
     let s = start("linux-x64-debian", Shell::Desktop);
-    // Tab walks the sidebar: Discover, Search, Library, Plugins, Settings.
-    s.press(Key::Tab);
+    // Tab walks the sidebar: Discover, Categories, Library, Plugins, Settings.
     s.press(Key::Tab);
     s.press(Key::Tab);
     s.press(Key::Return);
-    assert_eq!(s.store().get_page(), 2, "third Tab stop is Library");
+    assert_eq!(s.store().get_page(), 7, "second Tab stop is Categories");
+    s.press(Key::Tab);
+    s.press(Key::Return);
+    assert_eq!(s.store().get_page(), 2, "and the third Library");
     s.press(Key::Tab);
     s.press(" ");
     assert_eq!(s.store().get_page(), 6, "Space activates like Enter");
@@ -27,23 +29,18 @@ fn desktop_works_without_a_mouse() {
     s.press(Key::Return);
     assert_eq!(s.store().get_page(), 3, "and Settings is the last");
 
-    // Keep tabbing from the sidebar into the page until an app opens with Enter.
+    // Keep tabbing from the sidebar into the page, to the first of the day's picks, which
+    // opens with Enter. (Told by its name: how many stops come before it depends on the
+    // tabs, and one too many is a tag of the pick, which searches.)
     let s = start("linux-x64-debian", Shell::Desktop);
-    let mut opened = false;
-    for _ in 0..12 {
+    let pick = view_first_pick(&s);
+    let reached = (0..24).any(|_| {
         s.press(Key::Tab);
-        if s.labelled("View Tidewave").is_empty() {
-            break;
-        }
-    }
-    for _ in 0..12 {
-        s.press(Key::Return);
-        if s.store().get_details_open() {
-            opened = true;
-            break;
-        }
-        s.press(Key::Tab);
-    }
+        s.focused().as_deref() == Some(pick.as_str())
+    });
+    assert!(reached, "Tab reaches the first pick");
+    s.press(Key::Return);
+    let opened = s.store().get_details_open();
     assert!(opened, "an app can be opened with Tab and Enter alone");
     s.press(Key::Escape);
     assert!(!s.store().get_details_open());
@@ -161,17 +158,16 @@ fn tab_reaches_everything_that_can_be_pressed() {
 #[test]
 fn a_finger_need_not_land_exactly_on_a_small_chip() {
     for (preset, shell, takes) in [("android-arm64", Shell::Mobile, true), ("linux-x64-arch", Shell::Desktop, false)] {
-        let s = start(preset, shell);
-        let chip = s.labelled("Utilities").into_iter().next().expect("the Utilities chip");
+        let s = start_with(preset, shell, Some(r#"{"settings":{"welcomed":true},"recent_searches":["relay"]}"#));
+        s.store().set_page(1);
+        let chip = s.labelled("relay").into_iter().next().expect("the chip of an earlier search");
         let (at, size) = (chip.absolute_position(), chip.size());
         assert!(size.height < 44.0, "{preset}: the chip is drawn smaller than a fingertip");
-        // Just under its bottom edge, where a finger aiming at it often lands. (Not
-        // above: the chips are the top of a scrolling row, which cuts off presses
-        // beyond its own edge.)
+        // Just under its bottom edge, where a finger aiming at it often lands.
         let position = slint::LogicalPosition::new(at.x + size.width / 2.0, at.y + size.height + 4.0);
         s.ui.window().dispatch_event(WindowEvent::PointerPressed { position, button: PointerEventButton::Left });
         s.ui.window().dispatch_event(WindowEvent::PointerReleased { position, button: PointerEventButton::Left });
-        assert_eq!(s.store().get_category() == "Utilities", takes, "{preset}");
+        assert_eq!(s.store().get_query() == "relay", takes, "{preset}");
     }
 }
 
@@ -284,6 +280,135 @@ fn window_width_picks_desktop_or_mobile() {
     assert_eq!(ui.get_effective(), Shell::Mobile);
     ui.window().set_size(slint::LogicalSize::new(900.0, 800.0));
     assert_eq!(ui.get_effective(), Shell::Desktop);
+}
+
+/// On a wide screen what a page shows stands in the middle of the room beside the
+/// sidebar, as an app's page does, and not against the sidebar with the rest empty.
+/// In a small window it starts at the page's edge and runs past neither side.
+#[test]
+fn a_desktops_pages_stand_in_the_middle_of_a_wide_window() {
+    let seed = r#"{"settings":{"welcomed":true},"library":[
+        {"id":"github:tidewave/tidewave","name":"Tidewave","version":"v3.3.0","label":"AppImage · x86_64","installed_at":1794000000}]}"#;
+    let s = start_with("linux-x64-arch", Shell::Desktop, Some(seed));
+    let mut wrong = Vec::new();
+    // Each page, and what on it reaches its left and its right edge.
+    for (page, body, edges) in [
+        (3, "SettingsBody", ["DeviceEntry", "SettingsCard"]),
+        (4, "SettingsBody", ["DeviceEntry", "InfoRow"]),
+        (2, "LibraryBody", ["SystemCard", "SystemCard"]),
+        (6, "PluginsBody", ["PluginCard", "PluginCard"]),
+        (5, "TipsBody", ["TipCard", "TipCard"]),
+    ] {
+        s.store().set_page(page);
+        for width in [2560.0, 1920.0, 1400.0, 1100.0, 900.0] {
+            s.ui.window().set_size(slint::LogicalSize::new(width, 1300.0));
+            i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+            let sides = |of: &ElementHandle| {
+                let from = of.absolute_position().x;
+                (from, from + of.size().width)
+            };
+            let bodies = s.ui.root_element().query_descendants().match_inherits(body).find_all();
+            let room = bodies.first().unwrap_or_else(|| panic!("page {page} is a {body}"));
+            let of = |name: &str| -> Vec<(f32, f32)> {
+                let all = room.query_descendants().match_inherits(name).find_all();
+                assert!(!all.is_empty(), "page {page} has a {name}");
+                all.iter().map(sides).collect()
+            };
+            let first = of(edges[0]).iter().map(|(from, _)| *from).fold(f32::MAX, f32::min);
+            let last = of(edges[1]).iter().map(|(_, to)| *to).fold(f32::MIN, f32::max);
+            let (from, to) = sides(room);
+            let (left, right) = (first - from, to - last);
+            let at = format!("page {page} at {width}: {left} free on the left, {right} on the right");
+            let at_edge = left <= 32.0;
+            let middle =
+                (left - right).abs() <= 10.0 && (left > 100.0 || width < 1500.0) && (at_edge || width > 1000.0);
+            // What stands beside the list of sections begins after it.
+            let apart = edges[0] == edges[1] || {
+                let list = of(edges[0]).iter().map(|(_, to)| *to).fold(f32::MIN, f32::max);
+                of(edges[1]).iter().all(|(from, _)| *from >= list)
+            };
+            if !(left >= 0.0 && right >= 0.0 && middle && apart) {
+                wrong.push(at);
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+/// In Settings, Tab comes to the list of sections before what is beside it, and the wheel
+/// scrolls the page also where the pointer is over that list or in the room beside it.
+#[test]
+fn the_sections_of_settings_come_first_and_the_wheel_works_beside_them() {
+    use slint::platform::WindowEvent;
+    for (width, page, inside) in [(900.0, 3, "Language"), (2560.0, 3, "Language"), (2560.0, 4, "Check again")] {
+        let s = start("linux-x64-arch", Shell::Desktop);
+        s.ui.window().set_size(slint::LogicalSize::new(width, 500.0));
+        s.store().set_page(page);
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+        let list = s.ui.root_element().query_descendants().match_inherits("DeviceEntry").find_first().unwrap();
+        let device = list.accessible_label().unwrap().to_string();
+        let mut met = Vec::new();
+        for _ in 0..40 {
+            s.press(Key::Tab);
+            met.extend(s.focused());
+            if met.iter().any(|m| m == inside) {
+                break;
+            }
+        }
+        let at = |label: &str| met.iter().position(|m| m == label);
+        assert!(at(&device).is_some() && at(&device) < at(inside), "page {page} at {width}: {met:?}");
+
+        // Over the list, then (where there is any) in the room before it.
+        let s = start("linux-x64-arch", Shell::Desktop);
+        s.ui.window().set_size(slint::LogicalSize::new(width, 500.0));
+        s.store().set_page(page);
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+        let name = if page == 3 { "SettingsCard" } else { "SystemHeadline" };
+        let top = || {
+            let all = s.ui.root_element().query_descendants().match_inherits(name).find_all();
+            all.iter().map(|e| e.absolute_position().y).fold(f32::MAX, f32::min)
+        };
+        let list = s.ui.root_element().query_descendants().match_inherits("DeviceEntry").find_first().unwrap();
+        let (x, y) = (list.absolute_position().x, list.absolute_position().y + 20.0);
+        for x in if width > 1500.0 { vec![x + 50.0, x - 200.0] } else { vec![x + 50.0] } {
+            let before = top();
+            for (delta_y, moved) in [(-40.0, -40.0), (1000.0, 0.0)] {
+                let position = slint::LogicalPosition::new(x, y);
+                s.ui.window().dispatch_event(WindowEvent::PointerScrolled { position, delta_x: 0.0, delta_y });
+                i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+                assert_eq!((top() - before).round(), moved, "page {page} at {width}, the wheel at {x} by {delta_y}");
+            }
+        }
+    }
+
+    // Turned as far as it goes, it stops where the wheel over the page itself does. And
+    // the device page, opened after that, moves by its own turns alone.
+    let s = start("linux-x64-arch", Shell::Desktop);
+    s.ui.window().set_size(slint::LogicalSize::new(1280.0, 500.0));
+    s.store().set_page(3);
+    let turn = |x: f32, delta_y: f32| {
+        let position = slint::LogicalPosition::new(x, 300.0);
+        s.ui.window().dispatch_event(WindowEvent::PointerScrolled { position, delta_x: 0.0, delta_y });
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+    };
+    let first = |name: &str| {
+        let all = s.ui.root_element().query_descendants().match_inherits(name).find_all();
+        all.iter().map(|e| e.absolute_position().y).fold(f32::MAX, f32::min)
+    };
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+    let list = s.ui.root_element().query_descendants().match_inherits("DeviceEntry").find_first().unwrap();
+    let (list, page) = (list.absolute_position().x + 50.0, list.absolute_position().x + 400.0);
+    turn(page, -100000.0);
+    let end = first("SettingsCard");
+    turn(page, 100000.0);
+    assert!(first("SettingsCard") > end, "the page is longer than the window");
+    turn(list, -100000.0);
+    assert_eq!(first("SettingsCard"), end, "the end of the page");
+    s.store().set_page(4);
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+    let before = first("SystemHeadline");
+    turn(list, -40.0);
+    assert_eq!((first("SystemHeadline") - before).round(), -40.0, "the device page after Settings was scrolled");
 }
 
 /// What a tile says along its edges (where it comes from and its corner's word at
@@ -606,6 +731,192 @@ fn show(s: &Session, shell: Shell, cards: Vec<crumpet_market::AppCard>) {
         assert_eq!(shown, ["Test"], "{shell:?}: the app's own rows are in its place");
     }
     i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(2));
+}
+
+/// What a desktop shows as a panel of its own is a banner of its own on a TV, never one
+/// more row of tiles, and all it holds is inside it and on the screen, at either end of
+/// the sizes of text.
+#[test]
+fn each_banner_on_a_tv_is_its_own_and_holds_what_is_in_it() {
+    let s = start("linux-tv", Shell::Tv);
+    s.ui.window().set_size(slint::LogicalSize::new(1920.0, 1080.0));
+    let app = |name: &str, wide: bool| crumpet_market::AppCard {
+        id: format!("made-up-{name}").into(),
+        name: name.into(),
+        icon: slint::Image::from_rgba8(slint::SharedPixelBuffer::new(
+            if wide { 616 } else { 128 },
+            if wide { 353 } else { 128 },
+        )),
+        rating: "4.4".into(),
+        rating_mark: "87%".into(),
+        rating_said: "87%  ·  139k reviews".into(),
+        price: "€17.99".into(),
+        was: "€59.99".into(),
+        discount: "−70%".into(),
+        size: "12.9 GB".into(),
+        source: "Steam".into(),
+        source_hue: 15,
+        ..Default::default()
+    };
+    let post = |app: &crumpet_market::AppCard| crumpet_market::HomeNews {
+        app: app.clone(),
+        title: format!("{} has a very long title that goes on over a second line", app.name).into(),
+        text: "What it says. ".repeat(20).into(),
+        ..Default::default()
+    };
+    let mut six: Vec<_> = (0..6).map(|n| app(&format!("App {n}"), n % 2 == 0)).collect();
+    // One with the longest that a corner label says.
+    (six[1].was, six[1].discount, six[1].alert) = ("".into(), "".into(), "Anti-cheat fails on Linux".into());
+    s.store().set_home_news(slint::ModelRc::new(slint::VecModel::from(six[..3].iter().map(post).collect::<Vec<_>>())));
+    s.store().set_home_review(crumpet_market::HomeReview {
+        app: six[0].clone(),
+        stars: 5,
+        title: "Exactly what I wanted".into(),
+        // As long as one may be (`load_home_review`).
+        text: "It does all of it. ".repeat(22).into(),
+        by: "Marta".into(),
+    });
+    s.store().set_home_room_shares(slint::ModelRc::new(slint::VecModel::from(vec![0.4, 0.2, 0.1, 0.001, 0.0])));
+    s.store().set_home_room_free(0.2);
+    // A television, and a handheld on its dock.
+    for (text_size, (width, height)) in
+        [1.0f32, 1.3].into_iter().flat_map(|text| [(text, (1920.0f32, 1080.0f32)), (text, (1280.0, 800.0))])
+    {
+        let unit = height / 540.0 * text_size;
+        s.ui.window().set_size(slint::LogicalSize::new(width, height));
+        s.store().set_text_size(text_size);
+        for (look, many, kind) in [
+            (1, 6, "TvSaleBanner"),
+            (2, 1, "TvUpdateBanner"),
+            (5, 4, "TvBesideBanner"),
+            (6, 3, "TvNewsBanner"),
+            (7, 1, "TvReviewBanner"),
+            (9, 5, "TvRoomBanner"),
+            (10, 6, "TvChartBanner"),
+        ] {
+            let section = crumpet_market::Section {
+                title: "Test".into(),
+                note: "How it was made".into(),
+                look,
+                apps: slint::ModelRc::new(slint::VecModel::from(six[..many].to_vec())),
+                ..Default::default()
+            };
+            // (With rows after it: see `art_and_figures`.)
+            let after =
+                (0..5).map(|i| crumpet_market::Section { title: format!("After {i}").into(), ..Default::default() });
+            let rows: Vec<_> = std::iter::once(section).chain(after).collect();
+            s.store().set_tv_rows(slint::ModelRc::new(slint::VecModel::from(rows)));
+            i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(2));
+            let root = s.ui.root_element();
+            assert_eq!(root.query_descendants().match_inherits("TvTile").find_all().len(), 0, "{kind}: not tiles");
+            let banner =
+                root.query_descendants().match_inherits(kind).find_first().unwrap_or_else(|| panic!("no {kind}"));
+            let (at, size) = (banner.absolute_position(), banner.size());
+            assert!(
+                at.y + size.height <= height - 27.0 * unit + 0.5,
+                "{kind} at {text_size} ends at {}",
+                at.y + size.height
+            );
+            let words = banner
+                .query_descendants()
+                .match_accessible_role(slint::private_unstable_api::re_exports::AccessibleRole::Text)
+                .find_all();
+            assert!(!words.is_empty(), "{kind}");
+            let shown = |word: &i_slint_backend_testing::ElementHandle| {
+                word.computed_opacity() > 0.0 && word.size().height > 0.0
+            };
+            for word in words.iter().filter(|word| shown(word)) {
+                let (w_at, w_size, said) = (word.absolute_position(), word.size(), word.accessible_label());
+                assert!(
+                    w_at.y >= at.y - 0.5 && w_at.y + w_size.height <= at.y + size.height + 0.5,
+                    "{kind} at {text_size}: {said:?} from {} by {}, in {} by {}",
+                    w_at.y,
+                    w_size.height,
+                    at.y,
+                    size.height
+                );
+                assert!(w_at.x >= at.x - 0.5, "{kind} at {text_size}: {said:?} from {}, in from {}", w_at.x, at.x);
+            }
+            // What an app takes is said with its unit, inside its tile.
+            let within = |tile: &i_slint_backend_testing::ElementHandle, kind: &str| {
+                tile.query_descendants().match_inherits(kind).find_all()
+            };
+            for tile in within(&banner, "TvStop") {
+                let ends = tile.absolute_position().x + tile.size().width;
+                if kind == "TvRoomBanner" {
+                    let sizes = tile
+                        .query_descendants()
+                        .match_accessible_role(slint::private_unstable_api::re_exports::AccessibleRole::Text);
+                    for word in
+                        sizes.find_all().iter().filter(|word| word.accessible_label().as_deref() == Some("12.9 GB"))
+                    {
+                        let word_ends = word.absolute_position().x + word.size().width;
+                        assert!(word_ends <= ends, "{width} at {text_size}: the size ends at {word_ends} of {ends}");
+                    }
+                }
+                // A corner label lies beside the place in the chart, never under it.
+                if kind == "TvChartBanner" {
+                    for label in within(&tile, "CornerPill").iter().filter(|label| label.size().width > 0.0) {
+                        let from = label.absolute_position().x - tile.absolute_position().x;
+                        assert!(from >= 32.0 * unit, "{width} at {text_size}: a label from {from}");
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// With text drawn as large as it goes not all that a banner holds fits beside each other:
+/// the remote goes along to the last of it, and what it is on is seen whole.
+#[test]
+fn a_tvs_remote_reaches_all_that_a_banner_holds() {
+    let app = |n: usize| crumpet_market::AppCard {
+        id: format!("made-up-{n}").into(),
+        name: format!("App {n}").into(),
+        price: "Free".into(),
+        size: "12.9 GB".into(),
+        ..Default::default()
+    };
+    for (look, many) in [(1, 6), (5, 4), (6, 3), (9, 5), (10, 6)] {
+        let s = start("linux-tv", Shell::Tv);
+        s.ui.window().set_size(slint::LogicalSize::new(1920.0, 1080.0));
+        s.store().set_text_size(1.3);
+        let apps: Vec<_> = (0..many).map(app).collect();
+        let posts: Vec<_> = apps
+            .iter()
+            .map(|app| crumpet_market::HomeNews { app: app.clone(), title: "Post".into(), ..Default::default() })
+            .collect();
+        s.store().set_home_news(slint::ModelRc::new(slint::VecModel::from(posts)));
+        let section = crumpet_market::Section {
+            title: "Test".into(),
+            look,
+            apps: slint::ModelRc::new(slint::VecModel::from(apps)),
+            ..Default::default()
+        };
+        // (With rows after it: see `art_and_figures`.)
+        let after =
+            (0..5).map(|i| crumpet_market::Section { title: format!("After {i}").into(), ..Default::default() });
+        let rows: Vec<_> = std::iter::once(section).chain(after).collect();
+        s.store().set_tv_rows(slint::ModelRc::new(slint::VecModel::from(rows)));
+        let named = |n: usize| if look == 6 { format!("App {n}: Post") } else { format!("App {n}") };
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(2));
+        for n in 0..many {
+            assert_eq!(s.focused(), Some(named(n)), "look {look}");
+            i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(600));
+            let banner = s.ui.root_element().query_descendants().match_inherits("TvRowBanner").find_first().unwrap();
+            let on = banner
+                .query_descendants()
+                .match_inherits("TvStop")
+                .find_all()
+                .into_iter()
+                .find(|tile| tile.accessible_label().as_deref() == Some(&named(n)))
+                .unwrap_or_else(|| panic!("look {look}: {n} is not drawn"));
+            let (from, to) = (on.absolute_position().x, on.absolute_position().x + on.size().width);
+            let (left, right) = (banner.absolute_position().x, banner.absolute_position().x + banner.size().width);
+            assert!(from >= left && to <= right + 0.5, "look {look}: {n} is from {from} to {to}, of {left} to {right}");
+            s.press(Key::RightArrow);
+        }
+    }
 }
 
 /// Under Today's picks, where a TV's home page opens, the first row's tiles are whole.

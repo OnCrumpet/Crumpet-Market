@@ -13,7 +13,7 @@ use crumpet_fetch::Platform;
 use crumpet_fetch_install::install::Dirs;
 use crumpet_market::state::State;
 use crumpet_market::{
-    build, App, AppCard, AppWindow, Options, PickLook, Shell, SourceChoice, Store, Theme, VersionChoice,
+    build, App, AppCard, AppWindow, HomeTabChoice, Options, PickLook, Shell, SourceChoice, Store, Theme, VersionChoice,
 };
 use i_slint_backend_testing::{ElementHandle, ElementRoot};
 use slint::platform::{Key, PointerEventButton, WindowEvent};
@@ -29,14 +29,19 @@ mod details;
 mod device;
 mod dialogs;
 mod discover;
+mod dropdowns;
 mod family;
+#[cfg(target_os = "linux")]
+mod first;
 mod flatpak;
 mod fuse;
 mod keyboard;
 mod layouts;
 mod library;
+mod listen;
 mod music;
 mod outside;
+mod plugin_pages;
 mod plugins;
 mod questions;
 mod remote;
@@ -49,6 +54,7 @@ mod search;
 mod settings;
 mod sideways;
 mod spoken;
+mod switching;
 mod tested;
 mod tips;
 mod tv;
@@ -71,12 +77,17 @@ struct Session {
     awake: Arc<Mutex<Vec<bool>>>,
     /// What the music was told.
     told: Arc<Mutex<Vec<crumpet_market::music::Say>>>,
+    /// What the player of stations and podcasts was asked for.
+    sound: Arc<Mutex<Vec<crumpet_fetch_listen::Do>>>,
 }
 
 /// A session's folder goes with it: a few hundred of them, left behind by every
 /// run, filled the temporary folder of the machine the tests are written on.
 impl Drop for Session {
     fn drop(&mut self) {
+        // (A window that is shown keeps itself, and with it all of its store: some 20 MB for
+        // each of the hundreds of tests here, more than a 16 GB machine had by the end.)
+        let _ = self.ui.hide();
         let root = self.dirs.downloads.parent().map(std::path::Path::to_path_buf);
         let ours =
             |root: &PathBuf| root.file_name().is_some_and(|name| name.to_string_lossy().starts_with("bilby-ui-"));
@@ -95,9 +106,6 @@ fn temp_root() -> PathBuf {
     std::fs::create_dir_all(&root).unwrap();
     root
 }
-
-/// What a sign-in to Amazon ends with, in the store's own window or in Crumpet Browser.
-const AMAZON_ANSWER: &str = r#"{"code":"ANabcdefgh","serial":"0A1B0A1B","verifier":"0a1b0a1b"}"#;
 
 fn dirs_in(root: &std::path::Path) -> Dirs {
     Dirs {
@@ -143,13 +151,16 @@ fn start_on(
     crumpet_fetch::demo::DOWNLOAD_STEP_MS.store(0, Ordering::Relaxed);
     let awake: Arc<Mutex<Vec<bool>>> = Arc::default();
     let told: Arc<Mutex<Vec<crumpet_market::music::Say>>> = Arc::default();
+    let sound: Arc<Mutex<Vec<crumpet_fetch_listen::Do>>> = Arc::default();
     let root = temp_root();
     let dirs = dirs_in(&root);
     let state_file = dirs.config.join("market").join("demo-settings.json");
     if let Some(json) = seed {
         std::fs::create_dir_all(dirs.config.join("market")).unwrap();
-        // `{root}` in a seed stands for this session's own folder.
-        std::fs::write(&state_file, json.replace("{root}", &root.display().to_string())).unwrap();
+        // `{root}` in a seed stands for this session's own folder. (Windows writes one with
+        // backslashes, which JSON wants twice.)
+        let folder = root.display().to_string().replace('\\', "\\\\");
+        std::fs::write(&state_file, json.replace("{root}", &folder)).unwrap();
     }
     // The word before a first install from GitHub, the AUR and the like has been had,
     // so that tests about installing are about installing. A test of that word seeds
@@ -202,6 +213,10 @@ fn start_on(
                 Some(preset) => (preset, true),
                 None => (preset, false),
             };
+            let (preset, no_flatpak) = match preset.strip_suffix("+no-flatpak") {
+                Some(preset) => (preset, true),
+                None => (preset, false),
+            };
             // A Linux computer with snapd.
             let (preset, snap) = match preset.strip_suffix("+snapd") {
                 Some(preset) => (preset, true),
@@ -223,6 +238,9 @@ fn start_on(
             };
             if android {
                 platform.linux.as_mut().unwrap().android = true;
+            }
+            if no_flatpak {
+                platform.linux.as_mut().unwrap().flatpak = false;
             }
             if snap {
                 platform.linux.as_mut().unwrap().snap = true;
@@ -258,13 +276,12 @@ fn start_on(
             web_record.lock().unwrap().push((program.to_path_buf(), args.join(" ")));
             // A Crumpet Browser asked to hand something back: it says at once that it knows
             // what was asked for, and the person agrees. A Steam library, or a
-            // sign-in to GOG, Epic or Amazon (the store's one-time code).
+            // sign-in to GOG or Epic (the store's one-time code).
             if let Some(to) = args.iter().find_map(|a| a.strip_prefix("--hand-back-to=")) {
                 std::fs::write(format!("{to}.asked"), b"").unwrap();
                 let answer = match args.iter().find_map(|a| a.strip_prefix("--hand-back=")) {
                     Some("gog-sign-in") => r#"{"code":"one-time-code-1"}"#,
                     Some("epic-sign-in") => r#"{"code":"0123456789abcdef0123456789abcdef"}"#,
-                    Some("amazon-sign-in") => AMAZON_ANSWER,
                     _ => r#"{"steamid":"76561198000000001","owned":[570,440]}"#,
                 };
                 std::fs::write(to, answer).unwrap();
@@ -339,7 +356,6 @@ fn start_on(
                 // GOG hands back a one-time code, which the store then asks GOG about.
                 "gog" => r#"{"code":"one-time-code-1"}"#.to_string(),
                 "epic" => r#"{"code":"0123456789abcdef0123456789abcdef"}"#.to_string(),
-                "amazon" => AMAZON_ANSWER.to_string(),
                 _ => r#"{"steamid":"76561198000000001","owned":[620,440,10]}"#.to_string(),
             }))
         })),
@@ -357,10 +373,20 @@ fn start_on(
             let told = told.clone();
             Arc::new(move |what| told.lock().unwrap().push(what))
         }),
+        // Nor for stations and podcasts: what was asked for is noted, and a test answers
+        // in the player's place (`App::heard_of`).
+        plays: Some({
+            let sound = sound.clone();
+            Arc::new(move |_| {
+                let sound = sound.clone();
+                Box::new(move |what| sound.lock().unwrap().push(what))
+            })
+        }),
         awake: Some({
             let asked = awake.clone();
             Arc::new(move |on| asked.lock().unwrap().push(on))
         }),
+        catalog_factory: CATALOG.with(|made| made.borrow().clone()),
         ..Default::default()
     };
     let (ui, app) = build(&options).unwrap();
@@ -373,13 +399,16 @@ fn start_on(
     };
     ui.window().set_size(slint::LogicalSize::new(w, h));
     ui.show().unwrap();
-    Session { ui, app, dirs, state_file, opened, web_opened, notified, awake, told }
+    Session { ui, app, dirs, state_file, opened, web_opened, notified, awake, told, sound }
 }
 
 thread_local! {
     /// Steam's libraries for the next store this test starts: its own stand-in folder,
     /// where it writes Steam's manifests. (Unset: wherever Steam keeps them here.)
     static STEAM_LIBRARY: std::cell::RefCell<Option<Vec<PathBuf>>> = const { std::cell::RefCell::new(None) };
+    /// What makes the catalog of the next store this test starts, where the made-up one is
+    /// not enough. (Unset: the made-up one.)
+    static CATALOG: std::cell::RefCell<Option<crumpet_market::CatalogFactory>> = const { std::cell::RefCell::new(None) };
 }
 
 /// A store that has been opened before (the first-run welcome is out of the way).
@@ -390,9 +419,14 @@ fn start(preset: &str, shell: Shell) -> Session {
 /// What a person who put every suggestion for Crumpet Market itself away for good has: Home
 /// without its row of them, for the tests of the rows around it.
 fn no_tips() -> String {
-    let ids = "github updates tv steam gog epic amazon flatpak flathub kernel keyring browser community multilib android sync family music";
+    let ids = "github updates tv steam gog epic flatpak flathub kernel keyring browser community multilib android sync family music";
     let away: Vec<String> = ids.split(' ').map(|id| format!(r#"{{"tip":"{id}","since":1,"times":2}}"#)).collect();
     format!(r#"{{"settings":{{"welcomed":true,"tips_away":[{}]}}}}"#, away.join(","))
+}
+
+/// The button that opens the first of the day's picks.
+fn view_first_pick(s: &Session) -> String {
+    format!("View {}", s.store().get_picks().row_data(0).expect("a pick").name)
 }
 
 impl Session {
@@ -423,6 +457,18 @@ impl Session {
             e.accessible_role() == Some(slint::private_unstable_api::re_exports::AccessibleRole::Text)
         });
         found
+    }
+
+    /// Read down the page, a screenful at a time, until something with this label is in
+    /// sight, and press it.
+    fn click_further_down(&self, label: &str) {
+        for _ in 0..12 {
+            if self.has(label) {
+                return self.click(label);
+            }
+            self.press(Key::PageDown);
+        }
+        panic!("{label:?} is nowhere on the page");
     }
 
     fn has(&self, label: &str) -> bool {
@@ -513,6 +559,21 @@ impl Session {
         panic!("{key:?} never reached a TV setting called {name:?}");
     }
 
+    /// From where the remote starts on a TV's Home: up past today's picks and the search
+    /// bar, and along the top bar to the entry with this name (a number may follow it). OK.
+    fn tv_tab(&self, name: &str) {
+        for _ in 0..3 {
+            self.press(Key::UpArrow);
+        }
+        for _ in 0..8 {
+            if self.focused().is_some_and(|on| on.starts_with(name)) {
+                return self.press(Key::Return);
+            }
+            self.press(Key::RightArrow);
+        }
+        panic!("no {name:?} in the top bar: on {:?}", self.focused());
+    }
+
     /// Is the remote on the TV setting with this name?
     fn tv_on(&self, name: &str) -> bool {
         self.focused().as_deref() == Some(name)
@@ -571,6 +632,7 @@ fn start_as_store_with(preset: &str, store_app: &str, seed: &str) -> Session {
 
 fn start_as_store_in(dirs: Dirs, preset: &str, store_app: &str, seed: &str) -> Session {
     init_backend();
+    crumpet_fetch::demo::DOWNLOAD_STEP_MS.store(0, Ordering::Relaxed);
     std::fs::create_dir_all(dirs.config.join("market")).unwrap();
     std::fs::write(dirs.config.join("market").join("demo-settings.json"), seed).unwrap();
     let options = Options {
@@ -597,6 +659,7 @@ fn start_as_store_in(dirs: Dirs, preset: &str, store_app: &str, seed: &str) -> S
         notified: Arc::default(),
         awake: Arc::default(),
         told: Arc::default(),
+        sound: Arc::default(),
     }
 }
 
@@ -610,13 +673,8 @@ fn assert_fits(s: &Session, what: &str) {
         for element in root.query_descendants().match_accessible_role(role).find_all() {
             let right = element.absolute_position().x + element.size().width;
             let label = element.accessible_label().unwrap_or_default();
-            // The row of filters above the lists scrolls sideways: its chips may run
-            // past the edge, and how many fit depends on the font.
-            if s.store().get_categories().iter().any(|name| name == label) {
-                continue;
-            }
-            // So do the rows under a search: the orders to sort by, and the sources
-            // that can be browsed by themselves.
+            // The rows under a search scroll sideways, and how many fit depends on the
+            // font: the orders to sort by, and the sources that can be browsed by themselves.
             let sideways = ["Best match", "Most popular", "Lowest price", "Highest price", "Free only", "All sources"];
             if sideways.contains(&label.as_str()) || label.starts_with("Browse ") {
                 continue;
@@ -627,21 +685,12 @@ fn assert_fits(s: &Session, what: &str) {
             if s.store().get_page() == 6 && parts.contains(&label.as_str()) {
                 continue;
             }
-            // And the languages and the row of Settings' sections.
-            if s.store().get_languages().iter().any(|choice| choice.label == label) {
+            // And the kinds of stations and of podcasts.
+            if s.ui.global::<crumpet_market::Air>().get_kinds().iter().any(|kind| kind == label) {
                 continue;
             }
-            let sections = [
-                "General",
-                "Plugins  ›",
-                "What is shown",
-                "Privacy",
-                "Accounts",
-                "Windows apps",
-                "Family",
-                "Updates",
-                "Storage",
-            ];
+            // And the row of Settings' sections.
+            let sections = ["General", "What is shown", "Privacy", "Accounts", "Family", "Updates", "Storage"];
             if s.store().get_page() >= 3 && (sections.contains(&label.as_str()) || label.starts_with("This device: ")) {
                 continue;
             }

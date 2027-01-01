@@ -49,6 +49,8 @@ fn a_steam_sign_in_in_the_browser_is_asked_again_about_once_a_day_unseen() {
     assert!(s.store().get_steam_signed_in() && s.saved().shared.steam.unwrap().owned.len() == 4);
     assert_eq!(s.store().get_steam_note(), "Sign in to Steam again to update your hours.");
     assert!(s.has(s.store().get_steam_note().as_str()));
+    let steam = s.store().get_account_plugins().iter().find(|row| row.id == "steam").unwrap();
+    assert_eq!((steam.account, steam.mark), (1, 2), "and so does its plugin, with the way in");
     // Signing in again is offered there, and takes the note away.
     std::fs::remove_file(s.dirs.config.join("steam-session").join("signed-out")).unwrap();
     s.click("Sign in to Steam in a browser");
@@ -329,15 +331,7 @@ fn signing_in_to_github_shows_a_code_and_keeps_the_token_it_is_given() {
 
     // On a TV it is under Accounts on the Settings tab, reached with the remote.
     let tv = start("linux-tv", Shell::Tv);
-    // Up past today's picks first.
-    tv.press(Key::UpArrow);
-    tv.press(Key::UpArrow);
-    tv.press(Key::UpArrow);
-    tv.press(Key::RightArrow);
-    tv.press(Key::RightArrow);
-    tv.press(Key::RightArrow);
-    tv.press(Key::RightArrow);
-    tv.press(Key::Return);
+    tv.tv_tab("Settings");
     tv.tv_down_to("Sign in to GitHub for more searches an hour");
     tv.press(Key::Return);
     assert!(tv.store().get_has_token(), "OK on the GitHub row signs in");
@@ -526,7 +520,7 @@ fn a_windows_program_shows_its_run_recipes_and_takes_the_persons_choice_and_word
     assert!(std::fs::read_to_string(folder.join("recipe")).unwrap().contains("PROTONPATH='GE-Proton'"));
     s.store().invoke_choose_recipe("".into());
     assert!(!folder.join("recipe").exists());
-    // One that starts another program holds in full only once it is installed again.
+    // One that starts another program holds in full only once it is installed again:
     let own = s.dirs.config.join("run-recipes");
     std::fs::create_dir_all(&own).unwrap();
     std::fs::write(
@@ -536,7 +530,8 @@ fn a_windows_program_shows_its_run_recipes_and_takes_the_persons_choice_and_word
     )
     .unwrap();
     s.store().invoke_choose_recipe("my-winspect".into());
-    assert_eq!(s.store().get_toast(), "Chosen. Install it again to put in what this recipe needs.");
+    // That is done at once, asking first about the licences it would accept.
+    assert_eq!(s.store().get_gate_title(), "Licences you accept", "{}", s.store().get_toast());
 }
 
 #[test]
@@ -902,143 +897,205 @@ fn an_epic_library_is_signed_in_to_installed_from_started_and_signed_out_of() {
     }
 }
 
-/// A stand-in for Nile where Crumpet Fetch keeps the real one: it signs in, lists two games,
-/// and puts one on the device. What it writes of a sign-in is what Nile 1.2.0 wrote for a
-/// made-up account. Whether there is a Python to run it. (On Linux, Crumpet Fetch fetches the
-/// real one for this processor only; elsewhere Amazon is not offered, as the TV's settings
-/// test sees.)
-#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
-pub(crate) fn nile_for(dirs: &crumpet_fetch::dirs::Dirs) -> bool {
-    use std::os::unix::fs::PermissionsExt;
-    let there = std::process::Command::new("python3").arg("-V").output().is_ok_and(|ran| ran.status.success());
-    const SAYS: &str = r#"#!/usr/bin/env python3
-import base64, json, os, struct, sys
-own = os.path.join(os.environ["NILE_CONFIG_PATH"], "nile")
-def at(name): return os.path.join(own, name)
-words = sys.argv[1:]
-with open("asked", "a") as asked: asked.write(" ".join(words) + "\n")
-os.makedirs(at("SDK/Amazon Games Services/Legacy"), exist_ok=True)
-open(at("SDK/Amazon Games Services/Legacy/FuelSDK_x64.dll"), "w").write("MZ")
-stored = base64.b64decode(
-    "rFeM/519/KVoOipGyfoqOHRZ6XseYMNmFUQDwQmP9+HedfEC7kQjBfqgcvvMM++ABB4sXgs72Eqcm4cv1xCgHmRzN6VHD0kuaacf"
-    "+mbJTWCqtvzwVLjV3jJZvbLAtAILMJ+QEZUXXsEZ//Fzr0+3K3hRgCxkwT240jdp/2NO2/bTAt6m4KZV5djFLssmrKGDqVquF8TD"
-    "rnWx693aWkQvgM2J3KLOjG4fiyD/la9Lnv6zY9M+0XhlIMl2w0KgC9e7IouLCjfvScq0pjo+dNlIttmSDx3Bh4Yqbd9nkhEIHw0D"
-    "rU1zPeT8tMZE9qYHV0iYjYaKq3kZlgOwXHO9NCxtLmWv31XJgn7/VdCt6TSneQPkbwJJDCB7C0gBa1wJV8s9")
-game = "amzn1.adg.product.tide-1"
-if words[0] == "register":
-    open(at("1bca8290dd2b1dd9d106a71c91a04892.enc"), "wb").write(stored)
-    json.dump({"name": "Ada", "user_id": "amzn1.account.MADEUP"}, open(at("current_user.json"), "w"))
-elif words[0] == "library":
-    json.dump([{"id": "e1", "product": {"id": game, "title": "Tidewater Lanterns", "sku": "S1"}},
-               {"id": "e2", "product": {"id": "amzn1.adg.product.moss-2", "title": "Mossgate", "sku": "S2"}}],
-              open(at("library.json"), "w"))
-elif words[0] == "auth":
-    with open("whose", "a") as whose: whose.write(open(at("user.json")).read() + "\n")
-    print("INFO [AUTH_MANAGER]: Successfully deregistered a device", file=sys.stderr)
-elif words[0] == "launch":
-    here = json.load(open(at("installed.json")))[0]
-    print(json.dumps({"command": {"instruction": here["path"] + "/tide.exe", "arguments": []}, "env": {}}))
-elif words[0] == "install":
-    folder = words[words.index("--path") + 1]
-    os.makedirs(folder, exist_ok=True)
-    open(os.path.join(folder, "tide.exe"), "w").write("MZ")
-    def field(n, b): return bytes([n << 3 | 2, len(b)]) + b
-    heading = field(1, b"")
-    package = field(2, field(1, b"tide.exe") + bytes([3 << 3, 2]))
-    os.makedirs(at("manifests"), exist_ok=True)
-    open(at("manifests/" + game + ".raw"), "wb").write(struct.pack(">I", len(heading)) + heading + field(1, package))
-    json.dump([{"id": game, "version": "v1", "path": folder, "size": 2}], open(at("installed.json"), "w"))
-"#;
-    let home = crumpet_fetch_install::nile::home(dirs);
-    std::fs::create_dir_all(&home).unwrap();
-    let program = home.join(format!("nile-{}", crumpet_fetch_install::nile::VERSION));
-    std::fs::write(&program, SAYS).unwrap();
-    std::fs::set_permissions(&program, std::fs::Permissions::from_mode(0o755)).unwrap();
-    there
+/// Crumpet signs in to Amazon no longer. A sign-in from an earlier version is forgotten, and a
+/// game it installed stays: it is started and removed from its page as before. (Asking Amazon
+/// itself is tested in Crumpet Fetch; here is nothing to ask it with.)
+#[test]
+fn a_sign_in_to_amazon_from_before_is_forgotten_and_its_games_stay() {
+    let seed = r#"{"settings":{"welcomed":true,"disabled_sources":["amazon","xcloud"]}}"#;
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = start_with("linux-x64-debian+windows", shell, Some(seed));
+        std::fs::create_dir_all(&s.dirs.applications).unwrap();
+        let game = s.dirs.applications.join("tide.sh");
+        std::fs::write(&game, "#!/bin/sh\n").unwrap();
+        let library = s.dirs.config.join("demo-library.json");
+        let as_kept = serde_json::json!({
+            "amazon": { "name": "Ada", "owned": [
+                { "key": "tide-1", "title": "Tidewater Lanterns" }, { "key": "moss-2", "title": "Mossgate" },
+            ] },
+            "library": [{ "id": "amazon:tide-1", "name": "Tidewater Lanterns", "version": "latest",
+                "store_managed": true, "path": game }],
+        });
+        std::fs::write(&library, as_kept.to_string()).unwrap();
+        s.app.look_at_library(&s.ui);
+        assert!(s.app.state().shared.amazon.is_some());
+        let vault = s.dirs.config.join("secrets.json");
+        std::fs::write(&vault, r#"{"amazon":"{\"key\":\"made-up\"}","gog":"another"}"#).unwrap();
+        s.app.forget_amazon();
+        let key = || std::fs::read_to_string(&vault).is_ok_and(|text| text.contains("made-up"));
+        let until = std::time::Instant::now() + std::time::Duration::from_secs(20);
+        let known = || std::fs::read_to_string(&library).unwrap().contains("Ada");
+        while (key() || known()) && std::time::Instant::now() < until {
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
+        assert!(!key() && !known(), "{shell:?}");
+        assert!(std::fs::read_to_string(&vault).unwrap().contains("another"), "GOG's stays");
+
+        let id = "amazon:tide-1";
+        // Nobody looks whether it is the newest, so it is not said to be, by itself or among all.
+        let no_more = "Crumpet no longer updates this game.";
+        s.app.check_updates(&s.ui, true);
+        assert_eq!(s.store().get_last_checked(), "", "nothing was looked at");
+        let row = s.store().get_library().iter().find(|row| row.card.id == id).unwrap();
+        assert_eq!((row.status, row.status_text.as_str(), row.detail.as_str()), (0, no_more, ""), "{shell:?}");
+        s.app.open(&s.ui, id);
+        let store = s.store();
+        assert_eq!((store.get_app().name.as_str(), store.get_details_error().as_str()), ("Tidewater Lanterns", ""));
+        assert_eq!(store.get_about(), no_more);
+        // "latest" is no version, and no download is checked where there is none.
+        assert_eq!(store.get_installed_version(), "installed");
+        let glance: Vec<String> = store.get_glance_all().iter().map(|fact| format!("{fact:?}")).collect();
+        assert!(!glance.iter().any(|fact| fact.contains("Download checked") || fact.contains("latest")), "{glance:?}");
+        let updates = store.get_safety().iter().find(|fact| fact.text == no_more).expect("among the security details");
+        assert_ne!(updates.mark, 0, "it is nothing good");
+        // There is nothing to choose about its updates.
+        match shell {
+            Shell::Tv => s.activate("Manage"),
+            _ => s.click("Manage"),
+        }
+        assert!(s.has(no_more) && !s.has("Updates by itself"), "{shell:?}");
+        assert!(!s.has("Keep this version") && !s.has("Keep Tidewater Lanterns at this version"), "{shell:?}");
+        // What Amazon's own pages say of it is not read, so it is not said that they say nothing.
+        assert!(!s.has("Amazon Games keeps no ratings or download counts."), "{shell:?}");
+        assert!(store.get_review_stores().row_count() == 0 && !s.has("Reviews"), "{shell:?}");
+        assert!(store.get_can_open() && store.get_unavailable().is_empty(), "{shell:?}");
+        // There is no such source to switch on or off.
+        assert!(!store.get_sources().iter().any(|source| ["amazon", "xcloud"].contains(&source.id.as_str())));
+        s.app.remove_from_library(&s.ui, id);
+        assert!(s.saved().shared.installed(id).is_none());
+        assert!(!known(), "{shell:?}: what is saved next writes the account back");
+        // One that was owned and not installed is not to be had here.
+        s.app.open(&s.ui, "amazon:moss-2");
+        assert!(s.store().get_details_error().contains("Amazon's own app"), "{}", s.store().get_details_error());
+    }
 }
 
-#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+/// A library of an app that is updated and of two games that Crumpet installed from Amazon.
+fn with_games_from_amazon(shell: Shell, set: serde_json::Value) -> Session {
+    let entry = |id: &str, name: &str| serde_json::json!({ "id": id, "name": name, "version": "latest" });
+    let mut moss = entry("amazon:moss-2", "Mossgate");
+    moss["adult"] = true.into();
+    let current = serde_json::json!({ "id": "github:tidewave/tidewave", "name": "Tidewave", "version": "v99.0.0" });
+    let library = serde_json::json!([entry("amazon:tide-1", "Tidewater Lanterns"), moss, current]);
+    let mut settings = serde_json::json!({ "welcomed": true });
+    settings.as_object_mut().unwrap().extend(set.as_object().unwrap().clone());
+    let seed = serde_json::json!({ "settings": settings, "library": library }).to_string();
+    start_with(if shell == Shell::Tv { "linux-tv" } else { "linux-x64-debian+windows" }, shell, Some(&seed))
+}
+
+/// Opens the menu of Manage on a TV's page of an app.
+fn open_manage_on_a_tv(s: &Session) {
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
+    s.activate("Manage");
+    // (The menu's own pause after it opens begins with the next look at the clock.)
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(500));
+}
+
+/// What a page says of an app's updates is its own, whichever page was open before and
+/// however often: an app's "Keep this version" was gone after a look at a game of Amazon's,
+/// and such a game had one after a look at another app.
 #[test]
-fn an_amazon_library_is_signed_in_to_installed_from_and_signed_out_of() {
-    use std::os::unix::fs::PermissionsExt;
+fn the_choice_of_updates_is_never_that_of_the_page_before() {
+    let (game, app) = ("amazon:tide-1", "github:tidewave/tidewave");
+    let no_more = "Crumpet no longer updates this game.";
     for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
-        let s = start("linux-x64-debian+windows", shell);
-        let proton = s.dirs.applications.join("Windows").join(".runner");
-        std::fs::create_dir_all(&proton).unwrap();
-        std::fs::write(proton.join("umu-run"), "#!/bin/sh\n").unwrap();
-        std::fs::set_permissions(proton.join("umu-run"), std::fs::Permissions::from_mode(0o755)).unwrap();
-        if !nile_for(&s.dirs) {
-            return;
+        let s = with_games_from_amazon(shell, serde_json::json!({}));
+        for (turn, id) in [game, app, game, app, app, game].into_iter().enumerate() {
+            let of_amazon = id == game;
+            let page = format!("{shell:?}, page {turn}, {id}");
+            s.app.open(&s.ui, id);
+            assert!(s.store().get_details_error().is_empty(), "{}", s.store().get_details_error());
+            match shell {
+                Shell::Tv => open_manage_on_a_tv(&s),
+                _ => s.click("Manage"),
+            }
+            // As the page opens, and again once the pages are drawn anew with it open. The
+            // running app does that at the first page only, as its lists arrive, so that what
+            // was said there was right and stayed for the next one.
+            for drawn_anew in [false, true] {
+                if drawn_anew {
+                    s.app.refresh(&s.ui);
+                }
+                if shell == Shell::Tv {
+                    // Down over every row: each says what it is.
+                    let mut rows = Vec::new();
+                    for key in [Key::DownArrow; 6].into_iter().chain([Key::UpArrow; 6]) {
+                        s.press(key);
+                        rows.extend(s.focused());
+                    }
+                    assert!(!rows.iter().any(|row| row.trim().is_empty()), "{page}: a blank row in {rows:?}");
+                    assert!(rows.iter().any(|row| row == "Remove"), "{page}: {rows:?}");
+                    let of_updates = if of_amazon { no_more } else { "Keep this version" };
+                    assert!(rows.iter().any(|row| row == of_updates), "{page}: {rows:?}");
+                    assert_eq!(s.has("Keep this version"), !of_amazon, "{page}");
+                }
+                assert_eq!(s.store().get_without_updates(), of_amazon, "{page}");
+                assert_eq!(s.has(no_more), of_amazon, "{page}");
+                assert_eq!(s.has("Updates by itself"), !of_amazon, "{page}");
+            }
         }
-        s.store().set_settings_section(4);
-        s.store().set_page(3);
-        match shell {
-            Shell::Desktop => s.click("Sign in to Amazon"),
-            _ => s.app.amazon_signin(&s.ui),
-        }
-        assert!(s.store().get_amazon_signed_in(), "{shell:?}: {}", s.store().get_toast());
-        assert_eq!(s.store().get_amazon_summary(), "2 games");
-        // The list is kept with the library, the key only where sign-ins are.
-        let kept = std::fs::read_to_string(&s.state_file).unwrap();
-        assert!(!kept.contains("made-up"));
-        let vault = s.dirs.config.join("secrets.json");
-        let another = std::fs::read_to_string(&vault).unwrap().replace("made-up", "made-up-too");
-        assert!(another.contains("made-up-too"));
-        let yours: Vec<String> = s.store().get_owned_amazon().iter().map(|card| card.name.to_string()).collect();
-        assert_eq!(yours, ["Mossgate", "Tidewater Lanterns"], "{shell:?}");
-        let shelves = s.store().get_tv_library_rows();
-        assert!(shelves.iter().any(|shelf| shelf.title == "Yours on Amazon"), "no shelf on the TV");
-
-        // One is installed from its page, which only the account's own list gives it.
-        let id = "amazon:tide-1";
-        assert!(s.app.owns(&AppId::parse(id).unwrap()));
-        s.app.open(&s.ui, id);
-        assert_eq!(s.store().get_app().name, "Tidewater Lanterns");
-        s.app.install(&s.ui, 0);
-        assert!(s.saved().shared.installed(id).is_some(), "{shell:?}: {}", s.store().get_install_problem().summary);
-        assert_eq!(s.store().get_owned_amazon().row_count(), 1, "it is here now");
-        s.store().set_details_open(false);
-
-        s.app.amazon_signout(&s.ui);
-        assert!(!s.store().get_amazon_signed_in() && s.saved().shared.amazon.is_none());
-        assert!(!vault.exists(), "and so does Amazon's key");
-        let asked = std::fs::read_to_string(crumpet_fetch_install::nile::home(&s.dirs).join("asked")).unwrap();
-        assert!(asked.ends_with("auth --logout\n"), "Amazon was not told: {asked}");
-        assert_eq!(s.store().get_owned_amazon().row_count(), 0);
-        assert!(s.saved().shared.installed(id).is_some(), "the game stays");
-        // And so does its page, which nothing of Amazon's gives it now.
-        s.app.open(&s.ui, id);
-        assert_eq!(
-            (s.store().get_app().name.as_str(), s.store().get_details_error().as_str()),
-            ("Tidewater Lanterns", "")
-        );
-        assert!(s.store().get_can_open(), "{shell:?}: it cannot be started from its page");
-        s.store().set_details_open(false);
-
-        // A key from another sign-in is written over at the next one: Amazon hears of both.
-        let told = || {
-            let asked = std::fs::read_to_string(crumpet_fetch_install::nile::home(&s.dirs).join("asked")).unwrap();
-            asked.matches("auth --logout").count()
-        };
-        let before = told();
-        std::fs::write(&vault, another).unwrap();
-        s.app.amazon_signin(&s.ui);
-        assert!(s.store().get_amazon_signed_in());
-        assert!(!std::fs::read_to_string(&vault).unwrap().contains("made-up-too"));
-        assert_eq!(told(), before + 1, "{shell:?}");
-        let whose = std::fs::read_to_string(crumpet_fetch_install::nile::home(&s.dirs).join("whose")).unwrap();
-        let of_older = whose.lines().map(|line| line.contains("made-up-too")).collect::<Vec<_>>();
-        assert!(of_older.last() == Some(&true) && !of_older[0], "{shell:?}: {of_older:?}");
-
-        // One that cannot be written down did not happen: the key is there for a second try.
-        let library = s.dirs.config.join("demo-library.json");
-        std::fs::remove_file(&library).unwrap();
-        std::fs::create_dir_all(library.join("in the way")).unwrap();
-        s.app.amazon_signout(&s.ui);
-        assert!(s.store().get_amazon_signed_in() && !s.store().get_toast().starts_with("Signed out"));
-        assert!(std::fs::read_to_string(&vault).unwrap().contains("made-up"));
-        assert_eq!(told(), before + 1, "{shell:?}");
     }
+}
+
+/// A game from Amazon is gone for good once it is removed: said before, and its open page
+/// says afterwards why nothing is offered, and no longer speaks of a game that is here.
+#[test]
+fn a_game_from_amazon_is_said_to_be_gone_for_good_before_and_after() {
+    let id = "amazon:tide-1";
+    let for_good = "Crumpet can't install it again.";
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = with_games_from_amazon(shell, serde_json::json!({}));
+        let row = |id: &str| s.store().get_library().iter().find(|row| row.card.id == id).unwrap().removal.to_string();
+        assert!(row(id).ends_with(&format!(" {for_good}")), "{}", row(id));
+        assert!(!row("github:tidewave/tidewave").contains(for_good));
+        s.app.open(&s.ui, id);
+        match shell {
+            Shell::Tv => {
+                open_manage_on_a_tv(&s);
+                assert!(!s.has(for_good), "said with the question, not before");
+                s.tv_down_to("Remove");
+                s.press(Key::Return);
+                assert!(s.has("Press OK again to remove Tidewater Lanterns from this TV") && s.has(for_good));
+                // (A second press at once has not read the question, and does nothing.)
+                i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(500));
+                s.press(Key::Return);
+            }
+            _ => {
+                s.click("Manage");
+                // (There is no more to tell than that.)
+                assert!(s.has(for_good) && !s.has("More info"), "{shell:?}");
+                s.click("Uninstall Tidewater Lanterns");
+                s.click("Confirm uninstalling Tidewater Lanterns");
+            }
+        }
+        assert!(s.saved().shared.installed(id).is_none(), "{shell:?}");
+        let store = s.store();
+        assert!(store.get_details_open() && store.get_app().id == id, "{shell:?}: its page stays");
+        assert!(!store.get_about().contains("no longer updates") && !s.has("Crumpet no longer updates this game."));
+        let why = store.get_unavailable();
+        assert!(!why.is_empty() && s.has(&why), "{shell:?}: {why:?}");
+        assert_eq!(store.get_uninstall_note(), "", "{shell:?}");
+    }
+}
+
+/// That a game is for adults is known from its entry alone, and stays known when it is only
+/// marked: also of one marked from its page after it was removed.
+#[test]
+fn a_marked_game_from_amazon_stays_one_for_adults_after_it_is_removed() {
+    let id = "amazon:moss-2";
+    let of_age = serde_json::json!({ "adult_confirmed": true, "adult_uncovered": true });
+    let marked = |s: &Session| s.saved().shared.favourites.iter().map(|one| one.adult).collect::<Vec<_>>();
+    let s = with_games_from_amazon(Shell::Desktop, of_age.clone());
+    s.app.open(&s.ui, id);
+    s.app.toggle_favourite(&s.ui);
+    s.app.remove_from_library(&s.ui, id);
+    assert_eq!(marked(&s), [true]);
+    let s = with_games_from_amazon(Shell::Desktop, of_age);
+    s.app.open(&s.ui, id);
+    s.app.remove_from_library(&s.ui, id);
+    s.app.toggle_favourite(&s.ui);
+    assert_eq!(marked(&s), [true]);
 }
 
 #[test]
@@ -1117,51 +1174,199 @@ fn an_epic_sign_in_that_cannot_be_written_down_is_none() {
     assert!(!s.store().get_toast().starts_with("Signed in"), "{}", s.store().get_toast());
     assert_eq!(s.app.session().unwrap(), None);
 }
+/// What an app's page asks for, where nobody is signed in to the store the game is from.
+fn ask_to_install(store: &str) -> String {
+    format!("Already own it on {store}? Sign in to see if you can install it here.")
+}
 
-#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+/// A game's page at Epic says that the person may have it already, with the way to sign in.
+/// Signed in there and then, the page stays, and what they own can be installed.
+#[cfg(target_os = "linux")]
 #[test]
-fn an_amazon_sign_in_that_comes_to_nothing_leaves_nobody_half_signed_in() {
-    use crumpet_fetch_accounts::window;
-    let s = start("linux-x64-debian+windows", Shell::Desktop);
-    if !nile_for(&s.dirs) {
-        return;
+fn a_games_page_asks_to_sign_in_to_its_store_and_then_offers_what_is_owned() {
+    for shell in [Shell::Desktop, Shell::Mobile] {
+        let s = start("linux-x64-debian+windows", shell);
+        if !legendary_for(&s.dirs) {
+            return;
+        }
+        let (owned, other) = ("epic:d1f00000000000000000000000000001", "epic:d1f00000000000000000000000000002");
+        s.app.open(&s.ui, owned);
+        assert!(s.has(&ask_to_install("Epic")), "{shell:?}: {}", s.store().get_details_error());
+        assert!(s.store().get_handoff_only(), "all there is, is Epic's page");
+        // Above the tabs, where it is seen without going down the page.
+        let top = |label: &str| s.labelled(label).first().unwrap().absolute_position().y;
+        assert!(top(&ask_to_install("Epic")) < top("Overview"), "{shell:?}");
+        // While Epic's window is open: how to stop.
+        s.store().set_epic_state(1);
+        assert!(!s.has(&ask_to_install("Epic")));
+        s.click("Stop waiting for Epic");
+        assert_eq!(s.store().get_epic_state(), 0);
+        double_press_is_over();
+        s.click("Sign in to Epic");
+        assert!(s.store().get_epic_signed_in(), "{shell:?}: {}", s.store().get_toast());
+        assert!(s.store().get_details_open() && s.store().get_app().id == owned, "the page stays");
+        assert!(!s.has(&ask_to_install("Epic")) && !s.store().get_handoff_only(), "{shell:?}: still only Epic's page");
+        // One the account does not own is still to be bought, and nothing is asked.
+        s.app.open(&s.ui, other);
+        assert!(s.store().get_handoff_only() && !s.has(&ask_to_install("Epic")));
+        // Out again, it is asked again.
+        s.app.epic_signout(&s.ui);
+        s.app.open(&s.ui, owned);
+        assert!(s.has(&ask_to_install("Epic")));
     }
-    let session = s.dirs.config.join("amazon-session");
-    let half = || {
-        std::fs::create_dir_all(&session).unwrap();
-        std::fs::write(session.join("cookies"), "stand-in").unwrap();
+}
+
+/// Which pages ask, and for which account. (The demo's stores have no page of a GOG game: one
+/// of Epic's stands in for it, under GOG's name.)
+#[test]
+fn a_page_asks_for_a_sign_in_only_where_it_would_change_something() {
+    let epic = AppId::parse("epic:d1f00000000000000000000000000001").unwrap();
+    let asked = |preset: &str, id: &AppId, price: Option<&str>, change: fn(&Session)| {
+        let s = start(preset, Shell::Desktop);
+        change(&s);
+        let mut platform = Platform::preset("linux-x64-debian").unwrap();
+        platform.linux.as_mut().unwrap().windows = true;
+        let demo = crumpet_fetch::Catalog::demo(platform);
+        let mut details = demo.details(&epic).unwrap();
+        details.summary.id = id.clone();
+        details.summary.price = price.map(str::to_string);
+        s.app.sign_in_for(&s.store(), &details)
     };
-    let vault = s.dirs.config.join("secrets.json");
-    let key = || std::fs::read_to_string(&vault).is_ok_and(|text| text.contains("made-up"));
+    let linux = "linux-x64-debian+windows";
+    let gog = AppId::parse("gog:1207658924").unwrap();
+    assert_eq!(asked(linux, &gog, Some("$8.99"), |_| ()), 4);
+    assert_eq!(asked(linux, &epic, Some("$8.99"), |_| ()), 5);
+    assert_eq!(asked(linux, &gog, Some("Free"), |_| ()), 4, "one that is free is installed with the sign-in too");
+    assert_eq!(asked(linux, &gog, Some("$8.99"), |s| s.app.gog_signin(&s.ui)), 0, "signed in: known");
+    assert_eq!(asked(linux, &gog, Some("$8.99"), |s| s.store().set_installed_version("1.0".into())), 0, "it is here");
+    assert_eq!(asked(linux, &gog, Some("$8.99"), |s| s.store().set_can_open(true)), 0, "here from another store");
+    assert_eq!(asked("android-arm64", &gog, Some("$8.99"), |_| ()), 0, "no GOG game runs there");
+    let app = AppId::parse("github:lumen-labs/lumen").unwrap();
+    assert_eq!(asked(linux, &app, None, |_| ()), 0, "nothing to sign in to");
+    // Steam is here, and only what costs money is known to be owned by the sign-in.
+    let steam = AppId::parse("steam:4100010").unwrap();
+    let library = temp_root().join("steamapps");
+    std::fs::create_dir_all(&library).unwrap();
+    STEAM_LIBRARY.with(|libraries| *libraries.borrow_mut() = Some(vec![library]));
+    assert_eq!(asked(linux, &steam, Some("$8.99"), |_| ()), 3);
+    assert_eq!(asked(linux, &steam, Some("Free"), |_| ()), 0, "whoever asks installs it");
+    // Nothing of it runs here: owned or not, there is nothing to install.
+    let s = start(linux, Shell::Desktop);
+    STEAM_LIBRARY.with(|libraries| *libraries.borrow_mut() = None);
+    let mut details =
+        crumpet_fetch::Catalog::demo(Platform::preset("linux-x64-debian").unwrap()).details(&epic).unwrap();
+    if let Some(release) = details.release.as_mut() {
+        release.options.clear();
+    }
+    assert_eq!(s.app.sign_in_for(&s.store(), &details), 0, "it does not run here");
+}
 
-    // The window was closed after Amazon's page knew who it is.
-    half();
-    std::fs::write(session.join("closed-early"), "").unwrap();
-    s.app.amazon_signin(&s.ui);
-    assert!(!s.store().get_amazon_signed_in() && s.store().get_amazon_state() == 0);
-    assert!(!session.exists() && !key());
+/// Long enough for a press to be one of its own.
+fn double_press_is_over() {
+    std::thread::sleep(std::time::Duration::from_millis(800));
+}
 
-    // At the next start, after one that was cut short; but what another sign-in under way
-    // has there, here or in another Crumpet app, is that one's.
-    half();
-    s.store().set_amazon_state(1);
-    s.app.settle_amazon_sign_in(&s.ui);
-    assert!(session.exists());
-    s.store().set_amazon_state(0);
-    let theirs = window::signing_in(&session);
-    s.app.settle_amazon_sign_in(&s.ui);
-    assert!(session.exists());
-    drop(theirs);
-    s.app.settle_amazon_sign_in(&s.ui);
-    assert!(!session.exists());
+/// Whichever store it is: while its sign-in is waited for, the same button stops it, and
+/// does not start another. The second press of a double one does neither.
+#[test]
+fn the_button_on_a_games_page_stops_the_sign_in_it_started() {
+    type Set = fn(&Store<'_>, i32);
+    type Get = fn(&Store<'_>) -> (i32, bool);
+    let stores: [(i32, Set, Get); 3] = [
+        (3, |s, state| s.set_steam_state(state), |s| (s.get_steam_state(), s.get_steam_signed_in())),
+        (4, |s, state| s.set_gog_state(state), |s| (s.get_gog_state(), s.get_gog_signed_in())),
+        (5, |s, state| s.set_epic_state(state), |s| (s.get_epic_state(), s.get_epic_signed_in())),
+    ];
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        for (page, set, get) in stores {
+            if page == 3 && shell != Shell::Tv {
+                continue; // (Settings has Steam's two ways, and its own button to stop.)
+            }
+            let s = start("linux-x64-debian+windows", shell);
+            s.store().set_page_sign_in(page);
+            set(&s.store(), 1);
+            s.store().invoke_page_sign_in_press();
+            assert_eq!(get(&s.store()), (0, false), "{shell:?}, {page}: stopped, and not begun again");
+        }
+    }
+    // A second press that comes at once was for what the button said before.
+    let s = start("linux-x64-debian", Shell::Desktop);
+    let waited_for = |wait: bool| {
+        s.store().set_page_sign_in(4);
+        s.store().set_gog_state(i32::from(wait));
+        s.store().invoke_page_sign_in_press();
+        (s.store().get_gog_state(), s.store().get_gog_signed_in())
+    };
+    assert_eq!(waited_for(true), (0, false), "stopped");
+    assert_eq!(waited_for(false), (0, false), "and not begun again");
+    double_press_is_over();
+    // Begun on the screen a TV fills with the codes, which goes from over the page.
+    s.store().invoke_sign_in_here();
+    assert_eq!(waited_for(true), (1, false), "still waited for");
+    double_press_is_over();
+    assert_eq!(waited_for(true), (0, false));
+    double_press_is_over();
+    assert_eq!(waited_for(false), (0, true));
+}
 
-    // One that cannot be written down is none, and Amazon is told so.
-    let library = s.dirs.config.join("demo-library.json");
-    let _ = std::fs::remove_file(&library);
-    std::fs::create_dir_all(library.join("in the way")).unwrap();
-    s.app.amazon_signin(&s.ui);
-    assert!(!s.store().get_amazon_signed_in() && !key());
-    assert!(!s.store().get_toast().starts_with("Signed in"), "{}", s.store().get_toast());
-    let asked = std::fs::read_to_string(crumpet_fetch_install::nile::home(&s.dirs).join("asked")).unwrap();
-    assert!(asked.ends_with("auth --logout\n"), "Amazon was not told: {asked}");
+/// Steam's, away from a TV: Settings has its two ways, and what each reads.
+#[test]
+fn a_steam_games_page_leads_to_the_two_ways_to_sign_in_to_steam() {
+    for shell in [Shell::Desktop, Shell::Mobile] {
+        let library = temp_root().join("steamapps");
+        std::fs::create_dir_all(&library).unwrap();
+        STEAM_LIBRARY.with(|libraries| *libraries.borrow_mut() = Some(vec![library]));
+        let s = start("linux-x64-arch", shell);
+        STEAM_LIBRARY.with(|libraries| *libraries.borrow_mut() = None);
+        s.app.open(&s.ui, "steam:4100010");
+        assert!(s.has(&ask_to_install("Steam")), "{shell:?}");
+        s.click("Sign in to Steam");
+        assert_eq!((s.store().get_page(), s.store().get_settings_section()), (3, 4), "{shell:?}");
+    }
+}
+
+/// A sign-in to GOG from the page of one of its games: asked for in GOG's name, and the page
+/// is looked up again after it.
+#[test]
+fn signing_in_to_gog_from_a_games_page_looks_the_page_up_again() {
+    let s = start("linux-x64-debian", Shell::Desktop);
+    s.app.open(&s.ui, "gog:1207658924");
+    // (As the page of a real one stands: the demo has none of GOG's.)
+    let none = s.store().get_details_error();
+    assert!(!none.is_empty());
+    s.store().set_details_error("".into());
+    s.store().set_page_sign_in(4);
+    assert!(s.has(&ask_to_install("GOG")));
+    s.click("Sign in to GOG");
+    assert!(s.store().get_gog_signed_in(), "{}", s.store().get_toast());
+    assert!(s.store().get_details_open() && s.store().get_page_sign_in() == 0);
+    assert_eq!(s.store().get_details_error(), none, "it was asked for again");
+}
+
+/// Signed in while another of the page's sources is being asked: the one just left is not
+/// gone back to, and the one chosen, asked while nobody was signed in, is asked again.
+#[test]
+fn signing_in_while_a_source_is_being_changed_keeps_to_the_one_chosen() {
+    let (gog, steam) = ("gog:1207658924", "steam:4100010");
+    // From GOG's page to another source.
+    let s = start("linux-x64-debian", Shell::Desktop);
+    s.app.open(&s.ui, gog);
+    s.store().set_details_error("".into());
+    s.store().set_page_sign_in(4);
+    s.store().set_switching_to(steam.into());
+    // (Its question is of the source that was left: pressed now, nobody is signed in.)
+    s.store().invoke_page_sign_in_press();
+    assert!(!s.store().get_gog_signed_in(), "asked for by a page that is going");
+    s.store().invoke_gog_signin();
+    assert!(s.store().get_gog_signed_in(), "{}", s.store().get_toast());
+    assert_eq!(s.store().get_switching_to(), steam, "what was chosen is still on its way");
+    assert_eq!(s.store().get_details_error(), "", "GOG was not asked again");
+    // And from another source to GOG's.
+    let s = start("linux-x64-debian", Shell::Desktop);
+    s.app.open(&s.ui, steam);
+    s.store().set_page_sign_in(0);
+    s.store().set_switching_to(gog.into());
+    s.store().invoke_gog_signin();
+    assert!(s.store().get_gog_signed_in(), "{}", s.store().get_toast());
+    assert_eq!(s.store().get_app().id, gog, "asked again, as whoever signed in");
 }

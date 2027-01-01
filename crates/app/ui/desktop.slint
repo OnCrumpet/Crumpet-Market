@@ -1,10 +1,14 @@
 // Desktop: sidebar navigation, a search field that is always visible, and a card grid
 // that reflows with the window. Built for a pointer and a keyboard:
 // Ctrl+K or Ctrl+F jumps to search, Escape goes back, Tab walks through everything.
+import { GiveawayBanner } from "@CrumpetKit";
 import { Theme } from "theme.slint";
 import { AppCard, Section, Store } from "types.slint";
 import { AppIcon, Button, Busy, Chip, ChipRow, ChoiceChip, EmptyState, ProgressBar, SearchField, Appear, FadeIn, Press, LimitBanner, InstallCorner } from "widgets.slint";
-import { CardLook, ActivityStrip, OnePick, AppTile, NotOffered, ResultRow, UnderLine, GameKinds, KindFilter, ResultOrder, SourceBrowser, SourceFilter, Picks, SaleBanner, NewVersionBanner, SideBySide, NewsPanel, ReviewPanel, SourcesPanel, RoomPanel, TopChart, UpdatesBanner, Welcome } from "lists.slint";
+import { CardLook, ActivityStrip, OnePick, AppTile, NotOffered, ResultRow, UnderLine, KindFilter, ResultOrder, SourceBrowser, SourceFilter, Picks, SaleBanner, NewVersionBanner, SideBySide, NewsPanel, ReviewPanel, SourcesPanel, RoomPanel, TopChart, UpdatesBanner, Welcome } from "lists.slint";
+import { HomeTabs } from "home-tabs.slint";
+import { Air, ListenBody, SoundBar } from "listen.slint";
+import { CategoryBanner, CategoryGrid, CategoryMark, GameKinds } from "categories.slint";
 import { DetailsBody } from "details.slint";
 import { LibraryBody } from "library.slint";
 import { SettingsBody } from "settings-page.slint";
@@ -123,6 +127,9 @@ export component DesktopShell inherits Rectangle {
         Store.page = 4;
     }
 
+    // One of the home page's rows is shown in full.
+    property <bool> row-open: Store.page == 0 && Store.category != "" && !Store.details-open;
+
     // One step back: out of an app's page, or from the device page to where it was opened.
     function back() {
         if (Store.details-open) {
@@ -131,14 +138,32 @@ export component DesktopShell inherits Rectangle {
             Store.page = Store.system-from;
         } else if (Store.page == 6) {
             Store.plugins-back();
+        } else if (Store.page == 1 && Store.browsed.id != "") {
+            // From one of the categories, to all of them.
+            Store.show-categories();
+        } else if (Store.page == 1 && Store.from-plugins) {
+            // One source, chosen in Plugins.
+            Store.leave-search();
+            Store.page = 6;
         } else if (Store.page == 1) {
             Store.leave-search();
+        } else if (root.row-open) {
+            Store.category = "";
+            Store.browse-category("");
         }
     }
     function go(page: int) {
         if (page == 0) {
             // Home is Home: a search that was open is put away.
             Store.leave-search();
+            // All of it: no tab, and no row shown in full.
+            if (Store.home-tab != 0 || Store.category != "") {
+                Store.show-home-tab(0);
+            }
+            return;
+        }
+        if (page == 7) {
+            Store.show-categories();
             return;
         }
         Store.close-details();
@@ -208,9 +233,29 @@ export component DesktopShell inherits Rectangle {
                     root.back();
                     return accept;
                 }
+                if (root.row-open) {
+                    keys.focus();
+                    root.back();
+                    return accept;
+                }
+                // Within radio and podcasts, one step.
+                if (Store.page == 0 && Store.home-tab == 4 && Air.view != 0) {
+                    keys.focus();
+                    Air.back();
+                    return accept;
+                }
+                // From one of the tabs, to everything.
+                if (Store.page == 0 && Store.home-tab != 0) {
+                    Store.show-home-tab(0);
+                    return accept;
+                }
             }
-            if (event.modifiers.alt && event.text == Key.LeftArrow && (Store.details-open || Store.page == 4 || Store.page == 1 || (Store.page == 6 && Store.plugins-view > 1))) {
+            if (event.modifiers.alt && event.text == Key.LeftArrow && (Store.details-open || Store.page == 4 || Store.page == 1 || root.row-open || (Store.page == 6 && Store.plugins-view > 1))) {
                 root.back();
+                return accept;
+            }
+            if (event.modifiers.alt && event.text == Key.LeftArrow && Store.page == 0 && Store.home-tab == 4 && Air.view != 0) {
+                Air.back();
                 return accept;
             }
             reject
@@ -234,527 +279,589 @@ export component DesktopShell inherits Rectangle {
             return keys.page-key(event) ? accept : reject;
         }
 
-        HorizontalLayout {
-            // ---- sidebar ----
-            Rectangle {
-                width: 228px;
-                background: Theme.surface.with-alpha(0.6);
-                accessible-role: navigation;
-                VerticalLayout {
-                    padding: 14px;
-                    spacing: 4px;
-                    HorizontalLayout {
-                        padding: 8px;
-                        padding-bottom: 18px;
-                        spacing: 10px;
-                        alignment: start;
-                        Image { width: 28px; height: 28px; source: @image-url("icons/logo.svg"); accessible-role: none; }
-                        // (The brand beside the logo is "Market" alone: inside the Market, the
-                        // rest goes without saying. Its whole name is what a screen reader says.)
-                        Text { text: "Market"; accessible-label: "Crumpet Market"; color: Theme.text; font-size: 16px; font-weight: 700; vertical-alignment: center; } // (not shown)
-                    }
-                    NavItem {
-                        label: @tr("Discover");
-                        icon: @image-url("icons/discover.svg");
-                        active: Store.page == 0 && !Store.details-open;
-                        clicked => { root.go(0); }
-                    }
-                    NavItem {
-                        label: @tr("Search");
-                        icon: @image-url("icons/search.svg");
-                        active: Store.page == 1 && !Store.details-open;
-                        clicked => {
-                            root.go(1);
-                            search.grab-focus();
+        VerticalLayout {
+            HorizontalLayout {
+                vertical-stretch: 1;
+                // (A phone's keyboard may leave less than its pages ask for: they scroll.)
+                min-height: 0px;
+                // ---- sidebar ----
+                Rectangle {
+                    width: 228px;
+                    background: Theme.surface.with-alpha(0.6);
+                    accessible-role: navigation;
+                    VerticalLayout {
+                        padding: 14px;
+                        spacing: 4px;
+                        HorizontalLayout {
+                            padding: 8px;
+                            padding-bottom: 18px;
+                            spacing: 10px;
+                            alignment: start;
+                            Image { width: 28px; height: 28px; source: @image-url("icons/logo.svg"); accessible-role: none; }
+                            // (The brand beside the logo is "Market" alone: inside the Market, the
+                            // rest goes without saying. Its whole name is what a screen reader says.)
+                            Text { text: "Market"; accessible-label: "Crumpet Market"; color: Theme.text; font-size: 16px; font-weight: 700; vertical-alignment: center; } // (not shown)
                         }
-                    }
-                    NavItem {
-                        label: @tr("Library");
-                        icon: @image-url("icons/library.svg");
-                        // The number the Library itself gives ("11 updates available"): every app
-                        // with an update, whoever installed it. Else one, for the system's own.
-                        badge: Store.updates-waiting > 0 ? Store.updates-waiting : (Store.system-state == 3 ? 1 : 0);
-                        badge-said: Store.updates-waiting > 0 ? @tr("{n} update available" | "{n} updates available" % Store.updates-waiting) : @tr("System updates are waiting");
-                        active: (Store.page == 2 || (Store.page == 4 && Store.system-from == 2)) && !Store.details-open;
-                        clicked => { root.go(2); }
-                    }
-                    NavItem {
-                        label: @tr("Plugins");
-                        icon: @image-url("icons/plugins.svg");
-                        active: Store.page == 6 && !Store.details-open;
-                        clicked => { root.go(6); }
-                    }
-                    NavItem {
-                        label: @tr("Settings");
-                        icon: @image-url("icons/settings.svg");
-                        active: (Store.page == 3 || (Store.page == 4 && Store.system-from == 3)) && !Store.details-open;
-                        clicked => { root.go(3); }
-                    }
-                    NavItem {
-                        label: TipsWords.title;
-                        icon: @image-url("icons/tips.svg");
-                        // New since the page was last open.
-                        badge: Store.tips-new;
-                        badge-said: TipsWords.new-said;
-                        active: Store.page == 5 && !Store.details-open;
-                        clicked => { Store.open-tips(); }
-                    }
-                    Rectangle { vertical-stretch: 1; }
-                    // What the store is doing, in view from every page: the first
-                    // thing under way, and the way to the whole list.
-                    if Store.activity-running > 0 : Rectangle {
-                        height: 62px;
-                        border-radius: Theme.corner-large;
-                        background: act-ta.has-hover ? Theme.surface-2 : Theme.surface;
-                        border-width: 1px;
-                        border-color: Theme.stroke;
-                        accessible-role: button;
-                        accessible-label: @tr("Activity: {}", Store.activity[0].name);
-                        accessible-action-default => { root.go(2); }
-                        act-ta := Press {
-                            mouse-cursor: pointer;
+                        NavItem {
+                            label: @tr("Discover");
+                            icon: @image-url("icons/discover.svg");
+                            active: Store.page == 0 && !Store.details-open;
+                            clicked => { root.go(0); }
+                        }
+                        NavItem {
+                            label: @tr("Categories");
+                            icon: @image-url("icons/categories.svg");
+                            active: (Store.page == 7 || (Store.page == 1 && Store.browsed.id != "")) && !Store.details-open;
+                            clicked => { root.go(7); }
+                        }
+                        NavItem {
+                            label: @tr("Library");
+                            icon: @image-url("icons/library.svg");
+                            // The number the Library itself gives ("11 updates available"): every app
+                            // with an update, whoever installed it. Else one, for the system's own.
+                            badge: Store.updates-waiting > 0 ? Store.updates-waiting : (Store.system-state == 3 ? 1 : 0);
+                            badge-said: Store.updates-waiting > 0 ? @tr("{n} update available" | "{n} updates available" % Store.updates-waiting) : @tr("System updates are waiting");
+                            active: (Store.page == 2 || (Store.page == 4 && Store.system-from == 2)) && !Store.details-open;
                             clicked => { root.go(2); }
                         }
-                        VerticalLayout {
-                            padding: 10px;
-                            padding-left: 12px;
-                            padding-right: 12px;
-                            spacing: 4px;
-                            alignment: center;
-                            Text {
-                                text: Store.activity[0].name + (Store.activity-running > 1 ? "  " + @tr("+{} more", Store.activity-running - 1) : "");
-                                color: Theme.text;
-                                font-size: Theme.text-small;
-                                font-weight: 600;
-                                overflow: elide;
+                        NavItem {
+                            label: @tr("Plugins");
+                            icon: @image-url("icons/plugins.svg");
+                            active: Store.page == 6 && !Store.details-open;
+                            clicked => { root.go(6); }
+                        }
+                        NavItem {
+                            label: @tr("Settings");
+                            icon: @image-url("icons/settings.svg");
+                            active: (Store.page == 3 || (Store.page == 4 && Store.system-from == 3)) && !Store.details-open;
+                            clicked => { root.go(3); }
+                        }
+                        NavItem {
+                            label: TipsWords.title;
+                            icon: @image-url("icons/tips.svg");
+                            // New since the page was last open.
+                            badge: Store.tips-new;
+                            badge-said: TipsWords.new-said;
+                            active: Store.page == 5 && !Store.details-open;
+                            clicked => { Store.open-tips(); }
+                        }
+                        Rectangle { vertical-stretch: 1; }
+                        // What the store is doing, in view from every page: the first
+                        // thing under way, and the way to the whole list.
+                        if Store.activity-running > 0 : Rectangle {
+                            height: 62px;
+                            border-radius: Theme.corner-large;
+                            background: act-ta.has-hover ? Theme.surface-2 : Theme.surface;
+                            border-width: 1px;
+                            border-color: Theme.stroke;
+                            accessible-role: button;
+                            accessible-label: @tr("Activity: {}", Store.activity[0].name);
+                            accessible-action-default => { root.go(2); }
+                            act-ta := Press {
+                                mouse-cursor: pointer;
+                                clicked => { root.go(2); }
                             }
-                            Text { text: Store.activity[0].status; color: Theme.text-dim; font-size: Theme.text-tiny; overflow: elide; }
-                            ProgressBar { value: Store.activity[0].progress; height: 4px; accessible-label: Store.activity[0].name; accessible-value: round(max(0, Store.activity[0].progress) * 100); accessible-value-minimum: 0; accessible-value-maximum: 100; }
+                            VerticalLayout {
+                                padding: 10px;
+                                padding-left: 12px;
+                                padding-right: 12px;
+                                spacing: 4px;
+                                alignment: center;
+                                Text {
+                                    text: Store.activity[0].name + (Store.activity-running > 1 ? "  " + @tr("+{} more", Store.activity-running - 1) : "");
+                                    color: Theme.text;
+                                    font-size: Theme.text-small;
+                                    font-weight: 600;
+                                    overflow: elide;
+                                }
+                                Text { text: Store.activity[0].status; color: Theme.text-dim; font-size: Theme.text-tiny; overflow: elide; }
+                                ProgressBar { value: Store.activity[0].progress; height: 4px; accessible-label: Store.activity[0].name; accessible-value: round(max(0, Store.activity[0].progress) * 100); accessible-value-minimum: 0; accessible-value-maximum: 100; }
+                            }
                         }
-                    }
-                    // Or an install that failed while its page was not open, until it is.
-                    if Store.activity-running == 0 && Store.corner-failed && !(Store.details-open && Store.app.id == Store.corner-id) : InstallCorner {
-                        name: Store.corner-name;
-                        status: Store.corner-status;
-                        progress: Store.corner-progress;
-                        failed: true;
-                        width: parent.width;
-                        clicked => { Store.open(Store.corner-id); }
-                        // (Tab reaches it, as it does the card of what is under way.)
-                        Press {
-                            ring-radius: Theme.corner-large;
+                        // Or an install that failed while its page was not open, until it is.
+                        if Store.activity-running == 0 && Store.corner-failed && !(Store.details-open && Store.app.id == Store.corner-id) : InstallCorner {
+                            name: Store.corner-name;
+                            status: Store.corner-status;
+                            progress: Store.corner-progress;
+                            failed: true;
+                            width: parent.width;
                             clicked => { Store.open(Store.corner-id); }
+                            // (Tab reaches it, as it does the card of what is under way.)
+                            Press {
+                                ring-radius: Theme.corner-large;
+                                clicked => { Store.open(Store.corner-id); }
+                            }
+                        }
+                        if Store.demo : Rectangle {
+                            height: 30px;
+                            border-radius: Theme.corner-small;
+                            background: Theme.warn.with-alpha(0.14);
+                            Text { text: @tr("Demo catalogue"); color: Theme.warn; font-size: Theme.text-small; font-weight: 600; horizontal-alignment: center; vertical-alignment: center; }
+                        }
+                        Rectangle {
+                            height: 58px;
+                            border-radius: Theme.corner-large;
+                            background: dev-ta.has-hover ? Theme.surface-2 : Theme.surface;
+                            border-width: 1px;
+                            border-color: Theme.stroke;
+                            accessible-role: button;
+                            accessible-label: Store.device-trouble != "" ? Store.device-name + ". " + Store.device-trouble + "." : @tr("{}. Everything shown works here.", Store.device-name);
+                            accessible-action-default => { root.open-device(); }
+                            dev-ta := Press {
+                                mouse-cursor: pointer;
+                                clicked => { root.open-device(); }
+                            }
+                            VerticalLayout {
+                                padding-left: 12px;
+                                padding-right: 12px;
+                                alignment: center;
+                                spacing: 3px;
+                                Text { text: Store.device-name; color: Theme.text; font-size: Theme.text-body; font-weight: 600; overflow: elide; }
+                                Text { text: Store.device-trouble != "" ? Store.device-trouble : @tr("Everything shown works here"); color: Store.device-trouble != "" ? Theme.warn : Theme.text-dim; font-size: Theme.text-tiny; overflow: elide; }
+                            }
                         }
                     }
-                    if Store.demo : Rectangle {
-                        height: 30px;
-                        border-radius: Theme.corner-small;
-                        background: Theme.warn.with-alpha(0.14);
-                        Text { text: @tr("Demo catalogue"); color: Theme.warn; font-size: Theme.text-small; font-weight: 600; horizontal-alignment: center; vertical-alignment: center; }
+                }
+                Rectangle { width: 1px; background: Theme.stroke; }
+
+                // ---- content ----
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    // The tabs of the home page (or the way back) at the left, the search at the
+                    // right, on every page in the same place. They stay however far down the page
+                    // goes. Where the window is too narrow for both, the search has a line to
+                    // itself, above the tabs.
+                    top := Rectangle {
+                        property <length> room: self.width - 64px;
+                        property <bool> tabs-shown: Store.page == 0 && !Store.details-open && !root.row-open;
+                        property <bool> two-lines: tabs.whole > 0px && tabs.whole + 24px + 280px > self.room;
+                        height: self.two-lines ? 122px : 70px;
+                        if Store.details-open || Store.page == 1 || root.row-open : Rectangle {
+                            x: 32px;
+                            y: 18px;
+                            width: 42px;
+                            height: 42px;
+                            border-radius: 21px;
+                            background: back-ta.has-hover ? Theme.surface-2 : Theme.surface;
+                            border-width: 1px;
+                            border-color: Theme.stroke;
+                            accessible-role: button;
+                            accessible-label: @tr("Back");
+                            accessible-action-default => { root.back(); }
+                            back-ta := Press {
+                                mouse-cursor: pointer;
+                                clicked => { root.back(); }
+                            }
+                            Image { source: @image-url("icons/back.svg"); colorize: Theme.text; width: 18px; height: 18px; }
+                        }
+                        tabs := HomeTabs {
+                            shown: top.tabs-shown;
+                            x: 32px;
+                            y: top.two-lines ? 70px : 18px;
+                            width: min(self.whole, top.room);
+                        }
+                        search := SearchField {
+                            x: parent.width - 32px - self.width;
+                            y: 18px;
+                            width: top.two-lines ? top.room : min(400px, top.room - max(56px, tabs.whole + 24px));
+                            text <=> Store.query;
+                            // Without its keys where they would be cut in the middle.
+                            placeholder: hint.preferred-width <= self.width - 52px ? hint.text : @tr("Search, or paste a project link");
+                            accepted(text) => {
+                                if (text != "") {
+                                    Store.search(text);
+                                    return;
+                                }
+                                // With nothing typed: the search page, with the last searches and
+                                // the sources. (A category being browsed is put away first.)
+                                if (Store.browsed.id != "") {
+                                    Store.leave-search();
+                                }
+                                root.go(1);
+                            }
+                            edited => { Store.typed(); }
+                        }
                     }
                     Rectangle {
-                        height: 58px;
-                        border-radius: Theme.corner-large;
-                        background: dev-ta.has-hover ? Theme.surface-2 : Theme.surface;
-                        border-width: 1px;
-                        border-color: Theme.stroke;
-                        accessible-role: button;
-                        accessible-label: Store.device-trouble != "" ? Store.device-name + ". " + Store.device-trouble + "." : @tr("{}. Everything shown works here.", Store.device-name);
-                        accessible-action-default => { root.open-device(); }
-                        dev-ta := Press {
-                            mouse-cursor: pointer;
-                            clicked => { root.open-device(); }
+                        vertical-stretch: 1;
+                        clip: true;
+                        if Store.details-open : FadeIn {
+                            DetailsBody { compact: false; }
                         }
-                        VerticalLayout {
-                            padding-left: 12px;
-                            padding-right: 12px;
-                            alignment: center;
-                            spacing: 3px;
-                            Text { text: Store.device-name; color: Theme.text; font-size: Theme.text-body; font-weight: 600; overflow: elide; }
-                            Text { text: Store.device-trouble != "" ? Store.device-trouble : @tr("Everything shown works here"); color: Store.device-trouble != "" ? Theme.warn : Theme.text-dim; font-size: Theme.text-tiny; overflow: elide; }
-                        }
-                    }
-                }
-            }
-            Rectangle { width: 1px; background: Theme.stroke; }
 
-            // ---- content ----
-            VerticalLayout {
-                horizontal-stretch: 1;
-                HorizontalLayout {
-                    padding-left: 32px;
-                    padding-right: 32px;
-                    padding-top: 18px;
-                    padding-bottom: 10px;
-                    spacing: 14px;
-                    if Store.details-open || Store.page == 1 : Rectangle {
-                        width: 42px;
-                        height: 42px;
-                        border-radius: 21px;
-                        background: back-ta.has-hover ? Theme.surface-2 : Theme.surface;
-                        border-width: 1px;
-                        border-color: Theme.stroke;
-                        accessible-role: button;
-                        accessible-label: @tr("Back");
-                        accessible-action-default => { root.back(); }
-                        back-ta := Press {
-                            mouse-cursor: pointer;
-                            clicked => { root.back(); }
+                        // The browse pages stay alive while details are open, so coming
+                        // back returns to the same scroll position.
+                        Appear {
+                            shown: !Store.details-open && Store.page == 0 && Store.home-tab == 4;
+                            ListenBody { shown: parent.shown; }
                         }
-                        Image { source: @image-url("icons/back.svg"); colorize: Theme.text; width: 18px; height: 18px; }
-                    }
-                    search := SearchField {
-                        // (All the room there is, up to what it needs.)
-                        horizontal-stretch: 1000;
-                        max-width: 560px;
-                        text <=> Store.query;
-                        // Without its keys where they would be cut in the middle.
-                        placeholder: hint.preferred-width <= self.width - 52px ? hint.text : @tr("Search, or paste a project link");
-                        accepted(text) => { Store.search(text); }
-                        edited => { Store.typed(); }
-                    }
-                    Rectangle { horizontal-stretch: 1; }
-                }
-
-                // The kinds stay under the search field however far down the page goes,
-                // so the person can change kind from anywhere on it.
-                if Store.page == 0 && !Store.details-open && Store.categories.length > 1 : HorizontalLayout {
-                    padding-left: 32px;
-                    padding-right: 32px;
-                    padding-bottom: 8px;
-                    ChipRow {
-                        height: 32px;
-                        ChoiceChip { text: @tr("All"); selected: Store.category == ""; clicked => { Store.category = ""; Store.browse-category(""); } }
-                        for name in Store.categories : ChoiceChip {
-                            text: name;
-                            selected: Store.category == name;
-                            clicked => { Store.category = name; Store.browse-category(name); }
-                        }
-                    }
-                }
-                Rectangle {
-                    vertical-stretch: 1;
-                    clip: true;
-                    if Store.details-open : FadeIn {
-                        DetailsBody { compact: false; }
-                    }
-
-                    // The browse pages stay alive while details are open, so coming
-                    // back returns to the same scroll position.
-                    Appear {
-                        shown: !Store.details-open && Store.page == 0;
-                        home-flick := Flickable {
-                            // "Refresh" at the end of the page starts it again from the top.
-                            property <int> top-tick: Store.home-top-tick;
-                            changed top-tick => { self.content-y = 0; }
-                            property <int> turn-tick: Store.turn-tick;
-                            changed turn-tick => {
-                                if (Store.page == 0 && !Store.details-open) {
-                                    self.content-y = Store.turned(self.content-y, self.height, self.content-height);
+                        Appear {
+                            shown: !Store.details-open && Store.page == 0 && Store.home-tab != 4;
+                            home-flick := Flickable {
+                                // "Refresh" at the end of the page starts it again from the top.
+                                property <int> top-tick: Store.home-top-tick;
+                                changed top-tick => {
+                                    self.from = 0;
+                                    self.content-y = 0;
                                 }
-                            }
-                            VerticalLayout {
-                                padding: 32px;
-                                padding-top: 14px;
-                                spacing: 18px;
-                                alignment: start;
-                                if Store.show-welcome : Welcome { compact: false; }
-                                if Store.ask-tv && !Store.show-welcome : TvQuestion { compact: false; }
-                                if Store.activity-running > 0 : ActivityStrip { }
-                                if Store.updates-count > 0 : UpdatesBanner { }
-                                if Store.picks.length > 0 && Store.category == "" && !Store.show-welcome : Picks { picks: Store.picks; looks: Store.pick-looks; }
-                                // In a layout of their own without spacing: a section that is
-                                // filtered out must take no room at all, and the page's spacing
-                                // around each of a dozen hidden ones adds up to a hole.
+                                // A row shown in full starts at its top; back from it, the page is
+                                // where it was left.
+                                // (Kept while every row is shown: once one is open, the page is shorter,
+                                // and is pulled up to its end before anything here is told.)
+                                property <length> from;
+                                changed content-y => {
+                                    if (Store.category == "") {
+                                        self.from = self.content-y;
+                                    }
+                                }
+                                property <string> opened: Store.category;
+                                changed opened => { self.content-y = self.opened != "" ? 0 : self.from; }
+                                property <int> turn-tick: Store.turn-tick;
+                                changed turn-tick => {
+                                    if (Store.page == 0 && !Store.details-open) {
+                                        self.content-y = Store.turned(self.content-y, self.height, self.content-height);
+                                    }
+                                }
                                 VerticalLayout {
-                                    spacing: 0px;
-                                    for section in Store.sections : VerticalLayout {
-                                        property <bool> in-view: Store.page == 0 && !Store.details-open && self.height > 0
-                                            && self.absolute-position.y < home-flick.absolute-position.y + home-flick.height
-                                            && self.absolute-position.y + self.height > home-flick.absolute-position.y;
-                                        // A row that comes into view says so: a website's icon is fetched
-                                        // from the site itself, so only for rows the person has seen.
-                                        changed in-view => { if (self.in-view) { Store.row-seen(section.title); } }
-                                    // What is on sale, as a banner of its own while every row is shown.
-                                    if Store.category == "" && section.look == 1 : VerticalLayout {
-                                        padding-bottom: 28px;
-                                        SaleBanner { section: section; }
-                                    }
-                                    // A big new version of something the person has.
-                                    if Store.category == "" && section.look == 2 : VerticalLayout {
-                                        padding-bottom: 28px;
-                                        NewVersionBanner { section: section; }
-                                    }
-                                    // One of the day's picks again, between rows.
-                                    if Store.category == "" && section.look == 4 : VerticalLayout {
-                                        padding-bottom: 28px;
-                                        OnePick { app: section.apps[0]; look: Store.pick-looks[section.pick]; }
-                                    }
-                                    // What is popular now across the stores, numbered.
-                                    if Store.category == "" && section.look == 10 : VerticalLayout {
-                                        padding-bottom: 28px;
-                                        TopChart { section: section; }
-                                    }
-                                    // A store said to stop asking for a while, and until when.
-                                    if Store.category == "" && section.look == 13 : VerticalLayout {
-                                        padding-bottom: 28px;
-                                        LimitBanner { title: section.title; note: section.note; signin: section.marked; sign-in => { Store.github-signin(); } }
-                                    }
-                                    // A few things that would make Crumpet Market work better here.
-                                    if Store.category == "" && section.look == 14 : VerticalLayout {
-                                        padding-bottom: 28px;
-                                        TipsBanners { section: section; }
-                                    }
-                                    // What is taking room on this device.
-                                    if Store.category == "" && section.look == 9 : VerticalLayout {
-                                        padding-bottom: 28px;
-                                        RoomPanel { section: section; }
-                                    }
-                                    // Where the person's apps come from, in the sources' colours.
-                                    if Store.category == "" && section.look == 8 : VerticalLayout {
-                                        padding-bottom: 28px;
-                                        SourcesPanel { section: section; }
-                                    }
-                                    // One review of one of the day's picks.
-                                    if Store.category == "" && section.look == 7 : VerticalLayout {
-                                        padding-bottom: 28px;
-                                        ReviewPanel { section: section; }
-                                    }
-                                    // What the makers of the person's apps wrote lately.
-                                    if Store.category == "" && section.look == 6 : VerticalLayout {
-                                        padding-bottom: 28px;
-                                        NewsPanel { section: section; }
-                                    }
-                                    // Apps that do the same job as one the person has, as a table.
-                                    if Store.category == "" && section.look == 5 : VerticalLayout {
-                                        padding-bottom: 28px;
-                                        SideBySide { section: section; narrow: root.width < 1060px; }
-                                    }
-                                    if section.look != 4 && section.look != 14 && ((Store.category == "" && section.look != 1 && section.look != 2 && section.look != 5 && section.look != 6 && section.look != 7 && section.look != 8 && section.look != 9 && section.look != 10 && section.look != 13) || Store.category == section.title) : VerticalLayout {
-                                        spacing: 14px;
-                                        padding-bottom: 28px;
-                                        HorizontalLayout {
-                                            spacing: 12px;
-                                            if section.marked : VerticalLayout {
-                                                alignment: start;
-                                                padding-top: 8px;
-                                                Rectangle {
-                                                    width: 10px;
-                                                    height: 10px;
-                                                    border-radius: 5px;
-                                                    background: Theme.source-hues[section.apps[0].source-hue];
-                                                }
-                                            }
-                                            VerticalLayout {
-                                                alignment: center;
-                                                spacing: 2px;
-                                                Heading { text: section.title; }
-                                                if section.note != "" : Text {
-                                                    text: section.note;
-                                                    color: Theme.text-dim;
-                                                    font-size: Theme.text-body;
-                                                    overflow: elide;
-                                                }
-                                            }
-                                            Rectangle { horizontal-stretch: 1; }
-                                            // The start of each section; the rest is one press away.
-                                            // (Hidden rather than left out: whether it is needed depends on
-                                            // how many tiles fit, which the layout must not depend on.)
-                                            ChoiceChip {
-                                                visible: Store.category == "" && section.apps.length > grid.shown;
-                                                text: @tr("Show all {}", section.apps.length);
-                                                selected: false;
-                                                accessible-item-selectable: false;
-                                                accessible-label: @tr("Show all {0} in {1}", section.apps.length, section.title);
-                                                clicked => { Store.category = section.title; Store.browse-category(section.title); }
+                                    padding: 32px;
+                                    padding-top: 14px;
+                                    spacing: 18px;
+                                    alignment: start;
+                                    if Store.show-welcome : Welcome { compact: false; }
+                                    if Store.ask-tv && !Store.show-welcome : TvQuestion { compact: false; }
+                                    if Store.activity-running > 0 : ActivityStrip { }
+                                    if Store.updates-count > 0 : UpdatesBanner { }
+                                    if Store.picks.length > 0 && Store.category == "" && !Store.show-welcome : Picks { picks: Store.picks; looks: Store.pick-looks; }
+                                    // In a layout of their own without spacing: a section that is
+                                    // filtered out must take no room at all, and the page's spacing
+                                    // around each of a dozen hidden ones adds up to a hole.
+                                    VerticalLayout {
+                                        spacing: 0px;
+                                        for section[at] in Store.sections : VerticalLayout {
+                                            property <bool> in-view: Store.page == 0 && !Store.details-open && self.height > 0
+                                                && self.absolute-position.y < home-flick.absolute-position.y + home-flick.height
+                                                && self.absolute-position.y + self.height > home-flick.absolute-position.y;
+                                            // A row that comes into view says so: a website's icon is fetched
+                                            // from the site itself, so only for rows the person has seen.
+                                            changed in-view => { if (self.in-view) { Store.row-seen(section.title); } }
+                                            // So does another put in its place (one of the tabs was pressed), and one that
+                                            // has become the last: that is what brings the rows after it.
+                                            property <string> row-title: section.title;
+                                            changed row-title => { if (self.in-view) { Store.row-seen(section.title); } }
+                                            property <bool> last-in-view: self.in-view && at == Store.sections.length - 1;
+                                            changed last-in-view => { if (self.last-in-view) { Store.row-seen(section.title); } }
+                                        // What usually costs money and is free for a while.
+                                        if Store.category == "" && section.look == 15 : VerticalLayout {
+                                            padding-bottom: 28px;
+                                            GiveawayBanner {
+                                                games: Store.home-giveaways;
+                                                art(one, large) => { large ? Store.picture-at(one.id, one.picture, 5, Store.pictures-tick) : one.picture }
+                                                chosen(id) => { Store.open(id); }
+                                                all => { Store.category = section.title; Store.browse-category(section.title); }
                                             }
                                         }
-                                        grid := CardGrid { apps: section.apps; max-rows: Store.category == "" ? 2 : 0; }
-                                    }
-                                    }
-                                }
-                                // The end, once every source has no more to bring: a way back
-                                // up, and one to fetch it all afresh.
-                                if Store.home-ended && Store.category == "" && Store.sections.length > 0 : HorizontalLayout {
-                                    padding-top: 8px;
-                                    padding-bottom: 28px;
-                                    Rectangle {
-                                        border-radius: Theme.corner-large;
-                                        background: Theme.surface;
-                                        border-width: 1px;
-                                        border-color: Theme.stroke;
-                                        HorizontalLayout {
-                                            padding: 18px;
-                                            spacing: 10px;
-                                            VerticalLayout {
-                                                horizontal-stretch: 1;
-                                                alignment: center;
-                                                spacing: 2px;
-                                                Text { text: @tr("You have reached the end"); color: Theme.text; font-size: Theme.text-field; font-weight: 700; wrap: word-wrap; }
-                                                Text { text: Store.home-end-note; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; }
+                                        // What is on sale, as a banner of its own while every row is shown.
+                                        if Store.category == "" && section.look == 1 : VerticalLayout {
+                                            padding-bottom: 28px;
+                                            SaleBanner { section: section; }
+                                        }
+                                        // A big new version of something the person has.
+                                        if Store.category == "" && section.look == 2 : VerticalLayout {
+                                            padding-bottom: 28px;
+                                            NewVersionBanner { section: section; }
+                                        }
+                                        // One of the day's picks again, between rows.
+                                        if Store.category == "" && section.look == 4 : VerticalLayout {
+                                            padding-bottom: 28px;
+                                            OnePick { app: section.apps[0]; look: Store.pick-looks[section.pick]; }
+                                        }
+                                        // What is popular now across the stores, numbered.
+                                        if Store.category == "" && section.look == 10 : VerticalLayout {
+                                            padding-bottom: 28px;
+                                            TopChart { section: section; }
+                                        }
+                                        // A store said to stop asking for a while, and until when.
+                                        if Store.category == "" && section.look == 13 : VerticalLayout {
+                                            padding-bottom: 28px;
+                                            LimitBanner { title: section.title; note: section.note; signin: section.marked; sign-in => { Store.github-signin(); } }
+                                        }
+                                        // A few things that would make Crumpet Market work better here.
+                                        if Store.category == "" && section.look == 14 : VerticalLayout {
+                                            padding-bottom: 28px;
+                                            TipsBanners { section: section; }
+                                        }
+                                        // What is taking room on this device.
+                                        if Store.category == "" && section.look == 9 : VerticalLayout {
+                                            padding-bottom: 28px;
+                                            RoomPanel { section: section; }
+                                        }
+                                        // Where the person's apps come from, in the sources' colours.
+                                        if Store.category == "" && section.look == 8 : VerticalLayout {
+                                            padding-bottom: 28px;
+                                            SourcesPanel { section: section; }
+                                        }
+                                        // One review of one of the day's picks.
+                                        if Store.category == "" && section.look == 7 : VerticalLayout {
+                                            padding-bottom: 28px;
+                                            ReviewPanel { section: section; }
+                                        }
+                                        // What the makers of the person's apps wrote lately.
+                                        if Store.category == "" && section.look == 6 : VerticalLayout {
+                                            padding-bottom: 28px;
+                                            NewsPanel { section: section; }
+                                        }
+                                        // Apps that do the same job as one the person has, as a table.
+                                        if Store.category == "" && section.look == 5 : VerticalLayout {
+                                            padding-bottom: 28px;
+                                            SideBySide { section: section; narrow: root.width < 1060px; }
+                                        }
+                                        if section.look != 4 && section.look != 14 && ((Store.category == "" && section.look != 1 && section.look != 2 && section.look != 5 && section.look != 6 && section.look != 7 && section.look != 8 && section.look != 9 && section.look != 10 && section.look != 13 && section.look != 15) || Store.category == section.title) : VerticalLayout {
+                                            spacing: 14px;
+                                            padding-bottom: 28px;
+                                            HorizontalLayout {
+                                                spacing: 12px;
+                                                if section.marked : VerticalLayout {
+                                                    alignment: start;
+                                                    padding-top: 8px;
+                                                    Rectangle {
+                                                        width: 10px;
+                                                        height: 10px;
+                                                        border-radius: 5px;
+                                                        background: Theme.source-hues[section.apps[0].source-hue];
+                                                    }
+                                                }
+                                                if section.kind != "" : CategoryMark { kind: section.kind; size: 40px; }
+                                                VerticalLayout {
+                                                    alignment: center;
+                                                    spacing: 2px;
+                                                    Heading { text: section.title; }
+                                                    if section.note != "" : Text {
+                                                        text: section.note;
+                                                        color: Theme.text-dim;
+                                                        font-size: Theme.text-body;
+                                                        overflow: elide;
+                                                    }
+                                                }
+                                                Rectangle { horizontal-stretch: 1; }
+                                                // The start of each section; the rest is one press away.
+                                                // (Hidden rather than left out: whether it is needed depends on
+                                                // how many tiles fit, which the layout must not depend on.)
+                                                ChoiceChip {
+                                                    visible: Store.category == "" && section.apps.length > grid.shown;
+                                                    text: @tr("Show all {}", section.apps.length);
+                                                    selected: false;
+                                                    accessible-item-selectable: false;
+                                                    accessible-label: @tr("Show all {0} in {1}", section.apps.length, section.title);
+                                                    clicked => { Store.category = section.title; Store.browse-category(section.title); }
+                                                }
                                             }
-                                            VerticalLayout {
-                                                alignment: center;
-                                                ChoiceChip { text: @tr("Back to top"); selected: true; accessible-item-selectable: false; clicked => { home-flick.content-y = 0; } }
-                                            }
-                                            VerticalLayout {
-                                                alignment: center;
-                                                ChoiceChip { text: @tr("Refresh"); selected: false; accessible-item-selectable: false; clicked => { Store.home-refresh(); } }
+                                            grid := CardGrid { apps: section.apps; max-rows: Store.category == "" ? 2 : 0; }
+                                        }
+                                        }
+                                    }
+                                    // The end, once every source has no more to bring: a way back
+                                    // up, and one to fetch it all afresh.
+                                    if Store.home-ended && Store.category == "" && Store.sections.length > 0 : HorizontalLayout {
+                                        padding-top: 8px;
+                                        padding-bottom: 28px;
+                                        Rectangle {
+                                            border-radius: Theme.corner-large;
+                                            background: Theme.surface;
+                                            border-width: 1px;
+                                            border-color: Theme.stroke;
+                                            HorizontalLayout {
+                                                padding: 18px;
+                                                spacing: 10px;
+                                                VerticalLayout {
+                                                    horizontal-stretch: 1;
+                                                    alignment: center;
+                                                    spacing: 2px;
+                                                    Text { text: @tr("You have reached the end"); color: Theme.text; font-size: Theme.text-field; font-weight: 700; wrap: word-wrap; }
+                                                    Text { text: Store.home-end-note; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; }
+                                                }
+                                                VerticalLayout {
+                                                    alignment: center;
+                                                    ChoiceChip { text: @tr("Back to top"); selected: true; accessible-item-selectable: false; clicked => { home-flick.content-y = 0; } }
+                                                }
+                                                VerticalLayout {
+                                                    alignment: center;
+                                                    ChoiceChip { text: @tr("Refresh"); selected: false; accessible-item-selectable: false; clicked => { Store.home-refresh(); } }
+                                                }
                                             }
                                         }
                                     }
-                                }
-                                if Store.sections.length == 0 : EmptyState {
-                                    title: @tr("Nothing featured for this device yet");
-                                    body: @tr("Search for an app by name, or paste a project link.");
-                                    action: @tr("Search");
-                                    acted => {
-                                        Store.page = 1;
-                                        search.grab-focus();
+                                    if Store.sections.length == 0 : EmptyState {
+                                        title: @tr("Nothing featured for this device yet");
+                                        body: @tr("Search for an app by name, or paste a project link.");
+                                        action: @tr("Search");
+                                        acted => {
+                                            Store.page = 1;
+                                            search.grab-focus();
+                                        }
                                     }
                                 }
                             }
                         }
-                    }
 
-                    Appear {
-                        shown: !Store.details-open && Store.page == 1;
-                        Flickable {
-                            flicked => { Store.results-held = true; }
-                            property <int> turn-tick: Store.turn-tick;
-                            changed turn-tick => {
-                                if (Store.page == 1 && !Store.details-open) {
-                                    self.content-y = Store.turned(self.content-y, self.height, self.content-height);
+                        Appear {
+                            shown: !Store.details-open && Store.page == 1;
+                            Flickable {
+                                flicked => { Store.results-held = true; }
+                                property <int> turn-tick: Store.turn-tick;
+                                changed turn-tick => {
+                                    if (Store.page == 1 && !Store.details-open) {
+                                        self.content-y = Store.turned(self.content-y, self.height, self.content-height);
+                                    }
                                 }
-                            }
-                            // A column on a wide screen, as an app's page is: at most
-                            // 1240 wide and nine tenths of the window.
-                            property <length> side: max(32px, (self.width - min(1240px, self.width * 0.9)) / 2);
-                            VerticalLayout {
-                                padding: 32px;
-                                padding-left: parent.side;
-                                padding-right: parent.side;
-                                padding-top: 14px;
-                                spacing: 14px;
-                                alignment: start;
-                                Heading {
-                                    text: Store.searching ? @tr("Searching…") : Store.searched && Store.query != "" ? @tr("Results for “{}”", Store.query) : Store.searched ? @tr("Results") : @tr("Search");
-                                    accessible-live-region: AccessibleLiveness.polite;
-                                }
-                                if Store.searching : Busy { }
-                                if Store.absent-title != "" && !Store.searching : NotOffered { }
-                                if Store.search-note != "" && !Store.searching : Text {
-                                    text: Store.search-note;
-                                    accessible-live-region: AccessibleLiveness.polite;
-                                    color: Theme.text-dim;
-                                    font-size: Theme.text-body;
-                                    wrap: word-wrap;
-                                }
-                                if Store.browse-sources.length > 1 && !Store.searching && (!Store.searched || Store.pinned-source != "") : SourceBrowser { }
-                                if Store.game-kinds.length > 0 && !Store.searching : GameKinds { }
-                                if Store.result-sources.length > 1 && !Store.searching && Store.pinned-source == "" : SourceFilter { }
-                                if Store.result-kinds.length > 1 && !Store.searching : KindFilter { }
-                                if Store.results-found > 1 && !Store.searching : ResultOrder { }
-                                if Store.search-error != "" && !Store.searching : Rectangle {
-                                    height: err.preferred-height + 24px;
-                                    border-radius: Theme.corner-large;
-                                    background: Theme.bad.with-alpha(0.1);
-                                    err := Text {
-                                        x: 14px;
-                                        width: parent.width - 28px;
-                                        text: Store.search-error;
-                                        accessible-live-region: AccessibleLiveness.assertive;
-                                        color: Theme.bad;
+                                // A column on a wide screen, as an app's page is: at most
+                                // 1240 wide and nine tenths of the window.
+                                property <length> side: max(32px, (self.width - min(1240px, self.width * 0.9)) / 2);
+                                VerticalLayout {
+                                    padding: 32px;
+                                    padding-left: parent.side;
+                                    padding-right: parent.side;
+                                    padding-top: 14px;
+                                    spacing: 14px;
+                                    alignment: start;
+                                    if Store.browsed.id != "" && Store.page == 1 : CategoryBanner { }
+                                    if Store.browsed.id == "" : Heading {
+                                        text: Store.searching ? @tr("Searching…") : Store.searched && Store.query != "" ? @tr("Results for “{}”", Store.query) : Store.searched ? @tr("Results") : @tr("Search");
+                                        accessible-live-region: AccessibleLiveness.polite;
+                                    }
+                                    if Store.searching : Busy { }
+                                    if Store.absent-title != "" && !Store.searching : NotOffered { }
+                                    if Store.search-note != "" && !Store.searching : Text {
+                                        text: Store.search-note;
+                                        accessible-live-region: AccessibleLiveness.polite;
+                                        color: Theme.text-dim;
                                         font-size: Theme.text-body;
                                         wrap: word-wrap;
-                                        vertical-alignment: center;
                                     }
-                                }
-                                if !Store.searched && !Store.searching : VerticalLayout {
-                                    spacing: 14px;
-                                    Text {
-                                        text: @tr("Type a name and press Enter, or paste a link to a project. Only apps that work on this device are listed.");
-                                        color: Theme.text-dim;
-                                        font-size: Theme.text-label;
-                                        wrap: word-wrap;
+                                    if Store.browse-sources.length > 1 && !Store.searching && (!Store.searched || Store.pinned-source != "") : SourceBrowser { }
+                                    if Store.game-kinds.length > 0 && Store.page == 1 : GameKinds { }
+                                    if Store.result-sources.length > 1 && !Store.searching && Store.pinned-source == "" : SourceFilter { }
+                                    if Store.result-kinds.length > 1 && !Store.searching : KindFilter { }
+                                    if Store.results-found > 1 && !Store.searching : ResultOrder { }
+                                    if Store.search-error != "" && !Store.searching : Rectangle {
+                                        height: err.preferred-height + 24px;
+                                        border-radius: Theme.corner-large;
+                                        background: Theme.bad.with-alpha(0.1);
+                                        err := Text {
+                                            x: 14px;
+                                            width: parent.width - 28px;
+                                            text: Store.search-error;
+                                            accessible-live-region: AccessibleLiveness.assertive;
+                                            color: Theme.bad;
+                                            font-size: Theme.text-body;
+                                            wrap: word-wrap;
+                                            vertical-alignment: center;
+                                        }
                                     }
-                                }
-                                // Every kind of app, for whoever would sooner look than type:
-                                // before a search, and after one that found nothing.
-                                if Store.tv-categories.length > 0 && !Store.searching && Store.results.length == 0 : VerticalLayout {
-                                    spacing: 8px;
-                                    Text { text: @tr("Browse by kind"); color: Theme.text-dim; font-size: Theme.text-small; font-weight: 700; }
-                                    ChipRow {
+                                    if !Store.searched && !Store.searching : VerticalLayout {
+                                        spacing: 14px;
+                                        Text {
+                                            text: @tr("Type a name and press Enter, or paste a link to a project. Only apps that work on this device are listed.");
+                                            color: Theme.text-dim;
+                                            font-size: Theme.text-label;
+                                            wrap: word-wrap;
+                                        }
+                                    }
+                                    if Store.recent.length > 0 && !Store.searching && Store.browsed.id == "" : ChipRow {
                                         height: 32px;
-                                        for kind in Store.tv-categories : ChoiceChip {
-                                            text: kind.name;
-                                            accessible-label: @tr("Browse {}", kind.name);
+                                        VerticalLayout {
+                                            alignment: center;
+                                            Text { text: @tr("Recent"); color: Theme.text-dim; font-size: Theme.text-small; font-weight: 700; }
+                                        }
+                                        for q in Store.recent : ChoiceChip {
+                                            text: q;
+                                            accessible-label: @tr("Search again for {}", q);
                                             accessible-item-selectable: false;
-                                            clicked => { Store.open(kind.id); }
+                                            clicked => {
+                                                Store.query = q;
+                                                Store.search(q);
+                                            }
                                         }
                                     }
-                                }
-                                if Store.recent.length > 0 && !Store.searching : ChipRow {
-                                    height: 32px;
-                                    VerticalLayout {
-                                        alignment: center;
-                                        Text { text: @tr("Recent"); color: Theme.text-dim; font-size: Theme.text-small; font-weight: 700; }
+                                    // Every kind of app, for whoever would sooner look than type:
+                                    // before a search, and after one that found nothing.
+                                    if Store.tv-categories.length > 0 && !Store.searching && Store.results.length == 0 && Store.page == 1 : VerticalLayout {
+                                        spacing: 10px;
+                                        Text { text: @tr("Browse by kind"); color: Theme.text-dim; font-size: Theme.text-small; font-weight: 700; }
+                                        CategoryGrid { }
                                     }
-                                    for q in Store.recent : ChoiceChip {
-                                        text: q;
-                                        accessible-label: @tr("Search again for {}", q);
-                                        accessible-item-selectable: false;
-                                        clicked => {
-                                            Store.query = q;
-                                            Store.search(q);
+                                    // A search's results one to a line, each saying why it was
+                                    // found; a kind or a source browsed in full stays a grid.
+                                    if Store.results.length > 0 && Store.results[0].matched != "" : VerticalLayout {
+                                        spacing: 10px;
+                                        for app[i] in Store.results : HorizontalLayout {
+                                            if app.under : UnderLine { width: 44px; above: 10px; goes-on: i + 1 < Store.results.length && Store.results[i + 1].under; }
+                                            ResultRow {
+                                                app: app;
+                                                narrow: root.width < 1080px;
+                                                pointed => { Store.results-held = true; }
+                                                clicked => { if (!Store.results-just-moved) { Store.open(app.id); } }
+                                            }
                                         }
                                     }
-                                }
-                                // A search's results one to a line, each saying why it was
-                                // found; a kind or a source browsed in full stays a grid.
-                                if Store.results.length > 0 && Store.results[0].matched != "" : VerticalLayout {
-                                    spacing: 10px;
-                                    for app[i] in Store.results : HorizontalLayout {
-                                        if app.under : UnderLine { width: 44px; above: 10px; goes-on: i + 1 < Store.results.length && Store.results[i + 1].under; }
-                                        ResultRow {
-                                            app: app;
-                                            narrow: root.width < 1080px;
-                                            pointed => { Store.results-held = true; }
-                                            clicked => { if (!Store.results-just-moved) { Store.open(app.id); } }
-                                        }
+                                    if Store.results.length == 0 || Store.results[0].matched == "" : CardGrid { apps: Store.results; }
+                                    if Store.searched && !Store.searching && Store.results.length == 0 && Store.search-error == "" && Store.absent-title == "" : EmptyState {
+                                        title: @tr("No apps for this device");
+                                        body: @tr("Try a different name, or check the spelling. Projects without a file for {} are left out.", Store.platform-title);
                                     }
-                                }
-                                if Store.results.length == 0 || Store.results[0].matched == "" : CardGrid { apps: Store.results; }
-                                if Store.searched && !Store.searching && Store.results.length == 0 && Store.search-error == "" && Store.absent-title == "" : EmptyState {
-                                    title: @tr("No apps for this device");
-                                    body: @tr("Try a different name, or check the spelling. Projects without a file for {} are left out.", Store.platform-title);
                                 }
                             }
                         }
-                    }
 
-                    Appear {
-                        shown: !Store.details-open && Store.page == 2;
-                        LibraryBody { compact: false; widest: 860px; }
-                    }
-                    Appear {
-                        shown: !Store.details-open && Store.page == 6;
-                        PluginsBody { compact: false; widest: 1040px; }
-                    }
-                    // Settings and the device page, which is listed among them.
-                    Appear {
-                        shown: !Store.details-open && (Store.page == 3 || Store.page == 4);
-                        SettingsBody { compact: false; widest: 760px; }
-                    }
-                    Appear {
-                        shown: !Store.details-open && Store.page == 5;
-                        TipsBody { compact: false; widest: 760px; }
+                        // Every category, each with its picture.
+                        Appear {
+                            shown: !Store.details-open && Store.page == 7;
+                            Flickable {
+                                property <int> turn-tick: Store.turn-tick;
+                                changed turn-tick => {
+                                    if (Store.page == 7 && !Store.details-open) {
+                                        self.content-y = Store.turned(self.content-y, self.height, self.content-height);
+                                    }
+                                }
+                                property <length> side: max(32px, (self.width - min(1240px, self.width * 0.9)) / 2);
+                                VerticalLayout {
+                                    padding: 32px;
+                                    padding-left: parent.side;
+                                    padding-right: parent.side;
+                                    padding-top: 14px;
+                                    spacing: 14px;
+                                    alignment: start;
+                                    Heading { text: @tr("Categories"); }
+                                    if Store.page == 7 : CategoryGrid { }
+                                }
+                            }
+                        }
+
+                        Appear {
+                            shown: !Store.details-open && Store.page == 2;
+                            LibraryBody { compact: false; widest: 860px; }
+                        }
+                        Appear {
+                            shown: !Store.details-open && Store.page == 6;
+                            PluginsBody { compact: false; widest: 1040px; }
+                        }
+                        // Settings and the device page, which is listed among them.
+                        Appear {
+                            shown: !Store.details-open && (Store.page == 3 || Store.page == 4);
+                            SettingsBody { compact: false; widest: 760px; }
+                        }
+                        Appear {
+                            shown: !Store.details-open && Store.page == 5;
+                            TipsBody { compact: false; widest: 760px; }
+                        }
                     }
                 }
             }
+            // What is playing, under everything.
+            playing := SoundBar { }
         }
         // (Among what hears the keys, so that Escape is heard while "Show" on it has
         // the keyboard.)
-        Toast { }
+        // (Over the bar of what plays, not on it.)
+        Toast { bottom: 24px + playing.preferred-height; }
     }
 }
