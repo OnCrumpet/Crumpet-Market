@@ -3,8 +3,10 @@
 //! left short by it, with until when. It goes by itself once that time has come, and
 //! what came up short is asked for again then.
 
+use crate::home_tabs::HomeTab;
 use crate::i18n::tr;
 use crate::{App, AppWindow, Section, Store};
+use crumpet_fetch::http::Spent;
 use slint::ComponentHandle;
 use std::sync::atomic::Ordering;
 
@@ -13,13 +15,12 @@ const GITHUB: &str = "GitHub"; // (not shown)
 
 impl App {
     /// What the banner says, set for the pages that show it; and Home's row of it,
-    /// while there is something to say.
-    pub(crate) fn limit_row(&self, ui: &AppWindow) -> Option<Section> {
+    /// while there is something to say that matters under the tab Home is on.
+    pub(crate) fn limit_row(&self, ui: &AppWindow, tab: HomeTab) -> Option<Section> {
         let store = ui.global::<Store>();
         let spent = self.catalog().spent();
         let signed_in = !self.state().sign_ins.github_token.trim().is_empty();
-        let first = spent.iter().find(|s| s.source == GITHUB).or(spent.first());
-        let (title, note, signin) = match first {
+        let said_of = |first: Option<&Spent>| match first {
             None => (String::new(), String::new(), false),
             Some(s) if s.source == GITHUB => {
                 let mut note = tr("Apps from GitHub can't be looked up until {}.").replacen("{}", &clock(s.until), 1);
@@ -39,6 +40,8 @@ impl App {
                 false,
             ),
         };
+        // (GitHub's first, where it is one of several: signing in may do something about it.)
+        let (title, note, signin) = said_of(spent.iter().find(|s| s.source == GITHUB).or(spent.first()));
         if store.get_limit_title().as_str() != title || store.get_limit_note().as_str() != note {
             store.set_limit_title(title.clone().into());
             store.set_limit_note(note.clone().into());
@@ -47,6 +50,8 @@ impl App {
         if let Some(until) = spent.iter().map(|s| s.until).max() {
             self.wake_at(ui, until);
         }
+        let mut here = spent.iter().filter(|s| tab.misses(&s.source));
+        let (title, note, signin) = said_of(here.clone().find(|s| s.source == GITHUB).or(here.next()));
         // On a TV the banner is a row the remote stops on, with its button where it has
         // one: what it holds is that. (The desk and the phone draw their own button.)
         let button = crate::AppCard {

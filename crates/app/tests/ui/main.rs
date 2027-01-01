@@ -13,7 +13,7 @@ use crumpet_fetch::Platform;
 use crumpet_fetch_install::install::Dirs;
 use crumpet_market::state::State;
 use crumpet_market::{
-    build, App, AppCard, AppWindow, Options, PickLook, Shell, SourceChoice, Store, Theme, VersionChoice,
+    build, App, AppCard, AppWindow, HomeTabChoice, Options, PickLook, Shell, SourceChoice, Store, Theme, VersionChoice,
 };
 use i_slint_backend_testing::{ElementHandle, ElementRoot};
 use slint::platform::{Key, PointerEventButton, WindowEvent};
@@ -658,13 +658,8 @@ fn assert_fits(s: &Session, what: &str) {
         for element in root.query_descendants().match_accessible_role(role).find_all() {
             let right = element.absolute_position().x + element.size().width;
             let label = element.accessible_label().unwrap_or_default();
-            // The row of filters above the lists scrolls sideways: its chips may run
-            // past the edge, and how many fit depends on the font.
-            if s.store().get_categories().iter().any(|name| name == label) {
-                continue;
-            }
-            // So do the rows under a search: the orders to sort by, and the sources
-            // that can be browsed by themselves.
+            // The rows under a search scroll sideways, and how many fit depends on the
+            // font: the orders to sort by, and the sources that can be browsed by themselves.
             let sideways = ["Best match", "Most popular", "Lowest price", "Highest price", "Free only", "All sources"];
             if sideways.contains(&label.as_str()) || label.starts_with("Browse ") {
                 continue;

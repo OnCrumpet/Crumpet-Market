@@ -352,14 +352,6 @@ msgctxt "VideosAsk"
 msgid "Agree and show videos"
 msgstr "الموافقة وعرض مقاطع الفيديو"
 
-msgctxt "DesktopShell"
-msgid "All"
-msgstr "الكل"
-
-msgctxt "MobileShell"
-msgid "All"
-msgstr "الكل"
-
 msgctxt "SourceFilter"
 msgid "All"
 msgstr "الكل"

@@ -344,14 +344,6 @@ msgctxt "VideosAsk"
 msgid "Agree and show videos"
 msgstr "Accepter et afficher les vidéos"
 
-msgctxt "DesktopShell"
-msgid "All"
-msgstr "Tout"
-
-msgctxt "MobileShell"
-msgid "All"
-msgstr "Tout"
-
 msgctxt "SourceFilter"
 msgid "All"
 msgstr "Tout"

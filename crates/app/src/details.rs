@@ -2,6 +2,7 @@
 
 use crate::cards::{at_the_top, find_card, option_row, tint_for, CATEGORY_CARD, SYSTEM_CARD};
 use crate::gate::Guarded;
+use crate::home_tabs::HomeTab;
 use crate::pictures::{decode_picture, decode_screenshot, picture_for, picture_sizes, PICTURES};
 use crate::state::{now_unix, Favourite};
 use crate::text::{initials, l, links_beside, plain_about, plain_licence, plain_notes};
@@ -492,7 +493,7 @@ impl App {
                         app.show_glance(&store);
                         app.show_compare(&store);
                         // Short because a store said to stop asking: said so, with until when.
-                        app.limit_row(ui);
+                        app.limit_row(ui, HomeTab::Everything);
                         // One of several updates from the AUR: said, and the next begun.
                         if let Some(id) = for_aur {
                             let name = store.get_app().name.to_string();
