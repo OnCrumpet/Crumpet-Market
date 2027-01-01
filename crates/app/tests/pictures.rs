@@ -143,8 +143,9 @@ fn pictures_appear_are_cached_and_their_absence_is_harmless() {
     assert!(looks.row_count() > 0 && looks.iter().all(|look| [0, 128, 132].contains(&look.icon.size().width)));
     let drawn = |size| {
         let store = s.ui.global::<Store>();
-        let cards = store.get_sections().iter().flat_map(|section| section.apps.iter().collect::<Vec<_>>());
-        let tile = cards.into_iter().find(|card| card.name == "Tidewave").unwrap();
+        let sections = store.get_sections();
+        let mut cards = sections.iter().flat_map(|section| section.apps.iter().collect::<Vec<_>>());
+        let tile = cards.find(|card| card.name == "Tidewave").unwrap();
         store.invoke_picture_at(tile.id, tile.icon, size, 0).size().width
     };
     assert_eq!((drawn(1), drawn(2)), (88, 128));
