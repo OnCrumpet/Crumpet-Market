@@ -1765,16 +1765,46 @@ fn yours_on_home_is_not_from_one_store_alone() {
     assert_eq!(ids[..3], ["epic:ns00", "github:lumen-labs/lumen", "epic:ns01"], "{ids:?}");
 }
 
+/// Of a long row in a TV's Library the pictures near the remote are fetched, and not those far
+/// from it.
+#[test]
+fn a_long_rows_pictures_come_with_the_remote() {
+    let id = |n: u32| format!("flathub:org.example.Game{n:02}");
+    let marked: Vec<String> = (0..60).map(|n| format!(r#"{{"id":"{}","name":"Game {n:02}"}}"#, id(n))).collect();
+    let seed =
+        format!(r#"{{"settings":{{"welcomed":true,"reduce_motion":true}},"favourites":[{}]}}"#, marked.join(","));
+    let s = start_with("linux-tv", Shell::Tv, Some(&seed));
+    let settle = || i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(600));
+    s.store().set_page(2);
+    settle();
+    s.app.load_pictures(&s.ui);
+    assert!(s.app.asked_for_picture(&id(5)) && !s.app.asked_for_picture(&id(30)));
+    let row = s.store().get_tv_library_rows().iter().position(|row| row.title == "Favourites").unwrap();
+    for _ in 0..=row {
+        s.press(Key::DownArrow);
+    }
+    for _ in 0..25 {
+        s.press(Key::RightArrow);
+    }
+    settle();
+    s.app.load_pictures(&s.ui);
+    assert!(s.app.asked_for_picture(&id(25)) && s.app.asked_for_picture(&id(30)));
+    assert!(!s.app.asked_for_picture(&id(59)));
+}
+
 /// Something installed puts a row above the others, and another list comes to stand where the
 /// remote is: that one's pictures are wanted from there on.
 #[test]
 fn a_list_that_comes_to_stand_under_the_remote_says_where_it_is() {
-    let s = start_with("linux-tv", Shell::Tv, Some(&epic_games(60, "")));
+    let marked: Vec<String> = (0..60).map(|n| format!(r#"{{"id":"epic:ns{n:02}","name":"Game {n:02}"}}"#)).collect();
+    let seed =
+        format!(r#"{{"settings":{{"welcomed":true,"reduce_motion":true}},"favourites":[{}]}}"#, marked.join(","));
+    let s = start_with("linux-tv", Shell::Tv, Some(&seed));
     let settle = || i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(100));
     s.store().set_page(2);
     settle();
     let rows = s.store().get_tv_library_rows();
-    let row = rows.iter().position(|row| row.title == "Yours on Epic").unwrap();
+    let row = rows.iter().position(|row| row.title == "Favourites").unwrap();
     for _ in 0..=row {
         s.press(Key::DownArrow);
     }
@@ -1788,45 +1818,4 @@ fn a_list_that_comes_to_stand_under_the_remote_says_where_it_is() {
     settle();
     let near = s.app.near_tiles_for_tests().get("Another list").copied();
     assert!(near.is_some_and(|at| at > 15), "{near:?}");
-}
-
-/// An account can own a thousand games. The Library fetches pictures for the first of them, and
-/// on a TV for those the remote comes near; a list opened in full has them all.
-#[test]
-fn only_the_owned_games_near_the_person_have_their_pictures_fetched() {
-    let seed = epic_games(90, "");
-    let settle = || i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(100));
-    let s = start_with("linux-tv", Shell::Tv, Some(&seed));
-    assert_eq!(s.store().get_owned_epic().row_count(), 90);
-    s.app.load_pictures(&s.ui);
-    let asked = |s: &Session, n: usize| s.app.asked_for_picture(&format!("epic:ns{n:02}"));
-    assert!(asked(&s, 0) && asked(&s, 11), "the first have theirs");
-    assert!(!asked(&s, 40) && !asked(&s, 89), "one far away was fetched");
-    // Along the row with the remote.
-    s.store().set_page(2);
-    settle();
-    let row = s.store().get_tv_library_rows().iter().position(|row| row.title == "Yours on Epic").unwrap();
-    s.press(Key::DownArrow);
-    for _ in 0..row {
-        s.press(Key::DownArrow);
-    }
-    for _ in 0..25 {
-        s.press(Key::RightArrow);
-    }
-    settle();
-    assert!(asked(&s, 25) && asked(&s, 30), "the remote is there: {:?}", s.focused());
-    assert!(!asked(&s, 89), "one far away was fetched");
-
-    let s = start_with("linux-x64-debian", Shell::Desktop, Some(&seed));
-    s.app.load_pictures(&s.ui);
-    s.store().set_page(2);
-    settle();
-    assert!(asked(&s, 0) && !asked(&s, 40));
-    s.click("Show all of your Epic games");
-    settle();
-    // (As many as are fetched at once, and the rest as those arrive.)
-    for _ in 0..8 {
-        s.app.load_pictures(&s.ui);
-    }
-    assert!(asked(&s, 40) && asked(&s, 89), "shown in full, each has its own");
 }

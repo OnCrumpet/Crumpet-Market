@@ -419,17 +419,20 @@ impl App {
     pub(crate) fn name_gog_games(self: &Arc<Self>) {
         let Some(owned) = self.gog.read().unwrap().as_ref().map(|account| account.owned.clone()) else { return };
         let generation = self.gog_play.keys.sign_in();
+        self.names.lock().unwrap().insert(SourceKind::Gog, crate::shelf::Names::Asking);
         self.job(
             move |app| {
                 let kept = app.dirs.cache.join("gog-owned.json");
                 let still = || app.gog_play.keys.sign_in() == generation;
-                crumpet_fetch::gog_titles::of(app.catalog().http().as_ref(), &kept, &owned, &still)
+                let titles = crumpet_fetch::gog_titles::of(app.catalog().http().as_ref(), &kept, &owned, &still);
+                (titles, owned.iter().collect::<std::collections::HashSet<_>>().len())
             },
-            move |app, ui, titles| {
+            move |app, ui, (titles, owned)| {
                 // Signed out, or in as someone else, meanwhile: not theirs to show.
                 if app.gog_play.keys.sign_in() != generation || app.gog.read().unwrap().is_none() {
                     return;
                 }
+                app.names_came(SourceKind::Gog, titles.len(), owned);
                 *app.gog_titles.lock().unwrap() = titles;
                 app.refresh(ui);
                 app.load_pictures(ui);
@@ -996,6 +999,7 @@ impl App {
         self.store_played.lock().unwrap().retain(|id, _| !id.starts_with("gog:"));
         // What it owned is no longer shown, nor kept.
         self.gog_titles.lock().unwrap().clear();
+        self.forget_names(SourceKind::Gog);
         my_games::forget(&self.dirs.cache, SourceKind::Gog);
         self.gog_play.signed_out(&**self);
         let gog = "gog:"; // (not shown)
@@ -1097,7 +1101,9 @@ impl App {
 
     /// What Steam said of the account (at a sign-in, or when asked again unseen): what
     /// it owns, kept with the settings, and how long each game was played, kept apart.
-    fn take_steam_account(
+    /// (Public for the tests.)
+    #[doc(hidden)]
+    pub fn take_steam_account(
         self: &Arc<Self>,
         ui: &AppWindow,
         account: crumpet_fetch_accounts::steam_account::Account,
@@ -1119,8 +1125,12 @@ impl App {
         self.read_steam_playtime();
         let wishlist = account.wishlist.clone();
         *self.steam.write().unwrap() = Some(account.clone());
+        if !asked_again {
+            self.forget_names(SourceKind::Steam);
+        }
         self.update_state(ui, |state| state.steam = Some(account));
         self.refresh_settings(ui);
+        self.names_again(ui);
         self.refresh(ui);
         // What is new on the wishlist, where Steam said (after what is owned is known,
         // so that a game bought is not brought).
@@ -1418,6 +1428,7 @@ impl App {
         let _ = std::fs::remove_file(self.steam_played_file());
         // (And the names of what it owns, which Crumpet Games keeps.)
         my_games::forget(&self.dirs.cache, SourceKind::Steam);
+        self.forget_names(SourceKind::Steam);
         self.store_played.lock().unwrap().retain(|id, _| !id.starts_with("steam:"));
         ui.global::<Store>().set_played(self.played_text(ui.global::<Store>().get_app().id.as_str()));
         crate::achievements::clear_achievements_of(ui, "steam:"); // (not shown)

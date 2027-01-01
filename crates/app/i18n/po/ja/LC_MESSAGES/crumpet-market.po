@@ -2136,10 +2136,6 @@ msgctxt "SettingsWords"
 msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown, except from GitHub, GitLab and Codeberg, where anyone can publish: from there, only what people picked is offered."
 msgstr "年上の子ども向けに区分されたゲームやアプリも、あなたの国の区分（PEGI、ESRB、USK）またはアプリ自身の区分に従って除外します。区分のないアプリも多く、それらは表示されます。ただし、誰でも公開できる GitHub、GitLab、Codeberg からは、人が選んだものだけを表示します。"
 
-msgctxt "OwnedGames"
-msgid "Games you own there and have not installed. Open one to install it."
-msgstr "そこで所有していて、まだインストールしていないゲームです。開くとインストールできます。"
-
 msgctxt "SettingsWords"
 msgid "Games you put on your Steam or GOG wishlist are added to your Favourites, where Crumpet Market shows their price and tells you when one goes on sale. Crumpet Market looks when you sign in, then again from time to time: GOG's a few times a day, and Steam's whenever your Steam library is brought up to date. A game you take out of your Favourites is not added again."
 msgstr "Steam や GOG のウィッシュリストに入れたゲームはお気に入りに追加され、Crumpet Market がそこで価格を表示し、セールになったら知らせます。Crumpet Market はサインイン時に確認し、その後も時々確認します。GOG は 1 日に数回、Steam は Steam ライブラリが更新されるたびです。お気に入りから外したゲームは再び追加されません。"
@@ -2223,6 +2219,10 @@ msgstr "以前のシステムに戻す"
 msgctxt "ListenBody"
 msgid "Go on listening"
 msgstr "続きを聴く"
+
+msgctxt "ShelfLetters"
+msgid "Go to {}"
+msgstr "{} へ移動"
 
 msgctxt "CheckSaid"
 msgid "Good"
@@ -2486,6 +2486,10 @@ msgid "Installed"
 msgstr "インストール済み"
 
 msgctxt "DetailsBody"
+msgid "Installed"
+msgstr "インストール済み"
+
+msgctxt "ShelfTile"
 msgid "Installed"
 msgstr "インストール済み"
 
@@ -3893,6 +3897,14 @@ msgstr "またはフォルダーのフルパスを入力して Enter キーを�
 msgctxt "PluginsBody"
 msgid "Order"
 msgstr "並べ替え"
+
+msgctxt "ShelfBody"
+msgid "Order: {}"
+msgstr "並び順: {}"
+
+msgctxt "TvShelf"
+msgid "Order: {}"
+msgstr "並び順: {}"
 
 msgctxt "SettingsCards"
 msgid "Other devices"
@@ -5426,14 +5438,6 @@ msgctxt "LibraryBody"
 msgid "Show all installed apps"
 msgstr "インストール済みのアプリをすべて表示"
 
-msgctxt "LibraryBody"
-msgid "Show all of your Epic games"
-msgstr "Epic のゲームをすべて表示"
-
-msgctxt "LibraryBody"
-msgid "Show all of your GOG games"
-msgstr "GOG のゲームをすべて表示"
-
 msgctxt "Clamped"
 msgid "Show all of {}"
 msgstr "{} をすべて表示"
@@ -5458,10 +5462,6 @@ msgctxt "MobileShell"
 msgid "Show all {}"
 msgstr "{} をすべて表示"
 
-msgctxt "OwnedGames"
-msgid "Show all {}"
-msgstr "{} をすべて表示"
-
 msgctxt "SystemBody"
 msgid "Show all {}"
 msgstr "{} をすべて表示"
@@ -5474,10 +5474,6 @@ msgctxt "LibraryBody"
 msgid "Show fewer"
 msgstr "表示を減らす"
 
-msgctxt "OwnedGames"
-msgid "Show fewer"
-msgstr "表示を減らす"
-
 msgctxt "SystemBody"
 msgid "Show fewer"
 msgstr "表示を減らす"
@@ -5485,14 +5481,6 @@ msgstr "表示を減らす"
 msgctxt "LibraryBody"
 msgid "Show fewer installed apps"
 msgstr "インストール済みのアプリの表示を減らす"
-
-msgctxt "LibraryBody"
-msgid "Show fewer of your Epic games"
-msgstr "Epic のゲームの表示を減らす"
-
-msgctxt "LibraryBody"
-msgid "Show fewer of your GOG games"
-msgstr "GOG のゲームの表示を減らす"
 
 msgctxt "ActivityBox"
 msgid "Show in folder"
@@ -6632,11 +6620,19 @@ msgctxt "PluginsBody"
 msgid "Try again"
 msgstr "もう一度試す"
 
+msgctxt "ShelfBody"
+msgid "Try again"
+msgstr "もう一度試す"
+
 msgctxt "SoundSection"
 msgid "Try again"
 msgstr "もう一度試す"
 
 msgctxt "SteamByApp"
+msgid "Try again"
+msgstr "もう一度試す"
+
+msgctxt "TvShelf"
 msgid "Try again"
 msgstr "もう一度試す"
 
@@ -7663,14 +7659,6 @@ msgstr "システムのキーリングがロックされているか、応答し
 msgctxt "ComparePanel"
 msgid "Yours"
 msgstr "所有済み"
-
-msgctxt "LibraryBody"
-msgid "Yours on Epic"
-msgstr "Epic にあるあなたのゲーム"
-
-msgctxt "LibraryBody"
-msgid "Yours on GOG"
-msgstr "GOG にあるあなたのゲーム"
 
 msgctxt "ExtrasPanel"
 msgid "Yours with the game on GOG. Each is saved to your downloads folder."
