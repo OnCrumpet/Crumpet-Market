@@ -131,6 +131,11 @@ pub struct Options {
     /// The app id the store looks at for its own updates. Defaults to its GitHub
     /// repository; the demo catalog has no such project, so tests name a stand-in.
     pub store_app: Option<String>,
+    /// Where reports of crashes and problems go, when the person sends one. A real start uses
+    /// the address the program was built with; with none there are no reports.
+    pub inbox: Option<String>,
+    /// How they are sent, instead of over the network. For tests.
+    pub reports_http: Option<Arc<dyn crumpet_fetch::http::Http>>,
     /// What keeps this copy up to date, instead of finding out from where it runs. For
     /// tests.
     pub kept_by: Option<crate::updates::KeptBy>,

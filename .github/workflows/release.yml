@@ -37,6 +37,9 @@ on:
 
 env:
   VERSION: ${{ inputs.version }}
+  # Where this project's own releases send the reports people choose to send. A build that
+  # does not name one has no inbox, and never asks (crates/app/src/reports.rs).
+  CRUMPET_REPORTS: https://reports.oncrumpet.com
 
 # One release at a time, and one that has started is never cut short half published.
 concurrency:

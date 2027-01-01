@@ -414,6 +414,14 @@ msgctxt "SettingsCards"
 msgid "Always pick the lowest price"
 msgstr "总是选择最低价格"
 
+msgctxt "SettingsCards"
+msgid "Always send"
+msgstr "始终发送"
+
+msgctxt "TvShell"
+msgid "Always send"
+msgstr "始终发送"
+
 msgctxt "TvShell"
 msgid "An add-on for {}. It is of no use without it."
 msgstr "{} 的附加组件。没有它就毫无用处。"
@@ -549,6 +557,14 @@ msgstr "安装或移除应用时要求输入 PIN"
 msgctxt "TvShell"
 msgid "Ask for the PIN to install or remove apps"
 msgstr "安装或移除应用时要求输入 PIN"
+
+msgctxt "SettingsCards"
+msgid "Ask me each time"
+msgstr "每次都问我"
+
+msgctxt "TvShell"
+msgid "Ask me each time"
+msgstr "每次都问我"
 
 msgctxt "SettingsCards"
 msgid "Ask where to save each download"
@@ -1350,6 +1366,22 @@ msgctxt "TvShell"
 msgid "Country for prices"
 msgstr "价格所用的国家/地区"
 
+msgctxt "SettingsCards"
+msgid "Crash and problem reports"
+msgstr "崩溃和问题报告"
+
+msgctxt "TvShell"
+msgid "Crash and problem reports"
+msgstr "崩溃和问题报告"
+
+msgctxt "SettingsCards"
+msgid "Crashes and problems"
+msgstr "崩溃和问题"
+
+msgctxt "TvShell"
+msgid "Crashes and problems"
+msgstr "崩溃和问题"
+
 msgctxt "CreditsPanel"
 msgid "Credits"
 msgstr "致谢"
@@ -1395,8 +1427,8 @@ msgid "Crumpet Market goes on looking for updates there. Its tray icon opens the
 msgstr "Crumpet Market 会在那里继续检查更新。点击托盘图标可重新打开窗口或退出 Crumpet Market。"
 
 msgctxt "SettingsWords"
-msgid "Crumpet Market has no server of its own. It talks directly to the places apps come from and the others named here, and each of them learns what any website would: what was asked for, and this device's network address."
-msgstr "Crumpet Market 没有自己的服务器。它直接与应用的来源以及此处列出的其他服务通信，它们各自得知的内容与任何网站相同：请求了什么，以及此设备的网络地址。"
+msgid "Crumpet Market has no server of its own between you and the stores. It talks directly to the places apps come from and the others named here, and each of them learns what any website would: what was asked for, and this device's network address."
+msgstr "在你与各商店之间，Crumpet Market 没有自己的服务器。它直接与应用的来源以及此处列出的其他服务通信，它们各自得知的内容与任何网站相同：请求了什么，以及此设备的网络地址。"
 
 msgctxt "DetailsBody"
 msgid "Crumpet Market has opened none of it. Check that it is what you expected before you open anything."
@@ -1463,6 +1495,10 @@ msgid "Crumpet Market was installed with Scoop, which also updates it: scoop upd
 msgstr "Crumpet Market 通过 Scoop 安装，也由它更新：scoop update crumpet-market"
 
 msgctxt "SettingsWords"
+msgid "Crumpet Market works in full without any server of its own. Anything that ever uses one is optional and has its own choice on this page."
+msgstr "Crumpet Market 不需要自己的服务器也能完整使用。任何会用到服务器的功能都是可选的，并可在本页单独选择。"
+
+msgctxt "SettingsWords"
 msgid "Crumpet Market works out on this device which apps and websites are used most, from public numbers: the installs Flathub and Homebrew count, how much websites are visited, and in how many languages Wikipedia tells of an app. On, the home page starts with them in the version for this device, and the apps people look for by name are placed a little higher in a search. Off, you get only the sources' own lists."
 msgstr "Crumpet Market 根据公开数据（Flathub 和 Homebrew 统计的安装量、网站的访问量，以及维基百科用多少种语言介绍该应用），在本设备上算出哪些应用和网站最常用。开启后，主页会先显示它们适合本设备的版本，人们按名称查找的应用在搜索中也会略微靠前。关闭后，只显示各来源自己的列表。"
 
@@ -1475,8 +1511,8 @@ msgid "Crumpet Market {0} is available. You have {1}."
 msgstr "Crumpet Market {0} 已推出。你当前的版本是 {1}。"
 
 msgctxt "SettingsCards"
-msgid "Crumpet Market {}. Everything runs on this device: there is no account and no server of ours. The store talks directly to the places apps come from, and keeps your library and settings in a file on this device."
-msgstr "Crumpet Market {}。一切都在此设备上运行：没有账户，也没有我们的服务器。商店直接与应用的来源通信，并把你的应用库和设置保存在此设备的一个文件中。"
+msgid "Crumpet Market {}. Everything runs on this device: there is no account, and no server of ours between you and the stores. The store talks directly to the places apps come from, and keeps your library and settings in a file on this device."
+msgstr "Crumpet Market {}。一切都在此设备上运行：没有账户，你与各商店之间也没有我们的服务器。商店直接与应用的来源通信，并把你的应用库和设置保存在此设备的一个文件中。"
 
 msgctxt "RecipePanel"
 msgid "Crumpet Market's choice"
@@ -1489,6 +1525,14 @@ msgstr "Crumpet Market 的选择"
 msgctxt "SettingsWords"
 msgid "Crumpet OS is tested as a whole. You can still make it your own: add programs from Arch Linux's own packages, or move everything to Arch's newest. Your tested updates keep coming and keep what you added. Most apps are better installed from their page in Crumpet Market, which leaves the system as it is."
 msgstr "Crumpet OS 是作为一个整体测试的。你仍然可以把它变成自己的样子：从 Arch Linux 自己的软件包中添加程序，或把所有内容换成 Arch 的最新版本。经过测试的更新会继续提供，并保留你添加的内容。大多数应用更适合从它们在 Crumpet Market 中的页面安装，这样不会改动系统。"
+
+msgctxt "SettingsWords"
+msgid "Crumpet's makers, only the reports you choose to send"
+msgstr "Crumpet 的开发者，仅限你选择发送的报告"
+
+msgctxt "SettingsWords"
+msgid "Crumpet's makers: a report of each, without asking, as you chose"
+msgstr "Crumpet 的开发者：按你的选择，每次都发送一份报告，不再询问"
 
 msgctxt "SettingsWords"
 msgid "Crumpet's testers, people and AI, try apps on real devices and virtual machines, and say how it went, also when it did not work. Nobody can pay for a test. On, an app that worked on a device like yours is placed a little higher in a search, and a version that did not work there lower. Off, the tests are not shown, not counted and not fetched."
@@ -1823,10 +1867,6 @@ msgstr "收藏"
 msgctxt "LibraryBody"
 msgid "Favourites"
 msgstr "收藏"
-
-msgctxt "SettingsCards"
-msgid "Features that use a server of Crumpet Market's own may come later. Each will be optional and will have its own switch here, and the store keeps working without them."
-msgstr "以后可能会有使用 Crumpet Market 自有服务器的功能。每一项都是可选的，并在这里有自己的开关；没有它们，商店照样能用。"
 
 msgctxt "PluginsBody"
 msgid "Fetched from"
@@ -3194,6 +3234,14 @@ msgctxt "TvShell"
 msgid "Never"
 msgstr "从不"
 
+msgctxt "SettingsCards"
+msgid "Never send, and don't ask"
+msgstr "从不发送，也不询问"
+
+msgctxt "TvShell"
+msgid "Never send, and don't ask"
+msgstr "从不发送，也不询问"
+
 msgctxt "CornerPill"
 msgid "New version"
 msgstr "新版本"
@@ -3427,6 +3475,10 @@ msgid "Nothing of it is sent to anyone"
 msgstr "不会发送任何部分给任何人"
 
 msgctxt "SettingsWords"
+msgid "Nothing, as you chose, unless you report a problem yourself"
+msgstr "按你的选择，什么都不发送，除非你自己报告问题"
+
+msgctxt "SettingsWords"
 msgid "Nothing: it is switched off"
 msgstr "无：已关闭"
 
@@ -3441,6 +3493,10 @@ msgstr "无：已关闭"
 msgctxt "TvShell"
 msgid "Nothing: they are switched off"
 msgstr "无：已关闭"
+
+msgctxt "SettingsWords"
+msgid "Nothing: this copy has nowhere to send reports"
+msgstr "无：此副本没有可发送报告的地方"
 
 msgctxt "SettingsCards"
 msgid "Nothing: trailers open in another player"
@@ -4666,6 +4722,14 @@ msgctxt "TvShell"
 msgid "Remove {} from the system"
 msgstr "从系统中移除 {}"
 
+msgctxt "SettingsCards"
+msgid "Report a problem"
+msgstr "报告问题"
+
+msgctxt "TvShell"
+msgid "Report a problem"
+msgstr "报告问题"
+
 msgctxt "PluginsBody"
 msgid "Report it to GitHub"
 msgstr "向 GitHub 举报"
@@ -4677,6 +4741,14 @@ msgstr "向 Internet Archive 举报"
 msgctxt "UploadsNotice"
 msgid "Report to the Internet Archive"
 msgstr "向 Internet Archive 举报"
+
+msgctxt "TvShell"
+msgid "Report you sent: {}"
+msgstr "你发送的报告：{}"
+
+msgctxt "SettingsCards"
+msgid "Reports you sent"
+msgstr "你发送的报告"
 
 msgctxt "SystemCard"
 msgid "Restart later"
@@ -5154,6 +5226,10 @@ msgctxt "TvShell"
 msgid "See the log"
 msgstr "查看日志"
 
+msgctxt "SettingsCards"
+msgid "See the report: {0}, {1}"
+msgstr "查看报告：{0}，{1}"
+
 msgctxt "UpdatesBanner"
 msgid "See them"
 msgstr "查看"
@@ -5213,6 +5289,10 @@ msgstr "发送你的评价"
 msgctxt "TvShell"
 msgid "Sending…"
 msgstr "正在发送…"
+
+msgctxt "SettingsWords"
+msgid "Sent after a crash or a failed install, without asking. What you write yourself is only sent when you press Send report."
+msgstr "在崩溃或安装失败后发送，不再询问。你自己写的内容只有在你按下“发送报告”时才会发送。"
 
 msgctxt "SamePanel"
 msgid "Sent to Crumpet Market's makers under your GitHub name. Thank you."
@@ -6380,6 +6460,14 @@ msgctxt "TvShell"
 msgid "The torrent app on this device"
 msgstr "此设备上的种子应用"
 
+msgctxt "GateOverlay"
+msgid "The whole report"
+msgstr "完整报告"
+
+msgctxt "TvShell"
+msgid "The whole report"
+msgstr "完整报告"
+
 msgctxt "SettingsWords"
 msgid "The window your reviews are posted from is still signed in to {}. Sign out to clear that from this device."
 msgstr "用于发布您的评价的窗口仍登录着 {}。退出登录即可将其从此设备上清除。"
@@ -6431,6 +6519,10 @@ msgstr "本设备：{}"
 msgctxt "SettingsBody"
 msgid "This device: {}"
 msgstr "本设备：{}"
+
+msgctxt "GateOverlay"
+msgid "This goes with it:"
+msgstr "将一并发送："
 
 msgctxt "SettingsWords"
 msgid "This system's own update servers, and on Arch and CachyOS their news pages"
@@ -7228,6 +7320,18 @@ msgctxt "TvShell"
 msgid "What the updater said is kept in {}"
 msgstr "更新程序输出的内容保存在 {}"
 
+msgctxt "GateOverlay"
+msgid "What went wrong?"
+msgstr "出了什么问题？"
+
+msgctxt "TvShell"
+msgid "What went wrong?"
+msgstr "出了什么问题？"
+
+msgctxt "GateOverlay"
+msgid "What were you doing? (You can leave this empty.)"
+msgstr "你当时在做什么？（可以留空。）"
+
 msgctxt "DetailsBody"
 msgid "What will happen when you install"
 msgstr "安装时会发生什么"
@@ -7259,6 +7363,10 @@ msgstr "更新内容"
 msgctxt "TvShell"
 msgid "What's new in {}"
 msgstr "{} 的更新内容"
+
+msgctxt "SettingsWords"
+msgid "When Crumpet Market crashes, or an app does not install, it can ask you to send a report. You can read all of it first, and nothing is sent unless you say so. A report never has your name, what you searched for, a list of your apps or anything that ties two reports together. Reports are deleted after 90 days, or when you delete them here."
+msgstr "当 Crumpet Market 崩溃或应用未能安装时，它可以询问你是否发送报告。你可以先阅读全部内容，未经你同意不会发送任何内容。报告中绝不会有你的姓名、你搜索的内容、你的应用列表，也没有任何能把两份报告联系起来的信息。报告会在 90 天后删除，或在你于此处删除时删除。"
 
 msgctxt "SettingsWords"
 msgid "When a GOG game you started from Crumpet Market ends, Crumpet Market tells GOG when you played it and for how many minutes, as GOG Galaxy does, so that the time shows in your GOG account. If GOG cannot be reached, Crumpet Market tells it the next time it can. Nothing else about the game is sent."

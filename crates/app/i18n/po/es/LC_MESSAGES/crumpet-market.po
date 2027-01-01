@@ -416,6 +416,14 @@ msgctxt "SettingsCards"
 msgid "Always pick the lowest price"
 msgstr "Elegir siempre el precio más bajo"
 
+msgctxt "SettingsCards"
+msgid "Always send"
+msgstr "Enviar siempre"
+
+msgctxt "TvShell"
+msgid "Always send"
+msgstr "Enviar siempre"
+
 msgctxt "TvShell"
 msgid "An add-on for {}. It is of no use without it."
 msgstr "Un complemento para {}. No sirve de nada sin ella."
@@ -551,6 +559,14 @@ msgstr "Pedir el PIN para instalar o quitar apps"
 msgctxt "TvShell"
 msgid "Ask for the PIN to install or remove apps"
 msgstr "Pedir el PIN para instalar o quitar apps"
+
+msgctxt "SettingsCards"
+msgid "Ask me each time"
+msgstr "Preguntarme cada vez"
+
+msgctxt "TvShell"
+msgid "Ask me each time"
+msgstr "Preguntarme cada vez"
 
 msgctxt "SettingsCards"
 msgid "Ask where to save each download"
@@ -1352,6 +1368,22 @@ msgctxt "TvShell"
 msgid "Country for prices"
 msgstr "País para los precios"
 
+msgctxt "SettingsCards"
+msgid "Crash and problem reports"
+msgstr "Informes de fallos y problemas"
+
+msgctxt "TvShell"
+msgid "Crash and problem reports"
+msgstr "Informes de fallos y problemas"
+
+msgctxt "SettingsCards"
+msgid "Crashes and problems"
+msgstr "Fallos y problemas"
+
+msgctxt "TvShell"
+msgid "Crashes and problems"
+msgstr "Fallos y problemas"
+
 msgctxt "CreditsPanel"
 msgid "Credits"
 msgstr "Créditos"
@@ -1397,8 +1429,8 @@ msgid "Crumpet Market goes on looking for updates there. Its tray icon opens the
 msgstr "Crumpet Market sigue buscando actualizaciones desde ahí. Su icono en la bandeja vuelve a abrir la ventana o cierra Crumpet Market."
 
 msgctxt "SettingsWords"
-msgid "Crumpet Market has no server of its own. It talks directly to the places apps come from and the others named here, and each of them learns what any website would: what was asked for, and this device's network address."
-msgstr "Crumpet Market no tiene servidor propio. Habla directamente con los sitios de donde vienen las apps y con los demás que se nombran aquí, y cada uno sabe lo que sabría cualquier sitio web: qué se le ha pedido y la dirección de red de este dispositivo."
+msgid "Crumpet Market has no server of its own between you and the stores. It talks directly to the places apps come from and the others named here, and each of them learns what any website would: what was asked for, and this device's network address."
+msgstr "Crumpet Market no tiene ningún servidor propio entre tú y las tiendas. Habla directamente con los sitios de donde vienen las apps y con los demás que se nombran aquí, y cada uno sabe lo que sabría cualquier sitio web: qué se le ha pedido y la dirección de red de este dispositivo."
 
 msgctxt "DetailsBody"
 msgid "Crumpet Market has opened none of it. Check that it is what you expected before you open anything."
@@ -1465,6 +1497,10 @@ msgid "Crumpet Market was installed with Scoop, which also updates it: scoop upd
 msgstr "Crumpet Market se instaló con Scoop, que también lo actualiza: scoop update crumpet-market"
 
 msgctxt "SettingsWords"
+msgid "Crumpet Market works in full without any server of its own. Anything that ever uses one is optional and has its own choice on this page."
+msgstr "Crumpet Market funciona por completo sin servidor propio. Todo lo que llegue a usar uno es opcional y se elige en esta página."
+
+msgctxt "SettingsWords"
 msgid "Crumpet Market works out on this device which apps and websites are used most, from public numbers: the installs Flathub and Homebrew count, how much websites are visited, and in how many languages Wikipedia tells of an app. On, the home page starts with them in the version for this device, and the apps people look for by name are placed a little higher in a search. Off, you get only the sources' own lists."
 msgstr "Crumpet Market calcula en este dispositivo qué apps y sitios web se usan más, a partir de cifras públicas: las instalaciones que cuentan Flathub y Homebrew, cuánto se visitan los sitios web y en cuántos idiomas habla Wikipedia de una app. Activado, el inicio empieza con ellos en la versión para este dispositivo, y las apps que la gente busca por su nombre aparecen un poco más arriba en las búsquedas. Desactivado, solo verás las listas de las propias fuentes."
 
@@ -1477,8 +1513,8 @@ msgid "Crumpet Market {0} is available. You have {1}."
 msgstr "Crumpet Market {0} está disponible. Tienes la {1}."
 
 msgctxt "SettingsCards"
-msgid "Crumpet Market {}. Everything runs on this device: there is no account and no server of ours. The store talks directly to the places apps come from, and keeps your library and settings in a file on this device."
-msgstr "Crumpet Market {}. Todo funciona en este dispositivo: no hay cuenta ni servidor nuestro. La tienda habla directamente con los lugares de donde vienen las apps y guarda tu biblioteca y tus ajustes en un archivo en este dispositivo."
+msgid "Crumpet Market {}. Everything runs on this device: there is no account, and no server of ours between you and the stores. The store talks directly to the places apps come from, and keeps your library and settings in a file on this device."
+msgstr "Crumpet Market {}. Todo funciona en este dispositivo: no hay cuenta, ni ningún servidor nuestro entre tú y las tiendas. La tienda habla directamente con los lugares de donde vienen las apps y guarda tu biblioteca y tus ajustes en un archivo en este dispositivo."
 
 msgctxt "RecipePanel"
 msgid "Crumpet Market's choice"
@@ -1491,6 +1527,14 @@ msgstr "Elección de Crumpet Market"
 msgctxt "SettingsWords"
 msgid "Crumpet OS is tested as a whole. You can still make it your own: add programs from Arch Linux's own packages, or move everything to Arch's newest. Your tested updates keep coming and keep what you added. Most apps are better installed from their page in Crumpet Market, which leaves the system as it is."
 msgstr "Crumpet OS se prueba en su conjunto. Aun así, puedes hacerlo tuyo: añade programas de los propios paquetes de Arch Linux o pásalo todo a lo más reciente de Arch. Las actualizaciones probadas seguirán llegando y conservarán lo que añadiste. La mayoría de las apps es mejor instalarlas desde su página en Crumpet Market, que deja el sistema como está."
+
+msgctxt "SettingsWords"
+msgid "Crumpet's makers, only the reports you choose to send"
+msgstr "Los creadores de Crumpet, solo los informes que decidas enviar"
+
+msgctxt "SettingsWords"
+msgid "Crumpet's makers: a report of each, without asking, as you chose"
+msgstr "Los creadores de Crumpet: un informe de cada uno, sin preguntar, como elegiste"
 
 msgctxt "SettingsWords"
 msgid "Crumpet's testers, people and AI, try apps on real devices and virtual machines, and say how it went, also when it did not work. Nobody can pay for a test. On, an app that worked on a device like yours is placed a little higher in a search, and a version that did not work there lower. Off, the tests are not shown, not counted and not fetched."
@@ -1827,10 +1871,6 @@ msgstr "Favorito"
 msgctxt "LibraryBody"
 msgid "Favourites"
 msgstr "Favoritos"
-
-msgctxt "SettingsCards"
-msgid "Features that use a server of Crumpet Market's own may come later. Each will be optional and will have its own switch here, and the store keeps working without them."
-msgstr "Más adelante pueden llegar funciones que usen un servidor propio de Crumpet Market. Cada una será opcional y tendrá aquí su propio interruptor, y la tienda sigue funcionando sin ellas."
 
 msgctxt "PluginsBody"
 msgid "Fetched from"
@@ -3200,6 +3240,14 @@ msgctxt "TvShell"
 msgid "Never"
 msgstr "Nunca"
 
+msgctxt "SettingsCards"
+msgid "Never send, and don't ask"
+msgstr "No enviar nunca ni preguntar"
+
+msgctxt "TvShell"
+msgid "Never send, and don't ask"
+msgstr "No enviar nunca ni preguntar"
+
 msgctxt "CornerPill"
 msgid "New version"
 msgstr "Nueva versión"
@@ -3433,6 +3481,10 @@ msgid "Nothing of it is sent to anyone"
 msgstr "No se envía nada de él a nadie"
 
 msgctxt "SettingsWords"
+msgid "Nothing, as you chose, unless you report a problem yourself"
+msgstr "Nada, como elegiste, salvo que informes tú de un problema"
+
+msgctxt "SettingsWords"
 msgid "Nothing: it is switched off"
 msgstr "Nada: está desactivado"
 
@@ -3447,6 +3499,10 @@ msgstr "Nada: están desactivadas"
 msgctxt "TvShell"
 msgid "Nothing: they are switched off"
 msgstr "Nada: están desactivadas"
+
+msgctxt "SettingsWords"
+msgid "Nothing: this copy has nowhere to send reports"
+msgstr "Nada: esta copia no tiene adónde enviar informes"
 
 msgctxt "SettingsCards"
 msgid "Nothing: trailers open in another player"
@@ -4672,6 +4728,14 @@ msgctxt "TvShell"
 msgid "Remove {} from the system"
 msgstr "Quitar {} del sistema"
 
+msgctxt "SettingsCards"
+msgid "Report a problem"
+msgstr "Informar de un problema"
+
+msgctxt "TvShell"
+msgid "Report a problem"
+msgstr "Informar de un problema"
+
 msgctxt "PluginsBody"
 msgid "Report it to GitHub"
 msgstr "Denunciarlo a GitHub"
@@ -4683,6 +4747,14 @@ msgstr "Avisar al Internet Archive"
 msgctxt "UploadsNotice"
 msgid "Report to the Internet Archive"
 msgstr "Avisar al Internet Archive"
+
+msgctxt "TvShell"
+msgid "Report you sent: {}"
+msgstr "Informe que enviaste: {}"
+
+msgctxt "SettingsCards"
+msgid "Reports you sent"
+msgstr "Informes que enviaste"
 
 msgctxt "SystemCard"
 msgid "Restart later"
@@ -5160,6 +5232,10 @@ msgctxt "TvShell"
 msgid "See the log"
 msgstr "Ver el registro"
 
+msgctxt "SettingsCards"
+msgid "See the report: {0}, {1}"
+msgstr "Ver el informe: {0}, {1}"
+
 msgctxt "UpdatesBanner"
 msgid "See them"
 msgstr "Verlas"
@@ -5219,6 +5295,10 @@ msgstr "Envía tu reseña"
 msgctxt "TvShell"
 msgid "Sending…"
 msgstr "Enviando…"
+
+msgctxt "SettingsWords"
+msgid "Sent after a crash or a failed install, without asking. What you write yourself is only sent when you press Send report."
+msgstr "Se envían tras un fallo o una instalación fallida, sin preguntar. Lo que escribes tú solo se envía cuando pulsas Enviar informe."
 
 msgctxt "SamePanel"
 msgid "Sent to Crumpet Market's makers under your GitHub name. Thank you."
@@ -6388,6 +6468,14 @@ msgctxt "TvShell"
 msgid "The torrent app on this device"
 msgstr "La aplicación de torrents de este dispositivo"
 
+msgctxt "GateOverlay"
+msgid "The whole report"
+msgstr "El informe completo"
+
+msgctxt "TvShell"
+msgid "The whole report"
+msgstr "El informe completo"
+
 msgctxt "SettingsWords"
 msgid "The window your reviews are posted from is still signed in to {}. Sign out to clear that from this device."
 msgstr "La ventana desde la que se publican tus reseñas sigue con la sesión iniciada en {}. Cierra la sesión para borrarla de este dispositivo."
@@ -6439,6 +6527,10 @@ msgstr "Este dispositivo: {}"
 msgctxt "SettingsBody"
 msgid "This device: {}"
 msgstr "Este dispositivo: {}"
+
+msgctxt "GateOverlay"
+msgid "This goes with it:"
+msgstr "Esto va con él:"
 
 msgctxt "SettingsWords"
 msgid "This system's own update servers, and on Arch and CachyOS their news pages"
@@ -7236,6 +7328,18 @@ msgctxt "TvShell"
 msgid "What the updater said is kept in {}"
 msgstr "Lo que dijo el actualizador se guarda en {}"
 
+msgctxt "GateOverlay"
+msgid "What went wrong?"
+msgstr "¿Qué ha ido mal?"
+
+msgctxt "TvShell"
+msgid "What went wrong?"
+msgstr "¿Qué ha ido mal?"
+
+msgctxt "GateOverlay"
+msgid "What were you doing? (You can leave this empty.)"
+msgstr "¿Qué estabas haciendo? (Puedes dejarlo vacío.)"
+
 msgctxt "DetailsBody"
 msgid "What will happen when you install"
 msgstr "Qué pasará al instalar"
@@ -7267,6 +7371,10 @@ msgstr "Novedades"
 msgctxt "TvShell"
 msgid "What's new in {}"
 msgstr "Novedades de {}"
+
+msgctxt "SettingsWords"
+msgid "When Crumpet Market crashes, or an app does not install, it can ask you to send a report. You can read all of it first, and nothing is sent unless you say so. A report never has your name, what you searched for, a list of your apps or anything that ties two reports together. Reports are deleted after 90 days, or when you delete them here."
+msgstr "Cuando Crumpet Market falla, o una app no se instala, puede preguntarte si quieres enviar un informe. Antes puedes leerlo entero, y no se envía nada si no lo dices tú. Un informe nunca lleva tu nombre, lo que buscaste, una lista de tus apps ni nada que relacione dos informes. Los informes se borran a los 90 días, o cuando los borras aquí."
 
 msgctxt "SettingsWords"
 msgid "When a GOG game you started from Crumpet Market ends, Crumpet Market tells GOG when you played it and for how many minutes, as GOG Galaxy does, so that the time shows in your GOG account. If GOG cannot be reached, Crumpet Market tells it the next time it can. Nothing else about the game is sent."

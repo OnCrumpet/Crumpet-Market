@@ -414,6 +414,14 @@ msgctxt "SettingsCards"
 msgid "Always pick the lowest price"
 msgstr "항상 가장 낮은 가격 선택"
 
+msgctxt "SettingsCards"
+msgid "Always send"
+msgstr "항상 보내기"
+
+msgctxt "TvShell"
+msgid "Always send"
+msgstr "항상 보내기"
+
 msgctxt "TvShell"
 msgid "An add-on for {}. It is of no use without it."
 msgstr "{}용 추가 기능입니다. 본체 없이는 쓸모가 없습니다."
@@ -549,6 +557,14 @@ msgstr "앱을 설치하거나 제거할 때 PIN 요청"
 msgctxt "TvShell"
 msgid "Ask for the PIN to install or remove apps"
 msgstr "앱을 설치하거나 제거할 때 PIN 요청"
+
+msgctxt "SettingsCards"
+msgid "Ask me each time"
+msgstr "매번 묻기"
+
+msgctxt "TvShell"
+msgid "Ask me each time"
+msgstr "매번 묻기"
 
 msgctxt "SettingsCards"
 msgid "Ask where to save each download"
@@ -1350,6 +1366,22 @@ msgctxt "TvShell"
 msgid "Country for prices"
 msgstr "가격 기준 국가"
 
+msgctxt "SettingsCards"
+msgid "Crash and problem reports"
+msgstr "비정상 종료 및 문제 보고"
+
+msgctxt "TvShell"
+msgid "Crash and problem reports"
+msgstr "비정상 종료 및 문제 보고"
+
+msgctxt "SettingsCards"
+msgid "Crashes and problems"
+msgstr "비정상 종료 및 문제"
+
+msgctxt "TvShell"
+msgid "Crashes and problems"
+msgstr "비정상 종료 및 문제"
+
 msgctxt "CreditsPanel"
 msgid "Credits"
 msgstr "출처"
@@ -1395,8 +1427,8 @@ msgid "Crumpet Market goes on looking for updates there. Its tray icon opens the
 msgstr "Crumpet Market는 그곳에서 계속 업데이트를 확인합니다. 트레이 아이콘으로 창을 다시 열거나 Crumpet Market를 종료할 수 있습니다."
 
 msgctxt "SettingsWords"
-msgid "Crumpet Market has no server of its own. It talks directly to the places apps come from and the others named here, and each of them learns what any website would: what was asked for, and this device's network address."
-msgstr "Crumpet Market에는 자체 서버가 없습니다. 앱을 제공하는 곳과 여기에 적힌 다른 곳에 직접 연결하며, 각각은 어느 웹사이트나 알게 되는 것, 즉 무엇을 요청했는지와 이 기기의 네트워크 주소를 알게 됩니다."
+msgid "Crumpet Market has no server of its own between you and the stores. It talks directly to the places apps come from and the others named here, and each of them learns what any website would: what was asked for, and this device's network address."
+msgstr "Crumpet Market에는 사용자와 스토어 사이에 자체 서버가 없습니다. 앱을 제공하는 곳과 여기에 적힌 다른 곳에 직접 연결하며, 각각은 어느 웹사이트나 알게 되는 것, 즉 무엇을 요청했는지와 이 기기의 네트워크 주소를 알게 됩니다."
 
 msgctxt "DetailsBody"
 msgid "Crumpet Market has opened none of it. Check that it is what you expected before you open anything."
@@ -1463,6 +1495,10 @@ msgid "Crumpet Market was installed with Scoop, which also updates it: scoop upd
 msgstr "Crumpet Market은 Scoop으로 설치되었으며 업데이트도 Scoop으로 합니다: scoop update crumpet-market"
 
 msgctxt "SettingsWords"
+msgid "Crumpet Market works in full without any server of its own. Anything that ever uses one is optional and has its own choice on this page."
+msgstr "Crumpet Market은 자체 서버 없이도 모두 작동합니다. 서버를 쓰는 것은 무엇이든 선택 사항이며 이 페이지에서 따로 고를 수 있습니다."
+
+msgctxt "SettingsWords"
 msgid "Crumpet Market works out on this device which apps and websites are used most, from public numbers: the installs Flathub and Homebrew count, how much websites are visited, and in how many languages Wikipedia tells of an app. On, the home page starts with them in the version for this device, and the apps people look for by name are placed a little higher in a search. Off, you get only the sources' own lists."
 msgstr "Crumpet Market는 공개된 수치(Flathub와 Homebrew가 집계한 설치 수, 웹사이트 방문 규모, 위키백과가 앱을 다루는 언어 수)로 어떤 앱과 웹사이트가 가장 많이 쓰이는지 이 기기에서 직접 계산합니다. 켜면 홈이 이 기기에 맞는 버전의 인기 앱으로 시작하고, 이름으로 찾는 앱은 검색에서 조금 더 위에 나옵니다. 끄면 각 소스의 자체 목록만 나옵니다."
 
@@ -1475,8 +1511,8 @@ msgid "Crumpet Market {0} is available. You have {1}."
 msgstr "Crumpet Market {0}을(를) 사용할 수 있습니다. 현재 버전은 {1}입니다."
 
 msgctxt "SettingsCards"
-msgid "Crumpet Market {}. Everything runs on this device: there is no account and no server of ours. The store talks directly to the places apps come from, and keeps your library and settings in a file on this device."
-msgstr "Crumpet Market {}. 모든 것이 이 기기에서 실행됩니다. 계정도 없고 저희 서버도 없습니다. 스토어는 앱을 제공하는 곳과 직접 통신하며, 라이브러리와 설정을 이 기기의 파일에 보관합니다."
+msgid "Crumpet Market {}. Everything runs on this device: there is no account, and no server of ours between you and the stores. The store talks directly to the places apps come from, and keeps your library and settings in a file on this device."
+msgstr "Crumpet Market {}. 모든 것이 이 기기에서 실행됩니다. 계정도 없고, 사용자와 스토어 사이에 저희 서버도 없습니다. 스토어는 앱을 제공하는 곳과 직접 통신하며, 라이브러리와 설정을 이 기기의 파일에 보관합니다."
 
 msgctxt "RecipePanel"
 msgid "Crumpet Market's choice"
@@ -1489,6 +1525,14 @@ msgstr "Crumpet Market의 선택"
 msgctxt "SettingsWords"
 msgid "Crumpet OS is tested as a whole. You can still make it your own: add programs from Arch Linux's own packages, or move everything to Arch's newest. Your tested updates keep coming and keep what you added. Most apps are better installed from their page in Crumpet Market, which leaves the system as it is."
 msgstr "Crumpet OS는 전체를 하나로 테스트합니다. 그래도 원하는 대로 바꿀 수 있습니다. Arch Linux 자체 패키지에서 프로그램을 추가하거나 모두 Arch 최신 버전으로 전환할 수 있습니다. 테스트된 업데이트는 계속 제공되며 추가한 항목도 유지됩니다. 대부분의 앱은 Crumpet Market의 앱 페이지에서 설치하는 편이 좋습니다. 그러면 시스템은 그대로 유지됩니다."
+
+msgctxt "SettingsWords"
+msgid "Crumpet's makers, only the reports you choose to send"
+msgstr "Crumpet을 만드는 사람들에게, 보내기로 한 보고만"
+
+msgctxt "SettingsWords"
+msgid "Crumpet's makers: a report of each, without asking, as you chose"
+msgstr "Crumpet을 만드는 사람들에게, 선택한 대로 묻지 않고 매번 보고"
 
 msgctxt "SettingsWords"
 msgid "Crumpet's testers, people and AI, try apps on real devices and virtual machines, and say how it went, also when it did not work. Nobody can pay for a test. On, an app that worked on a device like yours is placed a little higher in a search, and a version that did not work there lower. Off, the tests are not shown, not counted and not fetched."
@@ -1823,10 +1867,6 @@ msgstr "즐겨찾기"
 msgctxt "LibraryBody"
 msgid "Favourites"
 msgstr "즐겨찾기"
-
-msgctxt "SettingsCards"
-msgid "Features that use a server of Crumpet Market's own may come later. Each will be optional and will have its own switch here, and the store keeps working without them."
-msgstr "Crumpet Market 자체 서버를 쓰는 기능이 나중에 생길 수 있습니다. 모두 선택 사항이며 여기에 각자의 스위치가 있고, 그것들이 없어도 스토어는 계속 작동합니다."
 
 msgctxt "PluginsBody"
 msgid "Fetched from"
@@ -3194,6 +3234,14 @@ msgctxt "TvShell"
 msgid "Never"
 msgstr "안 함"
 
+msgctxt "SettingsCards"
+msgid "Never send, and don't ask"
+msgstr "보내지 않고 묻지도 않기"
+
+msgctxt "TvShell"
+msgid "Never send, and don't ask"
+msgstr "보내지 않고 묻지도 않기"
+
 msgctxt "CornerPill"
 msgid "New version"
 msgstr "새 버전"
@@ -3427,6 +3475,10 @@ msgid "Nothing of it is sent to anyone"
 msgstr "어떤 부분도 누구에게도 보내지 않습니다"
 
 msgctxt "SettingsWords"
+msgid "Nothing, as you chose, unless you report a problem yourself"
+msgstr "선택한 대로 없음. 직접 문제를 보고할 때만 보냅니다"
+
+msgctxt "SettingsWords"
 msgid "Nothing: it is switched off"
 msgstr "없음: 꺼져 있습니다"
 
@@ -3441,6 +3493,10 @@ msgstr "없음: 꺼져 있습니다"
 msgctxt "TvShell"
 msgid "Nothing: they are switched off"
 msgstr "없음: 꺼져 있습니다"
+
+msgctxt "SettingsWords"
+msgid "Nothing: this copy has nowhere to send reports"
+msgstr "없음: 이 복사본에는 보고를 보낼 곳이 없습니다"
 
 msgctxt "SettingsCards"
 msgid "Nothing: trailers open in another player"
@@ -4666,6 +4722,14 @@ msgctxt "TvShell"
 msgid "Remove {} from the system"
 msgstr "시스템에서 {} 제거"
 
+msgctxt "SettingsCards"
+msgid "Report a problem"
+msgstr "문제 보고"
+
+msgctxt "TvShell"
+msgid "Report a problem"
+msgstr "문제 보고"
+
 msgctxt "PluginsBody"
 msgid "Report it to GitHub"
 msgstr "GitHub에 신고"
@@ -4677,6 +4741,14 @@ msgstr "Internet Archive에 신고"
 msgctxt "UploadsNotice"
 msgid "Report to the Internet Archive"
 msgstr "Internet Archive에 신고"
+
+msgctxt "TvShell"
+msgid "Report you sent: {}"
+msgstr "보낸 보고: {}"
+
+msgctxt "SettingsCards"
+msgid "Reports you sent"
+msgstr "보낸 보고"
 
 msgctxt "SystemCard"
 msgid "Restart later"
@@ -5154,6 +5226,10 @@ msgctxt "TvShell"
 msgid "See the log"
 msgstr "기록 보기"
 
+msgctxt "SettingsCards"
+msgid "See the report: {0}, {1}"
+msgstr "보고 보기: {0}, {1}"
+
 msgctxt "UpdatesBanner"
 msgid "See them"
 msgstr "보기"
@@ -5213,6 +5289,10 @@ msgstr "리뷰를 보내세요"
 msgctxt "TvShell"
 msgid "Sending…"
 msgstr "보내는 중…"
+
+msgctxt "SettingsWords"
+msgid "Sent after a crash or a failed install, without asking. What you write yourself is only sent when you press Send report."
+msgstr "비정상 종료나 설치 실패 후 묻지 않고 보냅니다. 직접 쓴 내용은 보고 보내기를 누를 때만 보냅니다."
 
 msgctxt "SamePanel"
 msgid "Sent to Crumpet Market's makers under your GitHub name. Thank you."
@@ -6380,6 +6460,14 @@ msgctxt "TvShell"
 msgid "The torrent app on this device"
 msgstr "이 기기의 토렌트 앱"
 
+msgctxt "GateOverlay"
+msgid "The whole report"
+msgstr "보고 전체"
+
+msgctxt "TvShell"
+msgid "The whole report"
+msgstr "보고 전체"
+
 msgctxt "SettingsWords"
 msgid "The window your reviews are posted from is still signed in to {}. Sign out to clear that from this device."
 msgstr "리뷰를 게시하는 창이 아직 {}에 로그인되어 있습니다. 로그아웃하면 이 기기에서 지워집니다."
@@ -6431,6 +6519,10 @@ msgstr "이 기기: {}"
 msgctxt "SettingsBody"
 msgid "This device: {}"
 msgstr "이 기기: {}"
+
+msgctxt "GateOverlay"
+msgid "This goes with it:"
+msgstr "함께 보내는 내용:"
 
 msgctxt "SettingsWords"
 msgid "This system's own update servers, and on Arch and CachyOS their news pages"
@@ -7228,6 +7320,18 @@ msgctxt "TvShell"
 msgid "What the updater said is kept in {}"
 msgstr "업데이트 프로그램이 출력한 내용은 {}에 보관됩니다"
 
+msgctxt "GateOverlay"
+msgid "What went wrong?"
+msgstr "무엇이 잘못되었나요?"
+
+msgctxt "TvShell"
+msgid "What went wrong?"
+msgstr "무엇이 잘못되었나요?"
+
+msgctxt "GateOverlay"
+msgid "What were you doing? (You can leave this empty.)"
+msgstr "무엇을 하고 있었나요? (비워 두어도 됩니다.)"
+
 msgctxt "DetailsBody"
 msgid "What will happen when you install"
 msgstr "설치하면 일어나는 일"
@@ -7259,6 +7363,10 @@ msgstr "새로운 기능"
 msgctxt "TvShell"
 msgid "What's new in {}"
 msgstr "{}의 새로운 기능"
+
+msgctxt "SettingsWords"
+msgid "When Crumpet Market crashes, or an app does not install, it can ask you to send a report. You can read all of it first, and nothing is sent unless you say so. A report never has your name, what you searched for, a list of your apps or anything that ties two reports together. Reports are deleted after 90 days, or when you delete them here."
+msgstr "Crumpet Market이 비정상 종료되거나 앱이 설치되지 않으면 보고를 보낼지 물을 수 있습니다. 먼저 전체 내용을 볼 수 있고, 동의하지 않으면 아무것도 보내지 않습니다. 보고에는 이름, 검색한 내용, 앱 목록, 두 보고를 서로 연결하는 정보가 절대 들어가지 않습니다. 보고는 90일 후 또는 여기에서 삭제할 때 삭제됩니다."
 
 msgctxt "SettingsWords"
 msgid "When a GOG game you started from Crumpet Market ends, Crumpet Market tells GOG when you played it and for how many minutes, as GOG Galaxy does, so that the time shows in your GOG account. If GOG cannot be reached, Crumpet Market tells it the next time it can. Nothing else about the game is sent."

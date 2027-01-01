@@ -59,6 +59,8 @@ pub enum Change {
     SetUpWinget,
     /// Windows programs offered on this Linux, set up to run through Proton.
     WindowsApps(bool),
+    /// Whether crashes and problems are reported to Crumpet's makers.
+    Reports(crumpet_fetch::troubles::Choice),
 }
 
 /// How long after a change of country the next asks for no PIN.
@@ -319,6 +321,7 @@ impl App {
         store.set_show_ratings(!settings.hide_ratings);
         store.set_reviewer_number(self.state().reviewer.into());
         self.show_accepted(ui);
+        self.show_reports(ui);
         store.set_plays_trailers(cfg!(not(target_os = "android")));
         store.set_on_android(self.platform.read().unwrap().os == crumpet_fetch::platform::Os::Android);
         store.set_openh264(!settings.no_openh264);
@@ -1324,6 +1327,8 @@ impl App {
             Change::FamilyAge(age) => *age > 0 && settings.family_age.is_none_or(|now| *age <= now),
             Change::AdultOnHome(on) | Change::AdultUncovered(on) | Change::AutoUpdate(on) => !on,
             Change::WindowsApps(on) => !on,
+            // (That something leaves the device without asking is for whoever has the PIN.)
+            Change::Reports(choice) => *choice != crumpet_fetch::troubles::Choice::Always,
             Change::Source(_, on) | Change::Repository(_, on) | Change::Store(_, on) => !on,
             Change::AndroidApps(on) => !on,
             Change::ArchiveSearch(on, unstated) => {
@@ -1487,6 +1492,7 @@ impl App {
             Change::SetUpWinget => return self.set_up_winget(ui),
             Change::Country(code) => return self.country_chosen(ui, &code),
             Change::WindowsApps(on) => return self.set_windows_apps(ui, on),
+            Change::Reports(choice) => return self.choose_reports(ui, choice),
             Change::SetPin => {
                 *self.pending.lock().unwrap() = None;
                 let store = ui.global::<Store>();

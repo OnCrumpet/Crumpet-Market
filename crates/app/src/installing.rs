@@ -641,6 +641,7 @@ impl App {
         self.failed_away.lock().unwrap().remove(&details.summary.id.to_string().to_lowercase());
         if on_page || !queued {
             self.show_problem(&store, None);
+            self.forget_failed_install();
             store.set_install_index(index);
             store.set_install_state(1);
             store.set_install_message(SharedString::new());
@@ -1370,6 +1371,8 @@ impl App {
                     // where the reason, the button for it and the log are. (The whole
                     // error after the name was cut off, and gone in seven seconds.)
                     Err(e) if !on_page => {
+                        let (of, way) = (&details.summary.id, &option.plan.action);
+                        app.install_failed(ui, &e, of, &asked_name, way, false);
                         let id = details.summary.id.to_string();
                         app.failed_away.lock().unwrap().insert(id.to_lowercase(), e.told(&asked_name));
                         app.toast_about(ui, &format!("{asked_name} could not be installed."), &id);
@@ -1393,6 +1396,8 @@ impl App {
                         app.aur_update_failed(ui, &details.summary.id.to_string(), &asked_name, e.told(&asked_name));
                     }
                     Err(e) => {
+                        let (id, way) = (&details.summary.id, &option.plan.action);
+                        app.install_failed(ui, &e, id, &asked_name, way, on_page && !updating_in_place);
                         if updating_in_place {
                             // There is no app page open to show the message on.
                             store.set_install_state(0);

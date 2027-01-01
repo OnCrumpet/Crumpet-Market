@@ -139,3 +139,4 @@ shared-key = whether it is signed is in the question
 shared-page = (as plugin-page)
 shared-theme = the whole screen wears the theme as soon as it is added, and goes back with one press
 plugin-theme = (as shared-theme)
+set-reports = the same row goes round the three choices (next-reports)

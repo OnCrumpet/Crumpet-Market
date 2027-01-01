@@ -26,6 +26,16 @@ static WORDS: crumpet_kit::i18n::Words = crumpet_kit::i18n::Words {
     english: include_str!("../i18n/en.json"),
 };
 
+/// Every message the Rust side and Crumpet Fetch can put on screen, in English, with `{}`
+/// where something is filled in.
+pub(crate) fn sentences() -> &'static [String] {
+    static SENTENCES: std::sync::LazyLock<Vec<String>> = std::sync::LazyLock::new(|| {
+        let all: serde_json::Value = serde_json::from_str(WORDS.english).unwrap_or_default();
+        serde_json::from_value(all["messages"].clone()).unwrap_or_default()
+    });
+    &SENTENCES
+}
+
 /// Change language. Unknown codes mean English.
 pub fn set_language(code: &str) {
     crumpet_kit::i18n::speak(&WORDS);
