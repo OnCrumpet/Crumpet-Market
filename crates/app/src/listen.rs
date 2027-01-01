@@ -495,16 +495,48 @@ impl App {
         if hidden {
             self.stop_sound(ui);
         }
-        // (A TV's page of them is made anew when it is opened.)
-        if ui.global::<Store>().get_home_tab() == TAB || ui.global::<Air>().get_tv() {
-            self.show_listening(ui, view::FRONT);
+        // (What nobody is looking at is made anew when it is opened. Until then nothing of
+        // it is left, so that no way back to the page shows what was there before.)
+        match self.listening_in_view(ui) {
+            true => self.show_listening(ui, view::FRONT),
+            false => self.put_listening_away(ui),
         }
     }
 
-    /// The country was changed: the stations put first are of another. (A TV's page of them is
-    /// made anew when it is opened.)
+    /// Is the page of them open, or the tab?
+    fn listening_in_view(&self, ui: &AppWindow) -> bool {
+        let store = ui.global::<Store>();
+        match store.get_shell() == Shell::Tv {
+            true => ui.global::<Air>().get_tv(),
+            false => store.get_home_tab() == TAB,
+        }
+    }
+
+    /// Forget what the page listed, and do not wait for what was asked for it.
+    fn put_listening_away(&self, ui: &AppWindow) {
+        let air = ui.global::<Air>();
+        self.listening.front_turn.fetch_add(1, Ordering::SeqCst);
+        self.listening.look_turn.fetch_add(1, Ordering::SeqCst);
+        self.listening.front_for.lock().unwrap().take();
+        air.set_view(view::FRONT);
+        air.set_from(view::FRONT);
+        for busy in [Air::set_radio_busy, Air::set_podcasts_busy, Air::set_busy] {
+            busy(&air, false);
+        }
+        air.set_begun(ModelRc::default());
+        air.set_kept_stations(ModelRc::default());
+        air.set_followed(ModelRc::default());
+        air.set_stations(ModelRc::default());
+        air.set_shows(ModelRc::default());
+        air.set_found(ModelRc::default());
+        air.set_episodes(ModelRc::default());
+    }
+
+    /// The country or the language was changed: what is put first is of another. (Where it is
+    /// not in view it is made anew when it is opened: a remote steps through the whole list of
+    /// countries, and nobody is asked at each of them.)
     pub(crate) fn near_changed(self: &Arc<Self>, ui: &AppWindow) {
-        if ui.global::<Store>().get_home_tab() == TAB {
+        if self.listening_in_view(ui) {
             self.show_listening(ui, view::FRONT);
         }
     }
@@ -1455,6 +1487,10 @@ impl App {
         air.set_radio(self.listening.is_on(RADIO));
         air.set_podcasts(self.listening.is_on(PODCASTS));
         self.refresh(ui);
+        // (After the tabs: with both of them off there is no tab to show any more.)
+        if self.listening_in_view(ui) {
+            self.show_front(ui);
+        }
         self.show_plugins(&ui.global::<Store>());
         self.load_plugin_pictures(ui);
     }

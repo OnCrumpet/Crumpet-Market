@@ -403,6 +403,66 @@ fn family_mode_leaves_out_what_calls_itself_explicit() {
     assert!(!names(air(&s).get_shows()).contains(&"Unfiltered at Midnight".to_string()));
 }
 
+/// On a TV the mark that something plays leads back to the page: also once Family mode was
+/// switched on meanwhile, nothing it hides is there.
+#[test]
+fn the_mark_of_what_plays_leads_to_nothing_family_mode_hides() {
+    let explicit = "Unfiltered at Midnight".to_string();
+    let s = start("linux-tv", Shell::Tv);
+    open_on_a_tv(&s);
+    assert!(names(air(&s).get_shows()).contains(&explicit));
+    s.click("Night Train Jazz");
+    hears(&s, playing(1, 1.0, None));
+    wait(900);
+    s.press(Key::Escape);
+    wait(900);
+    assert!(!air(&s).get_tv(), "the page is left");
+    s.store().invoke_set_family_mode(true);
+    assert!(!names(air(&s).get_shows()).contains(&explicit), "nothing of it is kept for later");
+    air(&s).invoke_tv_open(true);
+    wait(900);
+    assert!(s.has("Night Train Jazz"), "it may be heard, and plays on");
+    let shows = names(air(&s).get_shows());
+    assert!(!shows.is_empty() && !shows.contains(&explicit), "{shows:?}");
+    let lines = air(&s).get_tv_lines();
+    assert!(!lines.iter().flat_map(|line| names(line.cards)).any(|name| name == explicit));
+}
+
+/// Switched off while the tab is open, what the person follows is gone with the rest; switched
+/// on again, all of it is back without leaving the tab.
+#[test]
+fn a_switch_lays_the_open_tab_out_anew() {
+    let s = start("linux-x64-arch", Shell::Desktop);
+    s.click("Music");
+    s.click("The Long Kettle");
+    s.click("Follow");
+    s.click("Discover");
+    s.click("Music");
+    assert_eq!(names(air(&s).get_followed()), ["The Long Kettle"]);
+    s.store().invoke_switch_plugin(PODCASTS.into(), false);
+    assert_eq!((air(&s).get_followed().row_count(), air(&s).get_shows().row_count()), (0, 0));
+    assert!(air(&s).get_stations().row_count() > 0, "the other one stays");
+    s.store().invoke_switch_plugin(PODCASTS.into(), true);
+    assert_eq!(names(air(&s).get_followed()), ["The Long Kettle"]);
+    assert!(air(&s).get_shows().row_count() > 0);
+}
+
+/// A remote steps through the countries one by one: nobody is asked for the stations of each
+/// while the page of them is not open.
+#[test]
+fn a_tv_asks_for_no_stations_while_the_country_is_chosen() {
+    let s = start("linux-tv", Shell::Tv);
+    // (As in a window that was a computer's before, and is a TV's now.)
+    s.store().set_home_tab(4);
+    for country in ["CA", "GB"] {
+        s.store().invoke_set_country(country.into());
+        assert_eq!(air(&s).get_stations().row_count(), 0, "{country}");
+    }
+    open_on_a_tv(&s);
+    let first = air(&s).get_stations().row_data(0).unwrap();
+    assert!(first.line.contains("United Kingdom"), "{}", first.line);
+}
+
 /// A TV has it among its categories: what can be pressed is on the left.
 #[test]
 fn a_tv_plays_a_station_and_goes_back_the_way_it_came() {

@@ -419,6 +419,9 @@ impl App {
         air.set_tv(true);
         SPOT.with(|spot| *spot.borrow_mut() = Spot::default());
         if on_player {
+            // (The front is laid out anew: Family mode, the country or the language may be
+            // another than when it was last open.)
+            self.show_listening(ui, view::FRONT);
             self.show_sound(ui);
             SPOT.with(|spot| *spot.borrow_mut() = Spot { key: "player".into(), column: 1, ..Spot::default() });
             self.show_tv_air(ui);

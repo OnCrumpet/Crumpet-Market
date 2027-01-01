@@ -857,6 +857,7 @@ impl App {
         self.show_system(ui, 0, "");
         self.load_collections(ui);
         self.refresh(ui);
+        self.near_changed(ui);
         if store.get_details_open() {
             let id = store.get_app().id.to_string();
             self.open(ui, &id);
