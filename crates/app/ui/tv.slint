@@ -3279,6 +3279,7 @@ export component TvShell inherits Rectangle {
         : root.waiting ? @tr("It starts when the download before it has finished.")
         : root.failed ? Store.install-message
         : root.main-off && Store.unavailable != "" ? Store.unavailable
+        : Store.makes-way != "" && !Store.details-loading ? Store.makes-way
         : Store.installed-elsewhere != "" ? @tr("Installed from {}", Store.installed-elsewhere) : "";
     // A handheld's screen, or a TV's drawn larger: no more room there than is needed.
     property <bool> band-short: root.width < 900 * u;

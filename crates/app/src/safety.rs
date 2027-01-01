@@ -172,7 +172,8 @@ fn origin_fact(summary: &AppSummary) -> Option<SafetyFact> {
 
 /// The repository a pacman tab names ("pacman · chaotic-aur"; see `merge::source_label`).
 pub(crate) fn repo_of(label: &str) -> Option<&str> {
-    label.strip_prefix("pacman · ") // (not shown)
+    // (After it may come which of an app's packages it is: "pacman · extra · prebuilt".)
+    label.strip_prefix("pacman · ").and_then(|rest| rest.split(" · ").next()) // (not shown)
 }
 
 /// Show the source the page is changing to (`Store.switching-to`) as the one chosen, in

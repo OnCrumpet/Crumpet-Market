@@ -110,6 +110,8 @@ PUT_TOGETHER = [
     # What a review on Steam says of a game, in place of stars.
     "Recommended",
     "Installed",
+    # Which of an app's packages from one source it is (Crumpet Fetch's `merge::which_package`).
+    "prebuilt",
     # A word on a tile for an app its source calls deprecated.
     "Deprecated",
     "today", "yesterday",

@@ -1611,6 +1611,9 @@ export global Store {
     // The source this app is installed from, where the page is on another source
     // of it that is not installed ("Flathub"): said beside that source's Install.
     in property <string> installed-elsewhere;
+    // What installing from this page takes the place of, or what is in its way ("It
+    // replaces wowup, another package of this app"): said in the same spot, before that.
+    in property <string> makes-way;
     callback problem-action();
     // What an install that goes in steps is doing right now ("Building it…"). Empty
     // for a plain download.
