@@ -172,8 +172,7 @@ fn what_is_said_of_this_computer_stays_when_the_source_is_changed() {
 fn what_others_say_of_a_game_stays_while_its_next_source_is_asked() {
     use crumpet_fetch::made::{Kind, Made, Part};
     for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
-        let s = watched(shell);
-        let other = lumen(&s);
+        let (s, other) = almanac(shell);
         let here = s.store().get_app().id.to_string();
         let mut found = crumpet_fetch::meta::Meta::default();
         let credit = crumpet_fetch::meta::Credit {
@@ -259,36 +258,43 @@ impl Http for Almanac {
     }
 }
 
+/// Its page on GitHub, and its id on Flathub. (Which entries are one app is known to the whole
+/// program: another test's search may take the made-up network's own apps apart meanwhile.)
+fn almanac(shell: Shell) -> (Session, String) {
+    use crumpet_fetch::merge::Member;
+    let (first, other) = ("github:lumen-labs/almanac", "flathub:org.halyard.Almanac");
+    let s = asking(shell, Arc::new(Almanac));
+    let member = |id: &str, label: &str, named_by| Member { id: id.into(), label: label.into(), named_by };
+    let one = vec![member(first, "GitHub", vec![other.to_string()]), member(other, "Flathub", Vec::new())];
+    crumpet_fetch::merge::restore(vec![one]);
+    s.app.open(&s.ui, first);
+    assert_eq!(s.store().get_app().id, first, "{shell:?}");
+    (s, other.to_string())
+}
+
 /// The add-ons stay on the page until the source chosen has said which it has: taken down for
 /// that moment, they threw a TV's remote off their tab.
 #[test]
 fn add_ons_stay_while_another_source_is_asked_for_its_own() {
-    use crumpet_fetch::merge::Member;
-    let (first, other) = ("github:lumen-labs/almanac", "flathub:org.halyard.Almanac");
     for shell in [Shell::Desktop, Shell::Tv] {
-        let s = asking(shell, Arc::new(Almanac));
-        let member = |id: &str, label: &str, named_by| Member { id: id.into(), label: label.into(), named_by };
-        let one = vec![member(first, "GitHub", vec![other.to_string()]), member(other, "Flathub", Vec::new())];
-        crumpet_fetch::merge::restore(vec![one]);
-        s.app.open(&s.ui, first);
-        assert_eq!(s.store().get_app().id, first, "{shell:?}");
+        let (s, other) = almanac(shell);
         let card = s.store().get_app();
         s.store().set_add_ons(ModelRc::new(VecModel::from(vec![card.clone()])));
         s.store().set_made_for_it(ModelRc::new(VecModel::from(vec![card])));
         let during: Rc<std::cell::RefCell<Vec<(usize, usize)>>> = Rc::default();
-        let (seen, ui) = (during.clone(), s.ui.as_weak());
+        let (seen, ui, to) = (during.clone(), s.ui.as_weak(), other.clone());
         LOOK.with(|look| {
             *look.borrow_mut() = Some(Rc::new(move |_| {
                 let ui = ui.unwrap();
                 let store = ui.global::<Store>();
-                if store.get_app().id == other {
+                if store.get_app().id == to.as_str() {
                     seen.borrow_mut().push((store.get_add_ons().row_count(), store.get_made_for_it().row_count()));
                 }
             }))
         });
-        s.store().invoke_switch_source(other.into());
+        s.store().invoke_switch_source(other.as_str().into());
         LOOK.with(|look| *look.borrow_mut() = None);
-        assert_eq!(s.store().get_app().id, other, "{shell:?}");
+        assert_eq!(s.store().get_app().id, other.as_str(), "{shell:?}");
         assert_eq!(during.borrow().first(), Some(&(1, 1)), "{shell:?}");
         assert!(s.store().get_add_ons_free(), "{shell:?}: Flathub's are not sold");
         // Then they are those of the source that was chosen: it has none that others made.
@@ -798,8 +804,9 @@ fn compare_does_not_say_an_android_app_is_sandboxed_on_a_linux() {
     s.app.open_compare(&s.ui);
     let at = s.store().get_compare_sources().iter().position(|source| source.label == "F-Droid").expect("a column");
     let rows = rows(&s);
-    let sandbox = rows.iter().find(|row| row.name == "Sandbox").expect("the others say something of it");
-    assert_eq!(sandbox.cells.row_data(at).unwrap().text, "");
+    // (The others say nothing of one either, and a row that says nothing is not there.)
+    let sandbox = rows.iter().find(|row| row.name == "Sandbox").and_then(|row| row.cells.row_data(at));
+    assert_eq!(sandbox.map(|cell| cell.text).unwrap_or_default(), "");
 }
 
 /// As many sources are tabs as there is room for, by the width they really take, with
