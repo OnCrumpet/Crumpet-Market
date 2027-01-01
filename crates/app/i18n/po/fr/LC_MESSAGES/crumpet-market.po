@@ -2124,10 +2124,6 @@ msgctxt "SettingsWords"
 msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown, except from GitHub, GitLab and Codeberg, where anyone can publish: from there, only what people picked is offered."
 msgstr "Les jeux et apps classés pour des enfants plus âgés sont aussi écartés, selon la classification de votre pays (PEGI, ESRB, USK) ou celle de l’app elle-même. Beaucoup d’apps n’ont pas de classification, et celles-là sont affichées. Sauf pour GitHub, GitLab et Codeberg, où n’importe qui peut publier : de là, seul ce que des personnes ont choisi est proposé."
 
-msgctxt "OwnedGames"
-msgid "Games you own there and have not installed. Open one to install it."
-msgstr "Des jeux que vous y possédez et n'avez pas installés. Ouvrez-en un pour l'installer."
-
 msgctxt "SettingsWords"
 msgid "Games you put on your Steam or GOG wishlist are added to your Favourites, where Crumpet Market shows their price and tells you when one goes on sale. Crumpet Market looks when you sign in, then again from time to time: GOG's a few times a day, and Steam's whenever your Steam library is brought up to date. A game you take out of your Favourites is not added again."
 msgstr "Les jeux que vous mettez dans votre liste de souhaits Steam ou GOG sont ajoutés à vos favoris, où Crumpet Market affiche leur prix et vous prévient quand l'un d'eux est en promotion. Crumpet Market regarde quand vous vous connectez, puis de temps en temps : celle de GOG plusieurs fois par jour, et celle de Steam chaque fois que votre bibliothèque Steam est mise à jour. Un jeu que vous retirez de vos favoris n'est pas ajouté à nouveau."
@@ -2211,6 +2207,10 @@ msgstr "Revenir au système précédent"
 msgctxt "ListenBody"
 msgid "Go on listening"
 msgstr "Reprendre l’écoute"
+
+msgctxt "ShelfLetters"
+msgid "Go to {}"
+msgstr "Aller à {}"
 
 msgctxt "CheckSaid"
 msgid "Good"
@@ -2475,6 +2475,10 @@ msgid "Installed"
 msgstr "Installé"
 
 msgctxt "DetailsBody"
+msgid "Installed"
+msgstr "Installé"
+
+msgctxt "ShelfTile"
 msgid "Installed"
 msgstr "Installé"
 
@@ -3859,6 +3863,14 @@ msgstr "Ou saisissez le chemin complet d’un dossier et appuyez sur Entrée"
 msgctxt "PluginsBody"
 msgid "Order"
 msgstr "Ordre"
+
+msgctxt "ShelfBody"
+msgid "Order: {}"
+msgstr "Ordre : {}"
+
+msgctxt "TvShelf"
+msgid "Order: {}"
+msgstr "Ordre : {}"
 
 msgctxt "SettingsCards"
 msgid "Other devices"
@@ -5384,14 +5396,6 @@ msgctxt "LibraryBody"
 msgid "Show all installed apps"
 msgstr "Afficher toutes les applications installées"
 
-msgctxt "LibraryBody"
-msgid "Show all of your Epic games"
-msgstr "Afficher tous vos jeux Epic"
-
-msgctxt "LibraryBody"
-msgid "Show all of your GOG games"
-msgstr "Afficher tous vos jeux GOG"
-
 msgctxt "Clamped"
 msgid "Show all of {}"
 msgstr "Afficher en entier : {}"
@@ -5416,10 +5420,6 @@ msgctxt "MobileShell"
 msgid "Show all {}"
 msgstr "Tout afficher ({})"
 
-msgctxt "OwnedGames"
-msgid "Show all {}"
-msgstr "Tout afficher ({})"
-
 msgctxt "SystemBody"
 msgid "Show all {}"
 msgstr "Tout afficher ({})"
@@ -5432,10 +5432,6 @@ msgctxt "LibraryBody"
 msgid "Show fewer"
 msgstr "Afficher moins"
 
-msgctxt "OwnedGames"
-msgid "Show fewer"
-msgstr "Afficher moins"
-
 msgctxt "SystemBody"
 msgid "Show fewer"
 msgstr "Afficher moins"
@@ -5443,14 +5439,6 @@ msgstr "Afficher moins"
 msgctxt "LibraryBody"
 msgid "Show fewer installed apps"
 msgstr "Afficher moins d'applications installées"
-
-msgctxt "LibraryBody"
-msgid "Show fewer of your Epic games"
-msgstr "Afficher moins de vos jeux Epic"
-
-msgctxt "LibraryBody"
-msgid "Show fewer of your GOG games"
-msgstr "Afficher moins de vos jeux GOG"
 
 msgctxt "ActivityBox"
 msgid "Show in folder"
@@ -6576,7 +6564,15 @@ msgctxt "PluginsBody"
 msgid "Try again"
 msgstr "Réessayer"
 
+msgctxt "ShelfBody"
+msgid "Try again"
+msgstr "Réessayer"
+
 msgctxt "SoundSection"
+msgid "Try again"
+msgstr "Réessayer"
+
+msgctxt "TvShelf"
 msgid "Try again"
 msgstr "Réessayer"
 
@@ -7591,14 +7587,6 @@ msgstr "Le trousseau de votre système est verrouillé ou n'a pas répondu. Les 
 msgctxt "ComparePanel"
 msgid "Yours"
 msgstr "À vous"
-
-msgctxt "LibraryBody"
-msgid "Yours on Epic"
-msgstr "À vous sur Epic"
-
-msgctxt "LibraryBody"
-msgid "Yours on GOG"
-msgstr "À vous sur GOG"
 
 msgctxt "ExtrasPanel"
 msgid "Yours with the game on GOG. Each is saved to your downloads folder."

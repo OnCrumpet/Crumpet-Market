@@ -1550,62 +1550,6 @@ impl App {
         })
     }
 
-    /// Games the person's GOG account owns that are not on this device: each opens
-    /// its page, where its installer is fetched with their sign-in.
-    pub(crate) fn gog_owned_cards(&self, state: &crate::state::State) -> Vec<AppCard> {
-        let titles = self.gog_titles.lock().unwrap().clone();
-        let games = titles
-            .iter()
-            .filter(|title| title.is_a_game())
-            .map(|title| {
-                let id = AppId::new(SourceKind::Gog, title.id.to_string());
-                let mut app = crumpet_fetch::model::AppSummary::new(id, title.title.clone());
-                app.categories = vec!["games"];
-                app.icon_url = Some(title.picture.clone()).filter(|picture| !picture.is_empty());
-                app
-            })
-            .collect();
-        self.not_here_yet(state, SourceKind::Gog, games)
-    }
-
-    /// Of the games an account at `store` owns, those that are not on this device. None
-    /// in Family mode: the account's list does not say which are for adults, nor for what
-    /// age each is.
-    pub(crate) fn not_here_yet(
-        &self,
-        state: &crate::state::State,
-        store: SourceKind,
-        owned: Vec<crumpet_fetch::model::AppSummary>,
-    ) -> Vec<AppCard> {
-        if state.settings.family_mode {
-            return Vec::new();
-        }
-        // A game that is on the device from another store is in the library
-        // already: owned here as well, it is that one card, not a second one below
-        // it. (The two are remembered as one thing, so its page offers this copy.)
-        let here: std::collections::HashMap<String, crumpet_fetch::model::AppSummary> = state
-            .library
-            .iter()
-            .filter_map(|app| {
-                let id = AppId::parse(&app.id).filter(|id| id.source != store)?;
-                let summary = crumpet_fetch::model::AppSummary::new(id, app.name.clone());
-                Some((crumpet_fetch::merge::game_key(&summary)?, summary))
-            })
-            .collect();
-        owned
-            .into_iter()
-            .filter(|app| state.installed(&app.id.to_string()).is_none())
-            .filter(|app| match crumpet_fetch::merge::game_key(app).and_then(|key| here.get(&key)) {
-                Some(installed) => {
-                    crumpet_fetch::merge::remember([installed, app]);
-                    false
-                }
-                None => true,
-            })
-            .map(|app| self.card(&app))
-            .collect()
-    }
-
     /// What is the person's and could be on this device but is not, the likeliest
     /// next install of all: games their GOG, Epic and Steam accounts own, and their
     /// favourites from sources this device can use, one of each in turn: an account with

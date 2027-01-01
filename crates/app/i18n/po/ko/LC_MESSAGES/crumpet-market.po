@@ -2120,10 +2120,6 @@ msgctxt "SettingsWords"
 msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown, except from GitHub, GitLab and Codeberg, where anyone can publish: from there, only what people picked is offered."
 msgstr "더 나이 많은 아이용으로 등급이 매겨진 게임과 앱도 사용자 국가의 등급(PEGI, ESRB, USK) 또는 앱 자체 등급에 따라 제외됩니다. 등급이 없는 앱이 많으며, 그런 앱은 표시됩니다. 단, 누구나 게시할 수 있는 GitHub, GitLab, Codeberg에서는 사람이 고른 것만 표시됩니다."
 
-msgctxt "OwnedGames"
-msgid "Games you own there and have not installed. Open one to install it."
-msgstr "그곳에서 보유하고 있지만 아직 설치하지 않은 게임입니다. 하나를 열어 설치하세요."
-
 msgctxt "SettingsWords"
 msgid "Games you put on your Steam or GOG wishlist are added to your Favourites, where Crumpet Market shows their price and tells you when one goes on sale. Crumpet Market looks when you sign in, then again from time to time: GOG's a few times a day, and Steam's whenever your Steam library is brought up to date. A game you take out of your Favourites is not added again."
 msgstr "Steam 또는 GOG 찜 목록에 넣은 게임은 즐겨찾기에 추가되며, Crumpet Market가 그곳에서 가격을 보여 주고 할인하면 알려 줍니다. Crumpet Market는 로그인할 때 확인하고 이후에도 때때로 확인합니다. GOG는 하루에 몇 번, Steam은 Steam 라이브러리가 업데이트될 때마다 확인합니다. 즐겨찾기에서 뺀 게임은 다시 추가되지 않습니다."
@@ -2207,6 +2203,10 @@ msgstr "이전 시스템으로 되돌리기"
 msgctxt "ListenBody"
 msgid "Go on listening"
 msgstr "이어서 듣기"
+
+msgctxt "ShelfLetters"
+msgid "Go to {}"
+msgstr "{}(으)로 이동"
 
 msgctxt "CheckSaid"
 msgid "Good"
@@ -2470,6 +2470,10 @@ msgid "Installed"
 msgstr "설치됨"
 
 msgctxt "DetailsBody"
+msgid "Installed"
+msgstr "설치됨"
+
+msgctxt "ShelfTile"
 msgid "Installed"
 msgstr "설치됨"
 
@@ -3853,6 +3857,14 @@ msgstr "또는 폴더의 전체 경로를 입력하고 Enter를 누르세요"
 msgctxt "PluginsBody"
 msgid "Order"
 msgstr "정렬"
+
+msgctxt "ShelfBody"
+msgid "Order: {}"
+msgstr "순서: {}"
+
+msgctxt "TvShelf"
+msgid "Order: {}"
+msgstr "순서: {}"
 
 msgctxt "SettingsCards"
 msgid "Other devices"
@@ -5378,14 +5390,6 @@ msgctxt "LibraryBody"
 msgid "Show all installed apps"
 msgstr "설치된 앱 모두 보기"
 
-msgctxt "LibraryBody"
-msgid "Show all of your Epic games"
-msgstr "내 Epic 게임 모두 보기"
-
-msgctxt "LibraryBody"
-msgid "Show all of your GOG games"
-msgstr "내 GOG 게임 모두 보기"
-
 msgctxt "Clamped"
 msgid "Show all of {}"
 msgstr "{} 모두 보기"
@@ -5410,10 +5414,6 @@ msgctxt "MobileShell"
 msgid "Show all {}"
 msgstr "{}개 모두 보기"
 
-msgctxt "OwnedGames"
-msgid "Show all {}"
-msgstr "{}개 모두 보기"
-
 msgctxt "SystemBody"
 msgid "Show all {}"
 msgstr "{}개 모두 보기"
@@ -5426,10 +5426,6 @@ msgctxt "LibraryBody"
 msgid "Show fewer"
 msgstr "간략히 보기"
 
-msgctxt "OwnedGames"
-msgid "Show fewer"
-msgstr "간략히 보기"
-
 msgctxt "SystemBody"
 msgid "Show fewer"
 msgstr "간략히 보기"
@@ -5437,14 +5433,6 @@ msgstr "간략히 보기"
 msgctxt "LibraryBody"
 msgid "Show fewer installed apps"
 msgstr "설치된 앱 적게 보기"
-
-msgctxt "LibraryBody"
-msgid "Show fewer of your Epic games"
-msgstr "내 Epic 게임 적게 보기"
-
-msgctxt "LibraryBody"
-msgid "Show fewer of your GOG games"
-msgstr "내 GOG 게임 적게 보기"
 
 msgctxt "ActivityBox"
 msgid "Show in folder"
@@ -6568,7 +6556,15 @@ msgctxt "PluginsBody"
 msgid "Try again"
 msgstr "다시 시도"
 
+msgctxt "ShelfBody"
+msgid "Try again"
+msgstr "다시 시도"
+
 msgctxt "SoundSection"
+msgid "Try again"
+msgstr "다시 시도"
+
+msgctxt "TvShelf"
 msgid "Try again"
 msgstr "다시 시도"
 
@@ -7583,14 +7579,6 @@ msgstr "시스템 키링이 잠겨 있거나 응답하지 않았습니다. 키�
 msgctxt "ComparePanel"
 msgid "Yours"
 msgstr "보유 중"
-
-msgctxt "LibraryBody"
-msgid "Yours on Epic"
-msgstr "Epic의 내 게임"
-
-msgctxt "LibraryBody"
-msgid "Yours on GOG"
-msgstr "GOG의 내 게임"
 
 msgctxt "ExtrasPanel"
 msgid "Yours with the game on GOG. Each is saved to your downloads folder."
