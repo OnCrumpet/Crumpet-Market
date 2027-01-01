@@ -1392,6 +1392,10 @@ msgctxt "SettingsWords"
 msgid "Crumpet Market fetches a list that is the same for everyone, from GitHub. Which app you are looking at is not told. Switched off, the list is not fetched, and nothing from it is shown."
 msgstr "يجلب Crumpet Market من GitHub قائمة واحدة للجميع، ولا يذكر التطبيق الذي تنظر إليه. عند الإيقاف لا تُجلب القائمة ولا يُعرض شيء منها."
 
+msgctxt "SettingsWords"
+msgid "Crumpet Market fetches its whole list, about once a day, and searches it on this device. Which app you are looking at is not told. Switched off, the list is not fetched, and nothing from it is shown."
+msgstr "يجلب Crumpet Market القائمة كاملة نحو مرة واحدة في اليوم، ويبحث فيها على هذا الجهاز. لا يُذكر التطبيق الذي تنظر إليه. عند الإيقاف لا تُجلب القائمة ولا يُعرض منها شيء."
+
 msgctxt "SettingsCards"
 msgid "Crumpet Market goes by what its sources say: Steam's adult-only marks, an app's own age rating, and its list of well-known adult sites. A site it has never heard of is not recognised, and most sources say nothing about age at all."
 msgstr "يعتمد Crumpet Market على ما تقوله مصادره: علامات «للبالغين فقط» في Steam، والتصنيف العمري للتطبيق نفسه، وقائمته لمواقع البالغين المعروفة. الموقع الذي لم يسمع به من قبل لا يتعرف عليه، ومعظم المصادر لا تذكر شيئًا عن العمر إطلاقًا."
@@ -7325,8 +7329,16 @@ msgid "When two listings are one app, Crumpet Market should show them as one. Fi
 msgstr "عندما يكون إدراجان تطبيقًا واحدًا، ينبغي أن يعرضهما Crumpet Market كواحد. ابحث عن الإدراج الآخر وسيخبر Crumpet Market صانعيه نيابةً عنك."
 
 msgctxt "SettingsWords"
+msgid "When you open an Android app's page, Crumpet Market fetches a small part of its file from where the app is downloaded, and looks in it for known trackers on this device. Nobody else is asked. Switched off, trackers are not looked for there, but that part may still be fetched to see which app it is or whether it suits a TV. A file you download is still looked through, on this device."
+msgstr "عندما تفتح صفحة تطبيق Android، يجلب Crumpet Market جزءًا صغيرًا من ملفه من مكان تنزيل التطبيق، ويبحث فيه عن المتتبّعات المعروفة على هذا الجهاز. لا يُسأل أحد غيره. عند الإيقاف لا يُبحث فيه عن المتتبّعات، لكن قد يُجلب ذلك الجزء مع ذلك لمعرفة أي تطبيق هو أو هل يناسب التلفاز. أما الملف الذي تنزّله فيظل يُفحص على هذا الجهاز."
+
+msgctxt "SettingsWords"
 msgid "When you open an app's page, it may be told which app it is, and some also its version or your language. Like any website it sees this device's network address. Switched off, it is not asked, and nothing from it is shown."
 msgstr "عندما تفتح صفحة تطبيق قد تعرف هذه الخدمة أي تطبيق هو، وبعض الخدمات يعرف إصداره أو لغتك أيضًا. وككل موقع ترى عنوان هذا الجهاز على الشبكة. عند الإيقاف لا تُسأل ولا يُعرض شيء منها."
+
+msgctxt "SettingsWords"
+msgid "When you open the page of an app that has a website, it is told that website. Like any website it sees this device's network address. Switched off, it is not asked, and nothing from it is shown."
+msgstr "عندما تفتح صفحة تطبيق له موقع ويب، يُذكر له ذلك الموقع. وكأي موقع ويب يرى عنوان الشبكة لهذا الجهاز. عند الإيقاف لا يُسأل ولا يُعرض منه شيء."
 
 msgctxt "TorrentsPanel"
 msgid "Where it came from"
@@ -7531,6 +7543,14 @@ msgstr "ما رأيته"
 msgctxt "ProtonCards"
 msgid "Your Windows apps"
 msgstr "تطبيقات Windows الخاصة بك"
+
+msgctxt "BorrowedSafety"
+msgid "Your account and privacy"
+msgstr "حسابك وخصوصيتك"
+
+msgctxt "TvSecurity"
+msgid "Your account and privacy"
+msgstr "حسابك وخصوصيتك"
 
 msgctxt "VotePanel"
 msgid "Your answer helps the next person choose. Crumpet Market posts it on GitHub for you, under your GitHub name, with the kind of system and the Proton you ran it on. Anyone can read it."
@@ -8031,6 +8051,10 @@ msgstr "{}. كل ما يظهر يعمل هنا."
 msgctxt "DetailsBody"
 msgid "{}: see it in full below"
 msgstr "{}: اطّلع عليه كاملًا أدناه"
+
+msgctxt "SettingsWords"
+msgid "{}: whole lists about safety and accounts, about once a day. Which app you are looking at is not told."
+msgstr "{}: قوائم كاملة عن الأمان والحسابات، نحو مرة واحدة في اليوم. لا يُذكر التطبيق الذي تنظر إليه."
 
 msgctxt "TvShell"
 msgid "★  In favourites"

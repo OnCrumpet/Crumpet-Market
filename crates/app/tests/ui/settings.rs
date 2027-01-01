@@ -1713,11 +1713,13 @@ fn other_places_are_not_asked_about_an_app_where_that_is_off_or_the_list_is_the_
     // (The record of an app names each place it was asked of, whatever came of it.)
     let asked = |s: &Session, app: &str| {
         s.app.open(&s.ui, app);
-        let records = std::fs::read_dir(s.dirs.cache.join("meta")).into_iter().flatten().flatten();
+        // (Beside the records is a folder: the lists fetched whole, the same for every app.)
+        let kept = std::fs::read_dir(s.dirs.cache.join("meta")).into_iter().flatten().flatten();
+        let (lists, records): (Vec<_>, Vec<_>) = kept.partition(|kept| kept.path().is_dir());
         let read = |file: std::fs::DirEntry| serde_json::from_slice(&std::fs::read(file.path()).unwrap()).unwrap();
-        let records: Vec<serde_json::Value> = records.map(read).collect();
+        let records: Vec<serde_json::Value> = records.into_iter().map(read).collect();
         let count = |of: &serde_json::Value| of.as_object().map_or(0, |places| places.len());
-        records.iter().map(|record| count(&record["checked"]) + count(&record["failed"])).sum::<usize>()
+        records.iter().map(|record| count(&record["checked"]) + count(&record["failed"])).sum::<usize>() + lists.len()
     };
     let old = r#"{"settings":{"welcomed":true,"no_look_ups":true}}"#;
     for shell in [Shell::Desktop, Shell::Tv] {

@@ -1351,6 +1351,9 @@ export global Store {
     in property <Credit> scorecard-credit;
     in property <[CreditedNote]> scorecard-weakest;
     in property <[CreditedNote]> borrowed-safety;
+    // What is known of the service it belongs to and an account there: leaks, a second
+    // step at sign-in, its terms, deleting an account.
+    in property <[CreditedNote]> service-safety;
     // The artwork for the top of the page (see `details::load_art`): a wide picture
     // that fills it and fades into the page, and a game's tall cover, shown in place
     // of its icon. Empty where the source has none.
@@ -1752,6 +1755,8 @@ export global Store {
     in property <bool> asks-tests;
     in property <bool> asks-apples-chips;
     in property <string> keys-asked;
+    // Those whose whole list is fetched, the same for everyone.
+    in property <string> lists-asked;
     // Trailers play in Crumpet Market's own window, with Cisco's OpenH264 (not on Android, where
     // another player always has them), and whether that is switched on.
     in property <bool> plays-trailers;
