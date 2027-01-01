@@ -28,6 +28,10 @@ const STEAM_PAGE: i32 = 3;
 const GOG_PAGE: i32 = 4;
 const EPIC_PAGE: i32 = 5;
 
+/// A store's sign-in, as `gog-state` and `epic-state` have it: done, and what the person owns
+/// is being read.
+pub(crate) const READING: i32 = 4;
+
 /// Clear a session that was signed out of, if one is still there.
 pub(crate) fn settle_session(site: &str, session: &std::path::Path) -> crumpet_fetch::Result<()> {
     SIGNIN_WINDOW.settle(site, session)
@@ -318,10 +322,12 @@ impl App {
         // On a TV, the screen with every way there is to sign in.
         let tv = store.get_shell() == Shell::Tv;
         match store.get_page_sign_in() {
-            // (Elsewhere there are two ways, and what each reads: Settings has them.)
-            STEAM_PAGE if !tv => self.show_settings(ui, 4, 9),
+            STEAM_PAGE if !tv => self.steams_ways(ui),
             STEAM_PAGE if waiting => self.steam_cancel(ui),
             STEAM_PAGE => self.steam_signin_qr(ui),
+            // (Being read: how far it is, on the whole screen again.)
+            GOG_PAGE if tv && store.get_gog_state() == READING => store.set_gog_reading_behind(false),
+            EPIC_PAGE if tv && store.get_epic_state() == READING => store.set_epic_reading_behind(false),
             GOG_PAGE if waiting => self.gog_cancel(ui),
             GOG_PAGE if tv => self.gog_signin_phone(ui),
             GOG_PAGE => self.gog_signin(ui),
@@ -393,6 +399,7 @@ impl App {
                         gog_account::code_of(&line).ok_or_else(|| Error::Parse("GOG's answer could not be read.".into()))?
                     }
                 };
+                app.reading_gog(generation);
                 gog_account::library(app.catalog().http().as_ref(), &code).map(Some)
             },
             move |app, ui, result| {
@@ -412,17 +419,20 @@ impl App {
     pub(crate) fn name_gog_games(self: &Arc<Self>) {
         let Some(owned) = self.gog.read().unwrap().as_ref().map(|account| account.owned.clone()) else { return };
         let generation = self.gog_play.keys.sign_in();
+        self.names.lock().unwrap().insert(SourceKind::Gog, crate::shelf::Names::Asking);
         self.job(
             move |app| {
                 let kept = app.dirs.cache.join("gog-owned.json");
                 let still = || app.gog_play.keys.sign_in() == generation;
-                crumpet_fetch::gog_titles::of(app.catalog().http().as_ref(), &kept, &owned, &still)
+                let titles = crumpet_fetch::gog_titles::of(app.catalog().http().as_ref(), &kept, &owned, &still);
+                (titles, owned.iter().collect::<std::collections::HashSet<_>>().len())
             },
-            move |app, ui, titles| {
+            move |app, ui, (titles, owned)| {
                 // Signed out, or in as someone else, meanwhile: not theirs to show.
                 if app.gog_play.keys.sign_in() != generation || app.gog.read().unwrap().is_none() {
                     return;
                 }
+                app.names_came(SourceKind::Gog, titles.len(), owned);
                 *app.gog_titles.lock().unwrap() = titles;
                 app.refresh(ui);
                 app.load_pictures(ui);
@@ -490,15 +500,7 @@ impl App {
                 let Some(code) = app.phones_answer(What::Gog, &|| app.gog_play.keys.sign_in() == generation)? else {
                     return Ok(None);
                 };
-                // The codes have done their work; what follows takes a moment.
-                app.sign_in_asked();
-                app.on_ui(|ui| {
-                    let store = ui.global::<Store>();
-                    // (Unless Back was pressed just now.)
-                    if store.get_gog_state() == 3 {
-                        store.set_gog_state(1);
-                    }
-                });
+                app.reading_gog(generation);
                 gog_account::library(app.catalog().http().as_ref(), &code).map(Some)
             },
             move |app, ui, result| {
@@ -508,6 +510,34 @@ impl App {
                 app.gog_signed_in(ui, result);
             },
         );
+    }
+
+    /// GOG's sign-in is done, whichever way, and what the person owns is being read.
+    fn reading_gog(&self, generation: u64) {
+        self.reading(
+            move |app| app.gog_play.keys.sign_in() == generation,
+            |store| {
+                store.set_gog_reading_behind(false);
+                store.set_gog_state(READING);
+            },
+        );
+    }
+
+    /// A store's sign-in is done and its library is being read, which is shown from now on
+    /// (`show`), unless the sign-in was stopped just now (`going` says no).
+    pub(crate) fn reading(
+        &self,
+        going: impl Fn(&App) -> bool + Send + 'static,
+        show: impl Fn(&Store) + Send + 'static,
+    ) {
+        // The codes have done their work: an OK on its way was for them.
+        self.sign_in_asked();
+        let Some(app) = self.me.get().and_then(std::sync::Weak::upgrade) else { return };
+        self.on_ui(move |ui| {
+            if going(&app) {
+                show(&ui.global::<Store>());
+            }
+        });
     }
 
     /// The whole screen is about to show a sign-in's codes: none yet.
@@ -639,8 +669,12 @@ impl App {
             self.steam_signin(ui);
         } else if store.get_gog_state() == 3 {
             self.gog_signin(ui);
+        } else if leave_reading(&store, SourceKind::Gog) {
+            // The library is being read, and goes on by itself.
         } else if store.get_epic_state() == 3 {
             self.epic_signin(ui);
+        } else {
+            leave_reading(&store, SourceKind::Epic);
         }
     }
 
@@ -657,8 +691,14 @@ impl App {
             self.steam_cancel(ui);
         } else if store.get_gog_state() == 3 {
             self.gog_cancel(ui);
+        } else if leave_reading(&store, SourceKind::Gog) {
+            // Back from the library being read stops nothing: the person is signed in.
+            self.sign_in_asked();
         } else if store.get_epic_state() == 3 {
             self.epic_cancel(ui);
+        } else {
+            leave_reading(&store, SourceKind::Epic);
+            self.sign_in_asked();
         }
     }
 
@@ -710,14 +750,54 @@ impl App {
         );
     }
 
+    /// Steam's two ways to sign in, on a desk or a phone: in Settings, or on Steam's own page
+    /// among the plugins where that is open.
+    fn steams_ways(self: &Arc<Self>, ui: &AppWindow) {
+        let store = ui.global::<Store>();
+        let there = match store.get_details_open() {
+            // (Steam itself is an app as well, whose page is that plugin's.)
+            true => store.get_page_plugin() == "steam", // (not shown)
+            false => {
+                store.get_page() == crate::plugins::PAGE
+                    && store.get_plugins_view() == crate::plugins::view::ONE
+                    && store.get_plugin().id == "steam" // (not shown)
+            }
+        };
+        if !there {
+            self.show_settings(ui, 4, 9);
+        }
+        if store.get_steam_state() == 0 {
+            self.steam_signin_qr(ui);
+        }
+    }
+
     /// Sign in to a store the way this layout does it: with the codes on a TV, in a window
-    /// of the store's elsewhere.
-    pub(crate) fn sign_in_to(self: &Arc<Self>, ui: &AppWindow, kind: SourceKind) {
-        let on_tv = ui.global::<Store>().get_shell() == Shell::Tv;
+    /// of the store's elsewhere. One that has come as far as reading the library goes on, and
+    /// is shown again: a second would throw it away.
+    pub fn sign_in_to(self: &Arc<Self>, ui: &AppWindow, kind: SourceKind) {
+        let store = ui.global::<Store>();
+        let on_tv = store.get_shell() == Shell::Tv;
+        let read = match kind {
+            SourceKind::Gog => store.get_gog_state() == READING,
+            SourceKind::Epic => store.get_epic_state() == READING,
+            _ => false,
+        };
+        if read {
+            // (A second quick press is not for the button that comes up with it.)
+            self.sign_in_asked();
+            match kind {
+                SourceKind::Gog => store.set_gog_reading_behind(false),
+                _ => store.set_epic_reading_behind(false),
+            }
+            if !on_tv {
+                self.show_settings(ui, 4, 4);
+            }
+            return;
+        }
         match (kind, on_tv) {
             (SourceKind::GitHub, _) => self.github_signin_shown(ui),
             (SourceKind::Steam, true) => self.steam_signin_qr(ui),
-            (SourceKind::Steam, false) => self.steam_signin(ui),
+            (SourceKind::Steam, false) => self.steams_ways(ui),
             (SourceKind::Gog, true) => self.gog_signin_phone(ui),
             (SourceKind::Gog, false) => self.gog_signin(ui),
             (SourceKind::Epic, true) => self.epic_signin_phone(ui),
@@ -907,6 +987,7 @@ impl App {
         self.store_played.lock().unwrap().retain(|id, _| !id.starts_with("gog:"));
         // What it owned is no longer shown, nor kept.
         self.gog_titles.lock().unwrap().clear();
+        self.forget_names(SourceKind::Gog);
         my_games::forget(&self.dirs.cache, SourceKind::Gog);
         self.gog_play.signed_out(&**self);
         let gog = "gog:"; // (not shown)
@@ -1008,7 +1089,9 @@ impl App {
 
     /// What Steam said of the account (at a sign-in, or when asked again unseen): what
     /// it owns, kept with the settings, and how long each game was played, kept apart.
-    fn take_steam_account(
+    /// (Public for the tests.)
+    #[doc(hidden)]
+    pub fn take_steam_account(
         self: &Arc<Self>,
         ui: &AppWindow,
         account: crumpet_fetch_accounts::steam_account::Account,
@@ -1030,8 +1113,12 @@ impl App {
         self.read_steam_playtime();
         let wishlist = account.wishlist.clone();
         *self.steam.write().unwrap() = Some(account.clone());
+        if !asked_again {
+            self.forget_names(SourceKind::Steam);
+        }
         self.update_state(ui, |state| state.steam = Some(account));
         self.refresh_settings(ui);
+        self.names_again(ui);
         self.refresh(ui);
         // What is new on the wishlist, where Steam said (after what is owned is known,
         // so that a game bought is not brought).
@@ -1071,7 +1158,10 @@ impl App {
         // With a key kept, Steam is asked with it (see `steam_key`); else, the window's
         // own session, where the person signed in that way.
         let keyed = self.steam_key_kept().is_some() && self.steam_key_account().as_deref() == Some(steamid.as_str());
-        if !(keyed || session.is_dir()) || ui.global::<Store>().get_steam_state() != 0 {
+        // (A code that did not come, or ran out, is no sign-in under way.)
+        let store = ui.global::<Store>();
+        let signing_in = store.get_steam_state() != 0 && store.get_steam_qr_problem().is_empty();
+        if !(keyed || session.is_dir()) || signing_in {
             return;
         }
         let now = crate::state::now_unix();
@@ -1162,6 +1252,7 @@ impl App {
         let store = ui.global::<Store>();
         store.set_steam_qr(slint::Image::default());
         store.set_steam_qr_scanned(false);
+        store.set_steam_qr_problem(SharedString::new());
         // On a TV there is a code to type as well, for a phone whose camera is not to hand:
         // it holds the very address the picture does.
         self.phone_sheet(ui);
@@ -1178,12 +1269,24 @@ impl App {
                         app.steam_qr_wait(session, generation, std::time::Instant::now());
                     }
                     Err(e) => {
-                        ui.global::<Store>().set_steam_state(0);
-                        app.toast(ui, &format!("Could not start signing in to Steam: {e}"), true);
+                        app.no_steams_code(ui, &format!("Could not start signing in to Steam: {e}"), true);
                     }
                 }
             },
         );
+    }
+
+    /// There is no code to scan, or none any more. `stays`: the step does, with the other way
+    /// to sign in on it, which needs no code.
+    fn no_steams_code(&self, ui: &AppWindow, why: &str, stays: bool) {
+        let store = ui.global::<Store>();
+        store.set_steam_qr(slint::Image::default());
+        store.set_phone_code(SharedString::new());
+        store.set_steam_qr_problem(crate::text::l(why));
+        if !stays {
+            store.set_steam_state(0);
+        }
+        self.toast(ui, why, true);
     }
 
     /// Draw Steam's code, and on a TV put the letters to type beside it.
@@ -1223,11 +1326,8 @@ impl App {
                     return;
                 }
                 let store = ui.global::<Store>();
-                let stop = |message: &str| {
-                    store.set_steam_state(0);
-                    store.set_steam_qr(slint::Image::default());
-                    app.toast(ui, message, true);
-                };
+                let on_tv = store.get_shell() == Shell::Tv;
+                let stop = |message: &str| app.no_steams_code(ui, message, !on_tv);
                 match answer {
                     Ok(Poll::Done(account)) => {
                         store.set_steam_state(0);
@@ -1316,6 +1416,7 @@ impl App {
         let _ = std::fs::remove_file(self.steam_played_file());
         // (And the names of what it owns, which Crumpet Games keeps.)
         my_games::forget(&self.dirs.cache, SourceKind::Steam);
+        self.forget_names(SourceKind::Steam);
         self.store_played.lock().unwrap().retain(|id, _| !id.starts_with("steam:"));
         ui.global::<Store>().set_played(self.played_text(ui.global::<Store>().get_app().id.as_str()));
         crate::achievements::clear_achievements_of(ui, "steam:"); // (not shown)
@@ -1332,6 +1433,21 @@ impl App {
         store.set_signin_state(0);
         store.set_signin_code(SharedString::new());
     }
+}
+
+/// On a TV: the person goes on with something else while this store's library is read.
+/// False when the screen that says so is not showing for it.
+fn leave_reading(store: &Store, kind: SourceKind) -> bool {
+    let shown = match kind {
+        SourceKind::Gog => store.get_gog_state() == READING && !store.get_gog_reading_behind(),
+        _ => store.get_epic_state() == READING && !store.get_epic_reading_behind(),
+    };
+    match kind {
+        _ if !shown => {}
+        SourceKind::Gog => store.set_gog_reading_behind(true),
+        _ => store.set_epic_reading_behind(true),
+    }
+    shown
 }
 
 #[cfg(test)]
