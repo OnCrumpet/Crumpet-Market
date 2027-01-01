@@ -30,22 +30,32 @@ impl App {
         if self.browsing.lock().unwrap().as_ref().is_some_and(|(now, _)| *now == title) && !as_page && !had_a_page {
             return;
         }
+        if as_page {
+            self.close_details(ui);
+            store.set_query(SharedString::new());
+            store.set_page(1);
+        }
+        self.fetch_category(ui, title, as_page);
+    }
+
+    /// Ask for everything in a category, which leaves the person where they are.
+    fn fetch_category(self: &Arc<Self>, ui: &AppWindow, title: String, as_page: bool) {
+        let store = ui.global::<Store>();
         *self.browsing.lock().unwrap() = Some((title.clone(), Vec::new()));
         self.browsing_lists.lock().unwrap().clear();
         if as_page {
             // A search still under way has nowhere to show its answer any more.
             self.search_generation.fetch_add(1, Ordering::SeqCst);
-            self.close_details(ui);
             *self.results.lock().unwrap() = (String::new(), Vec::new());
-            store.set_query(SharedString::new());
             store.set_results(ModelRc::default());
             // (A search that found nothing before this is over.)
             store.set_searched(false);
-            store.set_page(1);
             store.set_searching(true);
         }
         self.refresh(ui);
         let generation = self.search_generation.load(Ordering::SeqCst);
+        // (Asked again since, with other settings, the earlier answer may be the later to come.)
+        let asked = self.browsing_asked.fetch_add(1, Ordering::SeqCst) + 1;
         self.job(
             move |app| (app.catalog().category_lists(&title, 200), title),
             move |app, ui, (lists, title)| {
@@ -54,7 +64,8 @@ impl App {
                 // begun since: a search's results are not to be overwritten by it.
                 let mut browsing = app.browsing.lock().unwrap();
                 let searched = app.search_generation.load(Ordering::SeqCst) != generation;
-                let wanted = browsing.as_ref().is_some_and(|(now, _)| *now == title) && !searched;
+                let last = app.browsing_asked.load(Ordering::SeqCst) == asked;
+                let wanted = last && browsing.as_ref().is_some_and(|(now, _)| *now == title) && !searched;
                 // On a computer or a phone the category fills the search page as a
                 // search's results do; a TV lays it out in rows of its own.
                 let store = ui.global::<Store>();
@@ -195,12 +206,57 @@ impl App {
         store.set_from_plugins(false);
     }
 
-    pub fn leave_search(&self, ui: &AppWindow) {
+    pub fn leave_search(self: &Arc<Self>, ui: &AppWindow) {
         let store = ui.global::<Store>();
+        // A row that was shown in full there is so again, with what was fetched of it: Home by
+        // itself has only the first few. (A TV gives a category a page, and no row of Home.)
+        let row = store.get_category();
+        let in_full = !row.is_empty() && store.get_shell() != crate::Shell::Tv;
+        let kept = self.browsing.lock().unwrap().clone().filter(|(title, apps)| {
+            in_full && i18n::tr(title) == row.as_str() && !apps.is_empty() && !self.browsing_page.load(Ordering::SeqCst)
+        });
         self.forget_search(&store);
         self.close_details(ui);
         store.set_page(0);
+        if in_full && kept.is_none() {
+            return self.browse_category(ui, &row, false);
+        }
+        *self.browsing.lock().unwrap() = kept;
         self.refresh(ui);
+    }
+
+    /// What may be shown has changed: what the search page holds may no longer be. Whoever is
+    /// looking at it gets it fetched again; from anywhere else, it is put away. (So are a
+    /// tag's games in any case: they are not asked for without the game it was pressed at.)
+    pub(crate) fn found_again(self: &Arc<Self>, ui: &AppWindow) {
+        let store = ui.global::<Store>();
+        let browsing = self.browsing.lock().unwrap().clone();
+        let category = browsing.clone().filter(|_| self.browsing_page.load(Ordering::SeqCst)).map(|(title, _)| title);
+        let source = *self.pinned.lock().unwrap();
+        let (looked_for, found) = {
+            let results = self.results.lock().unwrap();
+            (results.0.clone(), !results.1.is_empty())
+        };
+        let searched = store.get_searching() || store.get_searched() || found;
+        if !searched && category.is_none() && source.is_none() {
+            return;
+        }
+        if store.get_page() == 1 {
+            if let Some(title) = category {
+                return self.fetch_category(ui, title, true);
+            }
+            // (What was looked for, not what has been typed since.)
+            let query = if looked_for.is_empty() { store.get_query().trim().to_string() } else { looked_for };
+            if searched && !query.is_empty() {
+                return self.look_for(ui, query);
+            }
+            if let Some(kind) = source {
+                return self.browse_source(ui, kind.prefix());
+            }
+        }
+        self.forget_search(&store);
+        // (A row of Home shown in full is Home's.)
+        *self.browsing.lock().unwrap() = browsing.filter(|_| category.is_none());
     }
 
     /// A tag was pressed on the page (or the banner) of the app `of`: the games the stores

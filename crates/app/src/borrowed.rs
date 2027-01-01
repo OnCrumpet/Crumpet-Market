@@ -5,6 +5,7 @@
 //! place at its end. What the files of an installed game say it is made with stands there too.
 //! Nothing here decides anything: not whether it is safe, not which source is best.
 
+use crate::app_safety as known;
 use crate::i18n::{tr, trn};
 use crate::text::counted;
 use crate::{App, AppWindow, Credit, CreditedNote, FactRow, MatchChoice, PageLink, PriceRow, Shell, Store};
@@ -25,7 +26,7 @@ pub(crate) const ON_APPLES_CHIPS: &str = "On Apple's chips";
 impl App {
     /// Ask other places about the app on the page, once it has opened: what was found
     /// before at once, then each part as it comes. `id` is the app the page is about
-    /// (a store's, for one of its torrents).
+    /// (a store's, for one of its torrents), by its own name (see `known_as`).
     pub(crate) fn load_borrowed(self: &Arc<Self>, id: AppId, generation: u64) {
         let Some(ui) = self.ui.upgrade() else { return };
         let store = ui.global::<Store>();
@@ -33,17 +34,6 @@ impl App {
         // but not what was said of the last source's version of it.)
         let switching = self.is_switch(generation);
         show_safety(&store, &Meta::default());
-        // (A torrent by itself is not asked about: nothing ties it to anything. Nor is an
-        // app from a list of the person's own, whose name may be nobody else's to know.)
-        if matches!(id.source, SourceKind::Torrent | SourceKind::Own | SourceKind::FlatpakStore) {
-            clear(&store);
-            // (What comes with the store itself is said all the same: nobody is asked.)
-            let arm = self.arm_fact();
-            let credits = self.with_lists_credited(Vec::new(), arm.as_ref());
-            store.set_credits(ModelRc::new(VecModel::from(credits)));
-            store.set_borrowed_facts(ModelRc::new(VecModel::from(arm.into_iter().collect::<Vec<_>>())));
-            return;
-        }
         let shown: Option<AppSummary> = {
             let current = self.current.lock().unwrap();
             current.details.as_ref().map(|details| details.summary.clone()).filter(|summary| summary.id == id)
@@ -51,15 +41,18 @@ impl App {
         let mut known =
             Known::of(&shown.clone().unwrap_or_else(|| AppSummary::new(id.clone(), store.get_app().name.to_string())));
         for (member, _) in self.sources_of(&id.to_string()) {
-            if let Some(other) = AppId::parse(&member).filter(|other| {
-                *other != id
-                    && !matches!(other.source, SourceKind::Torrent | SourceKind::Own | SourceKind::FlatpakStore)
-            }) {
+            if let Some(other) = AppId::parse(&member).filter(|other| *other != id && !private(other)) {
                 known.also(&AppSummary::new(other, known.name.clone()));
             }
         }
+        // The version and, for an Android app, the very file on offer: what is known of it.
+        if let Some(details) = self.current.lock().unwrap().details.as_ref().filter(|details| details.summary.id == id)
+        {
+            let offered = details.release.as_ref().and_then(|release| release.options.first());
+            known.apk = offered.and_then(|offered| meta::Apk::of(&details.summary, &offered.asset, &offered.info));
+        }
         let cloud = shown.filter(|summary| summary.cloud_saves).map(|summary| summary.id.source);
-        let dir = self.dirs.cache.join("meta");
+        let dir = meta::folder(&self.dirs.cache);
         let ask = Ask {
             language: crate::i18n::language().to_string(),
             country: self.country(),
@@ -75,6 +68,14 @@ impl App {
         };
         // What was found before is shown straight away; nothing is asked for it.
         let kept = meta::kept(&dir, &known);
+        if private(&id) {
+            // Nobody is asked. What was seen here in its file is nobody else's word, and what
+            // comes with the store itself is said all the same.
+            clear(&store);
+            let looked = kept.and_then(|kept| kept.looked);
+            self.show_borrowed(&store, &known.app, &Meta { looked, ..Meta::default() }, None);
+            return;
+        }
         let mut before = match kept {
             // (Nobody has said anything of this source: what its last source's page said of the
             // app still holds.)
@@ -103,6 +104,9 @@ impl App {
                     let _ = slint::invoke_from_event_loop(move || {
                         if let Some(ui) = weak.upgrade() {
                             if me.details_generation.load(Ordering::SeqCst) == generation {
+                                // (One of them may have been switched off since.)
+                                let mut so_far = so_far;
+                                so_far.leave_out(&me.state().settings.left_out());
                                 me.show_borrowed(&ui.global::<Store>(), &key, &so_far, cloud);
                             }
                         }
@@ -114,11 +118,32 @@ impl App {
                 if app.details_generation.load(Ordering::SeqCst) != generation {
                     return;
                 }
-                // (One of them may have been switched off since.)
                 found.leave_out(&app.state().settings.left_out());
                 app.show_borrowed(&ui.global::<Store>(), &shown_key, &found, cloud);
             },
         );
+    }
+
+    /// Another version was chosen on the page: what is known of the file that was on offer
+    /// is not known of this one.
+    pub(crate) fn show_safety_of_version(&self, store: &Store) {
+        let (app, found) = self.borrowed.lock().unwrap().clone();
+        if app.eq_ignore_ascii_case(&store.get_app().id) {
+            let found = self.of_chosen(&found);
+            show_safety(store, &found);
+            show_credits(store, self.with_lists_credited(credits_of(&found), self.arm_fact().as_ref()));
+        }
+    }
+
+    /// What was found, without what is of another file than the version chosen.
+    fn of_chosen(&self, found: &Meta) -> Meta {
+        let current = self.current.lock().unwrap();
+        let offered = current.details.as_ref().and_then(|details| details.release.as_ref());
+        let same = offered.map(|release| &release.version) == current.release().map(|release| &release.version);
+        match same {
+            true => found.clone(),
+            false => Meta { rebuilt: None, trackers: None, ..found.clone() },
+        }
     }
 
     /// What was found of the app whose page has just gone over to `id`, another of its
@@ -169,7 +194,7 @@ impl App {
             facts.extend(made_of(made, engine_known));
         }
         let arm = self.arm_fact();
-        let credits = self.with_lists_credited(credits_of(found), arm.as_ref());
+        let credits = self.with_lists_credited(credits_of(&self.of_chosen(found)), arm.as_ref());
         facts.extend(arm);
         facts.extend(self.show_funding(store, found));
         store.set_borrowed_facts(ModelRc::new(VecModel::from(facts)));
@@ -177,7 +202,8 @@ impl App {
         let by_name = found.identity.as_ref().map(|identity| identity.credit.matched).filter(|how| how.by_name());
         store.set_matched_by(by_name.map(|how| tr(how.describe())).unwrap_or_default().into());
         store.set_match_choices(ModelRc::new(VecModel::from(choices_of(found))));
-        show_safety(store, found);
+        show_safety(store, &self.of_chosen(found));
+        show_service(store, found);
         self.show_tab_prices(store, Some(found));
         self.fill_art(store, found);
         // What the glance beside the button says of it: known vulnerabilities, and
@@ -310,6 +336,20 @@ impl App {
         let reports = trn("{n} report", "{n} reports", proton.reports as usize);
         let line = tr("ProtonDB: {}").replacen("{}", &format!("{}  ·  {reports}", tr(tier)), 1);
         Some((line, credit_of(&proton.credit)))
+    }
+
+    /// A page opening, with nothing left of the last app: neither what was found about it
+    /// nor what it costs.
+    pub(crate) fn forget_borrowed(&self, store: &Store) {
+        *self.borrowed.lock().unwrap() = Default::default();
+        clear(store);
+        store.set_price_rows(ModelRc::default());
+        store.set_price_lowest(SharedString::new());
+        store.set_price_seen(SharedString::new());
+        store.set_price_credit(Credit::default());
+        store.set_price_more(false);
+        store.set_price_elsewhere(false);
+        store.set_price_ask_key(false);
     }
 
     /// What the app costs at each store that sells it, then, with the person's own
@@ -516,6 +556,10 @@ impl App {
         if !app.eq_ignore_ascii_case(shown) {
             return said;
         }
+        if let Some(note) = known::attacked_now(&found) {
+            let whole = format!("{}  ·  {}", note.text, note.credit.source);
+            said.push((2, note.title.to_string(), note.text.to_string(), whole));
+        }
         if let Some(security) = found.security.as_ref().filter(|security| !security.advisories.is_empty()) {
             let n = security.advisories.len();
             let title = trn("{n} known vulnerability", "{n} known vulnerabilities", n);
@@ -572,11 +616,34 @@ impl App {
     }
 }
 
+/// Is this an app nobody is asked about? A torrent by itself is: nothing ties it to
+/// anything. So is one from a list, a store or a repository the person added, whose name
+/// may be nobody else's to know.
+fn private(id: &AppId) -> bool {
+    match id.source {
+        SourceKind::Torrent | SourceKind::Own | SourceKind::FlatpakStore => true,
+        SourceKind::Repo => {
+            let repository = id.key.split('/').next().unwrap_or_default();
+            // (With none added, those that come with Crumpet Fetch are left.)
+            let ours = crumpet_fetch::fdroid::listed(&crumpet_fetch::fdroid::Settings::default());
+            !ours.iter().any(|one| one.id.eq_ignore_ascii_case(repository))
+        }
+        _ => false,
+    }
+}
+
 /// Is this the same store by two names ("Epic Games", "Epic Game Store")? By their first
 /// words: the stores asked about are known, and no two of them begin alike.
 fn same_store(one: &str, other: &str) -> bool {
     let first = |name: &str| name.split_whitespace().next().unwrap_or_default().to_lowercase();
     first(one) == first(other)
+}
+
+/// The id that what is known of a page's app goes by. Asked for by a name it no longer goes
+/// by, by its project's or in other letters, an app is known by its own, `own`; a torrent's
+/// page is about the app `asked` names, which is at a store.
+pub(crate) fn known_as(asked: &AppId, own: &AppId) -> AppId {
+    if own.source == asked.source { own } else { asked }.clone()
 }
 
 /// Is there nothing in `kept` but what this device knows by itself: what was seen in the
@@ -586,7 +653,7 @@ pub(crate) fn nobody_said(kept: &Meta) -> bool {
 }
 
 /// Nothing borrowed shown: a page opening, or one there is nothing to ask about.
-pub(crate) fn clear(store: &Store) {
+fn clear(store: &Store) {
     store.set_borrowed_about(SharedString::new());
     store.set_borrowed_about_credit(Credit::default());
     store.set_borrowed_facts(ModelRc::default());
@@ -595,9 +662,12 @@ pub(crate) fn clear(store: &Store) {
     store.set_match_choices(ModelRc::default());
     store.set_picker_open(false);
     show_safety(store, &Meta::default());
+    show_service(store, &Meta::default());
 }
 
-/// Safety's part of what was found: vulnerabilities, Scorecard, support, anti-features.
+/// Safety's part of what was found: vulnerabilities, Scorecard, support, anti-features,
+/// and what is known of the file on offer. What is known of its service is shown by
+/// [`show_service`]: it stays where the page goes from one source to another.
 fn show_safety(store: &Store, found: &Meta) {
     let notes = |notes: Vec<CreditedNote>| ModelRc::new(VecModel::from(notes));
     match &found.security {
@@ -611,7 +681,10 @@ fn show_safety(store: &Store, found: &Meta) {
             store.set_vulnerable_any(n > 0);
             store.set_vulnerable_line(if n > 0 { vulnerable_line(security) } else { String::new() }.into());
             store.set_vulnerable_credit(credit_of(&security.credit));
-            store.set_vulnerabilities(notes(security.advisories.iter().map(advisory_note).collect()));
+            let first = known::attacked_now(found);
+            store.set_vulnerabilities(notes(
+                first.into_iter().chain(security.advisories.iter().map(advisory_note)).collect(),
+            ));
         }
         None => {
             store.set_vulnerable(SharedString::new());
@@ -636,7 +709,15 @@ fn show_safety(store: &Store, found: &Meta) {
             store.set_scorecard_weakest(ModelRc::default());
         }
     }
-    store.set_borrowed_safety(notes(safety_notes(found)));
+    let mut said = known::of_this_file(found);
+    said.extend(safety_notes(found));
+    store.set_borrowed_safety(notes(said));
+}
+
+/// What is known of the service the app belongs to: leaks, second steps, terms, leaving.
+fn show_service(store: &Store, found: &Meta) {
+    let notes = known::of_its_service(found, crumpet_fetch::library::now_unix());
+    store.set_service_safety(ModelRc::new(VecModel::from(notes)));
 }
 
 /// How bad they are and what fixes them: "The worst is high. Version 1.4.3 fixes
@@ -1037,6 +1118,32 @@ pub(crate) fn credits_of(found: &Meta) -> Vec<Credit> {
     }
     if let Some(anti) = &found.anti_features {
         add(&anti.credit);
+    }
+    // What is known of its file and its service (see `known`), in the order it is shown.
+    for flaw in found.attacked.iter().flat_map(|attacked| attacked.here.iter().chain(&attacked.before)) {
+        add(&flaw.credit);
+    }
+    if let Some(rebuilt) = &found.rebuilt {
+        add(&rebuilt.credit);
+    }
+    let in_file = found.looked.as_ref().and_then(|looked| looked.trackers.as_ref());
+    if let Some(trackers) = in_file.or(found.trackers.as_ref()) {
+        add(&trackers.credit);
+    }
+    for breach in found.breaches.iter().flat_map(|breaches| &breaches.found) {
+        add(&breach.credit);
+    }
+    if let Some(two_step) = &found.two_step {
+        add(&two_step.credit);
+    }
+    if let Some(terms) = &found.terms {
+        add(&terms.credit);
+    }
+    if let Some(leaving) = &found.leaving {
+        add(&leaving.credit);
+    }
+    if let Some(recommended) = &found.recommended {
+        add(&recommended.credit);
     }
     if let Some(chips) = &found.apple_chips {
         add(&chips.credit);
