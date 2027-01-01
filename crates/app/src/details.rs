@@ -2,6 +2,7 @@
 
 use crate::cards::{at_the_top, find_card, option_row, tint_for, CATEGORY_CARD, SYSTEM_CARD};
 use crate::gate::Guarded;
+use crate::home_tabs::HomeTab;
 use crate::pictures::{decode_picture, decode_screenshot, picture_for, picture_sizes, PICTURES};
 use crate::state::{now_unix, Favourite};
 use crate::text::{initials, l, links_beside, plain_about, plain_licence, plain_notes};
@@ -269,6 +270,10 @@ impl App {
             self.keep_torrents(ui);
         }
         if let Some(title) = id.strip_prefix(CATEGORY_CARD) {
+            // (No apps are in this one: it is a tab of Home. A TV opens its own page for it.)
+            if title == crate::categories::LISTENING {
+                return self.show_radio_and_podcasts(ui);
+            }
             return self.browse_category(ui, title, true);
         }
         // A TV's tiles for sorting and narrowing what a search found.
@@ -405,6 +410,8 @@ impl App {
                 match result {
                     Ok((details, seen, known)) => {
                         let id = details.summary.id.to_string();
+                        // (One for all three: each looks for what the others found.)
+                        let known_as = crate::borrowed::known_as(&about_id, &details.summary.id);
                         // Opened under a name its project no longer has: what the
                         // library knows of it is known of this page too.
                         let from = known.as_ref().unwrap_or(&about_id);
@@ -448,9 +455,9 @@ impl App {
                         app.load_news(generation);
                         app.load_art(about_id.clone(), generation, ui.window().size().width);
                         app.load_tags(about_id.clone(), generation);
-                        app.load_borrowed(about_id.clone(), generation);
-                        app.load_needs(about_id.clone(), generation);
-                        app.load_made(about_id.clone(), generation);
+                        app.load_borrowed(known_as.clone(), generation);
+                        app.load_needs(known_as.clone(), generation);
+                        app.load_made(known_as, generation);
                         app.load_about(about_id, generation);
                         // Asked for from a list: carry on to the install.
                         let direct = {
@@ -492,7 +499,7 @@ impl App {
                         app.show_glance(&store);
                         app.show_compare(&store);
                         // Short because a store said to stop asking: said so, with until when.
-                        app.limit_row(ui);
+                        app.limit_row(ui, HomeTab::Everything);
                         // One of several updates from the AUR: said, and the next begun.
                         if let Some(id) = for_aur {
                             let name = store.get_app().name.to_string();
@@ -587,9 +594,10 @@ impl App {
                 self.clear_compare();
             }
             self.ask_prices_again();
+            // (A page whose source cannot be read shows nothing of the last one either.)
+            self.forget_borrowed(&store);
             store.set_about(SharedString::new());
             store.set_about_lead(SharedString::new());
-            crate::borrowed::clear(&store);
             store.set_hero(slint::Image::default());
             store.set_hero_backdrop(slint::Image::default());
             store.set_poster(slint::Image::default());
@@ -2043,6 +2051,7 @@ impl App {
         }
         self.show_release(ui);
         self.show_safety(ui);
+        self.show_safety_of_version(&ui.global::<Store>());
     }
 
     /// Back, from an app's page: to the page it was opened from, where it was opened

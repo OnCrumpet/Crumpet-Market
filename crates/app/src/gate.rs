@@ -139,6 +139,9 @@ pub(crate) enum AfterPlainHttp {
     Plugin(String),
     /// Looking at the store at this address.
     Store(String),
+    /// Playing the station or episode at the address, which is no download: here, or in
+    /// another player.
+    Listen { elsewhere: bool },
 }
 
 /// After three wrong PINs, how long until the next is taken: in seconds under a minute,
@@ -636,12 +639,15 @@ impl App {
         if let Some((url, then)) = plain {
             *self.pending.lock().unwrap() = None;
             self.close_gate(ui);
-            if yes {
+            if let (true, AfterPlainHttp::Listen { elsewhere }) = (yes, &then) {
+                self.listen_plainly(ui, &url, *elsewhere);
+            } else if yes {
                 crumpet_fetch::http::allow_plain_http(&url);
                 match then {
                     AfterPlainHttp::Install(index) => self.install(ui, index),
                     AfterPlainHttp::Plugin(from) => self.add_torrent_plugin(ui, &from),
                     AfterPlainHttp::Store(address) => self.look_at_store(ui, &address),
+                    AfterPlainHttp::Listen { .. } => {}
                 }
             }
             return;

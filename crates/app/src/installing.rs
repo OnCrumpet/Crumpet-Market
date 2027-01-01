@@ -2001,9 +2001,7 @@ impl App {
                     linux.flathub_off = false;
                 }
                 app.rebuild_catalog();
-                app.collections.lock().unwrap().clear();
-                app.giveaways.lock().unwrap().clear();
-                app.load_collections(ui);
+                app.lists_changed(ui);
                 app.refresh_settings(ui);
                 app.refresh(ui);
                 app.toast(ui, "Flathub is on. Its apps are searched now.", false);
@@ -2037,9 +2035,7 @@ impl App {
                     linux.multilib_off = false;
                 }
                 app.rebuild_catalog();
-                app.collections.lock().unwrap().clear();
-                app.giveaways.lock().unwrap().clear();
-                app.load_collections(ui);
+                app.lists_changed(ui);
                 app.refresh_settings(ui);
                 app.refresh(ui);
                 app.toast(ui, "Multilib is on. Its apps can be installed now.", false);

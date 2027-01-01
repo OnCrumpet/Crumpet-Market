@@ -5,7 +5,7 @@
 
 use crumpet_fetch::Platform;
 use crumpet_fetch_install::install::Dirs;
-use crumpet_market::{build, i18n, Options, Shell, Store};
+use crumpet_market::{build, i18n, Air, Options, Shell, Store};
 use i_slint_backend_testing::{ElementHandle, ElementRoot};
 use slint::platform::PointerEventButton;
 use slint::private_unstable_api::re_exports::AccessibleRole;
@@ -242,9 +242,14 @@ fn every_language_says_everything_and_the_interface_follows_the_one_chosen() {
     drop(ui);
     let (ui, _app) = start(Some("ja"));
     assert!(shows(&ui, &library["ja"]));
+    // (With the tab of radio and podcasts open: the shows put first are of the language.)
+    let podcast = |title: &str| ui.global::<Air>().get_shows().iter().any(|show| show.name == title);
+    ui.global::<Store>().invoke_show_home_tab(4);
+    assert!(podcast("朝の一杯") && !podcast("The Long Kettle"));
     // Back to the system's own, which for a preview is English.
     ui.global::<Store>().invoke_set_language("".into());
     assert!(shows(&ui, "Library") && i18n::language() == "en");
+    assert!(podcast("The Long Kettle") && !podcast("朝の一杯"), "the English ones, without opening the tab again");
     // A remote steps through them in order.
     ui.global::<Store>().invoke_next_language();
     assert_eq!(i18n::language(), "en", "after the system's own comes English by name");
