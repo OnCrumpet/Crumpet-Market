@@ -1776,6 +1776,10 @@ msgctxt "LibraryBody"
 msgid "Everything is up to date"
 msgstr "सब कुछ अप टू डेट है"
 
+msgctxt "SettingsWords"
+msgid "Everything remembered for your suggestions is deleted from this device. Your library and your favourites stay."
+msgstr "आपके सुझावों के लिए याद रखा गया सब कुछ इस डिवाइस से मिटा दिया जाएगा। आपकी लाइब्रेरी और आपके पसंदीदा बने रहेंगे।"
+
 msgctxt "DesktopShell"
 msgid "Everything shown works here"
 msgstr "यहाँ दिख रहा सब कुछ इस पर चलता है"
@@ -1783,10 +1787,6 @@ msgstr "यहाँ दिख रहा सब कुछ इस पर चल�
 msgctxt "SettingsWords"
 msgid "Everything works without signing in, but GitHub then allows only 60 requests an hour for your whole network, which a few searches can use up. Signing in raises that to 5,000. Crumpet Market asks for no access to your account."
 msgstr "साइन इन किए बिना भी सब कुछ चलता है, पर तब GitHub आपके पूरे नेटवर्क के लिए घंटे में सिर्फ़ 60 अनुरोध देता है, जो कुछ ही खोजों में खत्म हो सकते हैं। साइन इन करने पर यह 5,000 हो जाता है। Crumpet Market आपके खाते की कोई पहुँच नहीं माँगता।"
-
-msgctxt "SettingsWords"
-msgid "Everything you see here is deleted from this device. Your library and your favourites stay."
-msgstr "यहाँ जो कुछ दिख रहा है, वह सब इस डिवाइस से मिटा दिया जाएगा। आपकी लाइब्रेरी और पसंदीदा बने रहेंगे।"
 
 msgctxt "SettingsCards"
 msgid "Extra pictures and prices"
@@ -2291,8 +2291,8 @@ msgid "Home"
 msgstr "होम"
 
 msgctxt "SettingsWords"
-msgid "Home then suggests things by what you liked, what you have and play, your favourites and the pages you come back to. All of that stays in one file on this device. None of it is ever sent to us, and we make no money from your data. Pictures of what is suggested come from its store, as they do for any app."
-msgstr "तब होम उन चीज़ों के आधार पर सुझाव देता है जो आपको पसंद आईं, जो आपके पास हैं और जो आप खेलते हैं, आपके पसंदीदा और वे पेज जिन पर आप लौटते हैं। यह सब इस डिवाइस की एक ही फ़ाइल में रहता है। इसमें से कुछ भी हमें कभी नहीं भेजा जाता, और हम आपके डेटा से पैसे नहीं कमाते। सुझाई गई चीज़ों की तस्वीरें उनके स्टोर से आती हैं, जैसे किसी भी ऐप की।"
+msgid "Home then suggests things by what you liked, what you have and play, your favourites and the pages you come back to. All of that stays on this device. None of it is ever sent to us, and we make no money from your data. Pictures, details and reviews of what is suggested are fetched as they are for any app."
+msgstr "तब होम उन चीज़ों के आधार पर सुझाव देता है जो आपको पसंद आईं, जो आपके पास हैं और जो आप खेलते हैं, आपके पसंदीदा और वे पेज जिन पर आप लौटते हैं। यह सब इसी डिवाइस पर रहता है। इसमें से कुछ भी हमें कभी नहीं भेजा जाता, और हम आपके डेटा से पैसे नहीं कमाते। सुझाई गई चीज़ों की तस्वीरें, जानकारी और समीक्षाएँ वैसे ही ली जाती हैं जैसे किसी भी ऐप की।"
 
 msgctxt "ProtonCards"
 msgid "How Windows apps run"
@@ -3449,12 +3449,12 @@ msgid "Nothing of it is sent to anyone"
 msgstr "इसका कुछ भी किसी को नहीं भेजा जाता"
 
 msgctxt "SettingsWords"
-msgid "Nothing: it is switched off"
-msgstr "कुछ नहीं: यह बंद है"
+msgid "Nothing of what they go by. Pictures, details and reviews of what is suggested are fetched as they are for any app"
+msgstr "जिन चीज़ों पर सुझाव आधारित हैं, उनमें से कुछ नहीं। सुझाई गई चीज़ों की तस्वीरें, जानकारी और समीक्षाएँ वैसे ही ली जाती हैं जैसे किसी भी ऐप की"
 
 msgctxt "SettingsWords"
-msgid "Nothing: they are picked on this device, and what they go by stays on it"
-msgstr "कुछ नहीं: सुझाव इसी डिवाइस पर चुने जाते हैं, और जिन पर वे आधारित हैं वह भी यहीं रहता है"
+msgid "Nothing: it is switched off"
+msgstr "कुछ नहीं: यह बंद है"
 
 msgctxt "SettingsCards"
 msgid "Nothing: they are switched off"

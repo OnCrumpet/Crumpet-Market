@@ -7,6 +7,7 @@ use crumpet_fetch::taste::Taste;
 /// A device as it is at first.
 const NEW: &str = r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#;
 const KESTREL: &str = "github:kestrel-sh/kestrel";
+const FAMILY: &str = "Family mode: nothing for adults is shown anywhere";
 const QUESTION: &str = "Suggest things you may like?";
 
 impl Session {
@@ -25,6 +26,19 @@ impl Session {
     fn look_at(&self, id: &str) {
         self.store().invoke_open(id.into());
         self.app.close_details(&self.ui);
+    }
+
+    /// An app of each of these kinds was not wanted, as another Crumpet app wrote it.
+    fn remember(&self, kinds: &[&str]) {
+        Taste::change(&self.dirs.config.join("demo-library.json"), |taste| {
+            for kind in kinds {
+                let id = format!("flathub:org.example.{}", kind.replace('/', "."));
+                let (name, kind) = (format!("The {kind} one"), kind.to_string());
+                taste.hidden.push(crumpet_fetch::taste::Known { id, name, kind, at: 0 });
+            }
+        })
+        .unwrap();
+        self.app.look_at_library(&self.ui);
     }
 
     /// Long enough for the next press not to be half of a double one, and for a TV to go by
@@ -69,7 +83,7 @@ fn home_asks_once_and_says_what_becomes_of_it() {
             assert_eq!(question.apps.row_count(), 1, "nothing else is beside it");
             let told = question.apps.row_data(0).unwrap().summary;
             assert!(told.contains("none of it is ever sent to us") && told.contains("no money from your data"));
-            s.click(&format!("{answer}: {QUESTION}"));
+            s.click_further_down(&format!("{answer}: {QUESTION}"));
             assert_eq!((s.taste().on, s.store().get_taste_on()), (Some(said), said));
             assert!(asked(&s).is_none() && !s.store().get_tips().iter().any(|tip| tip.id == "taste"));
             // Nor is it asked when those put away are had back.
@@ -180,6 +194,7 @@ fn pages_are_noted_only_while_it_is_on() {
 fn all_of_it_can_be_seen_changed_and_deleted() {
     for (preset, shell) in [("linux-x64-arch", Shell::Desktop), ("android-arm64", Shell::Mobile)] {
         let s = on(preset, shell);
+        s.remember(&["office"]);
         s.store().invoke_open(KESTREL.into());
         s.store().invoke_toggle_like();
         s.app.close_details(&s.ui);
@@ -189,14 +204,20 @@ fn all_of_it_can_be_seen_changed_and_deleted() {
         let kind = s.store().get_taste_rows().iter().find(|row| row.what == 0).expect("its kind is known");
         s.click_further_down(&format!("{}: Never", kind.name));
         assert_eq!(s.taste().kinds.get(kind.id.as_str()), Some(&-2));
+        // That it was liked and that its page was opened are two things, each by itself.
         s.click_further_down("Forget: Kestrel");
-        assert!(s.taste().liked.is_empty() && s.taste().looked.is_empty());
+        assert!(s.taste().liked.is_empty() && !s.taste().looked.is_empty());
+        s.in_a_while();
+        s.click_further_down("Forget: Kestrel");
+        assert!(s.taste().looked.is_empty());
         // Off, what was remembered stays until the person deletes it.
         s.click_further_down("Suggest things from what I use");
         assert!(!s.store().get_taste_on() && s.store().get_taste_kept());
         s.click_further_down("Delete everything");
         s.click("Confirm deleting everything your suggestions go by");
-        assert_eq!(s.taste(), Taste { on: Some(false), ..Default::default() });
+        let mut bare = Taste::default();
+        bare.on = Some(false);
+        assert_eq!(s.taste(), bare);
         assert!(s.taste_rows().is_empty() && !s.store().get_taste_kept());
     }
 }
@@ -204,6 +225,7 @@ fn all_of_it_can_be_seen_changed_and_deleted() {
 #[test]
 fn a_tv_changes_and_deletes_it_with_the_arrows_and_ok() {
     let s = on("linux-tv", Shell::Tv);
+    s.remember(&["office"]);
     s.store().invoke_open(KESTREL.into());
     s.store().invoke_toggle_hide();
     s.app.close_details(&s.ui);
@@ -221,7 +243,7 @@ fn a_tv_changes_and_deletes_it_with_the_arrows_and_ok() {
     // Both the one hidden and the page opened are called Kestrel: the first is the hidden one.
     s.tv_down_to("Kestrel");
     s.press(Key::Return);
-    assert!(s.taste().hidden.is_empty() && !s.taste().looked.is_empty());
+    assert!(s.taste().hidden.iter().all(|app| app.id != KESTREL) && !s.taste().looked.is_empty());
     // What took its place is not pressed by the second half of a double OK.
     s.press(Key::Return);
     assert!(!s.taste().looked.is_empty());
@@ -287,18 +309,106 @@ fn the_picks_go_by_it_and_say_so() {
 /// to its own half.)
 #[test]
 fn only_what_shows_it_knows_of_it() {
+    const WORDS: [&str; 7] = [
+        "crumpet_fetch::taste",
+        ".taste.lock()",
+        "taste.json",
+        "taste_signs",
+        "get_taste_rows",
+        "get_is_liked",
+        "get_is_hidden",
+    ];
+    fn look(folder: &std::path::Path, src: &std::path::Path, knows: &mut Vec<(String, usize)>) {
+        for entry in std::fs::read_dir(folder).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                look(&path, src, knows);
+                continue;
+            }
+            let text = std::fs::read_to_string(&path).unwrap_or_default();
+            let times = WORDS.iter().map(|word| text.matches(word).count()).sum();
+            if times > 0 {
+                let name = path.strip_prefix(src).unwrap().to_string_lossy().replace('\\', "/");
+                knows.push((name, times));
+            }
+        }
+    }
     let src = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
-    let mut knows: Vec<String> = std::fs::read_dir(src)
-        .unwrap()
-        .map(|entry| entry.unwrap().path())
-        .filter(|path| path.is_file())
-        .filter(|path| {
-            let text = std::fs::read_to_string(path).unwrap_or_default();
-            ["crumpet_fetch::taste", ".taste.lock()", "taste.json"].iter().any(|word| text.contains(word))
-        })
-        .map(|path| path.file_name().unwrap().to_string_lossy().into_owned())
-        .collect();
+    let mut knows = Vec::new();
+    look(&src, &src, &mut knows);
+    knows.retain(|(name, _)| name != "taste.rs");
     knows.sort();
-    // (`lib.rs` keeps it and `wiring.rs` reads it at the start; neither does more.)
-    assert_eq!(knows, ["lib.rs", "taste.rs", "wiring.rs"]);
+    // `lib.rs` keeps it, `pages.rs` has the day's picks go by it, and `wiring.rs` reads it at
+    // the start: once each. Somewhere new, or once more in one of these, is to be looked at
+    // for where it goes before it is let through here.
+    let once = |name: &str| (name.to_string(), 1);
+    assert_eq!(knows, [once("lib.rs"), once("pages.rs"), once("wiring.rs")]);
+}
+
+/// A kind that is changed stays where it is, so the next press is on the same one: a TV has
+/// only the one button to go through what can be said of it.
+#[test]
+fn a_kind_can_be_changed_again_and_again() {
+    let s = on("linux-tv", Shell::Tv);
+    s.remember(&["games/racing", "games/puzzle", "office", "music"]);
+    let kinds = || -> Vec<String> {
+        s.store().get_taste_rows().iter().filter(|row| row.what == 0).map(|row| row.id.to_string()).collect()
+    };
+    let before = kinds();
+    assert!(before.len() >= 3, "{before:?}");
+    let row = s.store().get_taste_rows().iter().filter(|row| row.what == 0).nth(2).unwrap();
+    s.store().set_tv_settings_at(3);
+    s.store().set_page(3);
+    s.in_a_while();
+    s.tv_down_to(&row.name);
+    // More, Never, Less, and as it was.
+    for said in [Some(1), Some(-2), Some(-1), None] {
+        s.press(Key::Return);
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(400));
+        assert_eq!(s.taste().kinds.get(row.id.as_str()).copied(), said);
+        assert!(s.taste().kinds.len() <= 1 && s.tv_on(&row.name), "on {:?}", s.focused());
+        assert_eq!(kinds(), before);
+    }
+}
+
+/// Family mode takes the lines away, and they are above its own switch: the remote stays on
+/// the switch, so a second OK undoes the first.
+#[test]
+fn family_mode_keeps_the_remote_as_the_lines_go_and_come() {
+    let s = on("linux-tv", Shell::Tv);
+    // (More lines than there are rows below the switch, or holding the remote to the last
+    // row there is would hide that it was not moved first.)
+    let kinds: Vec<String> = (0..40).map(|n| format!("games/made-up-{n}")).collect();
+    s.remember(&kinds.iter().map(String::as_str).collect::<Vec<_>>());
+    let more = s.store().get_taste_rows().iter().find(|row| row.what == 5).unwrap();
+    s.store().invoke_change_taste_row(more, 0);
+    assert!(s.taste_rows().len() >= 80);
+    s.store().set_tv_settings_at(5);
+    s.store().set_page(3);
+    s.in_a_while();
+    s.tv_down_to(FAMILY);
+    for family in [true, false] {
+        s.press(Key::Return);
+        s.in_a_while();
+        assert_eq!(s.store().get_family_mode(), family);
+        assert_eq!(s.taste_rows().is_empty(), family);
+        assert!(s.tv_on(FAMILY), "on {:?}", s.focused());
+    }
+    assert_eq!(s.store().get_family_age(), 0);
+}
+
+/// A damaged file has nothing to show and still holds what was learnt: it can be deleted.
+#[test]
+fn a_damaged_file_can_be_deleted() {
+    let s = start_with("linux-x64-arch", Shell::Desktop, Some(NEW));
+    std::fs::create_dir_all(s.taste_file().parent().unwrap()).unwrap();
+    std::fs::write(s.taste_file(), r#"{"on": true, "liked": [{"id": "flathub:org.example.Secret""#).unwrap();
+    s.app.look_at_library(&s.ui);
+    assert!(!s.store().get_taste_on() && s.taste_rows().is_empty());
+    s.store().set_settings_section(3);
+    s.store().set_page(3);
+    s.click_further_down("Delete everything");
+    s.click("Confirm deleting everything your suggestions go by");
+    assert!(!std::fs::read_to_string(s.taste_file()).unwrap().contains("Secret"));
+    assert!(!s.store().get_taste_kept());
 }

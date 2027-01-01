@@ -137,7 +137,9 @@ impl App {
         store.set_taste_paused(taste.paused);
         // (In Family mode whoever has the device isn't shown what somebody else looked at.)
         let rows = if family { Vec::new() } else { self.taste_rows(&taste) };
-        store.set_taste_kept(!rows.is_empty());
+        // (By the file, not the lines: a damaged one has none to show, and the kinds of what is
+        // installed are lines with nothing in the file.)
+        store.set_taste_kept(!family && Taste::anything_kept(&self.state_path.library));
         if let Some(made) = crate::models::put(store.get_taste_rows(), rows) {
             store.set_taste_rows(made);
         }
@@ -169,7 +171,7 @@ impl App {
         let known = |what: i32, list: &[crumpet_fetch::taste::Known]| -> Vec<TasteRow> {
             list.iter().map(|one| row(what, &one.id, &one.name, day(one.at))).collect()
         };
-        // The kinds something is known of, those said a word about first.
+        // The kinds something is known of, by name: one that is changed stays where it is.
         let mut kinds: Vec<String> = taste.kinds.keys().cloned().collect();
         let of_lists = [&taste.liked, &taste.hidden, &taste.left].into_iter().flatten().map(|known| known.kind.clone());
         let mut others: Vec<String> = of_lists.chain(taste.looked.iter().map(|looked| looked.kind.clone())).collect();
@@ -185,12 +187,13 @@ impl App {
                 kinds.push(kind);
             }
         }
-        let kinds = (kinds.iter())
+        let mut kinds: Vec<TasteRow> = (kinds.iter())
             .map(|kind| TasteRow {
                 leaning: LEANINGS.iter().position(|one| *one == taste.leaning(kind)).unwrap_or(2) as i32,
                 ..row(KIND, kind, &kind_name(kind), SharedString::new())
             })
             .collect();
+        kinds.sort_by_key(|row| row.name.to_lowercase());
         let looked = (taste.looked.iter())
             .map(|one| {
                 let times = i18n::trn("Opened {n} time", "Opened {n} times", one.times as usize);
@@ -258,6 +261,8 @@ impl App {
         let kept = self.change_taste(ui, |taste| if was { taste.take_back(&id) } else { taste.like(&app, now_unix()) });
         if kept && !was {
             self.toast(ui, "Liked. Home's suggestions go by it from tomorrow.", false);
+        } else {
+            self.refresh(ui);
         }
     }
 
@@ -291,11 +296,14 @@ impl App {
                 let Some(leaning) = usize::try_from(leaning).ok().and_then(|at| LEANINGS.get(at)) else { return };
                 self.change_taste(ui, |taste| taste.lean(&row.id, *leaning));
             }
-            HIDDEN => {
+            LIKED | HIDDEN => {
                 self.change_taste(ui, |taste| taste.take_back(&row.id));
             }
+            LOOKED => {
+                self.change_taste(ui, |taste| taste.forget_page(&row.id));
+            }
             _ => {
-                self.change_taste(ui, |taste| taste.forget(&row.id));
+                self.change_taste(ui, |taste| taste.forget_removal(&row.id));
             }
         }
         self.refresh(ui);
@@ -303,7 +311,11 @@ impl App {
 
     pub fn delete_taste(&self, ui: &AppWindow) {
         self.taste_whole.store(false, std::sync::atomic::Ordering::SeqCst);
-        if self.keep_taste(ui, Taste::delete_all(&self.state_path.library)) {
+        // (What the day's picks are kept with names what they go by, too.)
+        // Each whatever became of the other, and either's failure is said.
+        let reasons = self.forget_why_picked(ui);
+        let deleted = Taste::delete_all(&self.state_path.library).and_then(|taste| reasons.map(|()| taste));
+        if self.keep_taste(ui, deleted) {
             self.toast(ui, "Everything your suggestions went by is deleted.", false);
         }
         self.refresh(ui);

@@ -263,6 +263,18 @@ impl App {
         come.iter().all(|come| come.load(Ordering::SeqCst))
     }
 
+    /// Where the day's picks are kept. (The made-up catalog has nothing to say of the days:
+    /// its apps are not the device's.)
+    fn picks_dir(&self, demo: bool) -> Option<&std::path::Path> {
+        (self.real_device && !demo).then_some(self.dirs.cache.as_path())
+    }
+
+    /// The reasons kept with them no longer name anything the person likes.
+    pub(crate) fn forget_why_picked(&self, ui: &AppWindow) -> crumpet_fetch::error::Result<()> {
+        let demo = ui.global::<Store>().get_demo();
+        self.catalog().forget_why_picked(self.picks_dir(demo))
+    }
+
     /// The day's picks, as cards that say why each is one (see `crumpet_fetch::picks`).
     fn picks_of_the_day(&self, own_rows: &[CoreSection], demo: bool) -> Vec<AppCard> {
         let mut have: Vec<(AppId, String)> = Vec::new();
@@ -286,9 +298,7 @@ impl App {
             how_many: PICKS,
             taste: Some(&signs),
         };
-        // (The made-up catalog has nothing to say of the days: its apps are not the device's.)
-        let kept = (self.real_device && !demo).then_some(self.dirs.cache.as_path());
-        let picks = self.catalog().picks_of_the_day(kept, from);
+        let picks = self.catalog().picks_of_the_day(self.picks_dir(demo), from);
         let no_ratings = self.state.lock().unwrap().settings.hide_ratings;
         picks
             .iter()

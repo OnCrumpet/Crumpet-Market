@@ -2382,6 +2382,16 @@ export component TvShell inherits Rectangle {
             root.sys-row += root.info-here - root.info-before;
         }
         root.info-before = root.info-here;
+        // (Last, as these stand below all of those.)
+        if (root.on-settings && !root.set-nav && root.taste-here != root.taste-before) {
+            if (root.sys-row >= root.r-taste + root.taste-before) {
+                root.sys-row += root.taste-here - root.taste-before;
+            } else if (root.sys-row > root.r-taste) {
+                root.just-moved = root.just-moved || root.sys-row >= root.r-taste-rows;
+                root.sys-row = min(root.sys-row, root.r-h264 - 1);
+            }
+        }
+        root.taste-before = root.taste-here;
         TvSeen.again += 1;
     }
     // Is a sign-in to this source under way?
@@ -2454,6 +2464,14 @@ export component TvShell inherits Rectangle {
     property <int> r-taste-all: root.r-taste-rows + Store.taste-rows.length;
     property <int> c-taste-all: Store.taste-kept ? 1 : 0;
     property <int> r-h264: root.r-taste-all + root.c-taste-all;
+    // They come and go, with Family mode above all, which is further down: what comes after
+    // them keeps the remote, and among them it stays on one that is there.
+    property <int> taste-here: root.r-h264 - root.r-taste;
+    property <int> taste-before: 0;
+    changed taste-here => {
+        root.armed = -1;
+        root.rows-moved();
+    }
     // OK on one of them. (A line that goes leaves the next one under the remote, which is
     // not what was pressed.)
     function taste-ok() {
@@ -4746,6 +4764,7 @@ export component TvShell inherits Rectangle {
         root.themes-before = root.themes-here;
         root.shared-before = root.shared-here;
         root.info-before = root.info-here;
+        root.taste-before = root.taste-here;
         root.keep-to-page();
         scope.focus();
         root.settle();

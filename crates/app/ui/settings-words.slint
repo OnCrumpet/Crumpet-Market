@@ -49,12 +49,12 @@ export global SettingsWords {
     out property <[string]> music-levels: [@tr("Off"), @tr("Low"), @tr("Medium"), @tr("High")];
     // What is happening with it, if anything is.
     out property <string> music-now: Store.music-fetching >= 0 ? @tr("Fetching the music… {}%", Store.music-fetching) : Store.music-failed ? @tr("The music could not be fetched. It is tried again when Crumpet Market is next opened.") : "";
-    out property <string> taste: @tr("Home then suggests things by what you liked, what you have and play, your favourites and the pages you come back to. All of that stays in one file on this device. None of it is ever sent to us, and we make no money from your data. Pictures of what is suggested come from its store, as they do for any app.");
+    out property <string> taste: @tr("Home then suggests things by what you liked, what you have and play, your favourites and the pages you come back to. All of that stays on this device. None of it is ever sent to us, and we make no money from your data. Pictures, details and reviews of what is suggested are fetched as they are for any app.");
     out property <string> taste-paused: @tr("Nothing is remembered and nothing personal is suggested until you switch this off again.");
     out property <string> taste-family: @tr("Off while Family mode is on.");
     out property <string> taste-empty: @tr("Nothing is remembered yet. Press Like or Not interested on an app's page, or open the pages of things you care about.");
-    out property <string> taste-delete: @tr("Everything you see here is deleted from this device. Your library and your favourites stay.");
-    out property <string> taste-nothing: @tr("Nothing: they are picked on this device, and what they go by stays on it");
+    out property <string> taste-delete: @tr("Everything remembered for your suggestions is deleted from this device. Your library and your favourites stay.");
+    out property <string> taste-nothing: @tr("Nothing of what they go by. Pictures, details and reviews of what is suggested are fetched as they are for any app");
     out property <[string]> leanings: [@tr("Never"), @tr("Less"), @tr("Normal"), @tr("More")];
     pure public function taste-does(what: int) -> string {
         what == 2 ? @tr("Show again") : what == 5 ? @tr("Show all") : @tr("Forget")
