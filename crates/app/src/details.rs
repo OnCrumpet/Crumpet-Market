@@ -629,6 +629,7 @@ impl App {
         let adds = AppId::parse(id).is_some_and(|id| has_add_ons(id.source));
         if !(switching && adds) {
             store.set_add_ons(ModelRc::default());
+            store.set_add_ons_free(false);
             store.set_made_for_it(ModelRc::default());
             store.set_made_for_it_more(SharedString::new());
         }
@@ -700,7 +701,6 @@ impl App {
         store.set_license_kind(SharedString::new());
         store.set_technical(ModelRc::default());
         store.set_reviews_more(false);
-        store.set_add_ons_free(false);
         store.set_add_on_to(AppCard::default());
         self.clear_same(ui);
         self.clear_recipes(ui);
@@ -1757,7 +1757,6 @@ impl App {
         // Flathub's are not sold, and are for apps as much as for games: the page
         // words them so. (An extension is always an app's.)
         let of_apps = matches!(id.source, SourceKind::Flathub | SourceKind::Extensions);
-        ui.global::<Store>().set_add_ons_free(of_apps);
         let shown = id.to_string();
         self.job(
             move |app| {
@@ -1785,6 +1784,7 @@ impl App {
                     }
                 }
                 store.set_add_ons(ModelRc::new(VecModel::from(cards)));
+                store.set_add_ons_free(of_apps);
                 if let Some(mut card) = game.and_then(|game| app.cards(&[game]).iter().next()) {
                     card.installed |= here;
                     store.set_add_on_to(card);
