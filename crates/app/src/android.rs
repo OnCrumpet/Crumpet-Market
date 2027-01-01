@@ -144,6 +144,15 @@ pub(crate) fn play(url: &str) -> Result<()> {
     show(url, Some("audio/*")) // (not shown)
 }
 
+/// Show an address the caller vouches for: a server's page at home is plain http.
+pub(crate) fn show_page(url: &str) -> Result<()> {
+    let web = url.starts_with("https://") || url.starts_with("http://");
+    if !web || url.chars().any(|c| c.is_whitespace() || c.is_control()) {
+        return Err(Error::Unsupported("Nothing on this device can show that address.".to_string()));
+    }
+    show(url, None)
+}
+
 /// Start whatever shows this address, as this kind of thing where one is given.
 fn show(url: &str, kind: Option<&str>) -> Result<()> {
     let app = here().ok_or_else(|| Error::Unsupported("Android is not ready to open things yet.".to_string()))?;

@@ -24,6 +24,17 @@ pub(crate) enum Guarded {
     /// what they download is shared with others.
     ShareFirst(i32),
     Remove(String),
+    /// Not a guard: a server is to go back to the version before, with its data as it was
+    /// then, and the question is whether the person means it. With its id, the computer it is
+    /// on, and that version.
+    ServerBack(String, String, String),
+    /// The same, for deleting what a server that was removed had kept.
+    ServerData(String, String),
+    /// A row on a server's page or on Sunshine's: the page's id, and the row's key.
+    ServerPress(String, String),
+    /// A server to open on a TV, by its id and its name: what opens it there has to be
+    /// installed first.
+    ServerOpen(String, String),
     /// Not a guard: the app changed hands since it was installed, and the question
     /// is whether to install it all the same.
     Changed(i32),
@@ -239,7 +250,13 @@ impl App {
     /// is up): a question about installing the one before goes with its page. Its answer
     /// would have counted for the app that took its place.
     pub(crate) fn close_the_page_s_question(self: &Arc<Self>, ui: &AppWindow) {
-        if self.asking_of_the_page() {
+        // (Nor what is asked about the server on it. The updates that wait go on behind that one:
+        // no answer to it begins them again.)
+        let of_a_server = matches!(
+            *self.pending.lock().unwrap(),
+            Some(Guarded::ServerBack(..) | Guarded::ServerData(..) | Guarded::ServerPress(..))
+        );
+        if of_a_server || self.asking_of_the_page() {
             self.gate_cancel(ui);
         }
     }
@@ -666,6 +683,19 @@ impl App {
             self.answer_news(ui, part, &link, yes);
             return;
         }
+        let of_a_server = {
+            let mut pending = self.pending.lock().unwrap();
+            pending.take_if(|one| matches!(one, Guarded::ServerBack(..) | Guarded::ServerData(..)))
+        };
+        if let Some(asked) = of_a_server {
+            self.close_gate(ui);
+            match asked {
+                Guarded::ServerBack(id, at, before) if yes => self.server_goes_back(ui, &id, &at, before),
+                Guarded::ServerData(id, at) if yes => self.server_data_goes(ui, &id, &at),
+                _ => {}
+            }
+            return;
+        }
         if matches!(*self.pending.lock().unwrap(), Some(Guarded::RollBack)) {
             *self.pending.lock().unwrap() = None;
             self.close_gate(ui);
@@ -843,6 +873,18 @@ impl App {
             Guarded::Remove(id) => {
                 *self.install_cleared.lock().unwrap() = Some(format!("remove:{id}"));
                 self.remove_from_library(ui, &id);
+            }
+            Guarded::ServerBack(..) | Guarded::ServerData(..) => {}
+            Guarded::ServerPress(page, key) => {
+                let what = format!("{page}:{key}");
+                *self.install_cleared.lock().unwrap() = Some(what.clone());
+                self.press_server_after_pin(ui, &page, &key);
+                // (Not done after all: the next press asks for the PIN again.)
+                self.take_answer(&self.install_cleared, &what);
+            }
+            Guarded::ServerOpen(id, name) => {
+                *self.install_cleared.lock().unwrap() = Some(format!("open:{id}")); // (not shown)
+                self.open_server(ui, id, name);
             }
             Guarded::Setting(change) => self.apply_setting(ui, change),
             Guarded::ChangeSystem(change) => {

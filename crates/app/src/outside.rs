@@ -89,6 +89,7 @@ impl App {
         // the progress and the log of the build are.
         if id.starts_with("aur:") {
             *self.install_when_loaded.lock().unwrap() = Some(id.to_string());
+            *self.aur_update.lock().unwrap() = Some(id.to_string());
             return self.open(ui, id);
         }
         let name = self.outside_name(id).unwrap_or_else(|| pending.name.clone());
@@ -191,6 +192,7 @@ impl App {
         }
         let Some(id) = self.aur_queue.lock().unwrap().pop_front() else { return };
         *self.install_when_loaded.lock().unwrap() = Some(id.clone());
+        *self.aur_update.lock().unwrap() = Some(id.clone());
         self.open(ui, &id);
     }
 

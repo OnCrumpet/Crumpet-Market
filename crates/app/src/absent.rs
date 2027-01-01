@@ -42,7 +42,7 @@ impl App {
         if absent.is_some() && !store.get_searching() {
             let (query, shown) = {
                 let results = self.results.lock().unwrap();
-                (results.0.clone(), crate::search::tiles(&results.1))
+                (results.0.clone(), crate::search::tiles(&results.0, &results.1))
             };
             store.set_search_note(self.search_note(&query, shown));
         }

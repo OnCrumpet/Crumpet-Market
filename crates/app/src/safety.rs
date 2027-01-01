@@ -172,7 +172,8 @@ fn origin_fact(summary: &AppSummary) -> Option<SafetyFact> {
 
 /// The repository a pacman tab names ("pacman · chaotic-aur"; see `merge::source_label`).
 pub(crate) fn repo_of(label: &str) -> Option<&str> {
-    label.strip_prefix("pacman · ") // (not shown)
+    // (After it may come which of an app's packages it is: "pacman · extra · prebuilt".)
+    label.strip_prefix("pacman · ").and_then(|rest| rest.split(" · ").next()) // (not shown)
 }
 
 /// Show the source the page is changing to (`Store.switching-to`) as the one chosen, in
@@ -217,6 +218,28 @@ pub(crate) fn of_source(kind: SourceKind, id: &str, system: &str) -> SourceSafet
         .collect();
     let said = said.join(" ").into();
     SourceSafety { id: id.into(), label: l(kind.label()), facts: rows(&facts), said, tally: tally(&facts) }
+}
+
+/// What an AI model takes of this device's memory, in a few words and in a sentence. All of
+/// it may be on the graphics card, whose memory it is then.
+fn memory_taken(fit: &crumpet_fetch::memory::Fit) -> (String, String) {
+    let (needs, has, card) = (fit.needs, fit.has, fit.card);
+    match card {
+        0 => (
+            format!("Takes about {needs} of its {has} GB of memory"),
+            format!("While it runs, it takes about {needs} GB of memory. This device has {has} GB."),
+        ),
+        _ if fit.quick => (
+            format!("Takes about {needs} of its graphics card's {card} GB"),
+            format!("While it runs, it takes about {needs} GB of memory. This device's graphics card has {card} GB."),
+        ),
+        _ => (
+            format!("Takes about {needs} of its {} GB of memory", has + card),
+            format!(
+                "While it runs, it takes about {needs} GB of memory. This device has {has} GB, and {card} GB on its graphics card."
+            ),
+        ),
+    }
 }
 
 impl App {
@@ -320,6 +343,29 @@ impl App {
             .filter_map(|source| Some(of_source(AppId::parse(&source.id)?.source, &source.id, &system)))
             .collect();
         store.set_other_sources(ModelRc::new(VecModel::from(others)));
+    }
+
+    /// What an AI model's page says of how it fits this device: the memory it takes, by the
+    /// file that would be installed, and whether it answers quickly here.
+    fn model_glance(&self, shown_id: &str) -> Vec<(i32, i32, String, String, String)> {
+        let tr = crate::i18n::tr;
+        let option = self.page_option.lock().unwrap().clone();
+        let Some((_, option)) = option.filter(|(of, option)| {
+            of.eq_ignore_ascii_case(shown_id) && option.info.format == crumpet_fetch::asset::Format::AiModel
+        }) else {
+            return Vec::new();
+        };
+        let Some(fit) = crumpet_fetch::memory::fit(option.asset.size, &self.platform.read().unwrap()) else {
+            return Vec::new();
+        };
+        let (short, long) = memory_taken(&fit);
+        let mut said = vec![(0, 0, tr("Fits this device"), tr(&short), tr(&long))];
+        if fit.quick {
+            said.push((0, 1, tr("Answers quickly here"), tr("This device's graphics run it"), String::new()));
+        } else if let Some(slow) = option.verdict.note {
+            said.push((1, 1, tr("Answers slowly here"), tr("A smaller model is quicker"), tr(&slow)));
+        }
+        said
     }
 
     /// What is worth knowing of the open app, most important first
@@ -699,7 +745,8 @@ impl App {
         if !base.id.is_empty() {
             let name = base.name.to_string();
             if base.installed {
-                said.push((0, -1, tr("You have the game"), name, String::new()));
+                let title = if store.get_add_ons_free() { tr("You have the app") } else { tr("You have the game") };
+                said.push((0, -1, title, name, String::new()));
             } else {
                 said.push((2, -1, tr("Needs {}").replace("{}", &name), tr("It is not on this device"), String::new()));
             }
@@ -727,6 +774,8 @@ impl App {
         for (mark, title, note, more) in borrowed {
             said.push((mark, 9, title, note, more));
         }
+        // An AI model: what it takes of this device's memory, and how quickly it answers.
+        said.extend(self.model_glance(&shown_id));
         // Another company's account the game needs as well as its store, and the
         // launcher it plays through, as Steam says: "Ubisoft account needed · Played
         // through Ubisoft Connect". (Its page is among the page's links.)
@@ -1583,6 +1632,16 @@ fn hue_of(site: &str) -> i32 {
 mod tests {
     use super::*;
     use crumpet_fetch::platform::Os;
+
+    /// A model that is all on a card of its own takes nothing of the device's memory: 23 of
+    /// its 16 GB would be said otherwise.
+    #[test]
+    fn a_models_memory_is_said_of_where_it_is() {
+        let said = |has, card, quick| memory_taken(&crumpet_fetch::memory::Fit { needs: 23, has, card, quick }).0;
+        assert_eq!(said(32, 0, false), "Takes about 23 of its 32 GB of memory");
+        assert_eq!(said(16, 24, true), "Takes about 23 of its graphics card's 24 GB");
+        assert_eq!(said(16, 12, false), "Takes about 23 of its 28 GB of memory");
+    }
 
     #[test]
     fn android_apps_are_only_to_look_at_where_they_are_not_offered() {

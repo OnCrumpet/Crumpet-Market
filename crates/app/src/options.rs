@@ -116,6 +116,13 @@ pub struct Options {
     /// The machine whose system details and updates are shown. Defaults to this
     /// computer; the demo and previews of other devices get a made-up one.
     pub host: Option<Arc<dyn crumpet_fetch_install::os::Host>>,
+    /// Where apps for a home server run, instead of this computer. For tests; the demo and
+    /// previews of other devices pretend one.
+    pub place: Option<Arc<dyn crumpet_fetch_install::servers::Place>>,
+    /// The person's other computers at home, instead of what answers over SSH.
+    pub reach: Option<Arc<dyn crumpet_fetch_install::servers::Reach>>,
+    /// The Sunshine of this computer. For tests; the demo has a made-up one.
+    pub sunshine: Option<Arc<dyn crumpet_fetch_install::servers::sunshine::Host>>,
     /// Whether a game controller is attached (looked up when not given). For tests.
     pub controller: Option<bool>,
     /// Steam's library folders, instead of the usual places. For tests.
@@ -260,6 +267,12 @@ impl Options {
                     };
                     let mut platform = Platform::preset(&preset)
                         .ok_or_else(|| format!("unknown platform \"{name}\". Known: {}", PRESETS.join(", ")))?; // (not shown)
+                                                                                                                // (A made-up device has an everyday amount of memory, for the AI models.)
+                    let gigabytes = if platform.os == crumpet_fetch::platform::Os::Android { 8 } else { 16 };
+                    platform.memory = Some(crumpet_fetch::memory::Memory {
+                        ram: gigabytes * crumpet_fetch::memory::GB,
+                        graphics: crumpet_fetch::memory::Graphics::Unknown,
+                    });
                     if let Some(linux) = platform.linux.as_mut().filter(|_| windows) {
                         linux.windows = true;
                     }

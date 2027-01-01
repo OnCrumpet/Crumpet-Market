@@ -67,6 +67,16 @@ pub(crate) fn once_each(cards: Vec<AppCard>) -> Vec<AppCard> {
         .collect()
 }
 
+/// What a source is called, with what sets one of its packages apart in the language in use:
+/// "AUR · prebuilt". The names in it stay as they are.
+fn in_our_words(label: &str) -> String {
+    let words = |part: &str| match merge::PACKAGE_WORDS.contains(&part) {
+        true => crate::i18n::tr(part),
+        false => part.to_string(),
+    };
+    label.split(" · ").map(words).collect::<Vec<_>>().join(" · ")
+}
+
 impl App {
     /// Which of the sources `app` is known at its page would call Best here (see
     /// `safety::best_here`): the one it is installed from, then one the person owns,
@@ -161,7 +171,7 @@ impl App {
             Some(id) => self.catalog().sources_of(&id),
             None => merge::sources_of(id),
         };
-        members.into_iter().map(|member| (member.id, member.label)).collect()
+        members.into_iter().map(|member| (member.id, in_our_words(&member.label))).collect()
     }
 
     /// Which source of a thing its page opens on, when it was not asked for by
@@ -176,9 +186,11 @@ impl App {
         // card was Flathub's): the copy that is here, as the cards say.
         let state = self.state.lock().unwrap();
         let elsewhere = self.elsewhere.read().unwrap();
-        let installed = members
-            .iter()
-            .find(|(member, _)| state.installed(member).is_some() || elsewhere.ids.contains(&member.to_lowercase()));
+        let here = |member: &str| state.installed(member).is_some() || elsewhere.ids.contains(&member.to_lowercase());
+        // (The one asked for, where two of them are here: each is opened, updated and taken
+        // off on its own page.)
+        let asked = members.iter().find(|(member, _)| member.eq_ignore_ascii_case(id) && here(member));
+        let installed = asked.or_else(|| members.iter().find(|(member, _)| here(member)));
         drop(state);
         drop(elsewhere);
         let owned = || members.iter().find(|(member, _)| AppId::parse(member).is_some_and(|member| self.owns(&member)));

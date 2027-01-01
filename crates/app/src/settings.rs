@@ -486,6 +486,7 @@ impl App {
         store.set_epic_summary(
             epic.map(|a| i18n::trn("{n} game", "{n} games", a.owned.len())).unwrap_or_default().into(),
         );
+        store.set_tv_browser(self.opens_sites_in_browser());
         store.set_gog_available(matches!(os, Os::Windows | Os::MacOs | Os::Linux));
         store.set_gog_signed_in(gog.is_some());
         store
@@ -1554,6 +1555,9 @@ impl App {
         let store = ui.global::<Store>();
         let open = store.get_details_open().then(|| store.get_app().id.to_string()).filter(|id| !id.is_empty());
         self.rebuild_catalog();
+        // (The app whose review Home shows may be one that is hidden now.)
+        *self.home_review.lock().unwrap() = None;
+        self.home_review_tried.lock().unwrap().clear();
         self.found_again(ui);
         self.lists_changed(ui);
         self.refresh_settings(ui);

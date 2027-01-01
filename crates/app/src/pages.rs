@@ -17,6 +17,7 @@ use crumpet_fetch::picks::Why;
 use crumpet_fetch::platform::FormFactor;
 use crumpet_fetch::related::Member;
 use crumpet_fetch::source::in_a_browser;
+use crumpet_fetch_install::ai_models;
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::collections::{HashMap, HashSet};
 use std::sync::atomic::Ordering;
@@ -183,7 +184,8 @@ fn row_title(title: &str) -> SharedString {
 /// What removing an app from the library does, said before it is done (what it does is
 /// `App::forget_removed`): a file the store placed is deleted, a web app leaves the
 /// person's apps, what Flatpak, Windows, Android or the system's package manager has is
-/// uninstalled by them, and anything else is only forgotten here. `kept` is its entry
+/// uninstalled by them, a home server is taken off the computer it runs on, and anything
+/// else is only forgotten here. `kept` is its entry
 /// in the library (none for one that something else put on the device); [`App::removal_of`]
 /// knows more of one that has one.
 pub(crate) fn removal(id: &str, kept: Option<&crate::state::InstalledApp>) -> &'static str {
@@ -201,7 +203,17 @@ fn removal_on(android: bool, id: &str, kept: Option<&crate::state::InstalledApp>
                                                                           // nor comes from a store that names it so can only be forgotten.)
     let androids = kept.is_some_and(|app| app.package.starts_with("android:")) // (not shown)
         || matches!(source, Some(SourceKind::FDroid | SourceKind::GooglePlay));
-    if android && androids {
+    let model = kept.and_then(|app| app.path.as_deref()).is_some_and(|path| ai_models::is_model(path.as_ref()));
+    if matches!(source, Some(SourceKind::AddOns | SourceKind::Extensions)) {
+        "This takes it out of what it was added to, with anything that only came along with it."
+    } else if id.starts_with("server:") {
+        // (Which may be another one at home, so not "this device".)
+        "This takes it off the computer it runs on. What it kept stays there."
+    } else if model && kept.is_some_and(|app| app.store_managed) {
+        "This deletes the model from Jan and from this device."
+    } else if model {
+        "This only forgets the model here. You got it in Jan yourself, and can delete it there."
+    } else if android && androids {
         "This uninstalls it from this device."
     } else if purged {
         "This uninstalls it, with the settings it keeps on the system. Your own files stay."
@@ -791,6 +803,48 @@ impl App {
                 }
             }
         }
+        // An add-on is shown straight under the game it is for, wherever each would have
+        // stood by itself; and which card is whose is kept for further down.
+        // (While somebody is among them, what is on screen stays where it is, and an add-on
+        // that comes late stands by itself after it.)
+        let refine = *self.result_refine.lock().unwrap();
+        let laid_out_for = (query.clone(), refine, filter, *self.kind_filter.lock().unwrap());
+        let same = std::mem::replace(&mut *self.laid_out_for.lock().unwrap(), laid_out_for.clone()) == laid_out_for;
+        let on_screen: Vec<SharedString> = match same && self.results_keep_their_places(ui) {
+            true => store.get_results().iter().map(|card| card.id).collect(),
+            false => Vec::new(),
+        };
+        let mut game_of: HashMap<SharedString, SharedString> = HashMap::new();
+        let mut of_game = |id: String, under: bool, game: &mut SharedString| match under {
+            true => drop(game_of.insert(id.into(), game.clone())),
+            false => *game = id.into(),
+        };
+        let mut game = SharedString::new();
+        let results: Vec<AppSummary> = match filter {
+            None => results,
+            Some(kind) => {
+                let of_one = results.into_iter().filter(|app| app.id.source == kind).collect();
+                let placed = crumpet_fetch::addons::under_their_games(&query, of_one, |app| vec![app]);
+                crate::search::hold(&on_screen, placed, |app| vec![app])
+                    .into_iter()
+                    .map(|(app, under)| {
+                        of_game(app.id.to_string(), under, &mut game);
+                        app
+                    })
+                    .collect()
+            }
+        };
+        let placed = crumpet_fetch::addons::under_their_games(&query, groups, |group| group.members().collect());
+        let placed = crate::search::hold(&on_screen, placed, |group| group.members().collect());
+        let groups: Vec<crumpet_fetch::merge::Group> = placed
+            .into_iter()
+            .map(|(group, under)| {
+                if filter.is_none() {
+                    of_game(group.lead.id.to_string(), under, &mut game);
+                }
+                group
+            })
+            .collect();
         // Where another of an app's sources that works here costs less than the one it
         // is shown from, its card says so ("$17.99 on GOG"): the difference is seen
         // without the setting.
@@ -902,15 +956,21 @@ impl App {
         let cards: Vec<AppCard> = match filter {
             // Narrowed to one source, each entry is shown as that source has it.
             // (With no word of its other sources: the person asked for this one's.)
-            Some(kind) => results
+            Some(_) => results
                 .iter()
-                .filter(|app| app.id.source == kind)
                 .map(|app| AppCard { more_sources: 0, more_hues: ModelRc::default(), ..matched(app, self.card(app)) })
                 .collect(),
             None => groups
                 .iter()
                 .map(|group| {
                     let mut card = matched(&group.lead, self.card(&group.lead));
+                    // (Which game it is for may be another of its stores' word.)
+                    if let Some(to) = group.members().find_map(|app| app.adds_to.as_ref()) {
+                        card.adds_to = to.name.as_str().into();
+                        if card.adds_as.is_empty() {
+                            card.adds_as = l("Add-on");
+                        }
+                    }
                     // "+N" counts its other sources, all its torrents as one (as its
                     // page has one Torrents tab for them), like the AUR or GitHub.
                     let torrent = |app: &AppSummary| app.id.source == SourceKind::Torrent;
@@ -969,6 +1029,7 @@ impl App {
         // Everything for adults goes to the end of the list, covered.
         let (mut cards, adult): (Vec<AppCard>, Vec<AppCard>) = cards.into_iter().partition(|card| !card.adult);
         cards.extend(adult);
+        crate::cards::mark_under(&mut cards, &game_of);
         let found = cards.clone();
         if let Some(made) = crate::models::put(store.get_results(), cards) {
             store.set_results(made);
@@ -1300,6 +1361,10 @@ impl App {
             }
         } else {
             const TOP: usize = 6;
+            // An add-on is not among the games in the first row: it is in the row right
+            // under it, which says whose it is.
+            let (added, found): (Vec<AppCard>, Vec<AppCard>) =
+                found.into_iter().partition(|card| card.under && !card.adult);
             // Things for adults are never among the top results or the other rows:
             // they have a row of their own, last, each one covered.
             let (adult, found): (Vec<AppCard>, Vec<AppCard>) = found.into_iter().partition(|card| card.adult);
@@ -1318,6 +1383,19 @@ impl App {
                     ..Default::default()
                 });
             }
+            let kinds_from = tv.len();
+            let mut games: Vec<(&SharedString, Vec<AppCard>)> = Vec::new();
+            for card in &added {
+                match games.iter_mut().find(|(game, _)| *game == &card.adds_to) {
+                    Some((_, cards)) => cards.push(card.clone()),
+                    None => games.push((&card.adds_to, vec![card.clone()])),
+                }
+            }
+            tv.extend(games.into_iter().map(|(game, cards)| Section {
+                title: i18n::tr("Add-ons for {}").replacen("{}", game, 1).into(),
+                apps: ModelRc::new(VecModel::from(cards)),
+                ..Default::default()
+            }));
             // Under the likeliest: the orders to sort by, only what is free, and only
             // what one source gave, as tiles the remote presses like any other.
             let tile = |id: String, name: &str, on: bool, said: String| AppCard {
@@ -1372,10 +1450,16 @@ impl App {
                 ..Default::default()
             });
             tv.extend(self.tv_browse_row(ui, pinned, &found).filter(|_| pinned.is_some()));
-            let kinds_from = tv.len();
-            for kind in
-                ["Apps", "Games", "Web apps", "From your own sources", "From developers", "System packages", "Adult"]
-            {
+            for kind in [
+                "Apps",
+                "Games",
+                "Add-ons",
+                "Web apps",
+                "From your own sources",
+                "From developers",
+                "System packages",
+                "Adult",
+            ] {
                 let of_kind: Vec<AppCard> = if kind == "Adult" {
                     adult.clone()
                 } else {
@@ -1389,7 +1473,7 @@ impl App {
                     });
                 }
             }
-            // The remote is among them while the rest of the sources answer: a kind that is
+            // The remote is among them while the rest of the sources answer: a row that is
             // new comes last, and moves no row that is there.
             if self.results_keep_their_places(ui) {
                 let shown: Vec<SharedString> = store.get_tv_rows().iter().map(|row| row.title).collect();
@@ -2208,8 +2292,18 @@ mod tests {
             "package": "android:org.example.harbor", "installed_at": 0}"#;
         let app: crate::state::InstalledApp = serde_json::from_str(entry).unwrap();
         assert_eq!(removal_on(true, "github:harbor/harbor", Some(&app)), "This uninstalls it from this device.");
+        // An AI model: put into Jan from here, or got there by the person.
+        let entry = r#"{"id": "hf:heronmark/Heron", "name": "Heron", "version": "1", "label": "", "file": "",
+            "path": "/h/Jan/llamacpp/models/heronmark/Heron/model.yml", "store_managed": true, "installed_at": 0}"#;
+        let mut model: crate::state::InstalledApp = serde_json::from_str(entry).unwrap();
+        assert!(removal_on(false, "hf:heronmark/Heron", Some(&model)).contains("from Jan and from this device"));
+        model.store_managed = false;
+        assert!(removal_on(false, "hf:heronmark/Heron", Some(&model)).contains("only forgets the model here"));
         assert!(said(true, "github:harbor/harbor").starts_with("This only forgets the app here."));
         assert_eq!(said(true, "web:example.org"), "This removes it from your apps.");
+        for add_on in ["addon:balatro-mod-index/balatro/Steamodded/smods", "ext:open-vsx/a/b"] {
+            assert!(said(false, add_on).starts_with("This takes it out of what it was added to"), "{add_on}");
+        }
         assert!(said(false, "github:harbor/harbor").starts_with("This only forgets the app here."));
     }
 
