@@ -2111,6 +2111,7 @@ impl App {
             return;
         }
         self.home_review_busy.store(true, Ordering::SeqCst);
+        let asked = self.catalog();
         self.job(
             move |app| {
                 let catalog = app.catalog();
@@ -2129,8 +2130,13 @@ impl App {
             },
             // (After this, the pictures are asked for, which asks about apps Home has
             // shown since, where these had nothing.)
-            |app, ui, found| {
+            move |app, ui, found| {
                 app.home_review_busy.store(false, Ordering::SeqCst);
+                // (What may be shown changed meanwhile, with Family mode: asked again.)
+                if !Arc::ptr_eq(&asked, &app.catalog()) {
+                    app.home_review_tried.lock().unwrap().clear();
+                    return;
+                }
                 if found.is_some() {
                     *app.home_review.lock().unwrap() = found;
                     app.refresh(ui);
