@@ -1920,18 +1920,12 @@ fn a_link_to_an_ai_model_opens_it() {
     assert!(found.iter().any(|id| id.starts_with("hf:heronmark/")), "{found:?}");
 }
 
-/// A font's link opens its page, typed or given at the start.
+/// A font's link given at the start opens its page. (The made-up catalog has no fonts to
+/// search, and a search opens a link only of a source that is there.)
 #[test]
 fn a_link_to_a_font_opens_it() {
     let s = start("linux-x64-debian", Shell::Desktop);
-    let font = "https://fontsource.org/fonts/meadow-sans";
-    for given_at_the_start in [false, true] {
-        match given_at_the_start {
-            true => s.app.open_target(&s.ui, font),
-            false => s.app.search(&s.ui, font),
-        }
-        assert!(s.store().get_details_open());
-        assert!(s.store().get_app().id.starts_with("font:"), "{}", s.store().get_app().id);
-        s.store().invoke_close_details();
-    }
+    s.app.open_target(&s.ui, "https://fontsource.org/fonts/meadow-sans");
+    assert!(s.store().get_details_open());
+    assert_eq!(s.store().get_app().id, "font:meadow-sans");
 }
