@@ -7,7 +7,7 @@ use crumpet_fetch_accounts::window::session_kept;
 fn a_steam_sign_in_in_the_browser_is_asked_again_about_once_a_day_unseen() {
     let s = start("linux-x64-debian", Shell::Desktop);
     s.store().set_page(3);
-    s.click("Sign in to Steam in a browser");
+    s.steam_on_its_page();
     assert_eq!(s.saved().shared.steam.unwrap().owned, [10, 440, 620]);
     let toast = s.store().get_toast();
     // Just signed in: not asked again yet.
@@ -53,7 +53,7 @@ fn a_steam_sign_in_in_the_browser_is_asked_again_about_once_a_day_unseen() {
     assert_eq!((steam.account, steam.mark), (1, 2), "and so does its plugin, with the way in");
     // Signing in again is offered there, and takes the note away.
     std::fs::remove_file(s.dirs.config.join("steam-session").join("signed-out")).unwrap();
-    s.click("Sign in to Steam in a browser");
+    s.steam_on_its_page();
     assert_eq!(s.store().get_steam_note(), "");
     s.click("Sign out of Steam");
     s.click("Confirm signing out of Steam");
@@ -116,7 +116,7 @@ fn a_gog_games_saves_are_kept_in_step_with_gogs_cloud_and_never_overwritten_unas
 fn a_steam_web_api_key_is_had_on_the_persons_word_and_kept_only_in_the_keyring() {
     let s = start("linux-x64-debian", Shell::Desktop);
     s.store().set_page(3);
-    s.click("Sign in to Steam in a browser");
+    s.steam_on_its_page();
     // Offered once, after a sign-in in Crumpet Market's own window.
     assert_eq!(s.store().get_steam_key_state(), 1);
     // Yes: the account has no key yet, so Steam's terms are shown to accept first.
@@ -152,7 +152,7 @@ fn a_steam_web_api_key_is_had_on_the_persons_word_and_kept_only_in_the_keyring()
     assert!(!s.dirs.config.join("steam-key").exists());
     // Signed in again, with a key of the person's own already on Steam: read, and
     // never taken away on Steam when removed (Crumpet Market did not make it).
-    s.click("Sign in to Steam in a browser");
+    s.steam_on_its_page();
     std::fs::write(s.dirs.config.join("steam-session").join("has-a-key"), "").unwrap();
     s.click("Keep them up to date");
     assert_eq!(s.store().get_steam_key_state(), 4);
@@ -187,7 +187,7 @@ fn a_steam_web_api_key_is_had_on_the_persons_word_and_kept_only_in_the_keyring()
 fn with_a_key_made() -> Session {
     let s = start("linux-x64-debian", Shell::Desktop);
     s.store().set_page(3);
-    s.click("Sign in to Steam in a browser");
+    s.steam_on_its_page();
     s.click("Keep them up to date");
     s.click("Accept and ask Steam");
     assert_eq!(s.store().get_steam_key_state(), 4);
@@ -229,7 +229,7 @@ fn a_key_is_never_taken_away_from_another_account() {
 fn a_steam_key_is_never_used_for_another_account() {
     let s = start("linux-x64-debian", Shell::Desktop);
     s.store().set_page(3);
-    s.click("Sign in to Steam in a browser");
+    s.steam_on_its_page();
     s.click("Keep them up to date");
     s.click("Accept and ask Steam");
     assert_eq!(s.store().get_steam_key_state(), 4);
@@ -247,8 +247,10 @@ fn signing_in_to_gog_keeps_the_list_in_the_settings_and_gogs_key_where_sign_ins_
     let s = start("linux-x64-debian", Shell::Desktop);
     s.store().set_page(3);
     assert!(!s.store().get_gog_signed_in());
+    s.store().set_gog_reading_behind(true);
     s.click("Sign in to GOG");
     assert!(s.store().get_gog_signed_in(), "{}", s.store().get_toast());
+    assert!(!s.store().get_gog_reading_behind(), "the library being read was shown");
     assert_eq!(s.store().get_gog_summary(), "2 games");
     assert_eq!(s.saved().shared.gog.unwrap().owned, [1207658924, 1495134320]);
     let kept = std::fs::read_to_string(&s.state_file).unwrap();
@@ -344,9 +346,15 @@ fn signing_in_to_github_shows_a_code_and_keeps_the_token_it_is_given() {
 fn signing_in_to_steam_in_the_stores_window_records_what_the_account_owns() {
     let s = start("linux-x64-debian", Shell::Desktop);
     s.store().set_page(3);
-    assert!(s.has("Sign in to Steam with a QR code"), "both ways are offered");
-    assert!(s.has("Sign in to Steam in a browser") && !s.store().get_steam_signed_in());
-    s.click("Sign in to Steam in a browser");
+    // One button, and the two ways on the step after it.
+    assert!(s.has("Sign in to Steam"));
+    assert!(!s.has("Sign in to Steam in a browser") && !s.has("Sign in to Steam with a QR code"));
+    assert!(!s.has("With the Steam app") && !s.has("Open Steam's page"));
+    s.store().set_steam_state(3);
+    crate::remote::settle();
+    assert!(s.has("With the Steam app") && s.has("QR code to scan with the Steam app") && s.has("On this device"));
+    assert!(s.has("Stop waiting for Steam") && !s.store().get_steam_signed_in());
+    s.steam_on_its_page();
     assert!(s.store().get_steam_signed_in());
     assert_eq!(s.store().get_steam_summary(), "3 games and tools");
     assert!(s.store().get_toast().contains("3 games and tools"), "{}", s.store().get_toast());
@@ -373,7 +381,7 @@ fn signing_in_to_steam_with_a_code_shows_it_and_keeps_only_the_list() {
     let s = start("linux-x64-debian", Shell::Desktop);
     s.store().set_page(3);
     // The demo's Steam swaps the code once and approves the second time it is asked.
-    s.click("Sign in to Steam with a QR code");
+    s.click("Sign in to Steam");
     assert!(s.store().get_steam_signed_in() && s.store().get_steam_state() == 0);
     assert_eq!(s.saved().shared.steam.unwrap().owned, [440, 620]);
     let on_disk = std::fs::read_to_string(&s.state_file).unwrap();
@@ -627,7 +635,7 @@ fn a_steam_games_page_shows_which_achievements_the_person_has() {
     let s = start("linux-x64-debian", Shell::Desktop);
     s.store().set_page(3);
     // Without a key kept: nothing is asked.
-    s.click("Sign in to Steam in a browser");
+    s.steam_on_its_page();
     s.app.open(&s.ui, "steam:620");
     assert_eq!(s.store().get_achievements_summary(), "");
     s.store().set_details_open(false);
@@ -694,7 +702,7 @@ fn a_gog_games_page_shows_the_achievements_gog_keeps() {
 fn games_the_steam_account_owns_are_on_home_by_name() {
     let s = start("linux-x64-debian", Shell::Desktop);
     s.store().set_page(3);
-    s.click("Sign in to Steam in a browser");
+    s.steam_on_its_page();
     // The account owns a game Steam's store describes, and one it says nothing of.
     let mut account = s.saved().shared.steam.unwrap();
     account.owned = vec![10, 4_100_010];
@@ -728,7 +736,7 @@ fn home_says_where_the_persons_apps_come_from() {
     assert!(tile("Flathub").is_some_and(|tile| tile.hue > 0 && tile.status == "On"));
     assert_eq!(tile("Steam").unwrap().status, "Not signed in");
     s.store().set_page(3);
-    s.click("Sign in to Steam in a browser");
+    s.steam_on_its_page();
     let owned = s.saved().shared.steam.unwrap().owned.len();
     assert_eq!(tile("Steam").unwrap().status, format!("{owned} owned"));
     // A TV has no empty row for it: its own row of sources is where they are.
@@ -778,6 +786,13 @@ def game(app, title, key):
     return {"app_name": app, "app_title": title, "asset_infos": {"Windows": {"build_version": "1.2"}},
             "metadata": {"namespace": key}, "dlcs": []}
 if words[0] == "list":
+    # (It notes each thing it is told of, and is a while at it.)
+    import time
+    notes = os.path.join(home, "metadata")
+    os.makedirs(notes, exist_ok=True)
+    for app in ("Salt", "Gone"):
+        open(os.path.join(notes, app + ".json"), "w").write("{}")
+    time.sleep(1.5)
     print(json.dumps([game("Salt", "Saltmarsh Couriers", "d1f00000000000000000000000000001"),
                       game("Gone", "No Longer Sold", "d1f000000000000000000000000000ff")]))
 elif words[0] == "launch":
@@ -1315,6 +1330,54 @@ fn the_button_on_a_games_page_stops_the_sign_in_it_started() {
     assert_eq!(waited_for(false), (0, true));
 }
 
+/// The same words on a desk and a phone, in Settings and on a game's page.
+#[test]
+fn a_library_being_read_is_said_on_a_desk_and_a_phone_too() {
+    for shell in [Shell::Desktop, Shell::Mobile] {
+        let s = start("linux-x64-debian+windows", shell);
+        s.store().set_page(3);
+        s.store().set_settings_section(4);
+        s.store().set_reading_count(412);
+        s.store().set_epic_state(4);
+        crate::remote::settle();
+        let said = "Reading your Epic library…  Read so far: 412";
+        let more = "A large library takes a few minutes. You can carry on: it goes on by itself, and you are told when it is done. Keep Crumpet Market open until then.";
+        assert!(s.has(&format!("{said}\n{more}")), "{shell:?}");
+        assert!(!s.has("Sign in on Epic's page in the window that opened. Close it to stop."), "{shell:?}");
+        s.app.open(&s.ui, "epic:d1f00000000000000000000000000001");
+        // (Without the count for a screen reader, which would say each new one.)
+        assert!(s.has("Reading your Epic library…"), "{shell:?}: on the game's page");
+    }
+}
+
+/// Asked to sign in again while the library is read (an install that failed for want of a
+/// sign-in says so with a button): what is being read is not thrown away for it.
+#[test]
+fn a_library_being_read_is_not_thrown_away_for_another_sign_in() {
+    use crumpet_fetch::model::SourceKind;
+    for shell in [Shell::Tv, Shell::Desktop] {
+        let s = start("linux-x64-debian+windows", shell);
+        let store = s.store();
+        store.set_gog_state(4);
+        store.set_gog_reading_behind(true);
+        s.app.sign_in_to(&s.ui, SourceKind::Gog);
+        assert_eq!((store.get_gog_state(), store.get_gog_reading_behind()), (4, false), "{shell:?}");
+        store.set_gog_state(0);
+        store.set_epic_state(4);
+        store.set_epic_reading_behind(true);
+        s.app.sign_in_to(&s.ui, SourceKind::Epic);
+        assert_eq!((store.get_epic_state(), store.get_epic_reading_behind()), (4, false), "{shell:?}");
+        // Where that is said: the whole screen on a TV, the accounts in Settings elsewhere.
+        crate::remote::settle();
+        let store = s.store();
+        let shown = match shell {
+            Shell::Tv => s.has("Carry on meanwhile"),
+            _ => (store.get_page(), store.get_settings_section()) == (3, 4),
+        };
+        assert!(shown, "{shell:?}");
+    }
+}
+
 /// Steam's, away from a TV: Settings has its two ways, and what each reads.
 #[test]
 fn a_steam_games_page_leads_to_the_two_ways_to_sign_in_to_steam() {
@@ -1328,6 +1391,113 @@ fn a_steam_games_page_leads_to_the_two_ways_to_sign_in_to_steam() {
         assert!(s.has(&ask_to_install("Steam")), "{shell:?}");
         s.click("Sign in to Steam");
         assert_eq!((s.store().get_page(), s.store().get_settings_section()), (3, 4), "{shell:?}");
+        // Both are there at once, with no second "Sign in" to press. (The demo's Steam says
+        // yes to the code at once.)
+        assert!(s.store().get_steam_signed_in(), "{shell:?}: {}", s.store().get_toast());
+        s.store().set_steam_signed_in(false);
+        s.store().set_steam_state(3);
+        crate::remote::settle();
+        assert!(s.has("With the Steam app") && s.has("QR code to scan with the Steam app"), "{shell:?}");
+        assert!(s.has("On this device") && s.has("Open Steam's page"), "{shell:?}");
+    }
+}
+
+/// However narrow the window, nothing lies over the code to scan, and the other way is whole.
+#[test]
+fn steams_two_ways_to_sign_in_never_cover_each_other() {
+    for width in [700.0, 760.0, 900.0, 1000.0, 1280.0] {
+        let s = start("linux-x64-debian", Shell::Desktop);
+        s.ui.window().set_size(slint::LogicalSize::new(width, 3000.0));
+        s.store().set_page(3);
+        s.store().set_settings_section(4);
+        s.store().set_steam_state(3);
+        crate::remote::settle();
+        let place = |label: &str| {
+            let it = &s.labelled(label)[0];
+            let (at, size) = (it.absolute_position(), it.size());
+            (at.x, at.y, at.x + size.width, at.y + size.height)
+        };
+        let (code, other, button) =
+            (place("QR code to scan with the Steam app"), place("On this device"), place("Open Steam's page"));
+        let apart = code.2 <= other.0 || code.3 <= other.1;
+        assert!(apart, "{width}: {code:?} {other:?}");
+        // (In the narrowest the settings' own column is narrower than some buttons are.)
+        assert!(width < 760.0 || button.2 <= other.2, "{width}: {button:?} {other:?}");
+        assert!(code.2 <= width && other.2 <= width, "{width}: {code:?} {other:?}");
+    }
+}
+
+/// Steam gives no code: that is said where the code would be, and its own page is still
+/// one press away, on every layout.
+#[test]
+fn without_a_code_from_steam_its_page_can_still_be_opened() {
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = crate::switching::watched(shell);
+        let store = s.store();
+        store.set_page(3);
+        store.set_settings_section(4);
+        store.invoke_steam_signin_qr();
+        crate::remote::settle();
+        assert_eq!(store.get_steam_state(), 3, "{shell:?}: {}", store.get_toast());
+        let why = store.get_steam_qr_problem();
+        // (Said in passing as well, which is not what is looked for.)
+        store.set_toast("".into());
+        assert!(!why.is_empty() && s.has(&why), "{shell:?}: {why}");
+        if shell == Shell::Tv {
+            assert!(s.tv_on("Sign in on this TV"), "{:?}", s.focused());
+            continue;
+        }
+        assert!(!s.has("QR code to scan with the Steam app") && s.has("Try again"), "{shell:?}");
+        s.click("Open Steam's page");
+        assert!(store.get_steam_signed_in(), "{shell:?}: {}", store.get_toast());
+    }
+}
+
+/// Where the sign-in is asked for on Steam's own page among the plugins, its two ways are
+/// there, and the person is not taken to Settings.
+#[test]
+fn steams_plugin_page_keeps_the_person_who_signs_in_there() {
+    let s = start("linux-x64-debian", Shell::Desktop);
+    s.store().set_page(6);
+    s.store().invoke_plugin_sign_in("steam".into());
+    assert_eq!(s.store().get_page(), 6, "not taken to Settings");
+    assert!(s.store().get_steam_signed_in(), "{}", s.store().get_toast());
+}
+
+/// While GOG is asked what the person owns, that is what the screen says.
+#[test]
+fn gogs_library_is_said_to_be_read_while_it_is() {
+    let s = crate::switching::watched(Shell::Desktop);
+    let seen: std::rc::Rc<std::cell::RefCell<Vec<i32>>> = Default::default();
+    let (ui, into) = (s.ui.as_weak(), seen.clone());
+    let look: crate::switching::Look = std::rc::Rc::new(move |_: &str| {
+        if let Some(ui) = ui.upgrade() {
+            into.borrow_mut().push(ui.global::<Store>().get_gog_state());
+        }
+    });
+    crate::switching::LOOK.with(|held| *held.borrow_mut() = Some(look));
+    s.app.gog_signin(&s.ui);
+    crate::switching::LOOK.with(|held| *held.borrow_mut() = None);
+    assert!(seen.borrow().contains(&4), "{:?} {}", seen.borrow(), s.store().get_toast());
+    assert_eq!(s.store().get_gog_state(), 0, "and no longer after it");
+}
+
+/// The address to type at GitHub is a line of its own, on a desk and a phone; a TV has it
+/// with its other addresses.
+#[test]
+fn githubs_address_stands_by_itself() {
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = start("linux-x64-debian", shell);
+        if shell != Shell::Tv {
+            s.ui.window()
+                .set_size(slint::LogicalSize::new(if shell == Shell::Mobile { 412.0 } else { 1280.0 }, 3000.0));
+        }
+        s.store().set_page(3);
+        s.store().set_settings_section(4);
+        s.store().set_signin_code("AB12-CD34".into());
+        s.store().set_signin_state(2);
+        crate::remote::settle();
+        assert!(s.has("github.com/login/device"), "{shell:?}");
     }
 }
 

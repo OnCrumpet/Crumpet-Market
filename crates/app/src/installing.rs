@@ -339,6 +339,11 @@ impl App {
         let name = self.name_on_page(&store, &details.summary);
         let seen =
             self.guard.lock().unwrap().as_ref().filter(|(id, _, _)| *id == here).map(|(_, seen, _)| seen.clone());
+        let asked_to_update = self.aur_update.lock().unwrap().take_if(|update| *update == here).is_some();
+        let replacing = match self.makes_way_said.lock().unwrap() {
+            said if said.id == here && !asked_to_update => said.names.clone(),
+            _ => Vec::new(),
+        };
         let waiting = Waiting {
             details,
             option,
@@ -350,6 +355,7 @@ impl App {
             lacks_fuse,
             seen,
             replaces,
+            replacing,
             got: Vec::new(),
             unattended: false,
             only_first: false,
@@ -449,6 +455,7 @@ impl App {
                                 lacks_fuse: false,
                                 seen,
                                 replaces: None,
+                                replacing: Vec::new(),
                                 got: Vec::new(),
                                 unattended: false,
                                 only_first: false,
@@ -620,6 +627,7 @@ impl App {
             lacks_fuse,
             seen,
             replaces,
+            replacing,
             got,
             unattended: _,
             only_first,
@@ -858,10 +866,14 @@ impl App {
                             let weak = weak.clone();
                             let mut stepping = |done: u64, total: Option<u64>| {
                                 let doing = match done {
-                                    0 => "Fetching the build script…",
-                                    1 => "Checking what the build needs. Your system may ask for your password…",
-                                    2 => "Building it. This can take a while…",
-                                    _ => "Installing it. Your system asks for your password…",
+                                    0 => "Fetching the build script…".to_string(),
+                                    1 => "Checking what the build needs. Your system may ask for your password…".into(),
+                                    2 => "Building it. This can take a while…".into(),
+                                    _ if replacing.is_empty() => "Installing it. Your system asks for your password…".into(),
+                                    _ => format!(
+                                        "Installing it in place of {}. Your system asks for your password…",
+                                        replacing.join(", ")
+                                    ),
                                 };
                                 let say = move |ui: AppWindow| ui.global::<Store>().set_install_step(l(doing));
                                 if inline {
@@ -878,8 +890,7 @@ impl App {
                                 }
                                 progress(done, total)
                             };
-                            // (Nothing it could take the place of was named to the person, so nothing goes.)
-                            install::aur::carry_out(app.host.as_ref(), http.as_ref(), &app.dirs, name, &[], &mut stepping)?
+                            install::aur::carry_out(app.host.as_ref(), http.as_ref(), &app.dirs, name, &replacing, &mut stepping)?
                         } else if let (Action::Torrent, Some(client)) = (&work_option.plan.action, app.own_torrents()) {
                             // Crumpet Market's own client fetches it, unless the person chose another:
                             // the torrent file itself, where its checksum is published, once
@@ -1152,6 +1163,15 @@ impl App {
                                 // again, and the next one waiting has its turn.
                                 if option.plan.action == Action::BuildFromAur {
                                     let package = format!("pacman:{}", details.summary.id.key); // (not shown)
+                                    // (What it took the place of is not updated any more: built
+                                    // now, that would take its place in turn.)
+                                    const INSTEAD: &str = "Built and installed, in place of "; // (not shown)
+                                    if let Some(gone) = outcome.message.strip_prefix(INSTEAD) {
+                                        let gone: Vec<&str> = gone.trim_end_matches('.').split(", ").collect();
+                                        app.aur_queue.lock().unwrap().retain(|waiting| {
+                                            !waiting.strip_prefix("aur:").is_some_and(|name| gone.contains(&name))
+                                        });
+                                    }
                                     app.package_updated(&whose.0, &details.summary.name, &package);
                                     app.scan_installed(ui);
                                     app.toast(ui, &format!("{} is installed", details.summary.name), false);

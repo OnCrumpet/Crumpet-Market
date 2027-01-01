@@ -262,6 +262,8 @@ pub(crate) struct ArchBox {
     changed: Mutex<Vec<String>>,
     /// The package whose build stops.
     broken: &'static str,
+    /// What the person told pacman to leave as it is.
+    held: &'static str,
     /// What the person does while a command is running (the command is given).
     meanwhile: Mutex<Option<Meanwhile>>,
 }
@@ -270,18 +272,27 @@ type Meanwhile = Box<dyn FnMut(&str) + Send>;
 
 /// An Arch with these packages from the AUR on it.
 fn arch_box(foreign: &str, broken: &'static str) -> Arc<ArchBox> {
+    arch_box_holding(foreign, broken, "")
+}
+
+fn arch_box_holding(foreign: &str, broken: &'static str, held: &'static str) -> Arc<ArchBox> {
     Arc::new(ArchBox {
         inner: crumpet_fetch_install::os::demo_host(&Platform::preset("linux-x64-arch").unwrap()),
         foreign: Mutex::new(foreign.to_string()),
         changed: Mutex::default(),
         broken,
+        held,
         meanwhile: Mutex::default(),
     })
 }
 
 /// The package a build's folder is for.
 fn package_in(folder: &str) -> String {
-    ["lumen-bin", "kestrel-git"].into_iter().find(|name| folder.contains(name)).unwrap_or("lumen-bin").to_string()
+    ["lumen-bin", "lumen-git", "kestrel-git"]
+        .into_iter()
+        .find(|name| folder.contains(name))
+        .unwrap_or("lumen-bin")
+        .to_string()
 }
 
 impl crumpet_fetch_install::os::Host for ArchBox {
@@ -314,6 +325,32 @@ impl crumpet_fetch_install::os::Host for ArchBox {
             |code: i32, stdout: String| Ok(crumpet_fetch_install::os::Output { code, stdout, stderr: String::new() });
         match (program, args) {
             ("pacman", ["-Qm"]) => said(0, self.foreign.lock().unwrap().clone()),
+            // "lumen-bin" and "lumen-git" are two packages of one app: one or the other.
+            ("env", ["LC_ALL=C", "pacman", what @ ("-Qi" | "-Qip"), rest @ ..]) => {
+                let names: Vec<String> = match rest {
+                    [_, name] if *what == "-Qi" => vec![name.to_string()],
+                    [_, file] => vec![package_in(file)],
+                    _ => {
+                        self.foreign.lock().unwrap().lines().filter_map(|l| Some(l.split_once(' ')?.0.into())).collect()
+                    }
+                };
+                let told = |name: &String| {
+                    let other = if name == "lumen-bin" { "lumen" } else { "None" };
+                    format!("Name            : {name}\nURL             : https://github.com/lumen-labs/lumen\nProvides        : lumen\nDepends On      : None\nRequired By     : None\nConflicts With  : {other}\n\n")
+                };
+                said(0, names.iter().map(told).collect())
+            }
+            ("pacman-conf", ["IgnorePkg"]) => said(0, self.held.to_string()),
+            ("pacman-conf", _) => said(0, String::new()),
+            ("pacman", ["-Qq"]) => said(
+                0,
+                self.foreign
+                    .lock()
+                    .unwrap()
+                    .lines()
+                    .filter_map(|l| Some(format!("{}\n", l.split_once(' ')?.0)))
+                    .collect(),
+            ),
             // Nothing is missing for the build.
             ("pacman", ["-T", ..]) => said(0, String::new()),
             // The old one is older than anything; what was just built is the newest.
@@ -338,6 +375,9 @@ impl crumpet_fetch_install::os::Host for ArchBox {
         // Once pacman has installed what was built, that is the version here.
         if whole.contains("pacman -U") {
             let mut foreign = self.foreign.lock().unwrap();
+            if whole.contains(" --ask 4 ") {
+                *foreign = foreign.replace("lumen-git ", "lumen-bin ");
+            }
             let updated = |line: &str| match line.split_once(' ') {
                 Some((name, _)) if whole.contains(&format!("/{name}-9.9-1")) => format!("{name} 9.9-1\n"),
                 _ => format!("{line}\n"),
@@ -392,6 +432,127 @@ fn a_package_from_the_aur_is_updated_from_the_library_with_no_terminal() {
     assert_eq!(s.store().get_installed_version(), "9.9-1");
     assert!(!s.store().get_outside_update());
     assert!(s.saved().shared.library.is_empty());
+}
+
+/// Another package of an app that is here from the AUR takes the place of the one that is:
+/// said before it is done, and the one that went is not built again by an update that was
+/// waiting for it.
+#[test]
+fn another_of_an_apps_packages_takes_the_place_of_the_one_here() {
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let host = arch_box("lumen-git 0.1.0-1\n", "");
+        let s = start_on("linux-x64-arch", shell, WELCOMED, Some(host.clone()));
+        looked(&s);
+        s.app.search(&s.ui, "lumen");
+        assert_eq!(s.store().get_results().row_count(), 1, "one app");
+        s.app.open(&s.ui, "aur:lumen-git");
+        let steps = |s: &Session| -> Vec<String> {
+            s.store().get_options().row_data(0).unwrap().steps.iter().map(|step| step.to_string()).collect()
+        };
+        let says = "It replaces lumen-git, another package of this app".to_string();
+        assert!(!steps(&s).contains(&says) && !s.has(&says), "it is this one");
+        // (The page opens on the one that is here; the other is a press away.)
+        s.app.open(&s.ui, "aur:lumen-bin");
+        assert_eq!(s.store().get_app().id, "aur:lumen-git");
+        s.app.switch_source(&s.ui, "aur:lumen-bin");
+        assert_eq!(s.store().get_app().id, "aur:lumen-bin");
+        assert!(steps(&s).contains(&says), "{:?}", steps(&s));
+        assert!(s.has(&says), "{shell:?}: and it is said where Install is pressed");
+        // An update of the other is put in line while it is being installed.
+        let (app, weak) = (s.app.clone(), s.ui.as_weak());
+        *host.meanwhile.lock().unwrap() = Some(Box::new(move |ran| {
+            if ran.contains("pacman -U") {
+                app.build_in_turn(&weak.unwrap(), vec!["aur:lumen-git".into()]);
+            }
+        }));
+        s.store().invoke_install(0);
+        assert_eq!(s.store().get_install_message(), "Built and installed, in place of lumen-git.");
+        assert!(s.store().get_makes_way().is_empty(), "nothing is left to say");
+        assert_eq!(*host.foreign.lock().unwrap(), "lumen-bin 9.9-1\n");
+        let changed = host.changed.lock().unwrap().clone();
+        assert!(changed.iter().any(|ran| ran.contains("pacman -U --noconfirm --ask 4 -- ")), "{changed:?}");
+        assert!(!changed.iter().any(|ran| ran.contains("makepkg") && ran.contains("lumen-git")), "{changed:?}");
+    }
+}
+
+/// One that the person told pacman to keep is not said to be replaced, and is not. Nor does
+/// an update that was waiting for a package that has gone meanwhile bring it back in the
+/// place of the one that is here now.
+#[test]
+fn a_package_that_is_held_stays_and_an_update_takes_no_place() {
+    let says = |s: &Session, begins: &str| {
+        let steps = s.store().get_options().row_data(0).unwrap().steps;
+        steps.iter().any(|step| step.starts_with(begins))
+    };
+    let host = arch_box_holding("lumen-git 0.1.0-1\n", "", "lumen-git\n");
+    let s = start_on("linux-x64-arch", Shell::Desktop, WELCOMED, Some(host.clone()));
+    looked(&s);
+    s.app.search(&s.ui, "lumen");
+    s.app.switch_source(&s.ui, "aur:lumen-bin");
+    assert!(says(&s, "Remove lumen-git first") && !says(&s, "It replaces"));
+    s.store().invoke_install(0);
+    assert!(!host.changed.lock().unwrap().iter().any(|ran| ran.contains("--ask")));
+
+    // Both are here, and it is only the new version of one that cannot be with the other.
+    let host = arch_box("lumen-bin 0.1.0-1\nlumen-git 0.1.0-1\n", "");
+    let s = start_on("linux-x64-arch", Shell::Desktop, WELCOMED, Some(host.clone()));
+    looked(&s);
+    s.app.search(&s.ui, "lumen");
+    s.app.build_in_turn(&s.ui, vec!["aur:lumen-bin".into()]);
+    let changed = host.changed.lock().unwrap().clone();
+    assert!(changed.iter().any(|ran| ran.contains("pacman -U")), "{changed:?}");
+    assert!(!changed.iter().any(|ran| ran.contains("--ask")), "{changed:?}");
+}
+
+/// An update waits behind another download, and the person puts another of the app's
+/// packages in its place meanwhile: when its turn comes, it does not take that one's.
+#[test]
+fn an_update_that_waited_does_not_take_the_place_of_what_was_chosen_since() {
+    let host = arch_box("lumen-git 0.1.0-1\n", "");
+    let s = start_on("linux-x64-arch", Shell::Desktop, WELCOMED, Some(host.clone()));
+    looked(&s);
+    s.app.search(&s.ui, "lumen");
+    s.app.open(&s.ui, "aur:lumen-git");
+    s.app.hold_download(&s.ui, Some(("github:tidewave/tidewave".into(), "Tidewave".into())));
+    s.store().invoke_install(0);
+    assert!(host.changed.lock().unwrap().is_empty(), "it waits");
+    *host.foreign.lock().unwrap() = "lumen-bin 9.9-1\n".into();
+    s.app.scan_installed(&s.ui);
+    s.app.hold_download(&s.ui, None);
+    // (Not even built: it is refused first, and the page says why.)
+    assert!(host.changed.lock().unwrap().is_empty(), "{:?}", host.changed.lock().unwrap());
+    assert_eq!(*host.foreign.lock().unwrap(), "lumen-bin 9.9-1\n");
+    let said = s.store().get_install_problem().summary;
+    assert!(said.contains("lumen-git would replace lumen-bin"), "{said}");
+}
+
+/// An update that stood in the line is no choice of the person's: where another of the app's
+/// packages has come in its place since, it does not take that one's, and its page says why.
+#[test]
+fn an_update_in_the_line_takes_no_other_packages_place() {
+    let host = arch_box("lumen-git 0.1.0-1\n", "");
+    let s = start_on("linux-x64-arch", Shell::Desktop, WELCOMED, Some(host.clone()));
+    looked(&s);
+    *host.foreign.lock().unwrap() = "lumen-bin 9.9-1\n".into();
+    s.app.build_in_turn(&s.ui, vec!["aur:lumen-git".into()]);
+    assert_eq!(s.store().get_app().id, "aur:lumen-git", "its turn came");
+    let changed = host.changed.lock().unwrap().clone();
+    assert!(!changed.iter().any(|ran| ran.contains("pacman -U")), "{changed:?}");
+    assert_eq!(*host.foreign.lock().unwrap(), "lumen-bin 9.9-1\n");
+    let said = s.store().get_install_problem().summary;
+    assert!(said.contains("lumen-git would replace lumen-bin"), "{said}");
+}
+
+/// Two packages of one app are here: each has its own page, whichever is asked for.
+#[test]
+fn each_of_two_packages_of_one_app_that_are_here_opens_as_itself() {
+    let host = arch_box("lumen-bin 0.1.0-1\nlumen-git 0.1.0-1\n", "");
+    let s = start_on("linux-x64-arch", Shell::Desktop, WELCOMED, Some(host));
+    looked(&s);
+    s.app.search(&s.ui, "lumen");
+    for id in ["aur:lumen-bin", "aur:lumen-git"] {
+        assert_eq!(s.app.lead_of(id), id);
+    }
 }
 
 const WELCOMED: Option<&str> = Some(r#"{"settings":{"welcomed":true}}"#);
