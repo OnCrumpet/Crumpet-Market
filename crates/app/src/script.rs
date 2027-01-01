@@ -369,6 +369,11 @@ pub(crate) fn screenshot_after_script(
                                 store.set_phone_page("oncrumpet.github.io/Crumpet-Market/signin".into()); // (not shown)
                                 store.set_epic_state(3);
                             }
+                            // Signed in there, with a large library on its way. (Made up.)
+                            "reading" => {
+                                store.set_reading_count(412);
+                                store.set_epic_state(4);
+                            }
                             // Steam's, which the demo's Steam approves at once.
                             "steam-sign-in" => {
                                 store.set_phone_code("C8H4-88F8-ZF9G-4AG0".into()); // (not shown)

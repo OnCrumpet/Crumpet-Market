@@ -482,6 +482,14 @@ impl Session {
         assert_eq!(self.store().get_plugins_view(), 2, "{id} has a page");
     }
 
+    /// Sign in to Steam the second way, in the window. (The demo's Steam says yes to the code
+    /// at once, so the step with both is put up by hand.)
+    fn steam_on_its_page(&self) {
+        self.store().set_steam_state(3);
+        remote::settle();
+        self.click("Open Steam's page");
+    }
+
     /// Press the element with this accessible label: a real pointer press at its centre
     /// when it is in view. When the page has scrolled it out of view (how much fits
     /// differs between systems), a person would scroll to it first; the test activates
