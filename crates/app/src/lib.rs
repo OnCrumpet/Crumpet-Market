@@ -466,6 +466,9 @@ pub struct App {
     browsing_lists: Mutex<Vec<crumpet_fetch::index::Section>>,
     /// The rows (by title) that have been in view: websites' icons are fetched for these.
     seen_rows: Mutex<HashSet<String>>,
+    /// Where each row of a TV's Library stands (by its title), and which of a computer's lists
+    /// of owned games are open in full: pictures are fetched for what is near.
+    near_tiles: Mutex<HashMap<String, usize>>,
     /// The one kind of app search results are narrowed to (a category's key).
     kind_filter: Mutex<Option<&'static str>>,
     /// Downloads waiting their turn behind the one that is going.

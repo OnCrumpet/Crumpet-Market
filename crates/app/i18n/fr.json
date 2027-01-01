@@ -1531,6 +1531,7 @@
  "It carries on if you leave this page.": "Il continue si vous quittez cette page.",
  "It changes Crumpet Market's colours, and nothing else.": "Il change les couleurs de Crumpet Market, et rien d’autre.",
  "It checks what it lists": "Il vérifie ce qu’il publie",
+ "It closed soon after it started, with an error.": "Fermeture peu après le démarrage, avec une erreur.",
  "It closed straight away without saying why.": "L’application s’est fermée aussitôt sans dire pourquoi.",
  "It closed straight away. It said: {}": "L’application s’est fermée aussitôt. Son message : {}",
  "It closed straight away: its built-in browser could not start its sandbox on this system. This is a known limit of some Linux setups for apps built this way; its developer's page usually says how to allow it.": "Elle s’est fermée aussitôt : son navigateur intégré n’a pas pu démarrer son bac à sable sur ce système. C’est une limite connue de certains systèmes Linux pour les applications conçues ainsi ; la page de son développeur explique en général comment l’autoriser.",

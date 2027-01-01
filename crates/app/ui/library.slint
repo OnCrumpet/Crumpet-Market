@@ -583,6 +583,8 @@ component OwnedGames inherits VerticalLayout {
     in property <bool> compact;
     in property <string> title;
     in property <[AppCard]> games;
+    // Which store's, to ask for their pictures by.
+    in property <string> kind;
     // What the button under a long list is called.
     in property <string> show-all;
     in property <string> show-fewer;
@@ -622,7 +624,12 @@ component OwnedGames inherits VerticalLayout {
             text: root.all ? @tr("Show fewer") : @tr("Show all {}", root.games.length);
             primary: false;
             accessible-label: root.all ? root.show-fewer : root.show-all;
-            clicked => { root.all = !root.all; }
+            clicked => {
+                root.all = !root.all;
+                if (root.all) {
+                    Store.tiles-near(root.kind, -1);
+                }
+            }
         }
     }
 }
@@ -809,6 +816,7 @@ export component LibraryBody inherits Rectangle {
             if Store.owned.length > 0 : OwnedGames {
                 compact: root.compact;
                 games: Store.owned;
+                kind: "gog";
                 title: @tr("Yours on GOG");
                 show-all: @tr("Show all of your GOG games");
                 show-fewer: @tr("Show fewer of your GOG games");
@@ -816,6 +824,7 @@ export component LibraryBody inherits Rectangle {
             if Store.owned-epic.length > 0 : OwnedGames {
                 compact: root.compact;
                 games: Store.owned-epic;
+                kind: "epic";
                 title: @tr("Yours on Epic");
                 show-all: @tr("Show all of your Epic games");
                 show-fewer: @tr("Show fewer of your Epic games");

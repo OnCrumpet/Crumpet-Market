@@ -1706,3 +1706,72 @@ fn an_android_app_that_a_package_replaced_goes_before_the_package() {
         assert_ne!(s.store().get_toast(), "Harbor Mines could not be uninstalled.", "{by}");
     }
 }
+
+/// A game that closed with an error right after it was opened was not played: the page says
+/// why, and when it was last played is what it was.
+#[test]
+fn a_game_that_closed_at_once_was_not_played() {
+    let seed = r#"{"library":[{"id":"gog:1207658924","name":"Starfall Tactics","version":"1","played":7200,"last_played":1700000000}]}"#;
+    for shell in [Shell::Desktop, Shell::Tv] {
+        let s = start_with("linux-x64-debian", shell, Some(seed));
+        s.app.open(&s.ui, "gog:1207658924");
+        let kept = || s.saved().shared.installed("gog:1207658924").map(|app| (app.played, app.last_played)).unwrap();
+        s.app.note_played(&s.ui, "gog:1207658924", 0);
+        assert!(kept().1 > 1_700_000_000, "{shell:?}: opened just now");
+        let why = crumpet_fetch::Error::Unsupported("It closed soon after it started, with an error.".into());
+        s.app.closed_soon(&s.ui, "gog:1207658924", 1_700_000_000, &why);
+        assert_eq!(kept(), (7200, 1_700_000_000), "{shell:?}");
+        assert!(s.store().get_toast().contains("closed soon after"), "{shell:?}: {}", s.store().get_toast());
+    }
+}
+
+/// An account can own a thousand games. The Library fetches pictures for the first of them, and
+/// on a TV for those the remote comes near; a list opened in full has them all.
+#[test]
+fn only_the_owned_games_near_the_person_have_their_pictures_fetched() {
+    let owned: Vec<String> = (0..90)
+        .map(|n| {
+            format!(
+                r#"{{"namespace":"ns{n:02}","title":"Game {n:02}","picture":"https://cdn1.epicgames.com/{n}.png"}}"#
+            )
+        })
+        .collect();
+    let seed = format!(
+        r#"{{"settings":{{"welcomed":true,"reduce_motion":true}},"epic":{{"name":"Ada","owned":[{}]}}}}"#,
+        owned.join(",")
+    );
+    let settle = || i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(100));
+    let s = start_with("linux-tv", Shell::Tv, Some(&seed));
+    assert_eq!(s.store().get_owned_epic().row_count(), 90);
+    s.app.load_pictures(&s.ui);
+    let asked = |s: &Session, n: usize| s.app.asked_for_picture(&format!("epic:ns{n:02}"));
+    assert!(asked(&s, 0) && asked(&s, 11), "the first have theirs");
+    assert!(!asked(&s, 40) && !asked(&s, 89), "one far away was fetched");
+    // Along the row with the remote.
+    s.store().set_page(2);
+    settle();
+    let row = s.store().get_tv_library_rows().iter().position(|row| row.title == "Yours on Epic").unwrap();
+    s.press(Key::DownArrow);
+    for _ in 0..row {
+        s.press(Key::DownArrow);
+    }
+    for _ in 0..25 {
+        s.press(Key::RightArrow);
+    }
+    settle();
+    assert!(asked(&s, 25) && asked(&s, 30), "the remote is there: {:?}", s.focused());
+    assert!(!asked(&s, 89), "one far away was fetched");
+
+    let s = start_with("linux-x64-debian", Shell::Desktop, Some(&seed));
+    s.app.load_pictures(&s.ui);
+    s.store().set_page(2);
+    settle();
+    assert!(asked(&s, 0) && !asked(&s, 40));
+    s.click("Show all of your Epic games");
+    settle();
+    // (As many as are fetched at once, and the rest as those arrive.)
+    for _ in 0..8 {
+        s.app.load_pictures(&s.ui);
+    }
+    assert!(asked(&s, 40) && asked(&s, 89), "shown in full, each has its own");
+}

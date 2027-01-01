@@ -8304,7 +8304,10 @@ export component TvShell inherits Rectangle {
                         // The rows on screen say so (the one pointed at and the two below):
                         // a website's icon is fetched from the site, so only once seen.
                         property <bool> in-view: r >= root.view-row && r < root.cur-row + 3;
-                        init => { if (self.in-view) { Store.row-seen(section.title); } }
+                        init => {
+                            if (self.in-view) { Store.row-seen(section.title); }
+                            if (self.wants-from >= 0) { Store.tiles-near(section.title, self.wants-from); }
+                        }
                         changed in-view => { if (self.in-view) { Store.row-seen(section.title); } }
                         // The row the remote is in. Its tiles alone ask which column it
                         // is on: a step along a row is then one row's affair, where it
@@ -8318,6 +8321,9 @@ export component TvShell inherits Rectangle {
                         // while it fades, are drawn at all.
                         property <bool> drawn: r >= root.view-row - 1 && r <= root.view-row + 3;
                         visible: self.drawn;
+                        // In the Library, a row of hundreds has pictures only near the remote.
+                        property <int> wants-from: Store.page == 2 && self.drawn ? shift : -1;
+                        changed wants-from => { if (self.wants-from >= 0) { Store.tiles-near(section.title, self.wants-from); } }
                         opacity: r < root.view-row ? 0 : 1;
                         animate opacity { duration: Theme.quick; }
                         // What a desktop shows as a panel of its own is a banner here.
