@@ -526,8 +526,8 @@ fn an_update_that_waited_does_not_take_the_place_of_what_was_chosen_since() {
     assert!(said.contains("lumen-git would replace lumen-bin"), "{said}");
 }
 
-/// An update that stood in the line is no choice of the person's: it says nothing of what it
-/// would replace, and takes no other package's place.
+/// An update that stood in the line is no choice of the person's: it takes no other package's
+/// place, and its page says why.
 #[test]
 fn an_update_in_the_line_takes_no_other_packages_place() {
     let host = arch_box("lumen-bin 9.9-1\n", "");
@@ -539,6 +539,9 @@ fn an_update_in_the_line_takes_no_other_packages_place() {
     assert_eq!(*host.foreign.lock().unwrap(), "lumen-bin 9.9-1\n");
     let changed = host.changed.lock().unwrap().clone();
     assert!(!changed.iter().any(|ran| ran.contains("pacman -U")), "{changed:?}");
+    s.app.open(&s.ui, "aur:lumen-git");
+    let said = s.store().get_install_problem().summary;
+    assert!(said.contains("lumen-git would replace lumen-bin"), "{said}");
 }
 
 /// Two packages of one app are here: each has its own page, whichever is asked for.
