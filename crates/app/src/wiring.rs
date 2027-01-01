@@ -1024,6 +1024,11 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     });
     on!(on_github_signin, |app, ui| { app.github_signin_shown(ui) });
     on!(on_preview, |app, ui, card, row, place| { app.preview(ui, &card, &row, place) });
+    on!(on_play_banner, |app, ui, id, on| { app.play_banner(ui, &id, on) });
+    store.on_peek({
+        let app = app.clone();
+        move |card| app.ui.upgrade().is_some_and(|ui| app.peek(&ui, &card))
+    });
     on!(on_look_at_ways, |app, ui| { app.load_pictures(ui) });
     on!(on_find_keyring, |app, ui| { app.find_keyring(ui) });
     on!(on_github_cancel, |app, ui| { app.github_cancel(ui) });
@@ -1124,6 +1129,11 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     on!(on_set_in_menu, |app, ui, shown| {
         app.update_state(ui, |state| state.settings.hide_from_menu = !shown);
         app.apply_menu_entry(ui);
+        app.refresh_settings(ui);
+    });
+    on!(on_play_trailer, |app, _ui, id| { app.play_trailer(&id) });
+    on!(on_set_peeks, |app, ui, on| {
+        app.update_state(ui, |state| state.settings.no_peeks = !on);
         app.refresh_settings(ui);
     });
     on!(on_set_reduce_motion, |app, ui, on| {

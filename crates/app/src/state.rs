@@ -111,6 +111,8 @@ pub struct Settings {
     pub hide_from_menu: bool,
     /// Change things at once instead of animating them.
     pub reduce_motion: bool,
+    /// Show no panel beside what the pointer rests on.
+    pub no_peeks: bool,
     /// Sources switched off, by their short names (`flathub`, `steam`, ...).
     pub disabled_sources: Vec<String>,
     /// Sources the person has been told about before a first install from them (that

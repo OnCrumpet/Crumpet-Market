@@ -1805,7 +1805,7 @@ export component TvShell inherits Rectangle {
     property <bool> picks-big: Store.page == 0 && root.picks-on-top && root.cur-row == 0 && !Store.details-open && !root.on-cats;
     // Something else has the place above the first row: no app is named large there.
     // (Over a banner the app the remote is on is shown, as over any row.)
-    property <bool> on-banner: root.nothing-found || root.not-offered;
+    property <bool> on-banner: root.nothing-found || root.not-offered || root.on-wanted;
     property <bool> nothing-found: Store.page == 1 && !Store.details-open && Store.searched && !Store.searching && Store.results.length == 0 && Store.search-error == "" && root.cur-row == 0 && !root.not-offered;
     // The app that was typed is not to be had here: said over the first row, in the
     // place of the app the remote is on, until the remote goes further down.
@@ -1822,12 +1822,25 @@ export component TvShell inherits Rectangle {
     // The row of suggestions is lower than the others: small banners, not apps.
     property <int> tips-row: Store.page == 2 ? -1 : Store.tv-tips-row;
     property <length> tips-h: 108 * u;
+    // The large banner of a pick the person likely wants: with the remote on it, it has the top
+    // of the page too, as nothing there would say more of it.
+    property <int> wanted-row: Store.page == 0 ? Store.tv-wanted-row : -1;
+    property <bool> on-wanted: root.wanted-row >= 0 && root.cur-row == root.wanted-row;
+    property <length> wanted-h: 320 * u;
+    // Another app has taken its place under the remote: that is not the one it was said of.
+    property <string> wanted-id: root.wanted-row >= 0 && rows.length > root.wanted-row ? rows[root.wanted-row].apps[0].id : "";
+    changed wanted-id => {
+        if (root.on-wanted && root.zone == 0) {
+            root.cur-col = 0;
+            root.just-moved = true;
+        }
+    }
     // So is the row of the kinds of game, which heads the Games page.
     property <length> kinds-h: root.cat-h + 44 * u;
     property <length> kinds-lead: rows.length > 0 && rows[0].look == 16 ? root.row-h - root.kinds-h : 0px;
     // Where a row starts, counted from the top of the rows.
     pure function row-y(r: int) -> length {
-        r * row-h - (r > 0 ? root.picks-lead + root.kinds-lead : 0) - (root.tips-row >= 0 && r > root.tips-row ? root.row-h - root.tips-h : 0)
+        r * row-h - (r > 0 ? root.picks-lead + root.kinds-lead : 0) - (root.tips-row >= 0 && r > root.tips-row ? root.row-h - root.tips-h : 0) + (root.wanted-row >= 0 && r > root.wanted-row ? root.wanted-h - root.row-h : 0)
     }
     // On the picks, the column is which of them is shown.
     function settle() {
@@ -2066,7 +2079,8 @@ export component TvShell inherits Rectangle {
     // beginning, so after scrolling along one the next is entered at its first app;
     // with nothing scrolled, the app straight above or below.
     function col-in-next-row() -> int {
-        return root.cur-col > 2 ? 0 : max(0, min(rows[cur-row].apps.length - 1, root.cur-col));
+        // (The large banner at "View": straight down to "Not interested", OK would take it away.)
+        return root.cur-col > 2 || rows[cur-row].look == 4 ? 0 : max(0, min(rows[cur-row].apps.length - 1, root.cur-col));
     }
     function enter-bar() {
         // From Home, Up lands on Search: it is what people go up there for.
@@ -8244,7 +8258,7 @@ export component TvShell inherits Rectangle {
             // (Under the day's picks it is the first card of the first row: what the
             // remote lands on when it leaves them, there already as they go.)
             // (Nothing over the band that ends the page: its buttons are not apps.)
-            property <AppCard> head-app: root.picks-big ? rows[1].apps[0] : rows[root.cur-row].look == 12 || rows[root.cur-row].look == 13 ? { id: "" } : root.current;
+            property <AppCard> head-app: root.picks-big ? rows[1].apps[0] : rows[root.cur-row].look == 12 || rows[root.cur-row].look == 13 ? { id: "" } : root.on-wanted ? rows[root.cur-row].apps[0] : root.current;
             // The library has a line of its own above: the system, and its buttons.
             property <bool> lib-strip: root.on-library && Store.system-supported;
             property <bool> head-low: root.has-search || self.lib-strip;
@@ -8645,7 +8659,7 @@ export component TvShell inherits Rectangle {
             }
             Rectangle {
                 // (Not raised under Today's picks: their words need the room.)
-                y: root.picks-big ? 240 * u : root.rows-top;
+                y: root.picks-big ? 240 * u : root.on-wanted ? 108 * u : root.rows-top;
                 height: parent.height - self.y - root.bottom;
                 clip: true;
                 Rectangle {
@@ -8670,7 +8684,7 @@ export component TvShell inherits Rectangle {
                         // Keep the focused tile in view: scroll once it passes the third column.
                         property <int> shift: r == root.cur-row && section.look != 3 ? max(0, root.cur-col - 2) : 0;
                         y: root.row-y(r);
-                        height: section.look == 3 ? root.picks-h : section.look == 14 ? root.tips-h : section.look == 16 ? root.kinds-h : row-h;
+                        height: section.look == 3 ? root.picks-h : section.look == 14 ? root.tips-h : section.look == 16 ? root.kinds-h : section.look == 4 ? root.wanted-h : row-h;
                         // Only the rows on the screen, and the one just left above it
                         // while it fades, are drawn at all.
                         property <bool> drawn: r >= root.view-row - 1 && r <= root.view-row + 3;
@@ -8692,18 +8706,22 @@ export component TvShell inherits Rectangle {
                             y: 4 * u;
                             width: parent.width - 2 * margin;
                             // (To a row title's gap above the next row.)
-                            height: row-h - 18 * u;
+                            height: parent.height - 18 * u;
                             u: root.u;
                             section: section;
-                            focused: parent.here;
+                            focused: parent.here && !root.on-cats;
                             at: root.cur-col;
                             near: drawn;
                             chosen(i) => {
-                                root.cur-row = r;
-                                root.cur-col = i;
-                                root.zone = 0;
-                                scope.focus();
-                                Store.open(section.apps[i].id);
+                                // (The second of two quick touches on "Not interested" is not meant
+                                // for the app that has just taken its place.)
+                                if (section.look != 4 || !root.just-moved) {
+                                    root.cur-row = r;
+                                    root.cur-col = i;
+                                    root.zone = 0;
+                                    scope.focus();
+                                    Store.open(section.apps[i].id);
+                                }
                             }
                         }
                         // The row's title, and beside it, quieter, how the row was made.

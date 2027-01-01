@@ -5,7 +5,7 @@ import { GiveawayBanner } from "@CrumpetKit";
 import { Theme } from "theme.slint";
 import { AppCard, Section, Store } from "types.slint";
 import { AppIcon, Button, Busy, Chip, ChipRow, ChoiceChip, EmptyState, ProgressBar, SearchField, Appear, FadeIn, Press, LimitBanner, InstallCorner } from "widgets.slint";
-import { CardLook, ActivityStrip, OnePick, AppTile, NotOffered, ResultRow, KindFilter, ResultOrder, SourceBrowser, SourceFilter, Picks, SaleBanner, NewVersionBanner, SideBySide, NewsPanel, ReviewPanel, SourcesPanel, RoomPanel, TopChart, UpdatesBanner, Welcome } from "lists.slint";
+import { CardLook, ActivityStrip, BigPick, OnePick, AppTile, NotOffered, ResultRow, KindFilter, ResultOrder, SourceBrowser, SourceFilter, Picks, SaleBanner, NewVersionBanner, SideBySide, NewsPanel, ReviewPanel, SourcesPanel, RoomPanel, PeekPanel, AfterPutAway, TopChart, UpdatesBanner, Welcome } from "lists.slint";
 import { HomeTabs } from "home-tabs.slint";
 import { Air, ListenBody, SoundBar } from "listen.slint";
 import { CategoryBanner, CategoryGrid, CategoryMark, GameKinds } from "categories.slint";
@@ -579,7 +579,11 @@ export component DesktopShell inherits Rectangle {
                                         // One of the day's picks again, between rows.
                                         if Store.category == "" && section.look == 4 : VerticalLayout {
                                             padding-bottom: 28px;
-                                            OnePick { app: section.apps[0]; look: Store.pick-looks[section.pick]; }
+                                            property <bool> large: section.marked && root.width >= 1000px && Store.pick-looks[section.pick].shots.length > 0;
+                                            // (Made small, in a window made narrower, it tells nobody that it was left.)
+                                            changed large => { if (!self.large) { Store.play-banner(section.apps[0].id, false); } }
+                                            if self.large : BigPick { app: Store.picks[section.pick]; look: Store.pick-looks[section.pick]; }
+                                            if !self.large : OnePick { app: section.apps[0]; look: Store.pick-looks[section.pick]; }
                                         }
                                         // What is popular now across the stores, numbered.
                                         if Store.category == "" && section.look == 10 : VerticalLayout {
@@ -862,6 +866,8 @@ export component DesktopShell inherits Rectangle {
             // What is playing, under everything.
             playing := SoundBar { }
         }
+        PeekPanel { }
+        AfterPutAway { }
         // (Among what hears the keys, so that Escape is heard while "Show" on it has
         // the keyboard.)
         // (Over the bar of what plays, not on it.)

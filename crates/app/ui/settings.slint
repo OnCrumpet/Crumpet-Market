@@ -715,6 +715,12 @@ export component SettingsCards inherits Rectangle {
                     checked: Store.gamepad;
                     toggled(on) => { Store.set-gamepad(on); }
                 }
+                if !root.compact && !Store.on-android : ToggleRow {
+                    about: @tr("Rest the pointer on an app for a moment to see its pictures, what it is and what people think of it, without opening its page.");
+                    label: @tr("Show more about an app beside it");
+                    checked: Store.peeks;
+                    toggled(on) => { Store.set-peeks(on); }
+                }
                 ToggleRow {
                     about: SettingsWords.motion;
                     label: @tr("Reduce motion");

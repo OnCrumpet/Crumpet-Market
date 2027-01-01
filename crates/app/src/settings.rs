@@ -323,6 +323,7 @@ impl App {
         store.set_plays_trailers(cfg!(not(target_os = "android")));
         store.set_on_android(self.platform.read().unwrap().os == crumpet_fetch::platform::Os::Android);
         store.set_openh264(!settings.no_openh264);
+        store.set_peeks(!settings.no_peeks);
         store.set_check_updates_on_start(!settings.skip_update_check_on_start);
         // How often to look again while open: as one of the choices offered.
         store.set_check_every(match self.state().check_every_hours() {

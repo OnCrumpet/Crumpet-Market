@@ -3374,7 +3374,15 @@ msgctxt "TvShell"
 msgid "Not for this device"
 msgstr "이 기기용 아님"
 
+msgctxt "BigPick"
+msgid "Not interested"
+msgstr "관심 없음"
+
 msgctxt "DetailsBody"
+msgid "Not interested"
+msgstr "관심 없음"
+
+msgctxt "TallPick"
 msgid "Not interested"
 msgstr "관심 없음"
 
@@ -4154,6 +4162,10 @@ msgctxt "VideoControls"
 msgid "Play"
 msgstr "재생"
 
+msgctxt "TallPick"
+msgid "Play the trailer"
+msgstr "트레일러 재생"
+
 msgctxt "TvFacts"
 msgid "Play time"
 msgstr "플레이 시간"
@@ -4761,6 +4773,10 @@ msgstr "Internet Archive에 신고"
 msgctxt "UploadsNotice"
 msgid "Report to the Internet Archive"
 msgstr "Internet Archive에 신고"
+
+msgctxt "SettingsCards"
+msgid "Rest the pointer on an app for a moment to see its pictures, what it is and what people think of it, without opening its page."
+msgstr "앱 위에 포인터를 잠시 올려 두면 페이지를 열지 않고도 사진과 앱 소개, 사람들의 평가를 볼 수 있습니다."
 
 msgctxt "SystemCard"
 msgid "Restart later"
@@ -5573,6 +5589,10 @@ msgstr "로그 보기"
 msgctxt "ListenBody"
 msgid "Show more"
 msgstr "더 보기"
+
+msgctxt "SettingsCards"
+msgid "Show more about an app beside it"
+msgstr "앱 옆에 더 많은 정보 표시"
 
 msgctxt "ProtonCards"
 msgid "Show performance figures"
@@ -7116,6 +7136,10 @@ msgctxt "TvPicksBanner"
 msgid "View"
 msgstr "보기"
 
+msgctxt "TvWantedBanner"
+msgid "View"
+msgstr "보기"
+
 msgctxt "SettingsCards"
 msgid "View the store's update"
 msgstr "스토어 업데이트 보기"
@@ -7124,11 +7148,23 @@ msgctxt "SettingsCards"
 msgid "View update"
 msgstr "업데이트 보기"
 
+msgctxt "BigPick"
+msgid "View {}"
+msgstr "{} 보기"
+
 msgctxt "OnePick"
 msgid "View {}"
 msgstr "{} 보기"
 
 msgctxt "Picks"
+msgid "View {}"
+msgstr "{} 보기"
+
+msgctxt "TallPick"
+msgid "View {}"
+msgstr "{} 보기"
+
+msgctxt "TvWantedBanner"
 msgid "View {}"
 msgstr "{} 보기"
 

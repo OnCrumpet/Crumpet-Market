@@ -309,6 +309,16 @@ impl App {
         self.play_from(ui, url, Duration::ZERO, false, 1.0);
     }
 
+    /// Play a video without its sound in a banner (see `BigPick`), not in a player. What
+    /// plays music goes on.
+    pub(crate) fn play_silently(self: &Arc<Self>, ui: &AppWindow, url: &str) {
+        // (In the tests nothing plays: what would have is written down.)
+        if self.inline {
+            return IN_BANNERS.with(|all| all.borrow_mut().push(url.to_string()));
+        }
+        self.play_from(ui, url, Duration::ZERO, false, 0.0);
+    }
+
     /// Start playing `url` from `from` in it: at first, and again whenever the
     /// person moves to another moment. What was playing is stopped; the picture on
     /// screen stays until the new one arrives.
@@ -326,10 +336,12 @@ impl App {
         let http = self.catalog().http();
         let folder: PathBuf = self.dirs.cache.join("video");
         let codecs: PathBuf = self.dirs.config.join("codecs");
-        let view = ui.window().size().height;
+        // In a banner it plays silent, and no larger than it is drawn there.
+        let silent = !ui.global::<Store>().get_video_open();
+        let view = if silent { 480 } else { ui.window().size().height };
 
         // The sound's device is opened here; a machine without one plays the pictures alone.
-        let sound_out = crate::sound::device().map(|stream| {
+        let sound_out = (!silent).then(crate::sound::device).flatten().map(|stream| {
             let sink = Arc::new(rodio::Player::connect_new(stream.mixer()));
             sink.pause();
             sink.set_volume(volume);
@@ -562,8 +574,11 @@ impl App {
         if over {
             // Nothing was ever shown: another player may manage what this one could not.
             let never_started = PLAYER.with(|p| p.borrow().as_ref().is_some_and(|player| !player.started));
+            let silent = !store.get_video_open();
             self.stop_video(ui);
             match failed {
+                // (Nobody pressed Play: the banner has its picture again, and that is all.)
+                _ if silent => {}
                 Some((why, url)) if never_started => {
                     if self.play_outside(&url).is_err() {
                         self.toast(ui, &format!("Couldn't play the video: {why}"), true);
@@ -585,6 +600,7 @@ impl App {
         // (Asked of every page that is left, whether or not a video was open on it.)
         let was_open = store.get_video_open();
         store.set_video_open(false);
+        store.set_banner_video(slint::SharedString::new());
         if was_open {
             self.hush_music(ui);
         }
@@ -592,6 +608,12 @@ impl App {
         store.set_video_time(slint::SharedString::new());
         store.set_video_progress(0.0);
     }
+}
+
+thread_local! {
+    /// What was played in a banner, for the tests.
+    #[doc(hidden)]
+    pub static IN_BANNERS: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
 thread_local! {
