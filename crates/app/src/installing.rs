@@ -914,7 +914,15 @@ impl App {
                             };
                             let server = work_option.asset.url.clone();
                             let server = crumpet_fetch::servers::asked_in(&server).unwrap_or_default();
-                            app.set_up_server(server, &mut say, &|| !cancel.load(Ordering::SeqCst))?
+                            // (Or a test's stand-in for Pause, as with a download.)
+                            let goes_on = || {
+                                if app.pause_next.swap(false, Ordering::SeqCst) {
+                                    app.pausing.store(true, Ordering::SeqCst);
+                                    return false;
+                                }
+                                !cancel.load(Ordering::SeqCst)
+                            };
+                            app.set_up_server(server, &mut say, &goes_on)?
                         } else if work_option.plan.action == Action::BuildFromAur {
                             let name = work_option.asset.name.split_whitespace().next().unwrap_or_default();
                             // Said in words as it goes: a build has no size to count down.

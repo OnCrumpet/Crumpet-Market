@@ -394,7 +394,9 @@ fn what_the_search_page_holds(preset: &str, shell: Shell) {
                 let rows = s.store().get_tv_rows();
                 let rows =
                     rows.iter().filter(|_| shell == Shell::Tv).flat_map(|row| row.apps.iter().collect::<Vec<_>>());
-                s.store().get_results().iter().chain(rows).map(|card| card.id.to_string()).collect()
+                let cards = s.store().get_results().iter().chain(rows).map(|card| card.id.to_string());
+                // (Not the tiles of the sources themselves, which Home shows too.)
+                cards.filter(|id| !id.starts_with("source:")).collect()
             };
             let state = || (s.store().get_page(), s.store().get_query(), s.store().get_browsed().id);
             open(&s);
