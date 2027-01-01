@@ -519,9 +519,11 @@ fn an_update_that_waited_does_not_take_the_place_of_what_was_chosen_since() {
     *host.foreign.lock().unwrap() = "lumen-bin 9.9-1\n".into();
     s.app.scan_installed(&s.ui);
     s.app.hold_download(&s.ui, None);
-    let changed = host.changed.lock().unwrap().clone();
-    assert!(changed.iter().any(|ran| ran.contains("pacman -U") && ran.contains("lumen-git")), "{changed:?}");
-    assert!(!changed.iter().any(|ran| ran.contains("--ask")), "{changed:?}");
+    // (Not even built: it is refused first, and the page says why.)
+    assert!(host.changed.lock().unwrap().is_empty(), "{:?}", host.changed.lock().unwrap());
+    assert_eq!(*host.foreign.lock().unwrap(), "lumen-bin 9.9-1\n");
+    let said = s.store().get_install_problem().summary;
+    assert!(said.contains("lumen-git would replace lumen-bin"), "{said}");
 }
 
 /// Two packages of one app are here: each has its own page, whichever is asked for.
