@@ -1344,6 +1344,12 @@ impl App {
         });
     }
 
+    /// Where the long lists of the Library are looked at.
+    #[doc(hidden)]
+    pub fn near_tiles_for_tests(&self) -> std::sync::MutexGuard<'_, std::collections::HashMap<String, usize>> {
+        self.near_tiles.lock().unwrap()
+    }
+
     /// Has an app's own picture been asked for? (Public for the tests: a website's comes
     /// from the site, which learns of the visit.)
     #[doc(hidden)]
@@ -1398,15 +1404,20 @@ impl App {
             }
         }
         shown.extend(store.get_everything().iter().map(|r| r.card.id.to_string()));
-        for section in store.get_tv_library_rows().iter() {
-            shown.extend(section.apps.iter().map(|c| c.id.to_string()));
-        }
-        // All that an account owns, which can be a thousand games, nearly all out of view.
-        let mut owned: HashSet<String> = HashSet::new();
-        for cards in [store.get_owned(), store.get_owned_epic()] {
-            shown.extend(cards.iter().map(|c| c.id.to_string()));
-            owned.extend(cards.iter().map(|c| c.id.to_string()));
-        }
+        // What an account owns can be a thousand games, nearly all out of view: only the first
+        // of each list, and those the remote has come near. (All of them were decoded at every
+        // start, a minute's work for the whole processor.)
+        let near = self.near_tiles.lock().unwrap().clone();
+        let in_library: Vec<String> = store
+            .get_tv_library_rows()
+            .iter()
+            .flat_map(|section| to_picture(&section.apps, near.get(section.title.as_str()).copied()))
+            .collect();
+        shown.extend(in_library.iter().cloned());
+        // And of what an account owns, those on the screen. They wait for the rest: whoever
+        // goes through the page comes by hundreds.
+        let mut owned: HashSet<String> = self.on_the_shelf().into_iter().collect();
+        shown.extend(owned.iter().cloned());
         for section in store.get_sections().iter().chain(store.get_tv_rows().iter()) {
             for card in section.apps.iter() {
                 owned.remove(card.id.as_str());
@@ -1414,8 +1425,13 @@ impl App {
         }
         // (These were never looked through: a favourite, a pick or an add-on showed
         // a picture only where another list happened to have fetched it.)
+        // (A TV shows the favourites as a row of its Library, above.)
+        let favourites = match store.get_shell() {
+            Shell::Tv => ModelRc::default(),
+            _ => store.get_favourites(),
+        };
         for cards in [
-            store.get_favourites(),
+            favourites,
             store.get_picks(),
             store.get_add_ons(),
             store.get_made_for_it(),
@@ -1444,9 +1460,7 @@ impl App {
         let mut on_a_page: HashSet<String> = HashSet::new();
         on_a_page.extend(store.get_everything().iter().map(|r| r.card.id.to_string()));
         on_a_page.extend(store.get_picks().iter().map(|c| c.id.to_string()));
-        for section in store.get_tv_library_rows().iter() {
-            on_a_page.extend(section.apps.iter().map(|c| c.id.to_string()));
-        }
+        on_a_page.extend(in_library);
         on_a_page.insert(store.get_app().id.to_string());
         on_a_page.extend(store.get_similar().iter().map(|c| c.id.to_string()));
         on_a_page.extend(ways);
@@ -1938,8 +1952,7 @@ impl App {
                 ways.set_row_data(row, way);
             }
         }
-        repaint(store.get_owned());
-        repaint(store.get_owned_epic());
+        self.repaint_shelf(ui);
         repaint(store.get_favourites());
         repaint(store.get_add_ons());
         repaint(store.get_made_for_it());
@@ -1973,6 +1986,24 @@ fn repaint_given(given: &ModelRc<crumpet_kit::ui::Giveaway>, picture_of: impl Fn
             given.set_row_data(row, crumpet_kit::ui::Giveaway { picture, ..one });
         }
     }
+}
+
+/// How many of a long list in the Library get their pictures before anybody is near them.
+const FIRST_TILES: usize = 12;
+
+/// How many on both sides of what is on the screen have theirs too.
+pub(crate) const TO_SPARE: usize = 8;
+
+/// The apps of a list in the Library whose pictures are wanted: the first few, and those
+/// about the tile that is at the left of the screen.
+fn to_picture(cards: &ModelRc<AppCard>, near: Option<usize>) -> Vec<String> {
+    let about = match near {
+        None => 0..0,
+        // (More than a screen after it, beside those to spare: a held button is soon there.)
+        Some(at) => at.saturating_sub(TO_SPARE)..at.saturating_add(TO_SPARE + 16),
+    };
+    let wanted = cards.iter().enumerate().filter(|(n, _)| *n < FIRST_TILES || about.contains(n));
+    wanted.map(|(_, card)| card.id.to_string()).collect()
 }
 
 /// When a picture has its turn: what the person has just opened, the rest of what is shown,

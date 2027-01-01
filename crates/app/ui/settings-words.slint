@@ -80,7 +80,14 @@ export global SettingsWords {
     out property <string> keys-file: @tr("No keyring was found on this system, so Crumpet Market keeps your sign-ins in a private file that only you can read. A keyring keeps them encrypted and opens with your login.");
     out property <string> keys-trouble: @tr("Your system's keyring is locked or did not answer. Sign-ins kept there are not in use until Crumpet Market is started again with it unlocked, and one made meanwhile is kept in a private file that only you can read.");
     out property <string> keys-keyring: @tr("Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Market's own files.");
-    out property <string> steam: @tr("Sign in to see which Steam games you already own and how long you have played them. Crumpet Market keeps that list on this device. Choose how:");
+    // GitHub's page for the code, as it is read off the screen.
+    out property <string> github-page: "github.com/login/device";
+    // After signing in, while the store is asked what the person owns.
+    pure public function reading(store: string) -> string { return @tr("Reading your {} library…", store); }
+    out property <string> read-so-far: @tr("Read so far: {}", Store.reading-count);
+    out property <string> reading-long: @tr("A large library takes a few minutes. You can carry on: it goes on by itself, and you are told when it is done. Keep Crumpet Market open until then.");
+    pure public function reading-now(store: string) -> string { return root.reading(store) + (store == "Epic" && Store.reading-count > 0 ? "  " + root.read-so-far : ""); }
+    out property <string> steam: @tr("Sign in to see which Steam games you already own and how long you have played them. Crumpet Market keeps that list on this device.");
     out property <string> gog: @tr("Sign in to see which GOG games you already own. Crumpet Market keeps the key GOG gives it, in the same place as your other sign-ins, so that it can fetch your games; signing out removes it.");
     // (Where the store's page opens in a window of its own: not on a TV.)
     out property <string> gog-window: @tr("GOG's own sign-in page opens in a small window.");

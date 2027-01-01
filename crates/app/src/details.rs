@@ -581,7 +581,7 @@ impl App {
         store.set_switching_to(SharedString::new());
         store.set_switch_slow(false);
         // Show what the list already knew while the releases load.
-        let known = find_card(&store, id);
+        let known = find_card(&store, id).or_else(|| self.shelf_card(id));
         let before = store.get_app();
         self.carry_game_facts(id, switching);
         if !switching {
