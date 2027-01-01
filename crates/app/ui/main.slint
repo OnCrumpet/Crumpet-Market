@@ -88,6 +88,8 @@ export component AppWindow inherits Window {
     // Back from one source goes to Plugins when it was chosen there, until another page
     // was gone to.
     property <int> page: Store.page;
+    property <int> shown: Store.page * 10 + (Store.details-open ? 5 : 0) + (effective == Shell.tv ? 2 : effective == Shell.mobile ? 1 : 0);
+    changed shown => { Store.showing(); }
     changed page => {
         if (root.page != 1) {
             Store.from-plugins = false;

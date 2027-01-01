@@ -73,6 +73,9 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     }
     // The demo catalog gets its own library so fictional apps never mix with real ones.
     let state_path = crate::files_of(options, &dirs);
+    let reports = options.inbox.as_deref().and_then(|inbox| {
+        crumpet_fetch::troubles::Reports::new(&crate::reports::folder(&state_path), inbox).map(Arc::new)
+    });
     // Looked at first: a damaged one is set aside here, with what stands in for it
     // written in its place, and the person is told (below).
     let family_opened = crumpet_fetch::parental::Family::open_told(&state_path.library);
@@ -346,6 +349,12 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         asking,
         password: Mutex::new(String::new()),
         password_reply: Mutex::new(None),
+        reports,
+        reports_http: match &options.reports_http {
+            Some(http) => http.clone(),
+            None => Arc::new(crumpet_fetch::http::NetHttp::new(None)),
+        },
+        failed_install: Mutex::new(None),
         kept_by: options
             .kept_by
             .or_else(|| crate::updates::kept_by(&family, pretend, std::env::current_exe().ok().as_deref())),
@@ -756,7 +765,10 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     on!(on_open_at, |app, ui, id, tab| { app.open_at(ui, &id, tab) });
     on!(on_switch_source, |app, ui, id| { app.choose_source(ui, &id) });
     on!(on_open_compare, |app, ui| { app.open_compare(ui) });
-    on!(on_close_details, |app, ui| { app.close_details(ui) });
+    on!(on_close_details, |app, ui| {
+        app.close_details(ui);
+        app.ask_about_failed_install(ui);
+    });
     on!(on_details_back, |app, ui| { app.details_back(ui) });
     on!(on_install_helper, |app, ui| { app.install_helper(ui) });
     on!(on_problem_action, |app, ui| { app.problem_action(ui) });
@@ -1372,6 +1384,13 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         app.gate_done(ui);
     });
     on!(on_gate_read, |app, ui, at| { app.gate_read(ui, at) });
+    on!(on_gate_tick, |app, ui, at| { app.gate_tick(ui, at) });
+    on!(on_showing, |app, ui| { app.showing(ui) });
+    on!(on_set_reports, |app, ui, which| {
+        app.request_setting(ui, Change::Reports(crate::reports::choice_of(which)))
+    });
+    on!(on_report_problem, |app, ui, words| { app.report_problem(ui, &words) });
+    on!(on_open_sent_report, |app, ui, key| { app.open_sent_report(ui, &key) });
     on!(on_gate_pin, |app, ui, entry| { app.gate_pin(ui, &entry) });
     on!(on_gate_cancel, |app, ui| {
         app.gate_cancel(ui);
@@ -1434,6 +1453,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         ui.global::<Store>().set_toast(SharedString::new());
     });
 
+    app.reports_at_start(&ui);
     match options.page {
         Some(crate::tips::PAGE) => app.open_tips(&ui),
         // (Once the window is up: a TV's page goes there itself, when it hears of it.)

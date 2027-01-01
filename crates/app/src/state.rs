@@ -72,6 +72,9 @@ pub struct Settings {
     pub device_id: String,
     /// Do not look for updates when the store starts (saves requests on a tight allowance).
     pub skip_update_check_on_start: bool,
+    /// Whether crashes and problems are reported to Crumpet's makers: each asked about,
+    /// unless the person chose otherwise (see `reports`).
+    pub reports: crumpet_fetch::troubles::Choice,
     /// Do not fetch or show star ratings.
     pub hide_ratings: bool,
     /// Do not ask other places than an app's own store about it (see `borrowed`): how it

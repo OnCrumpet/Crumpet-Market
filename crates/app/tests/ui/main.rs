@@ -43,6 +43,7 @@ mod plugin_pages;
 mod plugins;
 mod questions;
 mod remote;
+mod reports;
 // (Which programs are running is only looked at on Linux.)
 #[cfg(target_os = "linux")]
 mod reopening;
@@ -190,6 +191,10 @@ fn start_on(
         std::fs::create_dir_all(&dirs.menu).unwrap();
         let entry = "[Desktop Entry]\nType=Application\nName=Crumpet Browser\nExec=crumpet-browser %U\n";
         std::fs::write(dirs.menu.join("io.github.oncrumpet.browser.desktop"), entry).unwrap();
+    }
+    if let Some(crash) = CRASH.with(|crash| crash.borrow().clone()) {
+        std::fs::create_dir_all(dirs.config.join("market/reports")).unwrap();
+        std::fs::write(dirs.config.join("market/reports/crash.json"), crash).unwrap();
     }
     let opened: Arc<Mutex<Vec<PathBuf>>> = Arc::default();
     let record = opened.clone();
@@ -373,6 +378,8 @@ fn start_on(
             Arc::new(move |on| asked.lock().unwrap().push(on))
         }),
         catalog_factory: CATALOG.with(|made| made.borrow().clone()),
+        inbox: INBOX.with(|inbox| inbox.borrow().is_some().then(|| "https://reports.example".to_string())),
+        reports_http: INBOX.with(|inbox| inbox.borrow().clone()),
         ..Default::default()
     };
     let (ui, app) = build(&options).unwrap();
@@ -392,6 +399,10 @@ thread_local! {
     /// Steam's libraries for the next store this test starts: its own stand-in folder,
     /// where it writes Steam's manifests. (Unset: wherever Steam keeps them here.)
     static STEAM_LIBRARY: std::cell::RefCell<Option<Vec<PathBuf>>> = const { std::cell::RefCell::new(None) };
+    /// The crash the next store this test starts ended with the last time.
+    static CRASH: std::cell::RefCell<Option<String>> = const { std::cell::RefCell::new(None) };
+    /// The inbox reports go to from the next store this test starts. (Unset: it has none.)
+    static INBOX: std::cell::RefCell<Option<Arc<dyn crumpet_fetch::http::Http>>> = const { std::cell::RefCell::new(None) };
     /// What makes the catalog of the next store this test starts, where the made-up one is
     /// not enough. (Unset: the made-up one.)
     static CATALOG: std::cell::RefCell<Option<crumpet_market::CatalogFactory>> = const { std::cell::RefCell::new(None) };

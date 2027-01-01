@@ -96,6 +96,10 @@ pub(crate) enum Guarded {
     Favourites,
     /// Turning on a source of apps the system ships switched off, once the PIN is given.
     TurnOn(crumpet_fetch::told::Switched),
+    /// Not a guard: a report of a crash or a problem, and the question is whether to send it.
+    Report(Box<crate::reports::Draft>),
+    /// Not a guard: a report that was sent, by its number, and whether to delete it.
+    DeleteReport(String),
     /// Not a guard: what this torrent (by its hash) brought does not match what its
     /// maker published, and the question is whether to delete it.
     DeleteDownload(String),
@@ -251,6 +255,11 @@ impl App {
         store.set_gate_error(SharedString::new());
         store.set_gate_no(l("No"));
         store.set_gate_yes(l("Yes, I am 18 or over"));
+        store.set_gate_level(false);
+        store.set_gate_report(SharedString::new());
+        store.set_gate_ticks(slint::ModelRc::default());
+        store.set_gate_asks_words(false);
+        store.set_gate_problem(false);
         store.set_gate(kind);
     }
 
@@ -381,6 +390,10 @@ impl App {
         if !link.url.is_empty() {
             return self.open_address(ui, &link.url);
         }
+        if !store.get_gate_report().is_empty() {
+            store.set_gate_report_shown(true);
+            return store.set_gate_links(slint::ModelRc::default());
+        }
         let more = std::mem::take(&mut *self.gate_more.lock().unwrap());
         store.set_gate_text(more.into());
         store.set_gate_links(slint::ModelRc::default());
@@ -391,10 +404,16 @@ impl App {
         store.set_gate(0);
         store.set_gate_error(SharedString::new());
         store.set_gate_links(slint::ModelRc::default());
+        // (What was typed for a report is not left lying behind the page.)
+        store.set_gate_words(SharedString::new());
     }
 
     /// The person stepped back from the question: nothing happens.
     pub fn gate_cancel(self: &Arc<Self>, ui: &AppWindow) {
+        // (From a report, that is a no: it is not asked about again.)
+        if matches!(*self.pending.lock().unwrap(), Some(Guarded::Report(_))) {
+            return self.gate_answer(ui, false);
+        }
         self.stepped_back(ui);
         if self.asking_of_a_shared_plugin() {
             self.look_cancelled(&ui.global::<Store>());
@@ -489,6 +508,25 @@ impl App {
             self.show_torrent_client(ui);
             self.install(ui, index);
             return;
+        }
+        let report = self
+            .pending
+            .lock()
+            .unwrap()
+            .take_if(|waiting| matches!(waiting, Guarded::Report(_) | Guarded::DeleteReport(_)));
+        match report {
+            Some(Guarded::Report(draft)) => {
+                self.answer_report(ui, *draft, yes);
+                return;
+            }
+            Some(Guarded::DeleteReport(key)) => {
+                self.close_gate(ui);
+                if yes {
+                    self.delete_report(key);
+                }
+                return;
+            }
+            _ => {}
         }
         let deleting = match &*self.pending.lock().unwrap() {
             Some(Guarded::DeleteDownload(hash)) => Some(hash.clone()),
@@ -863,6 +901,8 @@ impl App {
             | Guarded::FirstFrom(..)
             | Guarded::ShareFirst(..)
             | Guarded::DeleteDownload(..)
+            | Guarded::Report(..)
+            | Guarded::DeleteReport(..)
             | Guarded::Accept(..)
             | Guarded::ChangedFirst(..)
             | Guarded::SourceFirst

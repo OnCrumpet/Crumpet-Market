@@ -3,7 +3,7 @@
 
 import { Theme } from "theme.slint";
 import { Store, BrowserChoice, MatchChoice } from "types.slint";
-import { Button, Press } from "widgets.slint";
+import { Button, Press, TextField, ToggleRow } from "widgets.slint";
 
 // What a layout for a desk or a phone lies in, so that somebody always hears the keys.
 // The control that has the keyboard can go: a button that takes itself away, a tile
@@ -364,7 +364,7 @@ export component GateOverlay inherits WindowKeys {
         }
     }
     Rectangle {
-        width: min(parent.width - 32px, 420px);
+        width: min(parent.width - 32px, Store.gate-report != "" ? 560px : 420px);
         height: box.preferred-height;
         border-radius: 16px;
         background: Theme.surface;
@@ -378,6 +378,74 @@ export component GateOverlay inherits WindowKeys {
             spacing: 14px;
             Text { text: Store.gate-title; color: Theme.text; font-size: 20px; font-weight: 700; wrap: word-wrap; }
             Text { text: Store.gate-text; color: Theme.text-dim; font-size: Theme.text-label; wrap: word-wrap; }
+            // A report: what the person writes, and all of what goes with it. (What is
+            // longer than its box is scrolled, by the wheel, a finger or the arrows.)
+            if Store.gate-report != "" && Store.gate-asks-words && Store.gate-problem : words := TextField {
+                lines: true;
+                label: @tr("What went wrong?");
+                placeholder: self.label;
+                edited(text) => { Store.gate-words = text; }
+                init => { self.focus(); }
+            }
+            if Store.gate-report != "" && Store.gate-problem : Text { text: @tr("This goes with it:"); color: Theme.text-dim; font-size: Theme.text-label; wrap: word-wrap; }
+            if Store.gate-report != "" : Rectangle {
+                height: min(all.preferred-height + 20px, max(90px, root.height - 420px));
+                border-radius: Theme.corner-small;
+                background: Theme.bg;
+                border-width: all.has-focus ? 2px : 1px;
+                border-color: all.has-focus ? Theme.focus : Theme.edge;
+                clip: true;
+                shown := Flickable {
+                    property <length> end: min(0px, self.height - self.content-height);
+                    x: 12px;
+                    y: 10px;
+                    width: parent.width - 24px;
+                    height: parent.height - 20px;
+                    content-width: self.width;
+                    content-height: all.preferred-height;
+                    all := TextInput {
+                        width: parent.width;
+                        height: self.preferred-height;
+                        text: Store.gate-report;
+                        read-only: true;
+                        single-line: false;
+                        wrap: word-wrap;
+                        color: Theme.text;
+                        font-size: Theme.text-small;
+                        font-family: Theme.mono;
+                        accessible-label: @tr("The whole report");
+                        key-pressed(event) => {
+                            if (event.modifiers.shift || event.modifiers.control) {
+                                return reject;
+                            }
+                            if (event.text == Key.DownArrow && shown.content-y > shown.end) {
+                                shown.content-y = max(shown.end, shown.content-y - 40px);
+                                return accept;
+                            }
+                            if (event.text == Key.UpArrow && shown.content-y < 0px) {
+                                shown.content-y = min(0px, shown.content-y + 40px);
+                                return accept;
+                            }
+                            if (event.text == Key.DownArrow || event.text == Key.UpArrow) {
+                                Store.step-focus(event.text == Key.DownArrow);
+                                return accept;
+                            }
+                            reject
+                        }
+                    }
+                }
+            }
+            if Store.gate-report != "" && Store.gate-asks-words && !Store.gate-problem : TextField {
+                label: @tr("What were you doing? (You can leave this empty.)");
+                placeholder: self.label;
+                edited(text) => { Store.gate-words = text; }
+            }
+            for tick[i] in Store.gate-ticks : ToggleRow {
+                title: tick.label;
+                checked: tick.on;
+                toggled(on) => { Store.gate-tick(i); }
+            }
+            if Store.gate == 1 && Store.gate-error != "" : Text { accessible-live-region: AccessibleLiveness.assertive; text: Store.gate-error; color: Theme.bad; font-size: Theme.text-body; wrap: word-wrap; }
             // What to read before answering: each opens where it is published. Tab
             // reaches them after the two answers, coming round from the last.
             for link[i] in Store.gate-links : Rectangle {
@@ -407,7 +475,7 @@ export component GateOverlay inherits WindowKeys {
                 // A question asked straight after another (one answered, the next
                 // put) starts again on its first answer, never the last one's.
                 property <string> question: Store.gate-title;
-                changed question => { no.focus(); }
+                changed question => { if (!Store.gate-problem) { no.focus(); } }
                 property <int> to-end: root.to-end;
                 changed to-end => { yes.focus(); }
                 property <int> to-answers: root.to-answers;
@@ -433,14 +501,15 @@ export component GateOverlay inherits WindowKeys {
                         text: Store.gate-no;
                         primary: false;
                         accessible-label: Store.gate-no == @tr("No") ? @tr("No, I am not") : Store.gate-no;
-                        init => { self.focus(); }
+                        // (A problem is told first, and then answered for.)
+                        init => { if (!Store.gate-problem) { self.focus(); } }
                         clicked => { Store.gate-answer(false); }
                     }
                     yes := Button {
                         text: Store.gate-yes;
                         // Asked whether the person is an adult, or whether to share what
                         // they download, neither answer is drawn as the one expected.
-                        primary: Store.gate-yes != @tr("Yes, I am 18 or over") && Store.gate-yes != @tr("Share");
+                        primary: !Store.gate-level && Store.gate-yes != @tr("Yes, I am 18 or over") && Store.gate-yes != @tr("Share");
                         clicked => { Store.gate-answer(true); }
                     }
                 }

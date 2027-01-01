@@ -832,6 +832,41 @@ export component SettingsCards inherits Rectangle {
                 }
             }
 
+            if Store.settings-section == 3 && Store.reports-here : SettingsCard {
+                title: @tr("Crash and problem reports");
+                Text { text: SettingsWords.reports; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; }
+                FlexboxLayout {
+                    accessible-role: groupbox;
+                    accessible-label: @tr("Crash and problem reports");
+                    spacing: 8px;
+                    ChoiceChip { text: @tr("Ask me each time"); selected: Store.reports-choice == 0; clicked => { Store.set-reports(0); } }
+                    ChoiceChip { text: @tr("Always send"); selected: Store.reports-choice == 1; clicked => { Store.set-reports(1); } }
+                    ChoiceChip { text: @tr("Never send, and don't ask"); selected: Store.reports-choice == 2; clicked => { Store.set-reports(2); } }
+                }
+                if Store.reports-choice == 1 : Text { text: SettingsWords.reports-always; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
+                HorizontalLayout {
+                    alignment: start;
+                    Button { text: @tr("Report a problem"); primary: false; clicked => { Store.report-problem(""); } }
+                }
+                if Store.reports-sent.length > 0 : Text { text: @tr("Reports you sent"); color: Theme.text; font-size: Theme.text-label; font-weight: 700; }
+                for sent in Store.reports-sent : Rectangle {
+                    height: max(30px, sent-words.preferred-height + 8px);
+                    accessible-role: button;
+                    accessible-label: @tr("See the report: {0}, {1}", sent.summary, sent.when);
+                    accessible-action-default => { Store.open-sent-report(sent.key); }
+                    Press {
+                        mouse-cursor: pointer;
+                        clicked => { Store.open-sent-report(sent.key); }
+                    }
+                    sent-words := HorizontalLayout {
+                        width: parent.width;
+                        spacing: 12px;
+                        Text { horizontal-stretch: 1; text: sent.summary; color: Theme.accent; font-size: Theme.text-body; font-weight: 600; vertical-alignment: center; wrap: word-wrap; }
+                        Text { text: sent.when; color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; }
+                    }
+                }
+            }
+
             if Store.settings-section == 3 : SettingsCard {
                 title: @tr("What leaves this device");
                 Text {
@@ -855,6 +890,7 @@ export component SettingsCards inherits Rectangle {
                     PrivacyRow { compact: root.compact; name: @tr("Opening a Steam game on Linux"); value: SettingsWords.leaves-proton; }
                     PrivacyRow { compact: root.compact; name: @tr("Opening the home page"); value: @tr("The stores switched on, for what is popular and for news and reviews of some apps"); }
                     PrivacyRow { compact: root.compact; name: @tr("Signing in"); value: @tr("Only the store signed in to"); }
+                    PrivacyRow { compact: root.compact; name: @tr("Crashes and problems"); value: SettingsWords.leaves-reports; }
                     if Store.plays-trailers : PrivacyRow {
                         compact: root.compact;
                         name: @tr("Playing a trailer the first time");
@@ -862,7 +898,7 @@ export component SettingsCards inherits Rectangle {
                     }
                 }
                 Text {
-                    text: @tr("Features that use a server of Crumpet Market's own may come later. Each will be optional and will have its own switch here, and the store keeps working without them.");
+                    text: SettingsWords.no-server;
                     color: Theme.text-dim;
                     font-size: Theme.text-small;
                     wrap: word-wrap;

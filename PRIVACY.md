@@ -5,12 +5,35 @@ what is known about you.
 
 ## What Crumpet Market's makers learn
 
-Nothing. Crumpet Market has no server, no account and no tracking of its own, and sends
-nothing to the people who make it: no usage figures, no crash reports, no device id.
-There is nobody at Crumpet Market to ask for your data, because there is none.
+Nothing, unless you send us a report. No usage figures, no device id, no account.
 
-That is how it is today. Three things are planned that would change it for those who
-use them, and none exists yet:
+**Reports.** When Crumpet Market closed unexpectedly, or an app did not install, it can ask
+whether you want to tell us. You can also write to us yourself (Settings › Privacy, "Report
+a problem"). For these:
+
+- It asks each time, and shows the whole report first. What you see is all that is sent.
+- "Always send" is a choice you make, never one made for you. So is "Never send, and
+  don't ask".
+- A report says what went wrong and where in Crumpet Market's own code, its version, how it
+  was installed, your system and its version, the kind of processor, the layout
+  (desktop, phone or TV), and which page was open. It does not hold your name, files, searches, sign-ins,
+  list of apps, or anything that says two reports came from the same device.
+- If an app did not install, its name goes along only if you tick that.
+- What you write yourself is sent as you wrote it, so leave out what you would not want us
+  to read.
+- Reports go to `reports.oncrumpet.com`, a small inbox of ours that runs at Cloudflare.
+  Cloudflare sees your network address, as any website's host does. The inbox uses it for
+  a moment, to stop floods, and does not keep it.
+- A report is deleted after 90 days. You can delete it sooner from the list of reports you
+  sent (Settings › Privacy). Each has a random number of its own, kept on your device, which
+  is the only way to find it again.
+- Reports are used to mend Crumpet's apps and for nothing else. They are never sold or shared.
+
+Everything in Crumpet Market works the same if you never send one. A copy that somebody else
+built has no inbox, and neither asks nor sends.
+
+Three more things are planned that would change what we learn about those who use them, and
+none exists yet:
 
 - **An optional Crumpet Market account**, added in Settings like the sign-ins to GitHub, Steam
   or GOG, with extra features, some free and some paid. Whoever makes one tells Crumpet Market
@@ -22,7 +45,7 @@ use them, and none exists yet:
 Affiliate links and sponsored apps can be switched off completely in Settings. Each of
 the three will have its own switch there and will be described on this page, with
 exactly what it sends and to whom, before it ships. With all of them off, and without
-an account, Crumpet Market works as it does today and its makers learn nothing.
+an account, Crumpet Market works as it does today.
 
 ## What stays on your device
 
@@ -35,6 +58,8 @@ in files only you can read:
   torrents you brought, the licences you accepted, and, if you signed in to Steam, GOG
   or Epic, the list of what you own there. Every Crumpet program on the device reads this
   one file, so the `crumpet-fetch` command sees the same library as the store.
+- **Reports**, in `market/reports`: one that waits for your answer, and those you sent, for
+  as long as the inbox keeps them.
 - **What you switched on and off in Plugins**, in `switches.json`: other Crumpet apps on the
   device go by it too, so a place you do not want asked is asked by none of them.
 
@@ -157,6 +182,8 @@ from other people's. The
 - GitHub and Flathub, when the first Android app is installed on Linux, which is off
   until you switch it on: that this device fetched the engine such apps run in,
   and again when there is a newer one;
+- our own inbox at `reports.oncrumpet.com`, only when you send a report or delete one, or
+  chose to always send them ([what a report holds](#what-crumpet-markets-makers-learn));
 - nobody, for three things that stay with you: a TV's page for typing on a phone is
   answered only on your own network, and never for a password; a list of your apps
   kept in a synced folder is a file there, readable by whoever can read that folder;

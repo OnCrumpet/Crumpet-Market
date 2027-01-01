@@ -17,7 +17,8 @@ One codebase, in Rust, with three interfaces: desktop (pointer and keyboard), ph
 
 Crumpet Market is serverless and client-only: it has no server, no account, no telemetry and no
 hosted catalog, and the design keeps the store itself that way. The app talks only to the sources
-themselves, and everything it remembers lives in two files on the device: its own
+themselves (and to a small inbox, when the person sends a report of a crash or a problem:
+see [PRIVACY.md](../PRIVACY.md)), and everything it remembers lives in two files on the device: its own
 settings and recent searches (`store/settings.json`), and the library every Crumpet
 client shares (`library.json`). That one decision shapes the rest:
 

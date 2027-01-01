@@ -89,6 +89,7 @@ pub mod power;
 mod protons;
 mod recipes;
 mod reopening;
+mod reports;
 mod search;
 mod text;
 mod tips;
@@ -453,6 +454,12 @@ pub struct App {
     /// What brings this copy's newer versions, where that is not Crumpet Market itself
     /// (Crumpet OS's updates, a package manager): it then never looks for one of its own.
     kept_by: Option<updates::KeptBy>,
+    /// Reports of crashes and problems; `None` in a copy built with nowhere to send them.
+    reports: Option<Arc<crumpet_fetch::troubles::Reports>>,
+    reports_http: Arc<dyn crumpet_fetch::http::Http>,
+    /// The install that failed on the page that is open, as a report nobody has been asked
+    /// about, and the app's name.
+    failed_install: Mutex<Option<(crumpet_fetch::troubles::Report, String)>>,
     /// Library apps waiting their turn after "Update all".
     update_queue: Mutex<std::collections::VecDeque<String>>,
     /// The category being browsed in full: its title as the code has it, and its apps
@@ -1258,6 +1265,18 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
         match instance::claim(&Dirs::for_current_user().cache, &message) {
             instance::Claim::Second => return Ok(()),
             instance::Claim::First(listener) => later_starts = Some(instance::listen(listener)),
+        }
+    }
+    // A crash is written down from here on, for the next start to ask about: only by the
+    // person's own copy, and only where there is somewhere to send it.
+    if real {
+        options.inbox = options.inbox.take().or_else(|| option_env!("CRUMPET_REPORTS").map(str::to_string));
+        let dirs = options.dirs.clone().unwrap_or_else(Dirs::for_current_user);
+        let folder = reports::folder(&files_of(&options, &dirs));
+        if options.inbox.as_deref().is_some_and(|inbox| crumpet_fetch::troubles::Reports::new(&folder, inbox).is_some())
+        {
+            let package = reports::package(options.self_program.as_deref());
+            crumpet_fetch::troubles::watch(&folder, reports::maker(&Platform::detect(), package, ""));
         }
     }
     let (ui, app) = build(&options)?;
