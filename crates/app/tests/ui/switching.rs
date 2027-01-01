@@ -63,11 +63,15 @@ fn watched(shell: Shell) -> Session {
 }
 
 fn asking(shell: Shell, http: Arc<dyn Http>) -> Session {
+    asking_on("linux-x64-arch", shell, http)
+}
+
+fn asking_on(preset: &str, shell: Shell, http: Arc<dyn Http>) -> Session {
     let made: crumpet_market::CatalogFactory = Arc::new(move |platform, _, _, _| {
         Arc::new(crumpet_fetch::Catalog::new(platform.clone(), http.clone(), crumpet_fetch::demo::index()))
     });
     CATALOG.with(|catalog| *catalog.borrow_mut() = Some(made));
-    let s = start("linux-x64-arch", shell);
+    let s = start(preset, shell);
     CATALOG.with(|catalog| *catalog.borrow_mut() = None);
     s
 }
@@ -261,11 +265,20 @@ impl Http for Almanac {
 /// Its page on GitHub, and its id on Flathub. (Which entries are one app is known to the whole
 /// program: another test's search may take the made-up network's own apps apart meanwhile.)
 fn almanac(shell: Shell) -> (Session, String) {
+    almanac_on("linux-x64-arch", shell)
+}
+
+/// The same on another computer: where Android apps run, F-Droid has it too.
+fn almanac_on(preset: &str, shell: Shell) -> (Session, String) {
     use crumpet_fetch::merge::Member;
     let (first, other) = ("github:lumen-labs/almanac", "flathub:org.halyard.Almanac");
-    let s = asking(shell, Arc::new(Almanac));
+    let s = asking_on(preset, shell, Arc::new(Almanac));
     let member = |id: &str, label: &str, named_by| Member { id: id.into(), label: label.into(), named_by };
-    let one = vec![member(first, "GitHub", vec![other.to_string()]), member(other, "Flathub", Vec::new())];
+    let one = vec![
+        member(first, "GitHub", vec![other.to_string()]),
+        member(other, "Flathub", Vec::new()),
+        member("fdroid:org.halyard.almanac", "F-Droid", Vec::new()),
+    ];
     crumpet_fetch::merge::restore(vec![one]);
     s.app.open(&s.ui, first);
     assert_eq!(s.store().get_app().id, first, "{shell:?}");
@@ -793,16 +806,11 @@ fn a_source_is_chosen_in_compare() {
 /// it is sandboxed there.
 #[test]
 fn compare_does_not_say_an_android_app_is_sandboxed_on_a_linux() {
-    let s = start("linux-x64-arch+android", Shell::Desktop);
-    s.app.search(&s.ui, "relay");
-    s.app.open_named(&s.ui, "pacman:relay");
-    let mut tabs: Vec<_> = s.store().get_source_list().iter().collect();
-    let mut android = tabs[0].clone();
-    (android.id, android.label, android.on) = ("fdroid:org.example.relay".into(), "F-Droid".into(), false);
-    tabs.push(android);
-    s.store().set_source_list(slint::ModelRc::new(slint::VecModel::from(tabs)));
-    s.app.open_compare(&s.ui);
-    let at = s.store().get_compare_sources().iter().position(|source| source.label == "F-Droid").expect("a column");
+    let android = "fdroid:org.halyard.almanac";
+    let (s, _) = almanac_on("linux-x64-arch+android", Shell::Desktop);
+    s.store().invoke_open_compare();
+    let sources: Vec<String> = s.store().get_compare_sources().iter().map(|source| source.id.to_string()).collect();
+    let at = sources.iter().position(|id| id == android).unwrap_or_else(|| panic!("no column for it: {sources:?}"));
     let rows = rows(&s);
     // (The others say nothing of one either, and a row that says nothing is not there.)
     let sandbox = rows.iter().find(|row| row.name == "Sandbox").and_then(|row| row.cells.row_data(at));
