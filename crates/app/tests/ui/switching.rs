@@ -810,9 +810,9 @@ fn compare_does_not_say_an_android_app_is_sandboxed_on_a_linux() {
     let sources: Vec<String> = s.store().get_compare_sources().iter().map(|source| source.id.to_string()).collect();
     let at = sources.iter().position(|id| id == android).unwrap_or_else(|| panic!("no column for it: {sources:?}"));
     let rows = rows(&s);
-    // (The others say nothing of one either, and a row that says nothing is not there.)
-    let sandbox = rows.iter().find(|row| row.name == "Sandbox").and_then(|row| row.cells.row_data(at));
-    assert_eq!(sandbox.map(|cell| cell.text).unwrap_or_default(), "");
+    // (Said of both, it would be in the line of what is the same at each, and no row.)
+    let sandbox = rows.iter().find(|row| row.name == "Sandbox").expect("it is said of Flathub's alone");
+    assert_eq!(sandbox.cells.row_data(at).unwrap().text, "");
 }
 
 /// As many sources are tabs as there is room for, by the width they really take, with
