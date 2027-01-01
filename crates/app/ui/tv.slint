@@ -2450,7 +2450,8 @@ export component TvShell inherits Rectangle {
         return id == "gog" ? Store.gog-state == 4 : id == "epic" ? Store.epic-state == 4 : false;
     }
     property <int> read-now: (Store.gog-state == 4 ? 1 : 0) + (Store.epic-state == 4 ? 2 : 0);
-    // (Read meanwhile: the second press was not for signing out.)
+    // (Read by now: an OK on its way was for the screen that said so, which has gone, or was
+    // the second one for stopping it. It is not for what stands there now.)
     changed read-now => {
         root.armed = -1;
         root.just-moved = true;
@@ -4627,10 +4628,8 @@ export component TvShell inherits Rectangle {
         : Store.steam-state == 3 ? 3
         : Store.gog-state == 3 || (Store.gog-state == 4 && !Store.gog-reading-behind) ? 4
         : Store.epic-state == 3 || (Store.epic-state == 4 && !Store.epic-reading-behind) ? 5 : 0;
-    // What is read fills the screen no more, by itself: an OK that was on its way to it is not
-    // for what stood behind it.
+    // Is what fills the screen a library being read?
     property <bool> lib-reading: (root.signing == 4 && Store.gog-state == 4) || (root.signing == 5 && Store.epic-state == 4);
-    changed lib-reading => { if (!root.lib-reading) { root.just-moved = true; } }
     // Remove asks twice: the first OK only arms it, until the remote moves on.
     property <bool> remove-armed: false;
     // What is coming down has the remote on Pause, not on a bar that does nothing;

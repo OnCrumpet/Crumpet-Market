@@ -1200,16 +1200,32 @@ fn a_tv_takes_a_late_ok_for_nothing_and_asks_before_it_stops_reading() {
     store.set_epic_state(4);
     settle();
     assert!(s.tv_on("Carry on meanwhile"), "{:?}", s.focused());
-    store.set_epic_state(0);
-    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
-    s.press(Key::Return);
-    assert!(store.get_epic_state() == 0 && !store.get_epic_signed_in(), "pressed for the screen that has gone");
+    // (Signed in, the row asks before it signs out, which shows whether it took a press. What
+    // a sign-in starts is over at once here, with nobody to scan its codes, and shows nothing.)
+    let it_ends = || {
+        store.set_epic_signed_in(true);
+        store.set_epic_state(0);
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
+        s.press(Key::Return);
+        assert!(store.get_epic_signed_in(), "the press signed out");
+        assert!(!s.has("Press OK again"), "pressed for what has gone");
+    };
+    it_ends();
     settle();
     store.set_epic_reading_behind(true);
     store.set_epic_state(4);
     settle();
     s.press(Key::Return);
     assert_eq!(store.get_epic_state(), 4, "one press only asks");
+    assert!(s.has("Press OK again"));
+    // It ends between the two: the second is for a question that is no longer there.
+    settle();
+    it_ends();
+    settle();
+    store.set_epic_reading_behind(true);
+    store.set_epic_state(4);
+    settle();
+    s.press(Key::Return);
     settle();
     s.press(Key::Return);
     assert_eq!(store.get_epic_state(), 0);
