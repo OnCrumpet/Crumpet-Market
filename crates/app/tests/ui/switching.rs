@@ -42,6 +42,14 @@ impl Http for Watched {
         }
         DemoHttp.get(url)
     }
+    fn get_private(&self, url: &str) -> crumpet_fetch::Result<String> {
+        look(url);
+        DemoHttp.get_private(url)
+    }
+    fn get_signed(&self, url: &str, authorization: &str) -> crumpet_fetch::Result<String> {
+        look(url);
+        DemoHttp.get_signed(url, authorization)
+    }
     fn download(
         &self,
         url: &str,

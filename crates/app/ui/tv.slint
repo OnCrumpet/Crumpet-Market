@@ -1203,7 +1203,8 @@ component TvSignIn inherits Rectangle {
                 u: root.u;
                 tight: root.tight;
                 name: @tr("On any other device");
-                about: @tr("Open this page:");
+                // (Above the address itself, not with the other cards' longer words.)
+                Text { text: @tr("Open this page:"); color: Theme.text; font-size: (root.tight ? 11 : 13) * u; wrap: word-wrap; }
                 WholeLine { text: root.page; size: (root.tight ? 15 : 20) * u; colour: Theme.accent; }
                 Text { text: @tr("Then enter this code:"); color: Theme.text; font-size: (root.tight ? 11 : 13) * u; wrap: word-wrap; }
                 WholeLine { text: root.code; size: (root.tight ? 26 : 34) * u; told: @tr("Sign-in code {}", root.code); }

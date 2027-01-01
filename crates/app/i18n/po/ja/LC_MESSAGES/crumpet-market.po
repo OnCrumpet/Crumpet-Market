@@ -834,6 +834,10 @@ msgctxt "PluginPanel"
 msgid "Cancel signing in"
 msgstr "サインインをキャンセル"
 
+msgctxt "SteamAccount"
+msgid "Cancel signing in"
+msgstr "サインインをキャンセル"
+
 msgctxt "TvShell"
 msgid "Cancel signing in"
 msgstr "サインインをキャンセル"
@@ -3741,6 +3745,10 @@ msgstr "更新ログのフォルダーを開く"
 msgctxt "SystemBody"
 msgid "Open the full log"
 msgstr "完全なログを開く"
+
+msgctxt "PluginPanel"
+msgid "Open this page:"
+msgstr "このページを開いてください："
 
 msgctxt "TvSignIn"
 msgid "Open this page:"

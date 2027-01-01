@@ -844,6 +844,10 @@ msgctxt "PluginPanel"
 msgid "Cancel signing in"
 msgstr "إلغاء تسجيل الدخول"
 
+msgctxt "SteamAccount"
+msgid "Cancel signing in"
+msgstr "إلغاء تسجيل الدخول"
+
 msgctxt "TvShell"
 msgid "Cancel signing in"
 msgstr "إلغاء تسجيل الدخول"
@@ -3771,6 +3775,10 @@ msgstr "افتح مجلد سجلات التحديث"
 msgctxt "SystemBody"
 msgid "Open the full log"
 msgstr "افتح السجل الكامل"
+
+msgctxt "PluginPanel"
+msgid "Open this page:"
+msgstr "افتح هذه الصفحة:"
 
 msgctxt "TvSignIn"
 msgid "Open this page:"

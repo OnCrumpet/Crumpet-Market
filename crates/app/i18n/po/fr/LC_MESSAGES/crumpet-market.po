@@ -836,6 +836,10 @@ msgctxt "PluginPanel"
 msgid "Cancel signing in"
 msgstr "Annuler la connexion"
 
+msgctxt "SteamAccount"
+msgid "Cancel signing in"
+msgstr "Annuler la connexion"
+
 msgctxt "TvShell"
 msgid "Cancel signing in"
 msgstr "Annuler la connexion"
@@ -3747,6 +3751,10 @@ msgstr "Ouvrir le dossier des journaux de mise à jour"
 msgctxt "SystemBody"
 msgid "Open the full log"
 msgstr "Ouvrir le journal complet"
+
+msgctxt "PluginPanel"
+msgid "Open this page:"
+msgstr "Ouvrez cette page :"
 
 msgctxt "TvSignIn"
 msgid "Open this page:"

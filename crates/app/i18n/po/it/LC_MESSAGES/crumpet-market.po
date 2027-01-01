@@ -836,6 +836,10 @@ msgctxt "PluginPanel"
 msgid "Cancel signing in"
 msgstr "Annulla l'accesso"
 
+msgctxt "SteamAccount"
+msgid "Cancel signing in"
+msgstr "Annulla l'accesso"
+
 msgctxt "TvShell"
 msgid "Cancel signing in"
 msgstr "Annulla l'accesso"
@@ -3747,6 +3751,10 @@ msgstr "Apri la cartella dei registri di aggiornamento"
 msgctxt "SystemBody"
 msgid "Open the full log"
 msgstr "Apri il registro completo"
+
+msgctxt "PluginPanel"
+msgid "Open this page:"
+msgstr "Apri questa pagina:"
 
 msgctxt "TvSignIn"
 msgid "Open this page:"

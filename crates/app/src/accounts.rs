@@ -1141,7 +1141,10 @@ impl App {
         // With a key kept, Steam is asked with it (see `steam_key`); else, the window's
         // own session, where the person signed in that way.
         let keyed = self.steam_key_kept().is_some() && self.steam_key_account().as_deref() == Some(steamid.as_str());
-        if !(keyed || session.is_dir()) || ui.global::<Store>().get_steam_state() != 0 {
+        // (A code that did not come, or ran out, is no sign-in under way.)
+        let store = ui.global::<Store>();
+        let signing_in = store.get_steam_state() != 0 && store.get_steam_qr_problem().is_empty();
+        if !(keyed || session.is_dir()) || signing_in {
             return;
         }
         let now = crate::state::now_unix();

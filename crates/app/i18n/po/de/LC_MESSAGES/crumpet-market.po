@@ -836,6 +836,10 @@ msgctxt "PluginPanel"
 msgid "Cancel signing in"
 msgstr "Anmeldung abbrechen"
 
+msgctxt "SteamAccount"
+msgid "Cancel signing in"
+msgstr "Anmeldung abbrechen"
+
 msgctxt "TvShell"
 msgid "Cancel signing in"
 msgstr "Anmeldung abbrechen"
@@ -3747,6 +3751,10 @@ msgstr "Den Ordner der Update-Protokolle öffnen"
 msgctxt "SystemBody"
 msgid "Open the full log"
 msgstr "Vollständiges Protokoll öffnen"
+
+msgctxt "PluginPanel"
+msgid "Open this page:"
+msgstr "Öffne diese Seite:"
 
 msgctxt "TvSignIn"
 msgid "Open this page:"

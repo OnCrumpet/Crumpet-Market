@@ -836,6 +836,10 @@ msgctxt "PluginPanel"
 msgid "Cancel signing in"
 msgstr "साइन इन रद्द करें"
 
+msgctxt "SteamAccount"
+msgid "Cancel signing in"
+msgstr "साइन इन रद्द करें"
+
 msgctxt "TvShell"
 msgid "Cancel signing in"
 msgstr "साइन इन रद्द करें"
@@ -3747,6 +3751,10 @@ msgstr "अपडेट लॉग का फ़ोल्डर खोलें"
 msgctxt "SystemBody"
 msgid "Open the full log"
 msgstr "पूरा लॉग खोलें"
+
+msgctxt "PluginPanel"
+msgid "Open this page:"
+msgstr "यह पेज खोलें:"
 
 msgctxt "TvSignIn"
 msgid "Open this page:"

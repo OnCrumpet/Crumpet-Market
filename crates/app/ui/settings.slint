@@ -133,20 +133,23 @@ component WayIn inherits Rectangle {
 }
 
 component SteamByApp inherits WayIn {
+    // (Whole, or it cannot be scanned: smaller in the narrowest windows.)
+    in property <length> room: 196px;
+    property <length> code: min(196px, root.room);
     name: @tr("With the Steam app");
     about: SettingsWords.steam-phone;
     if Store.steam-qr-problem == "" : HorizontalLayout {
         alignment: start;
         Rectangle {
-            width: 196px;
-            height: 196px;
+            width: root.code;
+            height: root.code;
             border-radius: Theme.corner-large;
             background: white;
             accessible-role: AccessibleRole.image;
             accessible-label: @tr("QR code to scan with the Steam app");
             if Store.steam-qr.width > 0 : Image {
-                width: 180px;
-                height: 180px;
+                width: root.code - 16px;
+                height: root.code - 16px;
                 source: Store.steam-qr;
                 image-rendering: pixelated;
             }
@@ -224,7 +227,7 @@ export component SteamAccount inherits SettingsCard {
     }
     if Store.steam-state == 3 && !root.beside : VerticalLayout {
         spacing: 12px;
-        SteamByApp { }
+        SteamByApp { room: root.width - 64px; }
         SteamByPage { }
     }
     // A review posted from here signed them in there, with nobody signed in above.
@@ -237,7 +240,7 @@ export component SteamAccount inherits SettingsCard {
     HorizontalLayout {
         alignment: start;
         spacing: 8px;
-        if Store.steam-state != 0 : Button { text: @tr("Stop waiting"); primary: false; accessible-label: @tr("Stop waiting for Steam"); clicked => { Store.steam-cancel(); } }
+        if Store.steam-state != 0 : Button { text: Store.steam-state == 3 && Store.steam-qr-problem != "" ? @tr("Cancel") : @tr("Stop waiting"); primary: false; accessible-label: Store.steam-state == 3 && Store.steam-qr-problem != "" ? @tr("Cancel signing in") : @tr("Stop waiting for Steam"); clicked => { Store.steam-cancel(); } }
         if (Store.steam-signed-in || Store.steam-session-left) && Store.steam-state == 0 : ConfirmButton { label: @tr("Sign out"); ask: @tr("Press again to sign out"); name: @tr("Sign out of Steam"); ask-name: @tr("Confirm signing out of Steam"); confirmed => { Store.steam-signout(); } }
     }
 }

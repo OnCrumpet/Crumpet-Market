@@ -834,6 +834,10 @@ msgctxt "PluginPanel"
 msgid "Cancel signing in"
 msgstr "로그인 취소"
 
+msgctxt "SteamAccount"
+msgid "Cancel signing in"
+msgstr "로그인 취소"
+
 msgctxt "TvShell"
 msgid "Cancel signing in"
 msgstr "로그인 취소"
@@ -3741,6 +3745,10 @@ msgstr "업데이트 로그 폴더 열기"
 msgctxt "SystemBody"
 msgid "Open the full log"
 msgstr "전체 로그 열기"
+
+msgctxt "PluginPanel"
+msgid "Open this page:"
+msgstr "이 페이지를 여세요:"
 
 msgctxt "TvSignIn"
 msgid "Open this page:"
