@@ -1809,8 +1809,14 @@ export global Store {
     // 1 yes, 0 not now, 2 accept the terms, 3 stop or close, 4 remove, 5 read the terms.
     callback steam-key-answer(int);
     // GOG: 0 idle, 1 waiting for the sign-in window (or Crumpet Browser), 3 showing a
-    // code for the person's phone to scan.
+    // code for the person's phone to scan, 4 signed in and reading what they own.
     in property <int> gog-state;
+    // How much of the library being read there is so far, where the store tells it bit by bit.
+    in property <int> reading-count;
+    // On a TV: the person went on with something else while it is read.
+    in property <bool> reading-behind;
+    // A TV's web pages open in Crumpet Browser, which can be typed in from a phone.
+    in property <bool> tv-browser;
     // Signing in to GOG, Epic or Steam on a TV from another device: what to scan
     // (Steam has its own), the same as sixteen letters to type, and the page to open for
     // them. `phone-unreachable`: no other device can reach this one.
@@ -1822,7 +1828,7 @@ export global Store {
     in property <bool> sign-in-fetching;
     in property <bool> gog-available;
     // Epic: 0 idle, 1 waiting for the sign-in window (or Crumpet Browser) and for Epic, 3
-    // showing the codes for another device.
+    // showing the codes for another device, 4 signed in and reading what they own.
     in property <int> epic-state;
     in property <bool> epic-available;
     in property <bool> epic-signed-in;

@@ -848,10 +848,14 @@ fn on_a_tv_the_remote_signs_in_to_epic_through_the_browser_and_out_again() {
     s.store().set_epic_state(3);
     settle();
     assert!(s.has("Sign in on this TV"));
+    s.store().set_reading_behind(true);
     s.press(Key::Return);
     let (_, args) = s.web_opened.lock().unwrap().last().cloned().expect("Crumpet Browser was started");
     assert!(args.starts_with("--hand-back=epic-sign-in --hand-back-to="), "{args}");
     assert!(s.store().get_epic_signed_in(), "{}", s.store().get_toast());
+    // The library being read was shown, from the start, with how much of it had come.
+    assert!(!s.store().get_reading_behind());
+    assert_eq!(s.store().get_reading_count(), 2);
     assert!(!s.dirs.config.join("epic-session").exists(), "the store's own window was not opened");
     let left = s.dirs.cache.join("hand-back");
     assert!(!left.join("epic.json").exists() && !left.join("epic.json.asked").exists());
@@ -1067,6 +1071,10 @@ fn a_tvs_sign_in_screen_offers_all_three_ways() {
     let store = s.store();
     store.set_page(3);
     store.set_phone_code("81G0-4A14-D2PF-2DBX".into());
+    store.set_phone_page("oncrumpet.github.io/Crumpet-Market/signin".into());
+    let paper = slint::SharedPixelBuffer::<slint::Rgba8Pixel>::new(29, 29);
+    store.set_phone_picture(slint::Image::from_rgba8(paper.clone()));
+    store.set_steam_qr(slint::Image::from_rgba8(paper));
     type Set = fn(&Store<'_>, i32);
     let accounts: [(&str, Set); 3] = [
         ("GOG", |store, state| store.set_gog_state(state)),
@@ -1079,6 +1087,19 @@ fn a_tvs_sign_in_screen_offers_all_three_ways() {
         assert!(s.has(&format!("Sign in to {name}")), "{name}");
         assert!(s.has("Sign-in code 81G0-4A14-D2PF-2DBX"), "{name}");
         assert!(s.tv_on("Sign in on this TV"), "{name}: {:?}", s.focused());
+        // Side by side and of one size: none of them is a footnote to the others.
+        let second = if name == "Steam" { "With the Steam app" } else { "Scan with your phone" };
+        let cards = ["Sign in on this TV", second, "On any other device"].map(|way| {
+            let card = &s.labelled(way)[0];
+            (card.absolute_position(), card.size())
+        });
+        for (at, size) in &cards[1..] {
+            assert!((size.width - cards[0].1.width).abs() < 1.0, "{name}: {cards:?}");
+            assert!((size.height - cards[0].1.height).abs() < 1.0, "{name}: {cards:?}");
+            assert!((at.y - cards[0].0.y).abs() < 1.0, "{name}: {cards:?}");
+        }
+        // The address is a line by itself, not the end of a sentence that breaks in it.
+        assert!(s.has(&store.get_phone_page()), "{name}");
         s.press(Key::Escape);
         settle();
         assert!(!s.has("Sign in on this TV"), "{name}: Back leaves it");
@@ -1093,11 +1114,39 @@ fn a_tvs_sign_in_screen_offers_all_three_ways() {
     assert_eq!((store.get_signin_state(), store.get_page()), (0, 3), "it is stopped, and nothing else");
     // Where no phone can reach the TV, that is said, and it can be done there.
     store.set_phone_unreachable(true);
+    store.set_phone_picture(Default::default());
     store.set_phone_code("".into());
     store.set_epic_state(3);
     settle();
     assert!(s.tv_on("Sign in on this TV"));
     assert!(!s.has("QR code to scan with your phone's camera"));
+}
+
+/// A large library takes minutes to read after signing in: that is said, with how far it has
+/// come, and neither OK nor Back stops it.
+#[test]
+fn a_tv_says_that_a_library_is_being_read_and_lets_the_person_go_on() {
+    for (key, name) in [(Key::Return, "Epic"), (Key::Escape, "GOG")] {
+        let s = tv();
+        let store = s.store();
+        store.set_page(3);
+        store.set_reading_count(412);
+        let set = |state| if name == "Epic" { store.set_epic_state(state) } else { store.set_gog_state(state) };
+        let state = || if name == "Epic" { store.get_epic_state() } else { store.get_gog_state() };
+        set(4);
+        settle();
+        assert!(s.has(&format!("Reading your {name} library…")) && s.has("Read so far: 412"), "{name}");
+        assert!(s.tv_on("Carry on meanwhile"), "{name}: {:?}", s.focused());
+        assert!(!s.has("Press Back to stop."), "{name}");
+        s.press(key);
+        settle();
+        assert!(!s.has("Carry on meanwhile"), "{name}");
+        assert_eq!((state(), store.get_page()), (4, 3), "{name}: it is still being read");
+        // (The press that was for that screen is over.)
+        set(0);
+        settle();
+        assert!(!s.has(&format!("Reading your {name} library…")), "{name}");
+    }
 }
 
 /// What there is to read in a TV's Settings is beside the list, never a stop in it.

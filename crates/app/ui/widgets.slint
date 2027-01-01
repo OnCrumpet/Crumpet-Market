@@ -274,3 +274,36 @@ export component Strip inherits Rectangle {
         }
     }
 }
+
+// What is copied by eye onto another device, an address or a code: on a line of its own and
+// never broken, or its end looks like a word of its own ("github.com/login/" and, below it,
+// "device"). Smaller where it would not fit.
+export component WholeLine inherits Rectangle {
+    in property <string> text;
+    in property <length> size;
+    in property <color> colour: Theme.text;
+    // What a screen reader says for it; the words themselves otherwise.
+    in property <string> told: root.text;
+    // (Measured at its full size, so that the size drawn does not hang on itself.)
+    whole := Text {
+        visible: false;
+        text: root.text;
+        font-size: root.size;
+        font-weight: 800;
+        accessible-role: AccessibleRole.none;
+    }
+    height: whole.preferred-height;
+    Text {
+        x: 0;
+        width: parent.width;
+        height: parent.height;
+        text: root.text;
+        color: root.colour;
+        font-size: root.size * min(1, root.width * 0.99 / max(1px, whole.preferred-width));
+        font-weight: 800;
+        wrap: no-wrap;
+        vertical-alignment: center;
+        accessible-role: AccessibleRole.text;
+        accessible-label: root.told;
+    }
+}

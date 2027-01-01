@@ -7,7 +7,7 @@ import { PluginRow, Store, ThemeSample } from "types.slint";
 import { ThemeColours } from "@CrumpetKit";
 import { SettingsWords } from "settings-words.slint";
 import { KeysKept, EpicAccount, GameKeys, GitHubAccount, GogAccount, SettingsCard, SteamAccount } from "settings.slint";
-import { AppIcon, Busy, Button, Callout, ChipRow, ChoiceChip, ConfirmButton, Press, SafetyRows, SafetyTally, TextField, Toggle, ToggleRow } from "widgets.slint";
+import { AppIcon, Busy, Button, Callout, ChipRow, ChoiceChip, ConfirmButton, Press, SafetyRows, SafetyTally, TextField, Toggle, ToggleRow, WholeLine } from "widgets.slint";
 
 // What a plugin's letters stand on, on its card and on its page.
 export global Letters {
@@ -273,7 +273,9 @@ export component PluginPanel inherits VerticalLayout {
                 horizontal-stretch: 1;
                 alignment: center;
                 spacing: 8px;
-                Text { text: @tr("Scan this with your phone, or open {} and enter this code:", Store.store-signin-page); color: Theme.text; font-size: Theme.text-body; wrap: word-wrap; }
+                Text { text: @tr("Scan this with your phone, or open this page on any device:"); color: Theme.text; font-size: Theme.text-body; wrap: word-wrap; }
+                WholeLine { text: Store.store-signin-page; size: 20px; colour: Theme.accent; }
+                Text { text: @tr("Then enter this code:"); color: Theme.text; font-size: Theme.text-body; wrap: word-wrap; }
                 Text {
                     text: Store.store-signin-code;
                     color: Theme.text;

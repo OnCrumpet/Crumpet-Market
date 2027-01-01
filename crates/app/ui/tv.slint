@@ -6,7 +6,7 @@ import { CategoryFace, CategoryMark } from "categories.slint";
 import { Sounds } from "@CrumpetKit";
 import { Theme } from "theme.slint";
 import { AppCard, NewsRow, PickLook, PluginRow, ReviewStore, Section, SourceTile, Store, PreviewChip, TvWay, CompareCell, CompareSource, SourceTab } from "types.slint";
-import { Whole, AppIcon, Busy, FadeIn, InstallCorner, Marquee, ProgressBar, SafetyRows, SecondRing, SummaryLines } from "widgets.slint";
+import { Whole, AppIcon, Busy, FadeIn, InstallCorner, Marquee, ProgressBar, SafetyRows, SecondRing, SummaryLines, WholeLine } from "widgets.slint";
 import { AppArtCard, CardFace, CardLook, CardSaid, CheckSaid, CornerPill, StarsSaid, OriginMark, PickWords, Price, PriceTag, SourceChip, TagChips, TorrentChip, SourceFit, SourceWords } from "lists.slint";
 import { SettingsWords } from "settings-words.slint";
 import { TipsWords, TipPicture } from "tips.slint";
@@ -1045,9 +1045,39 @@ component TvCompareFact inherits Rectangle {
     }
 }
 
+// One of the ways to sign in, side by side on the screen below and all of a size. The one that
+// is done on the TV itself is pressed: the whole card is its button.
+component TvWayIn inherits Rectangle {
+    in property <length> u;
+    in property <bool> tight;
+    in property <string> name;
+    in property <string> about;
+    in property <bool> pressed-here;
+    in property <bool> enabled: true;
+    callback clicked;
+    border-radius: 16 * u;
+    background: root.pressed-here ? Theme.surface-2 : Theme.surface;
+    border-width: root.pressed-here ? 3 * u : 0.5 * u;
+    border-color: root.pressed-here ? Theme.focus : Theme.stroke;
+    if root.pressed-here : TouchArea {
+        enabled: root.enabled;
+        clicked => { root.clicked(); }
+    }
+    VerticalLayout {
+        padding: (root.tight ? 12 : 18) * u;
+        spacing: (root.tight ? 7 : 10) * u;
+        Text { text: root.name; color: Theme.text; font-size: (root.tight ? 15 : 19) * u; font-weight: 800; wrap: word-wrap; accessible-role: none; }
+        Text { text: root.about; color: Theme.text; font-size: (root.tight ? 11 : 13) * u; wrap: word-wrap; accessible-role: none; }
+        // (What is left over goes here, so that the cards' pictures stand in one line.)
+        Rectangle { vertical-stretch: 1; }
+        @children
+    }
+}
+
 // Signing in to one of the accounts, over the whole screen, with every way there is at
-// once: a code to scan, a link with a code to type on any device, and OK for signing in
-// on the TV itself. The same screen for every account; Back stops it.
+// once: on the TV itself, a code to scan, a link with a code to type on any device. The same
+// screen for every account; Back stops it. While the library is read after that, what has
+// been read: OK and Back both leave it to go on by itself.
 component TvSignIn inherits Rectangle {
     in property <length> u;
     in property <bool> tight;
@@ -1063,47 +1093,126 @@ component TvSignIn inherits Rectangle {
     in property <bool> sealed;
     // No phone can reach this device.
     in property <bool> unreachable;
-    property <length> side: (root.tight ? 220 : 280) * u;
+    // Signed in, and the library is being read.
+    in property <bool> reading;
+    // Which of the other two ways there are, once their codes have come.
+    property <bool> scans: !root.unreachable && root.picture.width > 0;
+    property <bool> types: !root.unreachable && root.code != "";
+    property <length> margin: (root.tight ? 16 : 40) * u;
+    property <length> gap: (root.tight ? 10 : 16) * u;
+    property <length> card: (root.width - 2 * root.margin - 2 * root.gap) / 3;
+    property <length> inside: root.card - (root.tight ? 24 : 36) * u;
+    property <length> side: min(root.inside, (root.tight ? 130 : 180) * u);
     background: Theme.bg;
     // (No name of its own for a screen reader: that would hide the button in it.)
     TouchArea { }
-    HorizontalLayout {
+    if root.reading : VerticalLayout {
+        x: (parent.width - self.width) / 2;
+        width: min(560 * u, parent.width - 2 * root.margin);
         alignment: center;
-        spacing: (root.tight ? 24 : 40) * u;
-        if root.picture.width > 0 : VerticalLayout {
+        spacing: 12 * u;
+        Text { text: SettingsWords.reading(root.store); color: Theme.text; font-size: 30 * u; font-weight: 800; wrap: word-wrap; horizontal-alignment: center; accessible-live-region: polite; }
+        if Store.reading-count > 0 : Text { text: SettingsWords.read-so-far; color: Theme.accent; font-size: 18 * u; font-weight: 700; horizontal-alignment: center; }
+        HorizontalLayout { alignment: center; Busy { } }
+        Text { text: SettingsWords.reading-long; color: Theme.text; font-size: 14 * u; wrap: word-wrap; horizontal-alignment: center; }
+        HorizontalLayout {
             alignment: center;
-            Rectangle {
-                width: root.side;
-                height: root.side;
-                border-radius: 14 * u;
-                background: Theme.tv-qr-paper;
-                accessible-role: AccessibleRole.image;
-                accessible-label: root.by-steam ? @tr("QR code to scan with the Steam app") : @tr("QR code to scan with your phone's camera");
-                Image {
-                    width: root.side - 24 * u;
-                    height: root.side - 24 * u;
-                    source: root.picture;
-                    image-rendering: pixelated;
+            padding-top: 6 * u;
+            TvButton {
+                u: root.u;
+                primary: true;
+                focused: true;
+                layer: TvTold.sign-in;
+                text: @tr("Carry on meanwhile");
+                clicked => { Store.sign-in-here(); }
+            }
+        }
+    }
+    if !root.reading : VerticalLayout {
+        alignment: center;
+        spacing: (root.tight ? 10 : 16) * u;
+        Text { text: @tr("Sign in to {}", root.store); color: Theme.text; font-size: (root.tight ? 24 : 30) * u; font-weight: 800; horizontal-alignment: center; overflow: elide; }
+        HorizontalLayout {
+            alignment: center;
+            spacing: root.gap;
+            TvWayIn {
+                width: root.card;
+                u: root.u;
+                tight: root.tight;
+                pressed-here: true;
+                enabled: root.ready && !Store.sign-in-fetching;
+                name: Store.handheld ? @tr("Sign in on this handheld") : @tr("Sign in on this TV");
+                // (GitHub's and an added store's code has to be typed there, and this screen
+                // is under the browser's then.)
+                about: @tr("{}'s own page opens here.", root.store) + (Store.tv-browser ? " " + @tr("Type here, or on your phone.") : "") + (!root.sealed && !root.by-steam && root.ready ? " " + @tr("There, you are asked for the code on this screen: note it first.") : "");
+                clicked => { Store.sign-in-here(); }
+                accessible-role: button;
+                accessible-label: self.name;
+                accessible-description: self.about;
+                accessible-enabled: self.enabled;
+                accessible-item-index: TvTold.sign-in;
+                accessible-action-default => { if (self.enabled) { self.clicked(); } }
+                // A TV, drawn: what stands here beside the other two's codes.
+                Rectangle {
+                    height: root.side;
+                    Rectangle {
+                        y: parent.height * 0.14;
+                        width: root.side * 0.92;
+                        height: root.side * 0.56;
+                        border-radius: 10 * u;
+                        border-width: 5 * u;
+                        border-color: Theme.accent;
+                        Text { text: @tr("OK"); color: Theme.accent; font-size: root.side * 0.2; font-weight: 800; accessible-role: none; }
+                    }
+                    Rectangle { y: parent.height * 0.76; width: root.side * 0.4; height: 5 * u; border-radius: 2.5 * u; background: Theme.accent; }
                 }
+            }
+            if root.scans : TvWayIn {
+                accessible-role: groupbox;
+                accessible-label: self.name;
+                accessible-description: self.about;
+                width: root.card;
+                u: root.u;
+                tight: root.tight;
+                name: root.by-steam ? @tr("With the Steam app") : @tr("Scan with your phone");
+                about: root.by-steam ? @tr("Open the Steam app on your phone, scan this code and approve the sign-in there.") : root.sealed ? @tr("Sign in on the page it opens. That page tells you what to copy and paste at the end.") : root.ready ? @tr("Then enter the code on this screen.") : "";
+                Rectangle {
+                    height: root.side;
+                    Rectangle {
+                        width: root.side;
+                        height: root.side;
+                        border-radius: 10 * u;
+                        background: Theme.tv-qr-paper;
+                        accessible-role: AccessibleRole.image;
+                        accessible-label: root.by-steam ? @tr("QR code to scan with the Steam app") : @tr("QR code to scan with your phone's camera");
+                        Image {
+                            width: root.side - 16 * u;
+                            height: root.side - 16 * u;
+                            source: root.picture;
+                            image-rendering: pixelated;
+                        }
+                    }
+                }
+            }
+            if root.types : TvWayIn {
+                accessible-role: groupbox;
+                accessible-label: self.name;
+                width: root.card;
+                u: root.u;
+                tight: root.tight;
+                name: @tr("On any other device");
+                about: @tr("Open this page:");
+                WholeLine { text: root.page; size: (root.tight ? 15 : 20) * u; colour: Theme.accent; }
+                Text { text: @tr("Then enter this code:"); color: Theme.text; font-size: (root.tight ? 11 : 13) * u; wrap: word-wrap; }
+                WholeLine { text: root.code; size: (root.tight ? 26 : 34) * u; told: @tr("Sign-in code {}", root.code); }
+                Rectangle { vertical-stretch: 1; }
             }
         }
         VerticalLayout {
-            alignment: center;
-            spacing: 10 * u;
-            width: (root.tight ? 340 : 440) * u;
-            Text { text: @tr("Sign in to {}", root.store); color: Theme.text; font-size: 30 * u; font-weight: 800; wrap: word-wrap; }
-            if root.code != "" : Text { text: root.by-steam ? @tr("Scan this with the Steam app on your phone, or open {} and enter this code:", root.page) : @tr("Scan this with your phone, or open {} and enter this code:", root.page); color: Theme.text; font-size: 15 * u; wrap: word-wrap; }
-            if root.code == "" && root.by-steam && root.picture.width > 0 : Text { text: @tr("Open the Steam app on your phone, scan this code and approve the sign-in there."); color: Theme.text; font-size: 15 * u; wrap: word-wrap; }
-            if root.code != "" : Text {
-                text: root.code;
-                color: Theme.text;
-                font-size: (root.code.character-count > 12 ? (root.tight ? 22 : 29) : 36) * u;
-                font-weight: 800;
-                letter-spacing: (root.code.character-count > 12 ? 1 : 3) * u;
-                wrap: char-wrap;
-                accessible-label: @tr("Sign-in code {}", root.code);
-            }
-            if root.unreachable : Text { text: Store.handheld ? @tr("A phone cannot reach this handheld: no home network was found. Sign in on this handheld instead.") : @tr("A phone cannot reach this TV: no home network was found. Sign in on this TV instead."); color: Theme.warn; font-size: 14 * u; wrap: word-wrap; }
+            padding-left: root.margin;
+            padding-right: root.margin;
+            spacing: 6 * u;
+            if root.unreachable : Text { text: Store.handheld ? @tr("A phone cannot reach this handheld: no home network was found. Sign in on this handheld instead.") : @tr("A phone cannot reach this TV: no home network was found. Sign in on this TV instead."); color: Theme.warn; font-size: 14 * u; wrap: word-wrap; horizontal-alignment: center; }
             if !root.unreachable || root.by-steam : Text {
                 text: !root.ready || Store.sign-in-fetching || (root.picture.width == 0 && root.code == "") ? @tr("One moment…")
                     : root.by-steam && Store.steam-qr-scanned ? @tr("Scanned. Approve it in the Steam app.")
@@ -1112,27 +1221,12 @@ component TvSignIn inherits Rectangle {
                 font-size: 14 * u;
                 font-weight: 700;
                 wrap: word-wrap;
+                horizontal-alignment: center;
                 accessible-live-region: polite;
             }
-            if root.by-steam : Text { text: @tr("Steam gives Crumpet Market a key to your account. Crumpet Market uses it once to read what you own, then throws it away."); color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
-            if root.by-steam && root.code != "" : Text { text: @tr("Steam changes this code about every 20 seconds. The one you began to type still works for a moment."); color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
-            if root.sealed && !root.unreachable : Text { text: Store.handheld ? @tr("What your phone sends is sealed with a key made from this code, which only this handheld has: enter it nowhere else. Both must be on the same home network.") : @tr("What your phone sends is sealed with a key made from this code, which only this TV has: enter it nowhere else. Both must be on the same home network."); color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
-            HorizontalLayout {
-                padding-top: 6 * u;
-                alignment: start;
-                TvButton {
-                    u: root.u;
-                    primary: true;
-                    focused: true;
-                    enabled: root.ready && !Store.sign-in-fetching;
-                    layer: TvTold.sign-in;
-                    text: Store.handheld ? @tr("Sign in on this handheld") : @tr("Sign in on this TV");
-                    clicked => { Store.sign-in-here(); }
-                }
-            }
-            // (There the code has to be typed, and this screen is under the browser's.)
-            if !root.sealed && !root.by-steam && root.ready : Text { text: @tr("There, you are asked for the code above: note it first."); color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
-            Text { text: @tr("Press Back to stop."); color: Theme.text-dim; font-size: 12 * u; }
+            if root.by-steam : Text { text: @tr("Steam gives Crumpet Market a key to your account. Crumpet Market uses it once to read what you own, then throws it away.") + (root.code != "" ? " " + @tr("Steam changes this code about every 20 seconds. The one you began to type still works for a moment.") : ""); color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; horizontal-alignment: center; }
+            if root.sealed && !root.unreachable : Text { text: Store.handheld ? @tr("What your phone sends is sealed with a key made from this code, which only this handheld has: enter it nowhere else. Both must be on the same home network.") : @tr("What your phone sends is sealed with a key made from this code, which only this TV has: enter it nowhere else. Both must be on the same home network."); color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; horizontal-alignment: center; }
+            Text { text: @tr("Press Back to stop."); color: Theme.text-dim; font-size: 12 * u; horizontal-alignment: center; }
         }
     }
 }
@@ -4506,8 +4600,12 @@ export component TvShell inherits Rectangle {
     property <int> signing: Store.signin-state != 0 ? 1
         : Store.store-signin-state == 2 ? 2
         : Store.steam-state == 3 ? 3
-        : Store.gog-state == 3 ? 4
-        : Store.epic-state == 3 ? 5 : 0;
+        : Store.gog-state == 3 || (Store.gog-state == 4 && !Store.reading-behind) ? 4
+        : Store.epic-state == 3 || (Store.epic-state == 4 && !Store.reading-behind) ? 5 : 0;
+    // What is read fills the screen no more, by itself: an OK that was on its way to it is not
+    // for what stood behind it.
+    property <bool> lib-reading: (root.signing == 4 && Store.gog-state == 4) || (root.signing == 5 && Store.epic-state == 4);
+    changed lib-reading => { if (!root.lib-reading) { root.just-moved = true; } }
     // Remove asks twice: the first OK only arms it, until the remote moves on.
     property <bool> remove-armed: false;
     // What is coming down has the remote on Pause, not on a bar that does nothing;
@@ -7389,7 +7487,7 @@ export component TvShell inherits Rectangle {
                     }
                     if root.c-gog > 0 : TvSetting {
                         u: root.u;
-                        label: Store.gog-signed-in ? @tr("Signed in. Crumpet Market knows {} in your GOG library and marks them Owned.", Store.gog-summary) : "GOG";
+                        label: Store.gog-signed-in ? @tr("Signed in. Crumpet Market knows {} in your GOG library and marks them Owned.", Store.gog-summary) : Store.gog-state == 4 ? SettingsWords.reading-now("GOG") : "GOG";
                         explain: SettingsWords.gog;
                         waiting: root.armed == root.r-gog;
                         value: Store.gog-state != 0 ? @tr("Stop waiting") : Store.gog-signed-in ? (root.armed == root.r-gog ? @tr("Press OK again") : @tr("Sign out")) : @tr("Sign in to GOG");
@@ -7442,7 +7540,7 @@ export component TvShell inherits Rectangle {
                     }
                     if root.c-epic > 0 : TvSetting {
                         u: root.u;
-                        label: Store.epic-signed-in ? @tr("Signed in. Crumpet Market knows {} in your Epic library and marks them Owned.", Store.epic-summary) : @tr("Epic Games");
+                        label: Store.epic-signed-in ? @tr("Signed in. Crumpet Market knows {} in your Epic library and marks them Owned.", Store.epic-summary) : Store.epic-state == 4 ? SettingsWords.reading-now("Epic") : @tr("Epic Games");
                         explain: SettingsWords.epic;
                         waiting: root.armed == root.r-epic;
                         value: Store.epic-state != 0 ? @tr("Stop waiting") : Store.epic-signed-in ? (root.armed == root.r-epic ? @tr("Press OK again") : @tr("Sign out")) : @tr("Sign in to Epic");
@@ -9941,13 +10039,10 @@ export component TvShell inherits Rectangle {
                     font-size: 12 * u;
                     wrap: word-wrap;
                 }
-                if Store.signin-state == 2 : Text {
-                    text: @tr("On this or any other device, open github.com/login/device and enter this code:") + "   " + Store.signin-code;
-                    color: Theme.text;
-                    font-size: 14 * u;
-                    font-weight: 700;
-                    wrap: word-wrap;
-                }
+                if Store.signin-state == 2 : Text { text: @tr("On this or any other device, open this page:"); color: Theme.text; font-size: 12 * u; wrap: word-wrap; }
+                if Store.signin-state == 2 : WholeLine { text: SettingsWords.github-page; size: 16 * u; colour: Theme.accent; }
+                if Store.signin-state == 2 : Text { text: @tr("Then enter this code:"); color: Theme.text; font-size: 12 * u; wrap: word-wrap; }
+                if Store.signin-state == 2 : WholeLine { text: Store.signin-code; size: 20 * u; told: @tr("Sign-in code {}", Store.signin-code); }
             }
             // (Under Overview they come after the pictures and the words: what is sold
             // to add to it, what its makers wrote, apps like it.)
@@ -10680,12 +10775,9 @@ export component TvShell inherits Rectangle {
                         font-size: 12 * u;
                         wrap: word-wrap;
                     }
-                    if Store.signin-state == 2 : Text {
-                        text: @tr("On this or any other device, open github.com/login/device and enter this code:");
-                        color: Theme.text;
-                        font-size: 12 * u;
-                        wrap: word-wrap;
-                    }
+                    if Store.signin-state == 2 : Text { text: @tr("On this or any other device, open this page:"); color: Theme.text; font-size: 12 * u; wrap: word-wrap; }
+                    if Store.signin-state == 2 : WholeLine { text: SettingsWords.github-page; size: 16 * u; colour: Theme.accent; }
+                    if Store.signin-state == 2 : Text { text: @tr("Then enter this code:"); color: Theme.text; font-size: 12 * u; wrap: word-wrap; }
                     if Store.signin-state == 2 : Text {
                         text: Store.signin-code;
                         color: Theme.text;
@@ -12196,10 +12288,11 @@ export component TvShell inherits Rectangle {
         ready: root.signing != 1 || Store.signin-state == 2;
         picture: root.signing == 1 ? Store.signin-picture : root.signing == 2 ? Store.store-signin-picture : root.signing == 3 ? Store.steam-qr : Store.phone-picture;
         code: root.signing == 1 ? Store.signin-code : root.signing == 2 ? Store.store-signin-code : Store.phone-code;
-        page: root.signing == 1 ? "github.com/login/device" : root.signing == 2 ? Store.store-signin-page : Store.phone-page;
+        page: root.signing == 1 ? SettingsWords.github-page : root.signing == 2 ? Store.store-signin-page : Store.phone-page;
         by-steam: root.signing == 3;
         sealed: root.signing > 3;
         unreachable: root.signing > 2 && Store.phone-unreachable;
+        reading: root.lib-reading;
     }
     // ---- a question in front of everything: "are you 18 or over?", or the PIN ----
     if Store.gate != 0 : Rectangle {

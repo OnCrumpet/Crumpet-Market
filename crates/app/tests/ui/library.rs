@@ -723,7 +723,7 @@ fn the_wishlist_switch_is_in_settings_once_signed_in() {
     s.store().set_page(3);
     s.store().set_settings_section(4);
     assert!(!s.has("Add wishlist games to Favourites"), "nothing to bring from, signed out");
-    s.click("Sign in to Steam in a browser");
+    s.steam_on_its_page();
     assert!(s.has("Add wishlist games to Favourites"));
 }
 
@@ -1074,7 +1074,7 @@ fn a_game_steam_installs_shows_its_progress_joins_the_library_and_can_be_uninsta
     // Signed in, a game the account owns is installed with Steam.
     s.store().set_details_open(false);
     s.store().set_page(3);
-    s.click("Sign in to Steam in a browser");
+    s.steam_on_its_page();
     let mut account = s.saved().shared.steam.unwrap();
     account.owned = vec![4_100_010];
     s.app.steam_signed_in(&s.ui, account);

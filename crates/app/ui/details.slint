@@ -3,8 +3,9 @@
 
 import { Sounds } from "@CrumpetKit";
 import { Theme } from "theme.slint";
+import { SettingsWords } from "settings-words.slint";
 import { Brief, Credit, CreditedNote, Detail, FactRow, OptionRow, SameRow, SourceSafety, SourceTab, Store, Weighed, CompareCell } from "types.slint";
-import { AppIcon, Chip, ChipRow, ChoiceChip, Button, ConfirmButton, SecondRing, Busy, ProblemLine, ProgressBar, DoneMark, Toggle, EmptyState, LimitBanner, SafetyMark, SafetyRows, SafetyTally, SearchField, Press, TextField, Callout, SummaryLines, ToggleRow, ChipRow, Strip } from "widgets.slint";
+import { AppIcon, Chip, ChipRow, ChoiceChip, Button, ConfirmButton, SecondRing, Busy, ProblemLine, ProgressBar, DoneMark, Toggle, EmptyState, LimitBanner, SafetyMark, SafetyRows, SafetyTally, SearchField, Press, TextField, Callout, SummaryLines, ToggleRow, ChipRow, Strip, WholeLine } from "widgets.slint";
 import { FamilyPanel } from "settings.slint";
 import { PluginPanel } from "plugin-settings.slint";
 import { AppArtCard, CardSaid, CheckSaid, OriginMark, Price, PriceTag, StarsSaid, TagChips, TorrentChip, SourceFit, SourceWords } from "lists.slint";
@@ -1089,7 +1090,7 @@ component SignInNotice inherits Rectangle {
         spacing: 12px;
         Text {
             horizontal-stretch: 1;
-            text: !root.waiting ? @tr("Already own it on {}? Sign in to see if you can install it here.", root.store) : Store.page-sign-in == 4 ? @tr("Sign in on GOG's page in the window that opened. Close it to stop.") : @tr("Sign in on Epic's page in the window that opened. Close it to stop.");
+            text: !root.waiting ? @tr("Already own it on {}? Sign in to see if you can install it here.", root.store) : Store.page-sign-in-state == 4 ? SettingsWords.reading-now(root.store) : Store.page-sign-in == 4 ? @tr("Sign in on GOG's page in the window that opened. Close it to stop.") : @tr("Sign in on Epic's page in the window that opened. Close it to stop.");
             accessible-live-region: polite;
             color: Theme.text;
             font-size: Theme.text-label;
@@ -1456,12 +1457,9 @@ component GitHubLeave inherits VerticalLayout {
     if Store.signin-state == 1 : Busy { }
     if Store.signin-state == 2 : VerticalLayout {
         spacing: 10px;
-        Text {
-            text: @tr("On this or any other device, open github.com/login/device and enter this code:");
-            color: Theme.text;
-            font-size: Theme.text-body;
-            wrap: word-wrap;
-        }
+        Text { text: @tr("On this or any other device, open this page:"); color: Theme.text; font-size: Theme.text-body; wrap: word-wrap; }
+        WholeLine { text: SettingsWords.github-page; size: 20px; colour: Theme.accent; }
+        Text { text: @tr("Then enter this code:"); color: Theme.text; font-size: Theme.text-body; wrap: word-wrap; }
         Text {
             text: Store.signin-code;
             color: Theme.text;

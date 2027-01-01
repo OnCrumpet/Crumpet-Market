@@ -7,7 +7,7 @@ use crumpet_fetch_accounts::window::session_kept;
 fn a_steam_sign_in_in_the_browser_is_asked_again_about_once_a_day_unseen() {
     let s = start("linux-x64-debian", Shell::Desktop);
     s.store().set_page(3);
-    s.click("Sign in to Steam in a browser");
+    s.steam_on_its_page();
     assert_eq!(s.saved().shared.steam.unwrap().owned, [10, 440, 620]);
     let toast = s.store().get_toast();
     // Just signed in: not asked again yet.
@@ -53,7 +53,7 @@ fn a_steam_sign_in_in_the_browser_is_asked_again_about_once_a_day_unseen() {
     assert_eq!((steam.account, steam.mark), (1, 2), "and so does its plugin, with the way in");
     // Signing in again is offered there, and takes the note away.
     std::fs::remove_file(s.dirs.config.join("steam-session").join("signed-out")).unwrap();
-    s.click("Sign in to Steam in a browser");
+    s.steam_on_its_page();
     assert_eq!(s.store().get_steam_note(), "");
     s.click("Sign out of Steam");
     s.click("Confirm signing out of Steam");
@@ -116,7 +116,7 @@ fn a_gog_games_saves_are_kept_in_step_with_gogs_cloud_and_never_overwritten_unas
 fn a_steam_web_api_key_is_had_on_the_persons_word_and_kept_only_in_the_keyring() {
     let s = start("linux-x64-debian", Shell::Desktop);
     s.store().set_page(3);
-    s.click("Sign in to Steam in a browser");
+    s.steam_on_its_page();
     // Offered once, after a sign-in in Crumpet Market's own window.
     assert_eq!(s.store().get_steam_key_state(), 1);
     // Yes: the account has no key yet, so Steam's terms are shown to accept first.
@@ -152,7 +152,7 @@ fn a_steam_web_api_key_is_had_on_the_persons_word_and_kept_only_in_the_keyring()
     assert!(!s.dirs.config.join("steam-key").exists());
     // Signed in again, with a key of the person's own already on Steam: read, and
     // never taken away on Steam when removed (Crumpet Market did not make it).
-    s.click("Sign in to Steam in a browser");
+    s.steam_on_its_page();
     std::fs::write(s.dirs.config.join("steam-session").join("has-a-key"), "").unwrap();
     s.click("Keep them up to date");
     assert_eq!(s.store().get_steam_key_state(), 4);
@@ -187,7 +187,7 @@ fn a_steam_web_api_key_is_had_on_the_persons_word_and_kept_only_in_the_keyring()
 fn with_a_key_made() -> Session {
     let s = start("linux-x64-debian", Shell::Desktop);
     s.store().set_page(3);
-    s.click("Sign in to Steam in a browser");
+    s.steam_on_its_page();
     s.click("Keep them up to date");
     s.click("Accept and ask Steam");
     assert_eq!(s.store().get_steam_key_state(), 4);
@@ -229,7 +229,7 @@ fn a_key_is_never_taken_away_from_another_account() {
 fn a_steam_key_is_never_used_for_another_account() {
     let s = start("linux-x64-debian", Shell::Desktop);
     s.store().set_page(3);
-    s.click("Sign in to Steam in a browser");
+    s.steam_on_its_page();
     s.click("Keep them up to date");
     s.click("Accept and ask Steam");
     assert_eq!(s.store().get_steam_key_state(), 4);
@@ -247,8 +247,10 @@ fn signing_in_to_gog_keeps_the_list_in_the_settings_and_gogs_key_where_sign_ins_
     let s = start("linux-x64-debian", Shell::Desktop);
     s.store().set_page(3);
     assert!(!s.store().get_gog_signed_in());
+    s.store().set_reading_behind(true);
     s.click("Sign in to GOG");
     assert!(s.store().get_gog_signed_in(), "{}", s.store().get_toast());
+    assert!(!s.store().get_reading_behind(), "the library being read was shown");
     assert_eq!(s.store().get_gog_summary(), "2 games");
     assert_eq!(s.saved().shared.gog.unwrap().owned, [1207658924, 1495134320]);
     let kept = std::fs::read_to_string(&s.state_file).unwrap();
@@ -345,9 +347,14 @@ fn signing_in_to_github_shows_a_code_and_keeps_the_token_it_is_given() {
 fn signing_in_to_steam_in_the_stores_window_records_what_the_account_owns() {
     let s = start("linux-x64-debian", Shell::Desktop);
     s.store().set_page(3);
-    assert!(s.has("Sign in to Steam with a QR code"), "both ways are offered");
-    assert!(s.has("Sign in to Steam in a browser") && !s.store().get_steam_signed_in());
-    s.click("Sign in to Steam in a browser");
+    // One button, and the two ways on the step after it.
+    assert_eq!(s.labelled("Sign in to Steam").len(), 1);
+    assert!(!s.has("With the Steam app") && !s.has("Open Steam's page"));
+    s.store().set_steam_state(3);
+    crate::remote::settle();
+    assert!(s.has("With the Steam app") && s.has("QR code to scan with the Steam app") && s.has("On this device"));
+    assert!(s.has("Stop waiting for Steam") && !s.store().get_steam_signed_in());
+    s.steam_on_its_page();
     assert!(s.store().get_steam_signed_in());
     assert_eq!(s.store().get_steam_summary(), "3 games and tools");
     assert!(s.store().get_toast().contains("3 games and tools"), "{}", s.store().get_toast());
@@ -374,7 +381,7 @@ fn signing_in_to_steam_with_a_code_shows_it_and_keeps_only_the_list() {
     let s = start("linux-x64-debian", Shell::Desktop);
     s.store().set_page(3);
     // The demo's Steam swaps the code once and approves the second time it is asked.
-    s.click("Sign in to Steam with a QR code");
+    s.click("Sign in to Steam");
     assert!(s.store().get_steam_signed_in() && s.store().get_steam_state() == 0);
     assert_eq!(s.saved().shared.steam.unwrap().owned, [440, 620]);
     let on_disk = std::fs::read_to_string(&s.state_file).unwrap();
@@ -628,7 +635,7 @@ fn a_steam_games_page_shows_which_achievements_the_person_has() {
     let s = start("linux-x64-debian", Shell::Desktop);
     s.store().set_page(3);
     // Without a key kept: nothing is asked.
-    s.click("Sign in to Steam in a browser");
+    s.steam_on_its_page();
     s.app.open(&s.ui, "steam:620");
     assert_eq!(s.store().get_achievements_summary(), "");
     s.store().set_details_open(false);
@@ -695,7 +702,7 @@ fn a_gog_games_page_shows_the_achievements_gog_keeps() {
 fn games_the_steam_account_owns_are_on_home_by_name() {
     let s = start("linux-x64-debian", Shell::Desktop);
     s.store().set_page(3);
-    s.click("Sign in to Steam in a browser");
+    s.steam_on_its_page();
     // The account owns a game Steam's store describes, and one it says nothing of.
     let mut account = s.saved().shared.steam.unwrap();
     account.owned = vec![10, 4_100_010];
@@ -729,7 +736,7 @@ fn home_says_where_the_persons_apps_come_from() {
     assert!(tile("Flathub").is_some_and(|tile| tile.hue > 0 && tile.status == "On"));
     assert_eq!(tile("Steam").unwrap().status, "Not signed in");
     s.store().set_page(3);
-    s.click("Sign in to Steam in a browser");
+    s.steam_on_its_page();
     let owned = s.saved().shared.steam.unwrap().owned.len();
     assert_eq!(tile("Steam").unwrap().status, format!("{owned} owned"));
     // A TV has no empty row for it: its own row of sources is where they are.
@@ -779,6 +786,13 @@ def game(app, title, key):
     return {"app_name": app, "app_title": title, "asset_infos": {"Windows": {"build_version": "1.2"}},
             "metadata": {"namespace": key}, "dlcs": []}
 if words[0] == "list":
+    # (It notes each thing it is told of, and is a while at it.)
+    import time
+    notes = os.path.join(home, "metadata")
+    os.makedirs(notes, exist_ok=True)
+    for app in ("Salt", "Gone"):
+        open(os.path.join(notes, app + ".json"), "w").write("{}")
+    time.sleep(0.7)
     print(json.dumps([game("Salt", "Saltmarsh Couriers", "d1f00000000000000000000000000001"),
                       game("Gone", "No Longer Sold", "d1f000000000000000000000000000ff")]))
 elif words[0] == "launch":
@@ -1309,6 +1323,25 @@ fn the_button_on_a_games_page_stops_the_sign_in_it_started() {
     assert_eq!(waited_for(false), (0, true));
 }
 
+/// The same words on a desk and a phone, in Settings and on a game's page.
+#[test]
+fn a_library_being_read_is_said_on_a_desk_and_a_phone_too() {
+    for shell in [Shell::Desktop, Shell::Mobile] {
+        let s = start("linux-x64-debian+windows", shell);
+        s.store().set_page(3);
+        s.store().set_settings_section(4);
+        s.store().set_reading_count(412);
+        s.store().set_epic_state(4);
+        crate::remote::settle();
+        let said = "Reading your Epic library…  Read so far: 412";
+        let more = "A large library takes a few minutes. You can carry on: it goes on by itself, and you are told when it is done.";
+        assert!(s.has(&format!("{said}\n{more}")), "{shell:?}");
+        assert!(!s.has("Sign in on Epic's page in the window that opened. Close it to stop."), "{shell:?}");
+        s.app.open(&s.ui, "epic:d1f00000000000000000000000000001");
+        assert!(s.has(said), "{shell:?}: on the game's page");
+    }
+}
+
 /// Steam's, away from a TV: Settings has its two ways, and what each reads.
 #[test]
 fn a_steam_games_page_leads_to_the_two_ways_to_sign_in_to_steam() {
@@ -1322,6 +1355,9 @@ fn a_steam_games_page_leads_to_the_two_ways_to_sign_in_to_steam() {
         assert!(s.has(&ask_to_install("Steam")), "{shell:?}");
         s.click("Sign in to Steam");
         assert_eq!((s.store().get_page(), s.store().get_settings_section()), (3, 4), "{shell:?}");
+        // Both are there at once, with no second "Sign in" to press. (The demo's Steam says
+        // yes to the code at once.)
+        assert!(s.store().get_steam_signed_in(), "{shell:?}: {}", s.store().get_toast());
     }
 }
 

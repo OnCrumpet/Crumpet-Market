@@ -28,6 +28,10 @@ const STEAM_PAGE: i32 = 3;
 const GOG_PAGE: i32 = 4;
 const EPIC_PAGE: i32 = 5;
 
+/// A store's sign-in, as `gog-state` and `epic-state` have it: done, and what the person owns
+/// is being read.
+pub(crate) const READING: i32 = 4;
+
 /// Clear a session that was signed out of, if one is still there.
 pub(crate) fn settle_session(site: &str, session: &std::path::Path) -> crumpet_fetch::Result<()> {
     SIGNIN_WINDOW.settle(site, session)
@@ -318,8 +322,7 @@ impl App {
         // On a TV, the screen with every way there is to sign in.
         let tv = store.get_shell() == Shell::Tv;
         match store.get_page_sign_in() {
-            // (Elsewhere there are two ways, and what each reads: Settings has them.)
-            STEAM_PAGE if !tv => self.show_settings(ui, 4, 9),
+            STEAM_PAGE if !tv => self.steams_ways(ui),
             STEAM_PAGE if waiting => self.steam_cancel(ui),
             STEAM_PAGE => self.steam_signin_qr(ui),
             GOG_PAGE if waiting => self.gog_cancel(ui),
@@ -393,6 +396,7 @@ impl App {
                         gog_account::code_of(&line).ok_or_else(|| Error::Parse("GOG's answer could not be read.".into()))?
                     }
                 };
+                app.reading_gog(generation);
                 gog_account::library(app.catalog().http().as_ref(), &code).map(Some)
             },
             move |app, ui, result| {
@@ -490,15 +494,7 @@ impl App {
                 let Some(code) = app.phones_answer(What::Gog, &|| app.gog_play.keys.sign_in() == generation)? else {
                     return Ok(None);
                 };
-                // The codes have done their work; what follows takes a moment.
-                app.sign_in_asked();
-                app.on_ui(|ui| {
-                    let store = ui.global::<Store>();
-                    // (Unless Back was pressed just now.)
-                    if store.get_gog_state() == 3 {
-                        store.set_gog_state(1);
-                    }
-                });
+                app.reading_gog(generation);
                 gog_account::library(app.catalog().http().as_ref(), &code).map(Some)
             },
             move |app, ui, result| {
@@ -508,6 +504,31 @@ impl App {
                 app.gog_signed_in(ui, result);
             },
         );
+    }
+
+    /// GOG's sign-in is done, whichever way, and what the person owns is being read.
+    fn reading_gog(&self, generation: u64) {
+        self.reading(move |app| app.gog_play.keys.sign_in() == generation, |store| store.set_gog_state(READING));
+    }
+
+    /// A store's sign-in is done and its library is being read, which is shown from now on
+    /// (`show`), unless the sign-in was stopped just now (`going` says no).
+    pub(crate) fn reading(
+        &self,
+        going: impl Fn(&App) -> bool + Send + 'static,
+        show: impl Fn(&Store) + Send + 'static,
+    ) {
+        // The codes have done their work: an OK on its way was for them.
+        self.sign_in_asked();
+        let Some(app) = self.me.get().and_then(std::sync::Weak::upgrade) else { return };
+        self.on_ui(move |ui| {
+            if going(&app) {
+                let store = ui.global::<Store>();
+                store.set_reading_count(0);
+                store.set_reading_behind(false);
+                show(&store);
+            }
+        });
     }
 
     /// The whole screen is about to show a sign-in's codes: none yet.
@@ -641,6 +662,9 @@ impl App {
             self.gog_signin(ui);
         } else if store.get_epic_state() == 3 {
             self.epic_signin(ui);
+        } else {
+            // The library is being read, and goes on by itself.
+            store.set_reading_behind(true);
         }
     }
 
@@ -659,6 +683,10 @@ impl App {
             self.gog_cancel(ui);
         } else if store.get_epic_state() == 3 {
             self.epic_cancel(ui);
+        } else {
+            // Back from the library being read stops nothing: the person is signed in.
+            self.sign_in_asked();
+            store.set_reading_behind(true);
         }
     }
 
@@ -722,6 +750,18 @@ impl App {
         );
     }
 
+    /// Steam's two ways to sign in, on a desk or a phone: in Settings, or on Steam's own page
+    /// among the plugins where that is open.
+    fn steams_ways(self: &Arc<Self>, ui: &AppWindow) {
+        let store = ui.global::<Store>();
+        if store.get_page() != crate::plugins::PAGE || store.get_plugin().id != "steam" {
+            self.show_settings(ui, 4, 9);
+        }
+        if store.get_steam_state() == 0 {
+            self.steam_signin_qr(ui);
+        }
+    }
+
     /// Sign in to a store the way this layout does it: with the codes on a TV, in a window
     /// of the store's elsewhere.
     pub(crate) fn sign_in_to(self: &Arc<Self>, ui: &AppWindow, kind: SourceKind) {
@@ -729,7 +769,7 @@ impl App {
         match (kind, on_tv) {
             (SourceKind::GitHub, _) => self.github_signin_shown(ui),
             (SourceKind::Steam, true) => self.steam_signin_qr(ui),
-            (SourceKind::Steam, false) => self.steam_signin(ui),
+            (SourceKind::Steam, false) => self.steams_ways(ui),
             (SourceKind::Gog, true) => self.gog_signin_phone(ui),
             (SourceKind::Gog, false) => self.gog_signin(ui),
             (SourceKind::Epic, true) => self.epic_signin_phone(ui),

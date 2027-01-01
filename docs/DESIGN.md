@@ -474,7 +474,7 @@ all Crumpet Market keeps. Three ways are offered:
 
 - **A QR code** (`steam_qr.rs`), on any device: Crumpet Market draws Steam's sign-in code, the
   person scans it with the Steam app on their phone and approves there. On a TV the
-  code fills the screen. The short-lived key Steam returns is used once, to ask what
+  code is one of three cards of the same size. The short-lived key Steam returns is used once, to ask what
   the account owns, and dropped; it is never stored, cached or written into a
   message, and tests hold it to that.
 - **Posting a review** on Steam or GOG uses the same small window (`crumpet-fetch-signin`'s

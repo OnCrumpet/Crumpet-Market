@@ -5,7 +5,7 @@ import { Theme } from "theme.slint";
 import { Dropdown, VersionChoice, Store } from "types.slint";
 import { SettingsWords } from "settings-words.slint";
 import { TipsEntry } from "tips.slint";
-import { Callout, ChipRow, ChoiceChip, Button, Busy, ConfirmButton, Press, Toggle, ToggleRow, SafetyRows, SafetyTally, TextField } from "widgets.slint";
+import { Callout, ChipRow, ChoiceChip, Button, Busy, ConfirmButton, Press, Toggle, ToggleRow, SafetyRows, SafetyTally, TextField, WholeLine } from "widgets.slint";
 
 // A chip that can be pressed: category filters, recent searches.
 // One app out of several for the same service, chosen from a list that drops down.
@@ -110,12 +110,68 @@ export component KeysKept inherits VerticalLayout {
     }
 }
 
+// One way to sign in, of the two there are for Steam.
+component WayIn inherits Rectangle {
+    in property <string> name;
+    in property <string> about;
+    min-width: 0px;
+    preferred-width: 200px;
+    border-radius: Theme.corner-large;
+    background: Theme.bg;
+    border-width: 1px;
+    border-color: Theme.edge;
+    accessible-role: AccessibleRole.groupbox;
+    accessible-label: root.name;
+    VerticalLayout {
+        padding: 16px;
+        spacing: 12px;
+        alignment: start;
+        Text { text: root.name; color: Theme.text; font-size: Theme.text-label; font-weight: 700; wrap: word-wrap; }
+        @children
+        Text { text: root.about; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
+    }
+}
+
+component SteamByApp inherits WayIn {
+    name: @tr("With the Steam app");
+    about: SettingsWords.steam-phone;
+    HorizontalLayout {
+        alignment: start;
+        Rectangle {
+            width: 196px;
+            height: 196px;
+            border-radius: Theme.corner-large;
+            background: white;
+            accessible-role: AccessibleRole.image;
+            accessible-label: @tr("QR code to scan with the Steam app");
+            if Store.steam-qr.width > 0 : Image {
+                width: 180px;
+                height: 180px;
+                source: Store.steam-qr;
+                image-rendering: pixelated;
+            }
+            if Store.steam-qr.width == 0 : Busy { }
+        }
+    }
+    Text { text: Store.steam-qr-scanned ? @tr("Scanned. Approve it in the Steam app.") : @tr("Waiting for the Steam app…"); color: Theme.text; font-size: Theme.text-label; font-weight: 600; wrap: word-wrap; accessible-live-region: polite; }
+    Text { text: @tr("The code refreshes by itself."); color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
+}
+
+component SteamByPage inherits WayIn {
+    name: @tr("On this device");
+    about: @tr("Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself, and stays signed in so that it can bring them up to date about once a day, unseen. Your Steam sign-in stays in that window: Crumpet Market never gets it.");
+    HorizontalLayout {
+        alignment: start;
+        Button { text: @tr("Open Steam's page"); primary: false; clicked => { Store.steam-signin(); } }
+    }
+}
+
 // The accounts, each a card: in Settings, and on the page of the plugin each belongs to.
 export component SteamAccount inherits SettingsCard {
     in property <bool> compact;
     title: @tr("Steam");
     Text {
-        text: Store.steam-signed-in ? @tr("Signed in. Crumpet Market knows {} in your Steam library, marks them Owned, and shows how long you have played them.", Store.steam-summary) : Store.steam-state == 1 ? @tr("Sign in on Steam's page in the window that opened. Close it to stop.") : Store.steam-state == 2 ? @tr("Sign in on Steam's page in Crumpet Browser, then choose to share your library.") : Store.steam-state == 3 ? @tr("Scan this with the Steam app on your phone and approve the sign-in there.") : SettingsWords.steam;
+        text: Store.steam-signed-in ? @tr("Signed in. Crumpet Market knows {} in your Steam library, marks them Owned, and shows how long you have played them.", Store.steam-summary) : Store.steam-state == 1 ? @tr("Sign in on Steam's page in the window that opened. Close it to stop.") : Store.steam-state == 2 ? @tr("Sign in on Steam's page in Crumpet Browser, then choose to share your library.") : Store.steam-state == 3 ? @tr("Choose how to sign in:") : SettingsWords.steam;
         color: Theme.text-dim;
         font-size: Theme.text-body;
         wrap: word-wrap;
@@ -149,52 +205,20 @@ export component SteamAccount inherits SettingsCard {
         font-size: Theme.text-body;
         wrap: word-wrap;
     }
-    if (!Store.steam-signed-in || Store.steam-note != "") && Store.steam-state == 0 : VerticalLayout {
-        spacing: 10px;
-        HorizontalLayout {
-            spacing: 12px;
-            VerticalLayout {
-                alignment: center;
-                Button { primary: true; text: @tr("Sign in with a QR code"); min-width: 200px; accessible-label: @tr("Sign in to Steam with a QR code"); clicked => { Store.steam-signin-qr(); } }
-            }
-            if !compact : Text { horizontal-stretch: 1; text: SettingsWords.steam-phone; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; vertical-alignment: center; }
-        }
-        // (On a phone under its button: beside it was a column of one word a line.)
-        if compact : Text { text: SettingsWords.steam-phone; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
-        HorizontalLayout {
-            spacing: 12px;
-            VerticalLayout {
-                alignment: center;
-                Button { text: @tr("Sign in in a browser"); primary: false; min-width: 200px; accessible-label: @tr("Sign in to Steam in a browser"); clicked => { Store.steam-signin(); } }
-            }
-            if !compact : Text { horizontal-stretch: 1; text: @tr("Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself, and stays signed in so that it can bring them up to date about once a day, unseen. Your Steam sign-in stays in that window: Crumpet Market never gets it."); color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; vertical-alignment: center; }
-        }
-        if compact : Text { text: @tr("Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself, and stays signed in so that it can bring them up to date about once a day, unseen. Your Steam sign-in stays in that window: Crumpet Market never gets it."); color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
-    }
-    if Store.steam-state == 3 : HorizontalLayout {
+    if (!Store.steam-signed-in || Store.steam-note != "") && Store.steam-state == 0 : HorizontalLayout {
         alignment: start;
+        Button { primary: true; text: @tr("Sign in to Steam"); clicked => { Store.steam-signin-qr(); } }
+    }
+    // The two ways there are: side by side, and on a phone one under the other.
+    if Store.steam-state == 3 && !compact : HorizontalLayout {
         spacing: 16px;
-        Rectangle {
-            width: 216px;
-            height: 216px;
-            border-radius: Theme.corner-large;
-            background: white;
-            accessible-role: AccessibleRole.image;
-            accessible-label: @tr("QR code to scan with the Steam app");
-            if Store.steam-qr.width > 0 : Image {
-                width: 200px;
-                height: 200px;
-                source: Store.steam-qr;
-                image-rendering: pixelated;
-            }
-            if Store.steam-qr.width == 0 : Busy { }
-        }
-        VerticalLayout {
-            alignment: center;
-            spacing: 6px;
-            Text { text: Store.steam-qr-scanned ? @tr("Scanned. Approve it in the Steam app.") : @tr("Waiting for the Steam app…"); color: Theme.text; font-size: Theme.text-label; font-weight: 600; }
-            Text { text: @tr("The code refreshes by itself."); color: Theme.text-dim; font-size: Theme.text-small; }
-        }
+        SteamByApp { horizontal-stretch: 1; }
+        SteamByPage { horizontal-stretch: 1; }
+    }
+    if Store.steam-state == 3 && compact : VerticalLayout {
+        spacing: 12px;
+        SteamByApp { }
+        SteamByPage { }
     }
     // A review posted from here signed them in there, with nobody signed in above.
     if Store.steam-session-left && Store.steam-state == 0 : Text {
@@ -214,7 +238,7 @@ export component SteamAccount inherits SettingsCard {
 export component GogAccount inherits SettingsCard {
     title: @tr("GOG");
     Text {
-        text: Store.gog-signed-in ? @tr("Signed in. Crumpet Market knows {} in your GOG library and marks them Owned.", Store.gog-summary) : Store.gog-state == 1 ? @tr("Sign in on GOG's page in the window that opened. Close it to stop.") : SettingsWords.gog + " " + SettingsWords.gog-window;
+        text: Store.gog-signed-in ? @tr("Signed in. Crumpet Market knows {} in your GOG library and marks them Owned.", Store.gog-summary) : Store.gog-state == 1 ? @tr("Sign in on GOG's page in the window that opened. Close it to stop.") : Store.gog-state == 4 ? SettingsWords.reading-now("GOG") + "\n" + SettingsWords.reading-long : SettingsWords.gog + " " + SettingsWords.gog-window;
         color: Theme.text-dim;
         font-size: Theme.text-body;
         wrap: word-wrap;
@@ -249,7 +273,7 @@ export component GogAccount inherits SettingsCard {
 export component EpicAccount inherits SettingsCard {
     title: @tr("Epic Games");
     Text {
-        text: Store.epic-signed-in ? @tr("Signed in. Crumpet Market knows {} in your Epic library and marks them Owned.", Store.epic-summary) : Store.epic-state == 1 ? @tr("Sign in on Epic's page in the window that opened. Close it to stop.") : SettingsWords.epic + " " + SettingsWords.epic-window;
+        text: Store.epic-signed-in ? @tr("Signed in. Crumpet Market knows {} in your Epic library and marks them Owned.", Store.epic-summary) : Store.epic-state == 1 ? @tr("Sign in on Epic's page in the window that opened. Close it to stop.") : Store.epic-state == 4 ? SettingsWords.reading-now("Epic") + "\n" + SettingsWords.reading-long : SettingsWords.epic + " " + SettingsWords.epic-window;
         color: Theme.text-dim;
         font-size: Theme.text-body;
         wrap: word-wrap;
@@ -288,12 +312,32 @@ export component GitHubAccount inherits SettingsCard {
             width: parent.width;
             padding: 16px;
             spacing: 10px;
+            // (A phone cannot scan its own screen.)
+            if root.width > 450px && Store.signin-picture.width > 0 : HorizontalLayout {
+                alignment: start;
+                Rectangle {
+                    width: 136px;
+                    height: 136px;
+                    border-radius: Theme.corner-large;
+                    background: white;
+                    accessible-role: AccessibleRole.image;
+                    accessible-label: @tr("QR code to scan with your phone's camera");
+                    Image {
+                        width: 120px;
+                        height: 120px;
+                        source: Store.signin-picture;
+                        image-rendering: pixelated;
+                    }
+                }
+            }
             Text {
-                text: @tr("On this or any other device, open github.com/login/device and enter this code:");
+                text: root.width > 450px && Store.signin-picture.width > 0 ? @tr("Scan this with your phone, or open this page on any device:") : @tr("On this or any other device, open this page:");
                 color: Theme.text;
                 font-size: Theme.text-body;
                 wrap: word-wrap;
             }
+            WholeLine { text: SettingsWords.github-page; size: 20px; colour: Theme.accent; }
+            Text { text: @tr("Then enter this code:"); color: Theme.text; font-size: Theme.text-body; wrap: word-wrap; }
             Text {
                 text: Store.signin-code;
                 color: Theme.text;
