@@ -403,11 +403,15 @@ impl App {
         self.start_install(ui, waiting, false);
     }
 
-    /// Is this favourite one that "Install them all" is for: neither in the library nor
-    /// part of the system?
+    /// Is this favourite not on this device: neither in the library nor part of the system?
     pub(crate) fn is_missing(&self, state: &crate::state::State, id: &str) -> bool {
-        let not_from_here = |app: AppId| self.catalog().is_built_in(&app) || crate::not_yet::is(app.source);
-        state.installed(id).is_none() && !AppId::parse(id).is_some_and(not_from_here)
+        state.installed(id).is_none() && !AppId::parse(id).is_some_and(|app| self.catalog().is_built_in(&app))
+    }
+
+    /// Is it missing, and something "Install them all" can put in? (Not where its source has no
+    /// page yet: see `not_yet`.)
+    pub(crate) fn is_to_install(&self, state: &crate::state::State, id: &str) -> bool {
+        self.is_missing(state, id) && !AppId::parse(id).is_some_and(|app| crate::not_yet::is(app.source))
     }
 
     /// Install every favourite that is not installed yet, one after another, each the
@@ -422,7 +426,9 @@ impl App {
         let wanted: Vec<(AppId, String, bool)> = state
             .favourites
             .iter()
-            .filter(|app| self.is_missing(&state, &app.id) && !self.installing_is(&app.id) && !self.is_queued(&app.id))
+            .filter(|app| {
+                self.is_to_install(&state, &app.id) && !self.installing_is(&app.id) && !self.is_queued(&app.id)
+            })
             .filter_map(|app| Some((AppId::parse(&app.id)?, app.name.clone(), app.brought)))
             .collect();
         // (One of a project's several apps may be here by another of its ids.)

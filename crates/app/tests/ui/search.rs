@@ -1959,6 +1959,7 @@ fn what_another_crumpet_app_saved_is_listed_but_has_no_page_yet() {
         assert_eq!(s.store().get_library().row_count(), 2, "{shell:?}");
         // Nothing of it can be installed from here, so "Install them all" does not count it.
         assert_eq!(s.store().get_favourites_to_install(), 0, "{shell:?}");
+        assert!(!s.store().get_favourites().row_data(0).unwrap().installed, "{shell:?}: it is not here");
         for id in ["itch:quillworks/lantern-hollow", "freetogame:1"] {
             s.app.open(&s.ui, id);
             assert!(!s.store().get_details_open(), "{shell:?}: {id}");
