@@ -1430,9 +1430,14 @@ impl App {
             Shell::Tv => ModelRc::default(),
             _ => store.get_favourites(),
         };
-        for cards in
-            [favourites, store.get_picks(), store.get_add_ons(), store.get_also_installed(), store.get_updates_ready()]
-        {
+        for cards in [
+            favourites,
+            store.get_picks(),
+            store.get_add_ons(),
+            store.get_made_for_it(),
+            store.get_also_installed(),
+            store.get_updates_ready(),
+        ] {
             for card in cards.iter() {
                 owned.remove(card.id.as_str());
                 shown.push(card.id.to_string());
@@ -1950,6 +1955,7 @@ impl App {
         self.repaint_shelf(ui);
         repaint(store.get_favourites());
         repaint(store.get_add_ons());
+        repaint(store.get_made_for_it());
         repaint(store.get_also_installed());
         repaint(store.get_updates_ready());
         for library in [store.get_library(), store.get_everything()] {

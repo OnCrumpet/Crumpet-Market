@@ -5,7 +5,7 @@ import { GiveawayBanner } from "@CrumpetKit";
 import { Theme } from "theme.slint";
 import { AppCard, Section, Store } from "types.slint";
 import { AppIcon, Button, Busy, Chip, ChipRow, ChoiceChip, EmptyState, ProgressBar, SearchField, Appear, FadeIn, Press, LimitBanner, InstallCorner } from "widgets.slint";
-import { CardLook, ActivityStrip, OnePick, AppTile, NotOffered, ResultRow, KindFilter, ResultOrder, SourceBrowser, SourceFilter, Picks, SaleBanner, NewVersionBanner, SideBySide, NewsPanel, ReviewPanel, SourcesPanel, RoomPanel, TopChart, UpdatesBanner, Welcome } from "lists.slint";
+import { CardLook, ActivityStrip, OnePick, AppTile, NotOffered, ResultRow, UnderLine, KindFilter, ResultOrder, SourceBrowser, SourceFilter, Picks, SaleBanner, NewVersionBanner, SideBySide, NewsPanel, ReviewPanel, SourcesPanel, RoomPanel, TopChart, UpdatesBanner, Welcome } from "lists.slint";
 import { HomeTabs } from "home-tabs.slint";
 import { Air, ListenBody, SoundBar } from "listen.slint";
 import { CategoryBanner, CategoryGrid, CategoryMark, GameKinds } from "categories.slint";
@@ -799,11 +799,14 @@ export component DesktopShell inherits Rectangle {
                                     // found; a kind or a source browsed in full stays a grid.
                                     if Store.results.length > 0 && Store.results[0].matched != "" : VerticalLayout {
                                         spacing: 10px;
-                                        for app in Store.results : ResultRow {
-                                            app: app;
-                                            narrow: root.width < 1080px;
-                                            pointed => { Store.results-held = true; }
-                                            clicked => { if (!Store.results-just-moved) { Store.open(app.id); } }
+                                        for app[i] in Store.results : HorizontalLayout {
+                                            if app.under : UnderLine { width: 44px; above: 10px; goes-on: i + 1 < Store.results.length && Store.results[i + 1].under; }
+                                            ResultRow {
+                                                app: app;
+                                                narrow: root.width < 1080px;
+                                                pointed => { Store.results-held = true; }
+                                                clicked => { if (!Store.results-just-moved) { Store.open(app.id); } }
+                                            }
                                         }
                                     }
                                     if Store.results.length == 0 || Store.results[0].matched == "" : CardGrid { apps: Store.results; }

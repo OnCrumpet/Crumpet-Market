@@ -236,6 +236,31 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     crumpet_fetch::icons::forget_moved(&dirs.cache.join("icons"));
     crumpet_fetch::icons::forget_small(&dirs.cache.join("icons"));
     crumpet_fetch::icons::forget_google_plays(&dirs.cache.join("icons"));
+    // Only the real computer runs a server: elsewhere they are pretended.
+    let place: Option<Arc<dyn crumpet_fetch_install::servers::Place>> = match &options.place {
+        Some(place) => Some(place.clone()),
+        // (Windows, a Mac and a phone have other computers to run them on.)
+        None if platform.os != crumpet_fetch::platform::Os::Linux => None,
+        None if real && cfg!(target_os = "linux") => {
+            let here = crumpet_fetch_install::servers::Here { elevate: dirs.elevate.clone() };
+            Some(Arc::new(crumpet_fetch_install::servers::Computer(Arc::new(here))))
+        }
+        None => Some(Arc::new(crumpet_fetch_install::servers::Pretend::default())),
+    };
+    let reach: Arc<dyn crumpet_fetch_install::servers::Reach> = match &options.reach {
+        Some(reach) => reach.clone(),
+        None if real => Arc::new(crumpet_fetch_install::servers::AtHome),
+        None => Arc::new(crate::home_server::PretendHome::default()),
+    };
+    let sunshine: Option<Arc<dyn crumpet_fetch_install::servers::sunshine::Host>> = match &options.sunshine {
+        Some(sunshine) => Some(sunshine.clone()),
+        None if platform.os == crumpet_fetch::platform::Os::Android => None,
+        None if real => {
+            let here = crumpet_fetch_install::servers::Here { elevate: dirs.elevate.clone() };
+            Some(Arc::new(crumpet_fetch_install::servers::sunshine::Sunshine::here(Arc::new(here))))
+        }
+        None => Some(Arc::new(crumpet_fetch_install::servers::sunshine::Pretend::default())),
+    };
     let host: Arc<dyn crumpet_fetch_install::os::Host> = match &options.host {
         Some(host) => host.clone(),
         None if pretend => Arc::new(crumpet_fetch_install::os::demo_host(&platform)),
@@ -299,6 +324,8 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         details_generation: AtomicU64::new(0),
         switch_generation: AtomicU64::new(0),
         install_when_loaded: Mutex::new(None),
+        aur_update: Mutex::new(None),
+        makes_way_said: Mutex::default(),
         toast_generation: Arc::new(AtomicU64::new(0)),
         best_order: Mutex::new(None),
         results_moves: Arc::new(AtomicU64::new(0)),
@@ -416,6 +443,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         steam_libraries: options.steam_libraries.clone(),
         result_filter: Mutex::new(None),
         result_refine: Mutex::new((0, false)),
+        laid_out_for: Mutex::default(),
         tags_from: Mutex::new(None),
         pinned: Mutex::new(None),
         alternate_versions: Mutex::new(HashMap::new()),
@@ -486,6 +514,11 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         prices_asked: Mutex::new(None),
         asking_prices: std::sync::atomic::AtomicBool::new(false),
         gog_wishlist_asked: Mutex::new(None),
+        homes: crate::home_server::Homes::new(place, reach),
+        home_servers: Mutex::default(),
+        sunshine,
+        sunshine_seen: Mutex::default(),
+        sunshine_watched: Default::default(),
         extras_shown: Mutex::new(Vec::new()),
         extras_fetching: Mutex::new(Default::default()),
         playing: Mutex::new(Default::default()),
@@ -597,6 +630,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     app.restore_known_sources();
     app.take_over(&ui);
     app.scan_installed(&ui);
+    app.find_servers();
     *app.steam.write().unwrap() = app.state().shared.steam;
     *app.gog.write().unwrap() = app.state().shared.gog;
     *app.epic.write().unwrap() = app.state().shared.epic;
@@ -1152,6 +1186,8 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         // Switched off: a Comet already running is left to end with its game.
         app.refresh_settings(ui);
     });
+    on!(on_server_press, |app, ui, key| { app.press_server(ui, &key) });
+    on!(on_server_answer, |app, ui| { app.answer_server(ui) });
     on!(on_download_extra, |app, ui, index| { app.download_extra(ui, index) });
     on!(on_set_gamepad, |app, ui, on| {
         app.update_state(ui, |state| state.settings.ignore_gamepad = !on);

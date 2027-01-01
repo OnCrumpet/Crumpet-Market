@@ -6,7 +6,7 @@ import { CategoryFace, CategoryMark } from "categories.slint";
 import { Sounds } from "@CrumpetKit";
 import { Theme } from "theme.slint";
 import { AppCard, NewsRow, PickLook, PluginRow, ReviewStore, Section, SourceTile, Store, PreviewChip, TvWay, CompareCell, CompareSource, SourceTab } from "types.slint";
-import { Whole, AppIcon, Busy, FadeIn, InstallCorner, Marquee, ProgressBar, SafetyRows, SecondRing, SummaryLines } from "widgets.slint";
+import { Whole, AppIcon, Busy, FadeIn, InstallCorner, Marquee, ProgressBar, SafetyRows, SecondRing, SummaryLines, WholeLine } from "widgets.slint";
 import { AppArtCard, CardFace, CardLook, CardSaid, CheckSaid, CornerPill, StarsSaid, OriginMark, PickWords, Price, PriceTag, SourceChip, TagChips, TorrentChip, SourceFit, SourceWords } from "lists.slint";
 import { SettingsWords } from "settings-words.slint";
 import { TipsWords, TipPicture } from "tips.slint";
@@ -956,6 +956,22 @@ component TvButton inherits Rectangle {
     }
 }
 
+// Something to add to the app whose page is open, as a large card.
+component TvAddOn inherits AppArtCard {
+    in property <length> u;
+    tv: true;
+    facts: CardSaid.added(self.app);
+    lines: 3;
+    pad: 6 * root.u;
+    small: 12 * root.u;
+    body: 12 * root.u;
+    name: 15 * root.u;
+    corner: 10 * root.u;
+    icon: 28 * root.u;
+    edge: 1 * root.u;
+    accessible-item-index: self.focused ? TvTold.page : -1;
+}
+
 // One row of the "More" list of an app's page: what it is, and beside it a few
 // words more (its price, where it is from, what kind of row it is).
 component TvMoreRow inherits Rectangle {
@@ -1049,9 +1065,81 @@ component TvCompareFact inherits Rectangle {
     }
 }
 
+// One thing to press for an app for a home server: what it is, what it means under it, and
+// at its end the switch, or what pressing it does.
+component TvServerRow inherits Rectangle {
+    in property <length> u;
+    in property <string> name;
+    in property <string> note;
+    in property <string> does;
+    in property <bool> switch;
+    in property <bool> on;
+    in property <bool> enabled: true;
+    in property <bool> focused;
+    callback clicked;
+    border-radius: 10 * u;
+    background: root.focused ? Theme.surface-2 : Theme.surface;
+    border-width: root.focused ? 2 * u : 0.5 * u;
+    border-color: root.focused ? Theme.focus : Theme.stroke;
+    clip: true;
+    accessible-role: button;
+    accessible-label: root.name;
+    accessible-description: root.note + (root.does != "" ? ". " + root.does : "");
+    accessible-enabled: root.enabled;
+    accessible-checkable: root.switch;
+    accessible-checked: root.on;
+    accessible-item-index: root.focused ? TvTold.page : -1;
+    accessible-action-default => { root.clicked(); }
+    TouchArea { clicked => { root.clicked(); } }
+    HorizontalLayout {
+        padding-left: 14 * u;
+        padding-right: 14 * u;
+        spacing: 12 * u;
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            spacing: 1 * u;
+            Text { text: root.name; color: root.enabled ? Theme.text : Theme.text-dim; font-size: 13 * u; font-weight: 600; overflow: elide; }
+            if root.note != "" : Text { text: root.note; color: Theme.text-dim; font-size: 10.5 * u; wrap: word-wrap; overflow: elide; max-height: 28 * u; }
+        }
+        if root.switch : Text { text: root.on ? @tr("On") : @tr("Off"); color: root.on ? Theme.ok : Theme.text-dim; font-size: 13 * u; font-weight: 700; vertical-alignment: center; }
+        if root.does != "" : Text { text: root.does + "  ›"; color: Theme.text; font-size: 12 * u; font-weight: 700; vertical-alignment: center; }
+    }
+}
+
+// One of the ways to sign in, side by side on the screen below and all of a size. The one that
+// is done on the TV itself is pressed: the whole card is its button.
+component TvWayIn inherits Rectangle {
+    in property <length> u;
+    in property <bool> tight;
+    in property <string> name;
+    in property <string> about;
+    in property <bool> pressed-here;
+    in property <bool> enabled: true;
+    callback clicked;
+    border-radius: 16 * u;
+    background: root.pressed-here ? Theme.surface-2 : Theme.surface;
+    border-width: root.pressed-here ? 3 * u : 0.5 * u;
+    border-color: root.pressed-here ? Theme.focus : Theme.stroke;
+    if root.pressed-here : TouchArea {
+        enabled: root.enabled;
+        clicked => { root.clicked(); }
+    }
+    VerticalLayout {
+        padding: (root.tight ? 12 : 18) * u;
+        spacing: (root.tight ? 7 : 10) * u;
+        Text { text: root.name; color: Theme.text; font-size: (root.tight ? 15 : 19) * u; font-weight: 800; wrap: word-wrap; accessible-role: none; }
+        Text { text: root.about; color: Theme.text; font-size: (root.tight ? 11 : 13) * u; wrap: word-wrap; accessible-role: none; }
+        // (What is left over goes here, so that the cards' pictures stand in one line.)
+        Rectangle { vertical-stretch: 1; }
+        @children
+    }
+}
+
 // Signing in to one of the accounts, over the whole screen, with every way there is at
-// once: a code to scan, a link with a code to type on any device, and OK for signing in
-// on the TV itself. The same screen for every account; Back stops it.
+// once: on the TV itself, a code to scan, a link with a code to type on any device. The same
+// screen for every account; Back stops it. While the library is read after that, what has
+// been read: OK and Back both leave it to go on by itself.
 component TvSignIn inherits Rectangle {
     in property <length> u;
     in property <bool> tight;
@@ -1067,76 +1155,143 @@ component TvSignIn inherits Rectangle {
     in property <bool> sealed;
     // No phone can reach this device.
     in property <bool> unreachable;
-    property <length> side: (root.tight ? 220 : 280) * u;
+    // Why there is no code: signing in here is still possible.
+    in property <string> problem;
+    // Signed in, and the library is being read.
+    in property <bool> reading;
+    // Which of the other two ways there are, once their codes have come.
+    property <bool> scans: !root.unreachable && root.picture.width > 0;
+    property <bool> types: !root.unreachable && root.code != "";
+    property <length> margin: (root.tight ? 16 : 40) * u;
+    property <length> gap: (root.tight ? 10 : 16) * u;
+    property <length> card: (root.width - 2 * root.margin - 2 * root.gap) / 3;
+    property <length> inside: root.card - (root.tight ? 24 : 36) * u;
+    property <length> side: min(root.inside, (root.tight ? 130 : 180) * u);
     background: Theme.bg;
     // (No name of its own for a screen reader: that would hide the button in it.)
     TouchArea { }
-    HorizontalLayout {
+    if root.reading : VerticalLayout {
+        x: (parent.width - self.width) / 2;
+        width: min(560 * u, parent.width - 2 * root.margin);
         alignment: center;
-        spacing: (root.tight ? 24 : 40) * u;
-        if root.picture.width > 0 : VerticalLayout {
+        spacing: 12 * u;
+        Text { text: SettingsWords.reading(root.store); color: Theme.text; font-size: 30 * u; font-weight: 800; wrap: word-wrap; horizontal-alignment: center; accessible-live-region: polite; }
+        if root.store == "Epic" && Store.reading-count > 0 : Text { text: SettingsWords.read-so-far; color: Theme.accent; font-size: 18 * u; font-weight: 700; horizontal-alignment: center; }
+        HorizontalLayout { alignment: center; Busy { } }
+        Text { text: SettingsWords.reading-long; color: Theme.text; font-size: 14 * u; wrap: word-wrap; horizontal-alignment: center; }
+        HorizontalLayout {
             alignment: center;
-            Rectangle {
-                width: root.side;
-                height: root.side;
-                border-radius: 14 * u;
-                background: Theme.tv-qr-paper;
-                accessible-role: AccessibleRole.image;
-                accessible-label: root.by-steam ? @tr("QR code to scan with the Steam app") : @tr("QR code to scan with your phone's camera");
-                Image {
-                    width: root.side - 24 * u;
-                    height: root.side - 24 * u;
-                    source: root.picture;
-                    image-rendering: pixelated;
+            padding-top: 6 * u;
+            TvButton {
+                u: root.u;
+                primary: true;
+                focused: true;
+                layer: TvTold.sign-in;
+                text: @tr("Carry on meanwhile");
+                clicked => { Store.sign-in-here(); }
+            }
+        }
+    }
+    if !root.reading : VerticalLayout {
+        alignment: center;
+        spacing: (root.tight ? 10 : 16) * u;
+        Text { text: @tr("Sign in to {}", root.store); color: Theme.text; font-size: (root.tight ? 24 : 30) * u; font-weight: 800; horizontal-alignment: center; overflow: elide; }
+        HorizontalLayout {
+            alignment: center;
+            spacing: root.gap;
+            TvWayIn {
+                width: root.card;
+                u: root.u;
+                tight: root.tight;
+                pressed-here: true;
+                enabled: root.ready && !Store.sign-in-fetching;
+                name: Store.handheld ? @tr("Sign in on this handheld") : @tr("Sign in on this TV");
+                // (GitHub's and an added store's code has to be typed there, and this screen
+                // is under the browser's then.)
+                about: @tr("{}'s own page opens here.", root.store) + (Store.tv-browser ? " " + @tr("Type here, or on your phone.") : "") + (!root.sealed && !root.by-steam && root.ready ? " " + @tr("There, you are asked for the code on this screen: note it first.") : "");
+                clicked => { Store.sign-in-here(); }
+                accessible-role: button;
+                accessible-label: self.name;
+                accessible-description: self.about;
+                accessible-enabled: self.enabled;
+                accessible-item-index: TvTold.sign-in;
+                accessible-action-default => { if (self.enabled) { self.clicked(); } }
+                // A TV, drawn: what stands here beside the other two's codes.
+                Rectangle {
+                    height: root.side;
+                    Rectangle {
+                        y: parent.height * 0.14;
+                        width: root.side * 0.92;
+                        height: root.side * 0.56;
+                        border-radius: 10 * u;
+                        border-width: 5 * u;
+                        border-color: Theme.accent;
+                        Text { text: @tr("OK"); color: Theme.accent; font-size: root.side * 0.2; font-weight: 800; accessible-role: none; }
+                    }
+                    Rectangle { y: parent.height * 0.76; width: root.side * 0.4; height: 5 * u; border-radius: 2.5 * u; background: Theme.accent; }
                 }
+            }
+            if root.scans : TvWayIn {
+                accessible-role: groupbox;
+                accessible-label: self.name;
+                accessible-description: self.about;
+                width: root.card;
+                u: root.u;
+                tight: root.tight;
+                name: root.by-steam ? @tr("With the Steam app") : @tr("Scan with your phone");
+                about: root.by-steam ? @tr("Open the Steam app on your phone, scan this code and approve the sign-in there.") : root.sealed ? @tr("Sign in on the page it opens. That page tells you what to copy and paste at the end.") : root.ready ? @tr("Then enter the code on this screen.") : "";
+                Rectangle {
+                    height: root.side;
+                    Rectangle {
+                        width: root.side;
+                        height: root.side;
+                        border-radius: 10 * u;
+                        background: Theme.tv-qr-paper;
+                        accessible-role: AccessibleRole.image;
+                        accessible-label: root.by-steam ? @tr("QR code to scan with the Steam app") : @tr("QR code to scan with your phone's camera");
+                        Image {
+                            width: root.side - 16 * u;
+                            height: root.side - 16 * u;
+                            source: root.picture;
+                            image-rendering: pixelated;
+                        }
+                    }
+                }
+            }
+            if root.types : TvWayIn {
+                accessible-role: groupbox;
+                accessible-label: self.name;
+                width: root.card;
+                u: root.u;
+                tight: root.tight;
+                name: @tr("On any other device");
+                // (Above the address itself, not with the other cards' longer words.)
+                Text { text: @tr("Open this page:"); color: Theme.text; font-size: (root.tight ? 11 : 13) * u; wrap: word-wrap; }
+                WholeLine { text: root.page; size: (root.tight ? 15 : 20) * u; colour: Theme.accent; }
+                Text { text: @tr("Then enter this code:"); color: Theme.text; font-size: (root.tight ? 11 : 13) * u; wrap: word-wrap; }
+                WholeLine { text: root.code; size: (root.tight ? 26 : 34) * u; told: @tr("Sign-in code {}", root.code); }
+                Rectangle { vertical-stretch: 1; }
             }
         }
         VerticalLayout {
-            alignment: center;
-            spacing: 10 * u;
-            width: (root.tight ? 340 : 440) * u;
-            Text { text: @tr("Sign in to {}", root.store); color: Theme.text; font-size: 30 * u; font-weight: 800; wrap: word-wrap; }
-            if root.code != "" : Text { text: root.by-steam ? @tr("Scan this with the Steam app on your phone, or open {} and enter this code:", root.page) : @tr("Scan this with your phone, or open {} and enter this code:", root.page); color: Theme.text; font-size: 15 * u; wrap: word-wrap; }
-            if root.code == "" && root.by-steam && root.picture.width > 0 : Text { text: @tr("Open the Steam app on your phone, scan this code and approve the sign-in there."); color: Theme.text; font-size: 15 * u; wrap: word-wrap; }
-            if root.code != "" : Text {
-                text: root.code;
-                color: Theme.text;
-                font-size: (root.code.character-count > 12 ? (root.tight ? 22 : 29) : 36) * u;
-                font-weight: 800;
-                letter-spacing: (root.code.character-count > 12 ? 1 : 3) * u;
-                wrap: char-wrap;
-                accessible-label: @tr("Sign-in code {}", root.code);
-            }
-            if root.unreachable : Text { text: Store.handheld ? @tr("A phone cannot reach this handheld: no home network was found. Sign in on this handheld instead.") : @tr("A phone cannot reach this TV: no home network was found. Sign in on this TV instead."); color: Theme.warn; font-size: 14 * u; wrap: word-wrap; }
+            padding-left: root.margin;
+            padding-right: root.margin;
+            spacing: 6 * u;
+            if root.unreachable : Text { text: Store.handheld ? @tr("A phone cannot reach this handheld: no home network was found. Sign in on this handheld instead.") : @tr("A phone cannot reach this TV: no home network was found. Sign in on this TV instead."); color: Theme.warn; font-size: 14 * u; wrap: word-wrap; horizontal-alignment: center; }
             if !root.unreachable || root.by-steam : Text {
-                text: !root.ready || Store.sign-in-fetching || (root.picture.width == 0 && root.code == "") ? @tr("One moment…")
+                text: root.problem != "" ? root.problem : !root.ready || Store.sign-in-fetching || (root.picture.width == 0 && root.code == "") ? @tr("One moment…")
                     : root.by-steam && Store.steam-qr-scanned ? @tr("Scanned. Approve it in the Steam app.")
                     : @tr("Waiting for you. This page updates by itself.");
                 color: Theme.accent;
                 font-size: 14 * u;
                 font-weight: 700;
                 wrap: word-wrap;
+                horizontal-alignment: center;
                 accessible-live-region: polite;
             }
-            if root.by-steam : Text { text: @tr("Steam gives Crumpet Market a key to your account. Crumpet Market uses it once to read what you own, then throws it away."); color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
-            if root.by-steam && root.code != "" : Text { text: @tr("Steam changes this code about every 20 seconds. The one you began to type still works for a moment."); color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
-            if root.sealed && !root.unreachable : Text { text: Store.handheld ? @tr("What your phone sends is sealed with a key made from this code, which only this handheld has: enter it nowhere else. Both must be on the same home network.") : @tr("What your phone sends is sealed with a key made from this code, which only this TV has: enter it nowhere else. Both must be on the same home network."); color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
-            HorizontalLayout {
-                padding-top: 6 * u;
-                alignment: start;
-                TvButton {
-                    u: root.u;
-                    primary: true;
-                    focused: true;
-                    enabled: root.ready && !Store.sign-in-fetching;
-                    layer: TvTold.sign-in;
-                    text: Store.handheld ? @tr("Sign in on this handheld") : @tr("Sign in on this TV");
-                    clicked => { Store.sign-in-here(); }
-                }
-            }
-            // (There the code has to be typed, and this screen is under the browser's.)
-            if !root.sealed && !root.by-steam && root.ready : Text { text: @tr("There, you are asked for the code above: note it first."); color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
-            Text { text: @tr("Press Back to stop."); color: Theme.text-dim; font-size: 12 * u; }
+            if root.by-steam : Text { text: @tr("Steam gives Crumpet Market a key to your account. Crumpet Market uses it once to read what you own, then throws it away.") + (root.code != "" ? " " + @tr("Steam changes this code about every 20 seconds. The one you began to type still works for a moment.") : ""); color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; horizontal-alignment: center; }
+            if root.sealed && !root.unreachable : Text { text: Store.handheld ? @tr("What your phone sends is sealed with a key made from this code, which only this handheld has: enter it nowhere else. Both must be on the same home network.") : @tr("What your phone sends is sealed with a key made from this code, which only this TV has: enter it nowhere else. Both must be on the same home network."); color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; horizontal-alignment: center; }
+            Text { text: @tr("Press Back to stop."); color: Theme.text-dim; font-size: 12 * u; horizontal-alignment: center; }
         }
     }
 }
@@ -2446,6 +2601,17 @@ export component TvShell inherits Rectangle {
     pure function signing-in(id: string) -> bool {
         return id == "github" ? Store.signin-state != 0 : id == "steam" ? Store.steam-state != 0 : id == "gog" ? Store.gog-state != 0 : id == "epic" ? Store.epic-state != 0 : false;
     }
+    // Is its library being read? Stopping that throws a finished sign-in away: it takes two presses.
+    pure function reading-it(id: string) -> bool {
+        return id == "gog" ? Store.gog-state == 4 : id == "epic" ? Store.epic-state == 4 : false;
+    }
+    property <int> read-now: (Store.gog-state == 4 ? 1 : 0) + (Store.epic-state == 4 ? 2 : 0);
+    // (Read by now: an OK on its way was for the screen that said so, which has gone, or was
+    // the second one for stopping it. It is not for what stands there now.)
+    changed read-now => {
+        root.armed = -1;
+        root.just-moved = true;
+    }
     // The same for the places asked about an app: F-Droid's is there with F-Droid.
     property <int> info-here: Store.information.length;
     property <int> info-before: 0;
@@ -2679,14 +2845,28 @@ export component TvShell inherits Rectangle {
     // What is typed on the keyboard for a setting: which one (`typing`: 1 to 3
     // qBittorrent's address, name and password, 4 and 5 the address and key of
     // Prowlarr or Jackett, 6 a store to add, 7 a plugin, 8 a synced folder,
-    // 10 a package of Arch's, 11 the downloads folder, 12 a station or a show), and what was typed for
-    // those that are sent together.
+    // 10 a package of Arch's, 11 the downloads folder, 12 a station or a show,
+    // 13 a game of a store's own page in the Library, 14 what a server asks for, one field
+    // after the other), and what was typed for those that are sent together.
     property <int> typing: 0;
     property <string> qb-addr: Store.qbittorrent-address;
     property <string> qb-name: Store.qbittorrent-name;
     property <string> qb-pass;
     property <string> ix-addr: Store.indexers-address;
     property <string> ix-key;
+    // Which of the server's fields, and that it asks: it does so by itself too.
+    property <int> sv-field: 0;
+    property <string> sv-form: Store.server.form;
+    changed sv-form => {
+        if (root.sv-form != "" && !root.osk) {
+            root.sv-ask(0);
+        }
+    }
+    function sv-ask(field: int) {
+        root.sv-field = field;
+        root.kept-for = 0;
+        root.type-setting(14, Store.server-fields[field].secret ? "" : Store.server-fields[field].value);
+    }
     // What was typed when Back put the keyboard away, and for which setting: there
     // again when that one is opened again, until Settings is left.
     property <int> kept-for: 0;
@@ -2704,7 +2884,7 @@ export component TvShell inherits Rectangle {
         Store.tv-typed = root.kept-for == which ? root.kept-words : start;
         Store.osk-target = 5;
         // qBittorrent's password and the indexers' key are secrets.
-        Store.osk-secret = which == 3 || which == 5;
+        Store.osk-secret = which == 3 || which == 5 || (which == 14 && Store.server-fields[root.sv-field].secret);
         Store.osk-open();
         root.osk = true;
     }
@@ -2734,6 +2914,13 @@ export component TvShell inherits Rectangle {
             Air.look();
         } else if (root.typing == 13) {
             Shelf.search(Store.tv-typed);
+        } else if (root.typing == 14 && Store.tv-typed != "") {
+            Store.server-fields[root.sv-field].value = Store.tv-typed;
+            if (root.sv-field + 1 < Store.server-fields.length) {
+                root.sv-ask(root.sv-field + 1);
+                return;
+            }
+            Store.server-answer();
         }
         Store.tv-typed = "";
         root.typing = 0;
@@ -2897,7 +3084,11 @@ export component TvShell inherits Rectangle {
             Store.open-plugin(Store.app-plugins[root.sys-row - root.r-apps].id);
             root.tab-go(10);
         } else if (root.sys-row >= root.r-accounts && root.sys-row < root.r-apps) {
-            if (Store.account-plugins[root.sys-row - root.r-accounts].account != 2 || root.signing-in(Store.account-plugins[root.sys-row - root.r-accounts].id)) {
+            if (root.reading-it(Store.account-plugins[root.sys-row - root.r-accounts].id)) {
+                if (root.confirmed(root.sys-row)) {
+                    Store.plugin-sign-in(Store.account-plugins[root.sys-row - root.r-accounts].id);
+                }
+            } else if (Store.account-plugins[root.sys-row - root.r-accounts].account != 2 || root.signing-in(Store.account-plugins[root.sys-row - root.r-accounts].id)) {
                 Store.plugin-sign-in(Store.account-plugins[root.sys-row - root.r-accounts].id);
             } else if (root.confirmed(root.sys-row)) {
                 Store.plugin-sign-out(Store.account-plugins[root.sys-row - root.r-accounts].id);
@@ -2957,7 +3148,11 @@ export component TvShell inherits Rectangle {
         } else if (root.sys-row >= root.r-wa && root.sys-row < root.r-accounts) {
             root.windows-ok(Math.floor((root.sys-row - root.r-wa) / 4), Math.mod(root.sys-row - root.r-wa, 4));
         } else if (root.sys-row == root.r-epic && root.c-epic > 0) {
-            if (Store.epic-state != 0) {
+            if (Store.epic-state == 4) {
+                if (root.confirmed(root.r-epic)) {
+                    Store.epic-cancel();
+                }
+            } else if (Store.epic-state != 0) {
                 Store.epic-cancel();
             } else if (Store.epic-signed-in) {
                 if (root.confirmed(root.r-epic)) {
@@ -2967,7 +3162,11 @@ export component TvShell inherits Rectangle {
                 Store.epic-signin-phone();
             }
         } else if (root.sys-row == root.r-gog && root.c-gog > 0) {
-            if (Store.gog-state != 0) {
+            if (Store.gog-state == 4) {
+                if (root.confirmed(root.r-gog)) {
+                    Store.gog-cancel();
+                }
+            } else if (Store.gog-state != 0) {
                 Store.gog-cancel();
             } else if (Store.gog-signed-in) {
                 if (root.confirmed(root.r-gog)) {
@@ -3300,7 +3499,7 @@ export component TvShell inherits Rectangle {
     property <bool> need-base: root.has-rel && !Store.add-on-to.installed && Store.installed-version == "" && !root.busy && !root.paused && !root.waiting && Store.details-error == "";
     // Reading down what is under a tab, the top of the page makes way: a slim
     // line with the app's name and its main button stays.
-    property <bool> slim: root.sec != 0 && root.sec != 7 && root.c-top > 0;
+    property <bool> slim: root.sec != 0 && root.sec != 7 && (root.c-top > 0 || root.sec == 16);
     // In the band, where the two figures are otherwise: a word on what is going
     // on, when something is.
     // Short because a store said to stop asking: what Home's banner of it says, in
@@ -3313,6 +3512,7 @@ export component TvShell inherits Rectangle {
         : root.waiting ? @tr("It starts when the download before it has finished.")
         : root.failed ? Store.install-message
         : root.main-off && Store.unavailable != "" ? Store.unavailable
+        : Store.makes-way != "" && !Store.details-loading ? Store.makes-way
         : Store.installed-elsewhere != "" ? @tr("Installed from {}", Store.installed-elsewhere) : "";
     // A handheld's screen, or a TV's drawn larger: no more room there than is needed.
     property <bool> band-short: root.width < 900 * u;
@@ -3467,7 +3667,7 @@ export component TvShell inherits Rectangle {
     property <int> first-act: root.main-idle && root.n-second > 0 ? 1 : 0;
     property <int> eff-act: max(root.act, root.first-act);
     pure function second-text(kind: int) -> string {
-        return kind == 1 ? @tr("Open") : kind == 2 ? @tr("Pause") : kind == 3 || kind == 4 ? @tr("Cancel") : kind == 5 ? (root.need-base ? (Store.app.price == "" || Store.app.price == @tr("Free") ? @tr("Get anyway") : @tr("Buy anyway")) : root.main-action == @tr("Open its store page") ? @tr("Store page") : root.main-action) : kind == 6 ? @tr("Store page") : kind == 7 ? @tr("Resume") : kind == 8 ? @tr("Take it out") : kind == 9 ? @tr("See the log") : kind == 11 ? @tr("More ways") : kind == 12 ? (Store.page-sign-in-state != 0 ? @tr("Stop waiting") : @tr("Own it on {}? Sign in", root.sign-in-name)) : kind == 10 ? @tr("Manage") : "";
+        return kind == 1 ? @tr("Open") : kind == 2 ? @tr("Pause") : kind == 3 || kind == 4 ? @tr("Cancel") : kind == 5 ? (root.need-base ? (Store.app.price == "" || Store.app.price == @tr("Free") ? @tr("Get anyway") : @tr("Buy anyway")) : root.main-action == @tr("Open its store page") ? @tr("Store page") : root.main-action) : kind == 6 ? @tr("Store page") : kind == 7 ? @tr("Resume") : kind == 8 ? @tr("Take it out") : kind == 9 ? @tr("See the log") : kind == 11 ? @tr("More ways") : kind == 12 ? (Store.page-sign-in-state == 4 ? SettingsWords.reading(root.sign-in-name) : Store.page-sign-in-state != 0 ? @tr("Stop waiting") : @tr("Own it on {}? Sign in", root.sign-in-name)) : kind == 10 ? @tr("Manage") : "";
     }
     function second-press(kind: int) {
         root.remove-armed = false;
@@ -3533,10 +3733,13 @@ export component TvShell inherits Rectangle {
     property <int> dtab: root.tab-for == Store.page-key && root.tab-there(root.tab-pick) ? root.tab-pick : 0;
     // (7 Add-ons and 8 News came later: what is sold to add to it, straight after
     // Overview, and what its makers have said, before About.)
-    property <[int]> tab-order: [0, 10, 7, 5, 6, 1, 2, 3, 8, 4];
+    // (10 Plugin, 11 Home server: how a server runs here, and the app that goes with one.)
+    property <[int]> tab-order: [0, 11, 10, 7, 5, 6, 1, 2, 3, 8, 4];
+    property <int> tab-last: 10;
     pure function tab-there(t: int) -> bool {
         return t == 0 || t == 4
-            || (t == 7 && Store.add-ons.length > 0)
+            || (t == 11 && root.sv-count > 0)
+            || (t == 7 && Store.add-ons.length + Store.made-for-it.length > 0)
             || (t == 8 && Store.news.length > 0)
             // (Beside Open is a button for it. While something of the app's is coming down the
             // buttons there are that download's, and what can be done to it is here.)
@@ -3550,17 +3753,17 @@ export component TvShell inherits Rectangle {
             || (t == 3 && (root.has-reviews || root.can-review || Store.review-stores.length > 0));
     }
     pure function tab-pos(t: int) -> int {
-        return t == 0 ? 0 : t == 10 ? 1 : t == 7 ? 2 : t == 5 ? 3 : t == 6 ? 4 : t == 1 ? 5 : t == 2 ? 6 : t == 3 ? 7 : t == 8 ? 8 : 9;
+        return t == 0 ? 0 : t == 11 ? 1 : t == 10 ? 2 : t == 7 ? 3 : t == 5 ? 4 : t == 6 ? 5 : t == 1 ? 6 : t == 2 ? 7 : t == 3 ? 8 : t == 8 ? 9 : root.tab-last;
     }
     // Its place among those that are there, for a screen reader.
     pure function tab-place(t: int) -> int {
-        return root.tab-before(0, t) + root.tab-before(10, t) + root.tab-before(7, t) + root.tab-before(5, t) + root.tab-before(6, t) + root.tab-before(1, t) + root.tab-before(2, t) + root.tab-before(3, t) + root.tab-before(8, t);
+        return root.tab-before(0, t) + root.tab-before(11, t) + root.tab-before(10, t) + root.tab-before(7, t) + root.tab-before(5, t) + root.tab-before(6, t) + root.tab-before(1, t) + root.tab-before(2, t) + root.tab-before(3, t) + root.tab-before(8, t);
     }
     pure function tab-before(other: int, t: int) -> int {
         return root.tab-there(other) && root.tab-pos(other) < root.tab-pos(t) ? 1 : 0;
     }
     pure function tab-name(t: int) -> string {
-        return t == 0 ? @tr("Overview") : t == 10 ? @tr("Plugin") : t == 7 ? @tr("Add-ons") : t == 8 ? @tr("News") : t == 5 ? @tr("Manage") : t == 6 ? @tr("Achievements") : t == 1 ? @tr("Files and versions") : t == 2 ? @tr("Safety") : t == 3 ? @tr("Reviews") : @tr("About");
+        return t == 0 ? @tr("Overview") : t == 11 ? @tr("Home server") : t == 10 ? @tr("Plugin") : t == 7 ? @tr("Add-ons") : t == 8 ? @tr("News") : t == 5 ? @tr("Manage") : t == 6 ? @tr("Achievements") : t == 1 ? @tr("Files and versions") : t == 2 ? @tr("Safety") : t == 3 ? @tr("Reviews") : @tr("About");
     }
     function tab-go(t: int) {
         root.tab-pick = t;
@@ -3580,17 +3783,18 @@ export component TvShell inherits Rectangle {
         if (root.tab-try(6, d)) { return; }
         if (root.tab-try(7, d)) { return; }
         if (root.tab-try(8, d)) { return; }
-        root.tab-try(9, d);
+        if (root.tab-try(9, d)) { return; }
+        root.tab-try(10, d);
     }
     // Is there another tab that way?
     pure function tab-more(d: int) -> bool {
-        return root.tab-is(1, d) || root.tab-is(2, d) || root.tab-is(3, d) || root.tab-is(4, d) || root.tab-is(5, d) || root.tab-is(6, d) || root.tab-is(7, d) || root.tab-is(8, d) || root.tab-is(9, d);
+        return root.tab-is(1, d) || root.tab-is(2, d) || root.tab-is(3, d) || root.tab-is(4, d) || root.tab-is(5, d) || root.tab-is(6, d) || root.tab-is(7, d) || root.tab-is(8, d) || root.tab-is(9, d) || root.tab-is(10, d);
     }
     pure function tab-is(n: int, d: int) -> bool {
-        return root.tab-pos(root.dtab) + n * d >= 0 && root.tab-pos(root.dtab) + n * d <= 9 && root.tab-there(root.tab-order[root.tab-pos(root.dtab) + n * d]);
+        return root.tab-pos(root.dtab) + n * d >= 0 && root.tab-pos(root.dtab) + n * d <= root.tab-last && root.tab-there(root.tab-order[root.tab-pos(root.dtab) + n * d]);
     }
     function tab-try(n: int, d: int) -> bool {
-        if (root.tab-pos(root.dtab) + n * d >= 0 && root.tab-pos(root.dtab) + n * d <= 9 && root.tab-there(root.tab-order[root.tab-pos(root.dtab) + n * d])) {
+        if (root.tab-pos(root.dtab) + n * d >= 0 && root.tab-pos(root.dtab) + n * d <= root.tab-last && root.tab-there(root.tab-order[root.tab-pos(root.dtab) + n * d])) {
             root.tab-go(root.tab-order[root.tab-pos(root.dtab) + n * d]);
             return true;
         }
@@ -3613,7 +3817,8 @@ export component TvShell inherits Rectangle {
     // 1 pictures, 2 the description, 3 reviews, 5 "Read the security review", 6
     // achievements, 8 a list of things to press (the rows `m-lo` up to `m-hi` of the
     // list below), 9 this release's files, 13 what is known of it, 14 and 15 its
-    // makers' words and Wikipedia's under About. -1 past the last.
+    // makers' words and Wikipedia's under About, 16 what there is to press for an app
+    // for a home server. -1 past the last.
     // Every stop is something to press. What there is to read stands beside them, and
     // is read in full on a page of its own (`TvReader`): a stop that was only there to
     // be scrolled had to be found first, and lost its top under the tabs.
@@ -3622,7 +3827,7 @@ export component TvShell inherits Rectangle {
             : t == 1 ? (n == 0 ? 9 : n == 1 ? 8 : -1)
             : t == 2 ? (n == 0 ? 5 : n == 1 ? 13 : -1)
             : t == 4 ? (n == 0 ? 14 : n == 1 ? 15 : n == 2 ? 8 : -1)
-            : n != 0 ? -1 : t == 5 || t == 10 ? 8 : t == 6 ? 6 : t == 7 ? 11 : t == 8 ? 12 : 3;
+            : n != 0 ? -1 : t == 5 || t == 10 ? 8 : t == 6 ? 6 : t == 7 ? 11 : t == 8 ? 12 : t == 11 ? 16 : 3;
     }
     // (What its list of checks says already is not the review's to say again: a review
     // with nothing else in it is not offered.)
@@ -3897,7 +4102,7 @@ export component TvShell inherits Rectangle {
         if (i == root.o-cloud + 1 && root.c-cloud > 1) { return @tr("Keep this device's saves"); }
         if (i == root.o-cloud + 2 && root.c-cloud > 2) { return @tr("Keep the cloud's saves"); }
         if (i == root.o-skip && root.c-skip > 0) { return @tr("Skip this update of {}", Store.app.name); }
-        if (i == root.o-steam && root.c-steam > 0) { return Store.page-sign-in-state != 0 ? @tr("Stop waiting") : @tr("Sign in to {}", root.sign-in-name); }
+        if (i == root.o-steam && root.c-steam > 0) { return Store.page-sign-in-state == 4 ? SettingsWords.reading(root.sign-in-name) : Store.page-sign-in-state != 0 ? @tr("Stop waiting") : @tr("Sign in to {}", root.sign-in-name); }
         if (i == root.o-tor && root.c-tfiles > 0) { return @tr("What it brought"); }
         if (i == root.o-tor + root.c-tfiles && root.c-tplace > 0) { return @tr("Show the downloaded files in their folder"); }
         if (i == root.o-tor + root.c-tfiles + root.c-tplace && root.c-toffer > 0) { return @tr("Install from what it brought"); }
@@ -4114,48 +4319,72 @@ export component TvShell inherits Rectangle {
     property <length> grid-y: 0;
     property <length> post-scroll: 0;
     property <length> post-max: 0;
-    // Among cards laid two to a row: sideways within the row, Up and Down by rows,
+    // Among cards laid in rows: sideways within the row, Up and Down by rows,
     // off either end to what is above or below. OK opens the add-on's page, or the
     // post to read.
     pure function post-kind(kind: int) -> string {
         return kind == 0 ? @tr("New version") : kind == 2 ? @tr("Event") : @tr("Announcement");
     }
+    // (Add-ons are three to a row, what its makers sell first and then what other people
+    // made, which begins a row of its own. Posts are two to a row.)
+    property <int> across: root.dtab == 7 ? 3 : 2;
+    property <int> card-first: root.dtab == 7 ? Store.add-ons.length : Store.news.length;
+    property <int> card-count: root.card-first + (root.dtab == 7 ? Store.made-for-it.length : 0);
+    pure function card-row(i: int) -> int {
+        return i < root.card-first ? floor(i / root.across) : ceil(root.card-first / root.across) + floor((i - root.card-first) / root.across);
+    }
+    pure function card-column(i: int) -> int {
+        return Math.mod(i < root.card-first ? i : i - root.card-first, root.across);
+    }
+    // The card in this row and column, or the last of the row.
+    pure function card-at(row: int, column: int) -> int {
+        return row < ceil(root.card-first / root.across) ? min(root.card-first - 1, row * root.across + column)
+            : min(root.card-count - 1, root.card-first + (row - ceil(root.card-first / root.across)) * root.across + column);
+    }
+    function card-see() {
+        // (A row of add-ons brings itself into view.)
+        if (root.sec == 12) {
+            root.see(root.grid-y + floor(root.card / 2) * (root.card-tall + 8 * root.u), root.card-tall);
+        }
+    }
+    function add-on-open(i: int) {
+        if (i < Store.add-ons.length) {
+            Store.open(Store.add-ons[i].id);
+        } else if (i < root.card-count) {
+            Store.open(Store.made-for-it[i - Store.add-ons.length].id);
+        }
+    }
     function card-key(event: KeyEvent) {
         if (event.text == Key.RightArrow) {
-            if (Math.mod(root.card, 2) == 0 && root.card + 1 < root.card-count) {
+            if (root.card + 1 < root.card-count && root.card-row(root.card + 1) == root.card-row(root.card)) {
                 root.card += 1;
             }
         } else if (event.text == Key.LeftArrow) {
-            if (Math.mod(root.card, 2) == 1) {
+            if (root.card-column(root.card) > 0) {
                 root.card -= 1;
             }
         } else if (event.text == Key.DownArrow) {
-            if (root.card + 2 < root.card-count) {
-                root.card += 2;
-            } else if (Math.mod(root.card, 2) == 0 && root.card + 1 < root.card-count && floor(root.card / 2) < floor((root.card-count - 1) / 2)) {
-                root.card += 1;
+            if (root.card-row(root.card) < root.card-row(root.card-count - 1)) {
+                root.card = root.card-at(root.card-row(root.card) + 1, root.card-column(root.card));
             } else {
                 root.sec-down();
             }
         } else if (event.text == Key.UpArrow) {
-            if (root.card >= 2) {
-                root.card -= 2;
+            if (root.card-row(root.card) > 0) {
+                root.card = root.card-at(root.card-row(root.card) - 1, root.card-column(root.card));
             } else {
                 root.sec-up();
             }
         } else if (event.text == Key.Return || event.text == " ") {
-            if (root.sec == 11 && root.card < Store.add-ons.length) {
-                Store.open(Store.add-ons[root.card].id);
+            if (root.sec == 11) {
+                root.add-on-open(root.card);
             } else if (root.sec == 12 && root.card < Store.news.length) {
                 root.post-scroll = 0;
                 root.post-open = true;
             }
         }
-        if (root.sec == 11 || root.sec == 12) {
-            root.see(root.grid-y + floor(root.card / 2) * (root.card-tall + 8 * root.u), root.card-tall);
-        }
+        root.card-see();
     }
-    property <int> card-count: root.dtab == 7 ? Store.add-ons.length : Store.news.length;
     function list-key(event: KeyEvent) {
         if (event.text == Key.DownArrow) {
             if (root.m < root.m-hi - 1) {
@@ -4475,6 +4704,72 @@ export component TvShell inherits Rectangle {
     property <bool> story-open: false;
     property <int> story-at: 0;
     property <length> saf-y: 0;
+    // What there is to press for a server, one below the other: its rows, then the app
+    // that goes with it. (On that app's own page, the server alone.)
+    property <int> sv: 0;
+    property <int> sv-count: Store.server-rows.length + (root.sv-with ? 1 : 0);
+    property <bool> sv-with: Store.goes-with.id != "" && Store.server.choosing == "";
+    property <length> sv-y: 0;
+    property <length> sv-tall: 58 * u;
+    changed sv-count => { root.sv = max(0, min(root.sv, root.sv-count - 1)); }
+    // Another list (the folders in a folder): from its top.
+    property <string> sv-place: Store.server.choosing + Store.server.at;
+    changed sv-place => {
+        root.sv = 0;
+        if (root.sec == 16) {
+            root.sv-see();
+        }
+    }
+    // The rows change by themselves (a device gives up asking, the account is made), and
+    // another may slide under the remote: not pressed by the OK that was meant for the one
+    // before. (Moved to with an arrow, or in a list that was just opened, it is what the
+    // person chose.)
+    property <string> sv-key-at: root.sec == 16 && root.sv < Store.server-rows.length ? Store.server-rows[root.sv].key : root.sec == 16 ? Store.goes-with.id : "";
+    property <string> sv-key-was;
+    property <int> sv-was: -1;
+    property <string> sv-place-was;
+    changed sv-key-at => {
+        if (root.sv-key-was != "" && root.sv-key-at != "" && root.sv-was == root.sv && root.sv-place-was == root.sv-place) {
+            root.just-moved = true;
+        }
+        root.sv-key-was = root.sv-key-at;
+        root.sv-was = root.sv;
+        root.sv-place-was = root.sv-place;
+    }
+    function sv-see() {
+        root.see(root.sv-y + root.sv * root.sv-tall, root.sv-tall);
+    }
+    function sv-ok() {
+        if (root.sv >= Store.server-rows.length) {
+            Store.open(Store.goes-with.id);
+        } else if (Store.server-rows[root.sv].enabled) {
+            // (Asked for before, and not taken: from the first field again.)
+            if (Store.server.form != "" && Store.server-rows[root.sv].asks) {
+                root.sv-ask(0);
+            } else {
+                Store.server-press(Store.server-rows[root.sv].key);
+            }
+        }
+    }
+    function sv-key(event: KeyEvent) {
+        if (event.text == Key.DownArrow) {
+            if (root.sv < root.sv-count - 1) {
+                root.sv += 1;
+                root.sv-see();
+            } else {
+                root.sec-down();
+            }
+        } else if (event.text == Key.UpArrow) {
+            if (root.sv > 0) {
+                root.sv -= 1;
+                root.sv-see();
+            } else {
+                root.sec-up();
+            }
+        } else if (event.text == Key.Return || event.text == " ") {
+            root.sv-ok();
+        }
+    }
     property <length> saf-top: 0;
     // Along "More like this", and among the cards of add-ons or of news.
     property <int> like: 0;
@@ -4485,7 +4780,7 @@ export component TvShell inherits Rectangle {
     // has only the second.)
     property <int> post-act: 0;
     changed post-open => { root.post-act = 0; }
-    property <length> card-tall: root.dtab == 7 ? 70 * u : max(88 * u, root.news-tall);
+    property <length> card-tall: max(88 * u, root.news-tall);
     // What the tallest card of news needs: a script's lines may stand taller.
     property <length> news-tall: 0;
     property <bool> about-open: false;
@@ -4498,7 +4793,7 @@ export component TvShell inherits Rectangle {
     // In the opened description: 0 is the text, 1 and up its links.
     property <int> link: 0;
     pure function sec-exists(n: int) -> bool {
-        return (n == 1 && root.has-pics) || (n == 2 && root.has-about) || (n == 3 && (root.has-reviews || root.can-review || Store.review-stores.length > 0)) || (n == 5 && root.has-safety) || (n == 6 && root.has-ach && Store.achievements.length > 0) || (n == 8 && root.m-hi > root.m-lo) || (n == 9 && root.has-files) || (n == 10 && Store.similar.length > 0) || (n == 11 && Store.add-ons.length > 0) || (n == 12 && Store.news.length > 0) || (n == 13 && Store.glance-all.length > 0) || (n == 14 && (Store.about != "" || Store.app.summary != "")) || (n == 15 && Store.borrowed-about != "");
+        return (n == 1 && root.has-pics) || (n == 2 && root.has-about) || (n == 3 && (root.has-reviews || root.can-review || Store.review-stores.length > 0)) || (n == 5 && root.has-safety) || (n == 6 && root.has-ach && Store.achievements.length > 0) || (n == 8 && root.m-hi > root.m-lo) || (n == 9 && root.has-files) || (n == 10 && Store.similar.length > 0) || (n == 11 && Store.add-ons.length + Store.made-for-it.length > 0) || (n == 12 && Store.news.length > 0) || (n == 13 && Store.glance-all.length > 0) || (n == 14 && (Store.about != "" || Store.app.summary != "")) || (n == 15 && Store.borrowed-about != "") || (n == 16 && root.sv-count > 0);
     }
     // Which stop of the open tab the remote is on: -1 on the tabs themselves.
     pure function sec-at() -> int {
@@ -4515,13 +4810,16 @@ export component TvShell inherits Rectangle {
         } else if (n == 3) {
             root.rv-col = root.has-reviews || root.can-review ? 1 : 0;
             root.rev = root.can-review ? -1 : 0;
+        } else if (n == 16) {
+            root.sv = down ? 0 : max(0, root.sv-count - 1);
+            root.sv-see();
         } else if (n == 13) {
             root.saf-to(down ? 0 : max(0, Store.glance-all.length - 1));
             root.see(root.saf-y + root.saf * 48 * root.u, 44 * root.u);
         } else if (n == 11 || n == 12) {
-            // The cards of add-ons or of news, two to a row.
-            root.card = down ? 0 : max(0, (n == 11 ? Store.add-ons.length : Store.news.length) - 1);
-            root.see(root.grid-y + floor(root.card / 2) * (root.card-tall + 8 * root.u), root.card-tall);
+            // The cards of add-ons or of news.
+            root.card = down ? 0 : max(0, root.card-count - 1);
+            root.card-see();
         }
     }
     function sec-try(n: int, down: bool) -> bool {
@@ -4620,8 +4918,13 @@ export component TvShell inherits Rectangle {
     property <int> signing: Store.signin-state != 0 ? 1
         : Store.store-signin-state == 2 ? 2
         : Store.steam-state == 3 ? 3
-        : Store.gog-state == 3 ? 4
-        : Store.epic-state == 3 ? 5 : 0;
+        : Store.gog-state == 3 || (Store.gog-state == 4 && !Store.gog-reading-behind) ? 4
+        : Store.epic-state == 3 || (Store.epic-state == 4 && !Store.epic-reading-behind) ? 5 : 0;
+    // Is what fills the screen a library being read? Once it is not, because it is done or the
+    // person goes on meanwhile, a second quick OK is not for what stood behind it. (`read-now`
+    // knows only of the first: read behind what the person does, it is still being read.)
+    property <bool> lib-reading: (root.signing == 4 && Store.gog-state == 4) || (root.signing == 5 && Store.epic-state == 4);
+    changed lib-reading => { if (!root.lib-reading) { root.just-moved = true; } }
     // Remove asks twice: the first OK only arms it, until the remote moves on.
     property <bool> remove-armed: false;
     // What is coming down has the remote on Pause, not on a bar that does nothing;
@@ -5755,6 +6058,8 @@ export component TvShell inherits Rectangle {
                     }
                 } else if (root.sec == 8) {
                     root.list-key(event);
+                } else if (root.sec == 16) {
+                    root.sv-key(event);
                 } else if (root.sec == 11 || root.sec == 12) {
                     root.card-key(event);
                 } else if (root.sec == 6 && (event.text == Key.DownArrow || event.text == Key.UpArrow)) {
@@ -7058,7 +7363,7 @@ export component TvShell inherits Rectangle {
                         note: (source.mark == 2 ? source.status + "\n" : "") + (source.account == 2 ? "" : root.ways) + root.keys-note;
                         wrong: Store.keys-trouble;
                         waiting: root.armed == root.r-accounts + i;
-                        value: root.signing-in(source.id) ? @tr("Stop waiting") : source.account != 2 ? @tr("Sign in") : root.armed == root.r-accounts + i ? @tr("Press OK again") : @tr("Sign out");
+                        value: root.reading-it(source.id) && root.armed == root.r-accounts + i ? @tr("Press OK again") : root.signing-in(source.id) ? @tr("Stop waiting") : source.account != 2 ? @tr("Sign in") : root.armed == root.r-accounts + i ? @tr("Press OK again") : @tr("Sign out");
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-accounts + i;
                         clicked => { root.sys-row = root.r-accounts + i; root.extra-ok(); }
                     }
@@ -7560,10 +7865,10 @@ export component TvShell inherits Rectangle {
                     }
                     if root.c-gog > 0 : TvSetting {
                         u: root.u;
-                        label: Store.gog-signed-in ? @tr("Signed in. Crumpet Market knows {} in your GOG library and marks them Owned.", Store.gog-summary) : "GOG";
+                        label: Store.gog-signed-in ? @tr("Signed in. Crumpet Market knows {} in your GOG library and marks them Owned.", Store.gog-summary) : Store.gog-state == 4 ? SettingsWords.reading-now("GOG") : "GOG";
                         explain: SettingsWords.gog;
                         waiting: root.armed == root.r-gog;
-                        value: Store.gog-state != 0 ? @tr("Stop waiting") : Store.gog-signed-in ? (root.armed == root.r-gog ? @tr("Press OK again") : @tr("Sign out")) : @tr("Sign in to GOG");
+                        value: Store.gog-state == 4 && root.armed == root.r-gog ? @tr("Press OK again") : Store.gog-state != 0 ? @tr("Stop waiting") : Store.gog-signed-in ? (root.armed == root.r-gog ? @tr("Press OK again") : @tr("Sign out")) : @tr("Sign in to GOG");
                         note: (Store.gog-signed-in ? "" : root.ways) + root.keys-note;
                         wrong: Store.keys-trouble;
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-gog;
@@ -7613,10 +7918,10 @@ export component TvShell inherits Rectangle {
                     }
                     if root.c-epic > 0 : TvSetting {
                         u: root.u;
-                        label: Store.epic-signed-in ? @tr("Signed in. Crumpet Market knows {} in your Epic library and marks them Owned.", Store.epic-summary) : @tr("Epic Games");
+                        label: Store.epic-signed-in ? @tr("Signed in. Crumpet Market knows {} in your Epic library and marks them Owned.", Store.epic-summary) : Store.epic-state == 4 ? SettingsWords.reading-now("Epic") : @tr("Epic Games");
                         explain: SettingsWords.epic;
                         waiting: root.armed == root.r-epic;
-                        value: Store.epic-state != 0 ? @tr("Stop waiting") : Store.epic-signed-in ? (root.armed == root.r-epic ? @tr("Press OK again") : @tr("Sign out")) : @tr("Sign in to Epic");
+                        value: Store.epic-state == 4 && root.armed == root.r-epic ? @tr("Press OK again") : Store.epic-state != 0 ? @tr("Stop waiting") : Store.epic-signed-in ? (root.armed == root.r-epic ? @tr("Press OK again") : @tr("Sign out")) : @tr("Sign in to Epic");
                         note: (Store.epic-signed-in ? "" : root.ways) + root.keys-note;
                         wrong: Store.keys-trouble;
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-epic;
@@ -9373,7 +9678,7 @@ export component TvShell inherits Rectangle {
                         clip: true;
                         property <length> over: max(0px, tab-line.preferred-width - self.width);
                         tab-line := HorizontalLayout {
-                            x: -parent.over * root.tab-pos(root.dtab) / 9;
+                            x: -parent.over * root.tab-pos(root.dtab) / root.tab-last;
                             width: self.preferred-width;
                             spacing: 0;
                             animate x { duration: Theme.quick; easing: ease-out; }
@@ -9383,7 +9688,7 @@ export component TvShell inherits Rectangle {
                                 // (Every file the tab lists, as on a desk: those for
                                 // other devices too, under "Show N files for other
                                 // devices". The TV said 2 where the desk said 6.)
-                                note: t == 1 && root.nfiles + Store.hidden.length > 1 && !Store.is-website ? "" + (root.nfiles + Store.hidden.length) : t == 7 ? "" + Store.add-ons.length : "";
+                                note: t == 1 && root.nfiles + Store.hidden.length > 1 && !Store.is-website ? "" + (root.nfiles + Store.hidden.length) : t == 7 ? "" + (Store.add-ons.length + Store.made-for-it.length) : "";
                                 there: root.tab-there(t);
                                 current: root.dtab == t;
                                 place: root.tab-place(t);
@@ -10156,62 +10461,121 @@ export component TvShell inherits Rectangle {
                     font-size: 12 * u;
                     wrap: word-wrap;
                 }
-                if Store.signin-state == 2 : Text {
-                    text: @tr("On this or any other device, open github.com/login/device and enter this code:") + "   " + Store.signin-code;
-                    color: Theme.text;
-                    font-size: 14 * u;
-                    font-weight: 700;
-                    wrap: word-wrap;
-                }
+                if Store.signin-state == 2 : Text { text: @tr("On this or any other device, open this page:"); color: Theme.text; font-size: 12 * u; wrap: word-wrap; }
+                if Store.signin-state == 2 : WholeLine { text: SettingsWords.github-page; size: 16 * u; colour: Theme.accent; }
+                if Store.signin-state == 2 : Text { text: @tr("Then enter this code:"); color: Theme.text; font-size: 12 * u; wrap: word-wrap; }
+                if Store.signin-state == 2 : WholeLine { text: Store.signin-code; size: 20 * u; told: @tr("Sign-in code {}", Store.signin-code); }
             }
             // (Under Overview they come after the pictures and the words: what is sold
             // to add to it, what its makers wrote, apps like it.)
             // ---- add-ons: what is sold or given to add to it, a card each ----
-            if root.dtab == 7 : Rectangle {
-                height: ceil(Store.add-ons.length / 2) * (root.card-tall + 8 * u);
-                init => { root.grid-y = self.y; }
-                changed y => { root.grid-y = self.y; }
-                for card[i] in Store.add-ons : addon := Rectangle {
-                    property <bool> focused: root.sec == 11 && root.card == i;
-                    x: Math.mod(i, 2) * (parent.width + 8 * u) / 2;
-                    y: floor(i / 2) * (root.card-tall + 8 * u);
-                    width: (parent.width - 8 * u) / 2;
-                    height: root.card-tall;
-                    border-radius: 8 * u;
-                    background: self.focused ? Theme.surface-2 : Theme.surface;
-                    border-width: self.focused ? 2.5 * u : Theme.high-contrast ? 1 * u : 0;
-                    border-color: self.focused ? Theme.focus : Theme.edge;
-                    accessible-role: button;
-                    accessible-label: card.name + (card.price != "" ? ". " + CardSaid.price(card) : "");
-                    accessible-description: (card.installed ? @tr("Installed") + ". " : "") + card.summary;
-                    accessible-item-index: self.focused ? TvTold.page : -1;
-                    accessible-action-default => { root.sec-go(11); root.card = i; Store.open(card.id); }
-                    TouchArea { clicked => { root.sec-go(11); root.card = i; Store.open(card.id); } }
-                    HorizontalLayout {
-                        padding: 7 * u;
+            if root.dtab == 7 : adding := VerticalLayout {
+                property <length> card-w: (self.width - 20 * u) / 3;
+                spacing: 10 * u;
+                if Store.add-ons.length > 0 : sold := VerticalLayout {
+                    spacing: 10 * u;
+                    Text { text: Store.add-ons-free ? @tr("Add-ons") : @tr("From its makers"); color: Theme.text; font-size: 14 * u; font-weight: 700; }
+                    for row in ceil(Store.add-ons.length / 3) : HorizontalLayout {
+                        property <bool> on: root.sec == 11 && root.card >= row * 3 && root.card < min(Store.add-ons.length, row * 3 + 3);
+                        changed on => { if (self.on) { root.see(adding.y + sold.y + self.y, self.height); } }
+                        changed y => { if (self.on) { root.see(adding.y + sold.y + self.y, self.height); } }
+                        changed height => { if (self.on) { root.see(adding.y + sold.y + self.y, self.height); } }
+                        alignment: start;
                         spacing: 10 * u;
+                        for place in min(3, Store.add-ons.length - row * 3) : TvAddOn {
+                            property <int> at: row * 3 + place;
+                            u: root.u;
+                            width: adding.card-w;
+                            app: Store.add-ons[row * 3 + place];
+                            focused: root.sec == 11 && root.card == self.at;
+                            clicked => { root.sec-go(11); root.card = self.at; root.add-on-open(self.at); }
+                        }
+                    }
+                }
+                if Store.made-for-it.length > 0 : made := VerticalLayout {
+                    spacing: 10 * u;
+                    Text { text: @tr("Made by other people"); color: Theme.text; font-size: 14 * u; font-weight: 700; }
+                    for row in ceil(Store.made-for-it.length / 3) : HorizontalLayout {
+                        property <bool> on: root.sec == 11 && root.card >= Store.add-ons.length + row * 3 && root.card < Store.add-ons.length + min(Store.made-for-it.length, row * 3 + 3);
+                        changed on => { if (self.on) { root.see(adding.y + made.y + self.y, self.height); } }
+                        changed y => { if (self.on) { root.see(adding.y + made.y + self.y, self.height); } }
+                        changed height => { if (self.on) { root.see(adding.y + made.y + self.y, self.height); } }
+                        alignment: start;
+                        spacing: 10 * u;
+                        for place in min(3, Store.made-for-it.length - row * 3) : TvAddOn {
+                            property <int> at: Store.add-ons.length + row * 3 + place;
+                            u: root.u;
+                            width: adding.card-w;
+                            app: Store.made-for-it[row * 3 + place];
+                            focused: root.sec == 11 && root.card == self.at;
+                            clicked => { root.sec-go(11); root.card = self.at; root.add-on-open(self.at); }
+                        }
+                    }
+                    if Store.made-for-it-more != "" : Text { text: Store.made-for-it-more; color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
+                }
+            }
+            // ---- an app for a home server: what to press on the left, how it is doing
+            // and where it is opened on the right ----
+            if root.dtab == 11 : HorizontalLayout {
+                spacing: 24 * u;
+                init => { root.sv-y = self.y; }
+                changed y => { root.sv-y = self.y; }
+                VerticalLayout {
+                    width: (column.width - 24 * u) * 0.62;
+                    alignment: start;
+                    spacing: 6 * u;
+                    for one[i] in Store.server-rows : TvServerRow {
+                        u: root.u;
+                        height: root.sv-tall - 6 * u;
+                        name: one.name + (one.folder ? "  ›" : "");
+                        note: one.note;
+                        does: one.button;
+                        switch: one.switch;
+                        on: one.on;
+                        enabled: one.enabled;
+                        focused: root.sec == 16 && root.sv == i;
+                        clicked => { root.sv = i; root.sec-go(16); root.sv-ok(); }
+                    }
+                    if root.sv-with : TvServerRow {
+                        u: root.u;
+                        height: root.sv-tall - 6 * u;
+                        name: Store.goes-with.name;
+                        note: Store.goes-with-is;
+                        does: Store.goes-with.installed ? @tr("Installed") : @tr("See the app");
+                        focused: root.sec == 16 && root.sv == Store.server-rows.length;
+                        clicked => { root.sv = Store.server-rows.length; root.sec-go(16); root.sv-ok(); }
+                    }
+                }
+                VerticalLayout {
+                    alignment: start;
+                    spacing: 8 * u;
+                    if Store.server.choosing != "" : Text { text: Store.server.choosing; color: Theme.text; font-size: 16 * u; font-weight: 700; wrap: word-wrap; }
+                    if Store.server.choosing != "" : Text { text: Store.server.at; color: Theme.text-dim; font-size: 13 * u; wrap: char-wrap; }
+                    if Store.server.here && Store.server.choosing == "" : Text { text: Store.server.place == "" ? @tr("On this computer") : @tr("On {}", Store.server.place); color: Theme.text; font-size: 16 * u; font-weight: 700; wrap: word-wrap; }
+                    if Store.server.shown && Store.server.choosing == "" : Text {
+                        text: Store.server.status;
+                        color: Store.server.tone == 1 ? Theme.ok : Store.server.tone == 3 ? Theme.bad : Store.server.tone == 2 ? Theme.accent : Theme.text;
+                        font-size: 14 * u;
+                        font-weight: 700;
+                        wrap: word-wrap;
+                        accessible-role: text;
+                        accessible-label: self.text;
+                        accessible-live-region: polite;
+                    }
+                    if !Store.server.shown : Text { text: Store.goes-with.summary; color: Theme.text; font-size: 13 * u; wrap: word-wrap; }
+                    if Store.server.home != "" && Store.server.choosing == "" : Text { text: Store.server.home; color: Theme.text; font-size: 15 * u; font-weight: 700; wrap: char-wrap; }
+                    if Store.server.home != "" && Store.server.choosing == "" : Text { text: @tr("Type this address in its browser or its app, or scan the code with a phone."); color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
+                    if Store.server.home != "" && Store.server.choosing == "" : HorizontalLayout {
+                        alignment: start;
                         Rectangle {
-                            width: 100 * u;
-                            border-radius: 5 * u;
-                            clip: true;
-                            background: CardLook.wide(card) ? Theme.surface-2 : card.tint;
-                            Whole { picture: Store.picture-at(card.id, card.icon, 1, Store.pictures-tick); }
+                            width: 132 * u;
+                            height: 132 * u;
+                            border-radius: 10 * u;
+                            background: Theme.tv-qr-paper;
+                            accessible-role: AccessibleRole.image;
+                            accessible-label: @tr("QR code to scan with your phone's camera");
+                            Image { width: 116 * u; height: 116 * u; source: Store.server.code; image-rendering: pixelated; }
                         }
-                        VerticalLayout {
-                            alignment: center;
-                            spacing: 2 * u;
-                            horizontal-stretch: 1;
-                            Marquee { text: card.name; color: Theme.text; font-size: 13 * u; font-weight: 700; active: addon.focused; ground: addon.background; }
-                            if card.summary != "" : Marquee { text: card.summary; color: Theme.text; font-size: 11 * u; active: addon.focused; ground: addon.background; }
-                            Text {
-                                text: (card.fig1 != "" ? card.fig1 + " " + card.fig1-note : card.rating != "" ? card.rating-mark : "") + (card.size != "" ? (card.fig1 != "" || card.rating != "" ? "  ·  " : "") + card.size : "");
-                                color: Theme.text-dim;
-                                font-size: 10 * u;
-                                overflow: elide;
-                            }
-                        }
-                        if card.installed : Text { text: @tr("Installed"); color: Theme.text-dim; font-size: 11 * u; font-weight: 700; vertical-alignment: center; }
-                        if !card.installed && card.price != "" : Price { app: card; stacked: true; ink: card.price == @tr("Free") ? Theme.ok : Theme.text; font-size: 13 * u; }
                     }
                 }
             }
@@ -10346,7 +10710,7 @@ export component TvShell inherits Rectangle {
                     }
                 }
             }
-            if root.m-hi > root.m-lo && root.dtab != 7 && root.dtab != 8 && root.dtab != 4 : Rectangle {
+            if root.m-hi > root.m-lo && root.dtab != 7 && root.dtab != 8 && root.dtab != 4 && root.dtab != 11 : Rectangle {
                 height: root.more-y(root.m-hi) - root.more-y(root.m-lo);
                 clip: true;
                 // Where it is under the tabs, for keeping the row the remote is on in view.
@@ -10895,12 +11259,9 @@ export component TvShell inherits Rectangle {
                         font-size: 12 * u;
                         wrap: word-wrap;
                     }
-                    if Store.signin-state == 2 : Text {
-                        text: @tr("On this or any other device, open github.com/login/device and enter this code:");
-                        color: Theme.text;
-                        font-size: 12 * u;
-                        wrap: word-wrap;
-                    }
+                    if Store.signin-state == 2 : Text { text: @tr("On this or any other device, open this page:"); color: Theme.text; font-size: 12 * u; wrap: word-wrap; }
+                    if Store.signin-state == 2 : WholeLine { text: SettingsWords.github-page; size: 16 * u; colour: Theme.accent; }
+                    if Store.signin-state == 2 : Text { text: @tr("Then enter this code:"); color: Theme.text; font-size: 12 * u; wrap: word-wrap; }
                     if Store.signin-state == 2 : Text {
                         text: Store.signin-code;
                         color: Theme.text;
@@ -12106,7 +12467,7 @@ export component TvShell inherits Rectangle {
             alignment: start;
             Text {
                 accessible-live-region: polite;
-                text: root.typing == 1 ? @tr("Address of qBittorrent's web interface") : root.typing == 2 ? @tr("Name to sign in to qBittorrent with") : root.typing == 3 ? @tr("Password to sign in to qBittorrent with") : root.typing == 4 ? @tr("Address of Prowlarr or Jackett") : root.typing == 5 ? @tr("API key of Prowlarr or Jackett") : root.typing == 6 ? @tr("A store's address") : root.typing == 8 ? @tr("A synced folder's full path (empty to stop)") : root.typing == 10 ? @tr("Search Arch Linux's packages") : root.typing == 11 ? @tr("Downloads folder path") : root.typing == 12 ? @tr("Search stations and podcasts") : root.typing == 13 ? Shelf.search-words : @tr("A plugin's file or address");
+                text: root.typing == 1 ? @tr("Address of qBittorrent's web interface") : root.typing == 2 ? @tr("Name to sign in to qBittorrent with") : root.typing == 3 ? @tr("Password to sign in to qBittorrent with") : root.typing == 4 ? @tr("Address of Prowlarr or Jackett") : root.typing == 5 ? @tr("API key of Prowlarr or Jackett") : root.typing == 6 ? @tr("A store's address") : root.typing == 8 ? @tr("A synced folder's full path (empty to stop)") : root.typing == 10 ? @tr("Search Arch Linux's packages") : root.typing == 11 ? @tr("Downloads folder path") : root.typing == 12 ? @tr("Search stations and podcasts") : root.typing == 13 ? Shelf.search-words : root.typing == 14 ? Store.server.form + " · " + Store.server-fields[root.sv-field].label : @tr("A plugin's file or address");
                 color: Theme.text-dim;
                 font-size: 13 * u;
                 font-weight: 700;
@@ -12134,7 +12495,7 @@ export component TvShell inherits Rectangle {
                     vertical-alignment: center;
                 }
             }
-            Text { text: @tr("Choose done when it is typed. Back puts the keyboard away."); color: Theme.text-dim; font-size: 12 * u; }
+            Text { text: root.typing == 14 ? Store.server.form-text : @tr("Choose done when it is typed. Back puts the keyboard away."); color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
         }
     }
     // The keyboard: letters as on a keyboard at a desk, one row under them of the
@@ -12423,10 +12784,12 @@ export component TvShell inherits Rectangle {
         ready: root.signing != 1 || Store.signin-state == 2;
         picture: root.signing == 1 ? Store.signin-picture : root.signing == 2 ? Store.store-signin-picture : root.signing == 3 ? Store.steam-qr : Store.phone-picture;
         code: root.signing == 1 ? Store.signin-code : root.signing == 2 ? Store.store-signin-code : Store.phone-code;
-        page: root.signing == 1 ? "github.com/login/device" : root.signing == 2 ? Store.store-signin-page : Store.phone-page;
+        page: root.signing == 1 ? SettingsWords.github-page : root.signing == 2 ? Store.store-signin-page : Store.phone-page;
         by-steam: root.signing == 3;
         sealed: root.signing > 3;
         unreachable: root.signing > 2 && Store.phone-unreachable;
+        problem: root.signing == 3 ? Store.steam-qr-problem : "";
+        reading: root.lib-reading;
     }
     // ---- a question in front of everything: "are you 18 or over?", or the PIN ----
     if Store.gate != 0 : Rectangle {

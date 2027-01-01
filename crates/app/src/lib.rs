@@ -106,6 +106,7 @@ mod cloud_saves;
 mod epic;
 mod gate;
 mod gog_play;
+pub mod home_server;
 mod installing;
 mod keyboard;
 mod library;
@@ -126,6 +127,7 @@ pub mod sigbus;
 #[cfg(target_os = "linux")]
 pub mod stderr;
 mod steam_key;
+mod sunshine;
 mod system_changes;
 mod system_face;
 mod tested;
@@ -235,6 +237,9 @@ struct Waiting {
     seen: Option<crumpet_fetch::guard::Seen>,
     /// The Flatpak app (its id) the person said this file may take the place of.
     replaces: Option<String>,
+    /// The packages that the page said this one of the AUR takes the place of, when Install
+    /// was pressed: nothing else goes for it. None for an update.
+    replacing: Vec<String>,
     /// What was put in first for it already (see `first`): each once.
     got: Vec<String>,
     /// Begun by the store itself, with nobody there to ask: nothing is put in for it.
@@ -243,6 +248,18 @@ struct Waiting {
     only_first: bool,
     /// The update of an app from the Library, which says so while it goes on.
     updates: bool,
+}
+
+/// What a page of the AUR's says of the installed packages in its package's way.
+#[derive(Default)]
+struct MakesWay {
+    /// The app the page is of.
+    id: String,
+    line: slint::SharedString,
+    /// Those it may take the place of, as the line says.
+    names: Vec<String>,
+    /// How often that was asked: an earlier question's late answer is not the page's.
+    asked: u32,
 }
 
 /// The app currently on the details page.
@@ -269,6 +286,9 @@ impl Current {
 /// picture where it has one.
 type HomePost =
     (crumpet_fetch::model::AppSummary, crumpet_fetch::model::News, Option<slint::SharedPixelBuffer<slint::Rgba8Pixel>>);
+
+/// The words of a search, its order and "Free only", one source and one kind.
+type LaidOutFor = (String, (i32, bool), Option<SourceKind>, Option<&'static str>);
 
 pub struct App {
     ui: slint::Weak<AppWindow>,
@@ -371,6 +391,12 @@ pub struct App {
     switch_generation: AtomicU64,
     /// An app whose install was asked for from a list, before its files were known.
     install_when_loaded: Mutex<Option<String>>,
+    /// The package of the AUR whose update was asked for, from when its page is opened for it
+    /// until its install begins or waits in line: it takes the place of no other.
+    aur_update: Mutex<Option<String>>,
+    /// The page that says what makes way for its package, and what it says (see
+    /// `say_what_makes_way`).
+    makes_way_said: Mutex<MakesWay>,
     toast_generation: Arc<AtomicU64>,
     /// What a search found with the likeliest first, and the words it was for, while it is
     /// shown in another order (see `App::show_search`).
@@ -588,6 +614,14 @@ pub struct App {
     asking_prices: std::sync::atomic::AtomicBool,
     /// When GOG was last asked what is on the person's wishlist.
     gog_wishlist_asked: Mutex<Option<std::time::Instant>>,
+    /// Where apps for a home server run, and what is known of them.
+    homes: home_server::Homes,
+    home_servers: Mutex<home_server::Servers>,
+    /// The Sunshine of this computer (none on a phone or a TV), what is known of it, and
+    /// whether its page is about to look at it again.
+    sunshine: Option<Arc<dyn crumpet_fetch_install::servers::sunshine::Host>>,
+    sunshine_seen: Mutex<sunshine::Sunshine>,
+    sunshine_watched: std::sync::atomic::AtomicBool,
     /// What comes with the GOG game on the page, as listed there: the game's number and
     /// each one's, in the list's order.
     extras_shown: Mutex<Vec<(u64, u64)>>,
@@ -908,6 +942,9 @@ pub struct App {
     /// The order the person asked to see results in (`refine::Order`, by number)
     /// and whether only what costs nothing is shown. Kept while the store is open.
     result_refine: Mutex<(i32, bool)>,
+    /// What the results on screen were last laid out for: the words, and all they were narrowed
+    /// and ordered by. While that is the same, what is there can be held in its place.
+    laid_out_for: Mutex<LaidOutFor>,
     /// The page's app and the source its tags were taken from, where that is another of
     /// the app's sources (see `load_tags`).
     tags_from: Mutex<Option<(String, AppId)>>,
@@ -1174,7 +1211,7 @@ impl App {
 
     /// "Opening VLC…", until its window is there: a large app takes ten seconds to show
     /// itself, and with the message gone after four nothing said that it was coming.
-    fn toast_opening(&self, ui: &AppWindow, name: &str) {
+    pub(crate) fn toast_opening(&self, ui: &AppWindow, name: &str) {
         if self.toast_for(ui, &format!("Opening {name}…"), false, 25) {
             self.opening.store(self.toast_generation.load(Ordering::SeqCst), Ordering::SeqCst);
         }
@@ -1546,6 +1583,9 @@ fn android_main(android_app: slint::android::AndroidApp) {
         opener: Some(Arc::new(|what: &std::path::Path| {
             if what.extension().is_some_and(|ext| ext.eq_ignore_ascii_case("apk")) {
                 android::install_apk(what)
+            } else if what.to_string_lossy().starts_with("http://") {
+                // (Only a server's page at home comes so: see `App::open_page_of_ours`.)
+                android::show_page(&what.to_string_lossy())
             } else {
                 android::view(&what.to_string_lossy())
             }
