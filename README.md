@@ -69,6 +69,8 @@ For each app it works out what fits your system, your processor and the kind of
 device you are on, shows only what runs there, and gives it one **Install** button.
 One app is one result, however many sources have it. The
 [full list of sources](#where-apps-come-from) is below.
+[How it works](https://github.com/OnCrumpet/.github/blob/main/profile/README.md#how-it-works) explains
+how an app is found and brought, and how one made for another system runs on yours.
 
 | On a desktop | On a phone | On a TV |
 |:---:|:---:|:---:|
