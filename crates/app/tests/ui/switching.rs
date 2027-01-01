@@ -14,12 +14,12 @@ fn wait(ms: u64) {
     i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(ms));
 }
 
-type Look = Rc<dyn Fn(&str)>;
+pub(crate) type Look = Rc<dyn Fn(&str)>;
 
 thread_local! {
     /// Called as a source is being asked, before it answers: what is on the page then.
     /// (Under test the asking is done inline, so that this is the middle of it.)
-    static LOOK: std::cell::RefCell<Option<Look>> = const { std::cell::RefCell::new(None) };
+    pub(crate) static LOOK: std::cell::RefCell<Option<Look>> = const { std::cell::RefCell::new(None) };
     /// Whether nothing answers just now.
     static CUT_OFF: Cell<bool> = const { Cell::new(false) };
     /// Whether what is fetched breaks off, and is looked at when it does.
@@ -44,6 +44,14 @@ impl Http for Watched {
         }
         DemoHttp.get(url)
     }
+    fn get_private(&self, url: &str) -> crumpet_fetch::Result<String> {
+        look(url);
+        DemoHttp.get_private(url)
+    }
+    fn get_signed(&self, url: &str, authorization: &str) -> crumpet_fetch::Result<String> {
+        look(url);
+        DemoHttp.get_signed(url, authorization)
+    }
     fn download(
         &self,
         url: &str,
@@ -58,7 +66,8 @@ impl Http for Watched {
     }
 }
 
-fn watched(shell: Shell) -> Session {
+/// (What is sent rather than asked for gets no answer at all: Steam has no code to scan.)
+pub(crate) fn watched(shell: Shell) -> Session {
     asking(shell, Arc::new(Watched))
 }
 

@@ -232,6 +232,22 @@ fn stations_and_podcasts_are_looked_for_by_name_and_kind() {
     }
 }
 
+/// What is typed with a remote is looked for, as what is typed on a keyboard is.
+#[test]
+fn a_remote_looks_for_a_station_by_its_name() {
+    let s = start("linux-tv", Shell::Tv);
+    open_on_a_tv(&s);
+    s.tv_up_to("Search");
+    s.press(Key::Return);
+    assert_eq!(s.store().get_osk_target(), 5, "OK brings up the keyboard");
+    for letter in ["k", "e", "t", "t", "l", "e"] {
+        s.press(letter);
+    }
+    s.press(Key::Menu);
+    wait(900);
+    assert_eq!(names(air(&s).get_stations()), ["Kettle FM"]);
+}
+
 /// Another player is no way round that question, and is given the safe address where there is one.
 #[test]
 fn another_player_is_not_handed_what_was_not_agreed_to() {
