@@ -668,12 +668,15 @@ fn the_figures_beside_a_sale_stay_clear_of_the_checks() {
                 let all = s.store().get_glance_all().row_count();
                 assert!(all > 1, "{what}: there are checks");
                 let checks = s.labelled(&format!("All {all} things about it"));
-                let edge = checks.first().unwrap_or_else(|| panic!("{what}: no checks")).absolute_position().x;
+                let checks = checks.first().unwrap_or_else(|| panic!("{what}: no checks"));
+                let edge = checks.absolute_position().x;
                 let drawn =
                     |words: &str| s.labelled(words).first().cloned().unwrap_or_else(|| panic!("{what}: {words}"));
                 let last = drawn("reviews on Steam");
                 let right = last.absolute_position().x + last.size().width;
-                assert!(right <= edge, "{what}: to {right}, and the checks begin at {edge}");
+                // (In a narrow window the checks are a line of their own, under all of this.)
+                let over = last.absolute_position().y + last.size().height <= checks.absolute_position().y;
+                assert!(right <= edge || over, "{what}: to {right}, and the checks begin at {edge}");
                 let bars = s.ui.root_element().query_descendants().match_inherits("MainBar").find_all();
                 let bar = bars.first().unwrap();
                 let under = last.absolute_position().y > bar.absolute_position().y + bar.size().height;
