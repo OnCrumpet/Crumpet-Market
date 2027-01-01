@@ -319,6 +319,29 @@ fn another_computer_is_remembered_until_it_is_taken_off_the_list() {
     assert_eq!(note(&s, "where"), "This computer");
 }
 
+/// Nor is it taken off while an app that waits its turn is to go on it: that one would be set
+/// up on this computer instead.
+#[test]
+fn a_computer_an_app_waits_to_go_on_stays_on_the_list() {
+    let home = Arc::new(PretendHome::default());
+    let seed = r#"{"settings":{"welcomed":true,"reduce_motion":true,
+        "computers":[{"name":"cellar","address":"cellar.local","user":"sam","key":""}]}}"#;
+    let s = with_a_home("linux-x64-arch", Shell::Desktop, &home, Some(seed));
+    s.app.press_server(&s.ui, "where");
+    s.app.press_server(&s.ui, "at:cellar.local");
+    s.app.press_server(&s.ui, "where");
+    assert!(keys(&s).contains(&"forget:cellar.local".to_string()), "nothing is on it: {:?}", keys(&s));
+    s.app.press_server(&s.ui, "stop");
+    // Something else is downloading.
+    s.app.hold_download(&s.ui, Some(("github:kestrel-sh/kestrel".into(), "Kestrel".into())));
+    s.app.install(&s.ui, 0);
+    assert!(s.store().get_queued());
+    s.app.press_server(&s.ui, "where");
+    assert!(!keys(&s).contains(&"forget:cellar.local".to_string()), "{:?}", keys(&s));
+    s.app.press_server(&s.ui, "forget:cellar.local");
+    assert_eq!(s.saved().settings.computers.len(), 1, "nor by a press that came too late");
+}
+
 /// The same with the remote: three questions, one after the other, on the keyboard.
 #[test]
 fn a_tv_adds_another_computer() {

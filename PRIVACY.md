@@ -122,6 +122,10 @@ from other people's. The
 - GitHub, on a TV, for the site profiles of Crumpet Browser, once a day;
 - GitHub, for the list of which apps Crumpet's testers tried, once a day, unless
   "Crumpet's own tests" is switched off in Plugins;
+- the places that keep add-ons for games and apps (GitHub, SpaceDock, Luanti's, Open VSX, Blender's,
+  Kodi's and GNOME's), when you open the page of a game or an app that has some, or look for
+  one: which game, app or add-on it was. "Game add-ons" and "App add-ons" in Plugins switch
+  them off;
 - ProtonDB, the ratings service GNOME and KDE use, and Cisco (once, for the trailer
   decoder), as described there;
 - GitHub, for a language pack, the first time you ask for a review to be translated
@@ -186,7 +190,8 @@ from other people's. The
   library and its accounts, is on the computer it runs on. Which computers of yours it can run on
   (their names and addresses, and your name there) is kept in Crumpet's own files. Your password
   there is used once and not kept: a key of this device's takes its place on that computer
-  until you take the computer off the list;
+  until you take the computer off the list. Each time Crumpet Market opens, it asks those
+  computers, and nobody else, which server apps are on them and whether they run;
 - for a torrent, everyone else sharing it: they see your network address and which
   torrent you are fetching, in public;
 - Steam, GOG and Epic, for the games of theirs among your favourites that you do not have

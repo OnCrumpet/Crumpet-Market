@@ -440,6 +440,19 @@ impl App {
         Some(known.map(|one| one.name.clone()).unwrap_or_default())
     }
 
+    /// The addresses of those that something runs on, is being set up on, or waits its turn
+    /// for: taken off the list, it would be set up on this computer instead.
+    fn computers_in_use(&self) -> Vec<String> {
+        let coming = self.installing.lock().unwrap().as_ref().and_then(|(id, _)| server_id(id));
+        let waiting: Vec<String> = {
+            let queue = self.download_queue.lock().unwrap();
+            queue.iter().filter_map(|one| server_id(&one.details.summary.id.to_string())).collect()
+        };
+        let state = self.state();
+        let there = state.library.iter().filter_map(|app| server_id(&app.id)).chain(coming).chain(waiting);
+        there.filter_map(|app| state.settings.servers_at.get(&app).cloned()).collect()
+    }
+
     /// The place it is. (Not for the interface's own thread: the key to it is in the keyring.)
     fn place_of(&self, id: &str) -> Result<Arc<dyn Place>> {
         self.place_on(&self.server_at(id))
@@ -506,11 +519,8 @@ impl App {
         let given = seen.found.as_ref().map(|found| &found.installed.folders).or(seen.folders.as_ref());
         let mut rows = match &choosing {
             Some(one) if one.key == WHERE => {
-                let (at, state) = (self.server_at(&id), self.state());
-                // (And what is being set up there now.)
-                let coming = self.installing.lock().unwrap().as_ref().and_then(|(id, _)| server_id(id));
-                let there = state.library.iter().filter_map(|app| server_id(&app.id)).chain(coming);
-                let busy: Vec<String> = there.filter_map(|app| state.settings.servers_at.get(&app).cloned()).collect();
+                let (at, busy) = (self.server_at(&id), self.computers_in_use());
+                let state = self.state();
                 rows_of_computers(self.homes.here.is_some(), &state.settings.computers, at.as_deref(), &busy)
             }
             Some(one) => rows_to_choose(one, given.is_some_and(|given| given.contains_key(&one.key))),
@@ -1011,7 +1021,9 @@ impl App {
     /// Take a computer off the list, and this device's key off that computer.
     fn forget_computer(self: &Arc<Self>, ui: &AppWindow, id: &str, address: &str) {
         let known = self.state().settings.computers.iter().find(|one| one.address == address).cloned();
-        let Some(known) = known else { return self.show_server(ui) };
+        let Some(known) = known.filter(|one| !self.computers_in_use().contains(&one.address)) else {
+            return self.show_server(ui);
+        };
         let busy = self.servers(|servers| {
             let seen = servers.apps.entry(id.into()).or_default();
             let busy = !seen.doing.is_empty();

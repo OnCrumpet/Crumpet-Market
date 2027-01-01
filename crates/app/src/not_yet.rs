@@ -34,11 +34,8 @@ mod tests {
     use crumpet_fetch::platform::{Platform, PRESETS};
     use crumpet_fetch_install::install::Dirs;
 
-    /// Of the sources a real device has, none of these is asked. Homebrew stays on a Mac.
-    #[test]
-    fn none_of_them_is_asked_on_any_device() {
-        let root = std::env::temp_dir().join(format!("crumpet-not-yet-{}", std::process::id()));
-        let dirs = Dirs {
+    fn dirs_under(root: &std::path::Path) -> Dirs {
+        Dirs {
             downloads: root.join("downloads"),
             applications: root.join("applications"),
             menu: root.join("menu"),
@@ -50,7 +47,28 @@ mod tests {
             cache: root.join("cache"),
             config: root.join("config"),
             desktop: None,
-        };
+        }
+    }
+
+    /// What Market has pages for is asked where it can be used.
+    #[test]
+    fn what_has_its_page_is_asked() {
+        let root = std::env::temp_dir().join(format!("crumpet-by-now-{}", std::process::id()));
+        let platform = Platform::preset("linux-x64-arch").unwrap();
+        let catalog =
+            crate::settings::make_catalog(&platform, false, false, &Default::default(), "", &dirs_under(&root));
+        let asked = catalog.active_sources();
+        for kind in [SourceKind::AddOns, SourceKind::Extensions, SourceKind::Server] {
+            assert!(asked.contains(&kind), "{kind:?}: {asked:?}");
+        }
+        let _ = std::fs::remove_dir_all(root);
+    }
+
+    /// Of the sources a real device has, none of these is asked. Homebrew stays on a Mac.
+    #[test]
+    fn none_of_them_is_asked_on_any_device() {
+        let root = std::env::temp_dir().join(format!("crumpet-not-yet-{}", std::process::id()));
+        let dirs = dirs_under(&root);
         let mut held_back = 0;
         for preset in PRESETS {
             let Some(platform) = Platform::preset(preset) else { continue };
