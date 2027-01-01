@@ -1908,6 +1908,18 @@ fn the_box_over_results_that_keep_their_places_says_nothing_of_the_first() {
     }
 }
 
+/// What has its page is opened by its link, and found by its name.
+#[test]
+fn a_link_to_an_ai_model_opens_it() {
+    let s = start("linux-x64-debian", Shell::Desktop);
+    s.app.open_target(&s.ui, "https://huggingface.co/heronmark/Heron-1.2B-Instruct-GGUF");
+    assert!(s.store().get_details_open());
+    assert_eq!(s.store().get_app().id, "hf:heronmark/Heron-1.2B-Instruct-GGUF");
+    s.app.search(&s.ui, "heron");
+    let found: Vec<String> = s.store().get_results().iter().map(|card| card.id.to_string()).collect();
+    assert!(found.iter().any(|id| id.starts_with("hf:heronmark/")), "{found:?}");
+}
+
 /// What Crumpet Fetch can find and Crumpet Market has no page for yet: no link opens it, typed
 /// or given at the start (see `not_yet`).
 #[test]

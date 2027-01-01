@@ -122,6 +122,8 @@ from other people's. The
 - GitHub, on a TV, for the site profiles of Crumpet Browser, once a day;
 - GitHub, for the list of which apps Crumpet's testers tried, once a day, unless
   "Crumpet's own tests" is switched off in Plugins;
+- Hugging Face, where AI models can run on your device: the words you search for, which
+  model's page you open and which you install. "Hugging Face" in Plugins switches it off;
 - the places that keep add-ons for games and apps (GitHub, SpaceDock, Luanti's, Open VSX, Blender's,
   Kodi's and GNOME's), when you open the page of a game or an app that has some, or look for
   one: which game, app or add-on it was. "Game add-ons" and "App add-ons" in Plugins switch

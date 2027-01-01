@@ -58,7 +58,7 @@ mod tests {
         let catalog =
             crate::settings::make_catalog(&platform, false, false, &Default::default(), "", &dirs_under(&root));
         let asked = catalog.active_sources();
-        for kind in [SourceKind::AddOns, SourceKind::Extensions, SourceKind::Server] {
+        for kind in [SourceKind::AddOns, SourceKind::Extensions, SourceKind::Server, SourceKind::HuggingFace] {
             assert!(asked.contains(&kind), "{kind:?}: {asked:?}");
         }
         let _ = std::fs::remove_dir_all(root);

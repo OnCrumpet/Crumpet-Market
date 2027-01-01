@@ -100,6 +100,7 @@ const LOOKS: &[Look] = &[
     look("addon", From::Mark(5), "", ""),                                           // (not shown)
     look("ext", From::Letters, "", ""),                                             // (not shown)
     look("server", From::Letters, "", ""),                                          // (not shown)
+    look("hf", From::Site("huggingface.co"), "https://huggingface.co/", ""),        // (not shown)
     look("epic", From::At("https://github.com/EpicGames.png"), "https://store.epicgames.com/", "Q59510068"), // (not shown)
     look("amazon", From::Site("www.amazon.com"), "", ""), // (not shown)
     look("xcloud", From::Site("www.xbox.com"), "https://www.xbox.com/play", "Q64487188"), // (not shown)
