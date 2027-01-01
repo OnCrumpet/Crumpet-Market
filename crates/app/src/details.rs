@@ -1330,13 +1330,15 @@ impl App {
     pub(crate) fn say_what_makes_way(self: &Arc<Self>, ui: &AppWindow) {
         let store = ui.global::<Store>();
         let id = store.get_app().id.to_string();
-        {
+        let asked = {
             let mut said = self.makes_way_said.lock().unwrap();
             if said.id != id {
                 *said = crate::MakesWay { id: id.clone(), ..Default::default() };
                 store.set_makes_way(SharedString::new());
             }
-        }
+            said.asked += 1;
+            said.asked
+        };
         let Some(name) = id.strip_prefix("aur:").map(str::to_string) else { return };
         self.job(
             move |app| {
@@ -1361,8 +1363,13 @@ impl App {
                 let store = ui.global::<Store>();
                 let options = store.get_options();
                 let Some(mut row) = options.row_data(0).filter(|_| store.get_app().id == id.as_str()) else { return };
-                let now = crate::MakesWay { id: id.clone(), line: line.clone(), names };
-                let before = std::mem::replace(&mut *app.makes_way_said.lock().unwrap(), now).line;
+                let mut said = app.makes_way_said.lock().unwrap();
+                if said.id != id || said.asked != asked {
+                    return;
+                }
+                said.names = names;
+                let before = std::mem::replace(&mut said.line, line.clone());
+                drop(said);
                 store.set_makes_way(line.clone());
                 let mut steps: Vec<SharedString> = row.steps.iter().filter(|step| *step != before).collect();
                 if !line.is_empty() {
