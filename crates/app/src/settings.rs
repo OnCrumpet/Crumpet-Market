@@ -486,6 +486,7 @@ impl App {
         store.set_epic_summary(
             epic.map(|a| i18n::trn("{n} game", "{n} games", a.owned.len())).unwrap_or_default().into(),
         );
+        store.set_tv_browser(self.opens_sites_in_browser());
         store.set_gog_available(matches!(os, Os::Windows | Os::MacOs | Os::Linux));
         store.set_gog_signed_in(gog.is_some());
         store
