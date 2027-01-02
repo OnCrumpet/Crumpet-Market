@@ -320,6 +320,7 @@ impl App {
         store.set_reviewer_number(self.state().reviewer.into());
         self.show_accepted(ui);
         store.set_plays_trailers(cfg!(not(target_os = "android")));
+        store.set_can_share_apps(self.sunshine.is_some());
         store.set_on_android(self.platform.read().unwrap().os == crumpet_fetch::platform::Os::Android);
         store.set_openh264(!settings.no_openh264);
         store.set_check_updates_on_start(!settings.skip_update_check_on_start);

@@ -518,6 +518,10 @@ msgctxt "SteamAccount"
 msgid "Approve the request in the Steam app on your phone. Crumpet Market waits a few minutes."
 msgstr "Подтвердите запрос в приложении Steam на телефоне. Crumpet Market подождёт несколько минут."
 
+msgctxt "SettingsWords"
+msgid "Apps and games of your other computers open on this screen and keep running there. Moonlight shows them."
+msgstr "Приложения и игры других ваших компьютеров открываются на этом экране, а работают там. Их показывает Moonlight."
+
 msgctxt "SettingsCards"
 msgid "Apps come from the sources you choose under Plugins and are not reviewed by Crumpet Market. Install software you trust. Made with Slint."
 msgstr "Приложения берутся из источников, которые вы выбираете в разделе «Плагины»; Crumpet Market их не проверяет. Устанавливайте программы, которым доверяете. Сделано на Slint."
@@ -2851,6 +2855,14 @@ msgctxt "ProblemLine"
 msgid "Less info"
 msgstr "Свернуть"
 
+msgctxt "SettingsCards"
+msgid "Let my other devices use this computer"
+msgstr "Разрешить другим моим устройствам использовать этот компьютер"
+
+msgctxt "TvShell"
+msgid "Let my other devices use this computer"
+msgstr "Разрешить другим моим устройствам использовать этот компьютер"
+
 msgctxt "DesktopShell"
 msgid "Library"
 msgstr "Библиотека"
@@ -3801,6 +3813,14 @@ msgstr "Открыть Crumpet Market"
 msgctxt "SteamByPage"
 msgid "Open Steam's page"
 msgstr "Открыть страницу Steam"
+
+msgctxt "SettingsCards"
+msgid "Open apps from another computer"
+msgstr "Открыть приложения с другого компьютера"
+
+msgctxt "TvShell"
+msgid "Open apps from another computer"
+msgstr "Открыть приложения с другого компьютера"
 
 msgctxt "SettingsCards"
 msgid "Open downloads folder"
@@ -7704,6 +7724,10 @@ msgctxt "TvFacts"
 msgid "You saw"
 msgstr "Вы видели"
 
+msgctxt "SettingsWords"
+msgid "Your TV, phone and other computers can then open the apps and games of this one. Crumpet Market sets up a helper for it, and you let each device in yourself. Nothing leaves your home network."
+msgstr "Телевизор, телефон и другие ваши компьютеры смогут открывать приложения и игры этого. Crumpet Market настроит для этого вспомогательную программу, а доступ каждому устройству даёте вы сами. Ничто не покидает домашнюю сеть."
+
 msgctxt "ProtonCards"
 msgid "Your Windows apps"
 msgstr "Ваши приложения Windows"
@@ -7723,6 +7747,10 @@ msgstr "Ваш ответ поможет следующему человеку �
 msgctxt "LibraryBody"
 msgid "Your apps are up to date"
 msgstr "Ваши приложения обновлены"
+
+msgctxt "SettingsCards"
+msgid "Your devices"
+msgstr "Ваши устройства"
 
 msgctxt "LibraryBody"
 msgid "Your library is empty"

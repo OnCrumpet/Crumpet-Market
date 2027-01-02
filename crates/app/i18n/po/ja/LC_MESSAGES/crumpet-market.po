@@ -514,6 +514,10 @@ msgctxt "SteamAccount"
 msgid "Approve the request in the Steam app on your phone. Crumpet Market waits a few minutes."
 msgstr "スマートフォンの Steam アプリでリクエストを承認してください。Crumpet Market は数分間待ちます。"
 
+msgctxt "SettingsWords"
+msgid "Apps and games of your other computers open on this screen and keep running there. Moonlight shows them."
+msgstr "ほかのパソコンのアプリやゲームをこの画面で開けます。動くのはそのパソコンのままです。表示には Moonlight を使います。"
+
 msgctxt "SettingsCards"
 msgid "Apps come from the sources you choose under Plugins and are not reviewed by Crumpet Market. Install software you trust. Made with Slint."
 msgstr "アプリは「プラグイン」で選んだ提供元から届くもので、Crumpet Market は審査していません。信頼できるソフトウェアをインストールしてください。Slint で作られています。"
@@ -2841,6 +2845,14 @@ msgctxt "ProblemLine"
 msgid "Less info"
 msgstr "詳細を隠す"
 
+msgctxt "SettingsCards"
+msgid "Let my other devices use this computer"
+msgstr "ほかのデバイスにこのパソコンを使わせる"
+
+msgctxt "TvShell"
+msgid "Let my other devices use this computer"
+msgstr "ほかのデバイスにこのパソコンを使わせる"
+
 msgctxt "DesktopShell"
 msgid "Library"
 msgstr "ライブラリ"
@@ -3789,6 +3801,14 @@ msgstr "Crumpet Market を開く"
 msgctxt "SteamByPage"
 msgid "Open Steam's page"
 msgstr "Steam のページを開く"
+
+msgctxt "SettingsCards"
+msgid "Open apps from another computer"
+msgstr "別のパソコンのアプリを開く"
+
+msgctxt "TvShell"
+msgid "Open apps from another computer"
+msgstr "別のパソコンのアプリを開く"
 
 msgctxt "SettingsCards"
 msgid "Open downloads folder"
@@ -7688,6 +7708,10 @@ msgctxt "TvFacts"
 msgid "You saw"
 msgstr "あなたが見た価格"
 
+msgctxt "SettingsWords"
+msgid "Your TV, phone and other computers can then open the apps and games of this one. Crumpet Market sets up a helper for it, and you let each device in yourself. Nothing leaves your home network."
+msgstr "テレビ、スマートフォン、ほかのパソコンから、このパソコンのアプリやゲームを開けるようになります。Crumpet Market がそのための補助プログラムを用意し、どのデバイスを許可するかは自分で決めます。家のネットワークの外には何も出ません。"
+
 msgctxt "ProtonCards"
 msgid "Your Windows apps"
 msgstr "あなたの Windows アプリ"
@@ -7707,6 +7731,10 @@ msgstr "あなたの回答は次の人が選ぶ助けになります。Crumpet M
 msgctxt "LibraryBody"
 msgid "Your apps are up to date"
 msgstr "アプリはすべて最新です"
+
+msgctxt "SettingsCards"
+msgid "Your devices"
+msgstr "あなたのデバイス"
 
 msgctxt "LibraryBody"
 msgid "Your library is empty"

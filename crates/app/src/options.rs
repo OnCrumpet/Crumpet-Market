@@ -123,6 +123,10 @@ pub struct Options {
     pub reach: Option<Arc<dyn crumpet_fetch_install::servers::Reach>>,
     /// The Sunshine of this computer. For tests; the demo has a made-up one.
     pub sunshine: Option<Arc<dyn crumpet_fetch_install::servers::sunshine::Host>>,
+    /// The Moonshine of this computer, in the same way.
+    pub moonshine: Option<Arc<dyn crumpet_fetch_install::servers::sunshine::Host>>,
+    /// The person's other computers, instead of the ones on the network. For tests, too.
+    pub others: Option<Arc<dyn crumpet_fetch_install::servers::others::Others>>,
     /// Whether a game controller is attached (looked up when not given). For tests.
     pub controller: Option<bool>,
     /// Steam's library folders, instead of the usual places. For tests.

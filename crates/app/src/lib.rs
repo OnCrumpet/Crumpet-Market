@@ -121,6 +121,7 @@ mod safety;
 mod same;
 #[cfg(target_os = "linux")]
 pub use pictures::{draw_svg_for_another, DRAW_SVG};
+mod play_from;
 mod settings;
 #[cfg(target_os = "linux")]
 pub mod sigbus;
@@ -620,7 +621,14 @@ pub struct App {
     /// The Sunshine of this computer (none on a phone or a TV), what is known of it, and
     /// whether its page is about to look at it again.
     sunshine: Option<Arc<dyn crumpet_fetch_install::servers::sunshine::Host>>,
-    sunshine_seen: Mutex<sunshine::Sunshine>,
+    /// The same of Moonshine, which is for Linux alone.
+    moonshine: Option<Arc<dyn crumpet_fetch_install::servers::sunshine::Host>>,
+    senders_seen: [Mutex<sunshine::Sunshine>; 2],
+    /// Held while one of them is opened to new devices, closed to them, or lets one in.
+    letting_in: Mutex<()>,
+    /// The person's other computers, whose apps are opened here.
+    others: Arc<dyn crumpet_fetch_install::servers::others::Others>,
+    play_from: Mutex<play_from::PlayFrom>,
     sunshine_watched: std::sync::atomic::AtomicBool,
     /// What comes with the GOG game on the page, as listed there: the game's number and
     /// each one's, in the list's order.
@@ -1538,6 +1546,7 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
     }
     let ran = ui.run();
     app.end_sound(&ui);
+    app.end_senders();
     // On Android the program can go on without its window, and so does an install.
     #[cfg(target_os = "android")]
     app.window_gone();

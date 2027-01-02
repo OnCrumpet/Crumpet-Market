@@ -184,8 +184,7 @@ fn android_apps_have_a_switch_where_they_can_run() {
     let tv = start("linux-tv+android", Shell::Tv);
     tv.tv_tab("Settings");
     let before = tv.saved().settings.include_prereleases;
-    tv.tv_down_to("Also show apps that do not run on this device");
-    tv.press(Key::DownArrow);
+    tv.tv_down_to("Offer test versions of apps");
     tv.press(Key::Return);
     assert_ne!(tv.saved().settings.include_prereleases, before);
 }

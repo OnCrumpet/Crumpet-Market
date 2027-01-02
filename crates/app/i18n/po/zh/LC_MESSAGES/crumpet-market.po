@@ -514,6 +514,10 @@ msgctxt "SteamAccount"
 msgid "Approve the request in the Steam app on your phone. Crumpet Market waits a few minutes."
 msgstr "请在手机上的 Steam 应用中批准该请求。Crumpet Market 会等待几分钟。"
 
+msgctxt "SettingsWords"
+msgid "Apps and games of your other computers open on this screen and keep running there. Moonlight shows them."
+msgstr "你其他电脑上的应用和游戏会在这块屏幕上打开，并继续在那台电脑上运行。画面由 Moonlight 显示。"
+
 msgctxt "SettingsCards"
 msgid "Apps come from the sources you choose under Plugins and are not reviewed by Crumpet Market. Install software you trust. Made with Slint."
 msgstr "应用来自你在“插件”中选择的来源，未经 Crumpet Market 审查。请只安装你信任的软件。使用 Slint 制作。"
@@ -2841,6 +2845,14 @@ msgctxt "ProblemLine"
 msgid "Less info"
 msgstr "收起信息"
 
+msgctxt "SettingsCards"
+msgid "Let my other devices use this computer"
+msgstr "让我的其他设备使用这台电脑"
+
+msgctxt "TvShell"
+msgid "Let my other devices use this computer"
+msgstr "让我的其他设备使用这台电脑"
+
 msgctxt "DesktopShell"
 msgid "Library"
 msgstr "应用库"
@@ -3789,6 +3801,14 @@ msgstr "打开 Crumpet Market"
 msgctxt "SteamByPage"
 msgid "Open Steam's page"
 msgstr "打开 Steam 的页面"
+
+msgctxt "SettingsCards"
+msgid "Open apps from another computer"
+msgstr "打开另一台电脑上的应用"
+
+msgctxt "TvShell"
+msgid "Open apps from another computer"
+msgstr "打开另一台电脑上的应用"
 
 msgctxt "SettingsCards"
 msgid "Open downloads folder"
@@ -7688,6 +7708,10 @@ msgctxt "TvFacts"
 msgid "You saw"
 msgstr "你见过"
 
+msgctxt "SettingsWords"
+msgid "Your TV, phone and other computers can then open the apps and games of this one. Crumpet Market sets up a helper for it, and you let each device in yourself. Nothing leaves your home network."
+msgstr "你的电视、手机和其他电脑就能打开这台电脑上的应用和游戏。Crumpet Market 会为此设置一个辅助程序，每台设备都由你自己允许。任何内容都不会离开你的家庭网络。"
+
 msgctxt "ProtonCards"
 msgid "Your Windows apps"
 msgstr "你的 Windows 应用"
@@ -7707,6 +7731,10 @@ msgstr "你的回答会帮助下一个人做选择。Crumpet Market 会替你把
 msgctxt "LibraryBody"
 msgid "Your apps are up to date"
 msgstr "你的应用都已是最新"
+
+msgctxt "SettingsCards"
+msgid "Your devices"
+msgstr "你的设备"
 
 msgctxt "LibraryBody"
 msgid "Your library is empty"

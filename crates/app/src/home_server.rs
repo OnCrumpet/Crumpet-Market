@@ -16,7 +16,7 @@ use crate::gate::Guarded;
 use crate::text::l;
 use crate::{App, AppCard, AppWindow, ServerField, ServerPage, ServerRow, Store};
 use crumpet_fetch::model::{AppId, SourceKind};
-use crumpet_fetch::servers::{folder_name, Server};
+use crumpet_fetch::servers::{folder_name, is_moonlight, Server};
 use crumpet_fetch::told::{Action, Told, NAME};
 use crumpet_fetch::{Error, Result};
 use crumpet_fetch_accounts::secrets::HOME_KEY;
@@ -501,8 +501,11 @@ impl App {
 
     /// The server's part of the open page, from what is known of it.
     pub(crate) fn show_server(&self, ui: &AppWindow) {
-        if self.on_sunshine(ui) {
-            return self.show_sunshine(ui);
+        if let Some(sender) = self.on_sender(ui) {
+            return self.show_sunshine(ui, sender);
+        }
+        if self.on_others(ui) {
+            return self.show_others(ui);
         }
         let store = ui.global::<Store>();
         let Some(id) = server_id(&store.get_app().id) else {
@@ -564,7 +567,7 @@ impl App {
     }
 
     /// Another page was opened: what was being filled in or chosen on the one before is over.
-    pub(crate) fn server_page_opens(&self) {
+    pub(crate) fn server_page_opens(self: &Arc<Self>) {
         self.servers(|servers| {
             (servers.form, servers.choosing, servers.looking) = (None, None, None);
             // (What was said on it was read. What went wrong with no page open to say it on is
@@ -575,6 +578,7 @@ impl App {
             }
         });
         self.forget_told();
+        self.leave_others();
     }
 
     /// Installing or updating it begins: what went wrong before is over, and until it ends
@@ -595,9 +599,12 @@ impl App {
     }
 
     pub(crate) fn look_at_open_server(self: &Arc<Self>, ui: &AppWindow) {
-        if self.on_sunshine(ui) {
-            return self.look_at_sunshine();
+        if let Some(sender) = self.on_sender(ui) {
+            return self.look_at_sunshine(sender);
         }
+        // (For any page: whether one of the person's other computers has that app.)
+        let moonlights = AppId::parse(&ui.global::<Store>().get_app().id).is_some_and(|id| is_moonlight(&id));
+        self.look_at_others(moonlights, false);
         if let Some(id) = server_id(&ui.global::<Store>().get_app().id) {
             self.look_at_server(&id);
         }
@@ -748,8 +755,11 @@ impl App {
 
     /// One of the rows was pressed.
     pub fn press_server(self: &Arc<Self>, ui: &AppWindow, key: &str) {
-        if self.on_sunshine(ui) {
-            return self.press_sunshine(ui, key);
+        if let Some(sender) = self.on_sender(ui) {
+            return self.press_sunshine(ui, sender, key);
+        }
+        if self.on_others(ui) {
+            return self.press_others(ui, key);
         }
         let page = ui.global::<Store>().get_app().id;
         let Some(id) = server_id(&page) else { return };
@@ -910,8 +920,11 @@ impl App {
 
     /// What was asked for is filled in.
     pub fn answer_server(self: &Arc<Self>, ui: &AppWindow) {
-        if self.on_sunshine(ui) {
-            return self.answer_sunshine(ui);
+        if let Some(sender) = self.on_sender(ui) {
+            return self.answer_sunshine(ui, sender);
+        }
+        if self.on_others(ui) {
+            return self.answer_others(ui);
         }
         let Some(form) = self.servers(|servers| servers.form.clone()) else { return };
         if server_id(&ui.global::<Store>().get_app().id).as_ref() != Some(&form.app) {
@@ -1451,11 +1464,11 @@ impl App {
                 if let (Some(with), true) = (with, same) {
                     let own = AppId::parse(&store.get_app().id);
                     let is_server = own.as_ref().is_some_and(|id| id.source == SourceKind::Server);
-                    let is_sunshine = own.as_ref().is_some_and(crumpet_fetch::servers::is_sunshine);
+                    let sends = |id: &AppId| crate::sunshine::Sender::of(id).is_some();
                     store.set_goes_with_is(l(match () {
                         _ if is_server => "Its app for this device",
-                        _ if is_sunshine => "The app for your other devices",
-                        _ if crumpet_fetch::servers::is_sunshine(&with.id) => "For the computer your games are on",
+                        _ if own.as_ref().is_some_and(sends) => "The app for your other devices",
+                        _ if sends(&with.id) => "For the computer your games are on",
                         _ => "The server it goes with",
                     }));
                     store.set_goes_with(app.card_open(&with));

@@ -1201,7 +1201,7 @@ component ServerPanel inherits VerticalLayout {
     property <bool> choosing: Store.server.choosing != "";
     spacing: 10px;
     Text {
-        text: root.choosing ? Store.server.choosing : !Store.server.here ? @tr("Before you install it") : Store.server.place == "" ? @tr("On this computer") : @tr("On {}", Store.server.place);
+        text: root.choosing ? Store.server.choosing : Store.server.heading != "" ? Store.server.heading : !Store.server.here ? @tr("Before you install it") : Store.server.place == "" ? @tr("On this computer") : @tr("On {}", Store.server.place);
         color: Theme.text;
         font-size: Theme.text-heading;
         font-weight: 700;

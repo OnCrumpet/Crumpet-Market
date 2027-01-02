@@ -516,6 +516,10 @@ msgctxt "SteamAccount"
 msgid "Approve the request in the Steam app on your phone. Crumpet Market waits a few minutes."
 msgstr "Aprove o pedido no app Steam do seu celular. O Crumpet Market espera alguns minutos."
 
+msgctxt "SettingsWords"
+msgid "Apps and games of your other computers open on this screen and keep running there. Moonlight shows them."
+msgstr "Os apps e jogos dos seus outros computadores abrem nesta tela e continuam rodando lá. O Moonlight os mostra."
+
 msgctxt "SettingsCards"
 msgid "Apps come from the sources you choose under Plugins and are not reviewed by Crumpet Market. Install software you trust. Made with Slint."
 msgstr "Os apps vêm das fontes que você escolhe em Plugins e não são analisados pelo Crumpet Market. Instale software em que você confia. Feito com Slint."
@@ -2846,6 +2850,14 @@ msgctxt "ProblemLine"
 msgid "Less info"
 msgstr "Menos detalhes"
 
+msgctxt "SettingsCards"
+msgid "Let my other devices use this computer"
+msgstr "Deixar meus outros dispositivos usarem este computador"
+
+msgctxt "TvShell"
+msgid "Let my other devices use this computer"
+msgstr "Deixar meus outros dispositivos usarem este computador"
+
 msgctxt "DesktopShell"
 msgid "Library"
 msgstr "Biblioteca"
@@ -3795,6 +3807,14 @@ msgstr "Abrir o Crumpet Market"
 msgctxt "SteamByPage"
 msgid "Open Steam's page"
 msgstr "Abrir a página da Steam"
+
+msgctxt "SettingsCards"
+msgid "Open apps from another computer"
+msgstr "Abrir apps de outro computador"
+
+msgctxt "TvShell"
+msgid "Open apps from another computer"
+msgstr "Abrir apps de outro computador"
 
 msgctxt "SettingsCards"
 msgid "Open downloads folder"
@@ -7696,6 +7716,10 @@ msgctxt "TvFacts"
 msgid "You saw"
 msgstr "Você viu"
 
+msgctxt "SettingsWords"
+msgid "Your TV, phone and other computers can then open the apps and games of this one. Crumpet Market sets up a helper for it, and you let each device in yourself. Nothing leaves your home network."
+msgstr "Sua TV, seu celular e seus outros computadores poderão abrir os apps e jogos deste. O Crumpet Market configura um programa auxiliar para isso, e você mesmo libera cada dispositivo. Nada sai da sua rede doméstica."
+
 msgctxt "ProtonCards"
 msgid "Your Windows apps"
 msgstr "Seus apps do Windows"
@@ -7715,6 +7739,10 @@ msgstr "Sua resposta ajuda a próxima pessoa a escolher. O Crumpet Market a publ
 msgctxt "LibraryBody"
 msgid "Your apps are up to date"
 msgstr "As suas aplicações estão atualizadas"
+
+msgctxt "SettingsCards"
+msgid "Your devices"
+msgstr "Seus dispositivos"
 
 msgctxt "LibraryBody"
 msgid "Your library is empty"

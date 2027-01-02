@@ -524,6 +524,10 @@ msgctxt "SteamAccount"
 msgid "Approve the request in the Steam app on your phone. Crumpet Market waits a few minutes."
 msgstr "وافق على الطلب في تطبيق Steam على هاتفك. ينتظر Crumpet Market بضع دقائق."
 
+msgctxt "SettingsWords"
+msgid "Apps and games of your other computers open on this screen and keep running there. Moonlight shows them."
+msgstr "تُفتح تطبيقات أجهزة الكمبيوتر الأخرى وألعابها على هذه الشاشة وتظل تعمل هناك. يعرضها Moonlight."
+
 msgctxt "SettingsCards"
 msgid "Apps come from the sources you choose under Plugins and are not reviewed by Crumpet Market. Install software you trust. Made with Slint."
 msgstr "تأتي التطبيقات من المصادر التي تختارها في «الإضافات» ولا يراجعها Crumpet Market. ثبّت البرامج التي تثق بها. صُنع باستخدام Slint."
@@ -2866,6 +2870,14 @@ msgctxt "ProblemLine"
 msgid "Less info"
 msgstr "معلومات أقل"
 
+msgctxt "SettingsCards"
+msgid "Let my other devices use this computer"
+msgstr "السماح لأجهزتي الأخرى باستخدام هذا الكمبيوتر"
+
+msgctxt "TvShell"
+msgid "Let my other devices use this computer"
+msgstr "السماح لأجهزتي الأخرى باستخدام هذا الكمبيوتر"
+
 msgctxt "DesktopShell"
 msgid "Library"
 msgstr "المكتبة"
@@ -3819,6 +3831,14 @@ msgstr "فتح Crumpet Market"
 msgctxt "SteamByPage"
 msgid "Open Steam's page"
 msgstr "فتح صفحة Steam"
+
+msgctxt "SettingsCards"
+msgid "Open apps from another computer"
+msgstr "فتح تطبيقات من كمبيوتر آخر"
+
+msgctxt "TvShell"
+msgid "Open apps from another computer"
+msgstr "فتح تطبيقات من كمبيوتر آخر"
 
 msgctxt "SettingsCards"
 msgid "Open downloads folder"
@@ -7728,6 +7748,10 @@ msgctxt "TvFacts"
 msgid "You saw"
 msgstr "ما رأيته"
 
+msgctxt "SettingsWords"
+msgid "Your TV, phone and other computers can then open the apps and games of this one. Crumpet Market sets up a helper for it, and you let each device in yourself. Nothing leaves your home network."
+msgstr "يمكن بعد ذلك لتلفازك وهاتفك وأجهزة الكمبيوتر الأخرى فتح تطبيقات هذا الكمبيوتر وألعابه. يُعدّ Crumpet Market برنامجًا مساعدًا لذلك، وأنت من يسمح لكل جهاز. لا شيء يغادر شبكتك المنزلية."
+
 msgctxt "ProtonCards"
 msgid "Your Windows apps"
 msgstr "تطبيقات Windows الخاصة بك"
@@ -7747,6 +7771,10 @@ msgstr "إجابتك تساعد الشخص التالي على الاختيار.
 msgctxt "LibraryBody"
 msgid "Your apps are up to date"
 msgstr "تطبيقاتك محدَّثة"
+
+msgctxt "SettingsCards"
+msgid "Your devices"
+msgstr "أجهزتك"
 
 msgctxt "LibraryBody"
 msgid "Your library is empty"

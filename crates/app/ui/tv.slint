@@ -2663,7 +2663,11 @@ export component TvShell inherits Rectangle {
     property <int> r-kind: root.r-arch-copy + 1;
     property <int> r-recs: root.r-kind + 1;
     property <int> all-row: root.r-recs + 1;
-    property <int> r-pre: root.all-row + 1;
+    // Other devices: this computer's apps there, and theirs here.
+    property <int> c-share-apps: Store.can-share-apps ? 1 : 0;
+    property <int> r-share-apps: root.all-row + 1;
+    property <int> r-computers: root.r-share-apps + root.c-share-apps;
+    property <int> r-pre: root.r-computers + 1;
     // Best here: the lowest price, or the safest (as on a desk, before the country).
     property <int> r-cheap: root.r-pre + 1;
     property <int> country-row: root.r-cheap + 1;
@@ -3763,7 +3767,7 @@ export component TvShell inherits Rectangle {
         return root.tab-there(other) && root.tab-pos(other) < root.tab-pos(t) ? 1 : 0;
     }
     pure function tab-name(t: int) -> string {
-        return t == 0 ? @tr("Overview") : t == 11 ? @tr("Home server") : t == 10 ? @tr("Plugin") : t == 7 ? @tr("Add-ons") : t == 8 ? @tr("News") : t == 5 ? @tr("Manage") : t == 6 ? @tr("Achievements") : t == 1 ? @tr("Files and versions") : t == 2 ? @tr("Safety") : t == 3 ? @tr("Reviews") : @tr("About");
+        return t == 0 ? @tr("Overview") : t == 11 ? (Store.server.heading != "" ? Store.server.heading : @tr("Home server")) : t == 10 ? @tr("Plugin") : t == 7 ? @tr("Add-ons") : t == 8 ? @tr("News") : t == 5 ? @tr("Manage") : t == 6 ? @tr("Achievements") : t == 1 ? @tr("Files and versions") : t == 2 ? @tr("Safety") : t == 3 ? @tr("Reviews") : @tr("About");
     }
     function tab-go(t: int) {
         root.tab-pick = t;
@@ -5586,6 +5590,10 @@ export component TvShell inherits Rectangle {
                         Store.next-language();
                     } else if (root.sys-row == root.all-row) {
                         Store.set-show-everything(!Store.show-everything);
+                    } else if (root.sys-row == root.r-share-apps && root.c-share-apps > 0) {
+                        Store.open-sharing(true);
+                    } else if (root.sys-row == root.r-computers) {
+                        Store.open-sharing(false);
                     } else if (root.sys-row == root.r-droid && root.c-droid > 0) {
                         Store.set-android-apps(!Store.android-apps);
                     } else if (root.sys-row == root.win-row) {
@@ -7771,6 +7779,22 @@ export component TvShell inherits Rectangle {
                         on: Store.show-everything;
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.all-row;
                         clicked => { Store.set-show-everything(!Store.show-everything); }
+                    }
+                    if root.c-share-apps > 0 : TvSetting {
+                        u: root.u;
+                        label: @tr("Let my other devices use this computer");
+                        explain: SettingsWords.share-apps;
+                        value: @tr("Open");
+                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-share-apps;
+                        clicked => { Store.open-sharing(true); }
+                    }
+                    TvSetting {
+                        u: root.u;
+                        label: @tr("Open apps from another computer");
+                        explain: SettingsWords.other-computers;
+                        value: @tr("Open");
+                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-computers;
+                        clicked => { Store.open-sharing(false); }
                     }
                     TvSetting {
                         u: root.u;
@@ -10551,7 +10575,7 @@ export component TvShell inherits Rectangle {
                     spacing: 8 * u;
                     if Store.server.choosing != "" : Text { text: Store.server.choosing; color: Theme.text; font-size: 16 * u; font-weight: 700; wrap: word-wrap; }
                     if Store.server.choosing != "" : Text { text: Store.server.at; color: Theme.text-dim; font-size: 13 * u; wrap: char-wrap; }
-                    if Store.server.here && Store.server.choosing == "" : Text { text: Store.server.place == "" ? @tr("On this computer") : @tr("On {}", Store.server.place); color: Theme.text; font-size: 16 * u; font-weight: 700; wrap: word-wrap; }
+                    if Store.server.here && Store.server.choosing == "" : Text { text: Store.server.heading != "" ? Store.server.heading : Store.server.place == "" ? @tr("On this computer") : @tr("On {}", Store.server.place); color: Theme.text; font-size: 16 * u; font-weight: 700; wrap: word-wrap; }
                     if Store.server.shown && Store.server.choosing == "" : Text {
                         text: Store.server.status;
                         color: Store.server.tone == 1 ? Theme.ok : Store.server.tone == 3 ? Theme.bad : Store.server.tone == 2 ? Theme.accent : Theme.text;

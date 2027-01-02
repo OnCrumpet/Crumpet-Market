@@ -2172,10 +2172,11 @@ impl App {
         }
     }
 
-    pub fn close_details(&self, ui: &AppWindow) {
+    pub fn close_details(self: &Arc<Self>, ui: &AppWindow) {
         // Out of the pages altogether (a tab, a search): the way back goes with them.
         self.page_back.lock().unwrap().clear();
         self.forget_told();
+        self.leave_others();
         // Invalidate any details request still in flight.
         self.details_generation.fetch_add(1, Ordering::SeqCst);
         ui.global::<Store>().set_switching_to(SharedString::new());
