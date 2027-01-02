@@ -1186,6 +1186,10 @@ msgctxt "TvShell"
 msgid "Confirm"
 msgstr "确认"
 
+msgctxt "TasteCard"
+msgid "Confirm deleting everything your suggestions go by"
+msgstr "确认删除推荐所依据的全部内容"
+
 msgctxt "PluginPanel"
 msgid "Confirm forgetting this Prowlarr or Jackett"
 msgstr "确认忘记此 Prowlarr 或 Jackett"
@@ -1514,6 +1518,14 @@ msgctxt "ThemePictures"
 msgid "Dark pages"
 msgstr "深色页面"
 
+msgctxt "TasteCard"
+msgid "Delete everything"
+msgstr "全部删除"
+
+msgctxt "TvShell"
+msgid "Delete everything"
+msgstr "全部删除"
+
 msgctxt "DetailsBody"
 msgid "Delete what it brought"
 msgstr "删除它带来的文件"
@@ -1772,6 +1784,10 @@ msgctxt "LibraryBody"
 msgid "Everything is up to date"
 msgstr "全部已是最新"
 
+msgctxt "SettingsWords"
+msgid "Everything remembered for your suggestions is deleted from this device. Your library and your favourites stay."
+msgstr "为推荐而记录的所有内容都会从这台设备上删除。你的应用库和收藏会保留。"
+
 msgctxt "DesktopShell"
 msgid "Everything shown works here"
 msgstr "显示的内容都能在这里使用"
@@ -1961,6 +1977,10 @@ msgid "Forget"
 msgstr "移除"
 
 msgctxt "PluginPanel"
+msgid "Forget"
+msgstr "移除"
+
+msgctxt "SettingsWords"
 msgid "Forget"
 msgstr "移除"
 
@@ -2292,6 +2312,10 @@ msgstr "价格最高"
 msgctxt "TvShell"
 msgid "Home"
 msgstr "首页"
+
+msgctxt "SettingsWords"
+msgid "Home then suggests things by what you liked, what you have and play, your favourites and the pages you come back to. All of that stays on this device. None of it is ever sent to us, and we make no money from your data. Pictures, details and reviews of what is suggested are fetched as they are for any app."
+msgstr "首页会根据你喜欢的、拥有的和在玩的内容、你的收藏，以及你反复查看的页面来推荐。这些都只保存在这台设备上。它们绝不会发送给我们，我们也不会用你的数据赚钱。推荐内容的图片、详情和评价会像其他应用一样获取。"
 
 msgctxt "ProtonCards"
 msgid "How Windows apps run"
@@ -2777,6 +2801,10 @@ msgctxt "TvShell"
 msgid "Left and Right to change"
 msgstr "按左右键更改"
 
+msgctxt "SettingsWords"
+msgid "Less"
+msgstr "减少"
+
 msgctxt "DetailsBody"
 msgid "Less info"
 msgstr "收起信息"
@@ -2849,6 +2877,14 @@ msgstr "浅色"
 msgctxt "ThemePictures"
 msgid "Light pages"
 msgstr "浅色页面"
+
+msgctxt "DetailsBody"
+msgid "Like"
+msgstr "喜欢"
+
+msgctxt "TvShell"
+msgid "Like"
+msgstr "喜欢"
 
 msgctxt "PluginPanel"
 msgid "List every repository"
@@ -3078,6 +3114,10 @@ msgctxt "SourceChip"
 msgid "Mobile"
 msgstr "手机"
 
+msgctxt "SettingsWords"
+msgid "More"
+msgstr "增多"
+
 msgctxt "SettingsCards"
 msgid "More about an app"
 msgstr "应用的更多信息"
@@ -3190,6 +3230,10 @@ msgctxt "DetailsBody"
 msgid "Never"
 msgstr "从不"
 
+msgctxt "SettingsWords"
+msgid "Never"
+msgstr "从不"
+
 msgctxt "TvShell"
 msgid "Never"
 msgstr "从不"
@@ -3262,6 +3306,10 @@ msgctxt "ListenBody"
 msgid "No station of that name"
 msgstr "没有这个名称的电台"
 
+msgctxt "TipsBanners"
+msgid "No thanks"
+msgstr "不用了"
+
 msgctxt "LibraryBody"
 msgid "No updates found"
 msgstr "未发现更新"
@@ -3298,6 +3346,10 @@ msgctxt "SettingsWords"
 msgid "None yet. When an install accepts a licence for you (winget, or a Windows program set up through Proton), Crumpet Market shows it first and asks, then lists it here to read again."
 msgstr "暂无。当某次安装会替你接受许可（winget，或通过 Proton 设置的 Windows 程序）时，Crumpet Market 会先展示并询问，然后列在这里供你再次阅读。"
 
+msgctxt "SettingsWords"
+msgid "Normal"
+msgstr "正常"
+
 msgctxt "DetailsBody"
 msgid "Not available here"
 msgstr "此处不可用"
@@ -3321,6 +3373,14 @@ msgstr "不适用于此设备"
 msgctxt "TvShell"
 msgid "Not for this device"
 msgstr "不适用于此设备"
+
+msgctxt "DetailsBody"
+msgid "Not interested"
+msgstr "不感兴趣"
+
+msgctxt "TvShell"
+msgid "Not interested"
+msgstr "不感兴趣"
 
 msgctxt "PluginsBody"
 msgid "Not known until it is added"
@@ -3418,6 +3478,14 @@ msgctxt "TvShell"
 msgid "Nothing here yet"
 msgstr "这里还没有内容"
 
+msgctxt "SettingsWords"
+msgid "Nothing is remembered and nothing personal is suggested until you switch this off again."
+msgstr "在你重新关闭此项之前，不会记录任何内容，也不会提供个性化推荐。"
+
+msgctxt "SettingsWords"
+msgid "Nothing is remembered yet. Press Like or Not interested on an app's page, or open the pages of things you care about."
+msgstr "还没有记录任何内容。在应用页面上按“喜欢”或“不感兴趣”，或者打开你关心的内容的页面。"
+
 msgctxt "SettingsCards"
 msgid "Nothing of Crumpet Market's takes any room yet."
 msgstr "Crumpet Market 的内容尚未占用任何空间。"
@@ -3425,6 +3493,10 @@ msgstr "Crumpet Market 的内容尚未占用任何空间。"
 msgctxt "TvShell"
 msgid "Nothing of it is sent to anyone"
 msgstr "不会发送任何部分给任何人"
+
+msgctxt "SettingsWords"
+msgid "Nothing of what they go by. Pictures, details and reviews of what is suggested are fetched as they are for any app"
+msgstr "推荐所依据的内容不会离开设备。推荐内容的图片、详情和评价会像其他应用一样获取"
 
 msgctxt "SettingsWords"
 msgid "Nothing: it is switched off"
@@ -3529,6 +3601,10 @@ msgstr "关"
 msgctxt "TvShell"
 msgid "Off"
 msgstr "关"
+
+msgctxt "SettingsWords"
+msgid "Off while Family mode is on."
+msgstr "家庭模式开启时此项关闭。"
 
 msgctxt "SettingsWords"
 msgid "Off, a search finds only what can be installed here. On, it also finds apps made for other devices and systems: marked “Not for this device”, listed last, and not installable here. The home page keeps to what runs here."
@@ -4191,6 +4267,10 @@ msgid "Press OK again"
 msgstr "再按一次 OK"
 
 msgctxt "TvShell"
+msgid "Press OK again to delete"
+msgstr "再按一次 OK 即可删除"
+
+msgctxt "TvShell"
 msgid "Press OK again to remove {} from this TV"
 msgstr "再按一次 OK，从这台电视移除 {}"
 
@@ -4213,6 +4293,10 @@ msgstr "按 OK 键输入"
 msgctxt "TvShell"
 msgid "Press Right to read on"
 msgstr "按右键继续阅读"
+
+msgctxt "TasteCard"
+msgid "Press again to delete"
+msgstr "再按一次即可删除"
 
 msgctxt "PluginPanel"
 msgid "Press again to forget it"
@@ -5378,6 +5462,14 @@ msgctxt "TvShell"
 msgid "Show adult content uncovered, with no question"
 msgstr "不遮盖成人内容，也不询问"
 
+msgctxt "SettingsWords"
+msgid "Show again"
+msgstr "重新显示"
+
+msgctxt "SettingsWords"
+msgid "Show all"
+msgstr "全部显示"
+
 msgctxt "SoundSection"
 msgid "Show all"
 msgstr "全部显示"
@@ -5904,6 +5996,14 @@ msgctxt "SettingsWords"
 msgid "Some games, apps and websites are meant for adults. They are kept apart: in a search they have a section of their own, each one covered until you choose it, and you are asked to confirm you are an adult before one opens."
 msgstr "有些游戏、应用和网站面向成人。它们会被单独存放：搜索时自成一栏，每一项在你选中前都保持遮盖，打开前还会请你确认已成年。"
 
+msgctxt "TasteCard"
+msgid "Someone else is using this"
+msgstr "现在是别人在用"
+
+msgctxt "TvShell"
+msgid "Someone else is using this"
+msgstr "现在是别人在用"
+
 msgctxt "SettingsWords"
 msgid "Someone's uploads on the Internet Archive. Crumpet Market doesn't host them."
 msgstr "他人上传到 Internet Archive 的内容。Crumpet Market 不托管这些内容。"
@@ -6127,6 +6227,22 @@ msgstr "商店页面"
 msgctxt "SettingsWords"
 msgid "Stores are asked for this country's prices, in its own money."
 msgstr "向商店查询该国家/地区的价格，并以其货币显示。"
+
+msgctxt "TasteCard"
+msgid "Suggest things from what I use"
+msgstr "根据我使用的内容推荐"
+
+msgctxt "TvShell"
+msgid "Suggest things from what I use"
+msgstr "根据我使用的内容推荐"
+
+msgctxt "SettingsCards"
+msgid "Suggesting things from what you use"
+msgstr "根据你使用的内容推荐"
+
+msgctxt "TvShell"
+msgid "Suggesting things from what you use"
+msgstr "根据你使用的内容推荐"
 
 msgctxt "TvShell"
 msgid "Switch"
@@ -7563,6 +7679,10 @@ msgstr "您的登录信息加密保存在系统的密钥环中，而不在 Crump
 msgctxt "ListenBody"
 msgid "Your stations"
 msgstr "你的电台"
+
+msgctxt "TasteCard"
+msgid "Your suggestions"
+msgstr "为你推荐"
 
 msgctxt "SettingsCards"
 msgid "Your system asks for less motion, so it stays on."

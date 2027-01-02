@@ -111,6 +111,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         let unread = family_unread.then(|| family_opened.0.clone());
         Family::read(&Family::file(&state_path.library)).or(unread).unwrap_or_default()
     };
+    let taste = crumpet_fetch::taste::Taste::read(&state_path.library);
     // Sign-ins are kept in the system's keyring where one answers. Only the real
     // device asks it: the demo and a preview of another device keep to a file of their
     // own, and a test says where.
@@ -491,6 +492,9 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         playing: Mutex::new(Default::default()),
         key_refused: AtomicBool::new(false),
         store_played: Mutex::new(HashMap::new()),
+        taste: Mutex::new(taste),
+        taste_whole: AtomicBool::new(false),
+        taste_visit: Mutex::default(),
         gog_titles: Mutex::new(Vec::new()),
         steam_titles: Mutex::default(),
         names: Mutex::default(),
@@ -926,6 +930,9 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     on!(on_skip_update, |app, ui, id| { app.skip_update(ui, &id) });
     on!(on_toggle_hold, |app, ui| { app.toggle_hold(ui) });
     on!(on_toggle_favourite, |app, ui| { app.toggle_favourite(ui) });
+    on!(on_toggle_like, |app, ui| { app.toggle_like(ui) });
+    on!(on_toggle_hide, |app, ui| { app.toggle_hide(ui) });
+    on!(on_not_interested, |app, ui, id| { app.not_interested(ui, &id) });
     on!(on_launch, |app, ui| { app.launch(ui) });
     on!(on_play_video, |app, ui, index| { app.play_video(ui, index) });
     on!(on_watch_news, |app, ui, index| { app.watch_news(ui, index) });
@@ -1438,6 +1445,10 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     on!(on_open_tips, |app, ui| { app.open_tips(ui) });
     on!(on_take_tip, |app, ui, id| { app.take_tip(ui, &id) });
     on!(on_put_tip_away, |app, ui, id| { app.put_tip_away(ui, &id) });
+    on!(on_set_taste, |app, ui, on| { app.set_taste(ui, on) });
+    on!(on_set_taste_paused, |app, ui, on| { app.set_taste_paused(ui, on) });
+    on!(on_change_taste_row, |app, ui, row, leaning| { app.change_taste_row(ui, &row, leaning) });
+    on!(on_delete_taste, |app, ui| { app.delete_taste(ui) });
     on!(on_bring_tips_back, |app, ui| { app.bring_tips_back(ui) });
     on!(on_dismiss_welcome, |app, ui| {
         app.update_state(ui, |state| state.settings.welcomed = true);

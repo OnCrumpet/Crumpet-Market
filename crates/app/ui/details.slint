@@ -2430,6 +2430,30 @@ component TorrentsPanel inherits VerticalLayout {
     }
 }
 
+// Like, or Not interested: lit once it is said, and pressed again to take it back.
+component TasteMark inherits Rectangle {
+    in property <bool> said;
+    in property <image> icon;
+    in property <string> name;
+    callback clicked;
+    width: 36px;
+    height: 34px;
+    border-radius: Theme.corner;
+    background: press.has-hover ? Theme.surface-2 : transparent;
+    accessible-role: button;
+    accessible-label: root.name;
+    accessible-checkable: true;
+    accessible-checked: root.said;
+    accessible-action-default => { root.clicked(); }
+    press := Press {
+        ring-radius: Theme.corner;
+        clicked => { root.clicked(); }
+    }
+    Image { source: root.icon; colorize: root.said ? Theme.accent : Theme.text-dim; width: 18px; height: 18px; accessible-role: none; }
+    // (Not by its colour alone.)
+    if root.said : Rectangle { y: parent.height - 5px; width: 14px; height: 2px; border-radius: 1px; background: Theme.accent; }
+}
+
 // A word on the line of tabs under the band.
 component TabWord inherits Rectangle {
     in property <string> text;
@@ -3201,7 +3225,7 @@ export component DetailsBody inherits Rectangle {
                     // tab the keyboard is on is drawn outside it, and was cut off here.)
                     x: -5px;
                     y: -5px;
-                    width: parent.width - fav-word.width - 12px + 5px;
+                    width: parent.width - fav-word.width - taste-marks.width - 12px + 5px;
                     height: parent.height + 5px;
                     content-width: max(self.width, tab-row.preferred-width);
                     tab-row := HorizontalLayout {
@@ -3221,6 +3245,25 @@ export component DetailsBody inherits Rectangle {
                         if root.tab-there(3) : TabWord { text: @tr("Reviews"); on: root.tab == 3; clicked => { root.tab-go(3); } }
                         if root.tab-there(8) : TabWord { text: @tr("News"); on: root.tab == 8; clicked => { root.tab-go(8); } }
                         TabWord { text: @tr("About"); on: root.tab == 4; clicked => { root.tab-go(4); } }
+                    }
+                }
+                // What suggestions go by, while they go by what the person likes.
+                taste-marks := HorizontalLayout {
+                    x: fav-word.x - self.width;
+                    width: Store.taste-marks ? self.preferred-width : 0px;
+                    height: 34px;
+                    visible: Store.taste-marks;
+                    if Store.taste-marks : TasteMark {
+                        said: Store.is-liked;
+                        icon: @image-url("icons/like.svg");
+                        name: @tr("Like");
+                        clicked => { Store.toggle-like(); }
+                    }
+                    if Store.taste-marks : TasteMark {
+                        said: Store.is-hidden;
+                        icon: @image-url("icons/dislike.svg");
+                        name: @tr("Not interested");
+                        clicked => { Store.toggle-hide(); }
                     }
                 }
                 fav-word := Rectangle {

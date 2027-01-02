@@ -129,6 +129,9 @@ export struct AppCard {
     matched-what: string,
     // Why it is one of the day's picks ("Because you have GIMP"). Empty everywhere else.
     picked-for: string,
+    // One of the day's picks the person very likely wants, by what they like: what the big
+    // banner is for.
+    wanted: bool,
     // The one figure a tile always shows: rating, or how many use it, with the price.
     stat: string,
     // For adults: in a listing this card is a cover, with nothing of the app on it.
@@ -201,7 +204,9 @@ export struct Section {
     // 13 (look): a store said to stop asking for a while (`Store.limit-title`), with
     // "Sign in to GitHub" where `marked` (signing in would help).
     // 14 (look): a few suggestions that would make Crumpet Market better, as small
-    // banners (`tips.rs`); each card's `fit` is what it is about (`Tip.kind`).
+    // banners (`tips.rs`); each card's `fit` is what it is about (`Tip.kind`). Where
+    // `marked`, one question instead, asked once and said in full.
+    // 4 (look), `marked`: a pick the person very likely wants (`AppCard.wanted`).
     // 15 (look): what is given away for a while (`Store.home-giveaways`, in the order of
     // the row's apps).
     // 4 (look): one of the day's picks again, further down the page: which of them.
@@ -879,8 +884,27 @@ export struct Tip {
     // The button that does it.
     action: string,
     // What it is about, which its picture says: 0 an account, 1 plugins, 2 this device,
-    // 3 more to install.
+    // 3 more to install, 5 what the person likes.
     kind: int,
+    // What its second button says, where that is not "Not now".
+    no: string,
+}
+
+// One line of "Your suggestions" (src/taste.rs): something they go by, which the person can
+// change or have forgotten.
+export struct TasteRow {
+    // An app's id, or a kind's key.
+    id: string,
+    name: string,
+    // When it was, or how often.
+    note: string,
+    // 0 a kind of app, 1 something liked, 2 one not to be suggested, 3 a page come back to,
+    // 4 one removed soon after it came, 5 the way to the whole list.
+    what: int,
+    // The name of its group, on the first of it.
+    heading: string,
+    // How much of a kind is wanted: 0 Never, 1 Less, 2 Normal, 3 More.
+    leaning: int,
 }
 
 export struct SourceChoice {
@@ -1558,6 +1582,11 @@ export global Store {
     in property <int> selected-version;
     // The open app is in the person's favourites.
     in property <bool> is-favourite;
+    // Like and Not interested can be said of it, as suggestions go by what the person likes;
+    // and what was said.
+    in property <bool> taste-marks;
+    in property <bool> is-liked;
+    in property <bool> is-hidden;
     // The store placed this app itself and can start it.
     in property <bool> can-open;
     // The open app is in the library, so it can be removed from it.
@@ -2105,6 +2134,12 @@ export global Store {
     in property <[Tip]> tips;
     in property <int> tips-new;
     in property <int> tips-away;
+    // "Your suggestions": whether they go by what the person likes, whether that waits while
+    // somebody else uses the device, whether anything is remembered, and all of it.
+    in property <bool> taste-on;
+    in property <bool> taste-paused;
+    in property <bool> taste-kept;
+    in property <[TasteRow]> taste-rows;
     // A controller is attached but nothing says this is a TV: ask, once.
     in property <bool> ask-tv;
 
@@ -2290,6 +2325,10 @@ export global Store {
     callback set-check-every(int);
     callback toggle-hold();
     callback toggle-favourite();
+    callback toggle-like();
+    callback toggle-hide();
+    // "Not interested", on a suggestion itself: by its app's id.
+    callback not-interested(string);
     callback launch();
     // Save a file that was hidden because it does not suit this device.
     callback download-hidden(int);
@@ -2477,6 +2516,12 @@ export global Store {
     callback open-tips();
     callback take-tip(string);
     callback put-tip-away(string);
+    // "Your suggestions": switch them on or off, or let them wait; what is done to one line
+    // (a kind: how much of it from now on; else it is forgotten or shown again); delete all.
+    callback set-taste(bool);
+    callback set-taste-paused(bool);
+    callback change-taste-row(TasteRow, int);
+    callback delete-taste();
     // Where the suggestion with this id is among them; -1 where it is not.
     pure callback tip-place(string) -> int;
     // Where the row of this title stands on a TV's Home, or -1.

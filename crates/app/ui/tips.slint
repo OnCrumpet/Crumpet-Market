@@ -17,7 +17,7 @@ export global TipsWords {
 }
 
 // What a suggestion is about, at a glance: 0 an account, 1 plugins, 2 this device, 3 more
-// to install, else the page of all of them.
+// to install, 5 what the person likes, else the page of all of them.
 export component TipPicture inherits Rectangle {
     in property <int> kind;
     in property <length> size: 36px;
@@ -26,7 +26,7 @@ export component TipPicture inherits Rectangle {
     border-radius: self.size / 2;
     background: Theme.accent.with-alpha(0.18);
     Image {
-        source: root.kind == 0 ? @image-url("icons/account.svg") : root.kind == 1 ? @image-url("icons/plugins.svg") : root.kind == 2 ? @image-url("icons/device.svg") : root.kind == 3 ? @image-url("icons/discover.svg") : @image-url("icons/tips.svg");
+        source: root.kind == 0 ? @image-url("icons/account.svg") : root.kind == 1 ? @image-url("icons/plugins.svg") : root.kind == 2 ? @image-url("icons/device.svg") : root.kind == 3 ? @image-url("icons/discover.svg") : root.kind == 5 ? @image-url("icons/like.svg") : @image-url("icons/tips.svg");
         colorize: Theme.accent;
         width: root.size * 0.55;
         height: root.size * 0.55;
@@ -45,7 +45,10 @@ export component TipsBanners inherits Rectangle {
     property <length> gap: 12px;
     property <length> each: (root.width - (root.across - 1) * root.gap) / root.across;
     property <length> tall: root.compact ? 76px : 84px;
-    height: head.height + 10px + (root.compact ? root.shown * root.tall + (root.shown - 1) * root.gap : root.tall);
+    // One question, said in full and the width of the page: an answer given without having
+    // read what becomes of it is none.
+    property <bool> asks: root.section.marked && root.count > 0;
+    height: head.height + 10px + (root.asks ? question.preferred-height : root.compact ? root.shown * root.tall + (root.shown - 1) * root.gap : root.tall);
     head := HorizontalLayout {
         y: 0;
         width: parent.width;
@@ -54,7 +57,51 @@ export component TipsBanners inherits Rectangle {
         Text { horizontal-stretch: 1; min-width: 0px; text: root.section.title; color: Theme.text; font-size: Theme.text-heading; font-weight: 700; vertical-alignment: center; overflow: elide; }
         Button { primary: false; text: @tr("See all"); accessible-label: @tr("See all") + ": " + root.section.title; clicked => { Store.open-tips(); } }
     }
-    for card[i] in root.section.apps : Rectangle {
+    question := Rectangle {
+        property <AppCard> card: root.asks ? root.section.apps[0] : { };
+        visible: root.asks;
+        y: head.height + 10px;
+        width: root.width;
+        height: self.preferred-height;
+        preferred-height: root.asks ? ask-lines.preferred-height : 0px;
+        border-radius: Theme.corner-large;
+        background: Theme.surface.mix(Theme.accent, 0.9);
+        border-width: 1px;
+        border-color: Theme.accent.with-alpha(0.35);
+        ask-lines := VerticalLayout {
+            width: parent.width;
+            if root.asks : HorizontalLayout {
+                padding: 16px;
+                spacing: 14px;
+                accessible-role: groupbox;
+                accessible-label: question.card.name;
+                if !root.compact : VerticalLayout { alignment: start; TipPicture { kind: question.card.fit; } }
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    min-width: 0px;
+                    spacing: 8px;
+                    Text { text: question.card.name; color: Theme.text; font-size: Theme.text-field; font-weight: 700; wrap: word-wrap; }
+                    Text { text: question.card.summary; color: Theme.text; font-size: Theme.text-body; wrap: word-wrap; }
+                    FlexboxLayout {
+                        padding-top: 4px;
+                        spacing: 8px;
+                        Button {
+                            primary: true;
+                            text: question.card.badge;
+                            accessible-label: question.card.badge + ": " + question.card.name;
+                            clicked => { Store.open(question.card.id); }
+                        }
+                        Button {
+                            text: @tr("No thanks");
+                            accessible-label: @tr("No thanks") + ": " + question.card.name;
+                            clicked => { Store.put-tip-away(question.card.id); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    for card[i] in root.asks ? [] : root.section.apps : Rectangle {
         visible: i < root.shown;
         x: root.compact ? 0 : i * (root.each + root.gap);
         y: head.height + 10px + (root.compact ? i * (root.tall + root.gap) : 0px);
@@ -132,8 +179,8 @@ component TipCard inherits Rectangle {
                 clicked => { Store.take-tip(root.tip.id); }
             }
             Button {
-                text: @tr("Not now");
-                accessible-label: @tr("Not now: {}", root.tip.title);
+                text: root.tip.no != "" ? root.tip.no : @tr("Not now");
+                accessible-label: root.tip.no != "" ? root.tip.no + ": " + root.tip.title : @tr("Not now: {}", root.tip.title);
                 clicked => { Store.put-tip-away(root.tip.id); }
             }
         }

@@ -5,7 +5,7 @@
 import { CategoryFace, CategoryMark } from "categories.slint";
 import { Sounds } from "@CrumpetKit";
 import { Theme } from "theme.slint";
-import { AppCard, NewsRow, PickLook, PluginRow, ReviewStore, Section, SourceTile, Store, PreviewChip, TvWay, CompareCell, CompareSource, SourceTab } from "types.slint";
+import { AppCard, NewsRow, PickLook, PluginRow, ReviewStore, Section, SourceTile, Store, PreviewChip, TvWay, CompareCell, TasteRow, CompareSource, SourceTab } from "types.slint";
 import { Whole, AppIcon, Busy, FadeIn, InstallCorner, Marquee, ProgressBar, SafetyRows, SecondRing, SummaryLines } from "widgets.slint";
 import { AppArtCard, CardFace, CardLook, CardSaid, CheckSaid, CornerPill, StarsSaid, OriginMark, PickWords, Price, PriceTag, SourceChip, TagChips, TorrentChip, SourceFit, SourceWords } from "lists.slint";
 import { SettingsWords } from "settings-words.slint";
@@ -1569,6 +1569,46 @@ component TvPageTab inherits Rectangle {
     TouchArea { clicked => { root.clicked(); } }
 }
 
+// Like and Not interested, after the favourite: a picture, with its name while the remote is
+// on it, so that the tabs keep their room.
+component TvTasteMark inherits Rectangle {
+    in property <string> text;
+    in property <image> icon;
+    in property <bool> said;
+    in property <bool> focused;
+    in property <length> u;
+    callback clicked;
+    width: mark-words.preferred-width + 16 * u;
+    height: 30 * u;
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-checkable: true;
+    accessible-checked: root.said;
+    accessible-item-index: root.focused ? TvTold.page : -1;
+    accessible-action-default => { root.clicked(); }
+    Rectangle {
+        y: 0;
+        height: 24 * u;
+        border-radius: 6 * u;
+        background: root.focused ? Theme.focus : transparent;
+        animate background { duration: Theme.quick; }
+    }
+    mark-words := HorizontalLayout {
+        x: 8 * u;
+        y: 0;
+        height: 24 * u;
+        width: self.preferred-width;
+        spacing: 5 * u;
+        VerticalLayout {
+            alignment: center;
+            Image { source: root.icon; colorize: root.focused ? Theme.tv-on-light : root.said ? Theme.accent : Theme.text-dim; width: 15 * u; height: 15 * u; accessible-role: none; }
+        }
+        if root.focused : Text { text: root.text; color: Theme.tv-on-light; font-size: 13 * u; font-weight: 700; vertical-alignment: center; accessible-role: none; }
+    }
+    if root.said : Rectangle { x: 8 * u; y: 27 * u; width: parent.width - 16 * u; height: 2 * u; background: Theme.accent; }
+    TouchArea { clicked => { root.clicked(); } }
+}
+
 component TvStat inherits VerticalLayout {
     horizontal-stretch: 0;
     in property <string> value;
@@ -2440,6 +2480,16 @@ export component TvShell inherits Rectangle {
             root.sys-row += root.info-here - root.info-before;
         }
         root.info-before = root.info-here;
+        // (Last, as these stand below all of those.)
+        if (root.on-settings && !root.set-nav && root.taste-here != root.taste-before) {
+            if (root.sys-row >= root.r-taste + root.taste-before) {
+                root.sys-row += root.taste-here - root.taste-before;
+            } else if (root.sys-row > root.r-taste) {
+                root.just-moved = root.just-moved || root.sys-row >= root.r-taste-rows;
+                root.sys-row = min(root.sys-row, root.r-h264 - 1);
+            }
+        }
+        root.taste-before = root.taste-here;
         TvSeen.again += 1;
     }
     // Is a sign-in to this source under way?
@@ -2505,7 +2555,44 @@ export component TvShell inherits Rectangle {
     property <int> r-asked: root.country-row + 1;
     // Whether trailers play here, with Cisco's OpenH264.
     property <int> c-h264: Store.plays-trailers ? 1 : 0;
-    property <int> r-h264: root.r-asked + 1;
+    // "Your suggestions": its switch; and on, the one that lets it wait; each thing it goes
+    // by; and the way to delete them all.
+    property <int> r-taste: root.r-asked + 1;
+    property <int> c-taste-wait: Store.taste-on ? 1 : 0;
+    property <int> r-taste-rows: root.r-taste + 1 + root.c-taste-wait;
+    property <int> r-taste-all: root.r-taste-rows + Store.taste-rows.length;
+    property <int> c-taste-all: Store.taste-kept ? 1 : 0;
+    property <int> r-h264: root.r-taste-all + root.c-taste-all;
+    // They come and go, with Family mode above all, which is further down: what comes after
+    // them keeps the remote, and among them it stays on one that is there.
+    property <int> taste-here: root.r-h264 - root.r-taste;
+    property <int> taste-before: 0;
+    changed taste-here => {
+        root.armed = -1;
+        root.rows-moved();
+    }
+    // OK on one of them. (A line that goes leaves the next one under the remote, which is
+    // not what was pressed.)
+    function taste-ok() {
+        if (root.sys-row == root.r-taste) {
+            Store.set-taste(!Store.taste-on);
+        } else if (root.sys-row < root.r-taste-rows) {
+            Store.set-taste-paused(!Store.taste-paused);
+        } else if (root.sys-row < root.r-taste-all) {
+            root.taste-row-ok(Store.taste-rows[root.sys-row - root.r-taste-rows]);
+        } else if (root.confirmed(root.r-taste-all)) {
+            root.just-moved = true;
+            Store.delete-taste();
+        }
+    }
+    function taste-row-ok(row: TasteRow) {
+        if (row.what == 0) {
+            Store.change-taste-row(row, Math.mod(row.leaning + 1, 4));
+        } else {
+            root.just-moved = true;
+            Store.change-taste-row(row, 0);
+        }
+    }
     // Accounts: one row for each, which opens the screen that offers every way to sign in.
     // Every licence the person accepted, each opened to read.
     property <int> r-acc: root.r-h264 + root.c-h264;
@@ -2986,6 +3073,8 @@ export component TvShell inherits Rectangle {
                 root.just-moved = true;
                 Store.gog-signout();
             }
+        } else if (root.sys-row >= root.r-taste && root.sys-row < root.r-h264) {
+            root.taste-ok();
         } else if (root.sys-row == root.r-told) {
             root.read-panel();
         } else if (root.sys-row == root.r-keys && root.c-keys > 0) {
@@ -3018,7 +3107,7 @@ export component TvShell inherits Rectangle {
     property <int> read-at: 0;
     property <length> panel-down: 0px;
     changed sys-row => { root.panel-in = false; root.panel-down = 0px; root.read-at = 0; }
-    property <int> panel-lines: root.sys-row == root.r-told ? 14 + root.c-h264
+    property <int> panel-lines: root.sys-row == root.r-told ? 15 + root.c-h264
         : root.sys-row == root.r-measure && Store.storage-measured ? Store.storage-rooms.length + Store.storage-apps.length : 0;
     // What is known of the plugin the remote rests on has been put together for the panel.
     property <bool> plugin-told: root.on-plugins && TvSeen.plugin.id != "" && Store.plugin.id == TvSeen.plugin.id;
@@ -3452,6 +3541,21 @@ export component TvShell inherits Rectangle {
     property <int> n-two: Store.details-loading || !root.band-two ? 0 : root.n-second - root.n-one;
     // The favourite is the last thing along the tabs' line.
     property <bool> on-fav: false;
+    // Which of those at the end of the tabs' line: 0 the favourite, 1 Like, 2 Not
+    // interested.
+    property <int> mark-at: 0;
+    property <bool> marks-there: Store.taste-marks;
+    changed marks-there => { root.mark-at = 0; }
+    changed on-fav => { root.mark-at = 0; }
+    function mark-press() {
+        if (root.mark-at == 1) {
+            Store.toggle-like();
+        } else if (root.mark-at == 2) {
+            Store.toggle-hide();
+        } else {
+            Store.toggle-favourite();
+        }
+    }
     // What pressing the main button installs or costs, at its right end: the
     // price and size of what it fetches, how long it has been played, how large
     // the update is. (Of what it needs first, nothing: its size is not known
@@ -4774,6 +4878,7 @@ export component TvShell inherits Rectangle {
         root.themes-before = root.themes-here;
         root.shared-before = root.shared-here;
         root.info-before = root.info-here;
+        root.taste-before = root.taste-here;
         root.keep-to-page();
         scope.focus();
         root.settle();
@@ -5875,10 +5980,15 @@ export component TvShell inherits Rectangle {
                     // The tabs: sideways changes what is under them, Down goes in.
                     if (root.on-fav) {
                         // The favourite, past the last tab: OK keeps it or lets it go.
-                        if (event.text == Key.LeftArrow) {
+                        // After it what suggestions go by, where they do.
+                        if (event.text == Key.LeftArrow && root.mark-at > 0) {
+                            root.mark-at -= 1;
+                        } else if (event.text == Key.LeftArrow) {
                             root.on-fav = false;
+                        } else if (event.text == Key.RightArrow) {
+                            root.mark-at = root.marks-there ? min(2, root.mark-at + 1) : 0;
                         } else if (event.text == Key.Return || event.text == " ") {
-                            Store.toggle-favourite();
+                            root.mark-press();
                         } else if (event.text == Key.UpArrow) {
                             root.on-fav = false;
                             root.sec-up();
@@ -6405,7 +6515,7 @@ export component TvShell inherits Rectangle {
                                     }
                                     TvButton {
                                         u: root.u;
-                                        text: @tr("Not now");
+                                        text: tip.no != "" ? tip.no : @tr("Not now");
                                         note: tip.title;
                                         focused: tip-card.here && root.tips-act == 1;
                                         clicked => { Store.put-tip-away(tip.id); }
@@ -6868,7 +6978,8 @@ export component TvShell inherits Rectangle {
                         if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(11); name: @tr("Signing in"); value: @tr("Only the store signed in to"); }
                         if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(12); name: @tr("Having the music on"); value: SettingsWords.leaves-music; }
                         if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(13); name: @tr("Listening to radio and podcasts"); value: SettingsWords.leaves-listen; }
-                        if root.sys-row == root.r-told && Store.plays-trailers : TvFact { u: root.u; stacked: true; focused: root.read(14); name: @tr("Playing a trailer the first time"); value: Store.openh264 ? @tr("Cisco, once, for its video decoder") : @tr("Nothing: trailers open in another player"); }
+                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(14); name: @tr("Suggesting things from what you use"); value: SettingsWords.taste-nothing; }
+                        if root.sys-row == root.r-told && Store.plays-trailers : TvFact { u: root.u; stacked: true; focused: root.read(15); name: @tr("Playing a trailer the first time"); value: Store.openh264 ? @tr("Cisco, once, for its video decoder") : @tr("Nothing: trailers open in another player"); }
                         for fact[i] in root.sys-row == root.r-measure ? Store.storage-rooms : [] : TvFact { u: root.u; stacked: true; focused: root.read(i); name: fact.name; value: fact.value; }
                         for fact[i] in root.sys-row == root.r-measure ? Store.storage-apps : [] : TvFact { u: root.u; stacked: true; focused: root.read(Store.storage-rooms.length + i); name: fact.name; value: fact.value; }
                     }
@@ -7504,6 +7615,46 @@ export component TvShell inherits Rectangle {
                         value: @tr("Choose in Plugins");
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-asked;
                         clicked => { root.to-information(); }
+                    }
+                    TvSetting {
+                        u: root.u;
+                        label: @tr("Suggest things from what I use");
+                        explain: SettingsWords.taste;
+                        note: Store.family-mode ? SettingsWords.taste-family : Store.taste-on && Store.taste-rows.length == 0 ? SettingsWords.taste-empty : "";
+                        on: Store.taste-on;
+                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-taste;
+                        clicked => { root.sys-row = root.r-taste; root.taste-ok(); }
+                    }
+                    if root.c-taste-wait > 0 : TvSetting {
+                        u: root.u;
+                        label: @tr("Someone else is using this");
+                        explain: SettingsWords.taste-paused;
+                        on: Store.taste-paused;
+                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-taste + 1;
+                        clicked => { root.sys-row = root.r-taste + 1; root.taste-ok(); }
+                    }
+                    taste-list := VerticalLayout {
+                        for row[i] in Store.taste-rows : VerticalLayout {
+                            if row.heading != "" : Text { text: row.heading; color: Theme.text-dim; font-size: 11 * u; font-weight: 700; wrap: word-wrap; }
+                            TvSetting {
+                                u: root.u;
+                                lift: taste-list.y + parent.y;
+                                label: row.name;
+                                explain: row.note != "" ? row.note : row.heading;
+                                value: row.what == 0 ? SettingsWords.leanings[row.leaning] : SettingsWords.taste-does(row.what);
+                                focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-taste-rows + i;
+                                clicked => { root.sys-row = root.r-taste-rows + i; root.taste-ok(); }
+                            }
+                        }
+                    }
+                    if root.c-taste-all > 0 : TvSetting {
+                        u: root.u;
+                        label: root.armed == root.r-taste-all ? @tr("Press OK again to delete") : @tr("Delete everything");
+                        explain: SettingsWords.taste-delete;
+                        value: "›";
+                        waiting: root.armed == root.r-taste-all;
+                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-taste-all;
+                        clicked => { root.sys-row = root.r-taste-all; root.taste-ok(); }
                     }
                     if root.c-h264 > 0 : TvSetting {
                         u: root.u;
@@ -9409,12 +9560,28 @@ export component TvShell inherits Rectangle {
                         there: true;
                         current: false;
                         gold: Store.is-favourite;
-                        focused: root.sec == 7 && root.on-fav && root.zone != 1;
+                        focused: root.sec == 7 && root.on-fav && root.mark-at == 0 && root.zone != 1;
                         clicked => {
                             root.on-fav = true;
                             root.sec-go(7);
                             Store.toggle-favourite();
                         }
+                    }
+                    if root.marks-there : TvTasteMark {
+                        u: root.u;
+                        said: Store.is-liked;
+                        icon: @image-url("icons/like.svg");
+                        text: @tr("Like");
+                        focused: root.sec == 7 && root.on-fav && root.mark-at == 1 && root.zone != 1;
+                        clicked => { Store.toggle-like(); }
+                    }
+                    if root.marks-there : TvTasteMark {
+                        u: root.u;
+                        said: Store.is-hidden;
+                        icon: @image-url("icons/dislike.svg");
+                        text: @tr("Not interested");
+                        focused: root.sec == 7 && root.on-fav && root.mark-at == 2 && root.zone != 1;
+                        clicked => { Store.toggle-hide(); }
                     }
                 }
             }

@@ -55,6 +55,7 @@ mod shelf;
 mod sideways;
 mod spoken;
 mod switching;
+mod taste;
 mod tested;
 mod tips;
 mod tv;
@@ -419,7 +420,7 @@ fn start(preset: &str, shell: Shell) -> Session {
 /// What a person who put every suggestion for Crumpet Market itself away for good has: Home
 /// without its row of them, for the tests of the rows around it.
 fn no_tips() -> String {
-    let ids = "github updates tv steam gog epic flatpak flathub kernel keyring browser community multilib android sync family music";
+    let ids = "taste github updates tv steam gog epic flatpak flathub kernel keyring browser community multilib android sync family music";
     let away: Vec<String> = ids.split(' ').map(|id| format!(r#"{{"tip":"{id}","since":1,"times":2}}"#)).collect();
     format!(r#"{{"settings":{{"welcomed":true,"tips_away":[{}]}}}}"#, away.join(","))
 }

@@ -50,7 +50,7 @@ fn only_what_would_help_here_is_suggested() {
     s.store().invoke_save_token("ghp_made_up".into());
     assert!(ids(&s).is_empty());
     // What is played first, then what changes most; each store there is to sign in to.
-    let all = ["github", "community", "steam", "gog", "epic", "family"];
+    let all = ["taste", "github", "community", "steam", "gog", "epic", "family"];
     assert_eq!(ids(&start_with("linux-x64-arch", Shell::Desktop, Some(NEW))), all);
 }
 

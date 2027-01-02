@@ -775,6 +775,7 @@ impl App {
             card.icon = before.icon;
         }
         store.set_app(at_the_top(card));
+        self.show_taste_marks(ui);
         self.show_page_plugin(&store, id);
         // (Only now: a question that waited behind it looks at whose page is open.)
         if another {
@@ -1125,6 +1126,11 @@ impl App {
         // comes from), now that they are known.
         self.show_glance(&ui.global::<Store>());
         self.find_page_torrents(ui);
+        let opened = self.current.lock().unwrap().details.as_ref().map(|details| details.summary.clone());
+        if let Some(app) = opened {
+            self.show_taste_marks(ui);
+            self.taste_opened(ui, &app);
+        }
     }
 
     /// An app's torrents, where its page was opened by itself (a link, a list other
@@ -2067,6 +2073,7 @@ impl App {
     pub fn close_details(&self, ui: &AppWindow) {
         // Out of the pages altogether (a tab, a search): the way back goes with them.
         self.page_back.lock().unwrap().clear();
+        self.taste_visit.lock().unwrap().clear();
         // Invalidate any details request still in flight.
         self.details_generation.fetch_add(1, Ordering::SeqCst);
         ui.global::<Store>().set_switching_to(SharedString::new());

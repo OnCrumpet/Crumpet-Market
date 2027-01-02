@@ -1186,6 +1186,10 @@ msgctxt "TvShell"
 msgid "Confirm"
 msgstr "確認"
 
+msgctxt "TasteCard"
+msgid "Confirm deleting everything your suggestions go by"
+msgstr "おすすめの元になっている情報をすべて削除することを確認"
+
 msgctxt "PluginPanel"
 msgid "Confirm forgetting this Prowlarr or Jackett"
 msgstr "この Prowlarr または Jackett を忘れることを確認"
@@ -1514,6 +1518,14 @@ msgctxt "ThemePictures"
 msgid "Dark pages"
 msgstr "暗いページ"
 
+msgctxt "TasteCard"
+msgid "Delete everything"
+msgstr "すべて削除"
+
+msgctxt "TvShell"
+msgid "Delete everything"
+msgstr "すべて削除"
+
 msgctxt "DetailsBody"
 msgid "Delete what it brought"
 msgstr "届いたものを削除"
@@ -1772,6 +1784,10 @@ msgctxt "LibraryBody"
 msgid "Everything is up to date"
 msgstr "すべて最新です"
 
+msgctxt "SettingsWords"
+msgid "Everything remembered for your suggestions is deleted from this device. Your library and your favourites stay."
+msgstr "おすすめのために記録されたものがすべてこのデバイスから削除されます。ライブラリとお気に入りは残ります。"
+
 msgctxt "DesktopShell"
 msgid "Everything shown works here"
 msgstr "表示中のものはすべてここで使えます"
@@ -1961,6 +1977,10 @@ msgid "Forget"
 msgstr "削除"
 
 msgctxt "PluginPanel"
+msgid "Forget"
+msgstr "削除"
+
+msgctxt "SettingsWords"
 msgid "Forget"
 msgstr "削除"
 
@@ -2292,6 +2312,10 @@ msgstr "価格の高い順"
 msgctxt "TvShell"
 msgid "Home"
 msgstr "ホーム"
+
+msgctxt "SettingsWords"
+msgid "Home then suggests things by what you liked, what you have and play, your favourites and the pages you come back to. All of that stays on this device. None of it is ever sent to us, and we make no money from your data. Pictures, details and reviews of what is suggested are fetched as they are for any app."
+msgstr "ホームで、気に入ったもの、持っているものや遊んでいるもの、お気に入り、よく戻って見るページをもとにおすすめを表示します。これらはすべてこのデバイスに残ります。私たちに送信されることは決してなく、あなたのデータで利益を得ることもありません。おすすめの画像、詳細、レビューは、ほかのアプリと同じように取得されます。"
 
 msgctxt "ProtonCards"
 msgid "How Windows apps run"
@@ -2777,6 +2801,10 @@ msgctxt "TvShell"
 msgid "Left and Right to change"
 msgstr "左右で変更"
 
+msgctxt "SettingsWords"
+msgid "Less"
+msgstr "少なめ"
+
 msgctxt "DetailsBody"
 msgid "Less info"
 msgstr "詳細を隠す"
@@ -2849,6 +2877,14 @@ msgstr "ライト"
 msgctxt "ThemePictures"
 msgid "Light pages"
 msgstr "明るいページ"
+
+msgctxt "DetailsBody"
+msgid "Like"
+msgstr "いいね"
+
+msgctxt "TvShell"
+msgid "Like"
+msgstr "いいね"
 
 msgctxt "PluginPanel"
 msgid "List every repository"
@@ -3078,6 +3114,10 @@ msgctxt "SourceChip"
 msgid "Mobile"
 msgstr "モバイル"
 
+msgctxt "SettingsWords"
+msgid "More"
+msgstr "多め"
+
 msgctxt "SettingsCards"
 msgid "More about an app"
 msgstr "アプリの詳しい情報"
@@ -3190,6 +3230,10 @@ msgctxt "DetailsBody"
 msgid "Never"
 msgstr "しない"
 
+msgctxt "SettingsWords"
+msgid "Never"
+msgstr "しない"
+
 msgctxt "TvShell"
 msgid "Never"
 msgstr "しない"
@@ -3262,6 +3306,10 @@ msgctxt "ListenBody"
 msgid "No station of that name"
 msgstr "その名前の放送局はありません"
 
+msgctxt "TipsBanners"
+msgid "No thanks"
+msgstr "いいえ"
+
 msgctxt "LibraryBody"
 msgid "No updates found"
 msgstr "アップデートは見つかりませんでした"
@@ -3298,6 +3346,10 @@ msgctxt "SettingsWords"
 msgid "None yet. When an install accepts a licence for you (winget, or a Windows program set up through Proton), Crumpet Market shows it first and asks, then lists it here to read again."
 msgstr "まだありません。インストールがあなたに代わってライセンスを承諾する場合（winget、または Proton で設定する Windows プログラム）、Crumpet Market はまずそれを見せて確認し、ここに一覧して読み返せるようにします。"
 
+msgctxt "SettingsWords"
+msgid "Normal"
+msgstr "ふつう"
+
 msgctxt "DetailsBody"
 msgid "Not available here"
 msgstr "ここでは利用できません"
@@ -3321,6 +3373,14 @@ msgstr "このデバイス非対応"
 msgctxt "TvShell"
 msgid "Not for this device"
 msgstr "このデバイス非対応"
+
+msgctxt "DetailsBody"
+msgid "Not interested"
+msgstr "興味なし"
+
+msgctxt "TvShell"
+msgid "Not interested"
+msgstr "興味なし"
 
 msgctxt "PluginsBody"
 msgid "Not known until it is added"
@@ -3418,6 +3478,14 @@ msgctxt "TvShell"
 msgid "Nothing here yet"
 msgstr "まだ何もありません"
 
+msgctxt "SettingsWords"
+msgid "Nothing is remembered and nothing personal is suggested until you switch this off again."
+msgstr "これをオフに戻すまで、何も記録せず、個人向けのおすすめも表示しません。"
+
+msgctxt "SettingsWords"
+msgid "Nothing is remembered yet. Press Like or Not interested on an app's page, or open the pages of things you care about."
+msgstr "まだ何も記録されていません。アプリのページで「いいね」か「興味なし」を押すか、気になるもののページを開いてください。"
+
 msgctxt "SettingsCards"
 msgid "Nothing of Crumpet Market's takes any room yet."
 msgstr "Crumpet Market のものはまだ容量を使っていません。"
@@ -3425,6 +3493,10 @@ msgstr "Crumpet Market のものはまだ容量を使っていません。"
 msgctxt "TvShell"
 msgid "Nothing of it is sent to anyone"
 msgstr "その一部も誰にも送りません"
+
+msgctxt "SettingsWords"
+msgid "Nothing of what they go by. Pictures, details and reviews of what is suggested are fetched as they are for any app"
+msgstr "おすすめの元になる情報は何も送られません。おすすめの画像、詳細、レビューは、ほかのアプリと同じように取得されます"
 
 msgctxt "SettingsWords"
 msgid "Nothing: it is switched off"
@@ -3529,6 +3601,10 @@ msgstr "オフ"
 msgctxt "TvShell"
 msgid "Off"
 msgstr "オフ"
+
+msgctxt "SettingsWords"
+msgid "Off while Family mode is on."
+msgstr "ファミリーモードがオンの間はオフになります。"
 
 msgctxt "SettingsWords"
 msgid "Off, a search finds only what can be installed here. On, it also finds apps made for other devices and systems: marked “Not for this device”, listed last, and not installable here. The home page keeps to what runs here."
@@ -4191,6 +4267,10 @@ msgid "Press OK again"
 msgstr "もう一度 OK を押す"
 
 msgctxt "TvShell"
+msgid "Press OK again to delete"
+msgstr "もう一度 OK を押すと削除します"
+
+msgctxt "TvShell"
 msgid "Press OK again to remove {} from this TV"
 msgstr "もう一度 OK を押すと {} をこのテレビから削除します"
 
@@ -4213,6 +4293,10 @@ msgstr "OK を押して入力"
 msgctxt "TvShell"
 msgid "Press Right to read on"
 msgstr "右を押すと続きを読めます"
+
+msgctxt "TasteCard"
+msgid "Press again to delete"
+msgstr "もう一度押すと削除します"
 
 msgctxt "PluginPanel"
 msgid "Press again to forget it"
@@ -5378,6 +5462,14 @@ msgctxt "TvShell"
 msgid "Show adult content uncovered, with no question"
 msgstr "成人向けコンテンツを隠さず、確認なしで表示"
 
+msgctxt "SettingsWords"
+msgid "Show again"
+msgstr "また表示する"
+
+msgctxt "SettingsWords"
+msgid "Show all"
+msgstr "すべて表示"
+
 msgctxt "SoundSection"
 msgid "Show all"
 msgstr "すべて表示"
@@ -5904,6 +5996,14 @@ msgctxt "SettingsWords"
 msgid "Some games, apps and websites are meant for adults. They are kept apart: in a search they have a section of their own, each one covered until you choose it, and you are asked to confirm you are an adult before one opens."
 msgstr "ゲーム、アプリ、ウェブサイトの中には成人向けのものがあります。それらは分けて扱われます。検索では専用のセクションにまとめられ、選ぶまで隠して表示され、開く前に成人であることの確認を求められます。"
 
+msgctxt "TasteCard"
+msgid "Someone else is using this"
+msgstr "ほかの人が使用中"
+
+msgctxt "TvShell"
+msgid "Someone else is using this"
+msgstr "ほかの人が使用中"
+
 msgctxt "SettingsWords"
 msgid "Someone's uploads on the Internet Archive. Crumpet Market doesn't host them."
 msgstr "Internet Archive への誰かのアップロードです。Crumpet Market はこれらをホストしていません。"
@@ -6127,6 +6227,22 @@ msgstr "ストアページ"
 msgctxt "SettingsWords"
 msgid "Stores are asked for this country's prices, in its own money."
 msgstr "ストアにはこの国の価格を、その国の通貨で問い合わせます。"
+
+msgctxt "TasteCard"
+msgid "Suggest things from what I use"
+msgstr "使っているものからおすすめを表示"
+
+msgctxt "TvShell"
+msgid "Suggest things from what I use"
+msgstr "使っているものからおすすめを表示"
+
+msgctxt "SettingsCards"
+msgid "Suggesting things from what you use"
+msgstr "使っているものからのおすすめ"
+
+msgctxt "TvShell"
+msgid "Suggesting things from what you use"
+msgstr "使っているものからのおすすめ"
 
 msgctxt "TvShell"
 msgid "Switch"
@@ -7563,6 +7679,10 @@ msgstr "サインイン情報はシステムのキーリングに暗号化して
 msgctxt "ListenBody"
 msgid "Your stations"
 msgstr "あなたの放送局"
+
+msgctxt "TasteCard"
+msgid "Your suggestions"
+msgstr "あなたへのおすすめ"
 
 msgctxt "SettingsCards"
 msgid "Your system asks for less motion, so it stays on."
