@@ -768,6 +768,14 @@ msgctxt "TvShell"
 msgid "By name"
 msgstr "Per nome"
 
+msgctxt "DetailsBody"
+msgid "Can't be tried in a window here"
+msgstr "Qui non si può provare in una finestra"
+
+msgctxt "TvShell"
+msgid "Can't be tried in a window here"
+msgstr "Qui non si può provare in una finestra"
+
 msgctxt "ActivityBox"
 msgid "Cancel"
 msgstr "Annulla"
@@ -6583,6 +6591,18 @@ msgstr "Riprova"
 msgctxt "ListenBody"
 msgid "Try another name, or another kind."
 msgstr "Prova un altro nome o un altro genere."
+
+msgctxt "DetailsBody"
+msgid "Try it in a window"
+msgstr "Provalo in una finestra"
+
+msgctxt "TvShell"
+msgid "Try it in a window"
+msgstr "Provalo in una finestra"
+
+msgctxt "DetailsBody"
+msgid "Try {} in a window"
+msgstr "Prova {} in una finestra"
 
 msgctxt "PluginsBody"
 msgid "Turn on"

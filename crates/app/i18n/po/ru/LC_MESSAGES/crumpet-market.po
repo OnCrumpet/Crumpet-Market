@@ -770,6 +770,14 @@ msgctxt "TvShell"
 msgid "By name"
 msgstr "По названию"
 
+msgctxt "DetailsBody"
+msgid "Can't be tried in a window here"
+msgstr "Здесь нельзя попробовать в окне"
+
+msgctxt "TvShell"
+msgid "Can't be tried in a window here"
+msgstr "Здесь нельзя попробовать в окне"
+
 msgctxt "ActivityBox"
 msgid "Cancel"
 msgstr "Отмена"
@@ -6591,6 +6599,18 @@ msgstr "Повторить"
 msgctxt "ListenBody"
 msgid "Try another name, or another kind."
 msgstr "Попробуйте другое название или другой жанр."
+
+msgctxt "DetailsBody"
+msgid "Try it in a window"
+msgstr "Попробовать в окне"
+
+msgctxt "TvShell"
+msgid "Try it in a window"
+msgstr "Попробовать в окне"
+
+msgctxt "DetailsBody"
+msgid "Try {} in a window"
+msgstr "Попробовать {} в окне"
 
 msgctxt "PluginsBody"
 msgid "Turn on"

@@ -470,8 +470,10 @@ impl App {
     /// Show in the Library every torrent Crumpet Market's own client has, and look again in
     /// a moment for as long as one of them is still arriving.
     pub(crate) fn show_downloads(self: &Arc<Self>, ui: &AppWindow) {
+        self.open_tries(ui);
         let all = self.torrents.as_ref().map(|client| client.all()).unwrap_or_default();
-        let arriving = all.iter().any(|(_, progress)| !progress.finished && !progress.trouble);
+        let arriving =
+            self.waits_for_systems() || all.iter().any(|(_, progress)| !progress.finished && !progress.trouble);
         let rows: Vec<Download> = all
             .into_iter()
             .map(|(key, progress)| {
@@ -547,6 +549,9 @@ impl App {
             },
             move |app, ui, checked| {
                 CHECKING.lock().unwrap().remove(&key);
+                if checked.is_none() {
+                    app.could_not_check(&key);
+                }
                 if checked.is_some_and(|checked| torrent::note_checked(&key, checked)) {
                     app.keep_torrents(ui);
                 }
@@ -562,9 +567,10 @@ impl App {
     pub(crate) fn show_check(&self, ui: &AppWindow) {
         let store = ui.global::<Store>();
         let id = store.get_app().id.to_string();
-        let (state, said) = id.strip_prefix("torrent:").map(check_of).unwrap_or_default();
+        let (state, said) = self.torrent_of(&id).map(|hash| check_of(&hash)).unwrap_or_default();
         store.set_torrent_check(state);
         store.set_torrent_check_said(said.into());
+        self.show_try(ui);
     }
 
     /// Delete what a torrent brought, once the person said to: it did not match what
@@ -597,27 +603,43 @@ impl App {
         if let Some(client) = &self.torrents {
             client.forget(&format!("torrent:{hash}"));
             client.forget(hash);
+            // (Or fetched from a system's page, which the client knows it by.)
+            let page = ui.global::<Store>().get_app().id.to_string();
+            if self.torrent_of(&page).is_some_and(|of| of == hash) {
+                client.forget(&page);
+            }
         }
         let _ = torrent::arrived(hash, "", &[]);
-        self.keep_torrents(ui);
+        self.unchecked_again(ui, hash);
         self.show_downloads(ui);
         self.toast(ui, "Deleted", false);
-        let id = format!("torrent:{hash}");
-        if ui.global::<Store>().get_app().id == id.as_str() {
+        let id = ui.global::<Store>().get_app().id.to_string();
+        let is_open = self.torrent_of(&id).is_some_and(|of| of == hash);
+        self.forget_brought(hash);
+        if is_open {
             self.open(ui, &id);
         }
+    }
+
+    /// What this torrent brought is gone: fetched again, it is another file, and is checked
+    /// again.
+    pub(crate) fn unchecked_again(&self, ui: &AppWindow, hash: &str) {
+        let _ = torrent::note_checked(hash, "");
+        self.keep_torrents(ui);
+        // (Writing that down reads what was written before, which brings the old word back.)
+        let _ = torrent::note_checked(hash, "");
     }
 
     /// Ask whether to delete what the page's torrent brought.
     pub fn ask_delete_download(&self, ui: &AppWindow) {
         let id = ui.global::<Store>().get_app().id.to_string();
-        let Some(hash) = id.strip_prefix("torrent:") else { return };
+        let Some(hash) = self.torrent_of(&id) else { return };
         self.ask(
             ui,
             1,
             "Delete what it brought?",
             "It does not match what its maker published: it may be damaged, or not what it says it is. Its files are deleted from this device, and it is taken off the list of downloads.",
-            Guarded::DeleteDownload(hash.to_string()),
+            Guarded::DeleteDownload(hash),
         );
         let store = ui.global::<Store>();
         store.set_gate_no(l("Keep it"));
@@ -630,6 +652,7 @@ impl App {
         if let Some(client) = &self.torrents {
             client.forget(id);
         }
+        self.no_try_of(ui, id);
         self.show_downloads(ui);
         self.toast(ui, "Taken off the list. What was downloaded is still in its folder.", false);
     }
@@ -780,7 +803,6 @@ impl App {
                 if let (true, false, Some(key)) = (progress.finished, progress.trouble, hash.strip_prefix("torrent:")) {
                     app.check_arrived(ui, key, &progress.path);
                 }
-                app.show_check(ui);
                 // Started from a project's or a recipe's page: the torrent has a
                 // page of its own, which is where what it brought is installed from.
                 let offer = match by_bilby && !progress.trouble && !hash.starts_with("torrent:") {
@@ -791,6 +813,11 @@ impl App {
                 if !offer.is_empty() {
                     app.keep_torrents(ui);
                 }
+                let from_a_page = by_bilby && progress.finished && !progress.trouble && !hash.starts_with("torrent:"); // (not shown)
+                if from_a_page && torrent::valid_hash(&progress.hash) {
+                    app.system_arrived(ui, &hash, &progress);
+                }
+                app.show_check(ui);
                 store.set_torrent_offer(offer.as_str().into());
                 // The line under the button said it was on its way: now it is here.
                 if by_bilby
@@ -832,6 +859,11 @@ pub(crate) fn check_state(hash: &str) -> (i32, String) {
     check_of(hash)
 }
 
+/// Is what this torrent brought being checked just now?
+pub(crate) fn is_checking(hash: &str) -> bool {
+    CHECKING.lock().unwrap().contains(hash)
+}
+
 /// What a torrent was found to be (see `App::show_check`): 0 nothing to say, 1
 /// being checked, 2 its maker's checksum matched, 3 it did not; and that in words.
 fn check_of(hash: &str) -> (i32, String) {
@@ -841,6 +873,9 @@ fn check_of(hash: &str) -> (i32, String) {
         return (1, crate::i18n::tr("Checking it against {}'s published checksum…").replacen("{}", &maker, 1));
     }
     match found.checked.as_str() {
+        torrent::MATCHES if found.signed => {
+            (2, crate::i18n::tr("Signed by {}, and matches its published checksum").replacen("{}", &maker, 1))
+        }
         torrent::MATCHES => (2, crate::i18n::tr("Matches {}'s published checksum").replacen("{}", &maker, 1)),
         torrent::DIFFERS => (3, crate::i18n::tr("Doesn't match the published checksum: don't open it")),
         _ => (0, String::new()),

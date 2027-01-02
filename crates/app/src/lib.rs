@@ -130,6 +130,7 @@ mod system_changes;
 mod system_face;
 mod tested;
 mod torrents;
+mod try_system;
 mod updates;
 #[cfg(not(target_os = "android"))]
 mod video;
@@ -820,6 +821,10 @@ pub struct App {
     /// The torrents joined to an app whose page was opened by itself, not from a
     /// search, by its id: asked once each (see `find_page_torrents`).
     page_torrents: Mutex<HashMap<String, Vec<AppSummary>>>,
+    /// Operating systems tried in a window, what this computer has for it where a test
+    /// says so (see `try_system`).
+    tries: Mutex<try_system::Tries>,
+    try_machine: Mutex<Option<crumpet_fetch_install::try_system::Machine>>,
     /// How the Torrents tab's list is narrowed and ordered: (0 for this device or 1
     /// all, 0 best fit, 1 most shared, 2 newest or 3 smallest). For as long as the
     /// app runs.

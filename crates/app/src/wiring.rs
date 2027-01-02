@@ -380,6 +380,8 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         comparing: AtomicBool::new(false),
         compared: Mutex::new(HashMap::new()),
         page_torrents: Mutex::new(HashMap::new()),
+        tries: Default::default(),
+        try_machine: Default::default(),
         torrent_view: Mutex::new((0, 0)),
         match_items: Mutex::new(Default::default()),
         borrowed: Mutex::new(Default::default()),
@@ -950,6 +952,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         app.set_download_sharing(ui, &key, share);
         app.show_downloads(ui);
     });
+    on!(on_try_system, |app, ui| { app.try_system(ui) });
     on!(on_show_torrent_files, |app, ui| { app.show_torrent_files(ui) });
     on!(on_ask_delete_download, |app, ui| { app.ask_delete_download(ui) });
     on!(on_show_download_files, |app, ui, place| { app.show_download_files(ui, &place) });

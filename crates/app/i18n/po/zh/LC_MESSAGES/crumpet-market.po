@@ -766,6 +766,14 @@ msgctxt "TvShell"
 msgid "By name"
 msgstr "按名称"
 
+msgctxt "DetailsBody"
+msgid "Can't be tried in a window here"
+msgstr "无法在此以窗口方式试用"
+
+msgctxt "TvShell"
+msgid "Can't be tried in a window here"
+msgstr "无法在此以窗口方式试用"
+
 msgctxt "ActivityBox"
 msgid "Cancel"
 msgstr "取消"
@@ -6575,6 +6583,18 @@ msgstr "重试"
 msgctxt "ListenBody"
 msgid "Try another name, or another kind."
 msgstr "试试其他名称或其他类型。"
+
+msgctxt "DetailsBody"
+msgid "Try it in a window"
+msgstr "在窗口中试用"
+
+msgctxt "TvShell"
+msgid "Try it in a window"
+msgstr "在窗口中试用"
+
+msgctxt "DetailsBody"
+msgid "Try {} in a window"
+msgstr "在窗口中试用 {}"
 
 msgctxt "PluginsBody"
 msgid "Turn on"

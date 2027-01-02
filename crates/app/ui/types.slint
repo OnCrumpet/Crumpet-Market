@@ -1244,6 +1244,11 @@ export global Store {
     callback set-torrent-share(bool);
     // Where a torrent Crumpet Market fetched is, once all of it is here ("" otherwise).
     in property <string> torrent-place;
+    // An operating system, tried in a window: 0 nothing to say, 1 it can be (the button),
+    // 2 it cannot, and the note says why, 3 it opens once it is here; and that in words.
+    in property <int> try-state;
+    in property <string> try-note;
+    callback try-system();
     callback show-torrent-files();
     // The page that offers to install what a torrent started from this one
     // brought ("" when there is nothing of the kind).

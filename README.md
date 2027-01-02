@@ -211,6 +211,10 @@ Each release lists a `SHA256SUMS` file to check a download against, and
   address) gets a page like any app's, and **Download** fetches it with Crumpet Market's own
   torrent client into your downloads folder, saying how far it has got. Nothing in
   a torrent is opened or run by Crumpet Market without asking.
+- On Linux, an operating system's page can say **Try it in a window**: Crumpet Market
+  downloads the system from its maker, checks it where its maker publishes checksums, and
+  opens it in GNOME Boxes as a virtual machine, with your own system left as it is. Where your computer can't do that, the
+  page says why.
 - Crumpet Market adds no torrent sites of its own. A search finds torrents in three places
   only: the torrents makers publish for their own software, the Internet Archive
   (below, on until you switch it off), and what you add yourself. In Family mode it
@@ -476,8 +480,9 @@ is written and tested but not yet tried on a real machine. Plainly:
 |---|---|
 | **Linux** | Works. Tried on Debian 13 and on Arch: real searches on GitHub, GitLab, Flathub, apt and Steam, and real installs. Search and package details also run for real on Fedora and openSUSE. On 64-bit ARM: real searches and two real installs on Arch Linux ARM, on a server without a screen; not yet on a phone or a small board |
 | **Arch** | Installed for real through the app from every source it has there: the repositories, the AUR (plain builds, ones that need other packages, a long build, updates, "Update all"), Flathub, the Snap Store, GitHub (AppImage, archive, Flatpak bundle, pacman package), GitLab, Codeberg, a recipe, a list of one's own and a web app. The password prompt was answered by a stand-in, so the prompt itself has not been exercised |
-| **Installing distribution packages** | Run for real on Arch; the install commands were run for real on Fedora and openSUSE. Through the system's own password prompt it has not been tried on a real desktop |
+| **Installing distribution packages** | Run for real on Arch; the install commands were run for real on Fedora and openSUSE. Through a desktop's own password prompt, one package (Flatpak) went in on an Ubuntu 26.04 virtual machine; it has not been tried on a real computer |
 | **Torrents** | Pages for a real magnet link and a real `.torrent` file work. Search plugins were run for real with a plugin written for the test, not yet with ones other people publish. Handing over to a torrent client has not been tried on a machine that has one |
+| **Trying an operating system in a window** | Tried for real with Debian on a fresh Ubuntu 26.04 (a virtual machine itself): one press downloaded it, checked Debian's signature, installed Flatpak and Boxes, and opened it there, where it started. Not tried on a real computer, on a 64-bit ARM one, or on a real TV, and no system was installed in Boxes this way |
 | **Steam, Mac App Store, Microsoft Store** | Searching Steam and the Microsoft Store works for real. Handing over to the Steam, App Store or Microsoft Store app has not been tried on a machine that has them. The Microsoft Store is read through the service its own app uses, which Microsoft does not document for others and may change |
 | **Signing in to Steam** | Done for real by the maintainer on Arch, in the browser way: the sign-in, the hours brought from it and the account's existing Web API key read from it. Making a new key there, and signing in by QR code, have not been tried yet. On a TV, the browser way also waits on a Crumpet Browser release |
 | **Windows, macOS** | Downloads are published and the tests pass on both. On a Windows 11 virtual machine, version 0.11.0 was installed and updated itself to 0.12.0 with its library and settings kept, and the window was looked at there. On a Mac nobody has checked the window by eye yet, so expect rough edges |

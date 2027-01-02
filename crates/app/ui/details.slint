@@ -3855,6 +3855,21 @@ export component DetailsBody inherits Rectangle {
                 action: @tr("Try again");
                 acted => { Store.retry-details(); }
             }
+            // An operating system, tried in a window before anything is replaced.
+            if root.tab == 0 && Store.try-state > 0 : VerticalLayout {
+                spacing: 6px;
+                if Store.try-state == 1 : HorizontalLayout {
+                    alignment: start;
+                    Button {
+                        text: @tr("Try it in a window");
+                        primary: false;
+                        accessible-label: @tr("Try {} in a window", Store.app.name);
+                        clicked => { Store.try-system(); }
+                    }
+                }
+                if Store.try-state == 2 : Text { text: @tr("Can't be tried in a window here"); color: Theme.text; font-size: Theme.text-body; font-weight: 600; wrap: word-wrap; }
+                Text { text: Store.try-note; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; }
+            }
             // A torrent the person's own client is fetching: how far it has got.
             if root.tab == 0 && (Store.torrent-status != "") : VerticalLayout {
                 spacing: 6px;
