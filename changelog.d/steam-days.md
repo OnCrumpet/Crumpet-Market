@@ -1,1 +1,0 @@
-- Steam games that Steam has no last day of play for no longer say they were played in 1970.
