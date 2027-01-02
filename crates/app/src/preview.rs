@@ -210,7 +210,7 @@ fn told_of(source: SourceKind, app: Option<&AppSummary>, system: &str) -> Vec<cr
 }
 
 /// The day a game came out: lately as people say it ("3 days ago"), else the day itself.
-fn came_out(day: &str) -> SharedString {
+pub(crate) fn came_out(day: &str) -> SharedString {
     let day = day.get(..10).unwrap_or(day);
     match crumpet_fetch::model::days_since(day, crate::state::now_unix()) {
         Some(0..60) => crate::text::said_date(day).into(),

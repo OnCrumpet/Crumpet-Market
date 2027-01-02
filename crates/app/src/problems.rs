@@ -28,14 +28,15 @@ fn label(action: &Action) -> &'static str {
         Action::OpenFolder(_) => "Open its folder",
         // (Something missing is put in by the install itself, and by "Try again": see `first`.)
         Action::Install(_) | Action::InstallFirst(_) => "",
+        Action::FindGame => "Choose its folder",
         // [Not given a button yet: what each needs is not built here.]
         Action::None | Action::TryAgain | Action::AllowInstalls | Action::Settings(_) => "",
-        // (Of add-ons and home servers, which are not offered yet: see `not_yet`.)
-        Action::Password | Action::TakeOver(_) | Action::FindGame => "",
+        // (The password for another computer is asked for on the app's page: see `home_server`.)
+        Action::Password => "",
         // (Asked as a question at once: see `installing::ask_about_found_source`.)
         Action::AllowSource(_) => "",
         // (The same: see `installing::ask_about_replacing`.)
-        Action::AllowReplacing { .. } => "",
+        Action::AllowReplacing { .. } | Action::TakeOver(_) => "",
         Action::TurnOn(crumpet_fetch::told::Switched::Flathub) => "Turn on Flathub",
         Action::TurnOn(crumpet_fetch::told::Switched::Multilib) => "Turn on multilib",
         Action::SwitchOffSource(_) => "Switch it off",
@@ -56,6 +57,10 @@ pub(crate) fn not_uninstalled(error: &crumpet_fetch::Error, name: &str) -> Strin
     format!("{name} could not be uninstalled.")
 }
 
+fn on_a_tv(store: &Store) -> bool {
+    store.get_shell() == crate::Shell::Tv
+}
+
 impl App {
     /// Take the person to the part of Settings that holds what they are to do next.
     /// `tv` is where a TV puts the remote (see `Store.tv-settings-at`).
@@ -68,7 +73,12 @@ impl App {
     }
 
     /// Say on the app's page why its install stopped, or (with `None`) say nothing.
-    pub(crate) fn show_problem(&self, store: &Store, told: Option<Told>) {
+    pub(crate) fn show_problem(&self, store: &Store, mut told: Option<Told>) {
+        // A folder is chosen in a window of the system's, which no remote can work.
+        if let Some(told) = told.as_mut().filter(|told| told.action == Action::FindGame && on_a_tv(store)) {
+            told.detail = "If it is, choose the folder it is in once in the desktop layout.".to_string();
+            told.action = Action::None;
+        }
         let shown = match &told {
             Some(told) => Problem {
                 summary: l(told.summary.as_str()),
@@ -113,6 +123,7 @@ impl App {
                 self.show_settings(ui, 8, 8);
             }
             Action::OpenPage(id) => self.open(ui, &id.to_string()),
+            Action::FindGame => self.find_the_game(ui),
             Action::OpenAddress(address) => {
                 if let Err(e) = (self.opener)(std::path::Path::new(&address)) {
                     self.toast(ui, &e.to_string(), true);

@@ -9,10 +9,11 @@
 use crate::gate::Guarded;
 use crate::text::l;
 use crate::{App, AppWindow, Store};
+use crumpet_fetch::catalog::UpdateStatus;
 use crumpet_fetch::model::{AppId, SourceKind};
 use crumpet_fetch_install::os::{self, Manager, Pending};
 use slint::ComponentHandle;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 /// "1.2 → 1.3". Within a line of Arabic it is kept together and from left to right:
@@ -31,6 +32,16 @@ pub(crate) fn versions_of(change: &str) -> Option<(String, String)> {
     Some((bare(from), bare(to)))
 }
 
+/// Is this entry of the library only a page that is opened, and no program by that name?
+fn is_a_page(id: &str) -> bool {
+    AppId::parse(id).is_some_and(|id| matches!(id.source, SourceKind::Web | SourceKind::XboxCloud))
+}
+
+/// A Mac app is a folder, which the system opens as the program in it.
+pub(crate) fn is_mac_app(path: &Path) -> bool {
+    path.extension().is_some_and(|end| end == "app") && path.is_dir()
+}
+
 /// What a waiting update changes, as much of it as the tool said.
 pub(crate) fn change_of(pending: &Pending) -> String {
     match (pending.from.is_empty(), pending.to.is_empty()) {
@@ -41,7 +52,7 @@ pub(crate) fn change_of(pending: &Pending) -> String {
 
 impl App {
     /// The name the device knows an app by, when the store did not install it.
-    fn outside_name(&self, id: &str) -> Option<String> {
+    pub(crate) fn outside_name(&self, id: &str) -> Option<String> {
         let known = self.elsewhere.read().unwrap();
         known.apps.iter().find(|(app, _)| app.eq_ignore_ascii_case(id)).map(|(_, name)| name.clone())
     }
@@ -73,6 +84,62 @@ impl App {
         check.as_ref()?.pending.iter().find(|p| p.manager == manager && p.release.is_none() && p.name == name).cloned()
     }
 
+    /// Is this one of those that only Crumpet Market looks for a newer version of? A Mac app
+    /// whose maker says where the newest is, and what somebody installed with Scoop
+    /// themselves: no tool here lists what waits for them. Not one that is in the library
+    /// already under another id, by its name or its place: Rectangle, installed here from
+    /// Homebrew, says where its newest is all the same, and was listed twice.
+    pub(crate) fn is_looked_after(state: &crate::state::State, id: &AppId, name: &str, entry: Option<&Path>) -> bool {
+        let same = |app: &crumpet_fetch::library::InstalledApp| {
+            app.id.eq_ignore_ascii_case(&id.to_string())
+                || (id.source == SourceKind::Sparkle
+                    && !is_a_page(&app.id)
+                    && (app.name.eq_ignore_ascii_case(name)
+                        || entry.is_some_and(|entry| app.path.as_deref().is_some_and(|path| Path::new(path) == entry))))
+        };
+        matches!(id.source, SourceKind::Sparkle | SourceKind::Scoop) && !state.library.iter().any(same)
+    }
+
+    /// Those, each with the version that is here. (Reads them off the disk: not for the
+    /// thread that draws.)
+    pub(crate) fn looked_after_outside(&self) -> Vec<(AppId, String)> {
+        let (catalog, state) = (self.catalog(), self.state());
+        let mut found = catalog.installed_programs();
+        found.retain(|(id, name, entry)| App::is_looked_after(&state, id, name, entry.as_deref()));
+        found.into_iter().filter_map(|(id, _, _)| Some((id.clone(), catalog.package_on_device(&id)?.0))).collect()
+    }
+
+    /// The newer version there is of such an app, as the last look for updates found it.
+    pub(crate) fn newer_outside(&self, id: &str) -> Option<String> {
+        if self.state.lock().unwrap().installed(id).is_some() {
+            return None;
+        }
+        self.outside_name(id)?;
+        match self.updates.lock().unwrap().get(id) {
+            Some(UpdateStatus::Available { version, .. }) => Some(version.clone()),
+            _ => None,
+        }
+    }
+
+    /// It has the newest version now: nothing waits for it any more, on any page.
+    pub(crate) fn has_the_newest(&self, ui: &AppWindow, id: &str) {
+        self.updates.lock().unwrap().insert(id.to_string(), UpdateStatus::UpToDate);
+        self.refresh(ui);
+    }
+
+    /// Such an app as an entry of the library, for the update of it that is asked for: with
+    /// that, what Scoop has becomes one, and a Mac app stays its maker's. None for any other,
+    /// and for one that is gone.
+    pub(crate) fn as_an_entry(&self, id: &str) -> Option<crumpet_fetch::library::InstalledApp> {
+        let (app, name) = (AppId::parse(id)?, self.outside_name(id)?);
+        if !matches!(app.source, SourceKind::Sparkle | SourceKind::Scoop) {
+            return None;
+        }
+        let (version, _) = self.catalog().package_on_device(&app)?;
+        let summary = crumpet_fetch::model::AppSummary::new(app, name);
+        Some(crumpet_fetch::library::InstalledApp::new(&summary, &version, "", "", 0))
+    }
+
     /// Say on the open app's page whether an update is waiting for it outside the store.
     pub(crate) fn show_outside_update(&self, store: &Store) {
         let waiting = self.outside_update(store.get_app().id.as_str());
@@ -89,6 +156,7 @@ impl App {
         // the progress and the log of the build are.
         if id.starts_with("aur:") {
             *self.install_when_loaded.lock().unwrap() = Some(id.to_string());
+            *self.aur_update.lock().unwrap() = Some(id.to_string());
             return self.open(ui, id);
         }
         let name = self.outside_name(id).unwrap_or_else(|| pending.name.clone());
@@ -191,6 +259,7 @@ impl App {
         }
         let Some(id) = self.aur_queue.lock().unwrap().pop_front() else { return };
         *self.install_when_loaded.lock().unwrap() = Some(id.clone());
+        *self.aur_update.lock().unwrap() = Some(id.clone());
         self.open(ui, &id);
     }
 
@@ -230,7 +299,7 @@ impl App {
     /// The app-menu entry of an app the system's package manager installed.
     pub(crate) fn outside_entry(&self, id: &str) -> Option<PathBuf> {
         let entry = self.elsewhere.read().unwrap().entries.get(&id.to_ascii_lowercase()).cloned()?;
-        entry.is_file().then_some(entry)
+        (entry.is_file() || is_mac_app(&entry)).then_some(entry)
     }
 
     /// Start an app the system's package manager installed, the way its menu entry

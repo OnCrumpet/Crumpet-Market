@@ -10,7 +10,7 @@ use crate::{App, AppCard, AppWindow, Elsewhere, Section, Store};
 use crumpet_fetch::model::{AppId, SourceKind};
 use crumpet_fetch::source::in_a_browser;
 use crumpet_fetch::Error;
-use crumpet_fetch_install::{install, winrun};
+use crumpet_fetch_install::{ai_models, install, winrun};
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::Ordering;
@@ -52,6 +52,11 @@ fn first_of_each_kind(mut found: Vec<crumpet_fetch::model::AppSummary>) -> Vec<c
         all <= MOST_YOURS || (is_app && apps <= MOST_YOURS)
     });
     found
+}
+
+/// Whether this page is a home server's.
+fn is_a_server(id: &str) -> bool {
+    id.starts_with("server:") // (not shown)
 }
 
 impl App {
@@ -137,6 +142,10 @@ impl App {
                     if own_package(&id.key) {
                         continue;
                     }
+                    let state = app.state();
+                    if id.source == SourceKind::Sparkle && !App::is_looked_after(&state, &id, &name, entry.as_deref()) {
+                        continue;
+                    }
                     let id = id.to_string();
                     if !apps.iter().any(|(known, _)| known.eq_ignore_ascii_case(&id)) {
                         if let Some(entry) = entry {
@@ -182,7 +191,7 @@ impl App {
                         // that was kept, by its own name there.
                         let package = entry.package.strip_prefix("android:").map(String::from).or_else(|| {
                             crumpet_fetch::model::AppId::parse(&entry.id)
-                                .filter(|id| id.source == SourceKind::FDroid)
+                                .filter(|id| matches!(id.source, SourceKind::FDroid | SourceKind::Obtainium))
                                 .map(|id| id.key)
                         });
                         package.is_some_and(|package| crate::android::has_package(&package) == Some(false))
@@ -231,6 +240,7 @@ impl App {
                 if store.get_details_open() {
                     app.show_aur_installed(&store);
                     app.show_outside_update(&store);
+                    app.say_what_makes_way(ui);
                     // And which of its sources it is installed from.
                     app.show_source_tabs(&store);
                 }
@@ -338,14 +348,18 @@ impl App {
             return crate::android::can_launch(&package).then(|| PathBuf::from(started));
         }
         let state = self.state.lock().unwrap();
+        // A server's own page is one like that, on this computer.
+        let a_server = is_a_server(id);
         // A web app is opened by starting Crumpet Browser on its address on a TV, and in
         // the person's own browser anywhere else.
-        if in_a_browser(id, "").is_some() {
+        if a_server || in_a_browser(id, "").is_some() {
             state.installed(id)?;
             if !self.opens_sites_in_browser() {
                 return Some(PathBuf::from("browser"));
             }
-            return install::find_tv_browser(&self.dirs).map(|browser| browser.program);
+            let found = install::find_tv_browser(&self.dirs).map(|browser| browser.program);
+            // (A server without it is opened all the same: `open_server` fetches it first.)
+            return found.or_else(|| a_server.then(|| PathBuf::from("browser")));
         }
         // A Flatpak is run by Flatpak, whoever installed it.
         if let Some(app_id) = flatpak_of(id) {
@@ -391,7 +405,13 @@ impl App {
         if let Some(entry) = by_winget.and_then(|(key, app)| install::start_menu_entry(key, &app.name)) {
             return Some(entry);
         }
-        let app = state.installed(id).filter(|a| a.store_managed)?;
+        let app = state.installed(id)?;
+        // An AI model is opened in the app that runs it, also one the person got there.
+        let model = app.path.as_deref().map(Path::new).filter(|path| ai_models::is_model(path));
+        if let Some(path) = model {
+            return ai_models::find(&self.dirs, path);
+        }
+        let app = Some(app).filter(|a| a.store_managed)?;
         let path = PathBuf::from(app.path.as_deref()?);
         (path.starts_with(&self.dirs.applications) && path.is_file()).then_some(path)
     }
@@ -483,6 +503,38 @@ impl App {
         self.start_app(ui, id, path, page.name.to_string(), requirement, self.lacks_fuse.load(Ordering::SeqCst));
     }
 
+    /// Open a page of the person's own (a website of theirs, a server's): in Crumpet Browser
+    /// on a TV, and in the browser that is there anywhere else.
+    pub(crate) fn open_in_a_browser(&self, url: &str) -> crumpet_fetch::Result<()> {
+        if self.opens_sites_in_browser() {
+            return match install::find_tv_browser(&self.dirs) {
+                Some(browser) => (self.runner)(
+                    &browser.program,
+                    &browser.args(&[format!("--url={url}")]), // (not shown)
+                ),
+                None => Err(crumpet_fetch::Error::NotFound("Crumpet Browser is no longer on this device.".into())),
+            };
+        }
+        // A window of its own where a browser here can give it one; else a page in the
+        // usual browser.
+        match install::find_app_browser(&self.dirs) {
+            Some(browser) => (self.runner)(&browser.program, &browser.args(url)),
+            None => (self.browser)(url),
+        }
+    }
+
+    /// The same for the page of a server the person set up at home. There is no certificate for
+    /// an address at home, so it is plain http, which [`Self::browser`] takes from nobody: what
+    /// that is given can come from an app's own words. This address is Crumpet's.
+    pub(crate) fn open_page_of_ours(&self, url: &str) -> crumpet_fetch::Result<()> {
+        let a_window = self.opens_sites_in_browser() || install::find_app_browser(&self.dirs).is_some();
+        let plain = url.starts_with("http://") && !url.chars().any(|c| c.is_whitespace() || c.is_control());
+        match plain && !a_window {
+            true => (self.opener)(Path::new(url)),
+            false => self.open_in_a_browser(url),
+        }
+    }
+
     /// Start this app, whichever page is open. `requirement` is the package it needs
     /// first, and `lacks_fuse` whether this device could not run it as an AppImage.
     pub(crate) fn start_app(
@@ -507,6 +559,9 @@ impl App {
             }
             return;
         }
+        if is_a_server(&id) {
+            return self.open_server(ui, id, name);
+        }
         let address = in_a_browser(&id, &name);
         // A website on a TV, and what opens it is gone: put back, and then opened.
         if address.is_some() && self.opens_sites_in_browser() && install::find_tv_browser(&self.dirs).is_none() {
@@ -526,24 +581,11 @@ impl App {
             }
             return;
         }
-        let started = if let Some(url) = address.clone().filter(|_| !self.opens_sites_in_browser()) {
-            // A window of its own where a browser here can give it one; else a page
-            // in the usual browser.
-            match install::find_app_browser(&self.dirs) {
-                Some(browser) => (self.runner)(&browser.program, &browser.args(&url)),
-                None => (self.browser)(&url),
-            }
-        } else if let Some(url) = address {
-            match install::find_tv_browser(&self.dirs) {
-                Some(browser) => (self.runner)(
-                    &browser.program,
-                    &browser.args(&[format!("--url={url}")]), // (not shown)
-                ),
-                None => Err(crumpet_fetch::Error::NotFound("Crumpet Browser is no longer on this device.".into())),
-            }
+        let started = if let Some(url) = address {
+            self.open_in_a_browser(&url)
         } else if let Some(app_id) = self.flatpak_app(&id) {
             (self.runner)(&path, &["run".to_string(), app_id])
-        } else if for_the_system(&id, &path) {
+        } else if for_the_system(&id, &path) || crate::outside::is_mac_app(&path) {
             (self.opener)(&path)
         } else if path.extension().is_some_and(|end| end == "desktop")
             || self.outside_entry(&id).is_some_and(|entry| entry == path)
@@ -853,6 +895,7 @@ impl App {
                 app.leaving.lock().unwrap().remove(&key.to_lowercase());
                 if let Err(e) = result {
                     app.refresh(ui);
+                    app.look_at_open_server(ui);
                     return app.toast(ui, &crate::problems::not_uninstalled(&e, &name), true);
                 }
                 let store = ui.global::<Store>();
@@ -867,6 +910,41 @@ impl App {
                     app.refresh(ui);
                 }
                 app.toast(ui, &format!("{name} uninstalled"), false);
+            },
+        );
+    }
+
+    /// Take an add-on out of its game or app, with what only came along for it. It leaves
+    /// the library once it is gone.
+    fn uninstall_add_on(self: &Arc<Self>, ui: &AppWindow, id: AppId, entry: InstalledApp) {
+        if self.is_on_its_way(ui, &entry.id) {
+            return self.toast(ui, &wait_to_remove(&entry.name), true);
+        }
+        self.toast(ui, &format!("Uninstalling {}…", entry.name), false);
+        // (Asked twice: the first is still at it.)
+        if !self.leaving.lock().unwrap().insert(entry.id.to_lowercase()) {
+            return;
+        }
+        self.refresh(ui);
+        self.job(
+            move |app| {
+                let platform = app.platform.read().unwrap().clone();
+                crumpet_fetch_install::community::remove(&app.dirs, &platform, &id, &mut || true)
+            },
+            move |app, ui, removed| {
+                app.leaving.lock().unwrap().remove(&entry.id.to_lowercase());
+                match removed {
+                    Ok(kept) => {
+                        app.forget_entry(ui, &entry.id, true);
+                        if let Some(kept) = kept {
+                            app.toast(ui, &kept, false);
+                        }
+                    }
+                    Err(e) => {
+                        app.refresh(ui);
+                        app.toast(ui, &e.told(&entry.name).summary, true);
+                    }
+                }
             },
         );
     }
@@ -1108,6 +1186,8 @@ impl App {
                 }
                 app.scan_installed(ui);
                 app.refresh(ui);
+                // (Not gone after all: what it offers to press is there again.)
+                app.look_at_open_server(ui);
             },
         );
     }
@@ -2057,6 +2137,7 @@ impl App {
             return;
         }
         self.home_review_busy.store(true, Ordering::SeqCst);
+        let asked = self.catalog();
         self.job(
             move |app| {
                 let catalog = app.catalog();
@@ -2075,8 +2156,13 @@ impl App {
             },
             // (After this, the pictures are asked for, which asks about apps Home has
             // shown since, where these had nothing.)
-            |app, ui, found| {
+            move |app, ui, found| {
                 app.home_review_busy.store(false, Ordering::SeqCst);
+                // (What may be shown changed meanwhile, with Family mode: asked again.)
+                if !Arc::ptr_eq(&asked, &app.catalog()) {
+                    app.home_review_tried.lock().unwrap().clear();
+                    return;
+                }
                 if found.is_some() {
                     *app.home_review.lock().unwrap() = found;
                     app.refresh(ui);
@@ -2258,7 +2344,11 @@ impl App {
                             .as_deref()
                             .map(Path::new)
                             .filter(|path| crumpet_fetch_install::teacake::folder_of(&app.dirs, path).is_none())
-                            .map(|path| (crate::room::size_on_disk(path), path.to_path_buf())),
+                            .and_then(|path| match ai_models::is_model(path) {
+                                // (What the library has of one is a line beside it.)
+                                true => ai_models::find(&app.dirs, path).map(|path| (ai_models::size_of(&path), path)),
+                                false => Some((crate::room::size_on_disk(path), path.to_path_buf())),
+                            }),
                     };
                     if let Some((bytes, place)) = found.filter(|(bytes, _)| *bytes > 0) {
                         sizes.push((id, name, bytes, crate::room::on_disk(disk, &place)));
@@ -2562,6 +2652,18 @@ impl App {
 
     /// Take an app out of the library, and off the device wherever the store can.
     pub(crate) fn forget_removed(self: &Arc<Self>, ui: &AppWindow, id: &str) {
+        if id.starts_with("server:") {
+            return self.remove_server(ui, id);
+        }
+        // Sunshine is stopped first: what starts it with the computer would stay behind.
+        if AppId::parse(id).is_some_and(|id| crumpet_fetch::servers::is_sunshine(&id)) {
+            let id = id.to_string();
+            return self.leave_sunshine(ui, move |app, ui| app.take_off(ui, &id));
+        }
+        self.take_off(ui, id)
+    }
+
+    fn take_off(self: &Arc<Self>, ui: &AppWindow, id: &str) {
         // An Android app on Linux is Teacake's to take off, and stays until it has. (Also the
         // one that a version for Linux took the place of, however that one is removed.)
         let teacakes = self.state().installed(id).cloned().filter(|entry| self.is_teacakes(entry));
@@ -2589,6 +2691,11 @@ impl App {
         if let Some((key, name, from_file)) = flatpak {
             return self.uninstall_flatpak(ui, id, &key, &name, from_file);
         }
+        if let Some(app_id) = AppId::parse(id).filter(crumpet_fetch_install::community::is_one) {
+            if let Some(entry) = self.state().installed(id).cloned() {
+                return self.uninstall_add_on(ui, app_id, entry);
+            }
+        }
         // What the system's own tools look after stays until they have taken it off: gone
         // from the library first, a winget that refused left the app on the device with
         // nothing here to say so.
@@ -2600,12 +2707,30 @@ impl App {
             let there = match app_id.source {
                 SourceKind::Snap => platform.linux.as_ref().is_some_and(|linux| linux.snap),
                 SourceKind::OpenStore => platform.linux.as_ref().is_some_and(|linux| linux.ubuntu_touch),
-                SourceKind::Winget => platform.os == crumpet_fetch::platform::Os::Windows && !entry.store_managed,
+                SourceKind::Winget | SourceKind::Scoop => {
+                    platform.os == crumpet_fetch::platform::Os::Windows && !entry.store_managed
+                }
+                // (Asked to take off what it does not have, it is done at once.)
+                SourceKind::Homebrew => !entry.store_managed,
                 _ => self.catalog().installed_packages().contains(&app_id.key),
             };
             if there && install::removal(&app_id, &platform).is_some() {
                 return self.uninstall_by_system(ui, &app_id, &entry.name, Some(id.to_string()), false);
             }
+        }
+        // An AI model stays in the library while it is here: Windows keeps a file that a
+        // program has open, and nothing else would say what fills the disk.
+        let model = self.state().installed(id).cloned().filter(|entry| ai_models::still_here(&self.dirs, entry));
+        if let Some(entry) = model {
+            let state = self.state();
+            let gone = install::remove_app(&self.dirs, &state, &entry);
+            // (Another entry that is started by the same one keeps it, and this one goes.)
+            let anothers = state.library.iter().any(|other| other.id != entry.id && other.path == entry.path);
+            if !anothers && ai_models::still_here(&self.dirs, &entry) {
+                let said = crumpet_fetch_install::said::model_stays(&entry.name);
+                return self.toast(ui, &format!("{} {}", l(said.summary), l(said.detail)), true);
+            }
+            return self.forget_entry(ui, id, gone);
         }
         self.forget_entry(ui, id, false)
     }
@@ -2702,8 +2827,9 @@ impl App {
     }
 
     /// The library's side of it: the entry, what is known of its updates, its files
-    /// where the store placed them. `by_flatpak` is that Flatpak has taken it off.
-    fn forget_entry(self: &Arc<Self>, ui: &AppWindow, id: &str, by_flatpak: bool) {
+    /// where the store placed them. `gone` is that it has been taken off already, by
+    /// Flatpak or out of its game.
+    pub(crate) fn forget_entry(self: &Arc<Self>, ui: &AppWindow, id: &str, gone: bool) {
         let mut removed = None;
         // What was put into it (extra content for a game) leaves the library with it.
         let mut with_it: Vec<String> = Vec::new();
@@ -2765,7 +2891,7 @@ impl App {
         if id.starts_with("web:") {
             message = format!("{} removed from your apps", entry.name);
         }
-        if by_flatpak {
+        if gone {
             message = format!("{} uninstalled", entry.name);
         }
         let store = ui.global::<Store>();
@@ -2819,7 +2945,7 @@ impl App {
             return kept;
         }
         let app = AppId::parse(id)?;
-        let named = matches!(app.source, SourceKind::FDroid | SourceKind::GooglePlay);
+        let named = matches!(app.source, SourceKind::FDroid | SourceKind::GooglePlay | SourceKind::Obtainium);
         (named && crate::android::has_package(&app.key) == Some(true)).then_some(app.key)
     }
 

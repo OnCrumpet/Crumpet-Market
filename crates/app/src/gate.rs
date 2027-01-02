@@ -24,9 +24,23 @@ pub(crate) enum Guarded {
     /// what they download is shared with others.
     ShareFirst(i32),
     Remove(String),
+    /// Not a guard: a server is to go back to the version before, with its data as it was
+    /// then, and the question is whether the person means it. With its id, the computer it is
+    /// on, and that version.
+    ServerBack(String, String, String),
+    /// The same, for deleting what a server that was removed had kept.
+    ServerData(String, String),
+    /// A row on a server's page or on Sunshine's: the page's id, and the row's key.
+    ServerPress(String, String),
+    /// A server to open on a TV, by its id and its name: what opens it there has to be
+    /// installed first.
+    ServerOpen(String, String),
     /// Not a guard: the app changed hands since it was installed, and the question
     /// is whether to install it all the same.
     Changed(i32),
+    /// Not a guard: option `.0` is a version of a Mac app that its maker wants chosen, as it
+    /// may need a new licence, and the question is whether to put it in.
+    Upgrade(i32),
     /// Not a guard: installing option `.0` sets up its maker's own software source,
     /// and the question is whether to go on.
     AddsSource(i32),
@@ -114,6 +128,7 @@ impl Guarded {
                 | Guarded::FirstFrom(..)
                 | Guarded::ShareFirst(_)
                 | Guarded::Changed(_)
+                | Guarded::Upgrade(_)
                 | Guarded::AddsSource(_)
                 | Guarded::Replaces(..)
                 | Guarded::Accept(..)
@@ -195,6 +210,7 @@ impl App {
         *self.install_cleared.lock().unwrap() = None;
         *self.program_confirmed.lock().unwrap() = None;
         *self.change_accepted.lock().unwrap() = None;
+        *self.upgrade_accepted.lock().unwrap() = None;
         *self.source_accepted.lock().unwrap() = None;
         *self.replace_accepted.lock().unwrap() = None;
     }
@@ -239,7 +255,13 @@ impl App {
     /// is up): a question about installing the one before goes with its page. Its answer
     /// would have counted for the app that took its place.
     pub(crate) fn close_the_page_s_question(self: &Arc<Self>, ui: &AppWindow) {
-        if self.asking_of_the_page() {
+        // (Nor what is asked about the server on it. The updates that wait go on behind that one:
+        // no answer to it begins them again.)
+        let of_a_server = matches!(
+            *self.pending.lock().unwrap(),
+            Some(Guarded::ServerBack(..) | Guarded::ServerData(..) | Guarded::ServerPress(..))
+        );
+        if of_a_server || self.asking_of_the_page() {
             self.gate_cancel(ui);
         }
     }
@@ -550,6 +572,19 @@ impl App {
             }
             return;
         }
+        let upgrading = match &*self.pending.lock().unwrap() {
+            Some(Guarded::Upgrade(index)) => Some(*index),
+            _ => None,
+        };
+        if let Some(index) = upgrading {
+            *self.pending.lock().unwrap() = None;
+            self.close_gate(ui);
+            if yes {
+                *self.upgrade_accepted.lock().unwrap() = Some(self.current.lock().unwrap().id.clone());
+                self.install(ui, index);
+            }
+            return;
+        }
         let sourcing = match &*self.pending.lock().unwrap() {
             Some(Guarded::AddsSource(index)) => Some(*index),
             _ => None,
@@ -664,6 +699,19 @@ impl App {
             *self.pending.lock().unwrap() = None;
             self.close_gate(ui);
             self.answer_news(ui, part, &link, yes);
+            return;
+        }
+        let of_a_server = {
+            let mut pending = self.pending.lock().unwrap();
+            pending.take_if(|one| matches!(one, Guarded::ServerBack(..) | Guarded::ServerData(..)))
+        };
+        if let Some(asked) = of_a_server {
+            self.close_gate(ui);
+            match asked {
+                Guarded::ServerBack(id, at, before) if yes => self.server_goes_back(ui, &id, &at, before),
+                Guarded::ServerData(id, at) if yes => self.server_data_goes(ui, &id, &at),
+                _ => {}
+            }
             return;
         }
         if matches!(*self.pending.lock().unwrap(), Some(Guarded::RollBack)) {
@@ -844,6 +892,18 @@ impl App {
                 *self.install_cleared.lock().unwrap() = Some(format!("remove:{id}"));
                 self.remove_from_library(ui, &id);
             }
+            Guarded::ServerBack(..) | Guarded::ServerData(..) => {}
+            Guarded::ServerPress(page, key) => {
+                let what = format!("{page}:{key}");
+                *self.install_cleared.lock().unwrap() = Some(what.clone());
+                self.press_server_after_pin(ui, &page, &key);
+                // (Not done after all: the next press asks for the PIN again.)
+                self.take_answer(&self.install_cleared, &what);
+            }
+            Guarded::ServerOpen(id, name) => {
+                *self.install_cleared.lock().unwrap() = Some(format!("open:{id}")); // (not shown)
+                self.open_server(ui, id, name);
+            }
             Guarded::Setting(change) => self.apply_setting(ui, change),
             Guarded::ChangeSystem(change) => {
                 *self.install_cleared.lock().unwrap() = Some("system".to_string()); // (not shown)
@@ -862,6 +922,7 @@ impl App {
             | Guarded::Interface(..)
             | Guarded::PlainHttp(..)
             | Guarded::Changed(..)
+            | Guarded::Upgrade(..)
             | Guarded::AddsSource(..)
             | Guarded::Replaces(..)
             | Guarded::AddStore

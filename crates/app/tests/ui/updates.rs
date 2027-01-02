@@ -64,8 +64,8 @@ fn update_all_works_through_the_queue_and_survives_a_failure() {
 
 #[test]
 fn apps_can_be_updated_automatically_and_what_needs_the_person_waits() {
-    // Tidewave's AppImage goes in by itself; Kestrel's archive is only fetched for
-    // the person to unpack, so it waits for them.
+    // Tidewave's AppImage goes in by itself; Kestrel's archive was only fetched for
+    // the person to unpack (as every one once was), so it waits for them.
     let library = r#""library":[
         {"id":"github:kestrel-sh/kestrel","name":"Kestrel","version":"v1.20.0"},
         {"id":"github:tidewave/tidewave","name":"Tidewave","version":"v3.0.0"}]"#;

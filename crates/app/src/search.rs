@@ -75,7 +75,7 @@ impl App {
                     store.set_search_note(l(format!(
                         "What Crumpet Market has under {}: {}.",
                         i18n::tr(&title),
-                        plural(tiles(&apps), "app")
+                        plural(tiles("", &apps), "app")
                     )));
                     *app.results.lock().unwrap() = (String::new(), apps.clone());
                 }
@@ -122,7 +122,7 @@ impl App {
         store.set_searching(true);
         self.refresh(ui);
         self.job(
-            move |app| app.catalog().browse(kind, 60),
+            move |app| app.catalog().browse_or_why(kind, 60),
             move |app, ui, apps| {
                 // Only if this is still the source that is wanted, and nothing was searched meanwhile.
                 let store = ui.global::<Store>();
@@ -131,7 +131,16 @@ impl App {
                     return;
                 }
                 store.set_searching(false);
-                store.set_searched(!apps.is_empty());
+                let (apps, failed) = match apps {
+                    Ok(apps) => (apps, None),
+                    Err(why) => (Vec::new(), Some(why)),
+                };
+                store.set_searched(!apps.is_empty() || failed.is_some());
+                if let Some(why) = failed {
+                    store.set_search_error(l(why));
+                    *app.results.lock().unwrap() = (String::new(), apps);
+                    return app.refresh(ui);
+                }
                 store.set_search_note(l(match apps.len() {
                     0 => format!(
                         "{} has no list of its own to browse. Search, and only what it has is shown.",
@@ -376,9 +385,7 @@ impl App {
         }
         if let Some(id) = AppId::from_user_input(&query) {
             // A link opens even when its source is switched off: the person asked for it.
-            // (Not where there is no page for what it has yet.)
-            let not_yet = crate::not_yet::is(id.source, self.platform.read().unwrap().os);
-            if !not_yet && self.catalog().available_sources().contains(&id.source) {
+            if self.catalog().available_sources().contains(&id.source) {
                 self.open(ui, &id.to_string());
                 return;
             }
@@ -582,7 +589,7 @@ impl App {
                 }
             }
             self.put_in_place(&mut results, query, ranked, was_out, held);
-            tiles(&results.1)
+            tiles(&results.0, &results.1)
         };
         store.set_search_note(self.search_note(query, shown));
         self.refresh(ui);
@@ -665,7 +672,7 @@ impl App {
         // browsed to has words of its own.)
         let (query, shown) = {
             let results = self.results.lock().unwrap();
-            (results.0.clone(), tiles(&results.1))
+            (results.0.clone(), tiles(&results.0, &results.1))
         };
         if !query.is_empty() {
             ui.global::<Store>().set_search_note(self.search_note(&query, shown));
@@ -727,7 +734,7 @@ impl App {
         *self.search_said.lock().unwrap() = (outcome.meant.clone(), outcome.about.clone(), outcome.meant_first);
         *self.search_absent.lock().unwrap() = outcome.absent.clone();
         store.set_search_error(l(outcome.errors.join("\n")));
-        let shown = tiles(&apps);
+        let shown = tiles(query, &apps);
         // Somebody is among the results, or on the page of one: what they see keeps its
         // place, and what came since goes after it. The likeliest came to the top at
         // every answer, and OK on Discord opened a game that had just taken its place.
@@ -761,10 +768,12 @@ impl App {
     }
 }
 
-/// How many tiles these results make: one an app found in several sources is shown
-/// once, as the page groups them (see `refresh`), and counted once.
-pub(crate) fn tiles(apps: &[crumpet_fetch::model::AppSummary]) -> usize {
-    crumpet_fetch::merge::group(apps.to_vec()).len()
+/// How many tiles the results for `query` make: one an app found in several sources is shown
+/// once, as the page groups them (see `refresh`), and counted once; of a game's many add-ons
+/// only a few are shown where the game was not named.
+pub(crate) fn tiles(query: &str, apps: &[AppSummary]) -> usize {
+    let groups = crumpet_fetch::merge::group(apps.to_vec());
+    crumpet_fetch::addons::under_their_games(query, groups, |group| group.members().collect()).len()
 }
 
 /// Put what is already on screen first, in the order it is shown in, and what is new after
@@ -772,6 +781,40 @@ pub(crate) fn tiles(apps: &[crumpet_fetch::model::AppSummary]) -> usize {
 pub(crate) fn in_their_places<T, K: Eq + Hash>(shown: &[K], found: &mut [T], which: impl Fn(&T) -> &K) {
     let places: HashMap<&K, usize> = shown.iter().enumerate().map(|(at, which)| (which, at)).collect();
     found.sort_by_key(|one| places.get(which(one)).copied().unwrap_or(usize::MAX));
+}
+
+/// Results with each add-on under its game (`true`), but with those that are `on_screen` where
+/// they are, by any listing each stands for, and what is new after them. An add-on that then
+/// no longer stands right behind its game is under none.
+pub(crate) fn hold<T>(
+    on_screen: &[SharedString],
+    placed: Vec<(T, bool)>,
+    of: impl for<'a> Fn(&'a T) -> Vec<&'a AppSummary>,
+) -> Vec<(T, bool)> {
+    if on_screen.is_empty() || !placed.iter().any(|(_, under)| *under) {
+        return placed;
+    }
+    let places: HashMap<&str, usize> = on_screen.iter().enumerate().map(|(at, id)| (id.as_str(), at)).collect();
+    let place = |one: &T| of(one).iter().filter_map(|app| places.get(app.id.to_string().as_str()).copied()).min();
+    // Each with the place of its game, or its own.
+    let mut game = 0;
+    let mut held: Vec<(usize, usize, T)> = Vec::with_capacity(placed.len());
+    for (at, (one, under)) in placed.into_iter().enumerate() {
+        if !under {
+            game = at;
+        }
+        held.push((at, game, one));
+    }
+    held.sort_by_key(|(_, _, one)| place(one).unwrap_or(usize::MAX));
+    let mut over = usize::MAX;
+    let still_under = |(at, game, one)| {
+        let under = at != game && game == over;
+        if !under {
+            over = at;
+        }
+        (one, under)
+    };
+    held.into_iter().map(still_under).collect()
 }
 
 /// What the page of results shows, for `moved`: the results and, on a TV, the rows under
@@ -805,6 +848,22 @@ mod tests {
         };
         assert_eq!(placed(&["Discord", "Vesktop", "Gone"]), ["Discord", "Vesktop", "Disco", "Disc"]);
         assert_eq!(placed(&[]), ranked, "nothing is there yet: the likeliest first");
+    }
+
+    #[test]
+    fn an_add_on_that_comes_late_moves_no_result_that_is_on_screen() {
+        let one = |name: &str| AppSummary::new(AppId::parse(&format!("steam:{name}")).unwrap(), name);
+        let placed = || vec![(one("1"), false), (one("2"), true), (one("3"), true), (one("4"), false)];
+        let held = |on_screen: &[&str]| -> Vec<(String, bool)> {
+            let on_screen: Vec<SharedString> = on_screen.iter().map(|id| format!("steam:{id}").into()).collect();
+            let held = hold(&on_screen, placed(), |app| vec![app]);
+            held.into_iter().map(|(app, under)| (app.name, under)).collect()
+        };
+        let said = |all: &[(&str, bool)]| all.iter().map(|(id, under)| (id.to_string(), *under)).collect::<Vec<_>>();
+        assert_eq!(held(&[]), said(&[("1", false), ("2", true), ("3", true), ("4", false)]));
+        assert_eq!(held(&["1", "4"]), said(&[("1", false), ("4", false), ("2", false), ("3", false)]));
+        assert_eq!(held(&["1", "2", "4"]), said(&[("1", false), ("2", true), ("4", false), ("3", false)]));
+        assert_eq!(held(&["2", "4"]), said(&[("2", false), ("4", false), ("1", false), ("3", true)]));
     }
 
     #[test]

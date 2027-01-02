@@ -33,7 +33,7 @@ Sources:
 
 | | Crumpet Market | Others, as far as their pages say |
 |---|---|---|
-| Release files **and** distribution packages in one store | GitHub, GitLab, Codeberg, the AUR, the repositories of pacman (incl. CachyOS), apt, dnf and zypper systems, Flathub, the Snap Store, winget, Homebrew | None of the stores read combines release files with the AUR and system repositories |
+| Release files **and** distribution packages in one store | GitHub, GitLab, Codeberg, the AUR, the repositories of pacman (incl. CachyOS), apt, dnf and zypper systems, Flathub, the Snap Store, winget, Scoop, Homebrew | None of the stores read combines release files with the AUR and system repositories |
 | TV interface | Yes, remote-only | None mentions one |
 | No server of its own | Yes: serverless and client-only, talks only to the sources. An optional account, affiliate links and sponsored apps are planned; each will be optional and can be switched off | Komi has relied on its own service for sign-in, discovery and caching since 1.8.0, with live GitHub as fallback |
 | Says why a file is hidden | Yes, per file | Not described elsewhere |
@@ -56,7 +56,7 @@ Status: **Yes** = in Crumpet Market; **New** = added in the change that added th
 | Self-hosted Forgejo/Gitea, added by URL | Komi | Not yet. The Codeberg code already speaks the Forgejo API; what is missing is letting the user add a host |
 | GitLab, F-Droid repositories, SourceHut, others | Obtainium | GitLab and F-Droid: yes. SourceHut: not yet |
 | Private repositories with per-host tokens | Komi, Obtainium | Partly: one GitHub token |
-| System package managers | UniGetUI, GNOME Software, Discover | Yes for pacman, apt, Flatpak (Flathub), Snap, winget and Homebrew casks, and for dnf and zypper, whose installs have been tried least |
+| System package managers | UniGetUI, GNOME Software, Discover | Yes for pacman, apt, Flatpak (Flathub), Snap, winget, Scoop and Homebrew, and for dnf and zypper, whose installs have been tried least |
 | AUR | none read | Yes |
 
 ### Discovery and search

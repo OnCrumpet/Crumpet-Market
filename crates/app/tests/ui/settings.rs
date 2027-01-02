@@ -1290,7 +1290,7 @@ fn a_windows_list_of_apps_becomes_this_devices_versions() {
 }
 
 /// Every favourite not here yet is installed in one go, one after another; one that
-/// needs the person (an archive to unpack) is named, for its own page.
+/// needs the person (one built from the AUR) is named, for its own page.
 #[test]
 fn favourites_are_installed_in_one_go() {
     let s = start("linux-x64-arch", Shell::Desktop);

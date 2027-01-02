@@ -323,6 +323,16 @@ impl App {
         let waiting: Vec<String> = {
             let updates = self.updates.lock().unwrap();
             let state = self.state();
+            // (What Crumpet Market looks after without having installed it: only when asked
+            // to. Its own updater, or whoever installed it, does so on their own terms.)
+            let here = self.elsewhere.read().unwrap();
+            let others = here
+                .apps
+                .iter()
+                .map(|(id, _)| id)
+                .filter(|_| !unattended)
+                .filter(|id| matches!(updates.get(id), Some(UpdateStatus::Available { .. })))
+                .filter(|id| state.installed(id).is_none());
             state
                 .library
                 .iter()
@@ -332,6 +342,7 @@ impl App {
                 // (Nor one that turned out to need a yes: see `ask_about_replacing`.)
                 .filter(|app| !unattended || !self.left_for_a_yes.lock().unwrap().contains(&app.id))
                 .map(|app| app.id.clone())
+                .chain(others.cloned())
                 .collect()
         };
         self.unattended.store(unattended, Ordering::SeqCst);
@@ -387,13 +398,24 @@ impl App {
         {
             // Something is downloading: this update takes its turn after it.
             let mut queue = self.update_queue.lock().unwrap();
-            if self.state.lock().unwrap().installed(id).is_some() && !queue.iter().any(|waiting| waiting == id) {
+            let known = self.state.lock().unwrap().installed(id).is_some() || self.newer_outside(id).is_some();
+            if known && !queue.iter().any(|waiting| waiting == id) {
                 queue.push_back(id.to_string());
             }
             return;
         }
         let Some(app_id) = AppId::parse(id) else { return };
-        let Some(entry) = self.state.lock().unwrap().installed(id).cloned() else { return };
+        let known = self.state.lock().unwrap().installed(id).cloned();
+        let Some(entry) = known.or_else(|| self.as_an_entry(id)) else {
+            // Taken off since it was last looked for: looked again, so that its row goes.
+            // (Of the others here that the store did not install, that is not known.)
+            let looked_for = matches!(app_id.source, SourceKind::Sparkle | SourceKind::Scoop);
+            if let Some(name) = self.outside_name(id).filter(|_| looked_for) {
+                self.toast(ui, &format!("{name} is no longer on this device."), true);
+                self.scan_installed(ui);
+            }
+            return;
+        };
         store.set_updating_id(id.into());
         store.set_install_progress(0.0);
         let id = id.to_string();
@@ -420,7 +442,24 @@ impl App {
                     Ok(found) => found,
                     Err(e) => return fail(format!("Couldn't update {}: {e}", entry.name)),
                 };
+                // A Mac app may have brought itself up to date since it was looked at.
+                if details.unavailable_reason.as_deref() == Some(crumpet_fetch::catalog::NEWEST_HERE) {
+                    app.has_the_newest(ui, &id);
+                    store.set_updating_id(SharedString::new());
+                    app.toast(ui, &format!("{} already has the newest version", entry.name), false);
+                    app.scan_installed(ui);
+                    return app.update_next(ui);
+                }
                 let Some(release) = details.release.clone().filter(|r| !r.options.is_empty()) else {
+                    // (Or it brought itself up to the newest one for this Mac, and its maker has
+                    // a newer one that is not: then what was waiting is in already.)
+                    if asked.source == crumpet_fetch::model::SourceKind::Sparkle {
+                        app.has_the_newest(ui, &id);
+                        app.scan_installed(ui);
+                        if let Some(why) = &details.unavailable_reason {
+                            return fail(format!("Couldn't update {}: {why}", entry.name));
+                        }
+                    }
                     return fail(format!("{} no longer has a file for this device", entry.name));
                 };
                 // Its project was renamed since: its entry follows it there first, so that
@@ -464,6 +503,13 @@ impl App {
                     store.set_updating_id(SharedString::new());
                     return app.update_next(ui);
                 }
+                // One its maker wants chosen by whoever has it (it may need a new licence,
+                // and the old one goes): its page opens, and asks.
+                if release.options[option].plan.action == install::Action::UpgradeMacApp {
+                    store.set_updating_id(SharedString::new());
+                    *app.install_when_loaded.lock().unwrap() = Some(id.clone());
+                    return app.open(ui, &id);
+                }
                 // The checks an install from its page makes, made here, since this
                 // update does not go through its page.
                 let changes = entry
@@ -500,6 +546,7 @@ impl App {
                     lacks_fuse: false,
                     seen: Some(seen),
                     replaces: None,
+                    replacing: Vec::new(),
                     got: Vec::new(),
                     unattended: quiet,
                     only_first: false,
@@ -526,11 +573,14 @@ impl App {
         self.renew_proton();
         let store = ui.global::<Store>();
         let apps = self.looked_after();
+        let others = self.catalog().active_sources().iter().any(|kind| {
+            matches!(kind, SourceKind::Sparkle | SourceKind::Scoop) // (not shown)
+        });
         if store.get_checking_updates() {
             return;
         }
         let library = self.state().shared.library.clone();
-        if apps.is_empty() {
+        if apps.is_empty() && !others {
             if announce && !library.is_empty() && self.system.managers.is_empty() {
                 self.toast(ui, "There is nothing to check for updates.", false);
             }
@@ -539,10 +589,14 @@ impl App {
         // (Of an app nobody looks at, nobody says that it is up to date.)
         let not_all = library.iter().any(InstalledApp::without_updates);
         store.set_checking_updates(true);
-        let work_apps = apps.clone();
         self.job(
-            move |app| app.catalog().check_updates(&work_apps),
-            move |app, ui, statuses| {
+            move |app| {
+                let mut apps = apps;
+                apps.extend(app.looked_after_outside());
+                let statuses = app.catalog().check_updates(&apps);
+                (apps, statuses)
+            },
+            move |app, ui, (apps, statuses)| {
                 let available = statuses.iter().filter(|s| matches!(s, UpdateStatus::Available { .. })).count();
                 let failed = statuses.iter().filter(|s| matches!(s, UpdateStatus::Unknown(_))).count();
                 // Not one could be asked, for want of the internet: said as that.
@@ -891,6 +945,8 @@ impl App {
             || self.install_when_loaded.lock().unwrap().is_some()
             || self.hidden_downloads.load(Ordering::SeqCst) > 0
             || !self.extras_fetching.lock().unwrap().is_empty()
+            || self.servers_busy()
+            || self.sunshine_busy()
     }
 
     /// Everything that was being installed has finished: what waited for that has
