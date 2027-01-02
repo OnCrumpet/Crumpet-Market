@@ -65,7 +65,8 @@ cargo test --workspace                # every test; none need the internet
 
 1. Fork the repository and make a branch from `main`.
 2. Make the change, with a test that fails without it.
-3. Run the checks CI runs:
+   Meanwhile `python3 scripts/quick.py` runs the tests that go with what you changed.
+3. At the end, run the checks CI runs:
 
    ```sh
    cargo fmt --all
@@ -198,8 +199,8 @@ script.
   [changelog.d](changelog.d/README.md) with the line as it should read in the
   changelog. A file of its own, not a line in `CHANGELOG.md`: two changes made at the
   same time then never conflict there.
-- Pull requests are squashed when merged, so you need not tidy the commits inside
-  one.
+- Pull requests are merged with their commits as they are, several tested together
+  ([docs/MERGING.md](docs/MERGING.md)), so give each commit a subject that says what it does.
 - CI must pass. If it fails for a reason that is not yours, say so and we will sort
   it out.
 

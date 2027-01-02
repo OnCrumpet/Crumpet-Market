@@ -45,6 +45,9 @@ impl Http for Moody {
         self.check()?;
         DemoHttp.download(url, dest, progress)
     }
+    fn fresh(&self, url: &str) -> bool {
+        DemoHttp.fresh(url)
+    }
     fn quota(&self) -> Option<Quota> {
         let remaining = if self.mood.load(Ordering::SeqCst) == RATE_LIMITED { 0 } else { 37 };
         Some(Quota { remaining, limit: 60, resets_at: u64::MAX })

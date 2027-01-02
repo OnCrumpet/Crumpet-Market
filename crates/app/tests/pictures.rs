@@ -27,6 +27,9 @@ impl Http for WithPictures {
     fn get(&self, url: &str) -> Result<String> {
         DemoHttp.get(url)
     }
+    fn fresh(&self, url: &str) -> bool {
+        DemoHttp.fresh(url)
+    }
     fn download(&self, url: &str, dest: &Path, progress: &mut dyn FnMut(u64, Option<u64>) -> bool) -> Result<String> {
         // Two projects have no logo of their own either.
         let bare = ["lumen-labs", "kestrel-sh"];

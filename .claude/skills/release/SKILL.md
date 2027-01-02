@@ -42,10 +42,15 @@ new version. So stop and say so at the first step that fails; never retry by del
    `cargo update --workspace --offline` so `Cargo.lock` follows.
 5. **Check.** The full check from `CLAUDE.md`, and build the Android library
    (`cargo apk build --lib` in `crates/app`), because the release builds it signed.
-6. **Commit** as `Version X.Y.Z` and push to `main`.
-7. **Wait for CI** on that commit: `gh run list --workflow ci.yml --commit <sha>`, then
-   `gh run watch <id>`. Every job must pass.
-8. **Start the release:** `gh workflow run release.yml --ref main -f version=vX.Y.Z`,
+6. **Commit** as `Version X.Y.Z` on a branch, push that, and open a pull request: main takes
+   nothing else once the merge queue is on (`docs/MERGING.md`).
+7. **Wait for CI** on it: `gh run list --workflow ci.yml --commit <sha>`, then
+   `gh run watch <id>`. Every job must pass. Then it goes through the queue, which tries it
+   once more as main will be. Nothing else goes into the queue until the release is out.
+8. **Look that main is still the version's merge:** `git fetch origin main`, then
+   `git log -3 --first-parent origin/main`. If anything came after it, stop and ask: it would be
+   released without being in the notes.
+   **Start the release:** `gh workflow run release.yml --ref main -f version=vX.Y.Z`,
    then watch it. It checks the version against `Cargo.toml`, builds Linux, Windows,
    macOS and Android, and publishes.
 9. **Look at what was published:** `gh release view vX.Y.Z`. There should be twelve
