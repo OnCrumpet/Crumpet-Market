@@ -2642,9 +2642,9 @@ impl App {
             return self.remove_server(ui, id);
         }
         // Sunshine is stopped first: what starts it with the computer would stay behind.
-        if AppId::parse(id).is_some_and(|id| crumpet_fetch::servers::is_sunshine(&id)) {
+        if let Some(sender) = AppId::parse(id).and_then(|id| crate::sunshine::Sender::of(&id)) {
             let id = id.to_string();
-            return self.leave_sunshine(ui, move |app, ui| app.take_off(ui, &id));
+            return self.leave_sunshine(ui, sender, move |app, ui| app.take_off(ui, &id));
         }
         self.take_off(ui, id)
     }

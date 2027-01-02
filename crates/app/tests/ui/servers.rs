@@ -1,6 +1,8 @@
 //! Apps for a home server: setting one up here, and its page in every layout.
 
 use super::*;
+#[cfg(unix)]
+use crumpet_fetch_install::servers::others;
 use crumpet_fetch_install::servers::sunshine::{self, Host};
 use crumpet_fetch_install::servers::{Place, Pretend, Reach};
 use crumpet_market::home_server::PretendHome;
@@ -489,7 +491,7 @@ fn sunshine_is_ready_once_installed_and_lets_a_device_in() {
         assert!(!s.store().get_server().form.is_empty(), "to be typed again there");
         answer(&s, &["04 12"]);
         assert_eq!(s.store().get_server().status, "Running. Let in so far: Living room TV");
-        assert_eq!(keys(&s), ["look", "turn", "page"]);
+        assert_eq!(keys(&s), ["look", "out:tv", "turn", "page"]);
 
         // Its own page opens in the browser, and what to sign in there with is shown.
         s.app.press_server(&s.ui, "page");
@@ -852,4 +854,276 @@ fn a_look_leaves_the_rows_in_their_place() {
     assert!(s.store().get_server_rows() == rows);
     s.app.press_server(&s.ui, "turn");
     assert!(s.store().get_server_rows() == rows, "also when one of them changes");
+}
+
+const MOONLIGHT_ID: &str = "flathub:com.moonlight_stream.Moonlight";
+
+/// A store on a device whose other computers are `others`.
+#[cfg(unix)]
+fn with_others(shell: Shell, others: &Arc<others::Pretend>) -> Session {
+    OTHERS.with(|given| *given.borrow_mut() = Some(others.clone() as Arc<dyn others::Others>));
+    let s = start_with("linux-x64-debian", shell, SEED);
+    OTHERS.with(|given| *given.borrow_mut() = None);
+    s
+}
+
+/// Another computer is added, lets this device in, and its apps open here: all of it on
+/// Moonlight's page, without Moonlight's own window.
+#[test]
+#[cfg(unix)]
+fn another_computers_apps_are_opened_from_moonlights_page() {
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let others = Arc::new(others::Pretend::default());
+        let s = with_others(shell, &others);
+        s.store().invoke_open_sharing(false);
+        assert_eq!(s.store().get_app().id, MOONLIGHT_ID, "{shell:?}");
+        assert!(s.has("Your other computers"), "{shell:?}");
+        assert_eq!(keys(&s), ["add:study-0001", "look", "type"], "{shell:?}");
+        s.app.press_server(&s.ui, "add:study-0001");
+        assert_eq!(
+            keys(&s),
+            ["pc:study-0001", "look", "type", "forget:study-0001"],
+            "{}",
+            s.store().get_server().status
+        );
+        assert_eq!(note(&s, "pc:study-0001"), "It doesn't know this device yet.");
+
+        // Let in: its apps are shown when asked for, and hidden again.
+        s.app.press_server(&s.ui, "pc:study-0001");
+        assert_eq!(
+            note(&s, "pc:study-0001"),
+            "LibreOffice Writer, Marquee, Lumen…",
+            "{}",
+            s.store().get_server().status
+        );
+        s.app.press_server(&s.ui, "pc:study-0001");
+        assert_eq!(keys(&s)[1..5], ["app:0", "app:1", "app:2", "app:3"]);
+        s.app.press_server(&s.ui, "app:0");
+        assert_eq!(others.played(), ["LibreOffice Writer from Study PC"], "{shell:?}");
+
+        // Left and come back to, no list is open for whoever comes next.
+        s.app.close_details(&s.ui);
+        s.app.open(&s.ui, MOONLIGHT_ID);
+        assert_eq!(keys(&s)[1], "look", "{shell:?}");
+
+        // Removed with a second press.
+        s.app.press_server(&s.ui, "forget:study-0001");
+        assert!(keys(&s).contains(&"pc:study-0001".to_string()));
+        s.app.press_server(&s.ui, "forget:study-0001");
+        assert_eq!(keys(&s), ["add:study-0001", "look", "type"], "{shell:?}");
+
+        // By its address, where it isn't found by itself.
+        s.app.press_server(&s.ui, "type");
+        answer(&s, &["not an address!"]);
+        assert_eq!(s.store().get_server().tone, 3);
+        answer(&s, &["192.168.1.9"]);
+        assert_eq!(keys(&s)[0], "pc:study-0001", "{}", s.store().get_server().status);
+    }
+}
+
+/// The digits to type there are on the screen for as long as the other computer waits for
+/// them, and one can stop waiting.
+#[test]
+#[cfg(unix)]
+fn the_digits_for_another_computer_stay_until_it_lets_this_device_in() {
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let others = Arc::new(others::Pretend::strict());
+        let s = with_others(shell, &others);
+        s.app.open(&s.ui, MOONLIGHT_ID);
+        s.app.press_server(&s.ui, "add:study-0001");
+        s.app.press_server(&s.ui, "pc:study-0001");
+        let says = || s.store().get_server().status.to_string();
+        let digits = others.digits().expect("asked to be let in");
+        assert!(says().contains(&digits) && s.store().get_server().busy, "{shell:?}: {}", says());
+        // (A TV has it behind the page's own tab.)
+        assert!(shell == Shell::Tv || s.has(&says()), "{shell:?}: seen on the page");
+
+        s.app.press_server(&s.ui, "stop");
+        assert!(!says().contains(&digits) && !s.store().get_server().busy, "{shell:?}: {}", says());
+        s.app.press_server(&s.ui, "pc:study-0001");
+        let digits = others.digits().unwrap();
+        assert!(says().contains(&digits), "{shell:?}: {}", says());
+        others.type_them();
+        s.app.close_details(&s.ui);
+        s.app.open(&s.ui, MOONLIGHT_ID);
+        assert!(!says().contains(&digits) && !s.store().get_server().busy, "{shell:?}: {}", says());
+        assert_eq!(note(&s, "pc:study-0001"), "LibreOffice Writer, Marquee, Lumen…", "{shell:?}");
+    }
+}
+
+/// On Android nobody here knows what a computer has, and Moonlight is opened at its list.
+#[test]
+#[cfg(unix)]
+fn where_moonlight_cannot_be_asked_it_shows_the_apps_itself() {
+    let others = Arc::new(others::Pretend::without_lists());
+    let s = with_others(Shell::Mobile, &others);
+    s.app.open(&s.ui, MOONLIGHT_ID);
+    assert_eq!(
+        note(&s, "pc:study-0001"),
+        "Opens its apps in Moonlight. Choose the computer there once first, to be let in."
+    );
+    s.app.press_server(&s.ui, "pc:study-0001");
+    assert_eq!(others.played(), [" from Study PC"]);
+    s.app.open(&s.ui, "github:marquee-tv/marquee");
+    assert!(keys(&s).is_empty());
+}
+
+/// An app that another computer has offers to be opened from there, here or not; one that it
+/// hasn't says nothing of it.
+#[test]
+#[cfg(unix)]
+fn an_app_of_another_computer_is_opened_from_its_own_page() {
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let others = Arc::new(others::Pretend::with_study());
+        let s = with_others(shell, &others);
+        s.app.open(&s.ui, "github:marquee-tv/marquee");
+        assert_eq!(keys(&s), ["from:study-0001"], "{shell:?}");
+        assert_eq!(note(&s, "from:study-0001"), "It runs on Study PC and is shown here.");
+        assert!(s.has("On your other computers"), "{shell:?}");
+        s.app.press_server(&s.ui, "from:study-0001");
+        assert_eq!(others.played(), ["Marquee from Study PC"], "{shell:?}");
+        s.app.open(&s.ui, "github:tidewave/tidewave");
+        assert!(keys(&s).is_empty() && !s.store().get_server().shown, "{shell:?}");
+    }
+    // Without Moonlight here, nothing is promised.
+    let s = with_others(Shell::Desktop, &Arc::new(others::Pretend::without_moonlight()));
+    s.app.open(&s.ui, "github:marquee-tv/marquee");
+    assert!(keys(&s).is_empty());
+    s.app.open(&s.ui, MOONLIGHT_ID);
+    assert!(keys(&s).is_empty() && !s.store().get_server().shown);
+}
+
+/// The ratings of another computer's apps aren't known, so Family mode asks for the PIN.
+#[test]
+#[cfg(unix)]
+fn family_mode_asks_before_another_computers_apps_are_shown() {
+    let others = Arc::new(others::Pretend::with_study());
+    let s = with_others(Shell::Desktop, &others);
+    s.store().invoke_set_family_mode(true);
+    s.app.open(&s.ui, MOONLIGHT_ID);
+    assert!(!note(&s, "pc:study-0001").contains("LibreOffice"), "{}", note(&s, "pc:study-0001"));
+    s.app.press_server(&s.ui, "pc:study-0001");
+    assert_eq!((s.store().get_gate(), s.store().get_server().tone), (0, 3), "no PIN to ask for");
+    assert!(!keys(&s).contains(&"app:0".to_string()));
+    s.app.close_details(&s.ui);
+    s.store().invoke_set_pin();
+    s.store().invoke_gate_pin("2468".into());
+    s.store().invoke_gate_pin("2468".into());
+    s.app.open(&s.ui, MOONLIGHT_ID);
+    s.app.press_server(&s.ui, "pc:study-0001");
+    assert_eq!(s.store().get_gate(), 2);
+    assert!(!keys(&s).contains(&"app:0".to_string()));
+    s.store().invoke_gate_pin("2468".into());
+    assert!(keys(&s).contains(&"app:0".to_string()), "{:?}", keys(&s));
+    s.app.press_server(&s.ui, "pc:study-0001");
+    assert!(s.store().get_gate() == 0 && !keys(&s).contains(&"app:0".to_string()), "hidden without asking");
+}
+
+/// A device that was let in can be sent away again, with a second press.
+#[test]
+#[cfg(unix)]
+fn a_device_that_sunshine_let_in_is_removed() {
+    let sun = Arc::new(sunshine::Pretend::default());
+    let s = on_sunshines_page(Shell::Desktop, &sun);
+    install(&s);
+    s.app.press_server(&s.ui, "let:tv");
+    answer(&s, &["0412"]);
+    let out = keys(&s).into_iter().find(|key| key.starts_with("out:")).expect("a way to remove it");
+    s.app.press_server(&s.ui, &out);
+    assert!(keys(&s).contains(&out), "asked first");
+    s.app.press_server(&s.ui, &out);
+    assert!(!keys(&s).contains(&out), "{}", s.store().get_server().status);
+}
+
+/// "Your devices" in Settings leads to both pages, with a remote too.
+#[test]
+#[cfg(unix)]
+fn settings_lead_to_both_sides() {
+    // (Which of the two it is depends on the graphics card of the computer that runs this.)
+    let sends = |s: &Session| ["Sunshine", "Moonshine"].contains(&s.store().get_app().name.as_str());
+    let (send, open) = ("Let my other devices use this computer", "Open apps from another computer");
+    for (name, other) in [(open, false), (send, true)] {
+        let s = with_others(Shell::Desktop, &Arc::new(others::Pretend::default()));
+        s.store().set_page(3);
+        s.click(name);
+        let tv = with_others(Shell::Tv, &Arc::new(others::Pretend::default()));
+        tv.tv_tab("Settings");
+        tv.tv_down_to(name);
+        tv.press(Key::Return);
+        for s in [&s, &tv] {
+            let id = s.store().get_app().id;
+            assert!(if other { sends(s) } else { id == MOONLIGHT_ID }, "{name}: {id}");
+        }
+    }
+}
+
+/// A store on a computer with Moonshine, at its page.
+#[cfg(unix)]
+fn on_moonshines_page(shell: Shell, moon: &Arc<sunshine::Pretend>) -> Session {
+    MOONSHINE.with(|given| *given.borrow_mut() = Some(moon.clone() as Arc<dyn sunshine::Host>));
+    let s = start_with("linux-x64-debian", shell, SEED);
+    MOONSHINE.with(|given| *given.borrow_mut() = None);
+    fake_flatpak(&s);
+    s.app.open(&s.ui, "github:hgaiser/moonshine");
+    s
+}
+
+/// Moonshine is set up by being installed, without an account; a device can ask to be let in
+/// only after "Add a device", and not any more once one was let in or the page is left.
+#[test]
+#[cfg(unix)]
+fn moonshine_lets_devices_ask_only_while_one_is_added() {
+    for shell in [Shell::Desktop, Shell::Mobile] {
+        let moon = Arc::new(sunshine::Pretend::without_owner());
+        let open = || moon.is_open().unwrap();
+        let s = on_moonshines_page(shell, &moon);
+        assert!(keys(&s).is_empty(), "nothing before it is installed");
+        install(&s);
+        assert!(moon.state() == sunshine::State::Ready, "{}", s.store().get_server().status);
+        assert!(!open() && keys(&s).contains(&"open".to_string()), "{:?}", keys(&s));
+        s.app.press_server(&s.ui, "open");
+        assert!(open(), "{shell:?}");
+        s.app.close_details(&s.ui);
+        assert!(!open(), "{shell:?}");
+
+        // A guest lets themselves in meanwhile, and the person's TV is let in from here.
+        s.app.open(&s.ui, "github:hgaiser/moonshine");
+        s.app.press_server(&s.ui, "open");
+        s.app.press_server(&s.ui, "let:tv");
+        assert!(note(&s, "let:tv").ends_with("Its address is 192.168.1.8."), "{}", note(&s, "let:tv"));
+        answer(&s, &["0412"]);
+        assert!(!open() && keys(&s).contains(&"open".to_string()), "{:?}", keys(&s));
+        s.app.press_server(&s.ui, "open");
+        moon.let_itself_in();
+        s.app.close_details(&s.ui);
+        s.app.open(&s.ui, "github:hgaiser/moonshine");
+        assert_eq!(note(&s, "out:tv"), "It can open this computer's apps.");
+        assert_eq!(
+            note(&s, "out:guest"),
+            "It may not be one that you let in from this page. Remove it if you don't know it."
+        );
+    }
+}
+
+/// Whoever opened it, and whatever went wrong with closing it: the page does not say that
+/// nobody can ask while they can, and it is closed as soon as that works.
+#[test]
+#[cfg(unix)]
+fn moonshine_left_open_is_closed_or_said_to_be_open() {
+    let moon = Arc::new(sunshine::Pretend::without_owner());
+    let s = on_moonshines_page(Shell::Desktop, &moon);
+    install(&s);
+    moon.open(true).unwrap();
+    s.app.press_server(&s.ui, "look");
+    assert!(!moon.is_open().unwrap());
+    s.app.press_server(&s.ui, "open");
+    moon.jam(true);
+    s.app.close_details(&s.ui);
+    assert!(moon.is_open().unwrap());
+    s.app.open(&s.ui, "github:hgaiser/moonshine");
+    let server = s.store().get_server();
+    assert!(server.tone == 3 && server.status.contains("can still ask"), "{}", server.status);
+    moon.jam(false);
+    s.app.press_server(&s.ui, "look");
+    assert!(!moon.is_open().unwrap() && s.store().get_server().tone != 3);
 }

@@ -365,6 +365,8 @@ fn start_on(
         place: PLACE.with(|given| given.borrow().clone()),
         reach: REACH.with(|given| given.borrow().clone()),
         sunshine: SUNSHINE.with(|given| given.borrow().clone()),
+        moonshine: MOONSHINE.with(|given| given.borrow().clone()),
+        others: OTHERS.with(|given| given.borrow().clone()),
         steam_libraries: STEAM_LIBRARY.with(|libraries| {
             let given = libraries.borrow().clone();
             // A test's own Steam is here, whatever the computer it runs on has.
@@ -421,6 +423,10 @@ thread_local! {
     static PLACE: std::cell::RefCell<Option<Arc<dyn crumpet_fetch_install::servers::Place>>> =
         const { std::cell::RefCell::new(None) };
     static SUNSHINE: std::cell::RefCell<Option<Arc<dyn crumpet_fetch_install::servers::sunshine::Host>>> =
+        const { std::cell::RefCell::new(None) };
+    static MOONSHINE: std::cell::RefCell<Option<Arc<dyn crumpet_fetch_install::servers::sunshine::Host>>> =
+        const { std::cell::RefCell::new(None) };
+    static OTHERS: std::cell::RefCell<Option<Arc<dyn crumpet_fetch_install::servers::others::Others>>> =
         const { std::cell::RefCell::new(None) };
     static REACH: std::cell::RefCell<Option<Arc<dyn crumpet_fetch_install::servers::Reach>>> =
         const { std::cell::RefCell::new(None) };

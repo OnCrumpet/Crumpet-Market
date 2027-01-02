@@ -492,7 +492,7 @@ impl App {
 
     /// The page was opened: look again for a controller (one plugged in after the start),
     /// and note what is on the page as seen.
-    pub fn open_tips(&self, ui: &AppWindow) {
+    pub fn open_tips(self: &Arc<Self>, ui: &AppWindow) {
         self.close_details(ui);
         self.look_for_controller();
         // Put in order first, and then open: from there on each keeps its place.

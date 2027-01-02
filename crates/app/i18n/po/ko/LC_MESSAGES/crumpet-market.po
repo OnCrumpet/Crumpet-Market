@@ -514,6 +514,10 @@ msgctxt "SteamAccount"
 msgid "Approve the request in the Steam app on your phone. Crumpet Market waits a few minutes."
 msgstr "휴대폰의 Steam 앱에서 요청을 승인하세요. Crumpet Market가 몇 분간 기다립니다."
 
+msgctxt "SettingsWords"
+msgid "Apps and games of your other computers open on this screen and keep running there. Moonlight shows them."
+msgstr "다른 컴퓨터의 앱과 게임이 이 화면에서 열리고 실행은 그 컴퓨터에서 계속됩니다. 화면은 Moonlight가 보여 줍니다."
+
 msgctxt "SettingsCards"
 msgid "Apps come from the sources you choose under Plugins and are not reviewed by Crumpet Market. Install software you trust. Made with Slint."
 msgstr "앱은 ‘플러그인’에서 선택한 출처에서 오며 Crumpet Market이 심사하지 않습니다. 신뢰하는 소프트웨어를 설치하세요. Slint로 만들었습니다."
@@ -2841,6 +2845,14 @@ msgctxt "ProblemLine"
 msgid "Less info"
 msgstr "간단히"
 
+msgctxt "SettingsCards"
+msgid "Let my other devices use this computer"
+msgstr "내 다른 기기에서 이 컴퓨터를 쓰도록 허용"
+
+msgctxt "TvShell"
+msgid "Let my other devices use this computer"
+msgstr "내 다른 기기에서 이 컴퓨터를 쓰도록 허용"
+
 msgctxt "DesktopShell"
 msgid "Library"
 msgstr "라이브러리"
@@ -3789,6 +3801,14 @@ msgstr "Crumpet Market 열기"
 msgctxt "SteamByPage"
 msgid "Open Steam's page"
 msgstr "Steam 페이지 열기"
+
+msgctxt "SettingsCards"
+msgid "Open apps from another computer"
+msgstr "다른 컴퓨터의 앱 열기"
+
+msgctxt "TvShell"
+msgid "Open apps from another computer"
+msgstr "다른 컴퓨터의 앱 열기"
 
 msgctxt "SettingsCards"
 msgid "Open downloads folder"
@@ -7688,6 +7708,10 @@ msgctxt "TvFacts"
 msgid "You saw"
 msgstr "내가 본 가격"
 
+msgctxt "SettingsWords"
+msgid "Your TV, phone and other computers can then open the apps and games of this one. Crumpet Market sets up a helper for it, and you let each device in yourself. Nothing leaves your home network."
+msgstr "TV, 휴대전화와 다른 컴퓨터에서 이 컴퓨터의 앱과 게임을 열 수 있게 됩니다. Crumpet Market이 이를 위한 도우미 프로그램을 설정하며, 기기마다 직접 허용합니다. 아무것도 집 네트워크 밖으로 나가지 않습니다."
+
 msgctxt "ProtonCards"
 msgid "Your Windows apps"
 msgstr "내 Windows 앱"
@@ -7707,6 +7731,10 @@ msgstr "답변은 다음 사람이 고르는 데 도움이 됩니다. Crumpet Ma
 msgctxt "LibraryBody"
 msgid "Your apps are up to date"
 msgstr "앱이 모두 최신 상태입니다"
+
+msgctxt "SettingsCards"
+msgid "Your devices"
+msgstr "내 기기"
 
 msgctxt "LibraryBody"
 msgid "Your library is empty"

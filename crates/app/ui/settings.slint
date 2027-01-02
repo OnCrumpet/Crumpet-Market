@@ -770,6 +770,20 @@ export component SettingsCards inherits Rectangle {
             }
 
             if Store.settings-section == 2 : SettingsCard {
+                title: @tr("Your devices");
+                if Store.can-share-apps : Text { text: SettingsWords.share-apps; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; }
+                if Store.can-share-apps : HorizontalLayout {
+                    alignment: start;
+                    Button { text: @tr("Let my other devices use this computer"); primary: false; clicked => { Store.open-sharing(true); } }
+                }
+                Text { text: SettingsWords.other-computers; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; }
+                HorizontalLayout {
+                    alignment: start;
+                    Button { text: @tr("Open apps from another computer"); primary: false; clicked => { Store.open-sharing(false); } }
+                }
+            }
+
+            if Store.settings-section == 2 : SettingsCard {
                 title: @tr("Releases");
                 ToggleRow {
                     title: @tr("Include pre-releases");

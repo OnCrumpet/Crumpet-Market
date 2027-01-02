@@ -1545,6 +1545,7 @@ mod tests {
             adult: false,
             min_age: None,
             restricted: false,
+            owned: false,
             space: None,
             also_needs: None,
             cloud_saves: false,

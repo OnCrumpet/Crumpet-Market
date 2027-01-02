@@ -1082,8 +1082,8 @@ impl App {
                         }
                         // Sunshine's files alone do not play anything yet.
                         let new = app.state().installed(&log_id.to_string()).is_none();
-                        if new && crumpet_fetch::servers::is_sunshine(&log_id) {
-                            app.set_up_sunshine();
+                        if let Some(sender) = crate::sunshine::Sender::of(&log_id).filter(|_| new) {
+                            app.set_up_sunshine(sender);
                         }
                         Ok(outcome)
                     });
@@ -1389,8 +1389,8 @@ impl App {
                         }
                         app.refresh(ui);
                         // (Its rows are only on the page of one that is installed.)
-                        if crumpet_fetch::servers::is_sunshine(&details.summary.id) {
-                            app.look_at_sunshine();
+                        if let Some(sender) = crate::sunshine::Sender::of(&details.summary.id) {
+                            app.look_at_sunshine(sender);
                         }
                         if updating_in_place {
                             store.set_install_state(0);

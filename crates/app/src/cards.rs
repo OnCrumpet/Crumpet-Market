@@ -88,6 +88,8 @@ pub(crate) fn source_hue(kind: SourceKind) -> i32 {
         // Repositories in F-Droid's format (IzzyOnDroid, makers' own): each is a source
         // of its own, so not in F-Droid's colour.
         SourceKind::Repo => 23,
+        // (Fetch has these; Market has no page for them yet.)
+        SourceKind::Itch | SourceKind::FreeToGame | SourceKind::Elsewhere => 0,
         // (No device has both: those are Android's, and Epic's games are a computer's.)
         SourceKind::Epic => 23,
         // (Nor F-Droid and Amazon's games, in the same way.)

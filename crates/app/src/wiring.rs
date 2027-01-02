@@ -261,6 +261,25 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         }
         None => Some(Arc::new(crumpet_fetch_install::servers::sunshine::Pretend::default())),
     };
+    let moonshine: Option<Arc<dyn crumpet_fetch_install::servers::sunshine::Host>> = match &options.moonshine {
+        Some(moonshine) => Some(moonshine.clone()),
+        None if platform.os != crumpet_fetch::platform::Os::Linux => None,
+        None if real => {
+            let here = crumpet_fetch_install::servers::Here { elevate: dirs.elevate.clone() };
+            Some(Arc::new(crumpet_fetch_install::servers::moonshine::Moonshine::here(Arc::new(here))))
+        }
+        None => Some(Arc::new(crumpet_fetch_install::servers::sunshine::Pretend::without_owner())),
+    };
+    let others: Arc<dyn crumpet_fetch_install::servers::others::Others> = match &options.others {
+        Some(others) => others.clone(),
+        #[cfg(target_os = "android")]
+        None if real => Arc::new(crate::play_from::OnAndroid::new(&dirs.config)),
+        None if real => {
+            let here = crumpet_fetch_install::servers::Here { elevate: dirs.elevate.clone() };
+            Arc::new(crumpet_fetch_install::servers::others::AtHand::new(Arc::new(here), &dirs.config))
+        }
+        None => Arc::new(crumpet_fetch_install::servers::others::Pretend::with_study()),
+    };
     let host: Arc<dyn crumpet_fetch_install::os::Host> = match &options.host {
         Some(host) => host.clone(),
         None if pretend => Arc::new(crumpet_fetch_install::os::demo_host(&platform)),
@@ -517,7 +536,11 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         homes: crate::home_server::Homes::new(place, reach),
         home_servers: Mutex::default(),
         sunshine,
-        sunshine_seen: Mutex::default(),
+        moonshine,
+        senders_seen: Default::default(),
+        letting_in: Default::default(),
+        others,
+        play_from: Mutex::default(),
         sunshine_watched: Default::default(),
         extras_shown: Mutex::new(Vec::new()),
         extras_fetching: Mutex::new(Default::default()),
@@ -686,6 +709,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     app.refresh_settings(&ui);
     app.load_pictures(&ui);
     app.load_collections(&ui);
+    app.close_senders();
     // Read the system's package databases in the background: it can take a moment on a
     // large distribution, and the first search should not be the one to pay for it.
     app.job(
@@ -1398,6 +1422,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
             app.toast(ui, &e.to_string(), true);
         }
     });
+    on!(on_open_sharing, |app, ui, send| { app.open_sharing(ui, send) });
     on!(on_set_show_everything, |app, ui, on| {
         app.update_state(ui, |state| state.settings.show_everything = on);
         // What a search finds depends on it: a new catalog, and the search made again.

@@ -22,6 +22,8 @@ fn label(action: &Action) -> &'static str {
         Action::SignIn(Account::Gog) => "Sign in to GOG",
         Action::SignIn(Account::Epic) => "Sign in to Epic",
         Action::SignIn(Account::Steam) => "Sign in to Steam",
+        // (Market doesn't sign in there yet.)
+        Action::SignIn(Account::Itch) => "",
         Action::FreeRoom => "See what takes room",
         Action::OpenPage(_) => "Open its page",
         Action::OpenAddress(_) => "Open its page",

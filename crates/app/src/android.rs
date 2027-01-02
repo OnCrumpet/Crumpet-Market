@@ -208,6 +208,45 @@ fn show(url: &str, kind: Option<&str>) -> Result<()> {
     }
 }
 
+/// Have Moonlight show what one of the person's computers has ready, by the id it gives
+/// itself. (Moonlight's own way for the shortcuts it puts on the home screen.)
+pub(crate) fn show_in_moonlight(computer: &str) -> Result<()> {
+    let app = here().ok_or_else(|| Error::Unsupported("Android is not ready to open things yet.".to_string()))?;
+    let outcome = with_java(&app, |env, activity| {
+        let intent = env.new_object(jni_str!("android/content/Intent"), jni_sig!("()V"), &[])?;
+        let package = env.new_string("com.limelight")?;
+        let class = env.new_string("com.limelight.ShortcutTrampoline")?;
+        env.call_method(
+            &intent,
+            jni_str!("setClassName"),
+            jni_sig!("(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;"),
+            &[JValue::Object(&package), JValue::Object(&class)],
+        )?;
+        let (key, id) = (env.new_string("UUID")?, env.new_string(computer)?);
+        env.call_method(
+            &intent,
+            jni_str!("putExtra"),
+            jni_sig!("(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;"),
+            &[JValue::Object(&key), JValue::Object(&id)],
+        )?;
+        const NEW_TASK: i32 = 0x1000_0000;
+        env.call_method(
+            &intent,
+            jni_str!("addFlags"),
+            jni_sig!("(I)Landroid/content/Intent;"),
+            &[JValue::Int(NEW_TASK)],
+        )?;
+        env.call_method(
+            activity,
+            jni_str!("startActivity"),
+            jni_sig!("(Landroid/content/Intent;)V"),
+            &[JValue::Object(&intent)],
+        )?;
+        Ok(())
+    });
+    outcome.map_err(|e| Error::Unsupported(format!("Android could not open it: {}", in_short(&e))))
+}
+
 /// What went wrong, in a line for the person. What Java threw is given by its own
 /// message: the whole error would put a page of stack trace on the screen.
 fn in_short(error: &jni::errors::Error) -> String {

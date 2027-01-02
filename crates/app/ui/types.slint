@@ -531,6 +531,8 @@ export struct ServerPage {
     at: string,
     // The computer it is on, by its name: nothing for this one.
     place: string,
+    // What the whole is called instead ("Your other computers"); "" where it is the above.
+    heading: string,
     // What is being filled in (`server-fields`): its title, what there is to know, and its
     // button. Nothing while there is nothing to fill in.
     form: string,
@@ -2520,6 +2522,10 @@ export global Store {
     callback set-gog-playtime(bool);
     callback set-essentials(bool);
     callback set-show-everything(bool);
+    // This computer can send its apps to the person's other devices.
+    in property <bool> can-share-apps;
+    // Open the page where that is set up (true), or the one of the person's other computers.
+    callback open-sharing(bool);
     callback set-auto-update(bool);
     callback set-close-to-tray(bool);
     callback set-prefer-kind(int);
