@@ -3380,7 +3380,15 @@ msgctxt "TvShell"
 msgid "Not for this device"
 msgstr "Nicht für dieses Gerät"
 
+msgctxt "BigPick"
+msgid "Not interested"
+msgstr "Kein Interesse"
+
 msgctxt "DetailsBody"
+msgid "Not interested"
+msgstr "Kein Interesse"
+
+msgctxt "TallPick"
 msgid "Not interested"
 msgstr "Kein Interesse"
 
@@ -4160,6 +4168,10 @@ msgctxt "VideoControls"
 msgid "Play"
 msgstr "Abspielen"
 
+msgctxt "TallPick"
+msgid "Play the trailer"
+msgstr "Trailer abspielen"
+
 msgctxt "TvFacts"
 msgid "Play time"
 msgstr "Spielzeit"
@@ -4767,6 +4779,10 @@ msgstr "Dem Internet Archive melden"
 msgctxt "UploadsNotice"
 msgid "Report to the Internet Archive"
 msgstr "Dem Internet Archive melden"
+
+msgctxt "SettingsCards"
+msgid "Rest the pointer on an app for a moment to see its pictures, what it is and what people think of it, without opening its page."
+msgstr "Lass den Mauszeiger einen Moment auf einer App ruhen, um ihre Bilder zu sehen, was sie ist und was andere von ihr halten, ohne ihre Seite zu öffnen."
 
 msgctxt "SystemCard"
 msgid "Restart later"
@@ -5579,6 +5595,10 @@ msgstr "Protokoll anzeigen"
 msgctxt "ListenBody"
 msgid "Show more"
 msgstr "Mehr anzeigen"
+
+msgctxt "SettingsCards"
+msgid "Show more about an app beside it"
+msgstr "Mehr über eine App neben ihr zeigen"
 
 msgctxt "ProtonCards"
 msgid "Show performance figures"
@@ -7124,6 +7144,10 @@ msgctxt "TvPicksBanner"
 msgid "View"
 msgstr "Ansehen"
 
+msgctxt "TvWantedBanner"
+msgid "View"
+msgstr "Ansehen"
+
 msgctxt "SettingsCards"
 msgid "View the store's update"
 msgstr "Update des Stores ansehen"
@@ -7132,11 +7156,23 @@ msgctxt "SettingsCards"
 msgid "View update"
 msgstr "Update ansehen"
 
+msgctxt "BigPick"
+msgid "View {}"
+msgstr "{} ansehen"
+
 msgctxt "OnePick"
 msgid "View {}"
 msgstr "{} ansehen"
 
 msgctxt "Picks"
+msgid "View {}"
+msgstr "{} ansehen"
+
+msgctxt "TallPick"
+msgid "View {}"
+msgstr "{} ansehen"
+
+msgctxt "TvWantedBanner"
 msgid "View {}"
 msgstr "{} ansehen"
 

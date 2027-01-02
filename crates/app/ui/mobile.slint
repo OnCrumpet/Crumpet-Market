@@ -4,7 +4,7 @@ import { GiveawayBanner } from "@CrumpetKit";
 import { Theme } from "theme.slint";
 import { Store } from "types.slint";
 import { Busy, ChipRow, ChoiceChip, EmptyState, SearchField, Appear, FadeIn, Press, InstallCorner, LimitBanner } from "widgets.slint";
-import { ActivityStrip, OnePick, AppRow, NotOffered, RowPanel, KindFilter, ResultOrder, SourceBrowser, SourceFilter, Picks, SaleBanner, NewVersionBanner, SideBySide, NewsPanel, ReviewPanel, SourcesPanel, RoomPanel, TopChart, UpdatesBanner, Welcome } from "lists.slint";
+import { ActivityStrip, OnePick, TallPick, AfterPutAway, AppRow, NotOffered, RowPanel, KindFilter, ResultOrder, SourceBrowser, SourceFilter, Picks, SaleBanner, NewVersionBanner, SideBySide, NewsPanel, ReviewPanel, SourcesPanel, RoomPanel, TopChart, UpdatesBanner, Welcome } from "lists.slint";
 import { HomeTabs } from "home-tabs.slint";
 import { Air, ListenBody, SoundBar } from "listen.slint";
 import { CategoryBanner, CategoryGrid, CategoryMark, GameKinds } from "categories.slint";
@@ -390,7 +390,10 @@ export component MobileShell inherits Rectangle {
                                     }
                                     if Store.category == "" && section.look == 4 : HorizontalLayout {
                                         padding: 12px;
-                                        OnePick { app: section.apps[0]; look: Store.pick-looks[section.pick]; compact: true; }
+                                        // One the person likely wants, where there is a picture to show large.
+                                        property <bool> large: section.marked && Store.pick-looks[section.pick].first.width > 0;
+                                        if self.large : TallPick { app: Store.picks[section.pick]; look: Store.pick-looks[section.pick]; }
+                                        if !self.large : OnePick { app: section.apps[0]; look: Store.pick-looks[section.pick]; compact: true; }
                                     }
                                     // What is popular now across the stores, numbered.
                                     if Store.category == "" && section.look == 10 : HorizontalLayout {
@@ -746,6 +749,7 @@ export component MobileShell inherits Rectangle {
                 clicked => { Store.open(Store.corner-id); }
             }
         }
+        AfterPutAway { }
         Toast { bottom: (Store.details-open ? 24px : 84px) + root.inset-bottom + sound.preferred-height; }
     }
 }

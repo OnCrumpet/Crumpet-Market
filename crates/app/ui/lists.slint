@@ -631,6 +631,242 @@ export component OnePick inherits Rectangle {
     }
 }
 
+// A button on a banner's dark ground.
+component BannerButton inherits Rectangle {
+    in property <string> text;
+    callback clicked;
+    out property <bool> over: press.has-hover || press.has-focus;
+    width: said.preferred-width + 28px;
+    height: 32px;
+    border-radius: Theme.corner;
+    background: press.has-hover ? #ffffff40 : #ffffff1e;
+    border-width: press.has-focus ? 2px : 1px;
+    border-color: press.has-focus ? white : #ffffff8c;
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-action-default => { root.clicked(); }
+    press := Press { mouse-cursor: pointer; clicked => { root.clicked(); } }
+    said := Text { text: root.text; color: white; font-size: Theme.text-body; font-weight: 600; horizontal-alignment: center; vertical-alignment: center; accessible-role: none; }
+}
+
+// One of the day's picks that the person likely wants, large: its trailer plays in it,
+// silent, while the pointer or the keyboard is on it, and where it has none its pictures take
+// turns; what is known of it beside that. The whole banner opens its page.
+export component BigPick inherits Rectangle {
+    in property <AppCard> app;
+    in property <PickLook> look;
+    property <length> pad: 18px;
+    property <length> art-w: min(560px, root.width * 0.56);
+    property <length> art-h: root.art-w * 9 / 16;
+    // Its other pictures, where the window is wide enough for them and the words.
+    property <bool> gallery: root.width >= 1240px && look.shots.length > 2;
+    property <int> thumbs: min(3, look.shots.length - 1);
+    property <length> thumb-h: (root.art-h - (root.thumbs - 1) * 12px) / root.thumbs;
+    property <length> thumb-w: root.thumb-h * 16 / 9;
+    property <bool> lit: (ta.has-hover || fs.has-focus || no.over || root.on-tag) && !Theme.reduce-motion && Store.page == 0 && !Store.details-open;
+    property <bool> playing: root.lit && Store.banner-video == app.id && Store.video-frame.width > 0;
+    property <bool> on-tag;
+    property <int> at;
+    property <string> id: app.id;
+    changed id => { root.on-tag = false; Store.play-banner(app.id, root.lit && look.trailer); }
+    property <bool> trailer: look.trailer;
+    changed trailer => { Store.play-banner(app.id, root.lit && look.trailer); }
+    changed lit => {
+        root.at = 0;
+        // (Nothing of what is for adults, and covered: that has no trailer here.)
+        Store.play-banner(app.id, root.lit && look.trailer);
+    }
+    Timer {
+        interval: 1800ms;
+        running: root.lit && !root.playing && look.shots.length > 1;
+        triggered => { root.at = mod(root.at + 1, look.shots.length); }
+    }
+    height: root.art-h + 2 * root.pad;
+    border-radius: Theme.corner-large;
+    clip: true;
+    background: @linear-gradient(100deg, CardLook.under-words(app, 55%) 0%, CardLook.under-words(app, 20%) 100%);
+    border-width: fs.has-focus ? 2px : 0px;
+    border-color: white;
+    accessible-role: button;
+    accessible-label: @tr("View {}", app.name);
+    accessible-description: CardSaid.of(app, true);
+    accessible-action-default => { Store.open(app.id); }
+    fs := FocusScope {
+        focus-on-click: false;
+        key-pressed(event) => {
+            if (event.text == Key.Return || event.text == " ") {
+                Store.open(app.id);
+                return accept;
+            }
+            reject
+        }
+        ta := TouchArea {
+            mouse-cursor: pointer;
+            clicked => {
+                Sounds.play(1);
+                Store.open(app.id);
+            }
+            // (Within it, so that the pointer on a tag is on the banner still. Placed by hand: a
+            // layout would ask for as much room as the art has, which goes by the room there is.)
+            Rectangle {
+                Rectangle {
+                    x: root.pad;
+                    y: root.pad;
+                    width: root.art-w;
+                    height: root.art-h;
+                    border-radius: Theme.corner;
+                    clip: true;
+                    background: #07090d;
+                    for shot[i] in look.shots : Image {
+                        width: parent.width;
+                        height: parent.height;
+                        source: shot;
+                        image-fit: contain;
+                        opacity: i == root.at ? 1 : 0;
+                        animate opacity { duration: Theme.smooth; }
+                        accessible-role: none;
+                    }
+                    if root.playing : Image { width: parent.width; height: parent.height; source: Store.video-frame; image-fit: contain; accessible-role: none; }
+                    if look.trailer && !root.playing : TrailerMark { x: 12px; y: parent.height - self.height - 12px; }
+                }
+                if root.gallery : Rectangle {
+                    x: root.pad + root.art-w + 22px;
+                    y: root.pad;
+                    height: root.art-h;
+                    width: root.thumb-w;
+                    for i in root.thumbs : Rectangle {
+                        y: i * (self.height + 12px);
+                        width: root.thumb-w;
+                        height: root.thumb-h;
+                        Whole { picture: look.shots[i + 1]; corner: 8px; }
+                    }
+                }
+                VerticalLayout {
+                    x: root.pad + root.art-w + 22px + (root.gallery ? root.thumb-w + 22px : 0px);
+                    y: root.pad;
+                    width: root.width - self.x - root.pad;
+                    height: root.art-h - 44px;
+                    alignment: center;
+                    spacing: 10px;
+                    VerticalLayout {
+                        spacing: 2px;
+                        Text { text: app.picked-for; color: #ffffffd0; font-size: Theme.text-small; font-weight: 700; overflow: elide; }
+                        Text { text: app.name; color: white; font-size: 24px; font-weight: 800; overflow: elide; }
+                    }
+                    PickFacts { app: root.app; }
+                    // (Its height by hand: a column gives a text all its lines, whatever its most.)
+                    if app.summary != "" || look.about != "" : Rectangle {
+                        height: min(told.preferred-height, Theme.text-body * 3.9);
+                        told := Text { y: 0; width: parent.width; height: parent.height; text: app.summary != "" ? app.summary : look.about; color: #ffffffd0; font-size: Theme.text-body; wrap: word-wrap; overflow: elide; }
+                    }
+                    if look.tags.length > 0 : TagChips { tags: look.tags; most: 4; whole-only: true; min-width: 0px; on-picture: true; changed keyboard-at => { root.on-tag = self.keyboard-at >= 0; } pick(tag) => { Store.open-tag(tag, root.app.id); } }
+                    if look.figures.length > 0 : HorizontalLayout {
+                        spacing: 12px;
+                        for figure[i] in look.figures : VerticalLayout {
+                            width: i < 4 ? 108px : 0px;
+                            if i < 4 : Text { text: figure.value; color: white; font-size: Theme.text-label; font-weight: 700; overflow: elide; }
+                            if i < 4 : Text { text: figure.label; color: #ffffffd0; font-size: Theme.text-small; overflow: elide; }
+                        }
+                    }
+                }
+                // (In one place whatever stands over it, and however late that comes: a press meant for
+                // it would else open the page.)
+                no := BannerButton {
+                    x: root.pad + root.art-w + 22px + (root.gallery ? root.thumb-w + 22px : 0px);
+                    y: root.pad + root.art-h - self.height;
+                    text: @tr("Not interested");
+                    clicked => { if (!PutAway.just) { PutAway.just = true; Store.not-interested(app.id); } }
+                }
+            }
+        }
+    }
+}
+
+// The same on a phone, as wide as the page: a picture, and its trailer only where asked for.
+export component TallPick inherits Rectangle {
+    in property <AppCard> app;
+    in property <PickLook> look;
+    property <length> art-h: root.width * 9 / 16;
+    height: root.art-h + words.preferred-height;
+    border-radius: Theme.corner-large;
+    clip: true;
+    background: @linear-gradient(160deg, CardLook.under-words(app, 55%) 0%, CardLook.under-words(app, 20%) 100%);
+    border-width: fs.has-focus ? 2px : 0px;
+    border-color: white;
+    accessible-role: button;
+    accessible-label: @tr("View {}", app.name);
+    accessible-description: CardSaid.of(app, true);
+    accessible-action-default => { Store.open(app.id); }
+    fs := FocusScope {
+        focus-on-click: false;
+        key-pressed(event) => {
+            if (event.text == Key.Return || event.text == " ") {
+                Store.open(app.id);
+                return accept;
+            }
+            reject
+        }
+        TouchArea {
+            mouse-cursor: pointer;
+            clicked => {
+                Sounds.play(1);
+                Store.open(app.id);
+            }
+        }
+    }
+    Rectangle {
+        y: 0;
+        height: root.art-h;
+        clip: true;
+        Whole { picture: look.first; }
+        if look.trailer : Rectangle {
+            width: 64px;
+            height: 64px;
+            border-radius: 32px;
+            background: play.pressed ? #0b0d12 : #0b0d12c8;
+            border-width: play.has-focus ? 3px : 1.5px;
+            border-color: white;
+            accessible-role: button;
+            accessible-label: @tr("Play the trailer");
+            accessible-action-default => { Store.play-trailer(app.id); }
+            play := Press { mouse-cursor: pointer; clicked => { Store.play-trailer(app.id); } }
+            Path {
+                x: 25px;
+                y: 20px;
+                width: 19px;
+                height: 24px;
+                commands: "M 0 0 L 9 6 L 0 12 Z";
+                fill: white;
+                stroke-width: 0px;
+            }
+        }
+    }
+    words := VerticalLayout {
+        x: 0;
+        y: root.art-h;
+        width: root.width;
+        height: self.preferred-height;
+        padding: 14px;
+        spacing: 8px;
+        VerticalLayout {
+            spacing: 2px;
+            Text { text: app.picked-for; color: #ffffffd0; font-size: Theme.text-small; font-weight: 700; overflow: elide; }
+            Text { text: app.name; color: white; font-size: 20px; font-weight: 800; overflow: elide; }
+        }
+        PickFacts { app: root.app; }
+        if app.summary != "" : Rectangle {
+            height: min(told.preferred-height, Theme.text-body * 3.9);
+            told := Text { y: 0; width: parent.width; height: parent.height; text: app.summary; color: #ffffffd0; font-size: Theme.text-body; wrap: word-wrap; overflow: elide; }
+        }
+        if look.tags.length > 0 : TagChips { tags: look.tags; most: 3; whole-only: true; min-width: 0px; on-picture: true; pick(tag) => { Store.open-tag(tag, root.app.id); } }
+        HorizontalLayout {
+            alignment: start;
+            padding-top: 4px;
+            BannerButton { height: 44px; text: @tr("Not interested"); clicked => { if (!PutAway.just) { PutAway.just = true; Store.not-interested(app.id); } } }
+        }
+    }
+}
+
 // What else is known of a pick, in the room a wide banner leaves beside its words and
 // pictures: a few figures in boxes, and under them how its description begins.
 component PickPanel inherits Rectangle {
@@ -1253,6 +1489,93 @@ component SaleArt inherits Rectangle {
     }
 }
 
+// A large banner was put away with "Not interested" a moment ago.
+export global PutAway {
+    in-out property <bool> just;
+}
+
+// (The buttons ask it themselves too, as keys are not stopped by what lies over the page.)
+// Lies over the page for that moment, and takes its presses: what comes in the banner's place, be
+// it another banner or the row under it, is not what the second of two quick presses was for.
+export component AfterPutAway inherits Rectangle {
+    Timer {
+        interval: 600ms;
+        running: PutAway.just;
+        triggered => { PutAway.just = false; }
+    }
+    if PutAway.just : TouchArea { }
+}
+
+// The tile a computer's pointer rests on, and where it is in the window: what the one
+// `PeekPanel` of the window is about.
+export global Peek {
+    in-out property <AppCard> app;
+    in-out property <length> x;
+    in-out property <length> y;
+    in-out property <length> width;
+    in-out property <length> height;
+    // The pointer is on it, and has rested there long enough.
+    in-out property <bool> asked;
+    in-out property <bool> shown;
+    // Counts the tiles come to, so that the wait begins anew at each.
+    in-out property <int> turn;
+    public function none() {
+        root.asked = false;
+        root.shown = false;
+    }
+    public function over(app: AppCard, x: length, y: length, width: length, height: length) {
+        root.shown = false;
+        root.app = app;
+        root.x = x;
+        root.y = y;
+        root.width = width;
+        root.height = height;
+        root.asked = true;
+        root.turn += 1;
+    }
+    // (The next tile may say that the pointer came before this one says that it left.)
+    public function left(id: string) {
+        if (root.app.id == id) {
+            root.none();
+        }
+    }
+}
+
+// Laid over a tile: says when the pointer comes to it and leaves it.
+component PeekSpot inherits Rectangle {
+    in property <AppCard> app;
+    in property <bool> on;
+    // (What is for adults, and covered, shows no more than its tile does.)
+    property <string> under: root.on && !root.app.adult ? root.app.id : "";
+    property <string> told;
+    changed under => {
+        if (root.told != "") {
+            Peek.left(root.told);
+        }
+        root.told = root.under;
+        if (root.under != "") {
+            Peek.over(root.app, root.absolute-position.x, root.absolute-position.y, root.width, root.height);
+        }
+    }
+    // The page was scrolled under the pointer: the panel would point at nothing.
+    property <length> at: root.told != "" ? root.absolute-position.y : Peek.y;
+    changed at => {
+        if (root.told != "" && root.at != Peek.y) {
+            Peek.left(root.told);
+        }
+    }
+}
+
+// What kind of thing it is, in the panel: as in `TagChips`, but nothing to press.
+component PeekTag inherits Rectangle {
+    in property <string> text;
+    width: said.preferred-width + 16px;
+    height: 24px;
+    border-radius: Theme.corner-large;
+    background: Theme.surface-2;
+    said := Text { text: root.text; color: Theme.text; font-size: Theme.text-small; font-weight: 600; horizontal-alignment: center; vertical-alignment: center; accessible-role: none; }
+}
+
 // One game on sale, in the banner of what is on sale: its picture, who made it, what
 // people think of it, where it is from and its prices; and where it is broad, what it is.
 component SaleTile inherits Rectangle {
@@ -1288,6 +1611,7 @@ component SaleTile inherits Rectangle {
             }
         }
     }
+    PeekSpot { app: root.app; on: ta.has-hover && !ta.pressed; }
     property <int> corner: CardLook.corner(root.app);
     property <length> art-w: root.broad ? min(root.art-h * SaleShape.wide, root.width * 0.44) : root.width - 16px;
     property <length> words-w: root.broad ? root.width - 36px - root.art-w : root.width - 28px;
@@ -2328,6 +2652,7 @@ export component AppTile inherits Rectangle {
     // shape, with its words under it on the card, as on a TV. (The words had a black
     // foot over the lower part of the art, which hid the game's own lettering.)
     property <bool> wide: CardLook.wide(app);
+    PeekSpot { app: root.app; on: ta.has-hover && !ta.pressed; }
     if !root.wide : CardFace { app: root.app; ring: root.background; active: ta.has-hover; }
     if root.wide : VerticalLayout {
         padding: 8px;
@@ -2413,6 +2738,127 @@ component CardArt inherits Rectangle {
     }
 }
 
+// On a computer, more about the tile the pointer rests on, beside it: its pictures one
+// after the other, what it is, what kind of thing, and the figures a TV's Home shows of it
+// (`App::preview`). It takes no presses: the pointer is still on the tile, or on the one
+// under the panel, and then the panel goes. All of it is on the app's page too, which is
+// how a keyboard or a screen reader comes to it.
+export component PeekPanel inherits Rectangle {
+    property <length> gap: 10px;
+    // How wide it is beside a tile.
+    property <length> tall: 336px;
+    property <length> left: Peek.x - root.absolute-position.x;
+    property <length> top: Peek.y - root.absolute-position.y;
+    property <bool> right-fits: root.left + Peek.width + root.gap + root.tall + 8px <= root.width;
+    property <bool> left-fits: root.left - root.gap - root.tall >= 8px;
+    property <bool> beside: root.right-fits || root.left-fits;
+    // A search's result is as wide as the page: under it, else over it, and lying down (its
+    // words beside its picture), so that it never covers the result it is about.
+    property <bool> under: root.top + Peek.height + root.gap + panel.height + 8px <= root.height;
+    property <int> turn: Peek.turn;
+    changed turn => { rest.restart(); }
+    // A list that was put up anew has other tiles under the pointer, and another page none.
+    property <[Section]> sections: Store.sections;
+    changed sections => { Peek.none(); }
+    property <[AppCard]> results: Store.results;
+    changed results => { Peek.none(); }
+    property <[AppCard]> similar: Store.similar;
+    changed similar => { Peek.none(); }
+    property <int> page: Store.page;
+    changed page => { Peek.none(); }
+    property <bool> details: Store.details-open;
+    changed details => { Peek.none(); }
+    rest := Timer {
+        interval: 450ms;
+        running: Peek.asked && !Peek.shown;
+        triggered => {
+            panel.at = 0;
+            if (Store.peeks && Store.peek(Peek.app)) {
+                Peek.shown = true;
+            } else {
+                Peek.none();
+            }
+        }
+    }
+    panel := Rectangle {
+        // Which of the pictures is shown.
+        in-out property <int> at;
+        property <bool> up: Peek.shown;
+        x: root.right-fits ? root.left + Peek.width + root.gap : root.left-fits ? root.left - root.gap - self.width : root.left + Peek.width - self.width - 16px;
+        y: !root.beside ? (root.under ? root.top + Peek.height + root.gap : max(8px, root.top - root.gap - self.height)) : clamp(root.top, 8px, max(8px, root.height - self.height - 8px));
+        width: root.beside ? root.tall : 640px;
+        height: root.beside ? art.height + words.preferred-height + 30px : max(art.height, words.preferred-height) + 20px;
+        // (In a window too low to have it over or under a row, it would lie on the row.)
+        visible: self.opacity > 0 && (root.beside || root.under || root.top - root.gap - self.height >= 8px);
+        opacity: self.up ? 1 : 0;
+        animate opacity { duration: panel.up ? Theme.quick : 0ms; }
+        border-radius: 14px;
+        background: Theme.surface;
+        border-width: 1px;
+        border-color: Theme.stroke.mix(Theme.text-dim, 0.6);
+        drop-shadow-blur: 24px;
+        drop-shadow-offset-y: 6px;
+        drop-shadow-color: #00000070;
+        Timer {
+            interval: 1800ms;
+            running: panel.up && Store.peek-shots.length > 1 && !Theme.reduce-motion;
+            triggered => { panel.at = mod(panel.at + 1, Store.peek-shots.length); }
+        }
+        art := Rectangle {
+            x: 10px;
+            y: 10px;
+            width: 316px;
+            height: self.width * 9 / 16;
+            border-radius: Theme.corner-small;
+            clip: true;
+            // Until its pictures are here, and where it has none, its own art.
+            if panel.up && Store.peek-shots.length == 0 : CardArt { width: parent.width; height: parent.height; app: Peek.app; }
+            if Store.peek-shots.length > 0 : Rectangle { background: Theme.surface-2; }
+            for shot[i] in Store.peek-shots : Image {
+                width: parent.width;
+                height: parent.height;
+                source: shot;
+                image-fit: contain;
+                opacity: i == panel.at ? 1 : 0;
+                animate opacity { duration: Theme.smooth; }
+                accessible-role: none;
+            }
+        }
+        words := VerticalLayout {
+            x: root.beside ? 10px : art.x + art.width + 14px;
+            y: root.beside ? art.y + art.height + 10px : 10px;
+            width: root.beside ? art.width : panel.width - self.x - 12px;
+            height: self.preferred-height;
+            spacing: root.beside ? 10px : 8px;
+            Text { text: Peek.app.name; color: Theme.text; font-size: 16px; font-weight: 700; wrap: word-wrap; accessible-role: none; }
+            if Store.preview-line != "" : Rectangle {
+                height: min(line.preferred-height, Theme.text-body * (root.beside ? 5.2 : 3.9));
+                line := Text { y: 0; width: parent.width; height: parent.height; text: Store.preview-line; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; overflow: elide; accessible-role: none; }
+            }
+            if Store.preview-tags.length > 0 || Store.preview-asking : FlexboxLayout {
+                spacing: 6px;
+                // (Room for a line of them while they are on their way.)
+                if Store.preview-tags.length == 0 : PeekTag { opacity: 0; text: "…"; }
+                for tag in Store.preview-tags : PeekTag { text: tag; }
+            }
+            if Store.preview-figures.length > 0 || Store.preview-asking : Rectangle {
+                property <length> line: 42px;
+                property <int> count: Store.preview-asking ? 4 : Store.preview-figures.length;
+                height: ceil(self.count / 2) * (self.line + 8px) - 8px;
+                for figure[i] in Store.preview-figures : VerticalLayout {
+                    x: mod(i, 2) * (parent.width + 10px) / 2;
+                    y: floor(i / 2) * (parent.line + 8px);
+                    width: (parent.width - 10px) / 2;
+                    height: parent.line;
+                    alignment: center;
+                    Text { text: figure.value; color: figure.warn ? Theme.warn : Theme.text; font-size: Theme.text-label; font-weight: 700; overflow: elide; accessible-role: none; }
+                    Text { text: figure.label; color: Theme.text-dim; font-size: Theme.text-small; overflow: elide; accessible-role: none; }
+                }
+            }
+        }
+    }
+}
+
 // Something to get as a large card, led by its art, where a few are chosen between and not
 // many looked through. As wide as it is told to be, and as high as its words need; in a row
 // they are all as high as the highest, with the price at the foot of each. It knows only
@@ -2455,6 +2901,8 @@ export component ArtCard inherits Rectangle {
     public function take-focus() { fs.focus(); }
     out property <length> art-w: root.width - 2 * root.pad;
     out property <length> art-h: root.art-w / 1.745;
+    // The pointer is on it, and it is not being pressed.
+    out property <bool> pointed: ta.has-hover && !ta.pressed && !root.tv;
     property <bool> lit: root.tv && root.focused;
     property <length> words-w: root.art-w - 12px;
     border-radius: root.corner;
@@ -2559,6 +3007,7 @@ export component AppArtCard inherits ArtCard {
     // (Not where the corner of the card says it.)
     off: CardLook.corner(root.app) != 4 ? root.app.discount : "";
     told: CardSaid.of(root.app, true) + (root.facts != "" ? ". " + root.facts : "");
+    PeekSpot { x: 0; y: 0; width: root.width; height: root.height; app: root.app; on: root.pointed; }
     CardArt { width: root.art-w; height: root.art-h; app: root.app; picture: root.picture; corner: root.corner * 0.6; icon: root.icon; }
     whence := SourceChip {
         x: root.pad;
@@ -2708,6 +3157,7 @@ export component ResultRow inherits Rectangle {
         }
         changed has-focus => { if (self.has-focus) { root.pointed(); } }
     }
+    PeekSpot { app: root.app; on: ta.has-hover && !ta.pressed; }
     if root.narrow : RowWords { app: root.app; ground: root.background; }
     if !root.narrow : HorizontalLayout {
         padding-left: 16px;

@@ -3374,7 +3374,15 @@ msgctxt "TvShell"
 msgid "Not for this device"
 msgstr "このデバイス非対応"
 
+msgctxt "BigPick"
+msgid "Not interested"
+msgstr "興味なし"
+
 msgctxt "DetailsBody"
+msgid "Not interested"
+msgstr "興味なし"
+
+msgctxt "TallPick"
 msgid "Not interested"
 msgstr "興味なし"
 
@@ -4154,6 +4162,10 @@ msgctxt "VideoControls"
 msgid "Play"
 msgstr "再生"
 
+msgctxt "TallPick"
+msgid "Play the trailer"
+msgstr "トレーラーを再生"
+
 msgctxt "TvFacts"
 msgid "Play time"
 msgstr "プレイ時間"
@@ -4761,6 +4773,10 @@ msgstr "Internet Archive に報告"
 msgctxt "UploadsNotice"
 msgid "Report to the Internet Archive"
 msgstr "Internet Archive に報告"
+
+msgctxt "SettingsCards"
+msgid "Rest the pointer on an app for a moment to see its pictures, what it is and what people think of it, without opening its page."
+msgstr "アプリの上にポインターを少し置くと、ページを開かずに画像や内容、みんなの評価が見られます。"
 
 msgctxt "SystemCard"
 msgid "Restart later"
@@ -5573,6 +5589,10 @@ msgstr "ログを表示"
 msgctxt "ListenBody"
 msgid "Show more"
 msgstr "もっと見る"
+
+msgctxt "SettingsCards"
+msgid "Show more about an app beside it"
+msgstr "アプリの横に詳しい情報を表示"
 
 msgctxt "ProtonCards"
 msgid "Show performance figures"
@@ -7116,6 +7136,10 @@ msgctxt "TvPicksBanner"
 msgid "View"
 msgstr "表示"
 
+msgctxt "TvWantedBanner"
+msgid "View"
+msgstr "表示"
+
 msgctxt "SettingsCards"
 msgid "View the store's update"
 msgstr "ストアのアップデートを表示"
@@ -7124,11 +7148,23 @@ msgctxt "SettingsCards"
 msgid "View update"
 msgstr "アップデートを表示"
 
+msgctxt "BigPick"
+msgid "View {}"
+msgstr "{} を表示"
+
 msgctxt "OnePick"
 msgid "View {}"
 msgstr "{} を表示"
 
 msgctxt "Picks"
+msgid "View {}"
+msgstr "{} を表示"
+
+msgctxt "TallPick"
+msgid "View {}"
+msgstr "{} を表示"
+
+msgctxt "TvWantedBanner"
 msgid "View {}"
 msgstr "{} を表示"
 

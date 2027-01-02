@@ -248,6 +248,9 @@ impl App {
         if id == crate::cards::HOME_REFRESH_CARD {
             return self.home_refresh(ui);
         }
+        if let Some(app) = id.strip_prefix(crate::cards::UNWANTED_CARD) {
+            return self.not_interested(ui, app);
+        }
         if id == crate::cards::LIMIT_SIGNIN_CARD {
             return self.github_signin_shown(ui);
         }
@@ -2111,6 +2114,10 @@ impl App {
         let Some(url) = usize::try_from(index).ok().and_then(|at| self.videos.lock().unwrap().get(at).cloned()) else {
             return;
         };
+        self.play_url(ui, url);
+    }
+
+    pub(crate) fn play_url(self: &Arc<Self>, ui: &AppWindow, url: String) {
         // A stream in pieces is what the store's own player reads. [A plain file,
         // as Steam once gave, goes to a player outside.]
         // Switched off, Cisco's decoder is never fetched: another player has it.

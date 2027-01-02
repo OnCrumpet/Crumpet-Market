@@ -6,9 +6,9 @@
 // with Left and Right (`at`), as along a row's tiles.
 import { TvGiveawayBanner } from "@CrumpetKit";
 import { Theme } from "theme.slint";
-import { AppCard, HomeNews, HomeReview, Section, Store } from "types.slint";
+import { AppCard, PickLook, HomeNews, HomeReview, Section, Store } from "types.slint";
 import { AppIcon, Marquee, Whole } from "widgets.slint";
-import { CardLook, CardSaid, CornerPill, Price, SourceChip, StarsSaid } from "lists.slint";
+import { CardLook, CardSaid, CornerPill, Price, SourceChip, StarsSaid, TagChips } from "lists.slint";
 
 // Which highlight a screen reader is told of. The keyboard's focus stays on the whole
 // layout, which draws the remote's highlight itself, so whatever is highlighted bears a
@@ -36,7 +36,7 @@ export global TvTold {
 export global TvBanners {
     // Is a row that looks like this (`Section.look`) one of these banners?
     public pure function is(look: int) -> bool {
-        look == 1 || look == 2 || look == 5 || look == 6 || look == 7 || look == 9 || look == 10 || look == 15
+        look == 1 || look == 2 || look == 4 || look == 5 || look == 6 || look == 7 || look == 9 || look == 10 || look == 15
     }
     // Each banner's own colour. (What is on sale has the green of a lower price, a new
     // version the blue of an update, a review its app's own.)
@@ -679,6 +679,122 @@ component TvRoomBanner inherits TvLineBanner {
     }
 }
 
+// One of the day's picks that the person likely wants, large: with the remote on it its trailer
+// plays in it, silent, or its pictures take turns. OK opens its page; Right, and it is not
+// suggested again.
+component TvWantedBanner inherits Rectangle {
+    in property <Section> section;
+    in property <length> u;
+    in property <bool> focused;
+    in property <int> at;
+    in property <bool> near;
+    callback chosen(int);
+    property <AppCard> app: section.apps[0];
+    property <PickLook> look: Store.pick-looks[section.pick];
+    property <length> pad: 14 * u;
+    property <length> art-h: min(root.height - 2 * root.pad, root.width * 0.54 * 9 / 16);
+    property <length> art-w: root.art-h * 16 / 9;
+    property <length> words-x: root.pad + root.art-w + 20 * u;
+    property <length> words-w: root.width - self.words-x - root.pad;
+    // (Nothing of what is for adults, and covered: that has neither picture nor trailer here.)
+    property <bool> lit: root.focused && !Theme.reduce-motion && Store.page == 0 && !Store.details-open;
+    property <bool> playing: root.lit && Store.banner-video == app.id && Store.video-frame.width > 0;
+    property <bool> second: false;
+    changed lit => {
+        root.second = false;
+        Store.play-banner(app.id, root.lit && look.trailer);
+    }
+    // (Its look may come after the remote has.)
+    property <bool> trailer: look.trailer;
+    changed trailer => { Store.play-banner(app.id, root.lit && look.trailer); }
+    property <string> id: app.id;
+    changed id => { Store.play-banner(app.id, root.lit && look.trailer); }
+    Timer {
+        interval: 2500ms;
+        running: root.lit && !root.playing && look.second.width > 0;
+        triggered => { root.second = !root.second; }
+    }
+    border-radius: 14 * u;
+    clip: true;
+    background: Theme.plain ? CardLook.under-words(app, 45%) : @linear-gradient(100deg, CardLook.under-words(app, 55%) 0%, CardLook.under-words(app, 25%) 100%);
+    border-width: Theme.high-contrast ? 1 * u : 0;
+    border-color: Theme.stroke;
+    TouchArea { clicked => { root.chosen(0); } }
+    Rectangle {
+        x: root.pad;
+        y: (parent.height - self.height) / 2;
+        width: root.art-w;
+        height: root.art-h;
+        border-radius: 9 * u;
+        clip: true;
+        background: #07090d;
+        if look.first.width > 0 && !root.playing : Whole { picture: root.second ? look.second : look.first; }
+        if look.first.width == 0 : TvArt { app: root.app; near: root.near; width: parent.width; height: parent.height; }
+        if root.playing : Image { width: parent.width; height: parent.height; source: Store.video-frame; image-fit: contain; accessible-role: none; }
+    }
+    VerticalLayout {
+        x: root.words-x;
+        y: root.pad;
+        width: root.words-w;
+        height: root.height - 2 * root.pad - 46 * u;
+        alignment: center;
+        spacing: 7 * u;
+        Text { text: app.picked-for; color: Theme.high-contrast ? white : #ffffffd8; font-size: 13 * u; font-weight: 700; overflow: elide; }
+        Text { text: app.name; color: white; font-size: 24 * u; font-weight: 800; overflow: elide; }
+        HorizontalLayout {
+            spacing: 10 * u;
+            alignment: start;
+            SourceChip { visible: app.source-hue > 0; app: root.app; font-size: 12 * u; on-picture: true; ring: #0b0d12; }
+            if app.price != "" : Price { app: root.app; font-size: 13 * u; on-picture: true; }
+        }
+        // (Not once more over the figures, which say it too.)
+        if (app.rating != "" || app.headline != "") && !(root.focused && Store.preview-figures.length > 0) : Text { text: app.rating != "" ? app.rating-said : app.headline; color: white; font-size: 13 * u; font-weight: 600; overflow: elide; }
+        // (Its height by hand: a column gives a text all its lines, whatever its most.)
+        if app.summary != "" : Rectangle {
+            height: min(told.preferred-height, 56 * u);
+            told := Text { y: 0; width: parent.width; height: parent.height; text: app.summary; color: Theme.high-contrast ? white : #ffffffd8; font-size: 14 * u; wrap: word-wrap; overflow: elide; }
+        }
+        if look.tags.length > 0 : TagChips { tags: look.tags; most: 4; whole-only: true; min-width: 0px; font-size: 12 * u; u: root.u; on-picture: true; }
+        // What else is known, as the top of the page says it of other apps.
+        if root.focused && Store.preview-figures.length > 0 : HorizontalLayout {
+            spacing: 12 * u;
+            for figure[i] in Store.preview-figures : VerticalLayout {
+                width: i < 3 ? (root.words-w - 24 * u) / 3 : 0px;
+                if i < 3 : Text { text: figure.value; color: white; font-size: 14 * u; font-weight: 700; overflow: elide; }
+                if i < 3 : Text { text: figure.label; color: Theme.high-contrast ? white : #ffffffd8; font-size: 12 * u; overflow: elide; }
+            }
+        }
+    }
+    for stop[i] in root.section.apps : Rectangle {
+        property <bool> on: root.focused && i == root.at;
+        x: root.words-x + (i == 0 ? 0px : view.preferred-width + 32 * u + 14 * u);
+        y: root.height - root.pad - self.height;
+        width: label.preferred-width + 32 * u;
+        height: 32 * u;
+        border-radius: self.height / 2;
+        background: self.on ? white : #ffffff1a;
+        border-width: self.on ? 0 : 1 * u;
+        border-color: Theme.high-contrast ? white : #ffffff8c;
+        accessible-role: button;
+        accessible-label: i == 0 ? @tr("View {}", app.name) : stop.name;
+        accessible-description: i == 0 ? app.picked-for + ". " + CardSaid.of(app, true) : app.name;
+        accessible-item-index: self.on ? TvTold.page : -1;
+        accessible-action-default => { root.chosen(i); }
+        TouchArea { clicked => { root.chosen(i); } }
+        if self.on : Rectangle {
+            x: -4 * u;
+            y: -4 * u;
+            width: parent.width + 8 * u;
+            height: parent.height + 8 * u;
+            border-radius: self.height / 2;
+            border-width: 2.5 * u;
+            border-color: Theme.focus;
+        }
+        label := Text { text: i == 0 ? view.text : stop.name; color: parent.on ? #111318 : white; font-size: 13 * u; font-weight: 700; accessible-role: none; }
+    }
+    view := Text { visible: false; text: @tr("View"); font-size: 13 * u; font-weight: 700; accessible-role: none; }
+}
+
 // The banner a row is, by its look (`TvBanners.is`).
 export component TvRowBanner inherits Rectangle {
     in property <Section> section;
@@ -691,6 +807,7 @@ export component TvRowBanner inherits Rectangle {
     callback chosen(int);
     if root.section.look == 1 : TvSaleBanner { section: root.section; u: root.u; focused: root.focused; at: root.at; near: root.near; chosen(i) => { root.chosen(i); } }
     if root.section.look == 2 : TvUpdateBanner { section: root.section; u: root.u; focused: root.focused; clicked => { root.chosen(0); } }
+    if root.section.look == 4 : TvWantedBanner { section: root.section; u: root.u; focused: root.focused; at: root.at; near: root.near; chosen(i) => { root.chosen(i); } }
     if root.section.look == 5 : TvBesideBanner { section: root.section; u: root.u; focused: root.focused; at: root.at; near: root.near; chosen(i) => { root.chosen(i); } }
     if root.section.look == 6 : TvNewsBanner { section: root.section; u: root.u; focused: root.focused; at: root.at; near: root.near; chosen(i) => { root.chosen(i); } }
     if root.section.look == 7 : TvReviewBanner { section: root.section; u: root.u; focused: root.focused; near: root.near; clicked => { root.chosen(0); } }

@@ -116,7 +116,7 @@ cargo run -p crumpet-market -- --demo --as android-tv --ui tv --size 1920x1080 \
     --script "down right ok" --screenshot tv.png --report tv.txt
 ```
 
-- `--script` replays keys (`up down left right ok back tab`), `click:X,Y`, `wheel:X,Y`, `sideways:X,Y`, `text:WORD`,
+- `--script` replays keys (`up down left right ok back tab`), `click:X,Y`, `hover:X,Y`, `wheel:X,Y`, `sideways:X,Y`, `text:WORD`,
   `install:N`, `section:N` (a section of Settings, by its place among the chips),
   `plugins:N` (Plugins: 0 the person's own, 1 Community, 4 by address; or the page of
   one, `plugins:steam`), `wait`,

@@ -619,7 +619,10 @@ pub(crate) fn decode_screenshot(path: &std::path::Path) -> Option<slint::SharedP
 const DESK_SHOT: (u32, u32) = (1066, 600);
 
 /// The same, no larger than `most`.
-fn decode_shot(path: &std::path::Path, most: (u32, u32)) -> Option<slint::SharedPixelBuffer<slint::Rgba8Pixel>> {
+pub(crate) fn decode_shot(
+    path: &std::path::Path,
+    most: (u32, u32),
+) -> Option<slint::SharedPixelBuffer<slint::Rgba8Pixel>> {
     let (width, height) = image::image_dimensions(path).ok()?;
     if width < 200 || height < 120 || width > 8000 || height > 8000 {
         return None;
@@ -957,6 +960,7 @@ fn pick_pictures(
     id: &AppId,
     desk: bool,
     roomy: bool,
+    large: bool,
 ) -> (i32, Vec<slint::SharedPixelBuffer<slint::Rgba8Pixel>>, bool) {
     let catalog = app.catalog();
     let http = catalog.http();
@@ -979,6 +983,12 @@ fn pick_pictures(
     if desk && (roomy || !wide) {
         let tall = shots.iter().any(|shot| shot.height() > shot.width());
         shots.extend(found.take(if tall { 2 } else { usize::from(roomy) }));
+    }
+    // (A game's others, for when its banner is a large one: small, as they are drawn there.)
+    if desk && wide && large {
+        let more = urls.iter().skip(shots.len()).take(5usize.saturating_sub(shots.len()));
+        let more = more.filter_map(|url| crumpet_fetch::screenshots::fetch(http.as_ref(), &dir, url).ok().flatten());
+        shots.extend(more.filter_map(|path| decode_shot(&path, crate::peek::DRAWN)));
     }
     let trailer = wide && !shots.is_empty() && !catalog.videos(id).is_empty();
     let shape = match (shots.is_empty(), wide) {
@@ -1013,6 +1023,17 @@ fn look_kind(ui: &AppWindow) -> &'static str {
         (true, true) => " roomy",
         (true, false) => " desk",
         _ => "",
+    }
+}
+
+/// And after that, for the one that is a large banner, which has more pictures still.
+const AS_LARGE: &str = " large";
+
+fn large_kind(card: &AppCard, desk: bool) -> &'static str {
+    if desk && card.wanted {
+        AS_LARGE
+    } else {
+        ""
     }
 }
 
@@ -1091,13 +1112,13 @@ impl App {
         // goes through the languages one by one, and each has its pictures.)
         let now = self.asked_as("");
         PICK_LISTED.with(|kept| kept.borrow_mut().retain(|key, _| key.starts_with(&now)));
-        let wanted: Vec<(AppId, bool, String)> = PICK_LOOKS.with(|looks| {
+        let wanted: Vec<(AppId, bool, bool, String)> = PICK_LOOKS.with(|looks| {
             let mut looks = looks.borrow_mut();
             looks.retain(|key, _| key.starts_with(&now));
             picks
                 .iter()
                 .filter_map(|card| {
-                    let key = self.asked_as(&card.id) + kind;
+                    let key = self.asked_as(&card.id) + kind + large_kind(card, desk);
                     match looks.get_mut(&key) {
                         // (Not twice at once: it is not due again until this answer is there.)
                         Some(Some(found)) if found.again.is_some_and(|due| due <= std::time::Instant::now()) => {
@@ -1112,16 +1133,17 @@ impl App {
                     // source is asked for the rest (what it costs, what people think).
                     // ("Free" is said of such a pick before its source is asked.)
                     let bare = card.rating.is_empty() && card.headline.is_empty();
-                    AppId::parse(&card.id).map(|id| (id, bare, card.summary.to_string()))
+                    AppId::parse(&card.id).map(|id| (id, bare, card.wanted, card.summary.to_string()))
                 })
                 .collect()
         });
         self.show_pick_looks(ui);
-        for (id, bare, summary) in wanted {
+        for (id, bare, large, summary) in wanted {
+            let kind = if desk && large { format!("{kind}{AS_LARGE}") } else { kind.to_string() };
             let named = self.asked_as(&id.to_string());
             self.job(
                 move |app| {
-                    let (shape, shots, trailer) = pick_pictures(app, &id, desk, roomy);
+                    let (shape, shots, trailer) = pick_pictures(app, &id, desk, roomy, large);
                     let catalog = app.catalog();
                     // (What fills a desk's wide banner; the others have no room for it.)
                     let page = if desk { crate::preview::page_of(&catalog, &id) } else { None };
@@ -1168,7 +1190,7 @@ impl App {
                         PICK_LISTED.with(|kept| kept.borrow_mut().insert(named.clone(), listed));
                     }
                     let found = PickFound { look, page, failed, again };
-                    PICK_LOOKS.with(|looks| looks.borrow_mut().insert(named + kind, Some(found)));
+                    PICK_LOOKS.with(|looks| looks.borrow_mut().insert(named + &kind, Some(found)));
                     if no_pick {
                         app.refresh(ui);
                     }
@@ -1217,7 +1239,7 @@ impl App {
                     move |app| {
                         let details = app.catalog().details_for(&app_id, installed.as_deref()).ok();
                         let notes = details.and_then(|d| d.release).map(|r| r.notes).unwrap_or_default();
-                        let (_, shots, _) = pick_pictures(app, &app_id, false, false);
+                        let (_, shots, _) = pick_pictures(app, &app_id, false, false, false);
                         (id, crate::text::brief_notes(&notes), shots.into_iter().next())
                     },
                     |app, ui, (id, brief, shot)| {
@@ -1276,7 +1298,12 @@ impl App {
         let picks = store.get_picks();
         let found: Vec<Option<PickFound>> = PICK_LOOKS.with(|looks| {
             let looks = looks.borrow();
-            let kept = |card: &AppCard, kind| looks.get(&(self.asked_as(&card.id) + kind)).cloned().flatten();
+            let kept = |card: &AppCard, kind| {
+                let plain = self.asked_as(&card.id) + kind;
+                // (Until a large banner's own pictures are there, what it had as a small one.)
+                let large = looks.get(&(plain.clone() + large_kind(card, desk))).cloned().flatten();
+                large.or_else(|| looks.get(&plain).cloned().flatten())
+            };
             // (A window just made wider, or narrower, keeps what it had until the rest is there.)
             let other = if kind == " roomy" { " desk" } else { " roomy" };
             picks.iter().map(|card| kept(&card, kind).or_else(|| kept(&card, other).filter(|_| desk))).collect()

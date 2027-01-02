@@ -219,7 +219,7 @@ fn came_out(day: &str) -> SharedString {
 }
 
 /// Is it from a store of games?
-fn game(source: Option<SourceKind>) -> bool {
+pub(crate) fn game(source: Option<SourceKind>) -> bool {
     matches!(
         source,
         Some(
@@ -358,6 +358,12 @@ impl App {
         format!("{} {} {id}", crate::i18n::language(), self.state().settings.country)
     }
 
+    /// Are things for adults shown as they are, and not covered?
+    pub(crate) fn adult_uncovered(&self) -> bool {
+        let state = self.state.lock().unwrap();
+        state.settings.adult_uncovered && !state.settings.family_mode
+    }
+
     /// The remote has come to `card` in the row titled `row`, at `place` in it.
     pub(crate) fn preview(&self, ui: &AppWindow, card: &AppCard, row: &str, place: i32) {
         let store = ui.global::<Store>();
@@ -369,10 +375,7 @@ impl App {
         store.set_preview_tags(ModelRc::new(VecModel::from(tags)));
         self.ask_for_preview(&store, &id, card, row, place);
         // (What is for adults, and covered, says no more than its card does.)
-        let uncovered = {
-            let state = self.state.lock().unwrap();
-            state.settings.adult_uncovered && !state.settings.family_mode
-        };
+        let uncovered = self.adult_uncovered();
         let page = asked.page.as_ref().filter(|(app, _)| uncovered || !(card.adult || app.adult));
         let card = &page.map_or_else(|| card.clone(), |(app, _)| fuller(card, &self.card_open(app)));
         let parsed = AppId::parse(&id);
@@ -495,6 +498,12 @@ impl App {
             (Some(mine), false) if !mine.summary.is_empty() => crate::i18n::exact(&mine.summary).into(),
             _ if card.whole.is_empty() => card.summary.clone(),
             _ => SharedString::new(),
+        };
+        // (A store's lists have no description of a game, or a line on its systems and its
+        // score in place of one: its page tells what it is.)
+        let line = match (game && mine.is_none() && card.whole.is_empty(), page) {
+            (true, Some((app, _))) if !app.summary.is_empty() => crate::i18n::exact(&app.summary).into(),
+            _ => line,
         };
 
         // The figures, by why it is on screen; only those really known.

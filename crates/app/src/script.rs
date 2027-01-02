@@ -92,6 +92,10 @@ pub(crate) fn screenshot_after_script(
                             position,
                             button: PointerEventButton::Left,
                         });
+                    } else if let Some((x, y)) = other.strip_prefix("hover:").and_then(|p| p.split_once(',')) {
+                        // The pointer comes here and rests.
+                        let position = slint::LogicalPosition::new(x.parse().unwrap_or(0.0), y.parse().unwrap_or(0.0));
+                        window.dispatch_event(WindowEvent::PointerMoved { position });
                     } else if let Some((x, y)) = other.strip_prefix("wheel:").and_then(|p| p.split_once(',')) {
                         // The wheel turned down a good way, with the pointer here.
                         let position = slint::LogicalPosition::new(x.parse().unwrap_or(0.0), y.parse().unwrap_or(0.0));

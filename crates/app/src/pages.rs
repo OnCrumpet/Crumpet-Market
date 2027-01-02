@@ -595,26 +595,37 @@ impl App {
             store.set_category(SharedString::new());
         }
         let picks = self.picks_of_the_day(&own_rows, store.get_demo(), &here);
+        // One of them is a large banner at most: the first the person likely wants, sooner one
+        // that does not also head the page.
+        let large = (1..picks.len()).chain(0..1).find(|at| picks.get(*at).is_some_and(|pick| pick.wanted));
+        let ids = |picks: ModelRc<AppCard>| picks.iter().map(|pick| pick.id).collect::<Vec<_>>();
+        let before = ids(store.get_picks());
         if let Some(made) = crate::models::put(store.get_picks(), picks.clone()) {
             store.set_picks(made);
+        }
+        // (Their looks go by their places: another app's would be seen in a banner till the
+        // pictures are next asked for.)
+        if before != ids(store.get_picks()) {
+            self.show_pick_looks(ui);
         }
         // Further down a page that goes on and on, the day's other picks come back one
         // at a time between the rows, every few rows. (Not on a TV, where the picks
         // are a row of their own.)
         let mut shown = home.clone();
         if browsing.is_none() {
-            for (n, at) in [4, 9, 14].into_iter().enumerate() {
-                let Some(pick) = picks.get(n + 1).filter(|_| at < shown.len()) else { break };
+            // (The large one first, where the page is still looked at from its start.)
+            let others = (1..picks.len()).filter(|one| Some(*one) != large);
+            for (which, at) in large.into_iter().chain(others).zip([4, 9, 14]) {
+                let Some(pick) = picks.get(which).filter(|_| at < shown.len()) else { break };
                 let one = ModelRc::new(VecModel::from(vec![pick.clone()]));
-                let marked = pick.wanted;
                 shown.insert(
                     at,
                     Section {
                         title: pick.name.clone(),
                         apps: one,
                         look: 4,
-                        pick: n as i32 + 1,
-                        marked,
+                        pick: which as i32,
+                        marked: Some(which) == large,
                         ..Default::default()
                     },
                 );
@@ -1241,6 +1252,7 @@ impl App {
             // the row under them, and Up reaches them. Not on the search page, which has
             // these rows where a search found nothing: the banner is drawn on the home
             // page alone, and the remote was on something nobody could see.
+            let banner = large.and_then(|at| Some((at, picks.get(at)?.clone()))).filter(|_| store.get_page() != 1);
             if !picks.is_empty() && store.get_page() != 1 {
                 tv.push(Section {
                     title: l("Today’s picks"),
@@ -1304,6 +1316,23 @@ impl App {
                 );
             }
             if let Some(row) = self.tv_browse_row(ui, pinned, &known) {
+                tv.insert(at, row);
+            }
+            // The one the person likely wants, large, with a second stop to have it taken away.
+            if let Some((which, card)) = banner {
+                let not = AppCard {
+                    id: format!("{}{}", crate::cards::UNWANTED_CARD, card.id).into(),
+                    name: l("Not interested"),
+                    ..Default::default()
+                };
+                let row = Section {
+                    title: card.name.clone(),
+                    apps: ModelRc::new(VecModel::from(vec![card, not])),
+                    look: 4,
+                    pick: which as i32,
+                    marked: true,
+                    ..Default::default()
+                };
                 tv.insert(at, row);
             }
             // The end of the page, once every source has no more: a way back up, and
@@ -1423,9 +1452,12 @@ impl App {
         }
         // (The one row that is lower than the rest: `row-y` in tv.slint.)
         store.set_tv_tips_row(tv.iter().position(|row| row.look == 14).map_or(-1, |at| at as i32));
+        // (And the one that is higher.)
+        store.set_tv_wanted_row(tv.iter().position(|row| row.look == 4).map_or(-1, |at| at as i32));
         if let Some(made) = crate::models::put_sections(store.get_tv_rows(), tv) {
             store.set_tv_rows(made);
         }
+        self.leave_banner_gone(ui);
         crate::pictures::tint_banners(ui);
         self.show_activity(ui);
         self.show_tips(ui);

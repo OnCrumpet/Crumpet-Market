@@ -40,6 +40,7 @@ mod library;
 mod listen;
 mod music;
 mod outside;
+mod peek;
 mod plugin_pages;
 mod plugins;
 mod questions;

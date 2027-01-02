@@ -403,6 +403,8 @@ pub(crate) const KIND_CARD: &str = "kind:"; // (not shown)
 /// A TV's tile that installs every favourite not here yet.
 pub(crate) const INSTALL_ALL_CARD: &str = "install:favourites"; // (not shown)
 pub(crate) const BROWSE_CARD: &str = "browse:"; // (not shown)
+/// "Not interested" beside an app on a TV's large banner: the app's id comes after it.
+pub(crate) const UNWANTED_CARD: &str = "unwanted:"; // (not shown)
 /// The two tiles that close a TV's home page once every source has no more: back
 /// to its top, and everything fetched afresh.
 pub(crate) const HOME_TOP_CARD: &str = "home:top"; // (not shown)

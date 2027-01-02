@@ -88,6 +88,7 @@ pub mod music;
 mod not_yet;
 mod one;
 mod pages;
+mod peek;
 mod pictures;
 pub mod power;
 mod protons;
@@ -120,6 +121,9 @@ mod safety;
 mod same;
 #[cfg(target_os = "linux")]
 pub use pictures::{draw_svg_for_another, DRAW_SVG};
+#[cfg(not(target_os = "android"))]
+#[doc(hidden)]
+pub use video::IN_BANNERS;
 mod settings;
 #[cfg(target_os = "linux")]
 pub mod sigbus;
@@ -1194,6 +1198,9 @@ impl App {
         if opening != 0 && opening == self.toast_generation.load(Ordering::SeqCst) {
             ui.global::<Store>().set_toast(SharedString::new());
         }
+        // (Nobody is looking at a banner behind it. Its trailer does not begin again by itself
+        // afterwards, only once it is come to again: till then its pictures take turns.)
+        self.leave_banner(ui);
     }
 
     /// Show a message for so many seconds. Whether it is shown: not over a failure that is

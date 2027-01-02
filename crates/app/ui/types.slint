@@ -209,7 +209,8 @@ export struct Section {
     // 4 (look), `marked`: a pick the person very likely wants (`AppCard.wanted`).
     // 15 (look): what is given away for a while (`Store.home-giveaways`, in the order of
     // the row's apps).
-    // 4 (look): one of the day's picks again, further down the page: which of them.
+    // 4 (look): one of the day's picks again, further down the page: which of them; large
+    // where `marked` (the person likely wants it, by what is on this device).
     pick: int,
 }
 
@@ -993,6 +994,8 @@ export global Store {
     // so that whatever asked asks again.
     pure callback picture-at(string, image, int, int) -> image;
     in property <int> pictures-tick;
+    // Resting the pointer on a game or an app shows more about it beside it (`PeekPanel`).
+    in property <bool> peeks: true;
     // The system asks for less motion, so Crumpet Market moves less whatever its own setting.
     in property <bool> system-reduce-motion;
     in property <string> app-version;
@@ -1045,6 +1048,8 @@ export global Store {
     in-out property <int> tv-settings-at: -1;
     // Which of a TV's rows is the one of suggestions (`Section.look` 14), -1 for none.
     in property <int> tv-tips-row: -1;
+    // And the large banner of what the person likely wants (4, in `tv-banners.slint`).
+    in property <int> tv-wanted-row: -1;
     in-out property <string> query;
     in property <bool> searching;
     in property <bool> searched;
@@ -1401,6 +1406,12 @@ export global Store {
     in property <bool> video-open;
     in property <image> video-frame;
     callback stop-video();
+    // The app of a large banner on Home whose trailer plays in it, silent, while the pointer
+    // or the keyboard is on it (see `BigPick`); "" for none. Its picture is `video-frame`.
+    in property <string> banner-video;
+    callback play-banner(string, bool);
+    // Play button of the same banner on a phone: the app's trailer, as its page plays it.
+    callback play-trailer(string);
     // Where it is in the video, in words ("0:12 / 1:30") and from 0 to 1; whether it
     // is paused; and how loud it is, from 0 to 1.
     in property <string> video-time;
@@ -2369,6 +2380,11 @@ export global Store {
     // More of them are on their way: the places for them are kept.
     in-out property <bool> preview-asking;
     in-out property <string> preview-line;
+    // On a desk, the same of the tile the pointer rests on, in a panel beside it (see
+    // `PeekPanel`): asked once it is shown. Its pictures come one after the other.
+    // False where there is no more to say than its tile does.
+    callback peek(AppCard) -> bool;
+    in-out property <[image]> peek-shots;
     // Steam was not running and is starting: the address it was asked to open goes to
     // it once it is ready. Said on the main button meanwhile.
     in-out property <bool> steam-starting;
@@ -2509,6 +2525,7 @@ export global Store {
     in-out property <bool> from-plugins;
     callback browse-source(string);
     callback set-reduce-motion(bool);
+    callback set-peeks(bool);
     callback set-in-menu(bool);
     callback answer-tv(bool);
     // Go to the page of suggestions; do what one of them is about; "Not now"; and have

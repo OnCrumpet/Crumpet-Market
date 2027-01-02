@@ -89,6 +89,10 @@ from other people's. The
 
 - the stores and sources switched on in Plugins, when you search, open, install or
   update an app;
+- an app's own source, when the pointer rests on it on a computer, for the panel beside it,
+  unless that is switched off in Settings; and for the trailer of an app in a large banner on
+  Home, when the pointer, the keyboard or a TV's remote is on it, or its play button is
+  pressed. Each learns which app it was;
 - the Internet Archive, with every search, unless switched off;
 - when you open an app's page, places that know more about it: Wikidata, Wikipedia
   (and Wikimedia behind it), OSV.dev, OpenSSF Scorecard, Repology, endoflife.date,
