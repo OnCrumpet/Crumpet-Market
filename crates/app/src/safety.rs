@@ -1661,7 +1661,7 @@ mod tests {
     #[test]
     fn only_a_linux_runs_what_is_made_for_another_system() {
         assert!(for_another_system(SourceKind::Winget, Os::Linux).is_some_and(|said| said.starts_with("Windows")));
-        for kind in [SourceKind::FDroid, SourceKind::Repo] {
+        for kind in [SourceKind::FDroid, SourceKind::Repo, SourceKind::Obtainium] {
             assert!(for_another_system(kind, Os::Linux).is_some_and(|said| said.starts_with("Android")));
         }
         for (kind, os) in [
