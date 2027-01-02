@@ -86,7 +86,7 @@ def hidden_share(inner, size=128):
             continue
         x, y = ((i % size) + 0.5) * 64 / size, ((i // size) + 0.5) * 64 / size
         total += a
-        if x < CX and math.hypot(x - CX, y - CY) > R - 0.2:
+        if x < CX and math.hypot(x - CX, y - CY) > R - 0.2:  # a hair inside the edge, so what only touches it does not count
             hidden += a
     return hidden / total
 
@@ -121,7 +121,7 @@ def left_cover():
         if (sa < 0 < sb) or (sb < 0 < sa):
             t = sa / (sa - sb)
             half.append((a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])))
-    r = R - 0.2
+    r = R  # The portal's own radius: any smaller and its left half is too, with a step on the centre line.
     points = "L".join(f"{x:.2f} {y:.2f}" for x, y in half)
     return (
         f'<path fill-rule="evenodd" d="M{points}ZM{CX} {CY + r}A{r} {r} 0 0 1 {CX} {CY - r}Z" fill="{TILE}"/>'
