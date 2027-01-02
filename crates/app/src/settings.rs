@@ -182,7 +182,7 @@ pub(crate) fn make_catalog(
     catalog.include_prereleases = settings.include_prereleases;
     catalog.show_everything = settings.show_everything;
     catalog.disabled = settings.disabled_sources.iter().filter_map(|name| source_named(name)).collect();
-    catalog.disabled.extend(crate::not_yet::SOURCES);
+    catalog.leave_out(&crate::not_yet::SOURCES);
     // Android apps switched off while some are on this Linux: their sources as one that is
     // switched off is, not looked in and still asked about what is installed from it. And
     // projects' own Android apps are updated where they are here, and not offered anew.
@@ -677,7 +677,6 @@ impl App {
     /// where they are switched off, though those already here are still looked after.
     pub(crate) fn sources_here(&self) -> Vec<SourceKind> {
         let mut kinds = self.catalog().available_sources();
-        kinds.retain(|kind| !crate::not_yet::is(*kind));
         if self.platform.read().unwrap().runs_android() && !self.android_offered.load(Ordering::SeqCst) {
             kinds.retain(|kind| !ANDROIDS_OWN.contains(kind));
         }

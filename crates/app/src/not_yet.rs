@@ -50,15 +50,13 @@ mod tests {
             config: root.join("config"),
             desktop: None,
         };
-        let mut held_back = 0;
         for preset in PRESETS {
             let Some(platform) = Platform::preset(preset) else { continue };
             let catalog = crate::settings::make_catalog(&platform, false, false, &Default::default(), "", &dirs);
-            let asked = catalog.active_sources();
-            assert!(!asked.iter().any(|kind| is(*kind)), "{preset}: {asked:?}");
-            held_back += catalog.available_sources().iter().filter(|kind| is(**kind)).count();
+            let there = catalog.available_sources();
+            assert!(there.len() > 1, "{preset}: {there:?}");
+            assert!(!there.iter().any(|kind| is(*kind)), "{preset}: {there:?}");
         }
-        assert!(held_back > 0, "there is something to hold back");
         let _ = std::fs::remove_dir_all(root);
     }
 }
