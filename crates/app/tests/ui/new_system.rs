@@ -210,10 +210,33 @@ fn it_can_be_removed_again_after_one_more_question() {
         press(&s, "Remove");
         wait_until(&s, &|s| title(s) == "Crumpet OS is gone.");
         assert!(kept(&s).is_empty(), "{shell:?}: gigabytes of no use any more");
+        assert!(!s.store().get_install_message().is_empty(), "{shell:?}");
         press(&s, "Close");
+        assert_eq!(s.store().get_install_message(), "", "{shell:?}: nor is it downloaded any more");
         // And installed once more, it is fetched and begins anew.
         s.store().invoke_install(0);
         assert_eq!(title(&s), "Crumpet OS is downloaded", "{shell:?}: {}", s.store().get_toast());
+    }
+}
+
+/// "You can close this window", it says while it removes: then the page hears of the end too.
+#[test]
+fn closed_while_it_removes_its_page_still_hears_that_it_is_gone() {
+    for shell in SHELLS {
+        let s = fetched(shell);
+        (0..2).for_each(|_| press(&s, "Continue"));
+        press(&s, "Install");
+        wait_for_the_end(&s);
+        press(&s, "Restart now");
+        s.store().invoke_open_new_system();
+        press(&s, "Continue");
+        press(&s, "Remove Crumpet OS");
+        press(&s, "Remove");
+        press(&s, "Close");
+        assert_eq!(s.store().get_new_system_state(), 2, "{shell:?}: it is still at it");
+        assert!(!s.store().get_install_message().is_empty(), "{shell:?}");
+        wait_until(&s, &|s| s.store().get_new_system_note() == "Crumpet OS is gone.");
+        wait_until(&s, &|s| s.store().get_install_message().is_empty());
     }
 }
 

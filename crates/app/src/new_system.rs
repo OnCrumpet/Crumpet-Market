@@ -11,7 +11,7 @@ use crate::gate::Guarded;
 use crate::text::l;
 use crate::{App, AppWindow, NewSystemButton, NewSystemChoice, Store};
 use crumpet_fetch::crumpet_os::{self, Image};
-use crumpet_fetch::model::human_size;
+use crumpet_fetch::model::{human_size, AppId};
 use crumpet_fetch_install::install::Action;
 use crumpet_fetch_install::new_system::{self, Doing, End, How, Installer, Look, Session, State, There, Way, Work};
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
@@ -507,12 +507,14 @@ impl App {
             let Some(ui) = weak.upgrade() else { return };
             let now = app.installer().state();
             let ended = !matches!(now, Some(State::Working { .. }));
+            let mut removed_unseen = false;
             {
                 let mut setup = app.setup();
                 setup.watched = false;
                 if now.as_ref().is_some_and(new_system::is_done_with) {
                     (setup.there, setup.file) = (false, None);
                     new_system::forget(&app.dirs.cache);
+                    removed_unseen = matches!(setup.step, Step::Closed);
                 }
                 if matches!(&now, Some(State::Ended { doing: Doing::Install, end: End::Done { .. } })) {
                     setup.there = true;
@@ -523,6 +525,9 @@ impl App {
             }
             app.show_setup(&ui, ended);
             app.show_new_system_state(&ui);
+            if removed_unseen {
+                app.read_its_page_again(&ui);
+            }
             app.watch_new_system(&ui);
         });
     }
@@ -767,15 +772,32 @@ impl App {
 
     /// Closes the window. What only looked is ended with it, and what has begun goes on.
     pub fn close_new_system(self: &Arc<Self>, ui: &AppWindow) {
-        let session = {
+        let (session, removed) = {
             let mut setup = self.setup();
             setup.window += 1;
+            let removed = matches!(&setup.step, Step::Under(state) if new_system::is_done_with(state));
             (setup.step, setup.passphrase, setup.allowed) = (Step::Closed, String::new(), false);
-            setup.session.take()
+            (setup.session.take(), removed)
         };
         drop(session);
         ui.global::<Store>().set_new_system_open(false);
         self.show_new_system_state(ui);
+        if removed {
+            self.read_its_page_again(ui);
+        }
+    }
+
+    /// After a removal: what its page says was from before, that it is here and was fetched.
+    fn read_its_page_again(self: &Arc<Self>, ui: &AppWindow) {
+        let store = ui.global::<Store>();
+        let page = store.get_app().id.to_string();
+        if let Some(id) = AppId::parse(&page).filter(|_| store.get_details_open() && is_its_page(&page)) {
+            store.set_install_state(0);
+            store.set_install_message(SharedString::new());
+            store.set_install_log(SharedString::new());
+            let _ = std::fs::remove_file(self.install_log_path(&id));
+            self.open_again(ui, &page);
+        }
     }
 }
 
