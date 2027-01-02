@@ -3855,6 +3855,20 @@ export component DetailsBody inherits Rectangle {
                 action: @tr("Try again");
                 acted => { Store.retry-details(); }
             }
+            // Crumpet OS, once its file is here: on to installing it, and how that went.
+            if root.tab == 0 && Store.new-system-state > 0 : VerticalLayout {
+                spacing: 6px;
+                Text { text: Store.new-system-note; color: Theme.text; font-size: Theme.text-body; font-weight: 600; wrap: word-wrap; }
+                HorizontalLayout {
+                    alignment: start;
+                    Button {
+                        text: Store.new-system-state == 2 || Store.new-system-state == 3 ? @tr("Show") : @tr("Continue");
+                        primary: false;
+                        accessible-label: @tr("Go on installing {}", Store.app.name);
+                        clicked => { Store.open-new-system(); }
+                    }
+                }
+            }
             // An operating system, tried in a window before anything is replaced.
             if root.tab == 0 && Store.try-state > 0 : VerticalLayout {
                 spacing: 6px;

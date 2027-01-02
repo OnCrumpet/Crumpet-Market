@@ -120,6 +120,7 @@ mod safety;
 mod same;
 #[cfg(target_os = "linux")]
 pub use pictures::{draw_svg_for_another, DRAW_SVG};
+mod new_system;
 mod settings;
 #[cfg(target_os = "linux")]
 pub mod sigbus;
@@ -821,6 +822,8 @@ pub struct App {
     /// The torrents joined to an app whose page was opened by itself, not from a
     /// search, by its id: asked once each (see `find_page_torrents`).
     page_torrents: Mutex<HashMap<String, Vec<AppSummary>>>,
+    /// Installing Crumpet OS: the window that leads through it.
+    new_system: Mutex<new_system::Setup>,
     /// Operating systems tried in a window, what this computer has for it where a test
     /// says so (see `try_system`).
     tries: Mutex<try_system::Tries>,

@@ -5,6 +5,7 @@ import { MobileShell } from "mobile.slint";
 import { TvShell } from "tv.slint";
 import { Shelf, ShelfGame, ShelfLetter, ShelfTab } from "shelf.slint";
 import { Air, EpisodeLine, SoundCard } from "listen.slint";
+import { NewSystemWindow } from "new-system.slint";
 import { BrowserPicker, GateOverlay, MatchPicker, PictureOverlay, SystemLogPanel, VideoOverlay } from "overlays.slint";
 import { DropdownList } from "dropdown.slint";
 // Chinese, Japanese and Korean, for a system that has no font for them: Noto Sans CJK
@@ -213,6 +214,14 @@ export component AppWindow inherits Window {
         y: 0;
         width: parent.width;
         height: parent.height;
+    }
+    // Installing Crumpet OS, step by step (the TV draws its own).
+    if effective != Shell.tv && Store.new-system-open : NewSystemWindow {
+        x: 0;
+        y: 0;
+        width: parent.width;
+        height: parent.height;
+        compact: effective == Shell.mobile;
     }
     // What a system or firmware update printed, as it prints it (the TV draws its
     // own, the whole screen).

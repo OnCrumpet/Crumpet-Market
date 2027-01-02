@@ -39,6 +39,8 @@ mod layouts;
 mod library;
 mod listen;
 mod music;
+#[cfg(target_os = "linux")]
+mod new_system;
 mod outside;
 mod plugin_pages;
 mod plugins;

@@ -1296,6 +1296,14 @@ msgctxt "SoundNow"
 msgid "Connecting…"
 msgstr "جارٍ الاتصال…"
 
+msgctxt "DetailsBody"
+msgid "Continue"
+msgstr "متابعة"
+
+msgctxt "TvShell"
+msgid "Continue"
+msgstr "متابعة"
+
 msgctxt "CommandBox"
 msgid "Copied"
 msgstr "تم النسخ"
@@ -2228,6 +2236,10 @@ msgctxt "TvShell"
 msgid "Go back to the previous system"
 msgstr "الرجوع إلى النظام السابق"
 
+msgctxt "DetailsBody"
+msgid "Go on installing {}"
+msgstr "متابعة تثبيت {}"
+
 msgctxt "ListenBody"
 msgid "Go on listening"
 msgstr "واصل الاستماع"
@@ -2802,6 +2814,10 @@ msgctxt "TvShell"
 msgid "Leave the review at {}"
 msgstr "مكان ترك المراجعة: {}"
 
+msgctxt "TvNewSystem"
+msgid "Left and Right change it."
+msgstr "يتغيّر بزرَّي اليسار واليمين."
+
 msgctxt "TvShell"
 msgid "Left and Right for more apps. OK or Back to close."
 msgstr "يسار ويمين لمزيد من التطبيقات. موافق أو رجوع للإغلاق."
@@ -2817,6 +2833,10 @@ msgstr "معلومات أقل"
 msgctxt "ProblemLine"
 msgid "Less info"
 msgstr "معلومات أقل"
+
+msgctxt "NewSystemWindow"
+msgid "Less room for Crumpet OS"
+msgstr "مساحة أقل لـ Crumpet OS"
 
 msgctxt "DesktopShell"
 msgid "Library"
@@ -3155,6 +3175,10 @@ msgstr "المزيد مثل هذا"
 msgctxt "PluginPanel"
 msgid "More repositories ({})"
 msgstr "مستودعات أخرى ({})"
+
+msgctxt "NewSystemWindow"
+msgid "More room for Crumpet OS"
+msgstr "مساحة أكبر لـ Crumpet OS"
 
 msgctxt "TvShell"
 msgid "More ways"
@@ -5392,6 +5416,10 @@ msgctxt "ActivityBox"
 msgid "Shared"
 msgstr "مُشارَك"
 
+msgctxt "DetailsBody"
+msgid "Show"
+msgstr "عرض"
+
 msgctxt "Toast"
 msgid "Show"
 msgstr "عرض"
@@ -6695,6 +6723,10 @@ msgstr "اكتب اسمًا واضغط Enter، أو الصق رابط مشروع
 msgctxt "TvShell"
 msgid "Type a name, then press OK"
 msgstr "اكتب اسمًا، ثم اضغط OK"
+
+msgctxt "TvNewSystem"
+msgid "Type it with a keyboard"
+msgstr "اكتبها بلوحة مفاتيح"
 
 msgctxt "DetailsBody"
 msgid "UNSUPPORTED ON STEAM DECK"

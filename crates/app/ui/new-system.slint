@@ -1,0 +1,193 @@
+// Installing Crumpet OS beside the system in use: one window that leads through it. What
+// it says, what can be chosen and where each button goes is decided in `new_system.rs`; the
+// layouts only draw it, here for a desk and a phone, and below for a TV.
+
+import { Theme } from "theme.slint";
+import { Store } from "types.slint";
+import { Button, Press, ProgressBar, TextField } from "widgets.slint";
+import { WindowKeys } from "overlays.slint";
+import { TvTold } from "tv-banners.slint";
+
+export component NewSystemWindow inherits WindowKeys {
+    accessible-role: groupbox;
+    accessible-label: Store.new-system-title;
+    in property <bool> compact;
+    put-away => { Store.close-new-system(); }
+    init => { Store.note-opener(true); root.start(); }
+    // (Another step: its first control, for the one that had the keyboard is gone.)
+    property <string> title: Store.new-system-title;
+    changed title => { root.start(); }
+    // (A press beside the window does not close it: that could end a minute's work.)
+    TouchArea { }
+    Rectangle {
+        width: min(520px, parent.width - 32px);
+        height: min(all.preferred-height, parent.height - 32px);
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        border-radius: Theme.corner-large;
+        background: Theme.surface;
+        border-width: 1px;
+        border-color: Theme.stroke;
+        Flickable {
+            content-width: self.width;
+            content-height: all.preferred-height;
+            all := VerticalLayout {
+                padding: root.compact ? 16px : 22px;
+                spacing: 12px;
+                Text { text: Store.new-system-title; color: Theme.text; font-size: Theme.text-heading; font-weight: 700; wrap: word-wrap; accessible-live-region: polite; }
+                if Store.new-system-text != "" : Text { text: Store.new-system-text; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; }
+                if Store.new-system-progress >= 0 : ProgressBar {
+                    value: Store.new-system-progress;
+                    accessible-label: Store.new-system-title;
+                    accessible-value: round(Store.new-system-progress * 100);
+                    accessible-value-minimum: 0;
+                    accessible-value-maximum: 100;
+                }
+                for choice[i] in Store.new-system-choices : VerticalLayout {
+                    spacing: 6px;
+                    if choice.kind == 0 : Rectangle {
+                        border-radius: Theme.corner;
+                        background: choice.on ? Theme.accent.with-alpha(0.12) : way-press.has-hover ? Theme.surface-2 : transparent;
+                        border-width: 1px;
+                        border-color: choice.on ? Theme.accent : Theme.stroke;
+                        accessible-role: button;
+                        accessible-label: choice.title;
+                        accessible-description: choice.note;
+                        accessible-item-selectable: true;
+                        accessible-item-selected: choice.on;
+                        accessible-action-default => { Store.press-new-system(i); }
+                        way-press := Press { ring-radius: Theme.corner; clicked => { Store.press-new-system(i); } }
+                        HorizontalLayout {
+                            padding: 12px;
+                            spacing: 10px;
+                            Text { text: choice.on ? "✓" : ""; width: 14px; color: Theme.accent; font-size: Theme.text-body; font-weight: 700; vertical-alignment: center; accessible-role: none; }
+                            VerticalLayout {
+                                horizontal-stretch: 1;
+                                spacing: 2px;
+                                Text { text: choice.title; color: Theme.text; font-size: Theme.text-body; font-weight: 600; wrap: word-wrap; accessible-role: none; }
+                                Text { text: choice.note; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; accessible-role: none; }
+                            }
+                        }
+                    }
+                    if choice.kind == 1 : HorizontalLayout {
+                        spacing: 8px;
+                        VerticalLayout {
+                            horizontal-stretch: 1;
+                            alignment: center;
+                            spacing: 2px;
+                            Text { text: choice.title; color: Theme.text; font-size: Theme.text-body; font-weight: 600; wrap: word-wrap; accessible-live-region: polite; }
+                            Text { text: choice.note; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
+                        }
+                        VerticalLayout { alignment: center; Button { text: "−"; min-width: 44px; enabled: choice.amount > choice.least; accessible-label: @tr("Less room for Crumpet OS"); clicked => { Store.size-new-system(-1, 0); } } }
+                        VerticalLayout { alignment: center; Button { text: "+"; min-width: 44px; enabled: choice.amount < choice.most; accessible-label: @tr("More room for Crumpet OS"); clicked => { Store.size-new-system(1, 0); } } }
+                    }
+                    if choice.kind == 2 : VerticalLayout {
+                        spacing: 6px;
+                        Text { text: choice.title; color: Theme.text; font-size: Theme.text-body; font-weight: 600; wrap: word-wrap; accessible-role: none; }
+                        // (Shown as it is typed: a slip in it would shut the person out.)
+                        TextField {
+                            label: choice.title;
+                            init => { self.text = choice.typed; }
+                            edited => { Store.type-new-system(self.text); }
+                        }
+                        Text { text: choice.note; color: choice.wrong ? Theme.bad : Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; accessible-live-region: choice.wrong ? AccessibleLiveness.polite : AccessibleLiveness.off; }
+                    }
+                }
+                if !root.compact : HorizontalLayout {
+                    alignment: end;
+                    spacing: 8px;
+                    padding-top: 6px;
+                    for one[i] in Store.new-system-buttons : Button {
+                        text: one.text;
+                        primary: one.primary;
+                        danger: one.danger;
+                        clicked => { Store.press-new-system(Store.new-system-choices.length + i); }
+                    }
+                }
+                // (One below the other on a phone, where three do not fit beside each other.)
+                if root.compact : VerticalLayout {
+                    spacing: 8px;
+                    padding-top: 6px;
+                    for one[i] in Store.new-system-buttons : Button {
+                        text: one.text;
+                        primary: one.primary;
+                        danger: one.danger;
+                        clicked => { Store.press-new-system(Store.new-system-choices.length + i); }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// The same on a TV, over everything. The layout passes the remote's keys on.
+export component TvNewSystem inherits Rectangle {
+    in property <length> u;
+    property <bool> at-buttons: Store.new-system-at >= Store.new-system-choices.length;
+    background: Theme.bg;
+    TouchArea { }
+    VerticalLayout {
+        x: max(48 * u, (parent.width - 640 * u) / 2);
+        width: parent.width - 2 * self.x;
+        alignment: center;
+        spacing: 14 * u;
+        Text { text: Store.new-system-title; color: Theme.text; font-size: 26 * u; font-weight: 800; wrap: word-wrap; accessible-live-region: polite; }
+        if Store.new-system-text != "" : Text { text: Store.new-system-text; color: Theme.text; font-size: 14 * u; wrap: word-wrap; }
+        if Store.new-system-progress >= 0 : Rectangle {
+            height: 10 * u;
+            border-radius: 5 * u;
+            background: Theme.surface-2;
+            accessible-role: progress-indicator;
+            accessible-label: Store.new-system-title;
+            accessible-value: round(Store.new-system-progress * 100);
+            accessible-value-minimum: 0;
+            accessible-value-maximum: 100;
+            Rectangle { x: 0; width: parent.width * clamp(Store.new-system-progress, 0, 1); border-radius: 5 * u; background: Theme.accent; }
+        }
+        for choice[i] in Store.new-system-choices : Rectangle {
+            property <bool> focused: Store.new-system-at == i;
+            border-radius: 10 * u;
+            background: self.focused ? Theme.text : Theme.surface;
+            accessible-role: button;
+            accessible-label: choice.title;
+            accessible-description: choice.kind == 1 ? choice.note + " " + @tr("Left and Right change it.") : choice.note;
+            accessible-item-selectable: choice.kind == 0;
+            accessible-item-selected: choice.on;
+            accessible-item-index: self.focused ? TvTold.top : -1;
+            accessible-action-default => { Store.press-new-system(i); }
+            accessible-action-increment => { Store.size-new-system(1, 0); }
+            accessible-action-decrement => { Store.size-new-system(-1, 0); }
+            HorizontalLayout {
+                padding: 12 * u;
+                spacing: 12 * u;
+                if choice.kind == 0 : Text { text: choice.on ? "✓" : ""; width: 14 * u; color: focused ? Theme.bg : Theme.accent; font-size: 15 * u; font-weight: 800; vertical-alignment: center; accessible-role: none; }
+                if choice.kind == 1 : Text { text: "‹"; color: focused ? Theme.bg : Theme.text-dim; font-size: 20 * u; font-weight: 800; vertical-alignment: center; accessible-role: none; }
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    spacing: 3 * u;
+                    Text { text: choice.title; color: focused ? Theme.bg : Theme.text; font-size: 16 * u; font-weight: 700; wrap: word-wrap; accessible-role: none; }
+                    if choice.kind == 2 : Text { text: choice.typed != "" ? choice.typed : @tr("Type it with a keyboard"); color: focused ? Theme.bg : Theme.text; font-size: 14 * u; wrap: char-wrap; accessible-role: none; }
+                    Text { text: choice.kind == 1 ? choice.note + " " + @tr("Left and Right change it.") : choice.note; color: focused ? Theme.bg : choice.wrong ? Theme.bad : Theme.text-dim; font-size: 12 * u; wrap: word-wrap; accessible-role: none; }
+                }
+                if choice.kind == 1 : Text { text: "›"; color: focused ? Theme.bg : Theme.text-dim; font-size: 20 * u; font-weight: 800; vertical-alignment: center; accessible-role: none; }
+            }
+        }
+        HorizontalLayout {
+            alignment: start;
+            spacing: 12 * u;
+            padding-top: 6 * u;
+            for one[i] in Store.new-system-buttons : Rectangle {
+                property <bool> focused: Store.new-system-at == Store.new-system-choices.length + i;
+                width: words.preferred-width + 40 * u;
+                height: 44 * u;
+                border-radius: 10 * u;
+                background: self.focused ? Theme.text : Theme.surface-2;
+                accessible-role: button;
+                accessible-label: one.text;
+                accessible-item-index: self.focused ? TvTold.top : -1;
+                accessible-action-default => { Store.press-new-system(Store.new-system-choices.length + i); }
+                words := Text { text: one.text; color: focused ? Theme.bg : one.danger ? Theme.bad : Theme.text; font-size: 15 * u; font-weight: 700; accessible-role: none; }
+            }
+        }
+    }
+}

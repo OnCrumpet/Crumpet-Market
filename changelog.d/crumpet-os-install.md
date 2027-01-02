@@ -1,0 +1,1 @@
+- Crumpet OS can be installed beside the Linux you have, from its page, without a USB stick. You choose how much room it gets, your system and its files stay, and if it doesn't start, your system comes back. It shows up once a release of Crumpet OS can do this, on computers with UEFI and Secure Boot off.

@@ -313,6 +313,9 @@ impl App {
             self.ask(ui, 2, &format!("Enter the PIN to install {name}"), PIN_FOR_INSTALLS, Guarded::Install(index));
             return;
         }
+        if self.goes_on_with_new_system(ui, index) {
+            return;
+        }
         // Every question is answered: those answers are spent on this install.
         let replaces = self.replace_accepted.lock().unwrap().take().filter(|(app, _)| *app == here).map(|(_, id)| id);
         self.forget_answers();
@@ -1145,6 +1148,10 @@ impl App {
                                 // own records, until it is there.
                                 if option.asset.url.starts_with("steam://install/") {
                                     app.watch_steam_install(ui, &details.summary.id.to_string(), &details.summary.name);
+                                }
+                                // A whole system goes on from here in a window of its own.
+                                if option.plan.action == Action::NewSystem {
+                                    app.new_system_fetched(ui, &option.asset.name);
                                 }
                                 return app.next_in_line(ui);
                             }

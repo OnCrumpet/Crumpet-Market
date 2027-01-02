@@ -380,6 +380,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         comparing: AtomicBool::new(false),
         compared: Mutex::new(HashMap::new()),
         page_torrents: Mutex::new(HashMap::new()),
+        new_system: Default::default(),
         tries: Default::default(),
         try_machine: Default::default(),
         torrent_view: Mutex::new((0, 0)),
@@ -952,6 +953,12 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         app.set_download_sharing(ui, &key, share);
         app.show_downloads(ui);
     });
+    on!(on_open_new_system, |app, ui| { app.open_new_system(ui) });
+    on!(on_press_new_system, |app, ui, at| { app.press_new_system(ui, at) });
+    on!(on_size_new_system, |app, ui, by, to| { app.size_new_system(ui, by, to) });
+    on!(on_type_new_system, |app, ui, text| { app.type_new_system(ui, &text) });
+    on!(on_key_new_system, |app, ui, key, typed| { app.key_new_system(ui, key, &typed) });
+    on!(on_close_new_system, |app, ui| { app.close_new_system(ui) });
     on!(on_try_system, |app, ui| { app.try_system(ui) });
     on!(on_show_torrent_files, |app, ui| { app.show_torrent_files(ui) });
     on!(on_ask_delete_download, |app, ui| { app.ask_delete_download(ui) });

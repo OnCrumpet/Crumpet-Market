@@ -1286,6 +1286,14 @@ msgctxt "SoundNow"
 msgid "Connecting…"
 msgstr "接続中…"
 
+msgctxt "DetailsBody"
+msgid "Continue"
+msgstr "続ける"
+
+msgctxt "TvShell"
+msgid "Continue"
+msgstr "続ける"
+
 msgctxt "CommandBox"
 msgid "Copied"
 msgstr "コピーしました"
@@ -2208,6 +2216,10 @@ msgctxt "TvShell"
 msgid "Go back to the previous system"
 msgstr "以前のシステムに戻す"
 
+msgctxt "DetailsBody"
+msgid "Go on installing {}"
+msgstr "{} のインストールを続ける"
+
 msgctxt "ListenBody"
 msgid "Go on listening"
 msgstr "続きを聴く"
@@ -2777,6 +2789,10 @@ msgctxt "TvShell"
 msgid "Leave the review at {}"
 msgstr "{} にレビューを投稿"
 
+msgctxt "TvNewSystem"
+msgid "Left and Right change it."
+msgstr "左右のボタンで変えられます。"
+
 msgctxt "TvShell"
 msgid "Left and Right for more apps. OK or Back to close."
 msgstr "左右でほかのアプリ。OK または戻るで閉じます。"
@@ -2792,6 +2808,10 @@ msgstr "詳細を隠す"
 msgctxt "ProblemLine"
 msgid "Less info"
 msgstr "詳細を隠す"
+
+msgctxt "NewSystemWindow"
+msgid "Less room for Crumpet OS"
+msgstr "Crumpet OS の容量を減らす"
 
 msgctxt "DesktopShell"
 msgid "Library"
@@ -3125,6 +3145,10 @@ msgstr "似ているもの"
 msgctxt "PluginPanel"
 msgid "More repositories ({})"
 msgstr "ほかのリポジトリ（{}）"
+
+msgctxt "NewSystemWindow"
+msgid "More room for Crumpet OS"
+msgstr "Crumpet OS の容量を増やす"
 
 msgctxt "TvShell"
 msgid "More ways"
@@ -5362,6 +5386,10 @@ msgctxt "ActivityBox"
 msgid "Shared"
 msgstr "共有中"
 
+msgctxt "DetailsBody"
+msgid "Show"
+msgstr "表示"
+
 msgctxt "Toast"
 msgid "Show"
 msgstr "表示"
@@ -6655,6 +6683,10 @@ msgstr "名前を入力して Enter キーを押すか、プロジェクトの�
 msgctxt "TvShell"
 msgid "Type a name, then press OK"
 msgstr "名前を入力して OK を押してください"
+
+msgctxt "TvNewSystem"
+msgid "Type it with a keyboard"
+msgstr "キーボードで入力してください"
 
 msgctxt "DetailsBody"
 msgid "UNSUPPORTED ON STEAM DECK"
