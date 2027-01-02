@@ -48,6 +48,16 @@ fn shown(cell: compare::Cell) -> CompareCell {
     }
 }
 
+/// What is the same at every source, in one line: each with what it is and what is said of it.
+fn the_same(same: Vec<(&str, compare::Cell)>) -> String {
+    let said = same.into_iter().map(|(name, cell)| {
+        let cell = shown(cell);
+        let note = if cell.note.is_empty() { String::new() } else { format!(" ({})", cell.note) }; // (not shown)
+        format!("{}: {}{note}", l(name), cell.text) // (not shown)
+    });
+    said.collect::<Vec<_>>().join("  ·  ")
+}
+
 impl App {
     /// The comparison was opened: ask each of the app's other sources what it has.
     pub fn open_compare(self: &Arc<Self>, ui: &AppWindow) {
@@ -185,8 +195,7 @@ impl App {
                 };
                 let mut side = Side::new(listed, answer);
                 side.version = tab.version.to_string();
-                side.from_android = matches!(side.listed.id.source, SourceKind::FDroid | SourceKind::Repo)
-                    && self.made_elsewhere(&side.listed.id).is_some();
+                side.from_android = self.made_elsewhere(&side.listed.id) == Some(crate::safety::FOR_ANDROID);
                 let low = lows.iter().find(|row| !row.link.is_empty() && row.id == tab.id);
                 let note = low.map(|low| low.note.to_string()).unwrap_or_default();
                 // What its tab says; and of one that is theirs, that it is.
@@ -225,15 +234,7 @@ impl App {
                 CompareRow { name: l(row.name), price: row.price, cells: ModelRc::new(VecModel::from(cells)) }
             })
             .collect();
-        let same: Vec<String> = same
-            .into_iter()
-            .map(|(name, cell)| {
-                let cell = shown(cell);
-                let note = if cell.note.is_empty() { String::new() } else { format!(" ({})", cell.note) }; // (not shown)
-                format!("{}: {}{note}", l(name), cell.text) // (not shown)
-            })
-            .collect();
-        let same = same.join("  ·  ");
+        let same = the_same(same);
         let sources: Vec<CompareSource> = tabs
             .iter()
             .zip(&asked)
@@ -260,5 +261,18 @@ impl App {
             store.set_compare_rows(rows);
         }
         store.set_compare_same(same.into());
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn what_is_the_same_is_said_with_what_it_is() {
+        let cell =
+            |text: &str, note: &str| compare::Cell { text: text.into(), note: note.into(), ..Default::default() };
+        let same = vec![("Licence", cell("GPL-3.0", "")), ("Sandbox", cell("Not sandboxed", "Through Proton"))];
+        assert_eq!(the_same(same), "Licence: GPL-3.0  ·  Sandbox: Not sandboxed (Through Proton)");
     }
 }

@@ -27,7 +27,7 @@ fn for_another_system(kind: SourceKind, os: crumpet_fetch::platform::Os) -> Opti
 }
 
 /// What is said of an Android app that is set up to run on a Linux.
-const FOR_ANDROID: &str = "Android version, through Teacake";
+pub(crate) const FOR_ANDROID: &str = "Android version, through Teacake";
 
 impl App {
     /// What is said of this app where it is made for another system than this one: by its

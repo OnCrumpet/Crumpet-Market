@@ -802,26 +802,29 @@ fn a_source_is_chosen_in_compare() {
 /// it is sandboxed there.
 #[test]
 fn compare_does_not_say_an_android_app_is_sandboxed_on_a_linux() {
-    // (Nobody answers for this one: what kind of place each source is, is known all the same.)
-    let android = "fdroid:org.halyard.tidebook";
+    // (Nobody answers for these: what kind of place each source is, is known all the same.)
+    let androids = ["fdroid:org.halyard.tidebook", "obtainium:org.halyard.tidebook"];
     let member = |id: &str, label: &str| crumpet_fetch::merge::Member {
         id: id.into(),
         label: label.into(),
         named_by: Vec::new(),
     };
     crumpet_fetch::merge::restore(vec![vec![
-        member(android, "F-Droid"),
+        member(androids[0], "F-Droid"),
+        member(androids[1], "Obtainium"),
         member("flathub:org.halyard.Tidebook", "Flathub"),
     ]]);
     let s = start("linux-x64-arch+android", Shell::Desktop);
-    s.app.open(&s.ui, android);
+    s.app.open(&s.ui, androids[0]);
     s.store().invoke_open_compare();
     let sources: Vec<String> = s.store().get_compare_sources().iter().map(|source| source.id.to_string()).collect();
-    let at = sources.iter().position(|id| id == android).unwrap_or_else(|| panic!("no column for it: {sources:?}"));
     let rows = rows(&s);
     // (Said of both, it would be in the line of what is the same at each, and no row.)
     let sandbox = rows.iter().find(|row| row.name == "Sandbox").expect("it is said of Flathub's alone");
-    assert_eq!(sandbox.cells.row_data(at).unwrap().text, "");
+    for android in androids {
+        let at = sources.iter().position(|id| id == android).unwrap_or_else(|| panic!("no {android}: {sources:?}"));
+        assert_eq!(sandbox.cells.row_data(at).unwrap().text, "", "{android}");
+    }
 }
 
 /// As many sources are tabs as there is room for, by the width they really take, with
