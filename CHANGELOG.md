@@ -7,6 +7,283 @@ may change how something works.
 
 ## Unreleased
 
+## 0.13.0 (2027-01-01)
+
+What stands out: one press installs everything an app needs, radio and podcasts, a Library
+page for each of your stores, a Compare that sets an app's sources side by side, plugins in
+a section of their own, and twice as many categories.
+
+### Home and finding apps
+
+- Nobody chooses by hand any more what Crumpet Market puts forward. The home page starts
+  with what is most used, worked out on your own device from public numbers: the installs
+  Flathub and Homebrew count, how much websites are visited, and in how many languages
+  Wikipedia tells of an app. So do the rows of each kind of app. Apps that no
+  list of ours names are among them where Flathub's own numbers put them there.
+- Today's picks come from the same numbers, and each says why it is there: among the most
+  used, on the rise, because of an app you have, updated lately and rated well, or known to
+  few and rated very highly. None comes back within two weeks while there is enough to
+  choose from. What you have is only looked at on your device.
+- Tabs at the top of Discover, on a computer and a phone: Apps shows only the apps, Games only
+  the games. Pressing the chosen one again shows everything. They take the place of the row of
+  categories, which has its own page.
+- On a computer the search field is at the top right of every page, and no longer in the
+  sidebar as well. Press Ctrl+K to go to it.
+- A row opened with "Show all" has a Back button, starts at its top, and leads back to where
+  the page was.
+- Radio and podcasts: a Music tab on the home page has radio stations from around the
+  world, and nearly 50,000 shows with every episode straight from its makers. Crumpet
+  Market plays them itself, in a bar that stays while you look about, and remembers how
+  far you listened, the stations you keep and the shows you follow. Anything can be handed to another
+  player instead. On a TV and a handheld they are under Categories. Each can be switched
+  off under Plugins. In Family mode, shows and stations marked as explicit are left out.
+- The categories are drawn: each has a picture and a colour of its own, on a page of their
+  own in the sidebar of a computer, on a phone's search page, and on a TV, where what is
+  in the one pointed at, a few of its apps and its sources stand beside the tiles. A
+  category's page opens with its picture and what is in it, and rows on the home page
+  carry it beside their title.
+- There are 28 categories where there were 14, taken from what the sources file apps under.
+  New are AI tools, Notes and planning, Files and sharing, Privacy and security, Maps and
+  travel, Food and drink, Money, Sports and scores, Themes and wallpapers and
+  Accessibility; news, books, photo and video editing, making music, and science now stand
+  by themselves. Games have six more kinds, among them horror, survival and fighting.
+- Paid games that are free for a limited time have a banner of their own near the top of Home,
+  on a computer, a phone and a TV: Epic's free games, what makers give away on Epic, and games
+  Steam gives away to keep. Each shows its usual price struck through and how long is left. What
+  you have installed is left out, and what you own where you are signed in to that store.
+- The tiles on Home use all of their room. A website's tile shows its address and that it
+  opens in a browser, and an app without a rating or with a short description shows its
+  maker, its kind, its licence or how many use it, instead of an empty line.
+- Today's picks fill their banner in a wide window: more screenshots, facts about the app,
+  the start of its description and, in a very wide one, all of the day's picks by name.
+  About half of it was empty. A long name takes two lines; it was cut off.
+- "On sale now" on Home tells about its games: a larger picture, who made it, what players
+  think of it and, where there is room, the store it is from and what it is. A small
+  picture, a name and a price stood in an empty tile.
+- Everywhere a price is on sale, Crumpet Market shows how much is off, the usual price in
+  grey and struck through, and the price now in green: on tiles, banners and search
+  results, on the button that buys it, and on an app's prices, add-ons and comparisons.
+- "Yours, not on this device" on Home has games from each of your stores and your
+  favourites in turn, and not from one store alone.
+- On a computer, in a small window, a search's results no longer run past its edge.
+
+### An app's page
+
+- Compare sets an app's sources side by side: price, version and age, who publishes and
+  checks it, sandbox, updates, copy protection, download size, ratings and more, with what
+  differs in the table and what is the same in one line. What other stores ask and the
+  lowest price it has been are there too, in place of the Prices tab.
+- Choosing another source on an app's page no longer empties the page: it stays as it is
+  until that source has answered, and changes in one go. The part you were reading stays
+  open.
+- Every source on an app's page says what it asks for the app, not only the one the page
+  is on.
+- As many sources stand on an app's page as there is room for: "more" is only for those
+  that do not fit.
+- An app's Safety says more of what others know: a flaw attackers have used, leaks at its
+  service, how volunteers grade its terms, whether an account there can have a second step
+  and how hard it is to delete, each with a link to who says so. Each place it comes from
+  has a switch in Plugins.
+- An Android app says which known trackers are in it, and whether IzzyOnDroid got the same
+  file from its code. On Windows, an app you installed says who signed it, and a program
+  changed after it was signed is not opened, unless its source vouches for the file.
+- "Similar apps" on an app's page is a row of large cards that scrolls sideways, on a
+  desktop, a phone and a TV. Each shows the game's art or a picture of the app at work,
+  what it does, its licence, how safe its source is, what people think of it and what it
+  costs.
+- On a desktop, a row of pictures and videos that is wider than the page shows that it goes
+  on: arrows at its sides, a dot for each part of it, and a shade over the picture that is
+  cut off. The Left and Right keys move along it too.
+- The page of a well-known app suggests others that can stand in for it, picked by
+  switching.software and Awesome Privacy.
+- An app's page says where its makers take donations and how often its Wikipedia article is
+  read, each with where it is from.
+- What Wikipedia says of one app is no longer on the page of the next while that loads.
+- A game that is announced and not out yet says when it comes out, and no longer that it was
+  released on that day.
+- On Linux, a system package's page shows what your distribution's own catalog says of the
+  app: its description, what is new, who makes it and the age it is for, all read from your
+  computer. Pictures come from the distribution's own server or GitHub, where it has any.
+  A package whose makers rate it for adults asks first, like any other app.
+- On Debian and Ubuntu, the system's packages are filed under their kinds of app.
+- On a Mac with one of Apple's chips, an app's page says how it runs
+  there (Does It ARM, which can be switched off in Plugins).
+- On a Windows computer with an Arm processor, an app's page says whether the app is made
+  for it, runs slower, or does not run.
+
+### Games
+
+- **Can my computer run it?** A game's page compares what the game asks for with this computer:
+  memory, graphics card, processor, free disk space and more. It says what falls short, and
+  where it cannot tell it says that too.
+- A game's page says more about it: its genre, whether you play it alone, against others or
+  as a team, and what critics gave it, each with where that is from (Wikidata).
+- A game's page shows what Steam knows about playing it: accessibility (captions, text size,
+  playing with the keyboard alone), HDR, which controllers it knows, and whether it can
+  be shared with your Steam family.
+- It also says which engine a game is made with, who wrote its music, how many can play, and on
+  a desk or a phone links to its trailer (Wikidata). For a game you have installed, its own files say whether it
+  has DLSS, FSR or XeSS and anti-cheat, by SteamDB's rules. Nothing leaves your computer for that.
+- World of Warcraft, Hearthstone and other games found only in their maker's launcher used
+  to open on a nearly empty page. Now, where a store says nothing about a game, what
+  Wikipedia and Wikidata say of it is on the Overview, not only under About.
+- Games from the EA app, Ubisoft Connect and Rockstar's launcher show their picture in a
+  search and on Home straight away. Before, it came only once you had opened the game's page.
+- A game's tile names the store it is from over its art, on a TV too, where only a dot of
+  the store's colour stood ("Continue playing" now says Steam or GOG in words). In a TV's
+  Library, what something else installed shows its source the same way.
+- The Library has a page for each store you are signed in to: Steam, GOG and Epic. All your games
+  there stand in a grid, with letters to jump to, a search, and a mark on those that are
+  installed. Steam's opens with what you played last. They take the place of the long rows "Yours
+  on GOG" and "Yours on Epic", and work with a remote, a keyboard, a mouse and a finger.
+- A game's page at GOG or Epic now says so when you are not signed in there, as Steam's did:
+  sign in from the page itself, and a game you own that installs here can be installed at once.
+- A game that closes again with an error right after you open it says so, and isn't counted
+  as played.
+- With hundreds of games from GOG and Epic, Market is no longer busy for a minute after each
+  start: the Library fetches the pictures near what you look at.
+- GOG no longer says "Sign in" to somebody who is signed in, when the computer's keyring
+  is slow to answer.
+- Steam games that Steam has no last day of play for no longer say they were played in 1970.
+- Updating or installing again a game from GOG for Linux deletes nothing you saved in its
+  folder. Where something could not be moved into the new version, Crumpet says where it is.
+- Before a game from GOG or Epic is removed, it says that what was saved in the game's own
+  folder goes with it, and which other folders of the game go too.
+- **Proton-CachyOS can be chosen for Windows games**, beside the standard Proton and
+  GE-Proton: for all of them or for one, on Proton's page in Plugins. Market fetches it, shows
+  how far it is, and keeps it up to date.
+
+### Installing
+
+- **One press installs everything an app needs.** Where a game needs its launcher (World of
+  Warcraft needs Battle.net), or an app needs Flatpak, Python, FUSE or a torrent app, Market
+  installs that first and then carries on by itself. It no longer tells you to go and
+  install something. It still asks before it accepts a licence or changes the system, and
+  where a PIN is set.
+- A new Ubuntu or Debian that has not fetched its list of packages yet gets Flatpak all the
+  same, and Steam comes from Flathub there, with what controllers need ("steam-devices").
+- Turning on GameMode or MangoHud installs it, adding a search plugin brings Python, and a
+  Windows without winget gets it from Market.
+
+### Plugins
+
+- Plugins is a section of its own on a TV and on a phone too: in the TV's top bar and in
+  the phone's bottom bar, where it was inside Settings. There you add plugins, switch
+  sources on and off, and open one source to see only what it has.
+- Every place Crumpet Market asks about apps is a plugin now, with a switch of its own:
+  Wikipedia, Wikidata, ProtonDB, the ratings service and the others, in the group
+  "Information about apps". They were behind a few shared switches in Settings. What you
+  had switched off there stays off.
+- You can sign in to GitHub, Steam, GOG and Epic Games on their own cards in
+  Plugins. Accounts in Settings still has them all in one place.
+- Plugins have their own icons, and a page like an app's: who runs it, what Wikipedia
+  says of it, its website, and how many of your apps came from it.
+- A plugin that is an app too, such as Steam, has its switch, sign-in and settings on the
+  app's own page, under "Plugin".
+- The source "Makers' websites" is called "Direct" now.
+- Proton, which runs Windows apps on Linux, is a plugin beside Teacake: its switch, the
+  choice of GE-Proton and the choices of each Windows app are on its page in Plugins, and no
+  longer in Settings.
+- What you switch on and off in Plugins (sources, information about apps, Proton and
+  Teacake) is kept where other Crumpet apps on the device find it, so that each is one
+  choice for all of them. What you had chosen is carried over.
+- Make Crumpet better suggests much more: signing in to Epic too, plugins and
+  themes other people share, more places to get apps from, a second kernel, a keyring,
+  Family mode and more, each only where it applies. The first few are on the home page as
+  small banners, each with its button and "Not now".
+
+### On a TV
+
+- On a TV, every account (GitHub, Steam, GOG, Epic and the stores you added) is
+  signed in to from one screen, with a code to scan, a link with a code to type on any
+  device, and a button to sign in on the TV itself. Epic could only be signed in
+  to on the TV before, and GitHub had no code to scan.
+- On a TV, Manage is a button beside Open, no longer a tab further down. It opens a menu of
+  what can be done to the app, with Remove last. Remove still asks to be pressed again, and
+  moving away takes it back.
+- On a TV, the other ways to use a service (VacuumTube or FreeTube for YouTube) are behind
+  "More ways", a button beside Open or Install, instead of under a tab. Its list shows
+  every one of them with its picture, and what is known of the one the remote is on, in
+  the language Crumpet Market is in.
+- On a TV, everything under an app's Safety and About can be pressed, and is seen whole. Its
+  description, Wikipedia's and the security review each open on a page of their own to
+  be read, in place of a part of the page that had to be found before it could be scrolled.
+- An app's technical details on a TV now begin with what will happen when it is installed.
+  "Compare side by side" is under Overview, and an address that several buttons led to has one.
+- The banners between the rows on a TV's home page are told apart at a glance: the week's top
+  chart counts its places, news shows the posts themselves, a review is quoted beside its
+  app, apps that do the same job stand side by side with their facts, and "Room on this
+  device" draws how full the disk is. Each has its own colour and sign.
+- At the top of a TV's home page, a name too long for its place moves along until it was
+  shown whole, and the price stands with the facts under the name. The boxes beside it are
+  always about the app itself: how it is rated and used, who makes it, when it came out,
+  whether a controller works with it, its size, its age rating and more.
+- On a TV's home page the row "Browse one source" stands among the first rows, where the
+  remote can reach it. It was the last one, and more rows kept coming in above it.
+- In a TV's Settings the list holds only what can be pressed. Everything there is to read is
+  in the panel on the right, beside the setting it belongs to: what a source does to keep
+  you safe, what leaves this device, where sign-ins are kept, what takes room. A panel
+  longer than the screen is read on with Right.
+- On a TV with a PIN, a sign-in that opens in Crumpet Browser asks for the PIN and installs
+  the browser, where it used to send you to the browser's page.
+- On a TV that nobody has touched for five minutes, the music now fades out. It used to leave
+  a low hum with a faint hiss playing for another five.
+- The sounds of moving about are always equally loud. They no longer fade when the music
+  does, or follow how loud the music is set in Settings.
+
+### Android
+
+- On Linux, Android apps are apps of all kinds now and not only F-Droid's games: the rest of
+  F-Droid's, those of other repositories, and those that makers publish themselves with a
+  checksum. A version made for Linux still comes first, and an update never swaps one for the
+  other.
+- What concerns Android apps on Linux is in Plugins now, and no longer in Settings: a plugin
+  named Teacake switches them on and off. F-Droid and the app repositories, IzzyOnDroid among
+  them, are listed also while Android apps are off, and switching one on switches them on.
+- Where you set up Droidloom, new Android apps go there. More of them work in it.
+- An Android app that could not be removed stays in your Library, also where a version for Linux
+  had taken its place.
+- On Linux, an Android app's page now says beside Uninstall that what you saved in the app goes
+  with it. On a TV it is said as Remove asks to be pressed again. Until now only the Library
+  did. Where a version for Linux took the Android app's place, both say which of the two loses
+  what you saved.
+- On Android, well-known apps from Google Play show their icons on Home and in the library
+  without their pages being opened. The icons come from Flathub or the makers' own websites,
+  not from Google Play.
+
+### Settings and this device
+
+- In Settings, the language, the browser web apps open in and the country for prices are
+  each chosen from a list that drops down, in place of rows of buttons. Typing the
+  beginning of a name goes to it.
+- On a wide screen, Settings, This device, Library, Plugins and Make Crumpet better stand
+  in the middle of the window, as an app's page does.
+- The page about your device shows your system's own logo and its name by itself, with the
+  version and edition beside it. What is known of the device stands in boxes, with how full
+  the disk is. In a TV's Library the system's card has the same, and its name is no longer
+  cut short.
+- Settings says more plainly what the game controller switch is for.
+
+### What is gone, and security
+
+- Crumpet Market no longer uses three sources whose terms do not allow an app that earns
+  money. What you already have from them stays.
+  - **Xbox Game Pass and Xbox Cloud Gaming.** Their games are no longer listed or searched,
+    and a game no longer says that it is included with Game Pass. Xbox Cloud Gaming itself is
+    among the web apps and opens at Xbox's own page. A cloud game you put among your apps or
+    favourites still opens, and can be removed.
+  - **Google Play's pages.** Well-known Android apps are still found by name, and any app by its
+    link, but only with their name: Google Play has their description, pictures, rating
+    and price, one press away. With an age chosen in Family mode they are no longer offered,
+    since nothing here says for what age they are.
+  - **Signing in to Amazon Games.** Crumpet Market no longer shows what you own there and no
+    longer installs or updates it. Games you installed stay, start and can be removed, but
+    Crumpet no longer updates them, and cannot install one again that you removed: it says so
+    first. If you were signed in, Amazon is asked to take this device
+    off your account and the key is deleted, the next time Crumpet Market opens.
+- Another program on the same computer can no longer cut Crumpet Market off from the desktop's
+  message bus with a broken message (RUSTSEC-2026-0724).
+
 ## 0.12.0 (2026-12-27)
 
 What stands out: Epic Games, Amazon Games and Xbox Cloud Gaming join your other stores,
