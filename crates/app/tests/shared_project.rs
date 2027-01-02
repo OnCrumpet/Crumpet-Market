@@ -64,6 +64,9 @@ impl Http for Lamps {
     fn download(&self, url: &str, dest: &Path, progress: &mut dyn FnMut(u64, Option<u64>) -> bool) -> Result<String> {
         DemoHttp.download(url, dest, progress)
     }
+    fn fresh(&self, url: &str) -> bool {
+        DemoHttp.fresh(url)
+    }
     fn quota(&self) -> Option<Quota> {
         None
     }

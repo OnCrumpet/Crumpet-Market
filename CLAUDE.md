@@ -5,7 +5,16 @@ Start with `docs/DEVELOPMENT.md` (code map, running, testing) and `CONTRIBUTING.
 (how the code and comments are written). This file is only what those do not make
 obvious and what has gone wrong before.
 
+## While working
+
+`python3 scripts/quick.py` runs the tests that go with the files you changed (`--list` only
+says which). After a failure run that test alone. Changing only a test builds in seconds;
+anything in `src/` or `ui/` builds the app again, about two minutes and 12 GB of memory, so
+gather your edits before building, and never run two builds at once.
+
 ## Check before saying something is done
+
+Once, after the last edit, with the output in a file:
 
 ```sh
 cargo fmt --all && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace
@@ -13,8 +22,8 @@ python3 scripts/i18n.py --check && python3 scripts/changelog.py --check
 scripts/screen-reader.sh
 ```
 
-About three minutes. The last asks a real screen reader (AT-SPI, Linux) for Crumpet Market's
-buttons, as CI does; it is not part of `cargo test`, and a renamed button has failed
+The first line takes half an hour or so, most of it building. The last asks a real screen
+reader (AT-SPI, Linux) for Crumpet Market's buttons, as CI does; it is not part of `cargo test`, and a renamed button has failed
 CI on main through it. `cargo test -p crumpet-market --test ui <name>` runs one interface test.
 If it can be seen or pressed, also look at it in the real app:
 `scripts/try.sh out.png --demo ...` (or the `/try-it` skill), then read the picture.
@@ -85,7 +94,8 @@ If it can be seen or pressed, also look at it in the real app:
 ## What needs the maintainer's word
 
 - **Pushing, merging and releasing.** Commit locally, on a branch for anything large,
-  then ask. Releases are made with the `/release` skill, only when asked for.
+  then ask. Several approved changes are joined and tested once, together
+  (`docs/MERGING.md`). Releases are made with the `/release` skill, only when asked for.
 - Changing repository settings, secrets, or the Android signing key.
 - Anything that sends the maintainer's details, or a real review or sign-in, to an
   outside service.

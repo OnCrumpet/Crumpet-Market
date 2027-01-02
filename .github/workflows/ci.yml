@@ -1,11 +1,14 @@
 name: CI
 
-# Every push to main and every pull request. Actions are pinned to a commit, with the
+# Every push to main, every pull request and every turn in the merge queue, where a change is
+# tried together with the newest main and what is ahead of it (docs/MERGING.md). Actions are pinned to a commit, with the
 # version it stands for beside it; Dependabot keeps both up to date.
 on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  merge_group:
   workflow_dispatch:
 
 permissions:
@@ -45,6 +48,8 @@ jobs:
       # One Crumpet Fetch and one Crumpet Kit, from our own repositories, and a warning on a
       # pull request where they are older than main's.
       - run: python3 scripts/pins_test.py
+      - run: python3 scripts/join_test.py
+      - run: python3 scripts/quick_test.py
       - run: python3 scripts/pins.py
       - run: python3 scripts/changelog.py --check
       # The page a phone signs in on: the addresses it must refuse (ways a public
@@ -58,7 +63,10 @@ jobs:
         env:
           RUSTDOCFLAGS: -D warnings
 
+  # (A draft is still being worked on: only what is quick is asked of it, and the rest once it
+  # is ready. All of Crumpet's repositories wait for the same few machines.)
   test:
+    if: ${{ !github.event.pull_request.draft }}
     strategy:
       fail-fast: false
       matrix:
@@ -99,17 +107,19 @@ jobs:
       - name: macOS disk image
         if: runner.os == 'macOS'
         run: sh packaging/macos/build-dmg.sh target/debug/crumpet-market 0.0.0 THIRD-PARTY-NOTICES.md "$RUNNER_TEMP/crumpet-market-ci.dmg"
-      # A screen reader can find the app's buttons by their names (see the script).
+      # A screen reader can find the app's buttons by their names (see the script). The program
+      # is the one that the tests above were given: `cargo build` made it once more, for eight
+      # minutes, because without the tests' own libraries beside it counts as another.
       - if: runner.os == 'Linux'
         run: |
           sudo apt-get install -y at-spi2-core python3-gi gir1.2-atspi-2.0 dbus
-          cargo build -p crumpet-market
           scripts/screen-reader.sh
         env:
           PYTHON: /usr/bin/python3
 
   # The oldest Rust that Cargo.toml promises (`rust-version`) still builds everything.
   oldest-rust:
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -133,6 +143,7 @@ jobs:
   # it is built here too, the same way a release builds it but unsigned: for 64-bit ARM,
   # and for the 32-bit ARM of many TV sticks, whose Skia has to be built as well.
   android:
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -199,3 +210,19 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
+
+  # The one check that main asks for: it stands for all the others, so that a job can be added
+  # or renamed without a change to the repository's settings. It runs whatever happened to
+  # them, because GitHub counts a job that was skipped as one that passed.
+  ready:
+    name: ready to merge
+    needs: [lint, test, oldest-rust, android, dependencies]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every other job passed
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "$RESULTS"
+          jq -e 'length > 0 and all(.[]; .result == "success")' <<< "$RESULTS" > /dev/null

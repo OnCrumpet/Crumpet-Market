@@ -55,6 +55,22 @@ dbg_macro = "warn"
 lto = "thin"
 strip = true
 
+# A development build, which the tests are too. Where a panic was is told by file and line;
+# what each variable held, which only a debugger asks for, takes more memory while building
+# than a 16 GB machine has.
+[profile.dev]
+debug = "line-tables-only"
+
+# What Crumpet Market is built on, made a little faster: nine tenths of the time that the
+# interface's tests took went into it (pictures, text, Slint), and they take about a sixth
+# of it so. The checks of a development build (overflow, `debug_assert`) stay. It is built
+# again only when it changes; Crumpet Market's own code is not optimised, and builds as before.
+# Not more than 1: from 2 on, a library no longer hands out its generic code ready-made, and
+# what Crumpet Market uses of it is made again in here, unoptimised. With the picture library
+# at 3, the tests took more than twice as long as with it at 1.
+[profile.dev.package."*"]
+opt-level = 1
+
 # The decoders behind the store's video player do real work on every frame: built
 # without optimising, as a development build otherwise is, they cannot keep up.
 [profile.dev.package.openh264-sys2]

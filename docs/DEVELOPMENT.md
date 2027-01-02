@@ -92,7 +92,8 @@ run by hand in a checkout of Fetch:
 cargo test -p crumpet-fetch --test live -- --ignored
 ```
 
-Before committing, run what CI runs:
+While working, `python3 scripts/quick.py` runs the tests that go with the files changed
+since main, and no others. Before asking for a review, run what CI runs:
 
 ```sh
 cargo fmt --all && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace
@@ -151,7 +152,7 @@ Releases are built by the `Release` workflow, and made by the maintainer with th
    under "Unreleased" by hand. That section becomes the release's notes.
 3. Change `version` in `Cargo.toml`, run `cargo update --workspace --offline` so
    `Cargo.lock` follows, and commit both.
-4. Push, and wait for CI to pass.
+4. Open a pull request with it, and wait for CI and the merge queue ([MERGING.md](MERGING.md)).
 5. Start the workflow from the Actions page (or `gh workflow run release.yml -f
    version=vX.Y.Z`), on `main`: it refuses any other branch, and pushing a tag starts
    nothing. It checks that the version matches `Cargo.toml`, builds each
@@ -271,6 +272,7 @@ More to read:
 | [DESIGN.md](DESIGN.md) | The design, its trade-offs, and what is still open |
 | [COMPARISON.md](COMPARISON.md) | Crumpet Market next to other stores, feature by feature |
 | [ANDROID.md](ANDROID.md) | Building and running the Android package |
+| [MERGING.md](MERGING.md) | How finished changes are joined, tested once and merged |
 | [PACKAGES.md](PACKAGES.md) | Offering Crumpet Market through winget, Scoop and the AUR |
 | [BROWSER.md](BROWSER.md) | What Crumpet Market asks of Crumpet Browser on a TV |
 | [STORES.md](https://github.com/OnCrumpet/Crumpet-Fetch/blob/main/docs/STORES.md) | Stores people can add, and the format of a signed one (in Fetch) |

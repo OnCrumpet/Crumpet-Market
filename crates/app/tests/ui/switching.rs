@@ -55,6 +55,9 @@ impl Http for Watched {
         }
         DemoHttp.download(url, to, progress)
     }
+    fn fresh(&self, url: &str) -> bool {
+        DemoHttp.fresh(url)
+    }
 }
 
 fn watched(shell: Shell) -> Session {
