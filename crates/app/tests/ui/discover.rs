@@ -1095,7 +1095,16 @@ fn a_row_of_home_that_goes_under_the_categories_holds_back_no_press_there() {
 fn a_tvs_home_that_gets_longer_does_not_carry_the_remote_down_with_its_last_row() {
     let tv = start_with("linux-x64-fedora", Shell::Tv, Some(&no_tips()));
     // (The page gets longer as the remote comes near its end, until there is no more of it.)
-    let last = |tv: &Session| tv.store().get_tv_rows().iter().last().unwrap().apps.row_data(0).unwrap().name;
+    // (What people say of one of today's picks is a tile that says so before the name.)
+    let last = |tv: &Session| {
+        let row = tv.store().get_tv_rows().iter().last().unwrap();
+        let name = row.apps.row_data(0).unwrap().name;
+        if row.title == "What people say" {
+            format!("What people say: {name}")
+        } else {
+            name.to_string()
+        }
+    };
     for _ in 0..20 {
         let name = last(&tv);
         tv.tv_down_to(&name);
@@ -1311,9 +1320,10 @@ fn home_has_a_chart_of_what_is_popular_now() {
         assert_eq!(row.note, "Trending on Flathub, taken in turn");
         // In the store's own order.
         let ids: Vec<String> = row.apps.iter().map(|card| card.id.to_string()).collect();
-        assert_eq!(ids, ["flathub:org.sundial.Sundial", "flathub:io.quillpad.Quillpad", "flathub:org.reelstudio.Reel"]);
+        let expected = ["org.example.Glassbox", "org.sundial.Sundial", "io.quillpad.Quillpad", "org.reelstudio.Reel"];
+        assert_eq!(ids, expected.map(|id| format!("flathub:{id}")));
         if shell == Shell::Desktop {
-            s.activate("Number 2: Quillpad");
+            s.activate("Number 3: Quillpad");
             assert_eq!(s.store().get_app().id, "flathub:io.quillpad.Quillpad");
         }
     }
