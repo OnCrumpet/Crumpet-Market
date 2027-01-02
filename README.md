@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/social-preview.png" width="880" alt="Banner: Crumpet Market, the app store for every app store, beside its Discover page">
+  <img src="docs/social-preview.png" width="880" alt="Banner: Crumpet Market. Every app. Every screen. The app store for every app store, beside its Discover page">
 </p>
 
 <h1 align="center">
@@ -12,7 +12,8 @@ It works on Linux, Windows, macOS and Android, on a desktop, a phone or a TV, wi
 and no tracking. (Formerly Crumpet Store, and before that Bilby.)
 
 <p align="center">
-  <b>One store for all your software, wherever it comes from.</b><br>
+  <b>Every app. Every screen.</b><br>
+  One store for all your software, wherever it comes from.<br>
   Stores, package managers, developers' release pages and torrents, in one place,<br>
   with a plain word on how far each of them can be trusted.<br>
   For Linux, Windows, macOS and Android, on a desktop, a phone or a TV.<br>
@@ -68,6 +69,8 @@ For each app it works out what fits your system, your processor and the kind of
 device you are on, shows only what runs there, and gives it one **Install** button.
 One app is one result, however many sources have it. The
 [full list of sources](#where-apps-come-from) is below.
+[How it works](https://github.com/OnCrumpet/.github/blob/main/profile/README.md#how-it-works) explains
+how an app is found and brought, and how one made for another system runs on yours.
 
 | On a desktop | On a phone | On a TV |
 |:---:|:---:|:---:|

@@ -189,8 +189,9 @@ The classifier is held to a corpus of 169 file names in the styles of Rust targe
 triples, GoReleaser, Electron and Tauri bundlers, Android ABI splits and distribution
 packages (Fetch's `tests/corpus.rs`). On top of it, a property test runs every
 corpus name and 20,000 generated names against every preset and checks two
-guarantees: nothing is ever offered for another system or processor, and every hidden
-file has a reason.
+guarantees: a file the classifier offers is always for this system and a processor the
+device can run, and every hidden file has a reason. What runs through a helper, such as a
+Windows program through Proton, is worked out apart from this, and the page says so.
 
 The engine is deliberately cautious: where a name does not say enough, the file is
 listed under "hidden" with the reason, where it can still be downloaded by choice.
@@ -1021,7 +1022,8 @@ What the tests guarantee, beyond behaviour:
   (`everything_fits_on_the_narrowest_phone`).
 - A settings or library file that cannot be read or written produces a message, never
   a crash.
-- Nothing is ever offered for another system or processor.
+- A file the classifier offers is always for this system and a processor the device can
+  run. What runs through a helper such as Proton is worked out apart from this.
 
 Beyond the tests, the store has been run for real: searches, app pages and installs
 against the live sources on Debian, Fedora, openSUSE and Arch, and the release
