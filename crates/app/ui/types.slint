@@ -940,6 +940,27 @@ export global Dropdown {
     pure callback letter(string) -> bool;
 }
 
+// What is to be chosen as Crumpet OS is installed.
+export struct NewSystemChoice {
+    // 0 a place it can go to, 1 how much room it gets, 2 a passphrase.
+    kind: int,
+    title: string,
+    note: string,
+    on: bool,
+    amount: int,
+    least: int,
+    most: int,
+    typed: string,
+    wrong: bool,
+}
+
+export struct NewSystemButton {
+    key: string,
+    text: string,
+    primary: bool,
+    danger: bool,
+}
+
 export global Store {
     // --- device -----------------------------------------------------------------
     in property <Shell> shell: Shell.desktop;
@@ -1249,6 +1270,29 @@ export global Store {
     in property <int> try-state;
     in property <string> try-note;
     callback try-system();
+    // Crumpet OS, to be installed beside the system in use: 0 nothing to say, 1 its file is
+    // here, 2 it is being installed, 3 how that ended, 4 it is on this computer; in words.
+    in property <int> new-system-state;
+    in property <string> new-system-note;
+    callback open-new-system();
+    // The window that leads through it: what it says, what is to be chosen, and its buttons.
+    // (Everything in it is pressed by its place: the choices first, then the buttons.)
+    in property <bool> new-system-open;
+    in property <string> new-system-title;
+    in property <string> new-system-text;
+    in property <[NewSystemChoice]> new-system-choices;
+    in property <[NewSystemButton]> new-system-buttons;
+    // 0 to 1, or below 0 where there is none.
+    in property <float> new-system-progress: -1;
+    // Which of them the remote is on.
+    in property <int> new-system-at;
+    callback press-new-system(int);
+    // By a step less or more, or (0) to so many.
+    callback size-new-system(int, int);
+    callback type-new-system(string);
+    // In the TV layout: 0 up, 1 down, 2 left, 3 right, 4 OK, 5 Back, 6 what was typed.
+    callback key-new-system(int, string);
+    callback close-new-system();
     callback show-torrent-files();
     // The page that offers to install what a torrent started from this one
     // brought ("" when there is nothing of the kind).
@@ -2243,7 +2287,7 @@ export global Store {
     // On to what followed the control that is gone; false where there is nothing.
     callback focus-past() -> bool;
     // How many windows are open over the page, which have the keyboard to themselves.
-    out property <int> windows: (self.gate != 0 ? 1 : 0) + (self.browser-picker-open ? 1 : 0) + (self.picker-open ? 1 : 0) + (self.system-log-open ? 1 : 0) + (Dropdown.which != 0 ? 1 : 0);
+    out property <int> windows: (self.gate != 0 ? 1 : 0) + (self.browser-picker-open ? 1 : 0) + (self.picker-open ? 1 : 0) + (self.system-log-open ? 1 : 0) + (self.new-system-open ? 1 : 0) + (Dropdown.which != 0 ? 1 : 0);
     // Page Up, Page Down, Home and End on the page in view, which has a scroller of its
     // own: each watches `turn-tick`, and goes to where `turned` says.
     out property <int> turn-tick;

@@ -1286,6 +1286,14 @@ msgctxt "SoundNow"
 msgid "Connecting…"
 msgstr "연결 중…"
 
+msgctxt "DetailsBody"
+msgid "Continue"
+msgstr "계속"
+
+msgctxt "TvShell"
+msgid "Continue"
+msgstr "계속"
+
 msgctxt "CommandBox"
 msgid "Copied"
 msgstr "복사됨"
@@ -2208,6 +2216,10 @@ msgctxt "TvShell"
 msgid "Go back to the previous system"
 msgstr "이전 시스템으로 되돌리기"
 
+msgctxt "DetailsBody"
+msgid "Go on installing {}"
+msgstr "{} 설치 계속하기"
+
 msgctxt "ListenBody"
 msgid "Go on listening"
 msgstr "이어서 듣기"
@@ -2777,6 +2789,10 @@ msgctxt "TvShell"
 msgid "Leave the review at {}"
 msgstr "{}에 리뷰 남기기"
 
+msgctxt "TvNewSystem"
+msgid "Left and Right change it."
+msgstr "왼쪽과 오른쪽 버튼으로 바꿉니다."
+
 msgctxt "TvShell"
 msgid "Left and Right for more apps. OK or Back to close."
 msgstr "좌우로 다른 앱을 보고, OK 또는 뒤로 가기로 닫습니다."
@@ -2792,6 +2808,10 @@ msgstr "간단히"
 msgctxt "ProblemLine"
 msgid "Less info"
 msgstr "간단히"
+
+msgctxt "NewSystemWindow"
+msgid "Less room for Crumpet OS"
+msgstr "Crumpet OS 공간 줄이기"
 
 msgctxt "DesktopShell"
 msgid "Library"
@@ -3125,6 +3145,10 @@ msgstr "비슷한 것 더 보기"
 msgctxt "PluginPanel"
 msgid "More repositories ({})"
 msgstr "저장소 더 보기({})"
+
+msgctxt "NewSystemWindow"
+msgid "More room for Crumpet OS"
+msgstr "Crumpet OS 공간 늘리기"
 
 msgctxt "TvShell"
 msgid "More ways"
@@ -5362,6 +5386,10 @@ msgctxt "ActivityBox"
 msgid "Shared"
 msgstr "공유 중"
 
+msgctxt "DetailsBody"
+msgid "Show"
+msgstr "보기"
+
 msgctxt "Toast"
 msgid "Show"
 msgstr "보기"
@@ -6655,6 +6683,10 @@ msgstr "이름을 입력하고 Enter를 누르거나 프로젝트 링크를 붙�
 msgctxt "TvShell"
 msgid "Type a name, then press OK"
 msgstr "이름을 입력한 다음 OK를 누르세요"
+
+msgctxt "TvNewSystem"
+msgid "Type it with a keyboard"
+msgstr "키보드로 입력하세요"
 
 msgctxt "DetailsBody"
 msgid "UNSUPPORTED ON STEAM DECK"

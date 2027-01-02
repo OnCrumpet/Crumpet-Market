@@ -1436,6 +1436,12 @@ impl App {
             let current = self.current.lock().unwrap();
             let Some(details) = current.details.as_ref() else { return false };
             let id = &details.summary.id;
+            let option = current.release().and_then(|release| release.options.get(index.max(0) as usize));
+            // Crumpet OS is checked against its maker's signature, and asks before it changes
+            // anything (see `new_system`).
+            if option.is_some_and(|option| option.plan.action == crumpet_fetch_install::install::Action::NewSystem) {
+                return false;
+            }
             // A torrent the maker offers is only downloaded: nothing of it runs, so
             // there is nothing here to be warned of. (A torrent from anywhere is
             // another matter, and has its own notice.)

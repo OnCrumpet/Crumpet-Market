@@ -2,6 +2,7 @@
 // and Back (Escape). One thing has focus at a time and it is always obvious which.
 // Every size is a multiple of `u` so the layout looks the same on a 540dp Android TV
 // surface and a 1080p or 4K desktop window.
+import { TvNewSystem } from "new-system.slint";
 import { CategoryFace, CategoryMark } from "categories.slint";
 import { Sounds } from "@CrumpetKit";
 import { Theme } from "theme.slint";
@@ -1584,7 +1585,7 @@ component TvStat inherits VerticalLayout {
 export component TvShell inherits Rectangle {
     // Where the remote is, for a screen reader (see `TvTold`).
     accessible-role: groupbox;
-    accessible-delegate-focus: Store.gate != 0 || Store.show-welcome || Store.system-log-open ? TvTold.top
+    accessible-delegate-focus: Store.gate != 0 || Store.show-welcome || Store.system-log-open || Store.new-system-open ? TvTold.top
         : root.osk || Store.password-ask ? TvTold.keys
         : root.signing != 0 ? TvTold.sign-in
         : root.panel-read ? TvTold.over
@@ -3723,7 +3724,8 @@ export component TvShell inherits Rectangle {
     // (What it brought did not match its maker's checksum: a row to delete it.)
     property <int> c-tdelete: Store.torrent-check == 3 ? 1 : 0;
     // An operating system, tried in a window; or why it can't be.
-    property <int> c-try: Store.try-state > 0 ? 1 : 0;
+    // (Or Crumpet OS, to go on installing: a page has one or the other.)
+    property <int> c-try: Store.try-state > 0 || Store.new-system-state > 0 ? 1 : 0;
     // In groups, each under its heading. This app as it is here: the game it is an
     // add-on to, its run recipe, "did it work?", keeping this version, passing over
     // the update that is waiting, connecting Steam for a Steam game's reviews, and
@@ -3907,6 +3909,7 @@ export component TvShell inherits Rectangle {
         if (i == root.o-tor + root.c-tfiles && root.c-tplace > 0) { return @tr("Show the downloaded files in their folder"); }
         if (i == root.o-tor + root.c-tfiles + root.c-tplace && root.c-toffer > 0) { return @tr("Install from what it brought"); }
         if (i == root.o-tor + root.c-tfiles + root.c-tplace + root.c-toffer && root.c-tdelete > 0) { return @tr("Delete what it brought"); }
+        if (i == root.o-try && root.c-try > 0 && Store.new-system-state > 0) { return Store.new-system-state == 2 || Store.new-system-state == 3 ? @tr("Show") : @tr("Continue"); }
         if (i == root.o-try && root.c-try > 0) { return Store.try-state == 2 ? @tr("Can't be tried in a window here") : @tr("Try it in a window"); }
         return "";
     }
@@ -3921,7 +3924,7 @@ export component TvShell inherits Rectangle {
         if (i == root.o-steam && root.c-steam > 0) { return Store.page-sign-in-state != 0 ? "" : @tr("Already own it on {}? Sign in to see if you can install it here.", root.sign-in-name); }
         if (i == root.o-tor + root.c-tfiles && root.c-tplace > 0) { return Store.torrent-place; }
         if (i == root.o-tor + root.c-tfiles + root.c-tplace + root.c-toffer && root.c-tdelete > 0) { return Store.torrent-check-said; }
-        if (i == root.o-try && root.c-try > 0) { return Store.try-note; }
+        if (i == root.o-try && root.c-try > 0) { return Store.new-system-state > 0 ? Store.new-system-note : Store.try-note; }
         return "";
     }
     // OK in that menu. What only changes something here leaves it open, to be seen
@@ -4014,7 +4017,11 @@ export component TvShell inherits Rectangle {
         } else if (root.m == root.o-tor + root.c-tfiles + root.c-tplace + root.c-toffer && root.c-tdelete > 0) {
             Store.ask-delete-download();
         } else if (root.m == root.o-try && root.c-try > 0) {
-            Store.try-system();
+            if (Store.new-system-state > 0) {
+                Store.open-new-system();
+            } else {
+                Store.try-system();
+            }
         } else if (root.m >= root.o-add && root.m < root.o-news) {
             Store.open(Store.add-ons[root.m - root.o-add].id);
         } else if (root.m >= root.o-news && root.m < root.o-sim) {
@@ -4912,6 +4919,27 @@ export component TvShell inherits Rectangle {
                 // The first start's few words fill the screen: OK or Back has read them.
                 if (event.text == Key.Return || event.text == " " || event.text == Key.Escape || event.text == Key.Back) {
                     Store.dismiss-welcome();
+                }
+                return accept;
+            }
+            // Installing Crumpet OS fills the screen, and takes every key.
+            if (Store.new-system-open && Store.gate == 0 && !Store.password-ask) {
+                if (event.text == Key.UpArrow) {
+                    Store.key-new-system(0, "");
+                } else if (event.text == Key.DownArrow) {
+                    Store.key-new-system(1, "");
+                } else if (event.text == Key.LeftArrow) {
+                    Store.key-new-system(2, "");
+                } else if (event.text == Key.RightArrow) {
+                    Store.key-new-system(3, "");
+                } else if (event.text == Key.Return) {
+                    Store.key-new-system(4, "");
+                } else if (event.text == Key.Escape || event.text == Key.Back) {
+                    Store.key-new-system(5, "");
+                } else if (event.text == Key.Backspace) {
+                    Store.key-new-system(6, "");
+                } else if (!event.modifiers.control && !event.modifiers.alt && !event.modifiers.meta && event.text >= " ") {
+                    Store.key-new-system(6, event.text);
                 }
                 return accept;
             }
@@ -12314,6 +12342,13 @@ export component TvShell inherits Rectangle {
         }
     }
     // ---- what a system or firmware update printed: the whole screen, read with the remote ----
+    if Store.new-system-open && Store.gate == 0 && !Store.password-ask : TvNewSystem {
+        x: 0;
+        y: 0;
+        width: parent.width;
+        height: parent.height;
+        u: root.u;
+    }
     if Store.system-log-open && Store.gate == 0 && !Store.password-ask : Rectangle {
         x: 0;
         y: 0;

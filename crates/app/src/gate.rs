@@ -92,6 +92,9 @@ pub(crate) enum Guarded {
     News(crate::device::SystemPart, String),
     /// Installing what something needs first (see `App::first_asked`), once the PIN is given.
     First,
+    /// Looking at the disks for Crumpet OS, and then installing or removing it, once the
+    /// PIN is given.
+    NewSystem,
     /// Installing every favourite that is not here, once the PIN is given.
     Favourites,
     /// Turning on a source of apps the system ships switched off, once the PIN is given.
@@ -438,25 +441,31 @@ impl App {
         self.next_question(ui);
     }
 
+    /// The person wants the device to restart.
+    pub(crate) fn restart_now(&self, ui: &AppWindow) {
+        // Not in the middle of an update: the device going off then can leave
+        // the system half changed.
+        if self.working(ui) {
+            return self.toast(ui, "Something is still being installed. Restart when it has finished.", true);
+        }
+        match (self.restart)() {
+            Ok(()) => self.toast(ui, "Restarting…", false),
+            Err(e) => {
+                self.toast(ui, &format!("Couldn't restart from here ({e}). Restart from your system's menu."), true)
+            }
+        }
+    }
+
     /// The answer to "are you 18 or over?". A yes is remembered; a no changes nothing.
     /// And that to every other question there is.
     fn take_answer_to_gate(self: &Arc<Self>, ui: &AppWindow, yes: bool) {
         if matches!(*self.pending.lock().unwrap(), Some(Guarded::Restart)) {
             *self.pending.lock().unwrap() = None;
             self.close_gate(ui);
-            // Not in the middle of an update: the device going off then can leave
-            // the system half changed.
-            if yes && self.working(ui) {
-                self.toast(ui, "Something is still being installed. Restart when it has finished.", true);
-                return;
+            if yes {
+                return self.restart_now(ui);
             }
-            match yes.then(|| (self.restart)()) {
-                Some(Ok(())) => self.toast(ui, "Restarting…", false),
-                Some(Err(e)) => {
-                    self.toast(ui, &format!("Couldn't restart from here ({e}). Restart from your system's menu."), true)
-                }
-                None => self.toast(ui, "It will run after the next restart.", false),
-            }
+            self.toast(ui, "It will run after the next restart.", false);
             return;
         }
         let first = match &*self.pending.lock().unwrap() {
@@ -833,6 +842,7 @@ impl App {
                 *self.install_cleared.lock().unwrap() = Some("install:browser".to_string());
                 self.open_on_tv(ui, url);
             }
+            Guarded::NewSystem => self.new_system_allowed(ui),
             Guarded::Favourites => {
                 *self.install_cleared.lock().unwrap() = Some("install:favourites".to_string());
                 self.install_favourites(ui);

@@ -1286,6 +1286,14 @@ msgctxt "SoundNow"
 msgid "Connecting…"
 msgstr "正在连接…"
 
+msgctxt "DetailsBody"
+msgid "Continue"
+msgstr "继续"
+
+msgctxt "TvShell"
+msgid "Continue"
+msgstr "继续"
+
 msgctxt "CommandBox"
 msgid "Copied"
 msgstr "已复制"
@@ -2208,6 +2216,10 @@ msgctxt "TvShell"
 msgid "Go back to the previous system"
 msgstr "退回到之前的系统"
 
+msgctxt "DetailsBody"
+msgid "Go on installing {}"
+msgstr "继续安装 {}"
+
 msgctxt "ListenBody"
 msgid "Go on listening"
 msgstr "继续收听"
@@ -2777,6 +2789,10 @@ msgctxt "TvShell"
 msgid "Leave the review at {}"
 msgstr "在 {} 留下评价"
 
+msgctxt "TvNewSystem"
+msgid "Left and Right change it."
+msgstr "按左右键更改。"
+
 msgctxt "TvShell"
 msgid "Left and Right for more apps. OK or Back to close."
 msgstr "左右键查看更多应用，按 OK 或返回关闭。"
@@ -2792,6 +2808,10 @@ msgstr "收起信息"
 msgctxt "ProblemLine"
 msgid "Less info"
 msgstr "收起信息"
+
+msgctxt "NewSystemWindow"
+msgid "Less room for Crumpet OS"
+msgstr "减少 Crumpet OS 的空间"
 
 msgctxt "DesktopShell"
 msgid "Library"
@@ -3125,6 +3145,10 @@ msgstr "更多类似的"
 msgctxt "PluginPanel"
 msgid "More repositories ({})"
 msgstr "更多软件库（{}）"
+
+msgctxt "NewSystemWindow"
+msgid "More room for Crumpet OS"
+msgstr "增加 Crumpet OS 的空间"
 
 msgctxt "TvShell"
 msgid "More ways"
@@ -5362,6 +5386,10 @@ msgctxt "ActivityBox"
 msgid "Shared"
 msgstr "已分享"
 
+msgctxt "DetailsBody"
+msgid "Show"
+msgstr "查看"
+
 msgctxt "Toast"
 msgid "Show"
 msgstr "查看"
@@ -6655,6 +6683,10 @@ msgstr "输入名称并按 Enter，或粘贴项目链接。仅列出能在此设
 msgctxt "TvShell"
 msgid "Type a name, then press OK"
 msgstr "输入名称，然后按 OK"
+
+msgctxt "TvNewSystem"
+msgid "Type it with a keyboard"
+msgstr "请用键盘输入"
 
 msgctxt "DetailsBody"
 msgid "UNSUPPORTED ON STEAM DECK"

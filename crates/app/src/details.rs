@@ -452,6 +452,8 @@ impl App {
                         app.show_sharing(ui);
                         // An operating system: whether it can be tried in a window here.
                         app.load_try(ui, generation);
+                        // Crumpet OS: how far installing it is.
+                        app.load_new_system(ui, generation);
                         app.load_safety(about_id.clone(), generation);
                         app.load_similar(generation);
                         app.load_news(generation);
@@ -668,6 +670,8 @@ impl App {
         store.set_torrent_offer(SharedString::new());
         store.set_try_state(0);
         store.set_try_note(SharedString::new());
+        store.set_new_system_state(0);
+        store.set_new_system_note(SharedString::new());
         store.set_torrent_detail(SharedString::new());
         store.set_torrent_files(ModelRc::default());
         store.set_torrent_files_more(0);

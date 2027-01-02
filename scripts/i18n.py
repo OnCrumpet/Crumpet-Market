@@ -32,6 +32,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APP = os.path.join(ROOT, "crates/app")
 # Messages the code puts together from parts, which no one literal holds.
 PUT_TOGETHER = [
+    # What Crumpet OS's installer is doing while it says nothing of it (`new_system::At`).
+    "Working…",
     # The order of the Library's page of a store (`shelf.rs`): too short a text to be found.
     "A to Z",
     # The source of apps fetched from their makers' own websites.
