@@ -2090,6 +2090,12 @@ export global CardSaid {
     public pure function brief-of(app: AppCard) -> string {
         app.rating != "" ? app.rating-mark : CardSaid.thought(app)
     }
+    // Of an add-on: when it came out or will, and that it is only the music. (That it is
+    // an add-on, the list it stands in says.)
+    public pure function added(app: AppCard) -> string {
+        CardSaid.joined(app.adds-as == @tr("Soundtrack") ? app.adds-as : "",
+            app.released != "" ? (app.to-come ? @tr("Comes out {}", app.released) : @tr("Came out {}", app.released)) : app.to-come ? @tr("Not out yet") : "")
+    }
     // Two things on one line, or the one of them there is.
     public pure function joined(first: string, second: string) -> string {
         first != "" && second != "" ? first + "  ·  " + second : first + second
@@ -2097,7 +2103,7 @@ export global CardSaid {
     // `about`: with its summary, where there is no other place to hear it.
     public pure function of(app: AppCard, about: bool) -> string {
         CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(
-            app.matched != "" ? app.matched + ": " + app.matched-what : app.picked-for,
+            CardSaid.and(app.adds-as != "" && app.adds-to != "" ? app.adds-as + ": " + app.adds-to : app.adds-as, app.matched != "" ? app.matched + ": " + app.matched-what : app.picked-for),
             app.has-update ? @tr("Update available") : app.installed && !app.recent ? @tr("Installed") : ""),
             app.alert),
             app.tested),
@@ -2129,6 +2135,49 @@ export global CheckSaid {
 
 // What a card shows, at sizes the layout gives it: the desktop's grid and the TV's
 // rows use the same card, the TV's larger and with fewer words to a line.
+// What an add-on is, beside its name: "Add-on"; and, where its game does not stand over
+// it, which game it is for.
+export component AddsTag inherits Rectangle {
+    in property <AppCard> app;
+    in property <length> font-size: Theme.text-tiny;
+    visible: root.app.adds-as != "";
+    height: words.preferred-height + 4px;
+    preferred-width: words.preferred-width + 12px;
+    min-width: 0px;
+    max-width: self.preferred-width;
+    border-radius: Theme.corner-small;
+    background: Theme.surface-2;
+    words := Text {
+        x: 6px;
+        width: parent.width - 12px;
+        height: parent.height;
+        text: AddsSaid.of(root.app);
+        color: Theme.text-dim;
+        font-size: root.font-size;
+        font-weight: 600;
+        vertical-alignment: center;
+        overflow: elide;
+        accessible-role: none;
+    }
+}
+
+export global AddsSaid {
+    public pure function of(app: AppCard) -> string {
+        app.under || app.adds-to == "" ? app.adds-as : app.adds-as + "  ·  " + app.adds-to
+    }
+}
+
+// From a game down to the add-on under it: a line that turns towards the add-on's row,
+// and goes on where another follows.
+export component UnderLine inherits Rectangle {
+    // How far over its own top the row above ends.
+    in property <length> above;
+    in property <bool> goes-on;
+    accessible-role: none;
+    Rectangle { x: parent.width * 0.5; y: -root.above; width: 2px; height: root.above + (root.goes-on ? parent.height : parent.height / 2 + 1px); background: Theme.stroke; }
+    Rectangle { x: parent.width * 0.5; y: parent.height / 2 - 1px; width: parent.width * 0.5 - 6px; height: 2px; background: Theme.stroke; }
+}
+
 // Why a search found an app: the kind of match in small capitals, then what matched.
 export component WhyLine inherits HorizontalLayout {
     in property <AppCard> app;
@@ -2582,6 +2631,34 @@ export component AppArtCard inherits ArtCard {
     }
 }
 
+// Large cards for the things that add to an app, as many beside each other as there is
+// room for, each row as high as its highest.
+export component AddOnCards inherits Rectangle {
+    in property <[AppCard]> cards;
+    // How many are shown.
+    in property <int> most: root.cards.length;
+    property <length> gap: 14px;
+    property <int> across: max(1, floor((self.width + root.gap) / (270px + root.gap)));
+    property <length> card-w: min(400px, (self.width - (root.across - 1) * root.gap) / root.across);
+    property <int> shown: min(root.most, root.cards.length);
+    height: rows.preferred-height;
+    rows := VerticalLayout {
+        width: root.width;
+        spacing: root.gap;
+        for row in ceil(root.shown / root.across) : HorizontalLayout {
+            alignment: start;
+            spacing: root.gap;
+            for column in min(root.across, root.shown - row * root.across) : AppArtCard {
+                width: root.card-w;
+                app: root.cards[row * root.across + column];
+                facts: CardSaid.added(self.app);
+                lines: 3;
+                clicked => { Store.open(self.app.id); }
+            }
+        }
+    }
+}
+
 // What a row says of its app: on a phone, and on a desktop in a small window.
 component RowWords inherits HorizontalLayout {
     in property <AppCard> app;
@@ -2612,6 +2689,7 @@ component RowWords inherits HorizontalLayout {
             // (Not beside the pill: together they left a phone no room for the name.
             // That it did not work is worth more than a sale or a new version.)
             if app.tested != "" && (app.tested-bad || pill.says == 0) : VerticalLayout { alignment: center; TestedBadge { app: root.app; narrow: true; } }
+            if app.under : VerticalLayout { alignment: center; AddsTag { app: root.app; } }
             pill := CornerPill { app: root.app; font-size: Theme.text-tiny; silent: root.app.tested-bad; }
         }
         // In a search, why this app was found, on a line of its own.
@@ -2644,6 +2722,10 @@ export component AppRow inherits Rectangle {
     in property <AppCard> app;
     // The first row of a panel has no line above it: the panel's edge is there.
     in property <bool> first;
+    // Another add-on of the same game follows this one.
+    in property <bool> goes-on;
+    // An add-on under its game stands in from the edge, by a line from the game to it.
+    property <length> inset: app.under ? 30px : 0px;
     callback clicked;
     height: CardLook.row-height(app);
     background: ta.pressed ? Theme.surface-2 : CardLook.background(app);
@@ -2655,11 +2737,17 @@ export component AppRow inherits Rectangle {
         clicked => { root.clicked(); }
     }
     if !root.first : Rectangle {
+        x: root.inset;
+        width: parent.width - self.x;
         y: 0;
         height: 1px;
         background: Theme.stroke;
     }
-    RowWords { app: root.app; ground: root.background; }
+    if app.under : UnderLine { x: 8px; width: 24px; height: parent.height; goes-on: root.goes-on; }
+    HorizontalLayout {
+        padding-left: root.inset;
+        RowWords { app: root.app; ground: root.background; }
+    }
 }
 
 // A search's result on a desktop, one to a line, as wide as the page: what it is and
@@ -2736,6 +2824,7 @@ export component ResultRow inherits Rectangle {
                 spacing: 8px;
                 alignment: start;
                 Text { text: app.name; color: CardLook.quiet(app) ? Theme.text-dim : Theme.text; font-size: 16px; font-weight: 600; overflow: elide; }
+                if app.adds-as != "" : VerticalLayout { alignment: center; AddsTag { app: root.app; } }
                 if app.tested != "" : VerticalLayout { alignment: center; TestedBadge { app: root.app; } }
             }
             if app.matched != "" : WhyLine { app: root.app; font-size: Theme.text-small; }

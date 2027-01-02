@@ -1,38 +1,30 @@
 //! What Crumpet Fetch can find and Crumpet Market has no page, button or switch for yet. It
 //! stays off, so that nothing is offered that cannot be installed from here. Whoever builds
-//! the interface for one takes its line out.
+//! the interface for one takes its line out. (Another Crumpet app may have put one in the
+//! library they share: it is listed, and neither opened nor asked about.)
 
-use crumpet_fetch::model::SourceKind;
-use crumpet_fetch::platform::Os;
+use crumpet_fetch::library::InstalledApp;
+use crumpet_fetch::model::{AppId, SourceKind};
 
-/// The sources of `os` that are left out: not searched, and not in the lists to choose from.
-pub(crate) fn sources(os: Os) -> Vec<SourceKind> {
-    let mut all = vec![
-        // What players and others made for a game or an app.
-        SourceKind::AddOns,
-        SourceKind::Extensions,
-        // Apps for a home server.
-        SourceKind::Server,
-        // AI models.
-        SourceKind::HuggingFace,
-        // More places for apps, and fonts.
-        SourceKind::Scoop,
-        SourceKind::AppImageHub,
-        SourceKind::DebGet,
-        SourceKind::Obtainium,
-        SourceKind::Fonts,
-        SourceKind::Sparkle,
-    ];
-    // (On a Mac it has been here all along; its programs for Linux are new.)
-    if os == Os::Linux {
-        all.push(SourceKind::Homebrew);
-    }
-    all
+/// The sources that are left out: not searched, and not in the lists to choose from.
+pub(crate) const SOURCES: [SourceKind; 3] = [
+    // Its games need a sign-in of their own.
+    SourceKind::Itch,
+    // What other launchers on this device installed.
+    SourceKind::Elsewhere,
+    // Games that cost nothing, each opening its own page on a website.
+    SourceKind::FreeToGame,
+];
+
+/// Is this one of them?
+pub(crate) fn is(kind: SourceKind) -> bool {
+    SOURCES.contains(&kind)
 }
 
-/// Is this one of them, on `os`?
-pub(crate) fn is(kind: SourceKind, os: Os) -> bool {
-    sources(os).contains(&kind)
+/// Does nobody here look for newer versions of it, so that nobody says it is up to date? So of
+/// what has none any more, and of what the Crumpet app that installed it looks after.
+pub(crate) fn unwatched(app: &InstalledApp) -> bool {
+    app.without_updates() || AppId::parse(&app.id).is_some_and(|id| is(id.source))
 }
 
 #[cfg(test)]
@@ -41,7 +33,7 @@ mod tests {
     use crumpet_fetch::platform::{Platform, PRESETS};
     use crumpet_fetch_install::install::Dirs;
 
-    /// Of the sources a real device has, none of these is asked. Homebrew stays on a Mac.
+    /// Of the sources a real device has, none of these is asked.
     #[test]
     fn none_of_them_is_asked_on_any_device() {
         let root = std::env::temp_dir().join(format!("crumpet-not-yet-{}", std::process::id()));
@@ -58,16 +50,13 @@ mod tests {
             config: root.join("config"),
             desktop: None,
         };
-        let mut held_back = 0;
         for preset in PRESETS {
             let Some(platform) = Platform::preset(preset) else { continue };
             let catalog = crate::settings::make_catalog(&platform, false, false, &Default::default(), "", &dirs);
-            let asked = catalog.active_sources();
-            assert!(!asked.iter().any(|kind| is(*kind, platform.os)), "{preset}: {asked:?}");
-            assert_eq!(asked.contains(&SourceKind::Homebrew), platform.os == Os::MacOs, "{preset}");
-            held_back += catalog.available_sources().iter().filter(|kind| is(**kind, platform.os)).count();
+            let there = catalog.available_sources();
+            assert!(there.len() > 1, "{preset}: {there:?}");
+            assert!(!there.iter().any(|kind| is(*kind)), "{preset}: {there:?}");
         }
-        assert!(held_back > 0, "there is something to hold back");
         let _ = std::fs::remove_dir_all(root);
     }
 }

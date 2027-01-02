@@ -8,7 +8,7 @@
 //! [Tried with a real account on Arch: signing in, the list, one small game, signing out.
 //! Not with one on Windows, macOS or a TV.]
 
-use crate::accounts::{close_signin_window, ViaBrowser, SIGNIN_WINDOW};
+use crate::accounts::{close_signin_window, ViaBrowser, READING, SIGNIN_WINDOW};
 use crate::i18n::trn;
 use crate::{App, AppWindow, Shell, Store};
 use crumpet_fetch::account::EpicAccount;
@@ -71,23 +71,12 @@ impl App {
         }
         store.set_epic_state(if phone { 3 } else { 1 });
         self.forget_hand_back(HAND_BACK);
-        let me = self.clone();
+        let (me, reader) = (self.clone(), self.clone());
         let ask = move |app: &App| -> crumpet_fetch::Result<Option<(String, EpicAccount)>> {
-            let mut going = || app.epic_goes_on(generation);
+            let going = || app.epic_goes_on(generation);
             let asked = match via_browser {
                 _ if phone => match app.phones_answer(What::Epic, &going)? {
-                    Some(code) => {
-                        // The codes have done their work; what follows takes a moment.
-                        app.sign_in_asked();
-                        app.on_ui(|ui| {
-                            let store = ui.global::<Store>();
-                            // (Unless Back was pressed just now.)
-                            if store.get_epic_state() == 3 {
-                                store.set_epic_state(1);
-                            }
-                        });
-                        ViaBrowser::Answered(HandedBack::Code(code))
-                    }
+                    Some(code) => ViaBrowser::Answered(HandedBack::Code(code)),
                     None => return Ok(None),
                 },
                 true => app.ask_browser(HAND_BACK, &epic_account::browser_args, &going),
@@ -109,6 +98,29 @@ impl App {
                         None => return Ok(None),
                     }
                 }
+            };
+            app.reading(
+                move |app| app.epic_goes_on(generation),
+                |store| {
+                    store.set_reading_count(0);
+                    store.set_epic_reading_behind(false);
+                    store.set_epic_state(READING);
+                },
+            );
+            // (A large library takes minutes: how much of it has come is shown as it comes.)
+            let mut shown = 0;
+            let mut going = || {
+                let read = legendary::read_so_far(&app.dirs);
+                if read != shown {
+                    shown = read;
+                    let app = reader.clone();
+                    reader.on_ui(move |ui| {
+                        if app.epic_goes_on(generation) {
+                            ui.global::<Store>().set_reading_count(read as i32);
+                        }
+                    });
+                }
+                app.epic_goes_on(generation)
             };
             match legendary::sign_in(app.catalog().http().as_ref(), &app.dirs, &code, &mut going) {
                 Err(Error::Cancelled) => Ok(None),

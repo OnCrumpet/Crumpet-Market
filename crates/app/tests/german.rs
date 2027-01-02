@@ -101,6 +101,11 @@ fn every_page_is_in_german() {
     app.open(&ui, "github:tidewave/tidewave");
     look("app page");
     app.close_details(&ui);
+    // An AI model: what it is, with its size in it, is Crumpet's own text.
+    app.open(&ui, "hf:heronmark/Heron-1.2B-Instruct-GGUF");
+    assert!(store.get_app().summary.starts_with("Ein KI-Modell"), "{}", store.get_app().summary);
+    look("an AI model's page");
+    app.close_details(&ui);
     // An app whose reviews are in English: each says so, and can be translated. The
     // first time that needs a language pack, and the person is asked before one is
     // fetched; a no fetches nothing and leaves the review as it was written.

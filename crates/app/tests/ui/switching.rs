@@ -6,6 +6,7 @@ use crumpet_fetch::demo::DemoHttp;
 use crumpet_fetch::http::Http;
 use crumpet_fetch::meta::{two_step::TwoStep, Credit, Matched, Meta};
 use crumpet_market::{CompareRow, SourceTab};
+use slint::{ModelRc, VecModel};
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -13,12 +14,12 @@ fn wait(ms: u64) {
     i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(ms));
 }
 
-type Look = Rc<dyn Fn(&str)>;
+pub(crate) type Look = Rc<dyn Fn(&str)>;
 
 thread_local! {
     /// Called as a source is being asked, before it answers: what is on the page then.
     /// (Under test the asking is done inline, so that this is the middle of it.)
-    static LOOK: std::cell::RefCell<Option<Look>> = const { std::cell::RefCell::new(None) };
+    pub(crate) static LOOK: std::cell::RefCell<Option<Look>> = const { std::cell::RefCell::new(None) };
     /// Whether nothing answers just now.
     static CUT_OFF: Cell<bool> = const { Cell::new(false) };
     /// Whether what is fetched breaks off, and is looked at when it does.
@@ -43,6 +44,14 @@ impl Http for Watched {
         }
         DemoHttp.get(url)
     }
+    fn get_private(&self, url: &str) -> crumpet_fetch::Result<String> {
+        look(url);
+        DemoHttp.get_private(url)
+    }
+    fn get_signed(&self, url: &str, authorization: &str) -> crumpet_fetch::Result<String> {
+        look(url);
+        DemoHttp.get_signed(url, authorization)
+    }
     fn download(
         &self,
         url: &str,
@@ -57,9 +66,14 @@ impl Http for Watched {
     }
 }
 
-fn watched(shell: Shell) -> Session {
-    let made: crumpet_market::CatalogFactory = Arc::new(|platform, _, _, _| {
-        Arc::new(crumpet_fetch::Catalog::new(platform.clone(), Arc::new(Watched), crumpet_fetch::demo::index()))
+/// (What is sent rather than asked for gets no answer at all: Steam has no code to scan.)
+pub(crate) fn watched(shell: Shell) -> Session {
+    asking(shell, Arc::new(Watched))
+}
+
+fn asking(shell: Shell, http: Arc<dyn Http>) -> Session {
+    let made: crumpet_market::CatalogFactory = Arc::new(move |platform, _, _, _| {
+        Arc::new(crumpet_fetch::Catalog::new(platform.clone(), http.clone(), crumpet_fetch::demo::index()))
     });
     CATALOG.with(|catalog| *catalog.borrow_mut() = Some(made));
     let s = start("linux-x64-arch", shell);
@@ -167,8 +181,7 @@ fn what_is_said_of_this_computer_stays_when_the_source_is_changed() {
 fn what_others_say_of_a_game_stays_while_its_next_source_is_asked() {
     use crumpet_fetch::made::{Kind, Made, Part};
     for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
-        let s = watched(shell);
-        let other = lumen(&s);
+        let (s, other) = almanac(shell);
         let here = s.store().get_app().id.to_string();
         let mut found = crumpet_fetch::meta::Meta::default();
         let credit = crumpet_fetch::meta::Credit {
@@ -228,6 +241,73 @@ fn what_others_say_of_a_game_stays_while_its_next_source_is_asked() {
         // (Nothing is installed: once its files have been looked for, nothing is said of them.)
         let made = s.store().get_borrowed_facts().iter().any(|fact| fact.value == "NVIDIA DLSS");
         assert!(!made, "{shell:?}: what is not there any more is taken away");
+    }
+}
+
+/// A made-up app of this test's own, on GitHub and on Flathub: what the made-up network
+/// says of two other apps, under its ids.
+struct Almanac;
+
+const ALMANAC: [(&str, &str); 2] =
+    [("lumen-labs/almanac", "lumen-labs/lumen"), ("org.halyard.Almanac", "io.quillpad.Quillpad")];
+
+impl Http for Almanac {
+    fn get(&self, url: &str) -> crumpet_fetch::Result<String> {
+        let asked = ALMANAC.iter().fold(url.to_string(), |url, (here, there)| url.replace(here, there));
+        let said = Watched.get(&asked)?;
+        Ok(ALMANAC.iter().fold(said, |said, (here, there)| said.replace(there, here)))
+    }
+    fn download(
+        &self,
+        url: &str,
+        to: &std::path::Path,
+        progress: &mut dyn FnMut(u64, Option<u64>) -> bool,
+    ) -> crumpet_fetch::Result<String> {
+        Watched.download(url, to, progress)
+    }
+}
+
+/// Its page on GitHub, and its id on Flathub. (Which entries are one app is known to the whole
+/// program: another test's search may take the made-up network's own apps apart meanwhile.)
+fn almanac(shell: Shell) -> (Session, String) {
+    use crumpet_fetch::merge::Member;
+    let (first, other) = ("github:lumen-labs/almanac", "flathub:org.halyard.Almanac");
+    let s = asking(shell, Arc::new(Almanac));
+    let member = |id: &str, label: &str, named_by| Member { id: id.into(), label: label.into(), named_by };
+    let one = vec![member(first, "GitHub", vec![other.to_string()]), member(other, "Flathub", Vec::new())];
+    crumpet_fetch::merge::restore(vec![one]);
+    s.app.open(&s.ui, first);
+    assert_eq!(s.store().get_app().id, first, "{shell:?}");
+    (s, other.to_string())
+}
+
+/// The add-ons stay on the page until the source chosen has said which it has: taken down for
+/// that moment, they threw a TV's remote off their tab.
+#[test]
+fn add_ons_stay_while_another_source_is_asked_for_its_own() {
+    for shell in [Shell::Desktop, Shell::Tv] {
+        let (s, other) = almanac(shell);
+        let card = s.store().get_app();
+        s.store().set_add_ons(ModelRc::new(VecModel::from(vec![card.clone()])));
+        s.store().set_made_for_it(ModelRc::new(VecModel::from(vec![card])));
+        let during: Rc<std::cell::RefCell<Vec<(usize, usize)>>> = Rc::default();
+        let (seen, ui, to) = (during.clone(), s.ui.as_weak(), other.clone());
+        LOOK.with(|look| {
+            *look.borrow_mut() = Some(Rc::new(move |_| {
+                let ui = ui.unwrap();
+                let store = ui.global::<Store>();
+                if store.get_app().id == to.as_str() {
+                    seen.borrow_mut().push((store.get_add_ons().row_count(), store.get_made_for_it().row_count()));
+                }
+            }))
+        });
+        s.store().invoke_switch_source(other.as_str().into());
+        LOOK.with(|look| *look.borrow_mut() = None);
+        assert_eq!(s.store().get_app().id, other.as_str(), "{shell:?}");
+        assert_eq!(during.borrow().first(), Some(&(1, 1)), "{shell:?}");
+        assert!(s.store().get_add_ons_free(), "{shell:?}: Flathub's are not sold");
+        // Then they are those of the source that was chosen: it has none that others made.
+        assert_eq!(s.store().get_made_for_it().row_count(), 0, "{shell:?}");
     }
 }
 
@@ -635,8 +715,10 @@ fn compare_says_what_the_sources_differ_in() {
         let version = shown.iter().find(|row| row.name == "Version").expect("their versions differ");
         for (id, is) in [("pacman:relay", "2.1.0-1"), ("github:relay-app/relay", "1.16.0")] {
             let at = sources.iter().position(|source| source.id == id).expect(id);
-            let said = version.cells.row_data(at).unwrap().text;
-            assert_eq!(said.trim_start_matches('v'), is, "{shell:?}: {id}");
+            let cell = version.cells.row_data(at).unwrap();
+            assert_eq!(cell.text.trim_start_matches('v'), is, "{shell:?}: {id}");
+            let mark = if id.starts_with("pacman") { 1 } else { 2 };
+            assert_eq!(cell.mark, mark, "{shell:?}: {id}: the newest has the tick, an older one is to be minded");
             if shell == Shell::Tv {
                 // The remote goes to it, and its facts are on the right.
                 (0..sources.len()).for_each(|_| s.press(Key::UpArrow));
@@ -714,6 +796,32 @@ fn a_source_is_chosen_in_compare() {
         head.invoke_accessible_default_action();
         assert_eq!(s.store().get_app().id.as_str(), other, "{shell:?}");
     }
+}
+
+/// Android would keep an F-Droid app apart. On a Linux it does not, so Compare does not say
+/// it is sandboxed there.
+#[test]
+fn compare_does_not_say_an_android_app_is_sandboxed_on_a_linux() {
+    // (Nobody answers for this one: what kind of place each source is, is known all the same.)
+    let android = "fdroid:org.halyard.tidebook";
+    let member = |id: &str, label: &str| crumpet_fetch::merge::Member {
+        id: id.into(),
+        label: label.into(),
+        named_by: Vec::new(),
+    };
+    crumpet_fetch::merge::restore(vec![vec![
+        member(android, "F-Droid"),
+        member("flathub:org.halyard.Tidebook", "Flathub"),
+    ]]);
+    let s = start("linux-x64-arch+android", Shell::Desktop);
+    s.app.open(&s.ui, android);
+    s.store().invoke_open_compare();
+    let sources: Vec<String> = s.store().get_compare_sources().iter().map(|source| source.id.to_string()).collect();
+    let at = sources.iter().position(|id| id == android).unwrap_or_else(|| panic!("no column for it: {sources:?}"));
+    let rows = rows(&s);
+    // (Said of both, it would be in the line of what is the same at each, and no row.)
+    let sandbox = rows.iter().find(|row| row.name == "Sandbox").expect("it is said of Flathub's alone");
+    assert_eq!(sandbox.cells.row_data(at).unwrap().text, "");
 }
 
 /// As many sources are tabs as there is room for, by the width they really take, with

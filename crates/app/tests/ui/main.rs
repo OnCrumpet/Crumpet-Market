@@ -23,6 +23,8 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
 
 mod accounts;
+mod add_ons;
+mod ai_models;
 mod carried;
 mod details;
 mod device;
@@ -50,6 +52,7 @@ mod reopening;
 mod reviews;
 mod sales;
 mod search;
+mod servers;
 mod settings;
 mod shelf;
 mod sideways;
@@ -217,6 +220,11 @@ fn start_on(
                 Some(preset) => (preset, true),
                 None => (preset, false),
             };
+            // With this much memory, for the AI models ("+16-gb").
+            let (preset, memory) = match preset.strip_suffix("-gb").and_then(|rest| rest.rsplit_once('+')) {
+                Some((preset, gigabytes)) => (preset, gigabytes.parse::<u64>().ok()),
+                None => (preset, None),
+            };
             // A Linux computer with snapd.
             let (preset, snap) = match preset.strip_suffix("+snapd") {
                 Some(preset) => (preset, true),
@@ -248,6 +256,10 @@ fn start_on(
             if multilib_off {
                 platform.linux.as_mut().unwrap().multilib_off = true;
             }
+            platform.memory = memory.map(|gigabytes| crumpet_fetch::memory::Memory {
+                ram: gigabytes * crumpet_fetch::memory::GB,
+                graphics: crumpet_fetch::memory::Graphics::Unknown,
+            });
             platform
         }),
         shell: Some(shell),
@@ -360,6 +372,9 @@ fn start_on(
             }))
         })),
         host,
+        place: PLACE.with(|given| given.borrow().clone()),
+        reach: REACH.with(|given| given.borrow().clone()),
+        sunshine: SUNSHINE.with(|given| given.borrow().clone()),
         steam_libraries: STEAM_LIBRARY.with(|libraries| {
             let given = libraries.borrow().clone();
             // A test's own Steam is here, whatever the computer it runs on has.
@@ -409,6 +424,16 @@ thread_local! {
     /// What makes the catalog of the next store this test starts, where the made-up one is
     /// not enough. (Unset: the made-up one.)
     static CATALOG: std::cell::RefCell<Option<crumpet_market::CatalogFactory>> = const { std::cell::RefCell::new(None) };
+}
+
+thread_local! {
+    /// Where the next store this test starts runs home server apps, for the test to look at.
+    static PLACE: std::cell::RefCell<Option<Arc<dyn crumpet_fetch_install::servers::Place>>> =
+        const { std::cell::RefCell::new(None) };
+    static SUNSHINE: std::cell::RefCell<Option<Arc<dyn crumpet_fetch_install::servers::sunshine::Host>>> =
+        const { std::cell::RefCell::new(None) };
+    static REACH: std::cell::RefCell<Option<Arc<dyn crumpet_fetch_install::servers::Reach>>> =
+        const { std::cell::RefCell::new(None) };
 }
 
 /// A store that has been opened before (the first-run welcome is out of the way).
@@ -480,6 +505,14 @@ impl Session {
         self.store().set_page(6);
         self.store().invoke_open_plugin(id.into());
         assert_eq!(self.store().get_plugins_view(), 2, "{id} has a page");
+    }
+
+    /// Sign in to Steam the second way, in the window. (The demo's Steam says yes to the code
+    /// at once, so the step with both is put up by hand.)
+    fn steam_on_its_page(&self) {
+        self.store().set_steam_state(3);
+        remote::settle();
+        self.click("Open Steam's page");
     }
 
     /// Press the element with this accessible label: a real pointer press at its centre

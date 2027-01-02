@@ -1721,6 +1721,61 @@ fn a_later_answer_moves_no_result_from_under_somebody_who_is_among_them() {
     }
 }
 
+/// An add-on that is found late goes under its game, but not between what somebody is among:
+/// it then stands by itself, after them.
+#[test]
+fn an_add_on_that_comes_late_goes_after_what_somebody_is_among() {
+    use crumpet_fetch::catalog::SearchOutcome;
+    let app = |id: &str, name: &str| AppSummary::new(AppId::parse(id).unwrap(), name);
+    let (game, other) = (app("steam:4100040", "Small Orchard"), app("flathub:org.example.Harbor", "Harbor"));
+    let mut add_on = app("steam:4100041", "Lantern Season");
+    add_on.adds_to = Some(crumpet_fetch::model::AddsTo { id: game.id.clone(), name: game.name.clone() });
+    let first = SearchOutcome { apps: vec![game.clone(), other.clone()], ..Default::default() };
+    let whole = SearchOutcome { apps: vec![add_on, game, other], ..Default::default() };
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        for held in [false, true] {
+            let s = start("linux-x64-arch", shell);
+            let store = s.store();
+            store.set_page(1);
+            s.app.show_search(&s.ui, "small orchard", &first, true);
+            store.set_results_held(held);
+            s.app.show_search(&s.ui, "small orchard", &whole, false);
+            let shown: Vec<(String, bool)> =
+                store.get_results().iter().map(|card| (card.name.to_string(), card.under)).collect();
+            let wanted = match held {
+                false => [("Small Orchard", false), ("Lantern Season", true), ("Harbor", false)],
+                true => [("Small Orchard", false), ("Harbor", false), ("Lantern Season", false)],
+            };
+            assert_eq!(shown, wanted.map(|(name, under)| (name.to_string(), under)), "{shell:?} {held}");
+            assert_eq!(store.get_results_just_moved(), !held, "{shell:?}");
+        }
+    }
+}
+
+/// On a TV an add-on for adults is in their own row, the last, and not up under its game's.
+#[test]
+fn an_add_on_for_adults_is_in_the_row_for_adults() {
+    use crumpet_fetch::catalog::SearchOutcome;
+    let game = AppSummary::new(AppId::parse("steam:4100040").unwrap(), "Small Orchard");
+    let add_on = |adult: bool| {
+        let mut add_on = AppSummary::new(AppId::parse("steam:4100041").unwrap(), "Lantern Season");
+        add_on.adds_to = Some(crumpet_fetch::model::AddsTo { id: game.id.clone(), name: game.name.clone() });
+        add_on.adult = adult;
+        add_on
+    };
+    for (adult, title) in [(false, "Add-ons for Small Orchard"), (true, "Adult")] {
+        let s = start("linux-tv", Shell::Tv);
+        s.store().set_page(1);
+        let found = SearchOutcome { apps: vec![game.clone(), add_on(adult)], ..Default::default() };
+        s.app.show_search(&s.ui, "small orchard", &found, false);
+        let rows: Vec<String> = s.store().get_tv_rows().iter().map(|row| row.title.to_string()).collect();
+        assert_eq!(rows.iter().any(|row| row == "Adult"), adult, "{rows:?}");
+        assert_eq!(rows.iter().any(|row| row.starts_with("Add-ons for")), !adult, "{rows:?}");
+        let row = s.store().get_tv_rows().iter().find(|row| row.title == title).unwrap();
+        assert_eq!(row.apps.row_count(), 1, "{title}");
+    }
+}
+
 /// On a TV the rows of kinds under the likeliest keep their places too: a new kind comes last.
 #[test]
 fn on_a_tv_a_new_kind_of_result_comes_under_the_rows_that_are_there() {
@@ -1853,18 +1908,74 @@ fn the_box_over_results_that_keep_their_places_says_nothing_of_the_first() {
     }
 }
 
+/// What has its page is opened by its link, and found by its name.
+#[test]
+fn a_link_to_an_ai_model_opens_it() {
+    let s = start("linux-x64-debian", Shell::Desktop);
+    s.app.open_target(&s.ui, "https://huggingface.co/heronmark/Heron-1.2B-Instruct-GGUF");
+    assert!(s.store().get_details_open());
+    assert_eq!(s.store().get_app().id, "hf:heronmark/Heron-1.2B-Instruct-GGUF");
+    s.app.search(&s.ui, "heron");
+    let found: Vec<String> = s.store().get_results().iter().map(|card| card.id.to_string()).collect();
+    assert!(found.iter().any(|id| id.starts_with("hf:heronmark/")), "{found:?}");
+}
+
+/// A font's link given at the start opens its page. (The made-up catalog has no fonts to
+/// search, and a search opens a link only of a source that is there.)
+#[test]
+fn a_link_to_a_font_opens_it() {
+    let s = start("linux-x64-debian", Shell::Desktop);
+    s.app.open_target(&s.ui, "https://fontsource.org/fonts/meadow-sans");
+    assert!(s.store().get_details_open());
+    assert_eq!(s.store().get_app().id, "font:meadow-sans");
+}
+
 /// What Crumpet Fetch can find and Crumpet Market has no page for yet: no link opens it, typed
 /// or given at the start (see `not_yet`).
 #[test]
 fn a_link_to_what_has_no_page_yet_is_searched_for() {
     let s = start("linux-x64-debian", Shell::Desktop);
-    let model = "https://huggingface.co/meadow/tiny-model";
-    assert!(crumpet_fetch::model::AppId::from_user_input(model).is_some());
-    s.app.search(&s.ui, model);
+    let game = "https://quillworks.itch.io/lantern-hollow";
+    assert!(crumpet_fetch::model::AppId::from_user_input(game).is_some());
+    s.app.search(&s.ui, game);
     assert!(!s.store().get_details_open(), "{}", s.store().get_app().id);
-    s.app.open_target(&s.ui, model);
+    s.app.open_target(&s.ui, game);
     assert!(!s.store().get_details_open(), "{}", s.store().get_app().id);
-    assert_eq!((s.store().get_page(), s.store().get_query().as_str()), (1, model));
+    assert_eq!((s.store().get_page(), s.store().get_query().as_str()), (1, game));
     s.app.open_target(&s.ui, "flathub:io.quillpad.Quillpad");
     assert!(s.store().get_details_open());
+}
+
+/// The same of what another Crumpet app wrote in the library they share, and of an id that
+/// is not put right: no page opens, and its source is not asked about newer versions.
+#[test]
+fn what_another_crumpet_app_saved_is_listed_but_has_no_page_yet() {
+    let seed = r#"{"settings":{"welcomed":true},
+        "library":[{"id":"itch:quillworks/lantern-hollow","name":"Lantern Hollow","version":"1"},
+            {"id":"flathub:io.quillpad.Quillpad","name":"Quillpad","version":"9999"}],
+        "favourites":[{"id":"freetogame:1","name":"Tidewater"}]}"#;
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = start_with("linux-x64-debian", shell, Some(seed));
+        assert_eq!(s.store().get_library().row_count(), 2, "{shell:?}");
+        // Nothing of it can be installed from here, so "Install them all" does not count it.
+        assert_eq!(s.store().get_favourites_to_install(), 0, "{shell:?}");
+        assert!(!s.store().get_favourites().row_data(0).unwrap().installed, "{shell:?}: it is not here");
+        for id in ["itch:quillworks/lantern-hollow", "freetogame:1"] {
+            s.app.open(&s.ui, id);
+            assert!(!s.store().get_details_open(), "{shell:?}: {id}");
+            assert_eq!(s.store().get_toast(), "Crumpet Market has no page for this yet.", "{shell:?}: {id}");
+        }
+        s.app.open_target(&s.ui, "freetogame:abc");
+        assert!(!s.store().get_details_open(), "{shell:?}");
+        s.app.check_updates(&s.ui, true);
+        // (Not "up to date": nobody looked at the one from elsewhere.)
+        assert_eq!(s.store().get_toast(), "No updates found", "{shell:?}");
+        assert!(s.store().get_some_without_updates(), "{shell:?}");
+        // The page that is open stays, and Back from it does not lead to itself.
+        s.app.open(&s.ui, "flathub:io.quillpad.Quillpad");
+        s.app.open(&s.ui, "freetogame:1");
+        assert_eq!(s.store().get_app().id, "flathub:io.quillpad.Quillpad", "{shell:?}");
+        s.app.details_back(&s.ui);
+        assert!(!s.store().get_details_open(), "{shell:?}");
+    }
 }

@@ -97,6 +97,16 @@ const LOOKS: &[Look] = &[
     look("repo", From::Mark(4), "", ""),                                            // (not shown)
     look("retro", From::Mark(5), "", ""),                                           // (not shown)
     look("launcher", From::Mark(5), "", ""),                                        // (not shown)
+    look("addon", From::Mark(5), "", ""),                                           // (not shown)
+    look("ext", From::Letters, "", ""),                                             // (not shown)
+    look("server", From::Letters, "", ""),                                          // (not shown)
+    look("hf", From::Site("huggingface.co"), "https://huggingface.co/", ""),        // (not shown)
+    look("scoop", From::At("https://github.com/ScoopInstaller.png"), "https://scoop.sh/", ""), // (not shown)
+    look("appimage", From::At("https://github.com/AppImage.png"), "https://appimage.github.io/", ""), // (not shown)
+    look("debget", From::At("https://github.com/wimpysworld.png"), "https://github.com/wimpysworld/deb-get", ""), // (not shown)
+    look("obtainium", From::Site("obtainium.imranr.dev"), "https://obtainium.imranr.dev/", ""), // (not shown)
+    look("font", From::Site("fontsource.org"), "https://fontsource.org/", ""),                  // (not shown)
+    look("sparkle", From::Site("sparkle-project.org"), "https://sparkle-project.org/", ""),     // (not shown)
     look("epic", From::At("https://github.com/EpicGames.png"), "https://store.epicgames.com/", "Q59510068"), // (not shown)
     look("amazon", From::Site("www.amazon.com"), "", ""), // (not shown)
     look("xcloud", From::Site("www.xbox.com"), "https://www.xbox.com/play", "Q64487188"), // (not shown)
@@ -558,8 +568,7 @@ mod tests {
     fn every_source_has_a_look_and_each_once() {
         for kind in SourceKind::ALL {
             // (What Market has no page for yet needs one when it gets there.)
-            let own = matches!(kind, SourceKind::Own | SourceKind::FlatpakStore)
-                || crate::not_yet::is(kind, crumpet_fetch::platform::Os::MacOs);
+            let own = matches!(kind, SourceKind::Own | SourceKind::FlatpakStore) || crate::not_yet::is(kind);
             assert!(own || look_of(kind.prefix()).is_some(), "{}", kind.prefix());
         }
         for (n, look) in LOOKS.iter().enumerate() {

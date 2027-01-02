@@ -47,13 +47,15 @@ yours, a fourth is a torrent somebody linked to.
 its own. It searches the places your device can install from, live, and shows what it
 finds as one catalog:
 
-- **Package managers**: winget, Homebrew, Flathub, the Snap Store, your Linux
+- **Package managers**: winget, Scoop, Homebrew, Flathub, the Snap Store, your Linux
   distribution's repositories, the AUR.
 - **Other stores**: Steam, GOG, Epic Games, makers' own launchers (Battle.net, Ubisoft
   Connect, the EA app, Rockstar's), the Mac App Store, the Microsoft Store, Google Play,
   F-Droid.
 - **Developers' own release pages**: GitHub, GitLab, Codeberg, and apps fetched from
-  their makers' websites.
+  their makers' websites. The lists AppImageHub, deb-get and Obtainium's users keep help
+  find more of them.
+- **Fonts**: the open-source ones Fontsource gathers.
 - **What you bring yourself**: a store somebody else runs, a list of apps on your
   own server, a website added like an app, a magnet link or a `.torrent` file.
 - **What other people share**: sources of apps, recipes for finding apps on their
@@ -95,8 +97,8 @@ the card's heading counts each.
   open side by side, with a button to switch.
 - **Plugins has the same cards** for every source, next to the switch that turns
   the source off.
-- **The first install from a source nobody reviews** (GitHub, GitLab, Codeberg, the
-  AUR, a list of your own, a recipe, a torrent) is preceded, once, by a short word on
+- **The first install from a source nobody reviews** (GitHub, GitLab, Codeberg,
+  AppImageHub, the AUR, a list of your own, a recipe, a torrent) is preceded, once, by a short word on
   what is different there.
 - **The source's own page is one press away**, so the code or the build script can be
   read before it runs. On a TV it opens in Crumpet Browser.
@@ -344,6 +346,13 @@ Each source only appears on devices it applies to. A Windows user never sees the
 | **GitLab** | Everywhere | The same, for projects on GitLab.com |
 | **winget** | Windows; Linux through Proton | The Windows Package Manager's catalog. On Linux, the programs whose installers Proton can run |
 | **Homebrew** | macOS | Thousands of Mac apps. Crumpet Market downloads each from its publisher and checks it; Homebrew itself is not needed |
+| **Homebrew's command-line tools** | Linux | Thousands of programs for the terminal. Homebrew installs them into a folder of its own, and Crumpet Market sets Homebrew up the first time |
+| **Scoop** | Windows | Programs that go into a folder of your own and ask for no administrator password. Crumpet Market sets Scoop up the first time |
+| **Mac app updates** | macOS | Newer versions of the apps already on your Mac that say where their maker publishes them (through Sparkle). Each update must be signed with the key the app you have knows, and by the same developer |
+| **AppImageHub** | Linux | Its list of apps that are one file each, fetched from their makers |
+| **deb-get** | Debian and Ubuntu | Packages that makers publish themselves, by the list its volunteers keep. Crumpet Market reads the list; deb-get itself is not needed |
+| **Obtainium's list** | Android | Apps fetched from their makers, by the settings Obtainium's users share. Obtainium itself is not needed |
+| **Fonts** | Windows, macOS, Linux | The open-source fonts Fontsource gathers, put among your own with their licence |
 | **Flathub** | Linux with Flatpak | Its whole catalog, with ratings, reviews and install counts. An app's add-ons (another Proton for Steam, a plugin) are listed on its page, each installed and removed from a page of its own |
 | **Your distribution** | Arch (pacman), Debian and Ubuntu (apt), Fedora (dnf), openSUSE (zypper), and Alpine and postmarketOS (apk) families | Every package your system is already set up to install |
 | **The AUR** | Arch-based systems | Community build scripts, built and updated by Crumpet Market without a terminal |
@@ -356,6 +365,9 @@ Each source only appears on devices it applies to. A Windows user never sees the
 | **Microsoft Store** | Windows | Its catalog of apps, and the PC games the Xbox app sells, with prices and ratings. Crumpet Market hands over to the Store app |
 | **GOG** | Windows, macOS, Linux | Games sold without copy protection, with prices, ratings and reviews; each device is offered the games made for it. A game is bought on its page on gog.com, which Crumpet Market opens. One you already own, once you have signed in to GOG, Crumpet Market fetches and sets up itself |
 | **Epic Games** | Windows, macOS, Linux (Windows games, through Proton) | Epic's shop, with prices, what is discounted and new, and the games Epic is giving away right now, with the day that ends. A game is bought, or a free one claimed, on its page on epicgames.com, which Crumpet Market opens. One you already own, once you have signed in to Epic, Crumpet Market installs through Legendary, an open program made for this. Epic publishes no way for other apps to do that, so this part is unofficial and can stop working when Epic changes something |
+| **AI models** | Windows, macOS, Linux, Android | Models from Hugging Face that run on your own device, opened in an app that runs them: Jan on a computer, PocketPal AI on a phone. Each says how well it fits the device's memory |
+| **Game add-ons** | Windows, macOS, Linux | Free add-ons that other players made, for World of Warcraft, Balatro, Hollow Knight, Kerbal Space Program and Luanti, each put into the game with what it needs and taken out again |
+| **App add-ons** | Windows, macOS, Linux | Free extensions for VSCodium, Blender, Kodi and GNOME |
 | **Game launchers** | Windows, macOS, Linux (through Proton) | About fifty games played through Battle.net, Ubisoft Connect, the EA app and Rockstar's launcher. Their makers publish no list, so this one is [kept by hand](https://github.com/OnCrumpet/Crumpet-Fetch-Run-Recipes/tree/main/launchers) and has the best known. Crumpet Market opens the launcher on the game; you sign in, buy and install there. It cannot tell which of them you own or have installed |
 | **Google Play** | Android | About 75 well-known apps found by name, and any app by its link. Google's terms let no other app show what is on its pages, so Crumpet Market gives an app's name and hands over to Google Play, which has its description, rating and price, and installs it |
 | **Codeberg** | Everywhere | Projects by link and from the home page. Codeberg is turning away searches at the moment |
@@ -379,6 +391,8 @@ from other people's, since few people use it.
 | When you | Crumpet Market contacts | It learns |
 |---|---|---|
 | Search or open an app, or let a TV's remote rest on one | Every source switched on for your device (a search), or that app's source (opening it, or resting on it for a moment, which fills the space at the top of a TV's Home; opening a game also asks Steam, where Steam has it too, what it needs of a computer; a source you switched off is not asked, nor GitHub while nobody is signed in to it) | What you searched for, opened or rested on, and your network address, as with any website |
+| Search or browse, with these switched on | GitHub, for the lists of Scoop, deb-get and Obtainium's users; `formulae.brew.sh`, for Homebrew's; `appimage.github.io`, for AppImageHub's; `api.fontsource.org`, for Fontsource's | That someone fetched those lists, now and then. The search itself runs on your device, so none of them learns what you searched for. For what AppImageHub's list has of it, the code host of up to a few of those projects (GitHub, GitLab or Codeberg) is asked for its newest version, as in a search of that host |
+| Check for updates on a Mac | The makers of the apps you have that say where their newest version is (Sparkle) | That this device asked for the newest version of that app, as the app itself does |
 | Search | The Internet Archive, unless switched off (Plugins › Torrents); and the search plugins, Prowlarr, Jackett or qBittorrent you added, which pass it on to the sites they search | What you searched for |
 | See prices | The stores that sell (Steam, GOG, Epic, Microsoft, Apple) | The country prices are asked for: the one chosen in Settings, or this device's |
 | Keep a Steam, GOG or Epic game among your favourites | Steam, GOG or Epic, a minute after Crumpet Market opens and then about every six hours while it is open | Which of its games are asked about (the store's own numbers for them, up to fifty in one request) and the country prices are asked for, so that Crumpet Market can tell you when one goes on sale. No sign-in is sent with it, and a game you already have is not asked about |
@@ -386,6 +400,9 @@ from other people's, since few people use it.
 | Open an app's page | CISA (flaws used in attacks), Have I Been Pwned (leaks), 2FA Directory, and GitHub for the list of JustDeleteMe (accounts there) | That someone fetched their lists, whole and about once a day. They are searched on your device, so none of them learns which app. Each has a switch of its own under Plugins |
 | Open an Android app's page | The app's own source, for the small part of its file that names what is in it | Which app's file was asked for. It is searched on your device for known trackers. With "Trackers in Android apps" off, under Plugins, none are looked for; the part may still be fetched to see which app it is or whether it suits a TV |
 | Open a system package's page, or see one among the home page's picks or similar apps | Your distribution's own picture server (`appstream.debian.org`, `appstream.ubuntu.com`) or GitHub, for the app's pictures where the distribution's catalog names them there. What the catalog says of the app is read from your device. The places asked about any app's page are asked about it too | Which app's pictures were fetched. Can be switched off: "Pictures of system packages", under Plugins |
+| Search where AI models can run, or open a model's page | Hugging Face; and Flathub, or on Android GitHub, for how new the app that runs them is | Hugging Face: the words you search for, and which model. Flathub or GitHub: that Jan or PocketPal AI was asked about. "Hugging Face" under Plugins switches it off |
+| Install an AI model | Hugging Face; and for the app that runs it, Flathub or Jan's makers, or on Android GitHub for PocketPal AI | That this device fetched them. What you ask the model stays on your device |
+| Open the page of a game or an app that others make add-ons for, search while the app is on your device or by the name of its game or app, or open an add-on | The place that keeps its add-ons. World of Warcraft, Balatro, Hollow Knight and Kerbal Space Program: GitHub, and for Kerbal's `spacedock.info` too. Luanti: `content.luanti.org`. VSCodium: `open-vsx.org`. Blender: `extensions.blender.org`. Kodi: `mirrors.kodi.tv`. GNOME: `extensions.gnome.org` | The words you search for, which game or app, or which add-on, was asked about, and that this device fetched one you add. "Game add-ons" and "App add-ons" under Plugins switch it off |
 | Open a Steam game on Linux, or see its tile | ProtonDB, besides Steam | Which game (its Steam number), to say how well it runs on Linux. The tiles are covered by the same switch, ProtonDB's under Plugins |
 | Open Crumpet Market, or check for updates | The sources of the apps in your library, and GitHub for Crumpet Market's own releases | Which apps were checked for updates. Can be switched off for start-up |
 | Use Crumpet Market | GitHub (AreWeAntiCheatYet's list of games their anti-cheat keeps off Linux, the list of which apps Crumpet's testers tried, the shared lists of recipes, and the list of launchers' games), and Microsoft for winget's index where Windows apps are offered | That someone fetched those lists: the anti-cheat list and the testers' once a day, the others when the copy kept on your device is old. The anti-cheat list and the testers' are not fetched with their plugins off (Plugins, "Are We Anti-Cheat Yet?" and "Crumpet's own tests") |
@@ -434,6 +451,9 @@ from other people's, since few people use it.
 | Install or update a Windows game from your GOG or Epic library on Linux | The umu database (Open Wine Components), which Proton's shared fixes for games are found by | GOG's number or Epic's name for that game, to ask whether the database knows it. Nothing of you or the device |
 | Install or start a Windows app on Linux | GitHub, where umu and Proton, which run it, are published; and Valve, for the Steam Runtime they run in | That this device fetched them the first time (about 700 MB) and, each time a Windows app starts, that it asked whether there is a newer Proton or Steam Runtime. Which app it is for is not told. Proton-CachyOS, where you choose it, is fetched from GitHub at once, and GitHub is asked for a newer one at each check for updates |
 | Have Crumpet Market set up winget, on a Windows without it | Microsoft, and its PowerShell Gallery, where the module that installs winget is published | That this device fetched them |
+| Install or update an app for a home server | GitHub, whose registry its makers publish it on, and your system's repositories where Podman is needed for it | That the app was fetched. What it keeps stays on the computer it runs on |
+| Add another computer at home for server apps | That computer alone | Your name and password there, once, over an encrypted connection. The password is not kept: a key of this device's is left there instead, until you take the computer off the list |
+| Open Crumpet Market once you have added one | That computer alone | It is asked which server apps are on it and whether they run |
 | Install the first Android app on Linux (off until you switch it on) | GitHub, where Teacake's makers publish it and the engine the apps run in; and Flathub, for what that engine needs | That this device fetched them: up to about 650 MB. Which app it is for is not told. The same places are asked again when Teacake has a newer engine |
 | Report a problem with a recipe, or vote on one | GitHub, in public, on the recipes' repository | Your GitHub name, and what the window says it will send before it does: the kind of system, and the Proton used |
 

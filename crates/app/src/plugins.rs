@@ -333,7 +333,7 @@ impl App {
                     on: self.source_is_on(&settings, kind),
                     kind: 0,
                     account,
-                    browse: active.len() > 1 && active.contains(&kind),
+                    browse: active.len() > 1 && active.contains(&kind) && !kind.only_updates(),
                     ..Default::default()
                 }),
             ));
@@ -592,8 +592,6 @@ impl App {
             SourceKind::Epic if under_way => self.epic_cancel(ui),
             // (Not by way of Settings, where its codes are shown elsewhere.)
             SourceKind::GitHub => self.github_signin(ui),
-            // There are two ways to, both on its page.
-            SourceKind::Steam if !on_tv => {}
             _ => self.sign_in_to(ui, kind),
         }
     }

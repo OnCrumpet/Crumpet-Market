@@ -112,6 +112,8 @@ PUT_TOGETHER = [
     # What a review on Steam says of a game, in place of stars.
     "Recommended",
     "Installed",
+    # Which of an app's packages from one source it is (Crumpet Fetch's `merge::which_package`).
+    "prebuilt",
     # A word on a tile for an app its source calls deprecated.
     "Deprecated",
     "today", "yesterday",
@@ -160,12 +162,15 @@ FILLS = {"age": ["today", "yesterday"]}
 # them for it: the person's own files of games for older consoles, which are Crumpet
 # Games' alone (Crumpet Market puts no `Retro` source in its catalogue), and the two texts
 # that name that source in the list of every source.
-NOT_SHOWN_OF_FETCH = ("retro.rs", os.path.join("retro", "retroarch.rs"), os.path.join("retro", "systems.rs"))
+NOT_SHOWN_OF_FETCH = ("retro.rs", "cores.rs", *(os.path.join("retro", f"{part}.rs") for part in ("emulators", "facts", "folders", "kept", "retroarch", "starts", "systems")))
 NOT_SHOWN_TEXTS = {"Retro games", "Games for older consoles, from your own folders"}
 # What the gathering takes for words, and nobody is shown: how a line of pacman's own
 # output starts and what Flatpak and a French winget say, which Crumpet Fetch looks for, and what a
 # test in the middle of its `window.rs` writes in a file.
-NOT_FOR_PEOPLE = {":: unable to satisfy", "requires the runtime", "ID de l’Editeur", "Took {} back: {}"} | {"signed in", "someone else", "hip hop"}
+NOT_FOR_PEOPLE = {":: unable to satisfy", "requires the runtime", "ID de l’Editeur", "Took {} back: {}"} | {"signed in", "someone else", "hip hop"} | {
+    # How a table of a database, a key of Windows' registry and an answer of itch.io's begin.
+    "PRIMARY KEY", "Steam App ", "invalid key",
+}
 # Parts of the app whose text nobody is shown: they talk to the system, not the person.
 NOT_SHOWN = {"main.rs", "askpass.rs", "instance.rs", "i18n.rs"}
 
@@ -196,7 +201,7 @@ def rust_strings():
     app = os.path.join(APP, "src")
     found = words.rust_strings(
         rust_paths(),
-        one_word=lambda path: os.path.dirname(path) == app or path.endswith(("lib.rs", "os.rs", "categories.rs")),
+        one_word=lambda path: os.path.dirname(path) == app or path.endswith(("lib.rs", "os.rs", "categories.rs", "compare.rs")),
     )
     return [text for text in found if text not in NOT_SHOWN_TEXTS | NOT_FOR_PEOPLE]
 

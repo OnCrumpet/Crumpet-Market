@@ -8,6 +8,7 @@ use crumpet_fetch::catalog::UpdateStatus;
 use crumpet_fetch::model::{human_size, AppId, AppSummary, Discount, InstallOption, SourceKind};
 use crumpet_fetch_install::install::{self, Action};
 use slint::{Model, ModelRc, SharedString, VecModel};
+use std::collections::HashMap;
 use std::sync::Arc;
 
 /// What a source said of an app when it was last on a card: what it costs, or its version
@@ -34,6 +35,20 @@ pub(crate) fn cut_said(cut: &Discount, price: &str) -> String {
         return String::new();
     }
     format!("−{percent}%")
+}
+
+/// What an app is, in the language in use where Crumpet wrote it: word for word one of our
+/// own texts, or of an AI model all of them, which have the size and the maker in them.
+/// Everything else is its maker's or its store's, and stays as they wrote it.
+pub(crate) fn summary_shown(id: &AppId, summary: &str) -> SharedString {
+    match id.source {
+        SourceKind::HuggingFace => l(summary),
+        _ => i18n::exact(summary).into(),
+    }
+}
+
+fn shown_by_id(id: &str, summary: &str) -> SharedString {
+    AppId::parse(id).map_or_else(|| i18n::exact(summary).into(), |id| summary_shown(&id, summary))
 }
 
 /// How a listing shows something for adults: the card as it is, but for its logo,
@@ -70,7 +85,8 @@ pub(crate) fn source_hue(kind: SourceKind) -> i32 {
         SourceKind::Web => 9,
         SourceKind::GitLab => 10,
         SourceKind::Homebrew => 11,
-        // (No device has both: this is Ubuntu Touch's store, and Homebrew is for Macs.)
+        // (No device has both: Homebrew's programs have no place on Ubuntu Touch, whose store
+        // this is.)
         SourceKind::OpenStore => 11,
         SourceKind::Winget => 12,
         SourceKind::Snap => 13,
@@ -93,21 +109,30 @@ pub(crate) fn source_hue(kind: SourceKind) -> i32 {
         SourceKind::Amazon => 14,
         // (Nor Google Play and a computer's launchers.)
         SourceKind::Launchers => 19,
+        // (Nor what other people made for a game or an app.)
+        SourceKind::AddOns | SourceKind::Extensions => 13,
         // (The Microsoft Store's: it is the same shop's.)
         SourceKind::XboxCloud => 17,
+        // (Nor openSUSE's packages, except on openSUSE itself.)
+        SourceKind::HuggingFace => 8,
         // The person's own games for older consoles: Crumpet Games shows them, not this.
         SourceKind::Retro => 0,
         // (Not offered yet: see `not_yet`.)
-        SourceKind::AddOns
-        | SourceKind::Extensions
-        | SourceKind::Server
-        | SourceKind::HuggingFace
-        | SourceKind::Scoop
-        | SourceKind::AppImageHub
-        | SourceKind::DebGet
-        | SourceKind::Obtainium
-        | SourceKind::Fonts
-        | SourceKind::Sparkle => 0,
+        SourceKind::Itch | SourceKind::Elsewhere | SourceKind::FreeToGame => 0,
+        // (No device has both: these run on Linux, and that is a Mac's store.)
+        SourceKind::Server => 16,
+        // (Of these, too, no device has both: Scoop is Windows', the Snap Store Linux's;
+        // deb-get is Debian's kin's, the AUR Arch's; AppImages are Linux's, the App Store a Mac's;
+        // the Macs' own updates are not on Windows, nor winget on a Mac.)
+        SourceKind::Scoop => 13,
+        SourceKind::DebGet => 4,
+        SourceKind::AppImageHub => 16,
+        SourceKind::Sparkle => 12,
+        // (Two that can be beside each other on one device, but never as sources of one
+        // app: nothing is both a font and a game, or both an Android app and one of
+        // Xbox's streamed games.)
+        SourceKind::Fonts => 18,
+        SourceKind::Obtainium => 17,
     }
 }
 
@@ -182,7 +207,8 @@ pub(crate) fn fillers(app: &AppSummary, figures: bool, used: &str) -> Fillers {
     let host = if said(host) { "" } else { host };
     let game = app.game_kind.and_then(|key| crumpet_fetch::categories::GAME_KINDS.iter().find(|kind| kind.key == key));
     // (Of what is only sold at a store of games, "Games" says nothing.)
-    let filed = app.categories.first().filter(|key| !(**key == "games" && app.id.source.has_only_games()));
+    let of_games = app.id.source.has_only_games() || app.id.source == SourceKind::AddOns;
+    let filed = app.categories.first().filter(|key| !(**key == "games" && of_games));
     let filed = filed.and_then(|key| crumpet_fetch::categories::by_key(key));
     let mut kind = game.map(|kind| kind.title).or(filed.map(|kind| kind.title)).map(i18n::tr).unwrap_or_default();
     let byline = match (maker.is_empty(), host.is_empty()) {
@@ -357,7 +383,29 @@ pub(crate) fn matched_text(why: &crumpet_fetch::rank::Matched, app: &AppSummary)
         Matched::Source if app.id.source == SourceKind::Launchers => {
             (l("Source"), app.origin.clone().unwrap_or_default().into())
         }
+        // (Found by what it is for: "media server".)
+        Matched::Source if app.id.source == SourceKind::Server => (l("Source"), l(app.id.source.label())),
         Matched::Source => (l("Source"), l(format!("{}’s own search", app.id.source.label()))),
+    }
+}
+
+/// Say of each card in a list whether it is an add-on straight under its game's
+/// (`game_of`: which game's card each such card is for). One whose game was left out since
+/// (narrowed to a kind, or covered) stands by itself. And a game that nothing on its own
+/// card was found by says that its add-on was.
+pub(crate) fn mark_under(cards: &mut [AppCard], game_of: &HashMap<SharedString, SharedString>) {
+    let mut game: Option<usize> = None;
+    for at in 0..cards.len() {
+        let mine = game.filter(|game| game_of.get(&cards[at].id) == Some(&cards[*game].id));
+        cards[at].under = mine.is_some();
+        match mine {
+            None => game = Some(at),
+            Some(game) if cards[game].matched == l("Source") => {
+                cards[game].matched = l("Add-on");
+                cards[game].matched_what = cards[at].name.clone();
+            }
+            Some(_) => {}
+        }
     }
 }
 
@@ -698,6 +746,15 @@ impl App {
             tested: SharedString::new(),
             tested_short: SharedString::new(),
             tested_bad: false,
+            adds_as: match &app.adds_to {
+                None => SharedString::new(),
+                Some(_) if app.beside == Some(crumpet_fetch::model::Beside::Soundtrack) => l("Soundtrack"),
+                Some(_) => l("Add-on"),
+            },
+            adds_to: app.adds_to.as_ref().map(|to| to.name.as_str()).unwrap_or_default().into(),
+            under: false,
+            released: app.released.as_deref().map(crate::preview::came_out).unwrap_or_default(),
+            to_come: app.to_come,
             fig1: figure(0).0.into(),
             fig1_note: figure(0).1.into(),
             fig2: figure(1).0.into(),
@@ -714,21 +771,21 @@ impl App {
             // A store's list that names no maker gives the store's name in their place,
             // which the card's chip already says.
             author: if app.author == app.id.source.label() { SharedString::new() } else { app.author.clone().into() },
-            summary: i18n::exact(&app.summary).into(),
+            summary: summary_shown(&app.id, &app.summary),
             whole: SharedString::new(),
             // A repository package says which repository; the rest say which service.
             // (A torrent says it is one, by itself: never a store's name.)
             source: match app.id.source {
                 SourceKind::Torrent => l("Torrent"),
+                // (Which of its lists, "extras", says nothing: the page has it further down.)
+                SourceKind::Scoop => l(app.id.source.label()),
                 _ => l(app.origin.clone().unwrap_or_else(|| app.id.source.label().to_string())),
             },
             // As its page's button will say: a file that is only fetched is downloaded.
-            download_only: app.id.source == SourceKind::Torrent
-                || app.categories.contains(&"systems")
-                || app
-                    .install_label
-                    .as_deref()
-                    .is_some_and(|label| install::only_downloaded(label, self.catalog().platform.os)),
+            download_only: app.id.source == SourceKind::Torrent || app.categories.contains(&"systems") || {
+                let os = self.platform.read().unwrap().os;
+                app.install_label.as_deref().is_some_and(|label| install::only_downloaded(label, os))
+            },
             badge: l(app.install_label.clone().unwrap_or_default()),
             version: version_known(&app.id, app.version.as_deref().unwrap_or_default()).into(),
             popularity: l(popularity),
@@ -741,6 +798,7 @@ impl App {
             // the last few releases.
             downloads_note: l(match app.id.source {
                 SourceKind::Flathub | SourceKind::GooglePlay | SourceKind::OpenStore => "in total",
+                SourceKind::HuggingFace => "in the last 30 days",
                 _ => "of recent versions",
             }),
             downloads: downloads.into(),
@@ -808,6 +866,11 @@ impl App {
         let filled = fillers_of(&app.id, &app.name, &app.author, &version);
         AppCard {
             picked_for: SharedString::new(),
+            adds_as: SharedString::new(),
+            adds_to: SharedString::new(),
+            under: false,
+            released: SharedString::new(),
+            to_come: false,
             proton: SharedString::new(),
             tested: SharedString::new(),
             tested_short: SharedString::new(),
@@ -820,7 +883,7 @@ impl App {
             id: app.id.as_str().into(),
             name: app.name.as_str().into(),
             author: app.author.as_str().into(),
-            summary: i18n::exact(&app.summary).into(),
+            summary: shown_by_id(&app.id, &app.summary),
             whole: SharedString::new(),
             source: l(source),
             download_only: false,
@@ -874,6 +937,27 @@ impl App {
         }
     }
 
+    /// The card of an app on this device that the store did not install.
+    pub(crate) fn outside_card(&self, state: &crate::state::State, id: &str, name: &str) -> AppCard {
+        let source = l(source_name(id, &state.settings));
+        let filled = fillers_of(id, name, "", "");
+        AppCard {
+            id: id.into(),
+            name: name.into(),
+            source: source.clone(),
+            source_hue: hue_of(id),
+            author: source,
+            byline: filled.byline.into(),
+            foot: filled.foot.into(),
+            more: filled.more.into(),
+            installed: true,
+            tint: tint_for(id),
+            initials: initials(name).into(),
+            icon: picture_for(id),
+            ..Default::default()
+        }
+    }
+
     pub(crate) fn favourite_card(&self, favourite: &Favourite) -> AppCard {
         // What its store asked for it at the last look (see `check_prices`), and the
         // cut, where it is on sale.
@@ -890,6 +974,11 @@ impl App {
         let filled = fillers_of(&favourite.id, &favourite.name, &favourite.author, &version);
         AppCard {
             picked_for: SharedString::new(),
+            adds_as: SharedString::new(),
+            adds_to: SharedString::new(),
+            under: false,
+            released: SharedString::new(),
+            to_come: false,
             proton: SharedString::new(),
             tested: SharedString::new(),
             tested_short: SharedString::new(),
@@ -900,7 +989,7 @@ impl App {
             id: favourite.id.as_str().into(),
             name: favourite.name.as_str().into(),
             author: favourite.author.as_str().into(),
-            summary: i18n::exact(&favourite.summary).into(),
+            summary: shown_by_id(&favourite.id, &favourite.summary),
             whole: SharedString::new(),
             source: l(source_name(&favourite.id, &state.settings)),
             download_only: false,

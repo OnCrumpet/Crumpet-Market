@@ -19,7 +19,9 @@ impl App {
         let current = self.current.lock().unwrap();
         let details = current.details.as_ref()?;
         let Some(option) = current.release().and_then(|r| r.options.get(index.max(0) as usize)) else {
-            return Some(Vec::new());
+            // (A model that does not fit this device has terms all the same, to be read.)
+            let models = details.summary.id.source == SourceKind::HuggingFace;
+            return Some(if models { details.summary.agreements.clone() } else { Vec::new() });
         };
         let app = &details.summary;
         Some(match option.plan.action {
@@ -34,6 +36,8 @@ impl App {
                 all.extend(pieces.iter().map(|piece| agreements::of_winetricks(piece)));
                 all
             }
+            // An AI model whose maker has terms of their own for it.
+            _ if app.id.source == SourceKind::HuggingFace => app.agreements.clone(),
             _ => Vec::new(),
         })
     }

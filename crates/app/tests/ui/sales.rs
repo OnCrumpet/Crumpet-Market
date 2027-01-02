@@ -563,6 +563,10 @@ fn its_prices_and_its_add_ons_say_the_whole_sale() {
         s.store().set_add_ons(list(vec![addon.clone()]));
         settle();
         s.activate("Add-ons");
+        if shell == Shell::Tv {
+            // (The remote on it brings the whole card into view.)
+            s.press(Key::DownArrow);
+        }
         whole(&s, "", MADE_UP, &format!("{shell:?} {width}, an add-on"));
     }
 }
