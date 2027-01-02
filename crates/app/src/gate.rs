@@ -92,6 +92,9 @@ pub(crate) enum Guarded {
     News(crate::device::SystemPart, String),
     /// Installing what something needs first (see `App::first_asked`), once the PIN is given.
     First,
+    /// Looking at the disks for Crumpet OS, and then installing or removing it, once the
+    /// PIN is given.
+    NewSystem,
     /// Installing every favourite that is not here, once the PIN is given.
     Favourites,
     /// Turning on a source of apps the system ships switched off, once the PIN is given.
@@ -839,6 +842,7 @@ impl App {
                 *self.install_cleared.lock().unwrap() = Some("install:browser".to_string());
                 self.open_on_tv(ui, url);
             }
+            Guarded::NewSystem => self.new_system_allowed(ui),
             Guarded::Favourites => {
                 *self.install_cleared.lock().unwrap() = Some("install:favourites".to_string());
                 self.install_favourites(ui);

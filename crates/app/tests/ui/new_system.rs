@@ -49,8 +49,12 @@ fn title(s: &Session) -> String {
 
 /// Until the made-up installer is done.
 fn wait_for_the_end(s: &Session) {
+    wait_until(s, &|s| buttons(s).iter().any(|button| button.text == "Restart now"));
+}
+
+fn wait_until(s: &Session, is_so: &dyn Fn(&Session) -> bool) {
     for _ in 0..500 {
-        if buttons(s).iter().any(|button| button.text == "Restart now") {
+        if is_so(s) {
             return;
         }
         std::thread::sleep(std::time::Duration::from_millis(20));
@@ -76,6 +80,8 @@ fn crumpet_os_goes_beside_the_system_in_use_after_two_yeses() {
         assert_eq!(choices(&s)[1].amount, 288, "{shell:?}: no more than there is");
         s.store().invoke_size_new_system(0, 100);
         assert_eq!(choices(&s)[1].title, "100 GB for Crumpet OS", "{shell:?}");
+        s.store().invoke_press_new_system(0);
+        assert_eq!(choices(&s)[1].amount, 100, "{shell:?}: the way that was chosen, pressed once more");
         // A passphrase nobody could type at the start is refused, with the reason under it.
         s.store().invoke_type_new_system("schlüssel".into());
         press(&s, "Continue");
@@ -91,6 +97,8 @@ fn crumpet_os_goes_beside_the_system_in_use_after_two_yeses() {
         press(&s, "Install");
         wait_for_the_end(&s);
         assert_eq!(title(&s), "Crumpet OS starts at the next restart.", "{shell:?}");
+        // "Close" stood there until now, and somebody may just be pressing it.
+        assert_eq!((buttons(&s)[0].text.as_str(), s.store().get_new_system_at()), ("Restart later", 0), "{shell:?}");
         // Closed and opened again, it still says so.
         press(&s, "Restart later");
         assert!(!s.store().get_new_system_open(), "{shell:?}");
@@ -170,4 +178,124 @@ fn another_page_says_nothing_of_it() {
     assert_eq!(s.store().get_new_system_state(), 1);
     s.app.open(&s.ui, "recipe:lantern-os");
     assert_eq!(s.store().get_new_system_state(), 0);
+    assert_eq!(s.store().get_new_system_note(), "");
+}
+
+/// The files that are kept to install it from.
+fn kept(s: &Session) -> Vec<std::path::PathBuf> {
+    let all = std::fs::read_dir(s.dirs.cache.join("systems")).into_iter().flatten().flatten();
+    all.map(|entry| entry.path()).filter(|path| path.is_file()).collect()
+}
+
+/// Back in the system it was installed from, which can start it again or take its room back.
+#[test]
+fn it_can_be_removed_again_after_one_more_question() {
+    for shell in SHELLS {
+        let s = fetched(shell);
+        (0..2).for_each(|_| press(&s, "Continue"));
+        press(&s, "Install");
+        wait_for_the_end(&s);
+        press(&s, "Restart now");
+        assert_eq!(s.store().get_new_system_state(), 4, "{shell:?}: {}", s.store().get_new_system_note());
+        s.store().invoke_open_new_system();
+        assert_eq!(title(&s), "Crumpet OS is on this computer.", "{shell:?}");
+        press(&s, "Continue");
+        assert_eq!(title(&s), "Crumpet OS is on this computer.", "{shell:?}");
+        assert!(s.store().get_new_system_text().contains("at the next restart"), "{shell:?}");
+        press(&s, "Remove Crumpet OS");
+        assert_eq!(title(&s), "Remove Crumpet OS?", "{shell:?}");
+        assert!(s.store().get_new_system_text().contains("gets 100 GB back"), "{shell:?}");
+        assert_eq!((buttons(&s)[0].text.as_str(), s.store().get_new_system_at()), ("Not now", 0), "{shell:?}");
+        assert_eq!(kept(&s).len(), 1, "{shell:?}");
+        press(&s, "Remove");
+        wait_until(&s, &|s| title(s) == "Crumpet OS is gone.");
+        assert!(kept(&s).is_empty(), "{shell:?}: gigabytes of no use any more");
+        press(&s, "Close");
+        // And installed once more, it is fetched and begins anew.
+        s.store().invoke_install(0);
+        assert_eq!(title(&s), "Crumpet OS is downloaded", "{shell:?}: {}", s.store().get_toast());
+    }
+}
+
+/// Where installing asks for the PIN, every way to the disks does, and once is enough.
+#[test]
+fn the_pin_stands_before_the_disks() {
+    for shell in SHELLS {
+        let s = on_its_page(shell);
+        let enter = |pin: &str| s.store().invoke_gate_pin(pin.into());
+        s.store().invoke_set_pin();
+        (0..2).for_each(|_| enter("2580"));
+        s.store().invoke_set_pin_for_installs(true);
+        s.store().invoke_install(0);
+        assert_eq!(s.store().get_gate(), 2, "{shell:?}");
+        enter("2580");
+        // Gigabytes later somebody else can sit here.
+        press(&s, "Continue");
+        assert_eq!((title(&s).as_str(), s.store().get_gate()), ("Crumpet OS is downloaded", 2), "{shell:?}");
+        s.store().invoke_gate_cancel();
+        s.store().invoke_close_new_system();
+        // Its file is here by now.
+        s.store().invoke_install(0);
+        enter("2580");
+        press(&s, "Continue");
+        assert_eq!(
+            (title(&s).as_str(), s.store().get_gate()),
+            ("Where Crumpet OS goes", 0),
+            "{shell:?}: asked already"
+        );
+        s.store().invoke_close_new_system();
+        // Later, by the button on its page.
+        s.store().invoke_open_new_system();
+        press(&s, "Continue");
+        assert_eq!((title(&s).as_str(), s.store().get_gate()), ("Crumpet OS is downloaded", 2), "{shell:?}");
+        s.store().invoke_gate_cancel();
+        assert_eq!(title(&s), "Crumpet OS is downloaded", "{shell:?}: no PIN, no further");
+        press(&s, "Continue");
+        enter("2580");
+        assert_eq!((title(&s).as_str(), s.store().get_gate()), ("Where Crumpet OS goes", 0), "{shell:?}");
+    }
+}
+
+/// In Family mode it does also where an app would not.
+#[test]
+fn family_mode_has_the_pin_asked_for_before_the_disks() {
+    let s = on_its_page(Shell::Desktop);
+    s.store().invoke_set_pin();
+    (0..2).for_each(|_| s.store().invoke_gate_pin("2580".into()));
+    s.store().invoke_set_family_mode(true);
+    assert!(s.saved().settings.family_mode && !s.saved().settings.pin_for_installs);
+    s.app.open(&s.ui, PAGE);
+    s.store().invoke_install(0);
+    press(&s, "Continue");
+    assert_eq!((title(&s).as_str(), s.store().get_gate()), ("Crumpet OS is downloaded", 2));
+}
+
+/// Its file is gone, such as with a cleared cache: it is fetched again, not looked for.
+#[test]
+fn a_file_that_is_gone_is_fetched_again() {
+    let s = fetched(Shell::Desktop);
+    s.store().invoke_close_new_system();
+    kept(&s).iter().for_each(|file| std::fs::remove_file(file).unwrap());
+    s.store().invoke_install(0);
+    assert_eq!(kept(&s).len(), 1, "{}", s.store().get_toast());
+    assert_eq!(title(&s), "Crumpet OS is downloaded");
+}
+
+/// The keys themselves, as the remote or a keyboard at the TV sends them.
+#[test]
+fn keys_without_a_sign_type_nothing_into_the_passphrase() {
+    use slint::platform::Key;
+    let s = fetched(Shell::Tv);
+    s.press(Key::Return);
+    s.press(Key::UpArrow);
+    assert_eq!((title(&s).as_str(), s.store().get_new_system_at()), ("Where Crumpet OS goes", 2));
+    s.press("o");
+    s.press(" ");
+    s.press("k");
+    [Key::Delete, Key::Home, Key::F5, Key::PageDown].into_iter().for_each(|key| s.press(key));
+    assert_eq!(choices(&s)[2].typed, "o k");
+    s.press(Key::Backspace);
+    assert_eq!(choices(&s)[2].typed, "o ");
+    s.press(Key::Escape);
+    assert!(!s.store().get_new_system_open());
 }

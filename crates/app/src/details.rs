@@ -670,6 +670,8 @@ impl App {
         store.set_torrent_offer(SharedString::new());
         store.set_try_state(0);
         store.set_try_note(SharedString::new());
+        store.set_new_system_state(0);
+        store.set_new_system_note(SharedString::new());
         store.set_torrent_detail(SharedString::new());
         store.set_torrent_files(ModelRc::default());
         store.set_torrent_files_more(0);

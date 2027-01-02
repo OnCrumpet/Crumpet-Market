@@ -220,7 +220,8 @@ Each release lists a `SHA256SUMS` file to check a download against, and
   checks its maker's signature, asks for your password once, shows what it can do with your
   disks, and asks again before it changes anything. Your system needs to be on Btrfs or have a
   disk with free room, and UEFI with Secure Boot off. Crumpet OS starts once; if that doesn't
-  work, turning the computer off and on brings your system back. The same page removes it again.
+  work, turning the computer off and on brings your system back. Where your system got
+  smaller for it, the same page removes it again and gives the room back.
 - Crumpet Market adds no torrent sites of its own. A search finds torrents in three places
   only: the torrents makers publish for their own software, the Internet Archive
   (below, on until you switch it off), and what you add yourself. In Family mode it

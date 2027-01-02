@@ -7,6 +7,7 @@
 //! before they have seen what will happen and said yes. From then on it goes on by itself:
 //! the window can be closed, and its page finds it again.
 
+use crate::gate::Guarded;
 use crate::text::l;
 use crate::{App, AppWindow, NewSystemButton, NewSystemChoice, Store};
 use crumpet_fetch::crumpet_os::{self, Image};
@@ -15,7 +16,7 @@ use crumpet_fetch_install::install::Action;
 use crumpet_fetch_install::new_system::{self, Doing, End, How, Installer, Look, Session, State, There, Way, Work};
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::Ordering;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -30,8 +31,7 @@ enum Step {
     Choose,
     /// Asked once more, before anything is written.
     Sure,
-    /// It is on a disk already.
-    /// It is there. Whether the computer would start it (Secure Boot).
+    /// It is on a disk already. Whether the computer would start it (Secure Boot).
     There(There, bool),
     SureToRemove(There),
     /// It can't go on: a line, and the rest.
@@ -52,12 +52,13 @@ pub(crate) struct Setup {
     smaller: u64,
     passphrase: String,
     installer: Option<Arc<Installer>>,
+    /// Whoever keeps the PIN said yes, in this window. (Where none is set, nobody asks.)
+    allowed: bool,
+    /// Counts the windows, so that what comes back for one that was closed is left alone.
+    window: u64,
     /// It is being looked at again and again.
     watched: bool,
 }
-
-/// Counts the windows, so that what comes back for one that was closed is left alone.
-static WINDOW: AtomicU64 = AtomicU64::new(0);
 
 /// What the buttons and choices are called among themselves.
 mod key {
@@ -101,7 +102,10 @@ impl Setup {
         match &self.step {
             Step::Closed => {}
             Step::Ready => {
-                shown.title = text("Crumpet OS is downloaded");
+                shown.title = text(match self.there {
+                    true => "Crumpet OS is on this computer.",
+                    false => "Crumpet OS is downloaded",
+                });
                 shown.text = text(
                     "Next, your system asks for your password, so that the disks can be looked at. Nothing is changed before you have seen what will happen and said yes.",
                 );
@@ -127,12 +131,16 @@ impl Setup {
             }
             Step::There(there, starts) => {
                 shown.title = text("Crumpet OS is on this computer.");
-                shown.text = text(match starts {
-                    true => "This computer can start it once more at the next restart, or go without it again.",
+                let mut lines = vec![text(match starts {
+                    true => "This computer can start it once more at the next restart.",
                     false => {
                         "It can't start while Secure Boot is on. That is turned off in this computer's UEFI settings."
                     }
-                });
+                })];
+                if there.back == 0 {
+                    lines.push(text("It can only be removed from here where this system got smaller for it."));
+                }
+                shown.text = lines.join("\n");
                 if *starts {
                     shown.buttons.push(button(key::NEXT, "Start it at the next restart", true));
                 }
@@ -175,8 +183,9 @@ impl Setup {
                 (shown.title, shown.text) = (text(title), text(more));
                 let went_well = matches!(end, End::Done { .. });
                 if went_well && *doing != Doing::Back {
+                    // (In this order: "Close" stood first until now, and may just be pressed.)
                     shown.buttons =
-                        vec![button(key::RESTART, "Restart now", true), button(key::CLOSE, "Restart later", false)];
+                        vec![button(key::CLOSE, "Restart later", false), button(key::RESTART, "Restart now", true)];
                     return shown;
                 }
                 if let End::Failed { detail, .. } = end {
@@ -203,7 +212,9 @@ impl Setup {
                 How::Room { free } => {
                     (format!("In free room on {name}"), format!("{free} GB there belong to no system."))
                 }
-                How::Empty => (format!("On {name}"), format!("All of this disk ({size}). Nothing is on it.")),
+                How::Empty => {
+                    (format!("On the empty disk {name}"), format!("All of this disk ({size}). Nothing is on it."))
+                }
             }
         };
         let ways = self.ways.iter().enumerate().map(|(n, way)| {
@@ -286,10 +297,17 @@ impl Setup {
             true => Step::Stuck(look.why_none().into(), "Crumpet OS can still be installed from a USB stick.".into()),
             false => Step::Choose,
         };
-        self.choose(0);
+        self.take_way(0);
     }
 
+    /// (Pressed once more, the one that is chosen keeps the room that was set for it.)
     fn choose(&mut self, way: usize) {
+        if way != self.way {
+            self.take_way(way);
+        }
+    }
+
+    fn take_way(&mut self, way: usize) {
         self.way = way;
         if let Some(Way { how: How::Smaller { suggested, .. }, .. }) = self.ways.get(way) {
             self.smaller = *suggested;
@@ -323,7 +341,8 @@ impl App {
     fn installer(&self) -> Arc<Installer> {
         // (Never the real one where nothing real is on offer.)
         let made_up = self.catalog().crumpet_os().is_none_or(|offer| offer.is_made_up());
-        let make = || Arc::new(if made_up { Installer::made_up() } else { Installer::here() });
+        // (On a TV, what asks for the password is the store itself: see `askpass`.)
+        let make = || Arc::new(if made_up { Installer::made_up() } else { Installer::here(&self.dirs.elevate) });
         self.setup().installer.get_or_insert_with(make).clone()
     }
 
@@ -375,7 +394,9 @@ impl App {
         let (now, said) = match self.installer().state().filter(|state| !(fetched && !there && removed(state))) {
             Some(State::Working { .. }) => (state::WORKING, "Crumpet OS is being installed or changed."),
             Some(State::Ended { doing, end }) => (state::ENDED, new_system::says(doing, &end).0),
-            None if there && fetched => (state::THERE, "Start it once more, or remove it and get its room back."),
+            None if there && fetched => {
+                (state::THERE, "It is on this computer. Continue to start it again, or to see what else can be done.")
+            }
             None if fetched => (state::FETCHED, "It is downloaded. Nothing of this computer is changed yet."),
             None => (state::NOTHING, ""),
         };
@@ -393,11 +414,16 @@ impl App {
             let option = current.release().and_then(|release| release.options.get(index.max(0) as usize));
             option.filter(|option| option.plan.action == Action::NewSystem).map(|option| option.asset.name.clone())
         };
-        let fetched = self.setup().file.as_ref().map(|(_, image)| image.file.clone());
+        // (Gone since, such as with a cleared cache, it is fetched again.)
+        let file = self.setup().file.clone().filter(|(path, _)| path.is_file());
+        let fetched = file.map(|(_, image)| image.file);
         let here = wanted.is_some() && wanted == fetched;
         if here {
             self.forget_answers();
             self.begin_new_system(ui);
+            // (Where it is asked for before every install, it was as Install was pressed. Not
+            // so once it had to be fetched: by then somebody else can sit here.)
+            self.setup().allowed = self.asks_pin_to_install();
         }
         here
     }
@@ -427,9 +453,10 @@ impl App {
     }
 
     fn open_new_system_at(self: &Arc<Self>, ui: &AppWindow, now: Option<State>) {
-        WINDOW.fetch_add(1, Ordering::SeqCst);
         {
             let mut setup = self.setup();
+            setup.window += 1;
+            setup.allowed = false;
             setup.step = match now {
                 Some(state) => Step::Under(state),
                 None if setup.file.is_some() => Step::Ready,
@@ -487,6 +514,9 @@ impl App {
                     (setup.there, setup.file) = (false, None);
                     new_system::forget(&app.dirs.cache);
                 }
+                if matches!(&now, Some(State::Ended { doing: Doing::Install, end: End::Done { .. } })) {
+                    setup.there = true;
+                }
                 if let (Step::Under(_), Some(now)) = (&setup.step, now) {
                     setup.step = Step::Under(now);
                 }
@@ -526,8 +556,12 @@ impl App {
             }
             key::REMOVE_NOW => self.with_there(ui, Work::Back),
             key::RESTART => {
+                // (A demo does not restart the computer. It goes on as though it had.)
+                let demo = self.installer().starts_anew();
                 self.close_new_system(ui);
-                self.restart_now(ui);
+                if !demo {
+                    self.restart_now(ui);
+                }
             }
             _ => self.close_new_system(ui),
         }
@@ -560,23 +594,46 @@ impl App {
         }
     }
 
+    /// Is the window of that time open still?
+    fn same_window(&self, window: u64) -> bool {
+        self.setup().window == window
+    }
+
+    /// Is the PIN asked for before the disks? Family mode, where there is one, needs it here
+    /// also where it doesn't for an app: this changes the computer for everyone.
+    fn asks_pin_for_new_system(&self) -> bool {
+        let settings = self.state().settings;
+        self.asks_pin_to_install() || (settings.family_mode && !settings.pin_hash.is_empty())
+    }
+
+    /// The PIN was given.
+    pub(crate) fn new_system_allowed(self: &Arc<Self>, ui: &AppWindow) {
+        self.setup().allowed = true;
+        self.look_at_disks(ui);
+    }
+
     /// Opens the installer, with the person's password, unless it is open still, and asks
     /// it what can be done here.
     fn look_at_disks(self: &Arc<Self>, ui: &AppWindow) {
+        // Installing and removing it both come after this, however somebody got here.
+        if self.asks_pin_for_new_system() && !self.setup().allowed {
+            let why = "Installing or removing a system changes this computer for everyone.";
+            return self.ask(ui, 2, "Enter the PIN to change the system", why, Guarded::NewSystem);
+        }
         let (file, session) = {
             let mut setup = self.setup();
             (setup.file.clone(), setup.session.take())
         };
         let Some((file, image)) = file else { return };
         self.set_step(ui, Step::Opening(0));
-        let window = WINDOW.load(Ordering::SeqCst);
-        let still = move || WINDOW.load(Ordering::SeqCst) == window;
+        let window = self.setup().window;
         let (installer, me) = (self.installer(), self.clone());
         // (Most of its minute passes here, off the thread that draws.)
         self.job(
             move |app| {
+                let mut before = 0;
                 let mut tell = |percent: u8| {
-                    if still() {
+                    if percent != std::mem::replace(&mut before, percent) && app.same_window(window) {
                         let me = me.clone();
                         app.on_ui(move |ui| {
                             if matches!(me.setup().step, Step::Opening(_)) {
@@ -585,7 +642,7 @@ impl App {
                             }
                         });
                     }
-                    still()
+                    app.same_window(window)
                 };
                 let mut session = match session {
                     Some(session) => session,
@@ -596,7 +653,7 @@ impl App {
             },
             move |app, ui, found| {
                 // (Closed meanwhile: the session goes, and takes its files with it.)
-                if !still() {
+                if !app.same_window(window) {
                     return;
                 }
                 match found {
@@ -608,8 +665,11 @@ impl App {
                         app.show_setup(ui, true);
                     }
                     Err(e) => {
+                        // (One that is not what its makers published is gone by now.)
+                        app.setup().file.take_if(|(path, _)| !path.is_file());
                         let told = e.told(crumpet_os::NAME);
                         app.set_step(ui, Step::Stuck(told.summary, told.detail));
+                        app.show_new_system_state(ui);
                     }
                 }
             },
@@ -621,22 +681,25 @@ impl App {
         // (No second press while it is on its way.)
         let at = new_system::At::Working;
         self.set_step(ui, Step::Under(State::Working { doing: work.doing(), at, percent: 0 }));
+        let window = self.setup().window;
         self.job(
             move |_| {
                 let begun = session.start(&work);
                 (session, begun)
             },
-            |app, ui, (session, begun)| {
-                {
+            move |app, ui, (session, begun)| {
+                // (Closed meanwhile, it goes on, and nothing more is asked of it.)
+                let still = app.same_window(window);
+                if still {
                     let mut setup = app.setup();
                     // (Written to the installer by now, and kept nowhere.)
                     setup.passphrase = String::new();
-                    setup.session = Some(session);
+                    setup.session = begun.is_ok().then_some(session);
                 }
                 match begun {
                     Ok(()) => app.watch_new_system(ui),
+                    Err(_) if !still => {}
                     Err(e) => {
-                        app.setup().session = None;
                         let told = e.told(crumpet_os::NAME);
                         app.set_step(ui, Step::Stuck(told.summary, told.detail));
                     }
@@ -689,8 +752,11 @@ impl App {
             5 => self.close_new_system(ui),
             6 if here == Some(PASSPHRASE) => {
                 let mut now = self.setup().passphrase.clone();
+                // (Keys without a sign, such as Delete, Home and F5, come as these.)
+                let no_sign = |c: char| c.is_control() || ('\u{f700}'..='\u{f7ff}').contains(&c);
                 match typed {
                     "" => drop(now.pop()),
+                    typed if typed.contains(no_sign) => {}
                     typed => now.push_str(typed),
                 }
                 self.type_new_system(ui, &now);
@@ -701,10 +767,10 @@ impl App {
 
     /// Closes the window. What only looked is ended with it, and what has begun goes on.
     pub fn close_new_system(self: &Arc<Self>, ui: &AppWindow) {
-        WINDOW.fetch_add(1, Ordering::SeqCst);
         let session = {
             let mut setup = self.setup();
-            (setup.step, setup.passphrase) = (Step::Closed, String::new());
+            setup.window += 1;
+            (setup.step, setup.passphrase, setup.allowed) = (Step::Closed, String::new(), false);
             setup.session.take()
         };
         drop(session);
@@ -752,6 +818,15 @@ mod tests {
         let secure = setup(look(true));
         assert_eq!(keys(&secure), ["remove", "close"]);
         assert!(secure.shown().text.contains("Secure Boot"));
+    }
+
+    /// On a disk of its own it did not take its room from this system.
+    #[test]
+    fn what_can_not_be_removed_from_here_says_so() {
+        let disk = serde_json::json!({ "id": "/dev/sdb", "has": ["Crumpet OS"] });
+        let setup = setup(serde_json::json!({ "disks": [disk] }));
+        assert_eq!(keys(&setup), ["next", "close"]);
+        assert!(setup.shown().text.contains("only be removed from here where"));
     }
 
     #[test]
