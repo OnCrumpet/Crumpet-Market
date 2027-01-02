@@ -1937,8 +1937,8 @@ msgid "For example"
 msgstr "たとえば"
 
 msgctxt "SettingsWords"
-msgid "For the first Android app, GitHub and Flathub: that this device fetched what runs it"
-msgstr "最初の Android アプリのとき、GitHub と Flathub に：このデバイスが実行に必要なものを取得したこと"
+msgid "For the first Android app, and when what runs it has an update, GitHub and Flathub: that this device fetched it"
+msgstr "最初の Android アプリのときと、実行に必要なものに更新があるとき、GitHub と Flathub に：このデバイスがそれを取得したこと"
 
 msgctxt "TorrentsPanel"
 msgid "For this device ({})"

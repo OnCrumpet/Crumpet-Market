@@ -303,6 +303,13 @@ pub struct App {
     cachyos_coming: std::sync::atomic::AtomicBool,
     cachyos_stop: std::sync::atomic::AtomicBool,
     cachyos_chosen: Mutex<Vec<(std::path::PathBuf, crumpet_fetch_install::winrun::Proton)>>,
+    /// What runs the Android apps is being brought up to date (see `App::renew_teacake`).
+    teacake_coming: std::sync::atomic::AtomicBool,
+    /// What came of it, until it was told; whether the person asked; and that they were told
+    /// that theirs is too old.
+    teacake_came: Mutex<Option<Option<crumpet_fetch_install::teacake::Renewed>>>,
+    teacake_asked: std::sync::atomic::AtomicBool,
+    teacake_told: std::sync::atomic::AtomicBool,
     /// The system asks for less motion (read once, as Crumpet Market starts; never in a
     /// preview of another device).
     system_motion: bool,

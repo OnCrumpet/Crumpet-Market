@@ -8,6 +8,7 @@ use crate::{i18n, instance, App, AppWindow, Store, Waiting};
 use crumpet_fetch::catalog::UpdateStatus;
 use crumpet_fetch::model::{AppId, AppSummary, SourceKind};
 use crumpet_fetch_install::install::{self, Dirs};
+use crumpet_fetch_install::teacake::{self, Renewed};
 use slint::{ComponentHandle, SharedString};
 use std::path::PathBuf;
 use std::sync::atomic::Ordering;
@@ -156,6 +157,16 @@ pub(crate) fn hand_over_to(newer: &std::path::Path, dirs: &Dirs) -> bool {
         }
     }
     true
+}
+
+/// What the person is told after a try to bring what runs Android apps up to date (`None`: it
+/// failed). `told`: it was said before, since Crumpet Market was opened.
+fn said_of_teacake(done: Option<Renewed>, announce: bool, told: bool) -> Option<slint::SharedString> {
+    match done {
+        Some(Renewed::NotNeeded | Renewed::Yes) => None,
+        Some(Renewed::SystemsIsOld) => (announce || !told).then(|| l("Teacake, which runs your Android apps, is too old to keep them away from your saved passwords. Update it the way you installed it.")),
+        Some(Renewed::StillOld) | None => announce.then(|| l("Teacake, which runs your Android apps, could not be updated. The next check for updates tries again.")),
+    }
 }
 
 impl App {
@@ -522,8 +533,54 @@ impl App {
             .collect()
     }
 
+    /// With the check for updates: what runs the Android apps is brought up to date, in the
+    /// background, where there are any. (Else it would stay as old as the last app that was
+    /// installed.) See [`App::tell_of_teacake`] for where that fails.
+    fn renew_teacake(self: &Arc<Self>, announce: bool) {
+        if !self.real_device || !self.android_possible {
+            return;
+        }
+        // (Also where one is under way: whoever asks now is told what comes of it.)
+        self.teacake_asked.fetch_or(announce, Ordering::SeqCst);
+        if self.teacake_coming.swap(true, Ordering::SeqCst) {
+            return;
+        }
+        self.job(
+            |app| {
+                let http = app.catalog().http();
+                teacake::renew(http.as_ref(), &app.dirs, &mut |_, _| true)
+            },
+            |app, ui, done| {
+                *app.teacake_came.lock().unwrap() = Some(done.ok());
+                app.teacake_coming.store(false, Ordering::SeqCst);
+                app.tell_of_teacake(ui);
+            },
+        );
+    }
+
+    /// Where what runs the Android apps stayed old, say so: to whoever asked for the check, and
+    /// where only the person can change it, once to anyone. Said when both this and the check
+    /// of the apps are over, since the last word of the two is the one that is read.
+    fn tell_of_teacake(&self, ui: &AppWindow) {
+        if self.teacake_coming.load(Ordering::SeqCst) || ui.global::<Store>().get_checking_updates() {
+            return;
+        }
+        let Some(done) = self.teacake_came.lock().unwrap().take() else { return };
+        let asked = self.teacake_asked.swap(false, Ordering::SeqCst);
+        let Some(said) = said_of_teacake(done, asked, self.teacake_told.load(Ordering::SeqCst)) else { return };
+        if done == Some(Renewed::SystemsIsOld) {
+            self.teacake_told.store(true, Ordering::SeqCst);
+        }
+        if self.in_tray.load(Ordering::SeqCst) {
+            (self.notifier)("Crumpet Market", &said);
+        } else {
+            self.toast(ui, &said, true);
+        }
+    }
+
     pub fn check_updates(self: &Arc<Self>, ui: &AppWindow, announce: bool) {
         self.renew_proton();
+        self.renew_teacake(announce);
         let store = ui.global::<Store>();
         let apps = self.looked_after();
         if store.get_checking_updates() {
@@ -587,6 +644,7 @@ impl App {
                     };
                     app.toast(ui, &message, available == 0 && failed > 0);
                 }
+                app.tell_of_teacake(ui);
                 app.update_unattended(ui);
             },
         );
@@ -1020,6 +1078,23 @@ pub(crate) fn sounds_offline(why: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
+
+    /// What nobody asked for and mends itself is not worth a word; that saved passwords can be
+    /// read, and only the person can change it, is worth one.
+    #[test]
+    fn a_teacake_that_stays_old_is_told_to_whoever_can_do_something() {
+        use super::{said_of_teacake as said, Renewed};
+        for done in [Renewed::NotNeeded, Renewed::Yes] {
+            assert_eq!(said(Some(done), true, false), None);
+        }
+        for done in [Some(Renewed::StillOld), None] {
+            assert!(said(done, false, false).is_none() && said(done, true, true).is_some());
+        }
+        let old = Some(Renewed::SystemsIsOld);
+        assert!(
+            said(old, false, false).is_some() && said(old, false, true).is_none() && said(old, true, true).is_some()
+        );
+    }
 
     #[test]
     fn only_the_copy_in_crumpet_os_s_own_image_is_updated_with_it() {
