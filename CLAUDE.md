@@ -31,6 +31,7 @@ If it can be seen or pressed, also look at it in the real app:
 - **Every text on screen exists in twelve languages.** New or changed text in a
   `.slint` file (`@tr`) or passed through `l(...)` in Rust needs
   `python3 scripts/i18n.py` and then a translation in each `crates/app/i18n/<lang>.json`.
+  Those files are 6 MB: use the `words` skill, and never open them.
   A one-word Rust text must also be listed in `PUT_TOGETHER` in the script. A literal
   that is not for people gets a `(not shown)` comment on its line. The words of the
   shared buttons and fields are Crumpet Kit's, translated in its `i18n/`.
